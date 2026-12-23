@@ -1,0 +1,25 @@
+// Tells our own server about taps on cards, so that npm run report can compare the engine's picks with popular songs.
+// Section 8.1 of HANDOVER.md. Nothing here says who the visitor is, and nothing on the page waits for it.
+
+export type Kind = "like" | "skip" | "clip" | "open";
+
+export interface Tap {
+  kind: Kind;
+  /** Apple song number of the song on screen */
+  from: number;
+  /** Apple song number of the song on the card */
+  to: number;
+  /** Place on the page, 1 to 5 */
+  card: number;
+  src: "engine" | "new" | "popular";
+  /** Version of the song list */
+  version: string;
+}
+
+/** A random number for this page load. A reload makes a new one. */
+const sid = crypto.randomUUID();
+
+export function send(tap: Tap): void {
+  // keepalive: the tap may lead away from the page
+  fetch("/api/event", { method: "POST", keepalive: true, body: JSON.stringify({ sid, ...tap }) }).catch(() => { /* the page works without it */ });
+}

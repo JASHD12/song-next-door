@@ -1,0 +1,60 @@
+// Everything the page loads from its own address. Sections 5 and 7.1 of HANDOVER.md.
+import { addChart, type Library, openLibrary } from "./library.ts";
+import type { ChartSong, NextFile, SongFile } from "./types.ts";
+
+const SHELVES = 256; // the next lists are spread over this many files
+
+/** Lets the page answer taps in between. */
+const rest = () => new Promise<void>((done) => setTimeout(done));
+
+async function read<T>(address: string, init?: RequestInit): Promise<T> {
+  const reply = await fetch(address, init);
+  if (!reply.ok) throw new Error(`${address}: ${reply.status}`);
+  return (await reply.json()) as T;
+}
+
+export class Files {
+  private folder = "";
+  private readonly shelves = new Map<number, Promise<void>>();
+
+  /** songs.json, ready for search and picks. again: do not trust the version number that the browser has kept. */
+  async library(again: boolean): Promise<Library> {
+    const { version } = await read<{ version: string }>("/data/version.json", again ? { cache: "no-cache" } : {});
+    this.folder = `/data/${version}`;
+    return openLibrary(await read<SongFile>(`${this.folder}/songs.json`), new Map(), rest);
+  }
+
+  /** Loads the lists of next songs that these songs need. Every file is loaded once, unless loading failed. */
+  async next(lib: Library, rows: number[]): Promise<void> {
+    await Promise.all(rows.filter((row) => !lib.shop.next.has(row)).map((row) => this.shelf(lib, lib.shop.song(row).id % SHELVES)));
+  }
+
+  private shelf(lib: Library, n: number): Promise<void> {
+    let loading = this.shelves.get(n);
+    if (!loading) {
+      loading = read<NextFile>(`${this.folder}/next/${n}.json`).then((lists) => {
+        for (const [id, list] of Object.entries(lists)) {
+          const row = lib.shop.rowOf.get(Number(id));
+          if (row !== undefined) lib.shop.next.set(row, list);
+        }
+      });
+      loading.catch(() => this.shelves.delete(n));
+      this.shelves.set(n, loading);
+    }
+    return loading;
+  }
+
+  /**
+   * Adds the songs of Apple's chart that our own server knows. They are an extra: if this fails, the page carries on without a word.
+   * In small pieces, because each song takes a phone several milliseconds.
+   */
+  async chart(lib: Library): Promise<void> {
+    try {
+      const { songs } = await read<{ songs: ChartSong[] }>("/api/new");
+      for (let i = 0; i < songs.length; i += 20) {
+        addChart(lib, songs.slice(i, i + 20));
+        await rest();
+      }
+    } catch { /* the site works without them */ }
+  }
+}

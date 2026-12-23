@@ -1,1 +1,61 @@
-# song-next-door
+# Song Next Door
+
+**Pick a song you love. Get the next one.** A free website for people who like Indian songs. Choose a song, see one that people often play next and four more, each with its reason. Hear a short clip, then open the full song in the app you already use. No login, no adverts.
+
+![The page with the song Tum Hi Ho and five next songs](docs/shots/song-1280-dark.png)
+
+*The grey squares stand for the song covers, which come from Apple while you use the page.*
+
+## How it works
+
+```
+Every few months, on a laptop               On every visit, in the visitor's own browser
+public listening file → engine (Python) →   small data files → search and ranking (TypeScript)
+                                              └ covers and clips: asked from Apple live, never stored
+Every day, on Cloudflare
+Apple's India chart → new songs → added to search and picks
+```
+
+- **Engine** (`engine/`): two songs are close when many different people play them within five songs of each other. For songs with few listeners, the same film, singers and language help. It learned from 6.6 million plays by 2,382 members of [ListenBrainz](https://listenbrainz.org).
+- **Page** (`site/`): Preact and TypeScript. Search forgives spelling and reads Hindi letters. Search and ranking run in the browser and give the same answers as the engine on 1,112 fixed examples (`check/`).
+- **Server** (`worker/`): one small Cloudflare Worker with a database. It stores likes and skips without knowing who sent them, and reads the chart once a day. Without it, search and picks still work.
+
+## Does it work?
+
+The engine learned from other people's listening. Then it guessed the next song of 262 people it had never seen, five guesses each time, on the 12,000 songs of the site.
+
+| Five picks from | The song really played next was among them | 95% range |
+|---|---|---|
+| Popular songs in the same language | 1.8% | 1.3 to 2.3 |
+| Popular songs by the same singer | 5.0% | 3.8 to 6.4 |
+| **Song Next Door** | **12.8%** | **10.8 to 15.2** |
+
+**What this does not show:** if people like the picks. A song that somebody did not play next may still be a good one. ListenBrainz members are mostly keen music fans, so Hindi, Punjabi and Tamil are strong and other languages weaker. More in [docs/RESULTS.md](docs/RESULTS.md).
+
+## Run it
+
+You need Node 22.19 or newer.
+
+```bash
+npm ci && npx playwright install chromium
+```
+
+```bash
+npm run dev
+```
+
+That starts the site at http://localhost:8787. This runs every test:
+
+```bash
+npm run check
+```
+
+The cleaned listening data (`data/`) is not in this repo. To make it again, follow the steps at the top of `engine/nextsong/__main__.py`: about two hours, 12 GB of downloads and 16 GB of memory. The website runs without it.
+
+[docs/OWNER.md](docs/OWNER.md) says how to put the site online, and [HANDOVER.md](HANDOVER.md) explains every part.
+
+## Thanks and licence
+
+Listening data from [ListenBrainz](https://listenbrainz.org), song data from [MusicBrainz](https://musicbrainz.org) (both by the MetaBrainz Foundation) and [Wikidata](https://www.wikidata.org). Clips and covers come from Apple, provided courtesy of iTunes. The typeface Yatra One is under the SIL Open Font License. The code is under the MIT licence.
+
+Song Next Door is not connected with Apple, Spotify, YouTube or JioSaavn.

@@ -2,9 +2,9 @@
 
 Prepared 23 December 2026. This file is complete on its own. If anything you were told earlier differs, follow this file.
 
-**Status.** The recommender is finished and tested: the data, the engine, the search and the ranking. A small website and server start, build and pass their first tests. **You build the page, the server's two addresses, the launch checks and the report.** Nothing is online. There is no Cloudflare account, web address or public repo yet.
+**Status.** Everything is built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. Nothing is online. There is no Cloudflare account, web address or public repo yet. **Next, the owner follows `docs/OWNER.md`.** An agent is needed only for changes, for fresh data, or if something goes wrong at launch.
 
-**Start here:** read this file and `AGENTS.md`, run the two commands in section 4, then work through section 9 in order.
+**Start here:** read this file and `AGENTS.md`, then run the two commands in section 4.
 
 ---
 
@@ -27,7 +27,7 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 | The song on screen | Title, film, singers, year, language, clip, Apple Music badge, "Open in another app", "Share" |
 | One large card and four smaller ones | The next songs. Each has a reason, a clip, Like, Skip and "Go to this song" |
 | Below the cards | "Five more" |
-| Other pages | About, Privacy. Linked from the bottom of every page, once they exist (step 6) |
+| Other pages | About, Privacy. Linked from the bottom of every page |
 
 **Words used here**
 - *Row*: a song's place in `songs.json`, starting at 0. Rows are in order of popularity.
@@ -82,7 +82,7 @@ npm ci && npx playwright install chromium && npm run check
 make -C engine check
 ```
 
-Each takes less than three minutes. The second needs about 3 GB of memory and ends with "same numbers as docs/results.json". If your machine already has a Chromium, skip the `playwright install` and set `CHROMIUM_PATH` to it. If the second cannot run on your machine, say so and go on: you can build the whole website without Python.
+Each takes less than three minutes. The second needs about 3 GB of memory and ends with "same numbers as docs/results.json". If your machine already has a Chromium, skip the `playwright install` and set `CHROMIUM_PATH` to it. If the second cannot run on your machine, say so and go on: the website needs no Python.
 
 The local Cloudflare tools send usage statistics to Cloudflare and fetch one small file. To stop that, set `WRANGLER_SEND_METRICS=false`, `WRANGLER_SEND_ERROR_REPORTS=false` and `CLOUDFLARE_CF_FETCH_ENABLED=false`.
 
@@ -94,14 +94,20 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `check/*.json` | Fixed examples: typed text → songs, visits → picks | Final. Never edit by hand |
 | `site/src/fold.ts`, `search.ts`, `rank.ts`, `incoming.ts`, `library.ts`, `types.ts` | Search and ranking in the browser | Final. `site/test/check.spec.ts` proves they equal the engine |
 | `site/src/settings.ts` | Name, switches, example songs, contact | Add to it, keep the names |
-| `site/src/main.tsx`, `style.css`, `site/index.html` | A bare page | Placeholders. Replace them |
+| `site/index.html`, `site/src/app.tsx` | The first page as text, and the same page in Preact | Change both together. Browser test 3 compares them |
+| `site/src/page.ts`, `memory.ts`, `files.ts`, `events.ts` | What is on the page and what a tap does; the visit; loading; telling the server about taps | Built |
+| `site/src/apple.ts`, `player.ts`, `apps.ts`, `share.ts` | Calls to Apple and their limits; the one clip player; links to other apps; sharing | Built |
+| `site/src/search-box.tsx`, `start.tsx`, `song.tsx`, `cards.tsx`, `apple-parts.tsx`, `panel.tsx`, `words.ts`, `style.css` | How it looks and what it says | Built |
+| `site/about.html`, `privacy.html`, `404.html`, `tools/pages.ts` | The plain pages. The build puts in contact, address and the parts about clips | Built |
+| `site/public/icon.svg`, `touch-icon.png`, `sharing.png` | Site icon and sharing picture. `node tools/pictures.cjs` draws the two PNG files again | Built |
 | `site/public/_headers` | Security and caching | Final, unless a browser test shows a fault |
 | `site/public/apple-music-badge.svg` | Apple's own badge file | Never change or redraw it |
 | `site/public/fonts/` | Yatra One, a free font for titles (Latin and Hindi letters) | Final |
 | `worker/src/body.ts`, `env.ts` | Safe reading of a request body; the names of the server's tools | Final |
-| `worker/src/index.ts` | The server: a health address and a 404 | Yours to extend |
+| `worker/src/index.ts`, `event.ts`, `chart.ts`, `reply.ts` | The server: its addresses, votes, chart songs and the daily job | Built |
+| `tools/compare.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
 | `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add `0002_….sql` |
-| `e2e/run.cjs`, `fake-apple.cjs` | Browser tests with a pretend Apple | Extend `run.cjs` |
+| `e2e/run.cjs`, `fake-apple.cjs` | Browser tests with a pretend Apple | Built. Add a test for every new behaviour |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is made up |
 | `docs/RESULTS.md`, `results.json` | Measured numbers and how to repeat them | Final |
 | `docs/SOURCES.md` | Every outside fact, with its link | Add to it |
@@ -221,17 +227,18 @@ When `src` is `new`, the text is instead "Lately on Apple's India chart". If the
 
 ### 7.5 Apple: covers, clips and badge
 - One call per set of cards, straight from the browser: `https://itunes.apple.com/lookup?id=<numbers, separated by commas>&country=IN`. Ask only for songs you have not asked about yet: the song on screen and the five cards, six at most.
-- Apple allows about 20 calls a minute. Make at most 15 in any 60 seconds. If that is used up, wait; if the visitor moves on meanwhile, drop the call. After an error or a 403, make no call for 60 seconds. Do not ask again by yourself: the next set of cards does.
+- Apple allows about 20 calls a minute. Make at most 15 in any 60 seconds. Only requests to `/lookup` count; covers and clips come from other machines of Apple's. If the 15 are used up, wait; if the visitor moves on meanwhile, drop the call. After an error or a 403, make no call for 60 seconds, also not for cards that come meanwhile. Do not ask again by yourself: the first set of cards after that does. A reload or a second tab counts from zero, because counting across them would mean storing something.
+- Send the call with `cache: "no-store"`.
 - Use from each result: `trackId`, `trackViewUrl` (the badge's link), `artworkUrl100` (the cover, shown at 100 pixels or less), `previewUrl` (the clip). Keep them in memory only.
-- Accept only `https` addresses on `music.apple.com` or `itunes.apple.com` for the badge, `*.mzstatic.com` for covers and `*.itunes.apple.com` for clips. Treat anything else as missing.
+- Accept only `https` addresses on `music.apple.com` or `itunes.apple.com` for the badge, `*.mzstatic.com` for covers and `*.itunes.apple.com` for clips. Treat anything else as missing. Without a good badge link, cover and clip are dropped too: they may not stand without the badge.
 - Keep the room for cover, clip button and badge free from the start, so that nothing jumps when Apple answers.
 - **A song Apple does not return,** or any call that fails: the card stays, without cover, clip and badge. No error message.
-- **Clip:** one `<audio>` for the whole page, `preload="none"`. The button says "Hear a clip", then "Stop". Starting one stops the other. It also stops when its card leaves the page, when another app's panel opens, and when the page is hidden.
-- **Badge:** the file `/apple-music-badge.svg`, at least 30 pixels high, with some empty space around it, alternative text "Listen on Apple Music".
+- **Clip:** one `<audio>` for the whole page, `preload="none"`. The button says "Hear a clip", then "Stop". Starting one stops the other. It also stops when its card leaves the page, when another app's panel opens, and when the page is hidden. A clip that does not play goes back to "Hear a clip" without a message.
+- **Badge:** the file `/apple-music-badge.svg`, at least 30 pixels high, with some empty space around it, alternative text "Listen on Apple Music". It opens in a new tab.
 - With `CLIPS` off, the page makes no call to Apple and shows none of this. "Open in another app" then also lists Apple Music, as a plain text link to `https://music.apple.com/in/search?term=<title and main singer>`.
 
 ### 7.6 Other apps
-"Open in another app" is on the song on screen and on every card. It opens a panel with the title, the main singer and three links that open in a new tab. The text to search for is the title and the main singer, encoded with `encodeURIComponent`.
+"Open in another app" is on the song on screen and on every card. It opens a panel with the title, the main singer and three links that open in a new tab. The text to search for is the title, a space and the main singer, encoded with `encodeURIComponent`.
 
 | App | Address |
 |---|---|
@@ -239,7 +246,7 @@ When `src` is `new`, the text is instead "Lately on Apple's India chart". If the
 | YouTube Music | `https://music.youtube.com/search?q=<text>` |
 | JioSaavn | `https://www.jiosaavn.com/search/song/<text>` |
 
-Plain names, no logos. The panel never shows a cover or a clip, and while clips are on it does not mention Apple.
+Plain names, no logos. The panel never shows a cover or a clip, and while clips are on it does not mention Apple. The area behind it is filled completely, so that no other service stands next to Apple's covers.
 
 ### 7.7 How it looks
 - Large poster-style titles in Yatra One. The phone's own font for everything else. One strong colour. Covers are the only pictures.
@@ -327,6 +334,8 @@ Put the sums in one function without network or files, and test it with made-up 
 
 ## 9. Steps
 
+**All seven steps are built** (23 December 2026). The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
+
 One step at a time. After each: run `npm run check`, commit locally, and write the owner three lines: what works now, what you did not check, what comes next. If nobody reads along, collect them in `docs/NOTES.md`.
 
 | Step | Build | Done when |
@@ -336,7 +345,7 @@ One step at a time. After each: run `npm run check`, commit locally, and write t
 | 3. Cards | The five cards, reasons, Like, Skip, Go, Five more | Browser tests 3 and 5 to 9. A unit test for every row of the table in 7.4 |
 | 4. Apple and other apps | Covers, clips, badge, limits, the panel | Browser tests 10 to 15 |
 | 5. Server | 8.1 to 8.3, and the page sends events | Tests for every row of the table in 8.1, a repeated vote, both limits, a broken chart, a short chart, old rows deleted. Browser tests 16 and 17 |
-| 6. Launch checks | About, Privacy, site icon, sharing picture, README, `npm run launch-check`, both deploy commands | Browser tests 18 to 20. The launch check fails now, and says why |
+| 6. Launch checks | About, Privacy, site icon, sharing picture, README, `npm run launch-check`, both deploy commands | Browser tests 18 to 20. The launch check fails until the owner has filled in contact and database id, and says so |
 | 7. Report | 8.4 | Tests: 899 ratings refuse; a clear win; no difference; double votes; card 1 ignored |
 
 - **`npm run launch-check`** fails with a clear message for each of: `CONTACT` is empty; the database id in `wrangler.jsonc` is still the made-up one; `data/` or `raw/` is tracked by git. An empty `ADDRESS` is only a reminder, not a failure.
@@ -347,7 +356,7 @@ One step at a time. After each: run `npm run check`, commit locally, and write t
 
 ### Browser tests
 
-Extend `e2e/run.cjs`. Run each at 360 and 1280 pixels, unless it says otherwise. `fake-apple.cjs` stands in for Apple. Never call the real one from a test.
+They are in `e2e/run.cjs`. After a build, `E2E_ONLY=3,4b npm run e2e` runs only those. Test 21 is part of 2b and 4b there. Run each at 360 and 1280 pixels, unless it says otherwise. `fake-apple.cjs` stands in for Apple. Never call the real one from a test.
 
 1. Typing `tumhi ho`, `तुम ही हो` and `aashiqui` each shows "Tum Hi Ho" among the five results. Tapping it puts it on screen and into the address.
 2. `xqzt` has no result and shows the sentence from 7.2.

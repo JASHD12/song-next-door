@@ -1,15 +1,11 @@
-import { render } from "preact";
-import { LINE, NAME } from "./settings.ts";
+import { hydrate } from "preact";
+import { App } from "./app.tsx";
+import { Page } from "./page.ts";
 
-// NEXT (steps 2 to 4): the page. See HANDOVER.md.
-function App() {
-  return (
-    <main>
-      <h1>{NAME}</h1>
-      <p>{LINE}</p>
-    </main>
-  );
-}
+const page = new Page();
+history.scrollRestoration = "manual"; // Back shows five new cards, so the old place on the page means nothing
+addEventListener("popstate", () => page.step());
 
 const root = document.getElementById("app");
-if (root) render(<App />, root);
+if (root) hydrate(<App page={page} />, root);
+void page.load();

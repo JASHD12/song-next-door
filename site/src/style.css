@@ -2,5 +2,224 @@
 @font-face { font-family: "Yatra One"; src: url("/fonts/yatra-one-latin.woff2") format("woff2"); font-display: swap; unicode-range: U+0000-02FF, U+2000-206F, U+20A0-20CF; }
 @font-face { font-family: "Yatra One"; src: url("/fonts/yatra-one-hindi.woff2") format("woff2"); font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+A830-A839, U+A8E0-A8FF; }
 
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-h1 { font-family: "Yatra One", system-ui, sans-serif; font-weight: 400; }
+/* One strong colour: the yellow of an Indian station board, with black letters on it, by day and by night. */
+:root {
+  color-scheme: light dark;
+  --page: #fff; --ink: #17150f; --quiet: #5b574c; --faded: #75716a; --line: #d8d4c9; --edge: #17150f; --card: #fff; --soft: #f4f2ec;
+  --strong: #ffc31f; --on-strong: #17150f; --quiet-on-strong: #4d3d00;
+  --poster: "Yatra One", system-ui, sans-serif;
+  --brand: 3.25rem; /* height of the name on a phone; it scrolls away, the search box stays */
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #14130f; --ink: #f5f2e9; --quiet: #b8b2a3; --faded: #8d887c; --line: #3d392f; --edge: #8f8979; --card: #1d1b16; --soft: #24221b; }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); overflow-wrap: anywhere; }
+#app { max-width: 75rem; margin: 0 auto; }
+main, .top, .foot { padding-inline: .75rem; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; font: inherit; }
+ul { list-style: none; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+[tabindex="-1"]:focus-visible { outline: 0; }
+
+/* For screen readers only */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Top of the page */
+.top { position: sticky; top: calc(-1 * var(--brand)); z-index: 2; background: var(--page); padding-bottom: .5rem; }
+.brand { display: flex; align-items: center; height: var(--brand); width: fit-content; font: 1.6rem/1 var(--poster); color: inherit; text-decoration: none; }
+.search { position: relative; }
+.search input {
+  display: block; width: 100%; height: 3rem; margin: 0; padding: 0 .9rem; appearance: none;
+  background: var(--card); border: 2px solid var(--edge); border-radius: .4rem; font-size: 1.05rem;
+}
+.search input::placeholder { color: var(--quiet); opacity: 1; }
+.found {
+  position: absolute; inset: calc(100% + .35rem) 0 auto; max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--card); border: 2px solid var(--edge); border-radius: .4rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25);
+}
+.found p { padding: .9rem; }
+
+/* The yellow board: the site's line, or the song on screen */
+.board { background: var(--strong); color: var(--on-strong); border-radius: .5rem; padding: 1.1rem 1rem .9rem; }
+.board :focus-visible { outline-color: var(--on-strong); }
+.poster { font: 400 3rem/1.02 var(--poster); text-wrap: balance; }
+.poster.middle { font-size: 2.4rem; }
+.poster.small { font-size: 1.75rem; line-height: 1.1; }
+.line-of-site { font-size: 2.2rem; }
+.line-of-site span { display: block; }
+.board .facts { font-size: 1.05rem; }
+.song { display: grid; grid-template: "name name" auto "cover facts" auto "listen listen" auto "choices choices" auto / auto 1fr; gap: .8rem; }
+.song .poster { grid-area: name; margin-bottom: -.1rem; }
+.song .cover { grid-area: cover; }
+.song .facts { grid-area: facts; align-self: center; }
+.song .facts:nth-child(2) { grid-column-start: 1; } /* no cover when clips are switched off */
+.song .listen { grid-area: listen; }
+.song .choices { grid-area: choices; }
+.board .button { background: transparent; color: inherit; border-color: currentcolor; }
+.said { flex-basis: 100%; }
+.explicit { display: inline-block; padding: 0 .35em; border: 1px solid currentcolor; border-radius: .25em; font: .75rem/1.4 system-ui, sans-serif; vertical-align: .12em; }
+
+.notice { margin-top: 1.25rem; font-size: 1.1rem; }
+.notice .button { margin-top: .75rem; }
+
+h2 { margin: 1.75rem 0 .75rem; font: 1.5rem/1.15 var(--poster); }
+h3 { margin: 1.25rem 0 .25rem; font-weight: 600; scroll-margin-bottom: 14rem; }
+
+/* Buttons */
+.button {
+  min-height: 2.75rem; padding: .5rem 1rem; border: 1.5px solid var(--edge); border-radius: .4rem;
+  background: var(--card); color: var(--ink); font-weight: 600; cursor: pointer;
+}
+.button.strong, .button[aria-expanded="true"] { background: var(--strong); color: var(--on-strong); border-color: var(--on-strong); }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* A song in a list */
+.line { display: block; width: 100%; min-height: 3.5rem; padding: .5rem .9rem; border: 0; background: none; text-align: start; cursor: pointer; }
+.line:focus-visible { background: var(--strong); color: var(--on-strong); outline: 3px solid var(--on-strong); outline-offset: -3px; }
+.line .name, .line .facts { display: block; }
+.line .name { font-weight: 600; }
+.line .facts { color: var(--quiet); font-size: .92rem; }
+.line .facts span { display: inline-block; max-width: 100%; }
+.line:focus-visible .facts { color: inherit; }
+li + li > .line { border-top: 1px solid var(--line); }
+.lines { margin-inline: -.5rem; }
+.lines .line { padding-inline: .5rem; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.tiles .line { height: 100%; padding: .75rem .8rem; border: 1.5px solid var(--edge); border-radius: .4rem; background: var(--card); display: flex; flex-direction: column; justify-content: space-between; gap: .5rem; }
+.tiles .name { font: 1.35rem/1.1 var(--poster); }
+
+/* From Apple. The room is there before Apple answers */
+.cover {
+  width: 100px; height: 100px; border-radius: .3rem; overflow: hidden; background: var(--soft); color: var(--faded);
+  display: grid; place-items: center; font: 3rem/1 var(--poster);
+}
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.board .cover { background: rgb(0 0 0 / .1); color: rgb(0 0 0 / .35); }
+.listen { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: .25rem .5rem; min-height: 4.4rem; }
+.clip.button, .board .clip.button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 9.2rem; background: var(--ink); color: var(--page); border-color: var(--ink); }
+.board .clip.button { background: var(--on-strong); color: var(--strong); border-color: var(--on-strong); }
+.clip.button.on { background: var(--strong); color: var(--on-strong); border-color: var(--on-strong); }
+.board .clip.button.on { background: #fff; color: var(--on-strong); }
+.sign { width: .8em; height: .8em; background: currentcolor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+.on .sign { clip-path: none; border-radius: .1em; }
+.waiting .sign { background: none; border: .16em solid currentcolor; border-right-color: transparent; border-radius: 50%; animation: turn 1s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+.badge { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .3rem; border-radius: .3rem; }
+.badge img { display: block; width: auto; height: 34px; aspect-ratio: 140.62 / 41; } /* its exact shape, also before the file is there */
+.courtesy { flex-basis: 100%; font-size: .85rem; line-height: 1.3; color: var(--quiet); }
+.board .courtesy { color: var(--quiet-on-strong); }
+
+/* The next songs: the first card is the large one */
+#next { scroll-margin-top: 4.5rem; }
+.cards { display: grid; gap: .75rem; }
+.card {
+  display: grid; grid-template: "cover name" auto "cover facts" auto "reason reason" auto "listen listen" auto "choices choices" 1fr / 72px 1fr;
+  gap: .3rem .75rem; padding: .9rem; border: 1.5px solid var(--line); border-radius: .5rem; background: var(--card);
+}
+.card .cover { grid-area: cover; width: 72px; height: 72px; font-size: 2.2rem; }
+.card .name { grid-area: name; align-self: end; margin: 0; font: 1.5rem/1.1 var(--poster); }
+.card .facts { grid-area: facts; color: var(--quiet); font-size: .95rem; }
+.card .reason { grid-area: reason; margin-top: .35rem; }
+.card .listen { grid-area: listen; margin-top: .5rem; }
+.card .choices { grid-area: choices; align-self: end; margin-top: .25rem; }
+.card .facts span { display: inline-block; max-width: 100%; }
+.card .button { padding-inline: .6rem; font-size: .95rem; }
+.card:first-child {
+  grid-template: "name name" auto "cover facts" auto "cover reason" auto "listen listen" auto "choices choices" 1fr / 100px 1fr;
+  gap: .5rem .8rem; padding: 1.1rem 1rem; border: 3px solid var(--edge);
+}
+.card:first-child .cover { width: 100px; height: 100px; font-size: 3rem; }
+.card:first-child .name { font-size: 2.2rem; }
+.card:first-child .facts { align-self: end; font-size: 1.05rem; }
+.card:first-child .reason { align-self: start; margin-top: 0; }
+.card .name:first-child, .name:first-child ~ .facts, .name:first-child ~ .reason { grid-column-start: 1; } /* no cover when clips are switched off */
+.reason { width: fit-content; padding: .15rem .5rem; border-radius: .25rem; background: var(--strong); color: var(--on-strong); font-weight: 600; font-size: .95rem; }
+/* Like and Skip: as wide as "Liked" and "Skipped", so that nothing moves after a tap */
+.vote { min-width: 4.1rem; }
+.vote + .vote { min-width: 5.2rem; }
+.card .vote[aria-disabled] { cursor: default; background: transparent; border-color: var(--line); color: var(--faded); }
+.card.liked { border-color: var(--strong); box-shadow: 0 0 0 2px var(--strong); }
+.card.liked .vote:first-child { background: var(--strong); border-color: var(--on-strong); color: var(--on-strong); }
+.skipped { background: transparent; }
+.skipped .name, .skipped .facts, .skipped .reason { color: var(--faded); }
+.skipped .reason { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.card.skipped .vote + .vote { background: var(--soft); color: var(--ink); }
+.button.quiet { margin-block: -.3rem -.45rem; border-color: transparent; background: none; padding-inline: 0; text-decoration: underline; text-underline-offset: .2em; }
+.card.empty { display: block; min-height: 18.5rem; color: var(--quiet); }
+.more { display: block; width: 100%; min-height: 3.25rem; margin-top: 1rem; font-size: 1.15rem; }
+.hint { margin-top: .5rem; color: var(--quiet); text-align: center; text-wrap: balance; }
+
+/* Other apps. Nothing of the page shows behind the panel: no cover of Apple's may stand next to another service */
+.panel { width: min(26rem, calc(100% - 1.5rem)); padding: 0; border: 3px solid var(--edge); border-radius: .5rem; background: var(--card); color: var(--ink); }
+.panel::backdrop { background: var(--page); }
+.panel > div { padding: 1.25rem 1.1rem; }
+.panel h2 { margin: 0; font-size: 2rem; }
+.panel h2.small { font-size: 1.4rem; }
+.panel ul { display: grid; gap: .5rem; margin-top: 1rem; }
+.panel li .button { display: flex; align-items: center; justify-content: center; min-height: 3.25rem; background: var(--strong); color: var(--on-strong); border-color: var(--on-strong); font-size: 1.1rem; text-decoration: none; }
+.panel .hint { margin-block: .75rem 1rem; }
+.panel div > .button { width: 100%; }
+
+.foot { margin-top: 1.5rem; padding-block: 1.25rem 2rem; color: var(--quiet); font-size: .92rem; }
+.foot a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .25rem; margin: 0 .75rem 0 -.25rem; color: var(--ink); font-size: 1rem; }
+
+/* About, Privacy and "Page not found" */
+.text > :not(.board) { max-width: 42rem; }
+.text p, .text ul { margin-block: 1rem; font-size: 1.05rem; line-height: 1.55; }
+.text ul { list-style: disc; padding-inline-start: 1.25rem; }
+.text li + li { margin-top: .5rem; }
+.text a { color: inherit; text-underline-offset: .15em; }
+a.button { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Very small phones: clip button and badge still stand side by side, in the room that is kept for them */
+@media (max-width: 22rem) {
+  .listen { column-gap: .25rem; }
+  .clip.button, .board .clip.button { min-width: 7.75rem; padding-inline: .4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) { .waiting .sign { animation: none; } }
+
+@media (hover: hover) {
+  .button:not(.quiet, .clip, [aria-disabled]):hover { background: var(--ink); color: var(--page); border-color: var(--ink); }
+  .board .button:not(.clip):hover { background: var(--on-strong); color: var(--strong); border-color: var(--on-strong); }
+  .clip.button:hover { box-shadow: 0 0 0 2px var(--strong); }
+  .board .clip.button:hover { box-shadow: 0 0 0 2px var(--on-strong); }
+  .button.quiet:hover { text-decoration-thickness: .15em; }
+  .line:hover { background: var(--strong); color: var(--on-strong); }
+  .line:hover .facts { color: inherit; }
+}
+
+@media (min-width: 48rem) {
+  .top { display: grid; grid-template-columns: auto minmax(0, 40rem); justify-content: space-between; align-items: center; gap: 2rem; top: 0; padding-block: .75rem; }
+  main, .top, .foot { padding-inline: 1.5rem; }
+  .brand { height: 3rem; font-size: 2rem; }
+  .board { padding: 2rem 2rem 1.6rem; }
+  .poster { font-size: 6rem; }
+  .poster.middle, .line-of-site { font-size: 4.5rem; }
+  .poster.small { font-size: 3rem; }
+  .tiles { grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .tiles .name { font-size: 1.75rem; }
+  .lines { columns: 2; column-gap: 2.5rem; }
+  .lines li { break-inside: avoid; }
+  .cards { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .song { grid-template: "name name name" auto "cover facts listen" auto "cover facts choices" auto / auto 1fr 18rem; column-gap: 1.25rem; }
+  .song .cover, .song .facts { align-self: end; }
+  .card:first-child { grid-column: 1 / -1; padding: 1.4rem; grid-template: "name name name" auto "cover facts listen" auto "cover reason listen" auto "cover reason choices" 1fr / 100px 1fr 19rem; }
+  .card:first-child .name { font-size: 3rem; }
+  .card:first-child .listen { margin-top: 0; }
+  .more { width: fit-content; min-width: 20rem; margin-inline: auto; }
+}
+
+@media (min-width: 75rem) {
+  .cards { grid-template-columns: 1.3fr 1fr 1fr; }
+  /* As tall as two small cards: the title takes the room, the rest stands at the bottom */
+  .card:first-child { grid-area: 1 / 1 / 3 / 2; grid-template: "name name" 1fr "cover facts" auto "cover reason" auto "listen listen" auto "choices choices" auto / 100px 1fr; }
+  .card:first-child .name { align-self: start; font-size: 4.25rem; line-height: 1.02; }
+  .card:first-child .name.middle { font-size: 3.25rem; }
+  .card:first-child .name.small { font-size: 2.4rem; line-height: 1.1; }
+}
