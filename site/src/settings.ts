@@ -3,8 +3,8 @@ export const NAME = "Song Next Door";
 export const LINE = "Pick a song you love. Get the next one.";
 /** Off: no call to Apple, no clip, no cover, no badge. The site must stay useful. Try it with VITE_CLIPS=off npm run build */
 export const CLIPS = import.meta.env.VITE_CLIPS !== "off";
-/** Where visitors can write: a web address, or a mailbox made for this. Never the owner's own. Empty until the owner has chosen. */
-export const CONTACT = "";
+/** Where visitors can write: a public web address, or a mailbox made for this. Never the owner's own mailbox. */
+export const CONTACT = "https://github.com/JASHD12/song-next-door/issues";
 /** The site's own address, such as https://song-next-door.example.workers.dev. Known after the first deploy. Sharing pictures need it. */
 export const ADDRESS = "";
 /** Songs to start with (Apple song numbers). A number that songs.json does not have is left out. */

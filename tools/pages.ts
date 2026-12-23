@@ -7,7 +7,7 @@ const safe = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(
 const reach = (contact: string) => {
   if (!contact) return "We have not set up a contact yet.";
   const mail = !contact.startsWith("https://");
-  return `Write to us: <a href="${mail ? "mailto:" : ""}${safe(contact)}">${safe(contact.replace(/^https:\/\//, ""))}</a>`;
+  return `Write to us${mail ? "" : " on this public page"}: <a href="${mail ? "mailto:" : ""}${safe(contact)}">${safe(contact.replace(/^https:\/\//, ""))}</a>`;
 };
 
 export function fill(html: string, { contact, address, clips }: Choices): string {

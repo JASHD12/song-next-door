@@ -8,7 +8,9 @@ const all = { contact: "songs@example.com", address: "https://x.workers.dev", cl
 
 it("the Privacy page says how to reach the owner", () => {
   expect(fill("%CONTACT%", all)).toBe('Write to us: <a href="mailto:songs@example.com">songs@example.com</a>');
-  expect(fill("%CONTACT%", { ...all, contact: "https://example.com/a?b=1&c=2" })).toContain('href="https://example.com/a?b=1&#38;c=2"');
+  const page = fill("%CONTACT%", { ...all, contact: "https://example.com/a?b=1&c=2" });
+  expect(page).toContain('href="https://example.com/a?b=1&#38;c=2"');
+  expect(page).toContain("Write to us on this public page: ");
   expect(fill("%CONTACT%", { ...all, contact: 'a"><b>@x.y' })).not.toContain("<b>");
   expect(fill(read("site/privacy.html"), all)).not.toContain("%CONTACT%");
 });

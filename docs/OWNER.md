@@ -23,8 +23,9 @@ If you want changes, give an agent the whole folder and this message:
 > Read HANDOVER.md and AGENTS.md. The site is built. I want you to change this: …
 
 ## 3. Before you go online
-- **A public contact.** A mailbox made only for this, or the "Issues" page of the public repo. Not your own address: it will be on the internet. Put it into `CONTACT` in `site/src/settings.ts`. Without it, `npm run deploy` stops.
-- **Sign up with [MetaBrainz](https://metabrainz.org/supporters/account-type)**, who publish the listening data. Choose "Commercial", then the tier "Non-profit Organizations". It costs nothing and is meant for "authors of open-source software using our data", so it fits only if you make the code public.
+- **The public contact is set:** the [Issues page](https://github.com/JASHD12/song-next-door/issues) of the public repo. Look there now and then. People need a free GitHub account to write, and everybody can read it. If you prefer a mailbox, make one only for this and put it into `CONTACT` in `site/src/settings.ts`.
+- **Keep the zip.** It holds the only copy of `data/`, the cleaned listening data, which is not on GitHub. The website runs without it, but new picks need it.
+- **Sign up with [MetaBrainz](https://metabrainz.org/supporters/account-type)**, who publish the listening data. Choose "Commercial", then the tier "Non-profit Organizations". It costs nothing and is meant for "authors of open-source software using our data". This code is public under the MIT licence, so it fits.
 - **The name.** Search "song next door" in the [trademark register](https://tmrsearch.ipindia.gov.in/tmrpublicsearch/): choose "Wordmark" and "Contains", then classes 9, 41 and 42. I found no clash on the web, but I did not search the register. A spare name is "Song After This". The name is stored in `site/src/settings.ts` and `site/index.html`.
 
 ## 4. Going online: 15 minutes
@@ -70,7 +71,7 @@ Look at 900 ratings. If it says "No clear difference", look once more at 1,800, 
 ## 7. Later
 - **Apple objects?** `npm run deploy-without-clips` takes all clips and covers off the site at once. The next `npm run deploy` brings them back. Then answer Apple.
 - **Fresh data** every few months: the agent runs the steps listed in `engine/nextsong/__main__.py`. About two hours, 12 GB of downloads, 16 GB of memory.
-- **Making the code public:** `data/` and `raw/` stay out (`.gitignore` does that). Put the name you want people to see into `LICENSE`.
+- **The public repo:** `data/` and `raw/` stay out (`.gitignore` does that). Put the name you want people to see into `LICENSE`.
 
 ## Money
 Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional and costs about ₹1,000 a year (my estimate).

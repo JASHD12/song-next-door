@@ -2,7 +2,7 @@
 
 Prepared 23 December 2026. This file is complete on its own. If anything you were told earlier differs, follow this file.
 
-**Status.** Everything is built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. Nothing is online. There is no Cloudflare account, web address or public repo yet. **Next, the owner follows `docs/OWNER.md`.** An agent is needed only for changes, for fresh data, or if something goes wrong at launch.
+**Status.** Everything is built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip. The website is not online: there is no Cloudflare account or web address yet. **Next, the owner follows `docs/OWNER.md`.** An agent is needed only for changes, for fresh data, or if something goes wrong at launch.
 
 **Start here:** read this file and `AGENTS.md`, then run the two commands in section 4.
 

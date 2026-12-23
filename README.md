@@ -34,7 +34,11 @@ The engine learned from other people's listening. Then it guessed the next song 
 
 ## Run it
 
-You need Node 22.19 or newer.
+You need Git and Node 22.19 or newer.
+
+```bash
+git clone https://github.com/JASHD12/song-next-door && cd song-next-door
+```
 
 ```bash
 npm ci && npx playwright install chromium
@@ -53,6 +57,8 @@ npm run check
 The cleaned listening data (`data/`) is not in this repo. To make it again, follow the steps at the top of `engine/nextsong/__main__.py`: about two hours, 12 GB of downloads and 16 GB of memory. The website runs without it.
 
 [docs/OWNER.md](docs/OWNER.md) says how to put the site online, and [HANDOVER.md](HANDOVER.md) explains every part.
+
+Found a wrong song, a strange pick or a fault? Please [open an issue](https://github.com/JASHD12/song-next-door/issues).
 
 ## Thanks and licence
 
