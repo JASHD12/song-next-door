@@ -7,6 +7,8 @@ export default defineConfig({
     projects: [
       // Search and ranking: plain functions, checked against check/*.json.
       { test: { name: "site", include: ["site/test/*.spec.ts"], environment: "node" } },
+      // The report and the launch check.
+      { test: { name: "tools", include: ["tools/test/*.spec.ts"], environment: "node" } },
       // The small server, inside Cloudflare's own runtime.
       {
         plugins: [

@@ -6,12 +6,16 @@
   "engines": { "node": ">=22.19" },
   "scripts": {
     "check": "npm run typecheck && npm test && npm run build && npm run dryrun && npm run e2e",
-    "typecheck": "tsc -p site && tsc -p worker",
+    "typecheck": "tsc -p site && tsc -p worker && tsc -p tools",
     "test": "vitest run",
     "build": "vite build",
     "dryrun": "wrangler deploy --dry-run",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --test-scheduled",
-    "e2e": "node e2e/run.cjs"
+    "e2e": "node e2e/run.cjs",
+    "launch-check": "node tools/launch-check.ts",
+    "deploy": "npm run check && npm run launch-check && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy-without-clips": "npm run launch-check && vite build --mode without-clips && wrangler deploy",
+    "report": "node tools/report.ts"
   },
   "dependencies": {
     "preact": "11.3.0"
