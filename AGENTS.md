@@ -1,0 +1,7 @@
+# For any agent working in this repo
+
+1. Read `HANDOVER.md` before you change anything. Section 2 has the rules that never bend. Section 3 says who decides what.
+2. Work through its section 9 one step at a time. Run `npm run check` before every commit. If a part cannot run on your machine, say which one and why.
+3. Files marked "Final" in its section 4 stay as they are, unless you find a real bug. Then write the failing test first.
+4. Write what you assumed or did not check into `docs/NOTES.md`.
+5. When you learn something the next agent needs, add it to `HANDOVER.md` in the section it belongs to.

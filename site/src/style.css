@@ -1,0 +1,6 @@
+/* Yatra One (OFL, see /fonts/OFL.txt) is only for the name, song titles and big headings. Everything else uses the phone's own font. */
+@font-face { font-family: "Yatra One"; src: url("/fonts/yatra-one-latin.woff2") format("woff2"); font-display: swap; unicode-range: U+0000-02FF, U+2000-206F, U+20A0-20CF; }
+@font-face { font-family: "Yatra One"; src: url("/fonts/yatra-one-hindi.woff2") format("woff2"); font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+A830-A839, U+A8E0-A8FF; }
+
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+h1 { font-family: "Yatra One", system-ui, sans-serif; font-weight: 400; }

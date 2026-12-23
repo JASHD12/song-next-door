@@ -1,0 +1,31 @@
+{
+  "name": "song-next-door",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "check": "npm run typecheck && npm test && npm run build && npm run dryrun && npm run e2e",
+    "typecheck": "tsc -p site && tsc -p worker",
+    "test": "vitest run",
+    "build": "vite build",
+    "dryrun": "wrangler deploy --dry-run",
+    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --test-scheduled",
+    "e2e": "node e2e/run.cjs"
+  },
+  "dependencies": {
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@preact/preset-vite": "2.10.6",
+    "@types/node": "^22",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

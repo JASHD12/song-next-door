@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+*.log
+__pycache__/
+.venv/
+.ruff_cache/
+.pytest_cache/
+# Public files that "python -m nextsong fetch" downloads. raw/listener_key must never leave this machine.
+/raw
+# The listening data stays out of any public repo.
+/data/
