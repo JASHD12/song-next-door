@@ -2,8 +2,9 @@
 import type { Env } from "./env.ts";
 import { json } from "./reply.ts";
 
-const CHART = "https://rss.applemarketingtools.com/api/v2/in/music/most-played/100/songs.json";
+const CHART = "https://rss.marketingtools.apple.com/api/v2/in/music/most-played/100/songs.json";
 const LOOKUP = "https://itunes.apple.com/lookup?country=IN&id=";
+const AGENT = "song-next-door/1.0"; // Apple's chart answers 400 to a call without a name, and Cloudflare sends none by itself
 const DAY = 86_400_000;
 const KEEP_SONGS = 60 * DAY;
 const KEEP_EVENTS = 180 * DAY;
@@ -31,8 +32,8 @@ type Fetch = (address: string, init: RequestInit) => Promise<Response>;
 
 /** Reads JSON within the time limit, answer and body together. */
 async function read(get: Fetch, address: string): Promise<unknown> {
-  const reply = await get(address, { signal: AbortSignal.timeout(PATIENCE), headers: { accept: "application/json" } });
-  if (!reply.ok) throw new Error(`Apple answered ${reply.status}`);
+  const reply = await get(address, { signal: AbortSignal.timeout(PATIENCE), headers: { "user-agent": AGENT } });
+  if (!reply.ok) throw new Error(`${new URL(address).hostname} answered ${reply.status}`);
   return reply.json();
 }
 

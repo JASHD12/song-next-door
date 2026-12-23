@@ -16,9 +16,10 @@ const list = (numbers: number[]) => ({ feed: { results: numbers.map((id) => ({ i
 /** A pretend Apple. A number is answered as that status, an Error as a failed call. */
 function apple(chart: unknown, details: unknown) {
   const calls: string[] = [];
-  const get = async (address: string) => {
+  const get = async (address: string, init: RequestInit) => {
     calls.push(address);
-    const answer = address.startsWith("https://rss.applemarketingtools.com/") ? chart : details;
+    if (!new Headers(init.headers).get("user-agent")) return new Response("Bad Request", { status: 400 }); // the real one does that
+    const answer = address.startsWith("https://rss.marketingtools.apple.com/") ? chart : details;
     if (answer instanceof Error) throw answer;
     if (typeof answer === "number") return new Response("no", { status: answer });
     return typeof answer === "string" ? new Response(answer) : Response.json(answer);
