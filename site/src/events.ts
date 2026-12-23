@@ -16,8 +16,10 @@ export interface Tap {
   version: string;
 }
 
-/** A random number for this page load. A reload makes a new one. */
-const sid = crypto.randomUUID();
+/** A random number for this page load. A reload makes a new one. Not crypto.randomUUID(): browsers have that only on https addresses. */
+const sid = [...crypto.getRandomValues(new Uint8Array(16))]
+  .map((byte, i) => (i === 6 ? (byte & 15) | 64 : i === 8 ? (byte & 63) | 128 : byte).toString(16).padStart(2, "0"))
+  .join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
 
 export function send(tap: Tap): void {
   // keepalive: the tap may lead away from the page

@@ -700,6 +700,19 @@ async function serverTests() {
     assert.equal((await dealt(page)).length, 5);
   });
 
+  await test("16b", "on an address without https, where browsers leave out some functions, the page works and votes are kept", async ({ page, tap }) => {
+    const sent = [];
+    page.on("request", (q) => { if (q.url() === `${base}/api/event`) sent.push(JSON.parse(q.postData()).sid); });
+    await page.addInitScript(() => { delete Crypto.prototype.randomUUID; delete Navigator.prototype.clipboard; delete Navigator.prototype.share; });
+    await page.goto(`${base}/?song=${TUM_HI_HO}`, { timeout: 10_000 });
+    await page.locator(".card h3").first().waitFor({ timeout: 10_000 });
+    await tap(cards(page).nth(1).getByRole("button", { name: "Like" }));
+    await tap(board(page).getByRole("button", { name: "Share" }));
+    await page.getByText("Copy this link:").waitFor();
+    await page.waitForLoadState("networkidle");
+    assert.equal(sql(`SELECT count(*) AS n FROM events WHERE sid = '${sent[0]}'`)[0].n, 1);
+  });
+
   await test("17b", "with our own server down everything else works, and nothing looks broken", async ({ page, tap }) => {
     await page.route("**/api/**", (route) => route.abort());
     await page.goto(base);

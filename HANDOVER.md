@@ -283,7 +283,7 @@ Body, at most 1,024 bytes of JSON:
 {"sid": "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11", "kind": "like", "from": 1635014240, "to": 1073359419, "card": 3, "src": "engine", "version": "bd153cd3b3"}
 ```
 
-- `sid`: `crypto.randomUUID()`, made once per page load, kept in memory only.
+- `sid`: a random UUID, made once per page load and kept in memory only. Made with `crypto.getRandomValues`: browsers have `crypto.randomUUID` only on https addresses.
 - `kind`: `like`, `skip`, `clip` or `open`. `src`: `engine`, `new` or `popular`, as returned by `five`.
 - `from`: the song on screen. `to`: the song on the card. `card`: its place on the page, 1 to 5, after shuffling.
 - The browser sends it with `fetch(…, {method: "POST", keepalive: true})` and ignores the answer.
