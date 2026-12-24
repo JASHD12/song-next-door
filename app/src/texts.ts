@@ -233,7 +233,7 @@ export const SETTINGS = {
   licences: "Licences",
   contact: "Contact",
   contactHint: "Opens a public page. Everybody can read what stands there.",
-  version: (version: string, build: number) => `Version ${version}, build ${build}`,
+  version: (version: string, build: number) => `Version ${version}${build ? `, build ${build}` : ""}`,
   changed: (day: string) => `Last changed on ${day}`,
 } as const;
 
