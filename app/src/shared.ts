@@ -2,6 +2,7 @@
 export * from "../../site/src/address.ts";
 export * from "../../site/src/fold.ts";
 export * from "../../site/src/library.ts";
+export * from "../../site/src/list-link.ts";
 export * from "../../site/src/lists.ts";
 export * from "../../site/src/memory.ts";
 export * from "../../site/src/rank.ts";

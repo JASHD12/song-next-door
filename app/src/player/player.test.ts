@@ -46,6 +46,7 @@ function phone(on = true) {
     settings, heard, store, artists, clips, time, made, start,
     /** The catalogue has only these songs from now on */
     catalogue: (...songs: number[]) => { artists.songs = SONGS.filter((_, i) => songs.includes(i + 1)); tell(watchers.artists); },
+    renamed: (to: (title: string) => string) => { artists.songs = SONGS.map((song) => ({ ...song, title: to(song.title) })); tell(watchers.artists); },
   };
 }
 
@@ -426,9 +427,10 @@ describe("test 38: a song that cannot be played", () => {
 
   it("one whose file is gone is passed over, and the count begins anew with every song that plays", () => {
     begun();
-    for (let i = 0; i < 2; i++) { player.next(); sound.gone(); sound.runs(1); }
-    expect([both(), player.now?.error]).toEqual(["Five playing, then ", ""]);
-    expect(here.heard).toEqual(["One", "Three", "Five"]);
+    player.setRepeat("all");
+    for (let i = 0; i < 4; i++) { player.next(); sound.gone(); sound.runs(1); }
+    expect([both(), player.now?.error]).toEqual(["Four playing, then Five", ""]);
+    expect(here.heard).toEqual(["One", "Three", "Five", "Two", "Four"]);
   });
 
   it("three in a row that are gone, and it stops and says so", () => {
@@ -510,6 +512,12 @@ describe("the catalogue changes while the app runs", () => {
     player.pause();
     here.catalogue(1, 2);
     expect([player.now?.title, player.now?.playing, titles()]).toEqual(["Two", false, ""]);
+  });
+
+  it("a new title is shown at once", () => {
+    begun();
+    here.renamed((title) => `${title}!`);
+    expect([player.now?.title, titles(), sound.loads]).toEqual(["One!", "Two! Three! Four! Five!", 1]);
   });
 
   it("without any song there is no player any more", () => {
