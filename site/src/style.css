@@ -146,7 +146,7 @@ button { cursor: pointer; }
 .later { grid-row: clip; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .later button { padding: 0 .125rem; border: 2px solid var(--on-wall); border-radius: .25rem; background: none; font-size: .95rem; font-weight: 600; }
 .later [aria-disabled] { border-color: transparent; cursor: default; }
-.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 600; }
+.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 600; } /* where these buttons are, for the song in the dock */
 
 /* The next songs */
 h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
@@ -245,7 +245,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
-.panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - .5rem); border-top: 3px solid var(--ink); }
+.panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - 3.5rem); border-top: 3px solid var(--ink); } /* the page's top row stays free, for a tap beside it */
 
 /* Up next */
 .queue > div { padding: .5rem var(--pad) .75rem; }
@@ -311,7 +311,9 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .ask p + p { margin-top: .5rem; }
 .ask ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-bottom: .5rem; }
 .ask a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
-.answers { display: flex; flex-wrap: wrap; gap: .5rem; }
+.answers { display: flex; flex-wrap: wrap; gap: .5rem; animation: unread .8s; }
+/* Takes no tap for the first half of that time: it could be the second one of a double tap on "Full song", which stood in the same place */
+@keyframes unread { from { pointer-events: none; } }
 .answers .button { flex: 1 1 auto; padding-inline: .9rem; }
 
 /* As high as its links: the sentence beside them breaks into two lines where the window is narrow */
@@ -561,7 +563,13 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* </wnumbers> */
 
 /* <wsleep> */
-
+.moon { flex: none; fill: currentcolor; }
+.sleep .choices { margin: .1rem 0 .5rem; }
+.sleep .choices [aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.fold { fill: none; stroke: currentcolor; stroke-width: 3; }
+[aria-expanded="true"] > .fold { transform: scaleY(-1); }
+.check .moon { width: 1.6rem; height: 1.6rem; padding: .1rem; }
+.facts .moon { width: .95em; height: .95em; margin-inline-end: .3em; vertical-align: -.12em; }
 /* </wsleep> */
 
 /* <wsearch> */
