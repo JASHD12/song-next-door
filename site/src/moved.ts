@@ -1,5 +1,4 @@
 // Some songs had a wrong Apple number until it was corrected: `moved` in songs.json. What a visitor kept before still has it.
-// This is a file of its own, loaded together with the songs, because the first view does not need it.
 import type { Going } from "./going-on.ts";
 import type { OwnList, Saved } from "./mine.ts";
 

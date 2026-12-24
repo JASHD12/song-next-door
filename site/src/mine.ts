@@ -134,7 +134,7 @@ export class Own {
   private text: string | null | undefined;
   /** It has a yes in it */
   private held = false;
-  /** Gives songs that had a wrong number the right one: moved.ts, which comes with the songs */
+  /** Gives songs that had a wrong number the right one: moved.ts */
   renumber: Renumber = (things) => things;
 
   /** tell: something has changed, so draw. */

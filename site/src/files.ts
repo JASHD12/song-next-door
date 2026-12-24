@@ -28,10 +28,7 @@ export class Files {
   async library(again: boolean): Promise<Library> {
     const { version } = await read<{ version: string }>("/data/version.json", again ? { cache: "no-cache" } : {});
     this.folder = `/data/${version}`;
-    const [file, { renumber }] = await Promise.all([read<SongFile>(`${this.folder}/songs.json`), import("./moved.ts")]);
-    const lib = await openLibrary(file, new Map(), rest);
-    lib.renumber = renumber(lib.shop.moved);
-    return lib;
+    return openLibrary(await read<SongFile>(`${this.folder}/songs.json`), new Map(), rest);
   }
 
   /** Loads the lists of next songs that these songs need. Every file is loaded once, unless loading failed. */

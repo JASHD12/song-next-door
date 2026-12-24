@@ -14,6 +14,7 @@ import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
 import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
+import { renumber } from "./moved.ts";
 import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
 import type { Answers } from "./taste.ts";
@@ -543,7 +544,7 @@ export class Page {
   private takeUp(lib: Library): void {
     const { listening, own } = this;
     if (!own) return;
-    if (lib.renumber) own.know(lib.renumber);
+    own.know(renumber(lib.shop.moved));
     this.stopped = own.mine.going ?? null;
     const visit = this.stopped?.visit;
     if (visit && goesOn(visit)) this.resume(visit);

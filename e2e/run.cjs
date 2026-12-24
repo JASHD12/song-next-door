@@ -1770,7 +1770,9 @@ async function lookTests() {
   });
 
   await test(25, "every song has a page of its own, and says there what a chat shows of its link", async ({ page }) => {
-    assert.equal(songPages.size, file.songs.length);
+    assert.equal(songPages.size, file.songs.length + file.moved.length);
+    // A song that had a wrong number stands at its old address too
+    for (const [old, now] of file.moved) assert.equal(readFileSync(path.join(PLAIN.folder, `${songPages.get(old)}.html`), "utf8"), readFileSync(path.join(PLAIN.folder, `${songPages.get(now)}.html`), "utf8"));
     const meta = (html, name) => new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`).exec(html)?.[1];
     const reply = await page.request.get(base + songPages.get(TUM_HI_HO));
     const html = await reply.text();
