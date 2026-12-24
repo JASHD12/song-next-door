@@ -35,6 +35,9 @@ module.exports = async (kit) => {
     await field.press("Enter");
     assert.equal(await row("Road trip").getAttribute("aria-checked"), "true");
     assert.match(await row("Road trip").textContent(), /Added$/);
+    // Not by the colour alone: there is a tick in the box.
+    const tick = await row("Road trip").locator(".box").evaluate((e) => getComputedStyle(e, "::after").width);
+    assert(parseFloat(tick) > 15, `the tick is ${tick} wide`);
     await sheet.locator("[role=status]", { hasText: "Added to the new list Road trip." }).waitFor({ state: "attached" });
     const id = Number((await focused(page)).replace("into-", ""));
     assert(id > 0, "the reading position is at the new list");

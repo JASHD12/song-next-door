@@ -433,7 +433,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 .into h3 { padding-inline: var(--pad); font-weight: 700; }
 .into .check { width: 100%; padding-inline: var(--pad); gap: .75rem; text-align: start; }
 .into .check:focus-visible { outline-offset: -3px; }
-.into .check > .box { place-items: center; line-height: 1; }
+.into .check:not([role]) > .box { place-items: center; line-height: 1; } /* the plus. A tick would shrink to nothing */
 .into .all { max-height: 15.25rem; overflow-y: auto; }
 .into .count { flex: none; margin-inline-start: auto; color: var(--quiet); font-weight: 400; font-size: .9rem; }
 .into .naming { padding: .5rem var(--pad); }
