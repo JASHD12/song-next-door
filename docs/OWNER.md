@@ -41,7 +41,9 @@ CREATE INDEX events_at ON events (at);
 CREATE TABLE new_songs (id INTEGER PRIMARY KEY, title TEXT NOT NULL, credit TEXT NOT NULL, album TEXT NOT NULL, year INTEGER NOT NULL, genre TEXT NOT NULL, explicit INTEGER NOT NULL, place INTEGER NOT NULL, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL);
 CREATE INDEX new_songs_last ON new_songs (last_seen);
 CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);
-INSERT INTO d1_migrations (name) VALUES ('0001_start.sql');
+CREATE TABLE wrong_videos (id INTEGER PRIMARY KEY, sid TEXT NOT NULL, song_id INTEGER NOT NULL, video TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (sid, song_id, video));
+CREATE INDEX wrong_videos_at ON wrong_videos (at);
+INSERT INTO d1_migrations (name) VALUES ('0001_start.sql'), ('0002_wrong_videos.sql');
 ```
 
 4. Give the agent the **database ID** and the name from step 2. Neither is secret. The agent puts the ID into `wrangler.jsonc` and `https://song-next-door.<name>.workers.dev` into `ADDRESS` in `site/src/settings.ts`, runs all tests and pushes to GitHub.
@@ -88,7 +90,7 @@ npm run report
 Look at 900 ratings. If it says "No clear difference", look once more at 1,800, and then stop. Until then, say nothing in public about how much people like the picks.
 
 ## 7. Later
-- **Full songs on the page** are switched off until there is a list of videos (step 11 in section 9 of `HANDOVER.md`). For that list you will need a free Google key, made in a Google account of its own. Every click will stand here then. Until then "Full song" opens the other music apps.
+- **Full songs on the page** are switched off until there is a list of videos. Section 9 says how to make it. Until then "Full song" opens the other music apps.
 - **Apple objects?** In Cloudflare, open the Worker, **Settings**, **Build**, **Build variables and secrets**. Add `VITE_CLIPS` with the value `off`, and retry the last build. All clips and covers are gone when it is done. To bring them back, delete that variable. From your own computer, `npm run deploy-without-clips` does the same. Then answer Apple.
 - **YouTube objects?** The same way, with `VITE_FULL` in place of `VITE_CLIPS`. Its player is gone, and every word about it. Picks, clips and lists stay. From your own computer, `npm run deploy-without-full-songs` does the same. Then answer YouTube.
 - **Google.** The song pages ask search engines to stay out until the site has its own address. With a `.com` (about $11 a year at Cloudflare) the agent can open the first 1,500. See section 10 of `HANDOVER.md`.
@@ -166,6 +168,47 @@ Ask for somebody who works with music rights in India. Bring `HANDOVER-APP.md`, 
 | **IPRS, only if the lawyer says it is needed** | At least 1.5 paisa a play, plus a yearly minimum that I do not know. For a similar kind of service it is ₹15 lakh |
 
 The app earns nothing, because it has no adverts and no payment. So keep its costs near ₹0, and do not count on it for a salary.
+
+## 9. Full songs: the list of videos
+Without this list the site works, but plays no full songs.
+
+**The Google key: once, about 10 minutes**
+1. Make a **new Google account** only for this site. If YouTube ever finds its rules broken, it may close the account behind the key.
+2. In the [Google Cloud console](https://console.cloud.google.com/cloud-resource-manager), select **Create project**, give it a name and select **Create**.
+3. Open **APIs & Services**, then **Library**. Search for **YouTube Data API v3**, open it and select **Enable**.
+4. Open **Credentials**, then **Create credentials**, then **API key**. Under the API restrictions choose only **YouTube Data API v3**. Select **Create** and copy the key.
+
+If Google asks for a card or a billing account, stop there and tell the agent. I did not find it in Google's pages for this service. The key is a secret: never put it into a chat, a file or a message.
+
+**The list: once a month, on your computer, in the project folder**
+
+On a Mac or Linux. Paste the key when the line waits, then press Enter. It is not shown:
+
+```bash
+read -rs YOUTUBE_KEY && export YOUTUBE_KEY && npm run videos
+```
+
+On Windows, in PowerShell:
+
+```powershell
+$env:YOUTUBE_KEY = Read-Host "Key"; npm run videos
+```
+
+If it says "Not done yet", run it again the next day. It goes on where it stopped, and finds more songs each day.
+
+**Before the first time online:** open `raw/youtube/check.tsv`. It holds 200 matches drawn at random, each with a link. Listen to the first 30. An agent can compare the titles of all 200, and at least 196 must be right. Wrong ones go into `tools/wrong-videos.tsv`.
+
+**Then put it online** from your computer:
+
+```bash
+npm run deploy
+```
+
+**Switch off Cloudflare's automatic build first,** in the Worker under **Settings**, **Build**: disconnect the repo. The list is not on GitHub, because YouTube allows nobody to keep it longer than 30 days. So an automatic build would take full songs off again.
+
+After 30 days without a new list, full songs switch themselves off. `npm run report` shows which videos your visitors called wrong.
+
+**Before you promote the site widely,** ask YouTube for its [compliance audit](https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits), its official check of whether a site is allowed.
 
 ## Money
 Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional: a `.com` costs about $11 a year.

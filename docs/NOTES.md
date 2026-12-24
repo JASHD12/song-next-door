@@ -2,6 +2,13 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, step 11: not checked: the real YouTube service, because there is no key yet. `tools/youtube.ts` was only tried with a pretend one, so the first real run may show surprises. The matching never saw real descriptions, only titles and channels.
+- 2026-12-24, step 11: "Topic" channels have no readable list of uploads: their lists answered 404 for 6 of 6, a label's list 200. So their videos come only from searches, 100 a day. The plan had hoped for more.
+- 2026-12-24, step 11: assumed: 54 channels are enough to begin with. Each number was compared with YouTube's name for it. Whether each owns all of its uploads was not checked.
+- 2026-12-24, step 11: decided: with full songs the site goes online from the owner's computer, because the list is not on GitHub. The words in Cloudflare's settings for disconnecting a repo, and whether Google wants a card for the key, were not checked.
+- 2026-12-24, step 11: 54 of 55 browser tests pass. 4b (Share) fails, also without step 11. It is being repaired on the common branch.
+- 2026-12-24, step 11: browser test 28 found that one more row in "More" fills a phone's window down to the player, so that no tap beside the panel closes it. So "Wrong video?" stands in one row with "Close". Whoever adds a part there should watch its height.
+- 2026-12-24, step 11: "Wrong video?" stands only in "More" of the song that plays. Two page loads must name a video before the report lists it: a guess.
 - 2026-12-24, better picks, ended: chart clues and 634 songs are in the site's files, version `3895d7bb42`. Numbers: `RESULTS.md`, "Better picks". `docs/results.json` is unchanged: it holds the final test of engine 1, whose 12,000 lists are still the same. `make -C engine check` was not run: it compares with the original `data/`, which is not on this machine.
 - 2026-12-24, better picks, not checked: if the languages of the 634 songs are right. I read the list by singer and corrected 12 songs in `labels.tsv`, but I am no native speaker. Unsure: "Bairan" (Shakir Khan), "Vaa Poruluya" (Mime Ramdas), "Andhaala nadhive" (Haricharan), "Manase" (Amrit Ramnath). Also not checked: if their clips play the right recording.
 - 2026-12-24, better picks, assumed: Kannada, Marathi, Bengali and Haryanvi keep the buttons they had before, although they have many more songs now. Bhojpuri and Gujarati would have got new ones, so they wait for a native speaker (`words.ts`, `NOT_JUDGED`).
@@ -87,6 +94,8 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-23, step 1: this machine must not call anything but npm and PyPI, so the local Cloudflare tools ran with `CLOUDFLARE_CF_FETCH_ENABLED=false`, `WRANGLER_SEND_METRICS=false` and `WRANGLER_SEND_ERROR_REPORTS=false`.
 
 ## Reports to the owner
+
+**Step 11, the list of videos.** Works: the tool that finds the right YouTube video for each song, "Wrong video?" in the player, and the report about it. Tried with a pretend YouTube, and the matching on 1,192 real titles. Not checked: the real service, which needs your free Google key (`docs/OWNER.md`, section 9). Next: the key and the first run.
 
 **Better picks (24 December 2026).** Works: better picks for new chart songs, 5.19% right instead of 4.91%, and far fewer in another language; 634 more songs in Haryanvi, Kannada, Marathi, Bengali, Bhojpuri, Gujarati, Assamese and Rajasthani. Tried without success: two other models, a learned blend, and a listener's own taste. Not checked: the languages of the new songs by native speakers. Next: the taste test and the launch by the owner. Real taps will teach more than another model.
 

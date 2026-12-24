@@ -243,6 +243,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem var(--pad) 0; }
 .panel ul .button { width: 100%; min-height: 3.5rem; padding-inline: .5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.panel .ends { display: flex; }
 .panel .close[aria-disabled="true"] { text-decoration: none; cursor: default; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */

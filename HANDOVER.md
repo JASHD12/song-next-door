@@ -2,7 +2,7 @@
 
 Prepared 23 December 2026. Changed on 24 December 2026: new look, a page for every song, lists of films and singers; and, as the owner approved them, rules 12 and 13 and steps 8 to 13 (full songs, queue, playlists). This file is complete on its own. If anything you were told earlier differs, follow this file.
 
-**Status.** Steps 1 to 7 are built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. Steps 8 to 10 are built too: the rules, the player and the queue for full songs. Their tests use a pretend YouTube. Steps 11 to 13 are open (section 9). The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip. The website is not online: there is no Cloudflare account or web address yet. The owner can put it online at any time with `docs/OWNER.md`. Without a list of videos (section 5) the build leaves full songs out by itself, so nobody gets them before step 11.
+**Status.** Steps 1 to 7 are built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. Steps 8 to 10 are built too: the rules, the player and the queue for full songs. Their tests use a pretend YouTube. Step 11 is built and tested with a pretend YouTube, but has not run yet, because it needs the owner's Google key. Steps 12 and 13 are open (section 9). The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip. The website is not online: there is no Cloudflare account or web address yet. The owner can put it online at any time with `docs/OWNER.md`. Without a list of videos (section 5) the build leaves full songs out by itself, so nobody gets them before the first run of `npm run videos`.
 
 **New on 24 December 2026.** The owner wants better picks with the help of ML, still free. The plan, with its open steps, is `docs/ML-PLAN.md`. Built so far: learned clues for chart songs and 634 more songs for thin languages. The gain is small, and most other ideas did not help (`docs/RESULTS.md`). The launch does not wait for the rest.
 
@@ -131,6 +131,9 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/src/app.tsx`, `search-box.tsx`, `start.tsx`, `list.tsx`, `song.tsx`, `cards.tsx`, `apple-parts.tsx`, `panel.tsx`, `words.ts`, `style.css` | How it looks and what it says | Built |
 | `site/src/videos.ts` | Which YouTube video belongs to which song, and until when we may use that | Built |
 | `site/src/video.ts`, `queue.ts`, `listening.ts` | YouTube's player through its documented script; the queue as plain functions; what happens when a song ends or fails | Built |
+| `tools/match.ts` | Does this video belong to a song of ours? Plain functions. Section 7.11 | Built. After a change count up `RULES` in `youtube.ts` |
+| `tools/youtube.ts`, `videos.ts` | Collects the list of videos; the command around it, with network and files | Built. Not yet tried with the real YouTube |
+| `tools/channels.tsv`, `wrong-videos.tsv` | The channels that count; the videos that must not be used for a song | Add to them |
 | `site/src/dock.tsx`, `up-next.tsx`, `sheet.tsx` | The dock with its notice, and the buttons "Full song", "More", "Play next" and "Add to queue"; the list "Up next"; the frame that both "More" and "Up next" use | Built |
 | `site/src/mine.ts` | The one record that stays on the visitor's device | Built. Step 12 adds to it |
 | `site/public/youtube-icon.svg` | YouTube's own icon file for small use | Never change or redraw it |
@@ -140,9 +143,10 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/public/apple-music-badge.svg` | Apple's own badge file | Never change or redraw it |
 | `site/public/fonts/` | Anek Latin at one weight, from narrow to wide letters, for titles. `sign.ts` knows the width of each letter, so a new font file needs new numbers there | Final |
 | `worker/src/body.ts`, `env.ts` | Safe reading of a request body; the names of the server's tools | Final |
-| `worker/src/index.ts`, `event.ts`, `chart.ts`, `reply.ts` | The server: its addresses, votes, chart songs and the daily job | Built |
-| `tools/compare.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
-| `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add `0002_….sql` |
+| `worker/src/index.ts`, `tap.ts`, `event.ts`, `wrong.ts`, `chart.ts`, `reply.ts` | The server: its addresses, the checks of every tap, votes, wrong videos, chart songs and the daily job | Built |
+| `tools/compare.ts`, `reported.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
+| `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add a new file |
+| `worker/migrations/0002_wrong_videos.sql` | The table of 8.5 | The same. The owner's guide holds both as text to paste, so a new table belongs there too |
 | `e2e/run.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is made up |
 | `HANDOVER-APP.md` | The plan for the phone app, step by step | Keep it correct |
@@ -161,7 +165,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 
 `npm run dev` builds the site and starts it with a local database at http://localhost:8787. Wrangler prints an advert for a tool called `cf`; ignore it.
 
-To see full songs before step 11, write a small `site/public/data/videos.json` by hand, in the shape of section 5 and with today's date. Then the build switches them on by itself, and the real YouTube plays them.
+To see full songs without a Google key, write a small `site/public/data/videos.json` by hand, in the shape of section 5 and with today's date. Then the build switches them on by itself, and the real YouTube plays them.
 
 ---
 
@@ -172,7 +176,7 @@ To see full songs before step 11, write a small `site/public/data/videos.json` b
 - **`/data/version.json`** → `{"version": "…"}`. Browsers keep it for five minutes. Everything else sits under `/data/<version>/` and never changes, so a page never mixes two versions. The engine keeps the version before the newest one for visitors who still have it open.
 - **`/data/<version>/songs.json`** (910 KB, 378 KB compressed): 12,634 songs, 6,695 films and albums, 4,803 singers. The first 12,000 are the best known; the 634 behind them belong to languages that have few. `clues` holds the learned factors for chart songs, in thousandths. Films and singers are lists; each song points to places in them. Year 0 means unknown. Language `""` means "Other".
 - **`/data/<version>/next/<n>.json`** (about 25 KB compressed), where n is the Apple song number modulo 256: the 100 best next songs of each song, as `[row, score, reason]`.
-- **`/data/videos.json`** (about 100 KB compressed, not in git) → `{"version": "…", "made": "2026-12-24", "videos": ["…", "", …]}`: for each row of `songs.json` the song's video at YouTube, or `""`. `npm run videos` makes it (step 11). It stands outside the versions, because it is made anew every month. `fresh` in `site/src/videos.ts` says if it may be used: it must belong to the same version of the songs, and be less than 30 days old. The build looks at it too. Without a fresh list it leaves full songs out, on the plain pages as well.
+- **`/data/videos.json`** (about 100 KB compressed, not in git) → `{"version": "…", "made": "2026-12-24", "videos": ["…", "", …]}`: for each row of `songs.json` the song's video at YouTube, or `""`. `npm run videos` makes it (7.11). It stands outside the versions, because it is made anew every month. `fresh` in `site/src/videos.ts` says if it may be used: it must belong to the same version of the songs, and be less than 30 days old. The build looks at it too. Without a fresh list it leaves full songs out, on the plain pages as well.
 
 ---
 
@@ -360,6 +364,20 @@ Three plain pages, `/about`, `/privacy` and `/terms`, with the same header and f
 - **While the page is hidden no new song begins.** It begins when the visitor is back. YouTube forbids players that go on in the background.
 - **"Up next"** stands above the dock and changes with every song. It lists the songs to come, our picks with their reasons. A tap on a song plays it. Each has "Remove", and all but the first have "Up". Above them: the switch "Keep playing similar songs", "Repeat" (off, all songs, this song) and, from two own songs on, "Shuffle". The page itself never moves when a song changes.
 
+### 7.11 The list of videos
+`npm run videos` asks YouTube and writes `/data/videos.json` (section 5). It needs a Google key in `YOUTUBE_KEY` (rule 9). `docs/OWNER.md`, section 9, has every click.
+
+- **1. The uploads of the channels** in `tools/channels.tsv`, 50 for one unit. Only channels that own their songs belong there: others copy a label's titles word for word.
+- **2. The details** of the best video of each song. YouTube must say of it: may be embedded, public, not made for children, no age limit, plays in India, not live, 1.5 to 12 minutes long. If not, the next one is asked about. Its title and text are matched again.
+- **3. At most 100 searches a day** for the best-known songs that have none. This is the only way to YouTube's "Topic" channels: they have no readable list of uploads.
+- **Limits:** 10,000 units a day, of which 1,500 are kept back so that each run can end with a list. When they are spent, run it again the next day; YouTube's day begins at midnight in California. A run that finds nothing never replaces an older list.
+- **What is kept:** `raw/youtube/state.json`, not in git. Everything from YouTube is deleted there after 30 days. Channels are read again after 20 days, a search is repeated after 90. After new songs, or a new number in `RULES`, all channels are read again.
+- **A match** (`match.ts`) needs the title at the start of the unexplained part of the video's title, **and** the film or a singer. A title that is spelled differently or goes on needs both. "Remix", "cover", "live" and their like stand in both titles or in neither. Another film, another known singer or another language that is named: no. If two songs fit, neither gets the video.
+- **Order:** sure matches first, then lyric videos, "Topic" uploads and film videos, because still pictures need less data.
+- **The check by hand:** each run writes `raw/youtube/check.tsv` with 200 matches drawn at random. At least 196 must be right. Wrong ones go into `tools/wrong-videos.tsv`.
+- **"Wrong video?"** stands in "More" of the song that plays, and only there. A tap sends song and video to our server (8.5) and turns into a thank you.
+- **When full songs are off,** the build deletes `videos.json` from what it writes.
+
 ---
 
 ## 8. The server
@@ -401,7 +419,7 @@ Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in th
 2. Read the details of all of them in one call: `https://itunes.apple.com/lookup?id=<numbers>&country=IN`. Keep results with `kind` = `song`. Both calls send `User-Agent: song-next-door/1.0`: without one the chart answers 400, and Cloudflare sends none by itself.
 3. If either call fails, takes longer than 15 seconds, or gives fewer than 50 usable songs: keep yesterday's list and write one line to the log with the reason.
 4. Otherwise save each song: `trackId`, `trackName`, `artistName` → credit, `collectionName` → album (empty if missing), year of `releaseDate`, `primaryGenreName` → genre, `trackExplicitness` = `explicit`, place on the chart, last seen now. A song that is already there gets the new place and `last_seen`; `first_seen` stays. Cut every text at 300 characters.
-5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago and events older than 180 days.
+5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago and events and reports of wrong videos older than 180 days.
 
 Try it locally: start `npx wrangler dev --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+21+*+*+*"`. That makes two real calls to Apple. (`/__scheduled` does not work here, because everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead.
 
@@ -422,11 +440,21 @@ Why 900: in simulations with four or five ratings per visitor, 900 ratings found
 
 Put the sums in one function without network or files, and test it with made-up votes.
 
+`npm run report` also lists the videos that at least two page loads called wrong, each with a line to copy into `tools/wrong-videos.tsv` (`reported.ts`).
+
+### 8.5 `POST /api/wrong`
+
+```json
+{"sid": "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11", "song": 1073359419, "video": "Umqb9KENgmk"}
+```
+
+`song` is an Apple song number, `video` eleven letters, digits, `-` or `_`. The checks, their order and the answers are those of 8.1, because both use `tap.ts`. A wrong body gives 400 `{"error":"bad_wrong"}`. The two limits count together with the taps on cards. One page load has one voice for each song and video. Never use these reports without listening: anybody can send them.
+
 ---
 
 ## 9. Steps
 
-**Steps 1 to 7 were built on 23 December 2026, steps 8 to 10 on 24 December.** Steps 11 to 13 come next, in this order. The steps of `docs/ML-PLAN.md` are open too. They have gates of their own, and step 4 there waits for step 12 here. The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
+**Steps 1 to 7 were built on 23 December 2026, steps 8 to 11 on 24 December.** The first real run of step 11 waits for the owner's key. Steps 12 and 13 come next. The steps of `docs/ML-PLAN.md` are open too. They have gates of their own, and step 4 there waits for step 12 here. The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
 
 One step at a time. After each: run `npm run check`, commit locally, and write the owner three lines: what works now, what you did not check, what comes next. If nobody reads along, collect them in `docs/NOTES.md`.
 
@@ -442,13 +470,13 @@ One step at a time. After each: run `npm run check`, commit locally, and write t
 | 8. Rules for full songs | Rules 12 and 13, Terms, the switch `FULL`, `docs/WHOLE-SONGS.md` | Browser tests 18, 18b and 26 |
 | 9. Player | The dock, the notice, "Full song" and "More" | Browser tests 18c and 27 to 31 |
 | 10. Queue | Next, Back, "Up next", playing on | Browser tests 32 to 34, unit tests of the queue |
-| 11. Videos | `npm run videos`, the list, "Wrong video?" | Unit tests of the matching. 200 drawn matches compared by title and credits, at least 196 right |
+| 11. Videos | `npm run videos`, the list, "Wrong video?" | Unit tests of the matching and of a pretend YouTube, browser test 48. 200 drawn matches compared by title and credits, at least 196 right |
 | 12. Your songs | Likes and lists on the device, sharing a list, a copy as a file | Browser tests 35 to 37 |
 | 13. More ways to find songs | The best of a decade, liked songs, own and shared lists, "Play all", "Shuffle", a mix from likes | Browser tests 38 and 39 |
 
 The new look of 24 December (7.7, a page for every song, lists of films and singers) was no step of its own. Browser tests 2c, 3b to 3d, 11c, 17c, 19b and 21 to 25 came with it.
 
-- **`npm run launch-check`** fails with a clear message for each of: `CONTACT` is empty; the database id in `wrangler.jsonc` is still the made-up one; `data/` or `raw/` is tracked by git. An empty `ADDRESS` is only a reminder, not a failure.
+- **`npm run launch-check`** fails with a clear message for each of: `CONTACT` is empty; the database id in `wrangler.jsonc` is still the made-up one; `data/`, `raw/` or the list of videos is tracked by git; a Google key stands in a file that git tracks. An empty `ADDRESS` is only a reminder, not a failure. So is a list of videos that is missing, belongs to other songs, or is older than 20 days.
 - **`npm run deploy`** runs `check`, then `launch-check`, then the database migrations on the live database, then `wrangler deploy`.
 - **`npm run deploy-without-clips`** is the owner's emergency switch in case Apple objects, **`npm run deploy-without-full-songs`** the one in case YouTube objects. They must be quick: `launch-check`, build with `VITE_CLIPS=off` or `VITE_FULL=off`, `wrangler deploy`.
 - Never run these three yourself. `docs/OWNER.md` tells the owner how. Once Cloudflare is connected to the repo (section 4 there), every push to `main` goes live by itself. So push there only with the owner's yes, and after `npm run check`.
@@ -458,19 +486,9 @@ The new look of 24 December (7.7, a page for every song, lists of films and sing
 
 This is the plan that the owner approved, fitted to the new look. What is built already is described in section 7.
 
-**11. The list of videos.** `npm run videos` = `tools/videos.ts` (asks YouTube and writes the list) and `tools/match.ts` (plain functions without network).
-- **Where it looks:** first the upload lists of about 30 official label channels, named in `tools/channels.tsv`, with the language where a channel has only one. One request brings 50 videos with their full descriptions, but only the newest 20,000 of a channel. Then at most 100 searches a day for the best-known songs still without a video. They also find YouTube's own "Topic" channels, whose upload lists are read too if YouTube allows it (not checked).
-- **Only channels of labels and artists and "Topic" channels count:** other channels copy a label's title word for word.
-- **A match** needs the same title (`fold`, `baseTitle`) and the same film or singer. "Remix", "cover", "reprise", "live", "teaser" and "jukebox" stand in both titles or in neither. No other language of a dubbed film: where title and film exist in two languages, the singer must fit. In doubt: no video.
-- **YouTube must say of each:** may be embedded, not made for children, no age limit, can be played in India, 1.5 to 12 minutes long. Lyric and audio videos come before film videos: they need less data.
-- **Limits:** it stops before YouTube's 10,000 units a day, keeps what it has in `raw/youtube/`, and goes on the next day. It deletes everything older than 30 days (rule 12).
-- The 358 pairs of song and video that Wikidata knows test the matching.
-- **The key** is only in `YOUTUBE_KEY` (rule 9). `docs/OWNER.md` gets every click for it.
-- `npm run launch-check` warns when there is no list or it is older than 20 days, and fails if a Google key is in a file that git tracks.
-- **"Wrong video?"** in the panel "More" of the song that plays sends song and video to `/api/wrong`, with the same limits as a tap on a card. A migration makes the table: `worker/migrations/0002_wrong_videos.sql`, or the next free number, because `docs/ML-PLAN.md` adds one too. `npm run report` lists what several visitors reported, and the owner copies a line of it into `tools/wrong-videos.tsv`. The Privacy page must name this tap. Nothing is sent when a full song is played: no report would use it.
-- **When full songs are off,** the build must delete `videos.json` from what it writes. Now it still copies the file.
-- **Done when,** without a key: unit tests with every kind of wrong video, a run against a pretend YouTube, and the 358 pairs. With the key: 200 drawn matches, at least 196 right, otherwise stricter rules and a new draw. Then write the share of songs with a video, language by language, into `docs/WHOLE-SONGS.md`.
-- **Open:** Cloudflare builds the site from GitHub (`docs/OWNER.md`, section 4), and the list is not there (rule 8). So that build has no full songs, and each push to `main` would take them off again. Decide in this step how the list reaches the site. One way: our own server hands it out, and `VITE_FULL=on` is set for the build at Cloudflare.
+**11. The list of videos.** Built: 7.11, 8.4 and 8.5. Tried on 1,192 public titles from Wikidata's pairs of song and video, title and channel only: 288 right, 57 missed, 4 that differ from Wikidata and look like its errors.
+- **Open, with the key:** a first run; 200 drawn matches compared, at least 196 right, otherwise stricter rules and a new draw. Then write the share of songs with a video, language by language, into `docs/WHOLE-SONGS.md`.
+- **How the list reaches the site:** Cloudflare builds from GitHub, where the list is not (rule 8). Decided: with full songs the site goes online from the owner's computer (`npm run deploy`), and the automatic build is switched off (`docs/OWNER.md`, section 9). Otherwise each push to `main` would take full songs off again. If that is a nuisance, our own server could hand the list out, with `VITE_FULL=on` for the build at Cloudflare.
 
 **12. Your songs.** `site/src/mine.ts` grows: likes, lists, songs lately played and settings in its one record in `localStorage`, as Apple song numbers with title and singer as text.
 - **Nothing is kept without a yes.** The first Like or list asks once: "Keep this on your phone?" The same answer counts for step 4 of `docs/ML-PLAN.md`, so nobody is asked twice.
@@ -488,7 +506,7 @@ This is the plan that the owner approved, fitted to the new look. What is built 
 
 They are in `e2e/run.cjs`. They build the site twice by themselves, each with a server and a database of its own: without full songs at port 8790 (or `E2E_PORT`), and with full songs and a pretend list of videos one port higher. In that list every fifth song has no video. So it does not matter if your machine has a list. `E2E_ONLY=3,4b npm run e2e` runs only those. Two runs side by side need ports that are two apart. Each test runs at 360 and 1280 pixels, unless it says otherwise. `fake-apple.cjs` and `fake-youtube.cjs` stand in for Apple and YouTube. Never call the real ones from a test.
 
-**Which site:** 1 to 26 use the one without full songs, 18c and 27 to 34b the one with them. 3d, 7, 11b, 18b, 19, 19b, 21, 21b and 23 run on both. On the site without full songs every test also fails if YouTube is called.
+**Which site:** 1 to 26 use the one without full songs, 18c, 27 to 34b and 48 the one with them. 3d, 7, 11b, 18b, 19, 19b, 21, 21b and 23 run on both. On the site without full songs every test also fails if YouTube is called.
 
 1. Typing `tumhi ho`, `तुम ही हो` and `aashiqui` each shows "Tum Hi Ho" among the five results. Tapping it puts it on screen and into the address.
 2. `xqzt` has no result and shows the sentence from 7.2.
@@ -524,6 +542,7 @@ They are in `e2e/run.cjs`. They build the site twice by themselves, each with a 
 32. Five songs of the visitor play in order, then our picks, each with its reason, none twice.
 33. Back, Next, Up, Remove, "Play next", Shuffle, Repeat, and a tap on a song in "Up next". (`listening.spec.ts` tests that "Next" within 30 seconds counts as a skip and a song heard to the end as chosen.)
 34. While the page is hidden no new song starts. It starts when the page is back. (34b: a song that cannot play is passed over, and after three in a row we stop.)
+48. "Wrong video?" stands only in "More" of the song that plays. A tap says thank you, and our server keeps song and video once. (`e2e/more/wwrong.cjs`)
 
 Still to write, with steps 12 and 13:
 
