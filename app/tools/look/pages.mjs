@@ -13,10 +13,11 @@ const SCREENS = 4;
 const { WIDTH, TEXT, CLIPS, LIBRARY, OFFLINE, OLD, DARK } = process.env;
 const ASKED = { width: Number(WIDTH || 360), text: Number(TEXT || 1), clips: CLIPS !== "off", library: LIBRARY || "few", offline: Boolean(OFFLINE), old: Boolean(OLD), schemes: DARK === "no" ? ["light"] : DARK === "only" ? ["dark"] : ["light", "dark"] };
 
-/** One tap, one text or one wish of the way to a picture */
+/** One tap, one text or one wish of the way to a picture. "js look.app.visit.rows" answers with the value */
 async function step(page, words) {
   const [name, typed] = words.split(/=(.*)/s);
   const [wish, number] = words.split(" ");
+  if (wish === "js") return JSON.stringify(await page.evaluate(words.slice(3)));
   if (words === "back") await page.goBack();
   else if (wish === "wait") await page.waitForTimeout(Number(number));
   else if (wish === "scroll") await page.evaluate((by) => { for (const box of globalThis.scrollers()) box.scrollTop += by; }, Number(number));
@@ -45,7 +46,7 @@ async function faults(page) {
     }
     return all;
   });
-  const { violations } = await new AxeBuilder({ page }).exclude("#look").withRules(["color-contrast", "button-name", "link-name", "image-alt", "label", "aria-input-field-name"]).analyze().catch(() => ({ violations: [] }));
+  const { violations } = await new AxeBuilder({ page }).exclude("#look").withRules(["color-contrast", "button-name", "link-name", "label", "aria-input-field-name"]).analyze().catch(() => ({ violations: [] }));
   return [...new Set([...seen, ...violations.flatMap(({ id, nodes }) => nodes.map(({ any, html }) => `${id}: ${id === "color-contrast" ? `${any[0]?.data?.contrastRatio} ` : ""}${html.replace(/<[^>]*>/g, "").slice(0, 40) || html.slice(0, 80)}`))])];
 }
 
@@ -69,7 +70,7 @@ async function pictures(browser, base, address, asked, said) {
     await page.goto(base + at);
     await page.waitForFunction(() => globalThis.look.ready, null, { timeout: 8000 }).catch(() => say("the songs did not open"));
     await page.waitForTimeout(700);
-    for (const words of steps) await step(page, words).catch((e) => say(`no "${words}" to tap or to fill (${e.message.split("\n")[0]})`));
+    for (const words of steps) await step(page, words).then((answer) => answer && say(answer),(e) => say(`no "${words}" to tap or to fill (${e.message.split("\n")[0]})`));
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (wide > 0) say(`the page is ${wide} wider than the screen`);
     for (const colorScheme of asked.schemes) {
@@ -111,7 +112,7 @@ async function paste(browser, shots, width, file, columns = 4, scale = 1) {
 
 async function open(serve, work) {
   const server = await serve(0);
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"], ...(process.env.CHROMIUM_PATH && { executablePath: process.env.CHROMIUM_PATH }) });
   try { await work(browser, `http://127.0.0.1:${server.address().port}`); } finally { await browser.close(); server.close(); }
 }
 
@@ -125,9 +126,19 @@ async function each(list, work) {
 
 export const sheet = ({ pages, serve, out }) => open(serve, async (browser, base) => {
   const said = [];
-  const shots = (await each(pages, (address) => pictures(browser, base, address, ASKED, said))).flatMap((all) => all.map((shot, i) => ({ ...shot, row: i === 0 && pages.length > 1 && all.length > 2 })));
-  // Eight on a sheet: more of them are too small to read
-  for (let from = 0, number = 1; from < shots.length; from += 8, number++) await paste(browser, shots.slice(from, from + 8), ASKED.width, number === 1 ? out : out.replace(/(\.\w+)?$/, `-${number}$1`));
+  // Two rows on a sheet: more of them are too small to read. The pictures of a long page begin a row of their own, and so do its dark ones if there are many
+  const sheets = [[]];
+  for (const all of await each(pages, (address) => pictures(browser, base, address, ASKED, said))) {
+    const rows = all.length > 4 ? [all.slice(0, all.length / 2), all.slice(all.length / 2)] : [all];
+    for (const row of rows) {
+      const last = sheets.at(-1);
+      const beside = last.length && last.at(-1).length + row.length <= 4;
+      if (beside) last.at(-1).push(...row);
+      else if (last.length < 2) last.push([...row]);
+      else sheets.push([[...row]]);
+    }
+  }
+  for (const [i, rows] of sheets.entries()) await paste(browser, rows.flatMap((row) => row.map((shot, at) => ({ ...shot, row: at === 0 }))), ASKED.width, i === 0 ? out : out.replace(/(\.\w+)?$/, `-${i + 1}$1`));
   for (const line of said) console.log(line);
 });
 

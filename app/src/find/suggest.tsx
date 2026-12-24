@@ -131,7 +131,7 @@ function Five({ app, lib, playlist, songs }: { app: App; lib: Library; playlist:
           <View key={place} style={{ minHeight: Math.max(least, heights.current[place] ?? 0), justifyContent: "flex-end" }} onLayout={({ nativeEvent: { layout } }) => { heights.current[place] = Math.max(heights.current[place] ?? 0, layout.height); }}>
             <SongRow
               song={song} facts={facts} wall={walls[place] ?? 0} onPress={() => openSong(song.key, "playlist")}
-              right={<Button label={FIND.add} says={FIND.addThis(song.title)} onPress={() => add(pick.row, place)} />}
+              right={<Button label={FIND.add} says={FIND.addThis(song.title)} onPress={() => add(pick.row, place)} style={styles.add} />}
             />
           </View>
         );
@@ -147,5 +147,6 @@ const styles = StyleSheet.create({
   part: { paddingTop: 2 * PAD },
   title: { paddingHorizontal: PAD, paddingBottom: 8 },
   words: { paddingHorizontal: PAD, paddingVertical: 8 },
+  add: { marginRight: PAD - 4 }, // the row has 4 of its own
   others: { alignSelf: "flex-start", margin: PAD },
 });

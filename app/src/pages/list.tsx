@@ -20,6 +20,9 @@ import { FIND, LIST, WORDS } from "../texts.ts";
 /** What stands in the address under this name. Of several the first one, "" for none */
 const one = (value: string | string[] | undefined): string => (Array.isArray(value) ? value[0] : value) ?? "";
 
+/** The end of a list with fewer songs is on the screen, or nearly */
+const SHORT = 10;
+
 export function ListPage() {
   const { songs } = useApp();
   useWatch(songs);
@@ -81,7 +84,7 @@ export function ListPage() {
       <FlatList
         ref={songList} testID="songs" data={rows} renderItem={draw} keyExtractor={String} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11} contentContainerStyle={styles.list}
         ListHeaderComponent={lib && code ? <DecadeRow lib={lib} code={code} decade={decade?.decade} /> : undefined}
-        ListFooterComponent={singer || film ? <Related singer={singer} film={film} of={of} near={near} /> : undefined}
+        ListFooterComponent={singer || film ? <Related singer={singer} film={film} of={of} near={near || rows.length < SHORT} /> : undefined}
         onEndReached={() => setNear(true)} onEndReachedThreshold={1}
       />
     </Screen>
