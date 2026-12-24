@@ -445,7 +445,18 @@ export class Page {
   // </wsearch>
 
   // <wkeys>
+  /** The panel with the keys is open */
+  helps = false;
 
+  /** Opens or closes that panel. It takes the place of any other one, and a clip stops as for those. */
+  help(open: boolean): void {
+    if (open) {
+      this.open(null);
+      this.upNext(false);
+    }
+    this.helps = open;
+    this.changed();
+  }
   // </wkeys>
 
   // <wrelated>
