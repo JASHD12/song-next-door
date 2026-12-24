@@ -542,7 +542,11 @@ export class Page {
   // </wimport>
 
   // <wspeed>
-
+  /** The file with the visitor's own pages has come. look: the visitor waits for the page, so the reading position goes to its title, at the height where they left it. */
+  arrived(look: boolean): void {
+    if (look) this.lookAt(this.look.at);
+    this.changed();
+  }
   // </wspeed>
 
   private lookAt(at: number | "cards"): void {
