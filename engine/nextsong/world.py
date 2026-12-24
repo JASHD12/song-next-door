@@ -26,6 +26,7 @@ from . import display
 from .apple import Apple, Matcher, Store, same_film
 from .artists import SOUTH_ASIA
 from .choose import Top, countries
+from .corrections import OWN
 from .engine import Clues
 from .evaluate import Lesson, Split
 from .lines import json_lines
@@ -302,7 +303,7 @@ def match(facts: list[dict], some: list[int], tracks: list[dict], there: set[int
     Only what the page shows comes from here. The scores learned from the plays and the listeners' own album names."""
     kinds: dict[frozenset[str], list[dict]] = defaultdict(list)
     for t in tracks:
-        if not str(t["id"]).startswith("artist "):
+        if not str(t["id"]).startswith("artist ") and int(t["id"]) not in OWN:  # an old number of Apple's may lie among ours
             kinds[recording(t["title"], t["album"])].append(t)
     matchers = {kind: Matcher(some_tracks, {}) for kind, some_tracks in kinds.items()}
     by_number = {str(t["id"]): t for t in tracks}

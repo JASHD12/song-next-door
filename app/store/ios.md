@@ -40,7 +40,7 @@ App Store Connect, **Apps**, the plus sign, **New App** [8].
 
 <!-- at most 30 characters -->
 ```
-Find your next Indian song
+Find the next song you love
 ```
 
 ### Promotional text
@@ -60,7 +60,7 @@ Use it exactly like this for version 1, which has no clips.
 ```
 Pick a song you love. Get the next one.
 
-Song Next Door is for people who like Indian songs. Choose a song, and the app shows five to play next. Each comes with its reason: often played with your song, from the same film, by the same singer, or popular in the same language.
+Song Next Door is for people who like Indian songs, and international ones too. Choose a song, and the app shows five to play next. Each comes with its reason: often played with your song, from the same film, by the same singer, or popular in the same language.
 
 WHAT YOU CAN DO
 • Find a song by its title, film or singer. Type it your way, in English or Hindi letters. Small spelling mistakes do not matter.
@@ -78,13 +78,13 @@ WHAT YOU CAN DO
 • Use the app without a connection. Search and your library work as always, and the next songs then go by film, singer and language.
 
 HOW IT PICKS
-The app learned from real listening: 6.6 million plays by 2,382 people who share their listening in public. When many of them play two songs close together, the app puts these songs next door to each other. For songs with few plays, it goes by film, singers and language. One of the five is a well-known song in the same language, drawn by chance.
+The app learned from real listening: 6.6 million plays of Indian songs and 15.9 million of international ones, by 2,382 people who share their listening in public. When many of them play two songs close together, the app puts these songs next door to each other. For songs with few plays, it goes by film, singers and language. One of the five is a well-known song in the same language, drawn by chance.
 
 WHERE THE FULL SONG PLAYS
 Not in this app. "Open the full song" takes you to the music app that you choose, or to its website. That app decides which songs play there, and it may ask for an account or a plan of its own.
 
 LANGUAGES
-Hindi, Tamil, Punjabi, Telugu, Malayalam, Urdu, Bengali, Kannada, Haryanvi, Marathi and English. Hindi, Punjabi and Tamil are strong. The others have fewer listeners behind them, so their picks are weaker.
+Hindi, Tamil, Punjabi, Telugu, Malayalam, Urdu, Bengali, Kannada, Haryanvi, Marathi and English. And international songs. Hindi, Punjabi and Tamil are strong. The others have fewer listeners behind them, so their picks are weaker.
 
 PRIVATE
 • No account, no adverts, no tracking.
@@ -143,7 +143,7 @@ hindi,tamil,telugu,punjabi,malayalam,kannada,bengali,bollywood,film,playlist,sim
 | Unrestricted web access | No | Links open outside, in the browser or another app. |
 | User-generated content, social media, messages and chat | No | Listeners cannot reach each other in the app. Sharing opens the phone's own window. |
 | Shared location, advertising, dating | No | None of it exists. |
-| Profanity or crude humour | **Infrequent** | "Explicit" stands beside 754 of 12,634 songs, and about 40 titles have a rough word. |
+| Profanity or crude humour | **Infrequent** | "Explicit" stands beside 1,150 of 14,634 songs, and about 40 titles have a rough word. |
 | Alcohol, tobacco, drugs | **Infrequent** | About 83 titles name them (0.7%). |
 | Mature or suggestive themes | **Infrequent** | About 45 titles (0.4%). |
 | Guns or other weapons | **Infrequent** | About 35 titles name one or a fight (0.3%). |

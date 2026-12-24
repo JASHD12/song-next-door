@@ -115,6 +115,8 @@ def test_apple_gives_number_year_and_album_but_never_the_same_number_twice():
     # Enough songs, but this one was asked for
     assert world.match(facts, [0, 3], tracks, set(), most=1) == [0, 3]
     assert world.match([fact("Hello", "somebody else")], [0], tracks, set()) == []
+    # Numbers from 900001 to 999999 mean on the page that Apple does not have the song
+    assert world.match([fact("Frozen", "madonna")], [0], [track(952_683, "Frozen", "Madonna", "Ray of Light", 1998)], set()) == []
 
 
 def test_artist_numbers_come_from_musicbrainz_and_missing_names_are_told(tmp_path):

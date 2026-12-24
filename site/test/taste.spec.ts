@@ -128,6 +128,8 @@ describe("the mix", () => {
       } else if (says.startsWith("Popular in ")) {
         expect(says).toBe(`Popular in ${lib.file.languages[language]}`);
         expect(shop.popular(language)).toContain(song.row);
+      } else if (says === "Popular international song") {
+        expect(language).toBe("wo");
       } else if (says.startsWith("Also by ")) {
         const shared = singers.map(name).filter((n) => from!.singers.map(name).includes(n));
         expect(shared).toContain(says.replace("Also by ", ""));
