@@ -1,6 +1,8 @@
 // The sheet with other apps for a full song. It never shows a cover or a clip: Apple's may not promote another service.
 import { appLinks } from "./apps.ts";
+import { AddToList } from "./own-list.tsx";
 import type { Page, Shown } from "./page.ts";
+import { Radio } from "./radio.tsx";
 import { Sheet } from "./sheet.tsx";
 import { sign } from "./sign.ts";
 import { ROOM } from "./song.tsx";
@@ -17,6 +19,9 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
               {singers[0] && <p>{singers[0]}</p>}
             </div>
           </div>
+          {/* Each part that belongs behind ⋯ stands here, above the other apps */}
+          {page.own && <AddToList page={page} own={page.own} song={song} />}
+          <Radio page={page} seed={{ song: song.id }} />
           <ul>
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>
