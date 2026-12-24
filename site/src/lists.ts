@@ -10,7 +10,7 @@ const by = (lib: Library, singer: number) => rowsWith(lib, (row) => lib.shop.son
 const from = (lib: Library, film: number) => rowsWith(lib, (row) => lib.shop.song(row).film === film);
 
 /** The list that an address asks for. null: there is none. */
-export function listOf(lib: Library, asked: Exclude<Asked, { song: number } | { find: string } | { my: My } | { shared: true } | null>): List | null {
+export function listOf(lib: Library, asked: Exclude<Asked, { song: number } | { my: My } | { shared: true } | null>): List | null {
   let list: List;
   if ("language" in asked) {
     const [code] = Object.entries(lib.file.languages).find(([code, name]) => code && name === asked.language) ?? [""];

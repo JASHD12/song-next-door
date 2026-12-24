@@ -1,12 +1,12 @@
 // What is on the page now, and what happens when the visitor does something. Sections 7.1 and 7.3 of HANDOVER.md.
 // Nothing here draws: app.tsx does, each time changed() is called.
-import { asked, type Asked, type My, songLink, songPage } from "./address.ts";
+import { asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
 import { type Kind, send } from "./events.ts";
 import { Files } from "./files.ts";
 import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
-import { type List, listOf, type More, moreOf } from "./lists.ts";
+import { listOf, type More, moreOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
@@ -181,7 +181,7 @@ export class Page {
       if (turn !== this.turn) return;
     }
     if (!("song" in what)) {
-      const list = "find" in what ? this.found(lib, what) : listOf(lib, what);
+      const list = listOf(lib, what);
       if (!list) return this.start("list");
       this.leave();
       const { title, rows, order = "best known first" } = list;
@@ -382,7 +382,24 @@ export class Page {
   // </wmine>
 
   // <wyour>
+  /** The six songs to begin with and the languages, for a page of the visitor's that is still empty. */
+  beginning(): Extract<View, { at: "start" }> | null {
+    const view = this.lib && startView(this.lib, this.paint);
+    return view?.at === "start" ? view : null;
+  }
 
+  /** The page on screen is another one now: up to its title, and the reading position with it. */
+  top(): void {
+    this.lookAt(0);
+    this.changed();
+  }
+
+  /** "Delete everything on this device", and with it what this visit has learned. */
+  forget(): void {
+    if (this.listening?.open) this.closeDock(); // it would go on with songs that were picked for this visitor
+    this.memory = NOTHING;
+    this.own?.forget();
+  }
   // </wyour>
 
   // <wlists>
@@ -467,16 +484,14 @@ export class Page {
   // </wsleep>
 
   // <wsearch>
-  /** Every song that a search finds: what the box has no room for. null: none */
-  private found(lib: Library, { find }: Extract<Asked, { find: string }>): List | null {
-    const rows = lib.index.find(find, Infinity);
-    return rows.length ? { title: `Songs found with “${find}”`, rows, order: "closest first" } : null;
-  }
+
   // </wsearch>
 
   // <wkeys>
   /** The panel with the keys is open */
   helps = false;
+  /** The last song that was liked with its key, or not any more. 0 for none */
+  keyed = 0;
 
   /** Opens or closes that panel. It takes the place of any other one, and a clip stops as for those. */
   help(open: boolean): void {
