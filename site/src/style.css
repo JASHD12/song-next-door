@@ -426,7 +426,61 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* </wmine> */
 
 /* <wyour> */
+/* The row of the last likes on the start view */
+.number:not(.wall) { background: var(--soft); }
+.home .door { width: 1.35rem; margin: 0; align-self: end; fill: var(--yellow); }
+.home .frame { fill: var(--ink); }
 
+/* Liked songs, and lately played. Each song with the way to take it out beside it. Its facts are one line, because there is less room */
+.mine li { display: flex; align-items: center; min-width: 0; }
+.mine .line { flex: 1; min-width: 0; padding-inline-end: .5rem; }
+.mine .line > :last-child { min-width: 0; }
+.mine .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mine .facts > span { display: inline; }
+.mine span.line .facts > span { display: block; } /* a song that we do not have: what is missing is not cut off */
+.mine .early { visibility: hidden; }
+.mine li > button { flex: none; min-width: 5.25rem; min-height: 2.75rem; margin-inline-end: var(--pad); padding: 0 .5rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-size: .95rem; font-weight: 600; }
+.mine .gone { color: var(--quiet); }
+.mine .gone .name { text-decoration: line-through; }
+.mine .gone .number { background: var(--soft); color: inherit; }
+/* A field for text, with its button beside it */
+.within { display: block; max-width: 30rem; margin-top: .75rem; }
+.within input, .fresh input { display: block; width: 100%; height: 3rem; margin: 0; padding: 0 .75rem; appearance: none; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: .25rem; }
+.within input { background: #fff; color: var(--on-yellow); border-color: var(--on-yellow); }
+.within input::placeholder { color: #4a5270; opacity: 1; }
+.board :focus-visible { outline-color: var(--on-yellow); }
+.fresh { display: flex; align-items: end; gap: .5rem; max-width: 32rem; padding: 0 var(--pad) .9rem; }
+.fresh label { flex: 1; min-width: 0; }
+.fresh input { margin-top: .25rem; }
+
+/* "Your songs": the two large houses. Their names do not grow beyond what fits on a wall of 17rem */
+.board .button { margin-top: .75rem; border-color: var(--on-yellow); background: var(--on-yellow); color: var(--yellow); }
+.board > p:empty { margin: 0; }
+.board > .says { font-weight: 700; }
+.pair { margin-top: var(--gap); }
+.pair li { min-width: 0; }
+.pair .house { --beside: max(2 * var(--pad), 100cqi - 17rem); grid-template-columns: minmax(0, 1fr) auto; min-height: 9.5rem; }
+.pair .facts > :first-child { font-weight: 700; }
+.pair .facts > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pair .facts { min-width: 0; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--gap); }
+.ways a { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 4rem; padding: .5rem var(--pad); background: var(--soft); text-decoration: none; line-height: 1.35; }
+.ways a > :first-child { font-weight: 700; font-size: 1.1rem; }
+.ways a > :last-child { color: var(--quiet); font-size: .9rem; }
+.list > .ways { margin-top: var(--gap); }
+.copies { margin-top: 1.5rem; padding: 1rem var(--pad) 1.5rem; border-top: 1px solid var(--line); }
+main > .copies > h2 { padding: 0; }
+.copies p { max-width: 44rem; margin: .35rem 0 .75rem; color: var(--quiet); }
+.copies .answers + * { margin-top: 1rem; }
+.copies .says { color: var(--ink); font-weight: 600; }
+.copies .says:empty { margin: 0; }
+@media (min-width: 72rem) {
+  .last { grid-template-columns: repeat(4, 1fr); }
+  .houses.pair { grid-template-columns: 1fr 1fr; }
+  .pair .house { grid-template: "sign door" 1fr "facts door" auto / minmax(0, 1fr) auto; padding-block: 1rem 0; }
+  .pair .facts { align-self: end; padding-bottom: 1rem; }
+}
+@media (min-width: 44rem) { .houses.pair { grid-template-columns: 1fr 1fr; } }
 /* </wyour> */
 
 /* <wlists> */
@@ -435,7 +489,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 .into h3 { padding-inline: var(--pad); font-weight: 700; }
 .into .check { width: 100%; padding-inline: var(--pad); gap: .75rem; text-align: start; }
 .into .check:focus-visible { outline-offset: -3px; }
-.into .check > .box { place-items: center; line-height: 1; }
+.into .check:not([role]) > .box { place-items: center; line-height: 1; } /* the plus. A tick would shrink to nothing */
 .into .all { max-height: 15.25rem; overflow-y: auto; }
 .into .count { flex: none; margin-inline-start: auto; color: var(--quiet); font-weight: 400; font-size: .9rem; }
 .into .naming { padding: .5rem var(--pad); }
@@ -494,42 +548,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* </wshare> */
 
 /* <wdecades> */
-/* "Or go back in time": a house for each language, with a painted door for each of its decades, all on one street */
-.times { display: grid; gap: var(--gap); }
-.times > li { container-type: normal; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding: .55rem var(--pad) 0; }
-.times h3 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; line-height: 1.35; }
-.times h3 > :first-child { font-weight: 700; font-size: 1.15rem; }
-.times ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: .4rem; }
-.times a { position: relative; display: block; text-decoration: none; }
-/* Its frame has round corners at the top. The link itself has none: it can be tapped up to its edges */
-.times a > span { display: grid; place-items: center; height: 3.9rem; padding-top: .5rem; border: .2rem solid var(--on-wall); border-bottom: 0; border-radius: 9rem 9rem 0 0; background: var(--foot); font: 800 1.2rem/1 var(--poster); font-stretch: 75%; white-space: nowrap; }
-/* The way to the songs of the chart. Its room is there before we know them */
-.chart { min-height: calc(3.25rem + var(--gap)); padding-top: var(--gap); }
-.chart a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.25rem; padding: .3rem var(--pad); background: var(--soft); font-weight: 700; text-decoration: none; }
-:is(.chart, .near) svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentcolor; stroke-width: 3; }
 
-/* From a list to the lists beside it. Five in a row on phones; six and more in two rows that are nearly even */
-.near ul { display: flex; flex-wrap: wrap; gap: var(--gap); padding-block: var(--gap); }
-.near li { flex: 1 1 auto; min-width: 3.75rem; }
-.near ul:has(li:nth-child(6)) > li { min-width: 4.6rem; }
-.near a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .5rem; background: var(--soft); font-weight: 600; text-align: center; text-decoration: none; }
-.near .earlier svg { transform: scaleX(-1); }
-.near .later { flex-direction: row-reverse; }
-@media (hover: hover) {
-  .times a:hover > span { background: var(--on-wall); color: var(--wall); }
-  :is(.chart, .near) a:hover { background: var(--ink); color: var(--page); }
-}
-@media (min-width: 44rem) {
-  .times { grid-template-columns: 1fr 1fr; }
-}
-/* All doors side by side: a house is as wide as its doors need */
-@media (min-width: 72rem) {
-  .times { display: flex; flex-wrap: wrap; }
-  .times > li { flex: 1 1 auto; padding-top: 1rem; }
-  .times ul { display: flex; }
-  .times ul > li { flex: 1 1 2.9rem; max-width: 5rem; }
-  .times a > span { height: 4.5rem; }
-}
 /* </wdecades> */
 
 /* <wplay> */
@@ -562,7 +581,13 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* </wplay> */
 
 /* <wmixes> */
-
+.mixes { margin-top: 1.5rem; }
+.mixes .houses { margin-top: .6rem; }
+.mix .front p { padding-block: .5rem .75rem; line-height: 1.4; }
+.mix .choices .full { flex-basis: 100%; padding: .75rem var(--pad); background: var(--foot); }
+.mix .wait { min-height: 100vh; } /* so that the foot of the page is not in sight before the songs are */
+.few { padding: .5rem var(--pad) 0; }
+@media (min-width: 72rem) { .mixes .houses { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } .mix .front { grid-column: 1 / -1; } .mix .front p { font-size: 1.1rem; } }
 /* </wmixes> */
 
 /* <wradio> */
@@ -594,7 +619,31 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* </wsuggest> */
 
 /* <wnumbers> */
-
+/* "Your songs in numbers": every house tells one thing */
+.tell { display: flex; flex-wrap: wrap; gap: var(--gap); margin-top: var(--gap); }
+.tell > li { flex: 1 1 100%; display: flex; flex-direction: column; }
+.says { flex: 1; display: grid; grid-template: "says says" 1fr "under door" auto / 1fr auto; column-gap: .75rem; padding: .75rem var(--pad) 0; text-decoration: none; }
+.says h2 { grid-area: says; padding: 0; }
+.says .over { display: block; margin-bottom: .2rem; font: 600 1rem/1.3 system-ui, sans-serif; }
+.says .sign { display: block; }
+.says p { grid-area: under; padding-block: .5rem .75rem; }
+.names { display: grid; gap: var(--gap); }
+.names li > :is(a, span) { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: .35rem var(--pad); background: var(--foot); text-decoration: none; font-weight: 600; }
+.names b, .tongues .bar b, .decades b { font: 800 1.25rem/1 var(--poster); }
+.tongues { display: grid; grid-template-columns: max-content 1fr; gap: .5rem .75rem; padding: 0 var(--pad) 1rem; }
+.tongues li { display: contents; }
+.tongues li > span:first-child { font-size: .85rem; line-height: 1.2; }
+.tongues li > span:first-child b { display: block; font-size: 1.1rem; line-height: 1.35; }
+.bar { width: calc(100% * var(--part)); min-width: 2.4rem; display: flex; align-items: center; justify-content: flex-end; padding-inline: .5rem; background: var(--on-wall); color: var(--wall); }
+.decades { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 0 var(--pad) .75rem; }
+.decades li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.tall { width: 100%; height: calc(9rem * var(--part)); min-height: 4px; margin-top: .2rem; background: var(--on-wall); display: grid; place-items: end center; }
+.tall::after { content: ""; width: 38%; height: min(2.2rem, 60%); border-radius: 5rem 5rem 0 0; background: var(--wall); }
+.decades li > span:last-child { margin-top: .3rem; font: 800 .9rem/1 var(--poster); font-stretch: 75%; }
+.note { padding: 0 var(--pad) .75rem; font-size: .9rem; }
+.share-picture { margin-top: 1.5rem; }
+@media (min-width: 44rem) { .tell > li { flex-basis: 40%; } }
+@media (min-width: 72rem) { .tell > li { flex-basis: 30%; } }
 /* </wnumbers> */
 
 /* <wsleep> */
