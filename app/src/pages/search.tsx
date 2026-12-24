@@ -174,7 +174,7 @@ function Line({ hit, typed, onPress }: { hit: Hit; typed: string; onPress: () =>
   const row = songs.rowOf("song" in hit ? hit.song : `a:${hit.of}`);
   if (row === undefined) return null;
   if ("song" in hit) return <ListedSong lib={lib} row={row} onPress={onPress} />;
-  // The year too: films of one name, such as Don, are lines of their own
+  // The year too: films of one name, such as Deewana, are lines of their own
   const { year } = lib.shop.song(row);
   return <Name name={hit.film} facts={[factsOf(lib, row).filmKind, ...(year ? [String(year)] : [])]} wall={wallsOf([row], lib)[0] ?? 0} typed={typed} onPress={onPress} />;
 }

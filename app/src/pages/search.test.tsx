@@ -85,10 +85,10 @@ describe("with the 12,000 songs, as the app opens them", () => {
     expect(plain(at())).toMatch(/^\/list\?film=Aashiqui 2&of=\d+$/);
   });
 
-  it("don: films of one name are told apart by their years", async () => {
+  it("deewana: films of one name are told apart by their years", async () => {
     await start();
-    await search("don");
-    const films = screen.getAllByRole("button", { name: /^Don, (Film|Album), \d{4}$/ }).map(({ props }) => props["accessibilityLabel"] as string);
+    await search("deewana");
+    const films = screen.getAllByRole("button", { name: /^Deewana, (Film|Album), \d{4}$/ }).map(({ props }) => props["accessibilityLabel"] as string);
     expect(films.length).toBeGreaterThan(1);
     expect(new Set(films).size).toBe(films.length);
   });
