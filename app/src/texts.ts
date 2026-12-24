@@ -39,6 +39,19 @@ export const WORDS = {
 // ===== home: src/pages/home.tsx =====
 
 export const HOME = {
+  /** In the search box, as on the website */
+  box: "Song, film or singer",
+  search: "Search for a song, film or singer",
+  old: "Please update the app",
+  oldMore: "A newer version is in your app store.",
+  /** Until the title is known */
+  next: "Your next songs",
+  nextAfter: (title: string) => `Next after ${title}`,
+  examples: "Try one of these",
+  best: (language: string) => `Best known in ${language}`,
+  allOf: (language: string) => `All ${language} songs`,
+  chart: "Lately on Apple's India chart",
+  selfCheck: "Self-check",
 } as const;
 
 // ===== welcome: src/pages/welcome.tsx =====
