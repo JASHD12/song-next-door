@@ -407,7 +407,6 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .own .front p { margin-top: .3rem; }
 .own > .wall .choices { margin-top: .6rem; }
 .own > .wall .choices > button { flex: 1 1 auto; padding-inline: .5rem; }
-.own .said { padding: .5rem var(--pad); }
 .aside { padding: 1rem var(--pad); background: var(--soft); }
 .aside p { margin-bottom: .75rem; }
 .own .line > span { min-width: 0; }
@@ -455,7 +454,22 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* </wradio> */
 
 /* <wsuggest> */
-
+/* "Songs that fit this list". Its room is there before the songs are, and each line is equally high, whatever stands in it */
+.fits { --high: 5.75rem; }
+.fits h2 { padding-block: 1.5rem .5rem; scroll-margin-top: 3.5rem; }
+.fits .room { min-height: calc(5 * var(--high)); }
+.fits li { display: flex; align-items: center; height: var(--high); padding-inline-end: var(--pad); }
+.fits li + li { border-top: 1px solid var(--line); }
+.fits .line { flex: 1; min-width: 0; height: 100%; }
+.fits .line > span { min-width: 0; }
+.fits :is(.name, .facts) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fits .facts > span { display: inline; }
+.fits .why { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
+.fits li button { flex: none; min-width: 4rem; min-height: 2.75rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+@media (min-width: 44rem) {
+  .fits { --high: 4.75rem; }
+  .fits .room { max-width: 56rem; }
+}
 /* </wsuggest> */
 
 /* <wnumbers> */

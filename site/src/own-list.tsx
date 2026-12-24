@@ -3,19 +3,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { myPage } from "./address.ts";
 import type { Library } from "./library.ts";
-import { listLink } from "./list-link.ts";
-import { type Own, type OwnList, rowsOf, type Saved, saved } from "./mine.ts";
+import { MOST, type Own, type OwnList, rowsOf, type Saved, saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
 import { PlayAll } from "./play-all.tsx";
-import { NAME } from "./settings.ts";
-import { share } from "./share.ts";
+import { ShareList } from "./share-list.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, Row, SongLine } from "./song.tsx";
+import { useStay } from "./stay.ts";
 import { Suggestions } from "./suggest.tsx";
 import { COLOURS } from "./wall.ts";
 
-/** So long is a name at most */
-export const LONGEST = 80;
+/** So long is a name at most. mine.ts counts its signs, and here every half of a sign counts, so it never cuts what comes from here */
+export const LONGEST = MOST.name;
 /** So long a line of the panel says "Added" */
 const MOMENT = 3000;
 
@@ -31,8 +30,8 @@ function beginning(text: string, most: number): string {
 
 /** What a list is called after somebody has typed this. others: the names of the visitor's other lists, because no two may look the same. */
 export function listName(typed: string, others: string[]): string {
-  // Signs that turn round the direction of the text would do so with the words beside the name.
-  const plain = typed.normalize().replace(/\p{Bidi_Control}/gu, "").replace(/[\s\p{Cc}]+/gu, " ").trim();
+  // Signs that turn round the direction of the text would do so with the words beside the name. \p{Cs}: halves of a sign.
+  const plain = typed.normalize().replace(/[\p{Bidi_Control}\p{Cs}]/gu, "").replace(/[\s\p{Cc}]+/gu, " ").trim();
   const name = beginning(plain, LONGEST);
   const seen = /[^\p{C}\p{Z}]/u.test(name) ? name : "My list"; // letters that nobody sees are no name
   for (let n = 1; ; n++) {
@@ -92,10 +91,11 @@ export function AddToList({ own, song }: { page: Page; own: Own; song: Shown }) 
     const list = own.make(name, [saved(song)]);
     made.current = list;
     setNaming(false);
-    tell({ list, word: "Added", text: `Added to the new list ${name}.` });
+    if (list) tell({ list, word: "Added", text: `Added to the new list ${name}.` });
   };
 
-  const tap = ({ id, name }: OwnList, there: boolean) => {
+  const tap = ({ id, name, songs }: OwnList, there: boolean) => {
+    if (!there && songs.length >= MOST.songs) return tell({ list: id, word: "Full", text: `${name} is full. A list has room for ${MOST.songs} songs.` });
     if (there) own.takeOut(id, song.id);
     else own.addTo(id, saved(song));
     tell({ list: id, word: there ? "Taken out" : "Added", text: there ? `Taken out of ${name}.` : `Added to ${name}.` });
@@ -104,11 +104,11 @@ export function AddToList({ own, song }: { page: Page; own: Own; song: Shown }) 
   return (
     <section class="into" aria-labelledby="into">
       <h3 id="into">Add to a list</h3>
-      {naming ? <NameField label="Name of the new list" says="Make list" done={make} /> : (
+      {lists.length >= MOST.lists ? <p class="hint">You have {MOST.lists} lists. That is all there is room for.</p> : naming ? <NameField label="Name of the new list" says="Make list" done={make} /> : (
         <button type="button" class="check" onClick={() => setNaming(true)}><span class="box" aria-hidden="true">+</span> New list</button>
       )}
       <div class="all" role="group" aria-labelledby="into">
-        {[...lists].sort((a, b) => time(b) - time(a) || b.id - a.id).map((list) => {
+        {[...lists].sort((a, b) => time(b) - time(a) || b.made - a.made).map((list) => {
           const there = list.songs.some(({ id }) => id === song.id);
           return (
             <button key={list.id} id={`into-${list.id}`} type="button" class="check" role="checkbox" aria-checked={there} onClick={() => tap(list, there)}>
@@ -178,7 +178,7 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
               <button type="button" aria-expanded={open === "name"} onClick={toggle("name")}>Rename</button>
               <button type="button" aria-expanded={open === "end"} onClick={toggle("end")}>Delete this list</button>
             </>
-          ) : songs.length > 0 && <ShareList list={list} />}
+          ) : <ShareList name={name} songs={songs} />}
           <button key="edit" type="button" onClick={() => { edit(!editing); setOpen(""); }}>{editing ? "Done" : "Edit"}</button>
         </div>
       </div>
@@ -210,36 +210,12 @@ function Sure({ name, yes, no }: { name: string; yes: () => void; no: () => void
   );
 }
 
-function ShareList({ list }: { list: OwnList }) {
-  const [said, say] = useState("");
-  const tap = async () => say(await share(`${list.name} | ${NAME}`, location.origin + listLink(list)));
-  const long = said.startsWith("Copy");
-  return (
-    <>
-      <button type="button" onClick={() => void tap()}>{said && !long ? said : "Share this list"}</button>
-      <span class={long ? "said" : "unseen"} role="status">{said}</span>
-    </>
-  );
-}
-
 /** The songs as numbered lines. sorting: with buttons that move them and take them out */
 function Lines({ page, lib, own, list, sorting, say }: { page: Page; lib: Library; own: Own; list: OwnList; sorting: boolean; say: (text: string) => void }) {
   const { id, songs } = list;
 
-  /**
-   * Where the reading position goes after the next change. top: so high in the window stood the button that was tapped, and there it
-   * stays. So five taps on "Up" move one song by five places, and not two songs back and forth.
-   */
-  const place = useRef<{ at: string; top?: number } | null>(null);
-  useLayoutEffect(() => {
-    const next = place.current;
-    const there = next && document.getElementById(next.at);
-    place.current = null;
-    if (!there) return;
-    there.focus({ preventScroll: true });
-    if (next.top === undefined) there.scrollIntoView({ block: "nearest" });
-    else scrollBy(0, there.getBoundingClientRect().top - next.top);
-  });
+  /** After "Up" and "Down" it is the same button of the same song. So five taps move one song by five places, and not two songs back and forth. */
+  const place = useStay();
 
   // The page is drawn anew at every occasion, and a list may be long: its lines only when they change.
   const lines = useMemo(() => {

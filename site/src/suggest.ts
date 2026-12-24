@@ -107,6 +107,8 @@ export interface Listener {
   likes(): number[];
   /** Everything else that they chose here */
   heard(): number[];
+  /** Songs that they skipped on a card */
+  skipped(): number[];
   /** navigator.languages */
   device: readonly string[];
 }
@@ -170,7 +172,7 @@ export class Suggested {
   private fill(stays: (pick: Pick) => boolean): void {
     const { lib, listener, fit } = this;
     const beside = this.shown.filter(stays).map(({ row }) => row);
-    const without = [...this.listed, ...this.seen];
+    const without = [...this.listed, ...this.seen, ...listener.skipped()];
     const ten = fit.length ? suggest(lib, fit, without, this.luck) : wellKnown(lib, listener.heard(), listener.device, without);
     const fresh = together(lib.shop, ten, beside, FIVE - beside.length);
     for (const { row } of fresh) this.seen.add(row);
