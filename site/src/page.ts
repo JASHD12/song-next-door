@@ -4,12 +4,14 @@ import { asked, type Asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
 import { type Kind, send } from "./events.ts";
 import { Files } from "./files.ts";
+import { dealAround, type Going, goesOn, Keeping, type LeftVisit } from "./going-on.ts";
 import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
 import { BEST, type List, listOf, type More, moreOf, type Near, type Times, timesOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
+import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
@@ -154,6 +156,7 @@ export class Page {
       return;
     }
     this.songs = "open";
+    this.takeUp(this.lib);
     this.version = this.lib.file.version;
     if (again && !this.early) this.lookAt(0); // the button that was tapped is gone
     this.chart = this.files.chart(this.lib).then((rows) => {
@@ -362,7 +365,6 @@ export class Page {
 
   // Each part of the site adds its methods between the two lines with its own name, and nothing anywhere else in this file.
 
-  // <wmine>
   /** The visitor has tapped Like for the song on screen */
   private liking = false;
 
@@ -386,9 +388,7 @@ export class Page {
     else own.like(saved(song));
     this.changed();
   }
-  // </wmine>
 
-  // <wyour>
   /** The six songs to begin with and the languages, for a page of the visitor's that is still empty. */
   beginning(): Extract<View, { at: "start" }> | null {
     const view = this.lib && startView(this.lib, this.paint);
@@ -407,25 +407,13 @@ export class Page {
     this.memory = NOTHING;
     this.own?.forget();
   }
-  // </wyour>
 
-  // <wlists>
   /** Goes to another page in the place of this one, which is gone. So the browser's Back does not lead here, but to the page before. */
   instead(address: string): void {
     history.replaceState(null, "", address);
     this.step();
   }
-  // </wlists>
 
-  // <wshare>
-
-  // </wshare>
-
-  // <wdecades>
-
-  // </wdecades>
-
-  // <wplay>
   /** "Play all" and "Shuffle" above a list: those of its songs that have a video play in the dock, one after the other. from: what "Up next" calls the list */
   playAll(rows: number[], shuffled: boolean, from = ""): void {
     if (!this.listening?.able(rows).length) return;
@@ -435,13 +423,7 @@ export class Page {
     this.panel = null;
     this.listening.playAll(rows, shuffled, from, this.view.at === "list"); // lists of ours begin with the best-known songs
   }
-  // </wplay>
 
-  // <wmixes>
-
-  // </wmixes>
-
-  // <wradio>
   /** Plays songs without end that stay near this song, singer or film. Without a song that has a video nothing happens. */
   radio(seed: Seed): void {
     const { lib, listening } = this;
@@ -476,29 +458,13 @@ export class Page {
     const liked = rowsOf(lib, own?.mine.likes.filter((song) => song.at >= radio.since) ?? []).reverse(); // the newest stands first there
     listening.steer(liked, memory.skipped.filter((row) => !radio.gone.includes(row)));
   }
-  // </wradio>
 
-  // <wsuggest>
-
-  // </wsuggest>
-
-  // <wnumbers>
-
-  // </wnumbers>
-
-  // <wsleep>
-
-  // </wsleep>
-
-  // <wsearch>
   /** Every song that a search finds: what the box has no room for. null: none */
   private found(lib: Library, { find }: Extract<Asked, { find: string }>): List | null {
     const rows = lib.index.find(find, Infinity);
     return rows.length ? { title: `Songs found with “${find}”`, rows, order: "closest first" } : null;
   }
-  // </wsearch>
 
-  // <wkeys>
   /** The panel with the keys is open */
   helps = false;
   /** The last song that was liked with its key, or not any more. 0 for none */
@@ -513,13 +479,7 @@ export class Page {
     this.helps = open;
     this.changed();
   }
-  // </wkeys>
 
-  // <wrelated>
-
-  // </wrelated>
-
-  // <wtaste>
   /** The answers under "Start with singers you like". Only in memory: a reload asks anew. */
   taste: Answers = { languages: [], singers: [], more: 0, list: 0 };
 
@@ -535,23 +495,58 @@ export class Page {
     this.remember(song.row, "liked");
     this.own?.like(saved(song));
   }
-  // </wtaste>
 
-  // <wresume>
+  /** Where an earlier visit stopped, until the visitor says "Not now" or plays something in the dock */
+  stopped: Going | null = null;
 
-  // </wresume>
+  /** Once the songs are there: the visit of before goes on if it is not long ago, and from now on the page keeps where the visitor is. */
+  private takeUp(lib: Library): void {
+    const { listening, own } = this;
+    if (!own) return;
+    this.stopped = own.mine.going ?? null;
+    const visit = this.stopped?.visit;
+    if (visit && goesOn(visit)) this.resume(visit);
+    const song = (row: number) => {
+      const { id, title, singer } = saved({ id: lib.shop.song(row).id, facts: factsOf(lib, row) });
+      return { id, title, singer };
+    };
+    const keeping = new Keeping(own, song, this.memory.visit);
+    this.watch(() => {
+      // A queue whose notice is not answered has not begun. Whoever says "Not now" there still finds the old one the next time.
+      const queue = listening && !listening.asks ? listening.queue : EMPTY;
+      if (queue !== EMPTY || own.mine.may !== "yes") this.stopped = null;
+      keeping.look(queue, this.memory.visit);
+    });
+  }
 
-  // <wimport>
+  /** Our picks count the songs of that visit again, before those of this one. */
+  resume(visit: LeftVisit | null | undefined): void {
+    if (!this.lib || !visit) return;
+    const before = rowsOf(this.lib, visit.songs).filter((row) => !this.memory.visit.includes(row));
+    if (before.length) this.memory = { ...this.memory, visit: [...before, ...this.memory.visit] };
+  }
 
-  // </wimport>
+  /** The dock opens with the queue of before. After a tap only, and YouTube's notice comes first if it was never answered. */
+  goOn(queue: Queue): void {
+    // As with full(): nothing from Apple while the dock is open.
+    this.player?.stop();
+    this.apple?.want([]);
+    this.panel = null;
+    this.listening?.goOn(queue);
+  }
 
-  // <wspeed>
+  /** "Not now": the start view offers it no more, until something new is kept. The visit still counts for our picks. */
+  notNow(): void {
+    this.stopped = null;
+    const visit = this.own?.mine.going?.visit;
+    this.own?.leave({ queue: null, visit: visit ? { ...visit, quiet: true } : null });
+  }
+
   /** The file with the visitor's own pages has come. look: the visitor waits for the page, so the reading position goes to its title, at the height where they left it. */
   arrived(look: boolean): void {
     if (look) this.lookAt(this.look.at);
     this.changed();
   }
-  // </wspeed>
 
   private lookAt(at: number | "cards"): void {
     this.look = { at, count: this.look.count + 1 };
@@ -609,7 +604,8 @@ export class Page {
         return this.changed();
       }
     }
-    const { cards, memory } = deal(lib.shop, this.memory);
+    // The first card came with the page, for the song on screen alone. It stays, also when an earlier visit goes on: see going-on.ts.
+    const { cards, memory } = (this.early && this.memory.visit.length > 1 ? dealAround : deal)(lib.shop, this.memory);
     this.memory = memory;
     const [before] = this.early ? this.cards : [];
     this.cards = dealt(lib, this.paint, onScreen, cards);

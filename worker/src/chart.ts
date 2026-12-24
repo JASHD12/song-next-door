@@ -79,4 +79,3 @@ export async function daily(env: Env, now = Date.now(), get: Fetch = (address, i
     env.DB.prepare("DELETE FROM events WHERE at < ?").bind(now - KEEP_EVENTS),
   ]);
 }
-export const reread = () => {};

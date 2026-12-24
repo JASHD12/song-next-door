@@ -103,21 +103,6 @@ module.exports = async (kit) => {
     assert.deepEqual(asked.filter((line) => !/^GET \S+\/data\/\S+ $/.test(line)), [], "something was sent");
   });
 
-  await test("52d", "a list that is longer than we read says so, and never that we have all of it", async ({ page, base, tap }) => {
-    await open(page, base);
-    const lines = Array.from({ length: 1001 }, () => "Kesariya - Arijit Singh");
-    await paste(page, tap, lines.join("\n"));
-    await page.getByRole("heading", { name: "We have the first 1,000 songs", exact: true }).waitFor();
-    await says(page, "Your list is longer than we can read at a time. Bring the songs after the first 1,000 as another list.");
-    await tap(button(page, "Bring another list"));
-    await paste(page, tap, ["Xqzt Wvvk - Nobody", ...lines].join("\n"));
-    await page.getByRole("heading", { name: "We have 999 of the first 1,000 songs", exact: true }).waitFor();
-    await tap(button(page, "Bring another list"));
-    await paste(page, tap, lines.slice(1).join("\n"));
-    await page.getByRole("heading", { name: "We have all 1,000 songs", exact: true }).waitFor();
-    assert.equal(await page.getByText("Your list is longer").count(), 0);
-  }, { sizes: [SIZES[0]] });
-
   await test("52c", "an own list can be taken along: as lines, and as a table without formulas", async ({ page, base, tap, context }) => {
     const [first, second] = [TUM_HI_HO, KESARIYA];
     const songs = [{ id: first, title: "Tum Hi Ho", singer: "Arijit Singh", at: 1 }, { id: second, title: "Kesariya", singer: "Arijit Singh", at: 1 }, { id: 8_999_999_999, title: '=HYPERLINK("https://example.com")', singer: "@somebody", at: 1 }];

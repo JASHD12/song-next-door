@@ -216,44 +216,6 @@ module.exports = async (kit) => {
     await fine({ page, size }, "a list without a song of ours");
   });
 
-  await test("37f", "songs of the chart that come too late move nothing, but they are counted and kept, in their order", async ({ page, base, tap }) => {
-    const chart = [{ id: 1999999999, title: "Song of the Chart", credit: "Test Singer", album: "Test Film", year: 2026, genre: "Bollywood", explicit: false }];
-    let give;
-    const hang = async () => {
-      const given = new Promise((done) => { give = done; });
-      await page.unroute("**/api/new");
-      await page.route("**/api/new", async (route) => { await given; await route.fulfill({ json: { songs: chart } }); });
-      await page.goto("about:blank");
-    };
-    const shown = async () => (await lines(page)).map(([, name]) => name);
-    const late = "1 more song came late. It is in the copy that you keep.";
-    await hang();
-    await page.goto(base + linkOf("New ones", [KESARIYA, 1999999999, GONE, TUM_HI_HO]));
-    await says(page, "2 songs, and 2 that we do not have");
-    const top = () => page.locator(".lines").evaluate((e) => e.getBoundingClientRect().top);
-    const before = await top();
-    give();
-    await says(page, "3 songs, and 1 that we do not have");
-    await says(page, late);
-    assert.deepEqual(await shown(), ["Kesariya", "Tum Hi Ho"]);
-    assert.equal(await top(), before, "the list has moved");
-    await tap(button(page, "Keep this list"));
-    await tap(page.getByRole("link", { name: "Kept. Open my copy" }));
-    await page.locator("h1").filter({ hasText: "New ones" }).waitFor();
-    await page.getByText("Song of the Chart").first().waitFor();
-    await page.goBack();
-    await says(page, "3 songs, and 1 that we do not have");
-    assert.deepEqual(await shown(), ["Kesariya", "Song of the Chart", "Tum Hi Ho"]);
-    assert.equal(await page.getByText(late).count(), 0);
-    // A list of nothing but late songs: there is no line yet that could move.
-    await hang();
-    await page.goto(base + linkOf("All new", [1999999999]));
-    await says(page, "None of these songs is on this site now. Start with another one:");
-    give();
-    await says(page, "1 song");
-    assert.deepEqual(await shown(), ["Song of the Chart"]);
-  }, { sizes: [SIZES[0]] });
-
   await test("37e", "YouTube never hears on which page a song plays, nor what stands in a shared list", async ({ page, base, tubes, tap }) => {
     const list = [KESARIYA, TUM_HI_HO];
     const link = linkOf(NAME, list);

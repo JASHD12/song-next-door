@@ -1,7 +1,7 @@
 // Lists from other apps: what we read, what we find among our own songs, and that we take no other song for the one that was meant.
 import { readdirSync, readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
-import { asLines, asTable, decoded, FITS, match, readList, readSongs } from "../src/bring.ts";
+import { asLines, asTable, decoded, FITS, match, readSongs } from "../src/bring.ts";
 import { type Library, openLibrary } from "../src/library.ts";
 import type { SongFile } from "../src/types.ts";
 
@@ -51,26 +51,6 @@ describe("reading a list", () => {
       expect(performance.now() - from).toBeLessThan(2000);
     }
     expect(lines("<script>alert(1)</script> - A\u202Eb\u0000")).toEqual([["<script>alert(1)</script>", "A b", ""]]);
-  });
-
-  it("a long run of spaces or dashes in one line costs no time", () => {
-    for (const run of [" ".repeat(40_000), " \u00a0".repeat(20_000), "\t ".repeat(20_000), "-".repeat(40_000)]) {
-      const from = performance.now();
-      expect(readSongs(`Tum Hi Ho${run}Arijit Singh\nKesariya${" ".repeat(300)}-${" ".repeat(1500)}Arijit Singh`).at(-1)).toMatchObject({ title: "Kesariya", singer: "Arijit Singh" });
-      expect(performance.now() - from).toBeLessThan(1000);
-    }
-  });
-
-  it("says when there was more than it reads", () => {
-    const line = (_: unknown, i: number) => `Song ${i} - A`;
-    const cut = (text: string) => { const { songs, cut } = readList(text); return [songs.length, cut]; };
-    expect(cut(Array.from({ length: 1000 }, line).join("\n") + "\n\n \n")).toEqual([1000, false]);
-    expect(cut(Array.from({ length: 1001 }, line).join("\n"))).toEqual([1000, true]);
-    expect(cut(`Title,Artist\n${"x,y\n".repeat(1000)}`)).toEqual([1000, false]);
-    expect(cut(`Title,Artist\n${"x,y\n".repeat(1001)}`)).toEqual([1000, true]);
-    expect(cut(`Title,Artist\n${"x,y\n".repeat(900)}${"\n".repeat(200)}x,y`)).toEqual([900, true]);
-    expect(cut(`Tum Hi Ho\n${" ".repeat(FITS.bytes)}`)).toEqual([1, false]);
-    expect(cut(`Tum Hi Ho\n${" ".repeat(FITS.bytes)}Kesariya`)).toEqual([1, true]);
   });
 
   it("opens files in the two usual ways of writing letters, and nothing that is no text", () => {

@@ -104,6 +104,16 @@ it("repeats all songs, without our picks", () => {
   expect(forth(repeat(EMPTY, "all"))).toBeNull();
 });
 
+it("in the second round of 'repeat all' our picks are songs to repeat, and only a new list takes their place", () => {
+  const second = step(step(repeat(step(step(lineUp(play(EMPTY, 1), picks(50, 51)))), "all")));
+  expect(text(second)).toBe("1 [50] 51*");
+  expect(text(onlyOwn(second))).toBe("1 [50] 51*");
+  expect(text(play(second, 9))).toBe("1 50* [9] 51*");
+  const more = add(second, 9);
+  expect(text(putBack(clear(more), coming(more).filter((e) => e.own)))).toBe("1 [50] 9 51*");
+  expect(text(playAll(second, [7, 8]))).toBe("1 50* [7] 8");
+});
+
 it("repeats the newest list, not what was heard before it", () => {
   const all = (q: Queue, steps: number) => { for (let i = 0; i < steps; i++) q = step(q); return text(q); };
   const q = repeat(add(playAll(play(play(EMPTY, 1), 2), [3, 4], "Best"), 9), "all");
