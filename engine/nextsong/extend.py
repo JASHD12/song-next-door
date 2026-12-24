@@ -89,7 +89,7 @@ def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str,
                 found.append([place[b], points, reason(rows[a], rows[place[b]], said)])
         shelves[rows[a].id % SHELVES][str(rows[a].id)] = found
     body["songs"] += [[s.id, s.title, s.film, list(s.singers), s.year, s.language, int(s.explicit)] for s in rows[before:]]
-    used = [code for code, _ in count.most_common() if code]
+    used = [code for code, _ in count.most_common() if code and code != WORLD] + [WORLD] * (count[WORLD] > 0)  # the page shows them in this order
     body["languages"] = {code: lang.NAMES[code] for code in dict.fromkeys([*used, *lang.CODES])}
     body["clues"] = vars(clues)
     return len(rows) - before

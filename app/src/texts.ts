@@ -49,7 +49,7 @@ export const HOME = {
   next: "Your next songs",
   nextAfter: (title: string) => `Next after ${title}`,
   examples: "Try one of these",
-  best: (language: string) => `Best known in ${language}`,
+  best: (language: string) => (language === "International" ? "Best known international songs" : `Best known in ${language}`),
   allOf: (language: string) => `All ${language} songs`,
   chart: "Lately on Apple's India chart",
   selfCheck: "Self-check",
