@@ -60,7 +60,7 @@ export function answer(mark: "liked" | "skipped", f: Facts): string {
 }
 
 /** Languages whose picks no native speaker has judged yet (docs/ML-PLAN.md, step 3). Search finds their songs, but they have no button. */
-const NOT_JUDGED = new Set(["gu"]);
+const NOT_JUDGED = new Set(["bh", "gu"]);
 
 /** Languages with enough songs for a button of their own. songs.json has them in order: most songs first. */
 export const buttonLanguages = (lib: Library, least = 20): [code: string, name: string][] =>

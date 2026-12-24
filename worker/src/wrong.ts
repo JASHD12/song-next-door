@@ -1,4 +1,4 @@
-// POST /api/wrong: a visitor says that the video in the dock is not the song. Section 8.4 of HANDOVER.md.
+// POST /api/wrong: a visitor says that the video in the dock is not the song. Section 8.5 of HANDOVER.md.
 import type { Env } from "./env.ts";
 import { isLike, isSong, saveTap } from "./tap.ts";
 
