@@ -26,10 +26,20 @@ export interface Watched { watch(tell: () => void): () => void }
 
 export interface Playlist { id: number; name: string; /** Milliseconds */ made: number; /** How many songs */ count: number }
 
-/** The names in the table `settings`. "welcome": "done" after the first start. "question": the time of the last "No answer" to section 7.5 */
+/**
+ * The names in the table `settings`. "welcome": "done" after the first start. "question": the time of the last "No answer" to section 7.5.
+ * "languages": codes with commas between them, the first choice first, "hi,ta". Read and write them with chosenLanguages(store) and keepLanguages(store, codes) of src/parts/languages.tsx
+ */
 export type Setting = "welcome" | "languages" | "usual_app" | "visit" | "list" | "chart" | "send" | "send_plays" | "question" | "save_data" | "player";
 
 export interface Store extends Watched {
+  /**
+   * Only when the library could not be opened as it was. Home says so at its top, with <StoreTrouble /> of src/store/trouble.tsx.
+   * "broken": the file was damaged. It is kept under another name, and an empty library has begun.
+   * "newer": a newer version of the app wrote it. "closed": the phone did not let us open it, perhaps it is full.
+   * In these two cases the file is as it was, and nothing that happens in this run is kept
+   */
+  readonly trouble?: "broken" | "newer" | "closed" | undefined;
   /** These two answer at once, from memory: rows and cards are drawn with them */
   isLiked(key: Key): boolean;
   setting(name: Setting): string | undefined;
@@ -128,6 +138,8 @@ export interface Visit extends Watched {
   home(): Promise<Card[]>;
   /** Any tap in the app keeps the visit alive */
   tap(): void;
+  /** For "Clear history": the visit ends, and its songs are forgotten, also the stored ones. Home has no "Next after …" until the next song */
+  forget(): void;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -258,6 +270,7 @@ export interface Player extends Watched {
 //   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress }[]} />          Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue"
 //   card.tsx       <SongCard row={number} from={number} card={Card} place={number} wall={number} real={boolean} />      a whole card of the song page, votes included
 //   add.tsx        <AddToPlaylist song={Kept} onClose={() => void} />                       the panel with the playlists and "New playlist"
+//   languages.tsx  <Languages value={string[]} onChange={(codes) => void} />                the choice of Welcome and Settings, several at once. OWN_NAMES[code]: "हिन्दी"
 
 export interface Theme {
   dark: boolean;
