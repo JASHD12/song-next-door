@@ -44,6 +44,7 @@ module.exports = async (kit) => {
       await waitFor(page, say(all.length));
       assert.equal(await lines(page).count(), Math.min(24, all.length));
       assert.equal(await page.getByLabel("Search in this list").count(), all.length > 20 ? 1 : 0);
+      assert.equal(await page.getByRole("button", { name: "Share this list" }).count(), what === "likes" ? 1 : 0);
       if (count === 1) {
         const button = lines(page).getByRole("button");
         await tap(button);
@@ -267,6 +268,9 @@ module.exports = async (kit) => {
     await shows(page, "Your songs");
     await page.locator(".house", { hasText: "Rain" }).waitFor();
     assert.equal((await record(page)).lists[0].name, "Rain");
+    await page.getByLabel("Name of a new list").fill("Rain");
+    await page.keyboard.press("Enter");
+    await shows(page, "Rain 2"); // no two lists look the same
   });
 
   await test("35be", "these pages speak of playing only on a site with full songs", async ({ page, base }) => {
