@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import preact from "@preact/preset-vite";
 import { defineConfig, loadEnv } from "vite";
+import { fresh } from "./site/src/videos.ts";
 import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
 import { songPages } from "./tools/song-pages.ts";
@@ -9,16 +10,29 @@ import { songPages } from "./tools/song-pages.ts";
 const site = path.join(import.meta.dirname, "site");
 const settings = readFileSync(path.join(site, "src/settings.ts"), "utf8");
 
+/** Is there a list of videos that may still be used? Without one the build leaves full songs out by itself. */
+function listed(): boolean {
+  const read = (file: string) => JSON.parse(readFileSync(path.join(site, "public/data", file), "utf8"));
+  try {
+    return fresh(read("videos.json"), read("version.json").version);
+  } catch {
+    return false; // there is none
+  }
+}
+
 export default defineConfig(({ mode }) => {
-  const clips = (process.env["VITE_CLIPS"] ?? loadEnv(mode, site)["VITE_CLIPS"]) !== "off";
-  const choices = { contact: setting(settings, "CONTACT"), address: setting(settings, "ADDRESS"), clips };
+  const asked = (name: string) => process.env[name] ?? loadEnv(mode, site)[name];
+  const clips = asked("VITE_CLIPS") !== "off";
+  const full = asked("VITE_FULL") ? asked("VITE_FULL") !== "off" : listed();
+  const choices = { contact: setting(settings, "CONTACT"), address: setting(settings, "ADDRESS"), clips, full };
   return {
     root: "site",
+    define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off") },
     build: {
       outDir: path.join(import.meta.dirname, "dist"),
       emptyOutDir: true,
-      rolldownOptions: { input: ["index", "about", "privacy", "404"].map((page) => path.join(site, `${page}.html`)) },
+      rolldownOptions: { input: ["index", "about", "privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, songPages(site, choices.address)],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, songPages(site, choices)],
   };
 });
