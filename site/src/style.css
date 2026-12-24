@@ -71,7 +71,7 @@ button { cursor: pointer; }
 }
 .search input::placeholder { color: var(--quiet); opacity: 1; }
 .search input:placeholder-shown { text-overflow: ellipsis; }
-.found {
+:is(.found, .before) {
   position: absolute; inset: calc(100% + .3rem) 0 auto; max-height: calc(100dvh - 5rem - var(--dock)); overflow-y: auto; overscroll-behavior: contain;
   background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: .25rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25);
 }
@@ -79,7 +79,7 @@ button { cursor: pointer; }
 /* On phones the box is narrow, so its results are as wide as the row */
 @media (max-width: 43.99rem) {
   .top:not(.start) .search { position: static; }
-  .top:not(.start) .found { inset-inline: var(--pad); }
+  .top:not(.start) :is(.found, .before) { inset-inline: var(--pad); }
 }
 
 /* On the start view the site speaks, in yellow, and the search is a part of what it says */
@@ -206,7 +206,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .line .name { display: block; font-weight: 700; line-height: 1.25; }
 .line .facts { display: block; color: var(--quiet); font-size: .9rem; line-height: 1.35; }
 .number { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .25rem; font: 800 1.1rem/1 var(--poster); container-type: normal; }
-.lines li + li, .found li + li { border-top: 1px solid var(--line); }
+.lines li + li, :is(.found, .before) li + li { border-top: 1px solid var(--line); }
 
 /* About, Privacy, and "not found" */
 .text { padding-bottom: 1rem; }
@@ -573,7 +573,15 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* </wsleep> */
 
 /* <wsearch> */
-
+/* Films and singers under the songs, songs that came late under both, and what the visitor found before */
+:is(.found, .before) ul + ul { border-top: 2px solid var(--ink); }
+.found .name:has(b) { font-weight: 500; }
+.found .name b { font-weight: 800; text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .15em; }
+.found .all { font-weight: 700; }
+.before .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-inline-start: var(--pad); }
+.before p { font: 800 1.1rem/1.1 var(--poster); }
+.before .head button { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0 var(--pad); border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
+.before ul + p { padding: .8rem var(--pad) .3rem; border-top: 2px solid var(--ink); }
 /* </wsearch> */
 
 /* <wkeys> */
