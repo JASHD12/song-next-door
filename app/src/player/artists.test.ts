@@ -75,7 +75,8 @@ it("asks its own address once per start, and says nothing about the listener", a
   const { artists, asked } = await start(file(CATALOGUE.songs), new PretendDisk(), `${HOME}/`);
   await artists.open();
   await settle();
-  expect(asked).toEqual([[`${HOME}/catalog.json`]]);
+  // No cookies, and no old answer: a song that was taken back must go
+  expect(asked).toEqual([[`${HOME}/catalog.json`, { credentials: "omit", headers: { "cache-control": "no-store" } }]]);
   expect(artists.songs).toEqual(CATALOGUE.songs);
   const [first, second] = artists.songs as [ArtistSong, ArtistSong];
   expect([artists.sound(first, false), artists.cover(first), artists.cover(second)]).toEqual([`${HOME}/rising.m4a`, "", `${HOME}/house.jpg`]);

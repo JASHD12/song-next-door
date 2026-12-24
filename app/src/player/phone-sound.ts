@@ -6,7 +6,9 @@
 // Android: brings an error with a number, but a song that is gone (404) has the same number as other answers of a server. So we ask the address ourselves.
 //   `loop` must not be read there, only set.
 // iPhone: says nothing at all about a song that cannot be loaded. So somebody has to lose patience. To jump in a song that is not loaded yet can end the app.
+//   A playlist that the phone has paused itself, for a call or without the headphones, it may let go on later, and our pause() does not undo that.
 //   To insert a song starts the one that is on from its beginning, only to add at the end does not.
+import { QUIET } from "../apple/tools.ts";
 import { type AudioMetadata, type AudioPlaylist, type AudioPlaylistStatus, createAudioPlaylist, setAudioModeAsync } from "expo-audio";
 import { Platform } from "react-native";
 import { GONE, type Playable, type Sound, type SoundState } from "./sound.ts";
@@ -47,6 +49,8 @@ export class PhoneSound implements Sound {
   /** It was heard since then. If it is silent now although it has loaded, a call, the headphones or the lock screen have paused it */
   private heard = false;
   private held = false;
+  /** iPhone: the phone has paused this playlist itself, and may let it go on later. Only a playlist that is gone stays silent for sure */
+  private marked = false;
   /** It has failed. Only `load` helps */
   private broken = false;
   /** Where it has to jump to, until it is there */
@@ -63,7 +67,7 @@ export class PhoneSound implements Sound {
   load(songs: Playable[], index: number, at: number): void {
     this.leave();
     const playlist = createAudioPlaylist({ sources: songs.map(source), loop: this.mode });
-    Object.assign(this, { list: [...songs], playlist, index, at, length: 0, wants: false, heard: false, held: false, broken: false, wish: at > 0 ? at : null, jumping: false, due: false, onLockScreen: false, shown: undefined });
+    Object.assign(this, { list: [...songs], playlist, index, at, length: 0, wants: false, heard: false, held: false, marked: false, broken: false, wish: at > 0 ? at : null, jumping: false, due: false, onLockScreen: false, shown: undefined });
     this.ends = [playlist.addListener("playlistStatusUpdate", (event) => this.look(event)), playlist.addListener("trackChanged", () => this.look())];
     if (index > 0) playlist.skipTo(index);
     void this.jump();
@@ -79,9 +83,14 @@ export class PhoneSound implements Sound {
     this.wants = this.due = false;
     this.playlist?.pause();
     this.lose();
+    if (!this.marked || this.broken) return;
+    const shown = this.onLockScreen;
+    this.load(this.list, this.index, this.at);
+    if (shown) this.show();
   }
 
   skipTo(index: number): void {
+    if (this.broken) return this.load(this.list, index, 0); // the server is still being asked about the song before
     Object.assign(this, { index, at: 0, length: 0, wish: null, due: false });
     this.lose();
     this.playlist?.skipTo(index);
@@ -131,15 +140,19 @@ export class PhoneSound implements Sound {
     if (playlist !== this.playlist || !this.wants || this.broken) return;
     if (this.wish !== null) return void (this.due = true);
     this.due = false;
-    const song = this.list[playlist.currentIndex];
-    if (!this.onLockScreen && song) {
-      // Without it, Android ends sound in the background after some minutes
-      playlist.setActiveForLockScreen(true, facts(song), BUTTONS);
-      this.onLockScreen = true;
-      this.shown = song;
-    }
+    if (!this.onLockScreen) this.show();
     playlist.play();
     this.look();
+  }
+
+  /** Without it, Android ends sound in the background after some minutes */
+  private show(): void {
+    const { playlist } = this;
+    const song = playlist && this.list[playlist.currentIndex];
+    if (!song) return;
+    playlist.setActiveForLockScreen(true, facts(song), BUTTONS);
+    this.onLockScreen = true;
+    this.shown = song;
   }
 
   private async jump(): Promise<void> {
@@ -171,8 +184,14 @@ export class PhoneSound implements Sound {
     const heard = status.playing && !stuck;
     // By the second look the new one has taken over the notification
     if (heard && this.heard && status.currentTime - this.at > 0.3) this.sweep();
+    if (heard && this.held) {
+      // Started by the lock screen, a headset or the end of a call, past `begin`. A clip may have changed the audio mode since
+      this.wants = true;
+      void setAudioModeAsync(MODE).catch(() => {});
+    }
     this.held = !heard && (this.held || (this.heard && !stuck));
     this.heard ||= heard;
+    if (this.os === "ios" && this.held && this.wants) this.marked = true;
     const waiting = this.wants && !this.held && stuck;
     this.index = index;
     this.at = this.wish ?? (Number.isFinite(status.currentTime) ? Math.max(0, status.currentTime) : 0);
@@ -209,7 +228,7 @@ export class PhoneSound implements Sound {
     if (!isWeb(address)) return code === NO_FILE;
     let late: ReturnType<typeof setTimeout> | undefined;
     const nothing = new Promise<null>((done) => { late = setTimeout(() => done(null), ANSWER); });
-    const reply = await Promise.race([fetch(address, { method: "HEAD" }).catch(() => null), nothing]);
+    const reply = await Promise.race([fetch(address, { method: "HEAD", ...QUIET }).catch(() => null), nothing]);
     clearTimeout(late);
     return reply?.status === 404 || reply?.status === 410;
   }
@@ -230,6 +249,7 @@ export class PhoneSound implements Sound {
     this.playlist.pause();
     this.old.push(this.playlist);
     this.playlist = null;
+    if (this.marked) this.sweep();
   }
 
   private sweep(): void {

@@ -59,7 +59,7 @@ const SCRIPTS = { roboto: ["latin", "latin-ext"], "noto-sans-devanagari": ["deva
 const RANGES = { devanagari: "0900-097F", tamil: "0B80-0BFF", telugu: "0C00-0C7F", malayalam: "0D00-0D7F", bengali: "0980-09FF", kannada: "0C80-0CFF", gurmukhi: "0A00-0A7F", arabic: "0600-06FF", latin: "0000-00FF, U+2000-206F, U+20A0-20CF", "latin-ext": "0100-024F, U+1E00-1EFF" };
 
 function copyApp() {
-  for (const folder of ["site/src", "check", "app/src", "app/assets"]) {
+  for (const folder of ["site/src", "check", "app/src", "app/assets", "app/plugins"]) {
     rmSync(path.join(place, "copy", folder), { recursive: true, force: true });
     cpSync(path.join(repo, folder), path.join(place, "copy", folder), { recursive: true });
   }
@@ -143,10 +143,14 @@ function build() {
   copyApp();
   const env = { ...process.env, EXPO_NO_TELEMETRY: "1", CI: "1", EXPO_PUBLIC_TEST: "1", EXPO_PUBLIC_SITE: "https://site.invalid" };
   // Not made small: that takes half of the time. What it says is only shown when it fails
-  try { execFileSync("npx", ["expo", "export", "--platform", "web", "--no-minify", "--output-dir", preview], { cwd: app, env, stdio: "pipe" }); } catch (e) {
+  // Metro keeps the settings of the app as they were in its store, also when app.config.ts is another one now
+  const [config, built] = [readFileSync(path.join(repo, "app/app.config.ts"), "utf8"), path.join(place, "built.config")];
+  const clear = existsSync(built) && readFileSync(built, "utf8") === config ? [] : ["--clear"];
+  try { execFileSync("npx", ["expo", "export", "--platform", "web", "--no-minify", "--output-dir", preview, ...clear], { cwd: app, env, stdio: "pipe" }); } catch (e) {
     console.error(`${e.stdout}${e.stderr}`.split("\n").filter((line) => line.trim()).slice(-30).join("\n"));
     process.exit(1);
   }
+  writeFileSync(built, config);
 }
 
 const KINDS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm", ".ttf": "font/ttf", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".m4a": "audio/mp4" };

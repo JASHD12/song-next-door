@@ -69,7 +69,7 @@ async function pictures(browser, base, address, asked, said) {
   const late = setTimeout(() => { say("ERROR the page did not answer for 40 seconds. Does it draw itself again and again?"); void context.close(); }, 40_000);
   try {
     await page.goto(base + at);
-    await page.waitForFunction(() => globalThis.look.ready, null, { timeout: 8000 }).catch(() => say("the songs did not open"));
+    await page.waitForFunction(() => globalThis.look.ready, null, { timeout: 20_000 }).catch(() => say("the songs did not open"));
     await page.waitForTimeout(700);
     for (const words of steps) await step(page, words).then((answer) => answer && say(answer),(e) => say(`no "${words}" to tap or to fill (${e.message.split("\n")[0]})`));
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

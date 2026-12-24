@@ -3,6 +3,7 @@ import { beforeEach, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import type { ArtistSong } from "../contracts.ts";
+import { TWICE } from "../parts/taps.ts";
 import { ARTIST_SONGS, pretendApp, show } from "../test/pretend.tsx";
 import { ArtistSongPage } from "./song-page.tsx";
 
@@ -34,9 +35,12 @@ it("Play plays it, and more songs by the artist follow. A second tap pauses it, 
   const { app } = await page();
   await press("Play");
   expect(queue(app)).toEqual(["Own Song", "Night Song"]);
-  await act(async () => { app.player.seek(60); });
+  await press("Pause"); // the second half of a double tap
+  expect(app.player.now?.playing).toBe(true);
+  await act(async () => { app.player.seek(60); jest.advanceTimersByTime(TWICE); });
   await press("Pause");
   expect(app.player.now?.playing).toBe(false);
+  await act(async () => { jest.advanceTimersByTime(TWICE); });
   await press("Play");
   expect(app.player.now).toMatchObject({ playing: true, at: 60 });
 });
@@ -44,7 +48,7 @@ it("Play plays it, and more songs by the artist follow. A second tap pauses it, 
 it("a song that fails says so, and Play tries again", async () => {
   const { app } = await page();
   await press("Play");
-  await act(async () => { app.player.now = { ...app.player.now!, playing: false, error: "Could not play this song. Check your connection." }; app.player.tell(); });
+  await act(async () => { app.player.now = { ...app.player.now!, playing: false, error: "Could not play this song. Check your connection." }; app.player.tell(); jest.advanceTimersByTime(TWICE); });
   expect(screen.getByText("Could not play this song. Check your connection.")).toBeTruthy();
   await press("Play");
   expect(app.player.now).toMatchObject({ playing: true, error: "" });

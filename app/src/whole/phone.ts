@@ -56,6 +56,7 @@ export class Phone {
   readonly files = new Map<string, Uint8Array | null>();
   readonly folder = mkdtempSync(join(tmpdir(), "phone-"));
   private time = BEGIN;
+  private over = false;
   private tapped = 0;
   private seed = 1;
   private run = { on: false };
@@ -101,12 +102,12 @@ export class Phone {
     this.replaceTimers();
     this.speaker = new Speaker((address) => this.web.sound(address), this.later);
     this.sqlite = nativeSqlite(join(this.folder, "SQLite"), (job) => new Promise((done, fail) => { this.later(() => { try { done(job()); } catch (error) { fail(error); } }, 1); }));
-    this.prepare();
+    this.prepare(link);
     const { createElement } = require("react") as typeof import("react");
-    const { ExpoRoot } = require("expo-router") as { ExpoRoot: React.ComponentType<{ context: unknown; location: string }> };
+    const { ExpoRoot } = require("expo-router") as { ExpoRoot: React.ComponentType<{ context: unknown }> };
     process.env["EXPO_ROUTER_IMPORT_MODE"] = "sync";
-    // Without a link the router starts with the app's own address: getInitialURL() in expo-router/build/link/linking.js
-    const page = createElement(ExpoRoot, { context: this.lib.getMockContext("./src/app"), location: link ?? "songnextdoor:///" });
+    // No `location`: the router asks the phone for the link itself, as in a real app
+    const page = createElement(ExpoRoot, { context: this.lib.getMockContext("./src/app") });
     this.container = ((await this.lib.render(page)) as unknown as { container: Piece }).container;
   }
 
@@ -159,6 +160,8 @@ export class Phone {
 
   /** For afterEach. What no story may ever do is checked here, so that every story checks it */
   async end(): Promise<void> {
+    if (this.over) return;
+    this.over = true;
     await this.stop();
     const kept = [...readdirSync(this.folder, { recursive: true, withFileTypes: true })].filter((file) => file.isFile())
       .map((file) => [file.name, readFileSync(join(file.parentPath, file.name), "latin1")] as const);
@@ -193,6 +196,13 @@ export class Phone {
   sees(name: Name): boolean { return this.screen().some((text) => fits(text, name)); }
   async see(name: Name, ms = 4000): Promise<void> { await this.until(() => this.sees(name), `not in sight: ${name}`, ms); }
   async notSee(name: Name, ms = 4000): Promise<void> { await this.until(() => !this.sees(name), `still in sight: ${name}`, ms); }
+
+  /** The covers of Apple's in sight, by their addresses */
+  covers(): string[] {
+    const found: string[] = [];
+    this.walk((piece) => { if (piece.type === "ExpoImage" && /mzstatic/.test(String(piece.props["source"]))) found.push(String(piece.props["source"])); return true; });
+    return found;
+  }
 
   /** What can be tapped, by the name that the screen reader says */
   names(): string[] { return this.targets().map((piece) => this.nameOf(piece)); }
@@ -237,6 +247,7 @@ export class Phone {
   }
   /** Turns the page on until the text is in sight: long lists draw only what is near the screen */
   async down(to: Name): Promise<void> {
+    await this.until(() => this.screen().length > 0, "nothing is in sight");
     for (let turns = 0; !this.sees(to); turns++) {
       let list: Piece | undefined;
       this.walk((piece) => { if (piece.type === "RCTScrollView" && !piece.props["horizontal"]) list ??= piece; return !list; });
@@ -296,11 +307,19 @@ export class Phone {
     }
     await this.see(HOME.examples);
   }
+  /** From any page: the tab Search, and the letters */
+  async look(text: string): Promise<void> {
+    await this.tab(WORDS.search, "/search");
+    await this.type(SEARCH.box, text);
+  }
+  /** The first page of a tab. A tab that is open leads there from every page in it, another one first to the page where it was left */
+  async tab(name: string, first: string): Promise<void> {
+    await this.tap(name);
+    if (this.page().split("?")[0] !== first) await this.tap(name);
+  }
   /** From any page: the tab Search, the letters, and the song with exactly this title */
   async find(text: string, title: string): Promise<void> {
-    await this.tap(WORDS.search);
-    if (this.page().split("?")[0] !== "/search") await this.tap(WORDS.search); // the first page of the tab
-    await this.type(SEARCH.box, text);
+    await this.look(text);
     await this.tap(new RegExp(`^${title}, `), 0);
     await this.see(title);
     await this.dealt();
@@ -378,7 +397,7 @@ export class Phone {
   private mock(): void {
     const actual = jest.requireActual;
     const settings = join(HERE, "settings.ts");
-    jest.doMock(settings, () => ({ ...actual<object>(settings), SITE: this.kind.site ?? SITE, CLIPS: true /* Site.app decides */, PLAYER: this.kind.player === true, SONGS: this.kind.player ? SONGS : "" }));
+    jest.doMock(settings, () => ({ ...actual<object>(settings), SITE: this.kind.site ?? SITE, CLIPS: true /* Site.app decides */, PLAYER: this.kind.player === true, SONGS: this.kind.player ? SONGS : "", BUILD: 1 }));
     jest.doMock(inside("expo-sqlite", "build/ExpoSQLite.js"), () => ({ __esModule: true, default: this.sqlite?.module }));
     jest.doMock(inside("expo-sqlite", "build/SQLiteDevToolsClient.js"), () => ({ registerDatabaseForDevToolsAsync: async () => {}, unregisterDatabaseForDevToolsAsync: async () => {} }));
     jest.doMock(inside("expo-audio", "build/AudioModule.js"), () => ({ __esModule: true, default: this.speaker.module() }));
@@ -392,7 +411,7 @@ export class Phone {
     this.replace(globalThis, "crypto", undefined); // phones have none
   }
   /** After a restart everything of React Native is new, so its stand-ins are set anew */
-  private prepare(): void {
+  private prepare(link: string | undefined): void {
     const { run } = this;
     require("expo"); // it brings a fetch of its own, and would put that in the place of ours later on
     Object.defineProperty(globalThis, "fetch", { configurable: true, writable: true, value: this.web.fetch(() => this.page(), () => run.on) });
@@ -406,7 +425,7 @@ export class Phone {
     };
     const listen = (_: string, tell: (event: { url: string }) => void) => remember(this.links, tell);
     Object.assign(RN.Linking, { openURL: open, canOpenURL: async (address: string) => !this.unknown.test(address), addEventListener: listen });
-    Object.assign(require("expo-linking") as object, { addEventListener: listen });
+    Object.assign(require("expo-linking") as object, { addEventListener: listen, getLinkingURL: () => link ?? null, getInitialURL: async () => link ?? null, createURL: (path: string) => `songnextdoor://${path}` });
     Object.assign(RN.Share, { share: async ({ message, url }: { message?: string; url?: string }) => { this.shared.push(message ?? url ?? ""); return { action: "sharedAction" }; } });
     Object.assign(RN.Alert, { alert: (title: string, message = "", buttons: Alert["buttons"] = [{ text: "OK" }]) => { this.alert = { title, message, buttons }; } });
     Object.assign(RN.BackHandler, { addEventListener: (_: string, back: () => boolean) => { this.backs.push(back); return { remove: () => { this.backs = this.backs.filter((other) => other !== back); } }; } });
