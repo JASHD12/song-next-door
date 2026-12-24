@@ -18,7 +18,7 @@ async function draw(send?: "yes" | "no") {
 
 it("has the words of the handover, to the letter", async () => {
   const handover = readFileSync(path.join(__dirname, "../../../HANDOVER-APP.md"), "utf8");
-  const [, asked] = /^### 7\.5 .*?\n((?:>.*\n)+)/ms.exec(handover) ?? [];
+  const [, asked] = /^### 7\.5 [^]*?\n((?:>.*\n)+)/m.exec(handover) ?? [];
   expect(asked).toBe(`> **${CLIPS.question}**\n> ${CLIPS.why}\n> **[${CLIPS.yes}]  [${CLIPS.no}]**\n`);
   await draw();
   expect(screen.getByRole("header", { name: CLIPS.question })).toBeTruthy();

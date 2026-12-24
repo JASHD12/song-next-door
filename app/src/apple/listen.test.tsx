@@ -113,9 +113,13 @@ it("the room is kept while Apple has not answered, and nothing moves when it doe
   /** What decides the room that things take: their measures, and the words in them. Colours and pictures do not */
   const MEASURE = /^(width|height|min|max|flex|align|justify|padding|margin|gap|row|column|border\w*Width|font|line|position|top|left)/;
   type Thing = ReturnType<typeof pictures>[number];
-  const room = (one: Thing | string): unknown => (typeof one === "string" ? one : {
-    style: Object.entries(StyleSheet.flatten(one.props["style"]) ?? {}).filter(([name]) => MEASURE.test(name)).sort(), inside: one.children.map(room),
-  });
+  const room = (one: Thing | string): unknown => {
+    if (typeof one === "string") return one;
+    const style = (StyleSheet.flatten(one.props["style"]) ?? {}) as Record<string, unknown>;
+    // A box with both measures fixed, such as the cover's, takes the same room whatever is in it
+    if (typeof style["width"] === "number" && typeof style["height"] === "number") return [style["width"], style["height"]];
+    return { style: Object.entries(style).filter(([name]) => MEASURE.test(name)).sort(), inside: one.children.map(room) };
+  };
   const { app, start, change } = await draw({ answered: false });
   const card = screen.getByTestId("card 1001");
   const before = room(card);
