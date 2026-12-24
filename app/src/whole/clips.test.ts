@@ -145,6 +145,54 @@ it("clips are off until the website says yes, and off again an hour later", asyn
   expect(phone.web.asked()).toHaveLength(before);
 });
 
+it("a song page that stays open has its clips again after an hour, and after a long time in a pocket, if the website still says yes", async () => {
+  phone.web.site.app = ON;
+  await phone.start();
+  await phone.welcome({ app: "Apple Music" });
+  await phone.find("tumhi ho", "Tum Hi Ho");
+  await phone.see(CLIPS.courtesy);
+  const asked = () => phone.web.paths().filter((path) => path === "/app.json").length;
+  const all6 = () => expect([all(/^Hear a clip of /).length, all(CLIPS.badge).length, count(CLIPS.courtesy), phone.covers().length]).toEqual([6, 6, 6, 6]);
+  const nothing = () => expect([all(/^Hear a clip/).length, all(CLIPS.badge).length, count(CLIPS.courtesy), phone.covers().length]).toEqual([0, 0, 0, 0]);
+  expect(asked()).toBe(1);
+
+  // Two hours in a pocket, and nobody asks from there
+  await phone.leave();
+  phone.wait(2 * HOUR);
+  expect(asked()).toBe(1);
+  await phone.comeBack();
+  await phone.pass(1000);
+  all6();
+  expect(asked()).toBe(2);
+  // Only a moment away: the last answer still counts
+  await phone.leave();
+  await phone.comeBack();
+  expect(asked()).toBe(2);
+
+  // The hour ends while the page is open
+  await phone.pass(HOUR);
+  await phone.pass(1000);
+  all6();
+  expect(asked()).toBe(3);
+
+  // Without a connection there is nothing, and the open page asks only once
+  phone.web.online = false;
+  await phone.leave();
+  phone.wait(2 * HOUR);
+  await phone.comeBack();
+  await phone.pass(20 * 60_000);
+  nothing();
+  expect(asked()).toBe(4);
+
+  // Home asks nothing when the app comes back
+  phone.web.online = true;
+  await phone.tap(WORDS.home);
+  await phone.leave();
+  await phone.comeBack();
+  await phone.pass(1000);
+  expect(asked()).toBe(4);
+});
+
 it("Apple is asked seldom, and left alone when it does not answer", async () => {
   phone.web.site.app = ON;
   await phone.start();
