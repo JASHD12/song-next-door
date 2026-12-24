@@ -7,6 +7,7 @@ import type { Kept, Playlist } from "../contracts.ts";
 import { Button, IconButton } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { Panel } from "../parts/panel.tsx";
+import { inRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
 import { GROW, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
 import { Body, Quiet } from "../parts/words.tsx";
@@ -170,7 +171,7 @@ const EditRow = memo(function EditRow({ song, place, last, marked, step, takeOut
         </View>
         <View style={{ flex: 1 }}>
           <Body style={{ fontWeight: "700" }}>{title}</Body>
-          {facts.length > 0 && <Quiet>{facts.join(" · ")}</Quiet>}
+          {facts.length > 0 && <Quiet>{inRow(facts)}</Quiet>}
         </View>
       </View>
       <View style={{ flexDirection: "row", marginLeft: "auto" }}>
