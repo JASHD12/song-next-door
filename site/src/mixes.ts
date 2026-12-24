@@ -3,7 +3,7 @@
 // there for its seeds: page.fetched(mix.seeds). The phone app uses this file too, so it knows neither the page nor the browser.
 import type { Library } from "./library.ts";
 import { rowsOf, type Saved } from "./mine.ts";
-import { NEWEST, type Pick, picks, POPULAR, type Song } from "./rank.ts";
+import { GUESS, NEWEST, type Pick, picks, POPULAR, SINGER, type Shop, type Song } from "./rank.ts";
 import { languageName, reasonText } from "./words.ts";
 
 export interface Mix {
@@ -13,6 +13,8 @@ export interface Mix {
   title: string;
   /** One sentence that says which likes it comes from */
   about: string;
+  /** The singer or composer it is named after, as a place in the list of singers. -1 for none */
+  around: number;
   /** Rows of all likes that belong to it, newest first */
   from: number[];
   /** Rows of the likes whose next songs we take today. Ten at most, because each may need a file of its own, of about 25 KB */
@@ -42,8 +44,13 @@ const CHOICE = 100;
 const PLENTY = 500;
 /** So many picks are asked for at a time, because many of them belong to another mix */
 const FAR = 120;
-/** So many picks by one main singer in a mix */
+/** So many picks by one main singer in a mix, and so many by the one it is named after */
 const EACH = 2;
+const HIS = 6;
+/** When a mix is too short, first come popular songs that are at most so many years from one of its likes */
+const NEAR = 10;
+/** So many songs of a language are popular ones. Further down the list it would be too much to say */
+const KNOWN = 500;
 /** A day begins at four in the morning: nobody's mix changes while they still listen at midnight */
 const DAWN = 4;
 /** The last year of a mix without years in its name */
@@ -78,8 +85,8 @@ function together<K>(rows: number[], keys: (row: number) => K[]): Map<K, number[
   return found;
 }
 
-/** Likes in one language that share more than that: a singer (-1 for none), or their years, the last one included. choice: so many songs we have like that */
-interface Group { language: string; singer: number; from: number; to: number; likes: number[]; choice: number }
+/** Likes in one language that share more than that: a singer (-1 for none), or their years, the last one included */
+interface Group { language: string; singer: number; from: number; to: number; likes: number[] }
 
 const allYears = ({ from, to }: Group) => from === 0 && to === ALWAYS;
 const decadeOf = (year: number) => year - (year % 10);
@@ -88,6 +95,33 @@ const decadeOf = (year: number) => year - (year % 10);
 const named = (g: Group, s: Song) =>
   g.singer >= 0 ? s.singers.includes(g.singer) : s.language === g.language && (allYears(g) || (s.year > 0 && s.year >= g.from && s.year <= g.to));
 
+/** So many songs there are to choose from: of each decade in each language, and of each singer in each language. Counted once, because it reads all songs. */
+interface Counts { decades: Map<string, Map<number, number>>; singers: Map<string, number> }
+const counts = new WeakMap<Shop, Counts>();
+function countsOf(shop: Shop): Counts {
+  let found = counts.get(shop);
+  if (!found) {
+    found = { decades: new Map(), singers: new Map() };
+    const { decades, singers } = found;
+    for (let row = 0; row < shop.shipped; row++) {
+      const s = shop.song(row);
+      const years = decades.get(s.language) ?? new Map<number, number>();
+      decades.set(s.language, years.set(decadeOf(s.year), (years.get(decadeOf(s.year)) ?? 0) + 1));
+      for (const k of s.singers) singers.set(`${k} ${s.language}`, (singers.get(`${k} ${s.language}`) ?? 0) + 1);
+    }
+    counts.set(shop, found);
+  }
+  return found;
+}
+/** So many songs we have for what the name of the mix says */
+function choice(shop: Shop, { language, singer, from, to }: Omit<Group, "likes">): number {
+  const { decades, singers } = countsOf(shop);
+  if (singer >= 0) return singers.get(`${singer} ${language}`) ?? 0;
+  let songs = 0;
+  for (const [d, n] of decades.get(language) ?? []) if (d >= from && d <= to) songs += n;
+  return songs;
+}
+
 /**
  * Divides the likes into groups that really share something. In the engine's lists of next songs, 33 of 100 songs by the same singer stand
  * together, 15 by the same composer, 5 in the same language and from the same decade, 1 in the same language only, and next to none that
@@ -95,22 +129,9 @@ const named = (g: Group, s: Song) =>
  */
 function groupsOf({ shop }: Library, likes: number[]): Group[] {
   const song = (row: number) => shop.song(row);
-  // So many songs there are to choose from
-  const decades = new Map<string, Map<number, number>>();
-  const singers = new Map<string, number>();
-  for (let row = 0; row < shop.shipped; row++) {
-    const s = song(row);
-    const years = decades.get(s.language) ?? new Map<number, number>();
-    decades.set(s.language, years.set(decadeOf(s.year), (years.get(decadeOf(s.year)) ?? 0) + 1));
-    for (const k of s.singers) singers.set(`${k} ${s.language}`, (singers.get(`${k} ${s.language}`) ?? 0) + 1);
-  }
-  const between = (language: string, from: number, to: number) => {
-    let songs = 0;
-    for (const [d, n] of decades.get(language) ?? []) if (d >= from && d <= to) songs += n;
-    return songs;
-  };
-  const choice = (g: Group) => (g.singer < 0 ? between(g.language, g.from, g.to) : (singers.get(`${g.singer} ${g.language}`) ?? 0));
-  const worth = (g: Group) => g.likes.length * Math.log2(shop.shipped / Math.max(MIX_SONGS, choice(g)));
+  const { decades } = countsOf(shop);
+  const between = (language: string, from: number, to: number) => choice(shop, { language, singer: -1, from, to });
+  const worth = (g: Group) => g.likes.length * Math.log2(shop.shipped / Math.max(MIX_SONGS, choice(shop, g)));
   const all = (groups: Group[]) => groups.reduce((sum, g) => sum + worth(g), 0);
   const best = (groups: Group[]) => groups.sort((a, b) => worth(b) - worth(a)).slice(0, GROUPS);
 
@@ -149,7 +170,7 @@ function groupsOf({ shop }: Library, likes: number[]): Group[] {
       const [before, since] = [g.likes.filter((row) => song(row).year < d), g.likes.filter((row) => song(row).year >= d)];
       if (d <= g.from || before.length < GROUP || since.length < GROUP) continue;
       const two = [byYears(g.language, before, g.from, d - 1), byYears(g.language, since, d, g.to)];
-      if (two.every((part) => choice(part) >= CHOICE)) found.push(two);
+      if (two.every((part) => choice(shop, part) >= CHOICE)) found.push(two);
     }
     return found;
   };
@@ -213,6 +234,7 @@ export function mixes(lib: Library, mine: { likes: Saved[]; lately: Saved[] }, d
   // First the one that the visitor played most lately.
   const love = new Map(groupsOf(lib, likes).map((g) => [g, g.likes.length + played.filter((row) => named(g, shop.song(row))).length]));
   const groups = [...love.keys()].sort((a, b) => (love.get(b) ?? 0) - (love.get(a) ?? 0));
+  const few = groups.map((g) => choice(shop, g) < PLENTY);
   const liked = new Set(likes.flatMap((row) => shop.song(row).singers));
 
   /** The mixes that may have this song, by their places. The one after all groups is "Something new" */
@@ -221,6 +243,7 @@ export function mixes(lib: Library, mine: { likes: Saved[]; lately: Saved[] }, d
     const by = here.filter((i) => groups[i]!.singer >= 0 && named(groups[i]!, s));
     if (by.length) return by; // a song by the singer of a mix belongs there
     const years = here.filter((i) => groups[i]!.singer < 0 && named(groups[i]!, s));
+    if (years.some((i) => few[i])) return years; // there are not enough of these songs to share them
     const around = groups.flatMap((g, i) => (g.singer >= 0 && (g.language === s.language || !here.length) ? [i] : []));
     return [...years, ...around, ...(s.singers.some((k) => liked.has(k)) ? [] : [groups.length])];
   };
@@ -250,9 +273,9 @@ export function mixes(lib: Library, mine: { likes: Saved[]; lately: Saved[] }, d
   return [
     ...groups.map((g) => {
       const seeds = drawn(g.likes);
-      return { title: titleOf(lib, g), about: `From songs that you liked: ${some(lib, seeds)}.`, from: g.likes, seeds, own: shuffled(seeds, "own").slice(0, OWN) };
+      return { title: titleOf(lib, g), around: g.singer, about: `From songs that you liked: ${some(lib, seeds)}.`, from: g.likes, seeds, own: shuffled(seeds, "own").slice(0, OWN) };
     }),
-    { title: "Something new", about: `By singers you have not liked yet, found next to ${some(lib, everywhere)}.`, from: likes, seeds: everywhere, own: [] },
+    { title: "Something new", around: -1, about: `By singers you have not liked yet, found next to ${some(lib, everywhere)}.`, from: likes, seeds: everywhere, own: [] },
   ].map((mix, i) => ({ ...mix, number: i + 1, known, fits: fits(i) }));
 }
 
@@ -291,34 +314,51 @@ export function mixSongs(lib: Library, mix: Mix, skipped: number[] = []): MixSon
   const size = Math.ceil(seeds.length / Math.ceil(seeds.length / NEWEST));
   const visits = Array.from({ length: Math.ceil(seeds.length / size) }, (_, i) => seeds.slice(i * size, (i + 1) * size));
   const out = [...mix.known, ...skipped];
-  const found = inTurns(visits.map((visit) => picks(shop, visit, [], out, FAR).filter(({ row }) => mix.fits(row))));
+  const found = inTurns(visits.map((visit) => picks(shop, visit, [], out, FAR).filter((pick) => pick.because >= 0 && mix.fits(pick.row))));
 
   const ours: Pick[] = [];
   const titles = new Set(out.map((row) => shop.base(row)));
   const times = new Map<number, number>();
-  /** least: what fits() must say. most: so many by one main singer */
-  const take = (songs: Pick[], least: number, most = EACH) => {
+  /** least: what fits() must say. each: so many by one main singer. all: so many songs in the mix */
+  const take = (songs: Pick[], least: number, each = EACH, all = MIX_SONGS) => {
+    const added: Pick[] = [];
     for (const pick of songs) {
-      if (ours.length + own.length >= MIX_SONGS) return;
+      if (ours.length + own.length >= all) break;
       const singer = shop.song(pick.row).singers[0] ?? -1;
-      if (mix.fits(pick.row) < least || titles.has(shop.base(pick.row)) || (times.get(singer) ?? 0) >= most) continue;
+      if (mix.fits(pick.row) < least || titles.has(shop.base(pick.row)) || (times.get(singer) ?? 0) >= each) continue;
       titles.add(shop.base(pick.row));
       times.set(singer, (times.get(singer) ?? 0) + 1);
       ours.push(pick);
+      added.push(pick);
     }
+    return added;
   };
+  const because = seeds.find((row) => shop.song(row).singers.includes(mix.around)) ?? -1;
+  const his: Pick[] = because < 0 ? [] : shop.popular(shop.song(because).language).filter((row) => shop.song(row).singers.includes(mix.around)).map((row) => ({ row, reason: SINGER, because }));
+  const first = take(his, 2, HIS, own.length + HIS);
   take(found, 2);
   take(found, 1);
   if (ours.length + own.length < MIX_SONGS) {
-    // Too few: the best-known songs that fit.
-    const popular = [...new Set(seeds.map((row) => shop.song(row).language))].flatMap((code) => shop.popular(code)).map((row) => ({ row, reason: POPULAR, because: -1 }) as const);
-    for (const songs of [popular, found, popular]) take(songs, 1, songs === popular ? EACH : MIX_SONGS);
+    // Too few: the best-known songs, first those from the same time.
+    const popular = [...new Set(seeds.map((row) => shop.song(row).language))].flatMap((code) => shop.popular(code).map((row, i): Pick => ({ row, reason: i < KNOWN ? POPULAR : GUESS, because: -1 })));
+    const near = popular.filter(({ row }) => {
+      const s = shop.song(row);
+      return seeds.map((seed) => shop.song(seed)).some(({ language, year }) => language === s.language && Math.abs(year - s.year) <= NEAR);
+    });
+    take(near, 1);
+    take(found, 1, MIX_SONGS);
+    take(near, 1, MIX_SONGS);
+    take(popular, 1);
   }
 
-  const songs = ours.map((pick): MixSong => ({ ...pick, own: false }));
-  const all = songs.length + own.length;
-  own.forEach((row, i) => songs.splice(Math.round((i * all) / own.length), 0, { row, reason: POPULAR, because: -1, own: true }));
-  return apart(lib, songs);
+  /** Puts these between the others, as evenly as it goes */
+  const among = (songs: MixSong[], more: MixSong[]) => {
+    const all = songs.length + more.length;
+    return more.reduce((mix, song, i) => mix.toSpliced(Math.round((i * all) / more.length), 0, song), songs);
+  };
+  const picked = (all: Pick[]) => all.map((pick): MixSong => ({ ...pick, own: false }));
+  const songs = among(picked(ours.filter((pick) => !first.includes(pick))), picked(first));
+  return apart(lib, among(songs, own.map((row) => ({ row, reason: POPULAR, because: -1, own: true }))));
 }
 
 /** Why a song is in a mix */

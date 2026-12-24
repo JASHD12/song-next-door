@@ -405,7 +405,13 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* </wplay> */
 
 /* <wmixes> */
-
+.mixes { margin-top: 1.5rem; }
+.mixes .houses { margin-top: .6rem; }
+.mix .front p { padding-block: .5rem .75rem; line-height: 1.4; }
+.mix .choices .full { flex-basis: 100%; padding: .75rem var(--pad); background: var(--foot); }
+.mix .wait { min-height: 100vh; } /* so that the foot of the page is not in sight before the songs are */
+.few { padding: .5rem var(--pad) 0; }
+@media (min-width: 72rem) { .mix .front { grid-column: 1 / -1; } .mix .front p { font-size: 1.1rem; } }
 /* </wmixes> */
 
 /* <wradio> */
