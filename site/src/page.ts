@@ -259,6 +259,7 @@ export class Page {
     dealt.mark = mark;
     if (!this.early) this.remember(dealt.song.row, mark); // else when the songs are there
     if (mark === "liked") this.own?.like(saved(dealt.song));
+    else this.listening?.drop(dealt.song.row);
     this.tell(mark === "liked" ? "like" : "skip", dealt.song);
     this.changed();
   }
