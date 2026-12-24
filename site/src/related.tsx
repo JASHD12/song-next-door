@@ -1,75 +1,8 @@
-// "Singers next door", under the songs of a singer, and "Films next door" under those of a film: a street of painted houses that leads on.
-// Which ones belong together, and why, says related.ts.
-import type { RefObject } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { filmList, singerList } from "./address.ts";
+// "Singers next door", under the songs of a singer. A stand-in until the real one comes.
 import type { Library } from "./library.ts";
 import type { Page } from "./page.ts";
-import { related, seedsOf, type Whose } from "./related.ts";
-import { sign } from "./sign.ts";
-import { ROOM } from "./song.tsx";
-import { Door } from "./start.tsx";
-import { COLOURS } from "./wall.ts";
 
-/** So many houses have their room before we know them. Hardly any singer or film has fewer */
-const HOUSES = [0, 1, 2, 3, 4, 5, 6, 7];
-/** So far below the window is near enough, in pixels */
-const NEAR = 600;
-/** After so many milliseconds what the songs themselves say has to do */
-const PATIENCE = 5000;
-
-/**
- * what: whose list this is, for as long as it is on screen. Its files, up to eight of about 30 KB, are loaded when the visitor comes near the end
- * of the list. Until then, and until they are here, the houses stand empty, so that nothing moves when their names come, nor on the way back.
- */
-export function Related({ page, lib, what }: { page: Page; lib: Library; what: Whose }) {
-  const place = useRef<HTMLElement>(null);
-  const near = useNear(place);
-  const seeds = useMemo(() => seedsOf(lib, what), []);
-  // On the way back the files are here already. Then the houses are there at once.
-  const [here, come] = useState(() => seeds.every((row) => lib.shop.next.has(row)));
-  useEffect(() => {
-    if (near && !here) void Promise.race([page.fetched(seeds), new Promise((done) => setTimeout(done, PATIENCE))]).then(() => come(true));
-  }, [near]);
-  // Worked out once: a song of the chart that comes later does not change the houses.
-  const found = useMemo(() => (here ? related(lib, what) : null), [here]);
-
-  if (found?.length === 0) return null;
-  const film = lib.shop.song(seeds[0] ?? 0).film;
-  return (
-    <section class="nearby" aria-labelledby="nearby" ref={place}>
-      <h2 id="nearby">{"singer" in what ? "Singers next door" : lib.file.films[film]?.[1] === 1 ? "Films next door" : "Films and albums next door"}</h2>
-      <ul class="houses">
-        {found?.map(({ name, of, songs, because }, i) => (
-          <li key={name}>
-            <a class={`house wall c${i % COLOURS}`} {...page.link("singer" in what ? singerList(name) : filmList(name, of))}>
-              <span class={`sign ${sign(name, ROOM.house)}`}>{name}</span>{" "}
-              {because && <span class="why">{because}</span>}{" "}
-              <span class="many">{songs === 1 ? "1 song" : `${songs} songs`}</span>
-              <Door />
-            </a>
-          </li>
-        )) ?? HOUSES.map((n) => <li key={n} class="empty" aria-hidden="true">{n === 0 && near && "Looking next door…"}</li>)}
-      </ul>
-    </section>
-  );
-}
-
-/** Is this part of the page in the window, or will it be soon? Once true it stays true. */
-function useNear(place: RefObject<HTMLElement | null>): boolean {
-  const [near, come] = useState(false);
-  useEffect(() => {
-    const part = place.current;
-    if (!part || near) return;
-    if (typeof IntersectionObserver === "function") {
-      const eye = new IntersectionObserver((seen) => { if (seen.some((s) => s.isIntersecting)) come(true); }, { rootMargin: `${NEAR}px 0px` });
-      eye.observe(part);
-      return () => eye.disconnect();
-    }
-    const look = () => { if (part.getBoundingClientRect().top < innerHeight + NEAR) come(true); };
-    look();
-    addEventListener("scroll", look, { passive: true });
-    return () => removeEventListener("scroll", look);
-  }, [near]);
-  return near;
+/** singer: the name, as in an address. Shows nothing if there are none */
+export function Related({}: { page: Page; lib: Library; singer: string }) {
+  return null;
 }

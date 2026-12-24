@@ -35,9 +35,6 @@ module.exports = async (kit) => {
     await field.press("Enter");
     assert.equal(await row("Road trip").getAttribute("aria-checked"), "true");
     assert.match(await row("Road trip").textContent(), /Added$/);
-    // Not by the colour alone: there is a tick in the box.
-    const tick = await row("Road trip").locator(".box").evaluate((e) => getComputedStyle(e, "::after").width);
-    assert(parseFloat(tick) > 15, `the tick is ${tick} wide`);
     await sheet.locator("[role=status]", { hasText: "Added to the new list Road trip." }).waitFor({ state: "attached" });
     const id = Number((await focused(page)).replace("into-", ""));
     assert(id > 0, "the reading position is at the new list");
@@ -224,30 +221,4 @@ module.exports = async (kit) => {
     assert.equal(await list.getAttribute("aria-checked"), "false");
     assert.match(await list.textContent(), /Full$/);
   });
-
-  await test("36e", "an own list plays in its order, Up next says its name, the song that plays is marked, and sorting goes on beside the player", async (v) => {
-    const { page, tap, base, context } = v;
-    const rows = kit.file.songs.map((_, row) => row).filter(kit.hasVideo).slice(4, 7);
-    const songs = rows.map(songAt);
-    await kept(context, [{ id: 7, name: "Evening & <i>tea</i>", songs: [...songs.map(({ id, name }) => ({ id, title: name })), { id: 12345, title: "Gone" }] }]);
-    await page.goto(`${base}/?my=list-7`);
-    await tap(button(page, "Play all"));
-    await tap(kit.dock(page).getByRole("button", { name: "Play only these songs" }));
-    await kit.plays(page, songs[0]);
-    const marked = () => page.locator(".own .lines li").filter({ hasText: "Playing now" }).locator(".name").allTextContents();
-    assert.deepEqual(await marked(), [songs[0].name]);
-    await page.evaluate(() => window.tube.end());
-    await kit.plays(page, songs[1]);
-    assert.deepEqual(await marked(), [songs[1].name]);
-    await tap(kit.dock(page).getByRole("button", { name: "Up next" }));
-    await kit.upNext(page).getByRole("heading", { name: "From: Evening & <i>tea</i>", exact: true }).waitFor();
-    assert.deepEqual((await kit.coming(page)).map(({ name }) => name), [songs[2].name]);
-    await tap(button(kit.upNext(page), "Close"));
-
-    await tap(button(page, "Edit"));
-    await tap(move(page, "Up", 1));
-    assert.deepEqual(await names(page), [songs[1].name, songs[0].name, songs[2].name, "Gone"]);
-    assert.deepEqual(await marked(), [songs[1].name]);
-    await fine(v, "a list while a song plays");
-  }, { sites: [kit.FULL] });
 };

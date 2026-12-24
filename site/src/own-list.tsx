@@ -5,13 +5,12 @@ import { myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type OwnList, rowsOf, type Saved, saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
-import { Plate, PlayAll } from "./play-all.tsx";
+import { PlayAll } from "./play-all.tsx";
 import { ShareList } from "./share-list.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, Row, SongLine } from "./song.tsx";
 import { useStay } from "./stay.ts";
 import { Suggestions } from "./suggest.tsx";
-import { TakeAlong } from "./take-along.tsx";
 import { COLOURS } from "./wall.ts";
 
 /** So long is a name at most. mine.ts counts its signs, and here every half of a sign counts, so it never cuts what comes from here */
@@ -188,10 +187,9 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
           {open === "name" ? <NameField label="Name of the list" name={name} says="Save" done={rename} /> : <Sure name={name} yes={drop} no={shut} />}
         </div>
       )}
-      {!editing && <PlayAll page={page} rows={rowsOf(lib, songs)} from={name} />}
+      {!editing && <PlayAll page={page} rows={rowsOf(lib, songs)} />}
       <Lines page={page} lib={lib} own={own} list={list} sorting={editing} say={say} />
       <p class="unseen" role="status">{said}</p>
-      {!editing && <TakeAlong lib={lib} name={name} songs={songs} />}
       <Suggestions page={page} lib={lib} own={own} list={list} />
     </section>
   );
@@ -237,7 +235,7 @@ function Lines({ page, lib, own, list, sorting, say }: { page: Page; lib: Librar
       const now = here.get(song.id);
       const inside = (
         <>
-          {now ? <Plate page={page} song={now} n={i + 1} /> : <span class="number" aria-hidden="true">{i + 1}</span>}
+          <span class={now ? `number wall c${now.colour}` : "number"} aria-hidden="true">{i + 1}</span>
           <span id={`own-${song.id}`}>{now && now.row < lib.shop.shipped ? <SongLine facts={now.facts} /> : <Kept song={song} gone={page.charted && !now} explicit={now?.facts.explicit ?? false} />}</span>
         </>
       );
@@ -257,7 +255,7 @@ function Lines({ page, lib, own, list, sorting, say }: { page: Page; lib: Librar
         </li>
       );
     });
-  }, [songs.map((song) => song.id).join(), sorting, page.charted, page.listening?.now]);
+  }, [songs.map((song) => song.id).join(), sorting, page.charted]);
 
   if (songs.length) return <ol class={sorting ? "lines sorting" : "lines"}>{lines}</ol>;
   return (

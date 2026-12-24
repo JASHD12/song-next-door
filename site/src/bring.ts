@@ -27,13 +27,6 @@ const LONG = 200;
 
 // ---- Reading ----
 
-/** The text of a file. Some programs write two bytes for each letter, and say so in the first two. "" for a file that holds no text */
-export function decoded(bytes: Uint8Array): string {
-  const [first, second] = bytes;
-  const text = new TextDecoder(first === 0xff && second === 0xfe ? "utf-16le" : first === 0xfe && second === 0xff ? "utf-16be" : "utf-8").decode(bytes);
-  return text.includes("\0") ? "" : text;
-}
-
 /** The usual words at the head of a column, in the order of how much they say: "Name" may also be the name of the list */
 const HEADS = {
   title: [/^(track|song)( (name|title))?$/, /^title$/, /^name$/],
@@ -48,7 +41,7 @@ function cells(text: string, separator: string, most = Infinity): string[][] {
   const cell = new RegExp(`(?:"((?:[^"]|"")*)"|([^${separator}\\r\\n]*))[^${separator}\\r\\n]*(${separator === "|" ? "\\|" : separator}|\\r?\\n|\\r|$)`, "y");
   while (cell.lastIndex < text.length) {
     const [, quoted, plain = "", end = ""] = cell.exec(text) ?? [];
-    rows.at(-1)?.push((quoted?.replaceAll('""', '"') ?? plain).replace(/^'(?=[=+\-@])/, "")); // our own sign against formulas: see asTable
+    rows.at(-1)?.push(quoted?.replaceAll('""', '"') ?? plain);
     if (end === separator) continue;
     if (rows.length >= most) break;
     rows.push([]);
@@ -58,20 +51,18 @@ function cells(text: string, separator: string, most = Infinity): string[][] {
 
 /** A table whose first line says what stands in its columns. null: it is none */
 function fromTable(text: string): Asked[] | null {
-  /** What a separator makes of the first line: the one that finds the most columns is right */
-  const [best] = SEPARATORS.map((separator) => {
+  for (const separator of SEPARATORS) {
     const [head = []] = cells(text, separator, 1);
     const words = head.map((cell) => cell.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
     const columns = (kinds: RegExp[]) => kinds.map((kind) => words.flatMap((word, i) => (kind.test(word) ? [i] : []))).find((found) => found.length) ?? [];
     const [[title], singers, [film]] = [columns(HEADS.title), columns(HEADS.singer), columns(HEADS.film)];
-    return { separator, title, singers, film, alone: head.length === 1, found: title === undefined ? 0 : 1 + Number(singers.length > 0) + Number(film !== undefined) };
-  }).sort((a, b) => b.found - a.found);
-  // "Title" alone in the first line is a table with one column. Beside words that we do not know it may be a song.
-  if (!best || best.title === undefined || (best.found === 1 && !best.alone)) return null;
-  const { separator, title, singers, film } = best;
-  return cells(text, separator, FITS.songs + 50).slice(1)
-    .map((row) => songOf([row[title], singers.map((i) => row[i] ?? "").filter(Boolean).join(", "), film === undefined ? "" : row[film]]))
-    .filter((song) => song !== null);
+    if (title === undefined || (!singers.length && film === undefined && head.length > 1)) continue;
+    if (head.length === 1 && separator !== ",") continue; // the whole line, for each separator
+    return cells(text, separator, FITS.songs + 50).slice(1)
+      .map((row) => songOf([row[title], singers.map((i) => row[i] ?? "").filter(Boolean).join(", "), film === undefined ? "" : row[film]]))
+      .filter((song) => song !== null);
+  }
+  return null;
 }
 
 /** null: a line without a word */
@@ -87,7 +78,7 @@ const TIME = /[\s,;|·([–—-]*\b\d{1,2}(?::\d{2}){1,2}\b[\s)\]]*$/;
 
 function fromLine(line: string): Asked | null {
   const text = line.replace(/^#EXTINF:[^,]*,/, "").replace(/\bhttps?:\/\/\S+/g, "").replace(TIME, "")
-    .replace(/^\s*(?:[-*•·▪►–]\s+)?(?:\d{1,4}\s*[.)\]:]\s*(?!\d)|\d{1,4}\s+[-–]\s+(?=.*\s[-–—|]\s))?/, "").trim();
+    .replace(/^\s*(?:[-*•·▪►–]\s+)?(?:\d{1,4}\s*[.)\]:]\s*(?!\d)|\d{1,4}\s+[-–]\s+)?/, "").trim();
   if (/^"(?:[^"]|"")*"\s*[,;\t]/.test(text)) return songOf(cells(text, /^"(?:[^"]|"")*"\s*(.)/.exec(text)?.[1] ?? ",", 1)[0] ?? []);
   let parts = text.split(BETWEEN).filter((part) => part.trim());
   if (parts.length < 2) parts = /^(.+)\s+by\s+(.+)$/i.exec(text)?.slice(1) ?? [text];
@@ -122,10 +113,10 @@ export function readSongs(text: string): Asked[] {
 
 /** Words that tell a version from the original. Two songs with different ones are never taken for the same */
 const VERSIONS: [RegExp, string][] = [
-  [/remix|mashup|^mix(es|ed)?$|^(flip|bootleg|dj|edit|medley|jhankar|trap|edm|club|house|dance|lounge|afrobeat)$/, "remix"],
+  [/^(re)?mix(es|ed)?$|^(flip|bootleg|mashup|dj|edit|medley|jhankar|trap|edm|club|house|dance|lounge|afrobeat)$/, "remix"],
   [/^(cover|covers|rendition|tribute|recreated|recreation|rebirth|revival|revisited|trending)$/, "cover"],
   [/^(live|concert|unplugged|acoustic|session|sessions|cokestudio|encore|stripped)$/, "live"],
-  [/lofi|^(slowed|reverb|sped|nightcore|8d|chill)$/, "lofi"],
+  [/^(lofi|slowed|reverb|sped|nightcore|8d|chill)$/, "lofi"],
   [/^(instrumental|karaoke|bgm|theme|score|flute|piano|guitar|violin|sitar|veena|saxophone|interlude|intro|outro)$/, "instrumental"],
   [/^(reprise|reprised)$/, "reprise"], [/^female$/, "female"], [/^male$/, "male"], [/^duet$/, "duet"], [/^sad$/, "sad"], [/^happy$/, "happy"],
   [/^(i{2,3}|iv|vi{0,3})$/, "a later part"],
@@ -160,13 +151,7 @@ function alike(a: string, b: string): number {
 }
 const digits = (text: string) => text.replace(/\D+/g, " ").trim();
 /** Spelled in another way, or with a slip of the finger. Numbers must be the same: "Part 1" is not "Part 2" */
-const near = (a: string, b: string): boolean => {
-  if (a === b) return true;
-  const short = Math.min(a.length, b.length);
-  return short > 3 && digits(a) === digits(b) && (steps(a, b) <= slips(short) || (short > 5 && alike(a, b) >= (bones(a) === bones(b) ? 0.6 : 0.75)));
-};
-/** So many slips we forgive in a word with so many letters */
-const slips = (letters: number): number => Math.max(1, Math.min(3, Math.floor(letters / 5)));
+const near = (a: string, b: string): boolean => a === b || (Math.min(a.length, b.length) > 5 && digits(a) === digits(b) && (alike(a, b) >= 0.75 || (bones(a) === bones(b) && alike(a, b) >= 0.6)));
 
 /** What stands behind the title itself: "(From …)", "- Remix" */
 const behind = (title: string): string => {
@@ -187,11 +172,8 @@ const firstName = (name: string, names: string[]): boolean => { const own = fold
 /** How well a song of ours fits. sure: nothing speaks against it */
 interface Fit { row: number; sure: boolean; exact: boolean; film: boolean; score: number }
 
-/** One way to read a line. title: what is taken for the title. others: the rest. at: it stands "first", as titles mostly do, or "later", or there is no sign between the two and it is only a "guess" */
-interface Way { title: string; others: string[]; at: "first" | "later" | "guess" }
-
-/** Compares one song of ours with what is asked for */
-function compare(lib: Library, row: number, { title, others, at }: Way): Fit | null {
+/** Compares one song of ours with what is asked for. title: the part that is taken for its title. others: the other parts. first: it is where a title stands mostly */
+function compare(lib: Library, row: number, title: string, others: string[], first: boolean): Fit | null {
   const song = lib.shop.song(row);
   const [mine, theirs] = [lib.shop.base(row), baseTitle(title)];
   const exact = mine === theirs;
@@ -215,84 +197,51 @@ function compare(lib: Library, row: number, { title, others, at }: Way): Fit | n
     singers = all.filter((name) => firstName(name, names));
     if (others.some((text) => unknown(text).length)) singers = []; // a first name is not enough beside somebody else's
   }
-  /** Parts of the line in which nothing fits */
-  const strangers = others.filter((text) => {
-    const says = wordsOf(text).filter((word) => !IDLE.test(word)).length;
-    return says > 0 && unknown(text).length === says;
-  });
+  const strangers = others.filter((text) => unknown(text).length && !rest(text).some((word) => !unknown(text).includes(word)) && unknown(text).length === wordsOf(text).filter((word) => !IDLE.test(word)).length);
   // "Satya | Punya Paap | Divine" asks for the song Satya, and not for the title song of that album.
-  if (at !== "first" && strangers.length) return null;
-  // "Tu Kahan Hai Shreya Ghoshal" is not her song "Tu".
-  if (at === "guess" && others.some((text) => unknown(text).length)) return null;
+  if (!first && strangers.length) return null;
 
-  // What both titles say is no version: "Mera Wala Dance (Remix)" is another one than "Mera Wala Dance".
-  const more = behind(song.title);
-  const [here, there] = [[title, extra], [song.title, more]].map(([whole = "", end = ""]) => wordsOf(whole.slice(0, whole.length - end.length))) as [string[], string[]];
-  const only = (own: string[], others: string[]) => own.filter((word) => !others.some((o) => fold(o) === fold(word)));
-  const [asks, has] = [versionOf([...only(here, there), ...[extra, ...others].flatMap(rest)]), versionOf([...only(there, here), ...rest(more)])];
+  const [asks, has] = [versionOf([title.slice(0, title.length - extra.length), extra, ...others].flatMap(rest)), versionOf(rest(song.title))];
   const language = `in ${(lib.file.languages[song.language] ?? "").toLowerCase()}`;
   // Our own song may be the version in another language: then its film says so, and somebody who does not ask for it means the original.
-  if (!film) for (const version of versionOf(wordsOf(place))) if (/^in |^(remix|cover|live|lofi)$/.test(version)) has.add(version);
+  if (!film) for (const version of versionOf(wordsOf(place))) has.add(version);
   const other = [...asks].some((version) => version !== language && !has.has(version)) || [...has].some((version) => !asks.has(version));
   // Words behind the title that nobody can explain: "Rang (Holi Special)"
   const own = new Set(wordsOf(`${song.title} ${place}`).map(fold));
-  const strange = unknown(extra).some((word) => !own.has(fold(word))) || unknown(more).some((word) => !words.has(fold(word)));
+  const strange = unknown(extra).some((word) => !own.has(fold(word))) || unknown(behind(song.title)).some((word) => !words.has(fold(word)));
 
   const someoneElse = !singers.length && strangers.length > 0;
-  // A title with a slip in it is only sure if nothing else in the line is unknown.
-  const letters = Math.min(mine.length, theirs.length);
-  const close = exact || (letters > 4 && !strangers.length && steps(mine, theirs) <= slips(letters));
+  const close = exact || steps(mine, theirs) <= Math.min(3, Math.floor(mine.length / 5));
   const sure = close && !other && !strange && (singers.length > 0 || (film && !someoneElse));
   const score = (exact ? 1 : alike(mine, theirs)) + (singers.length ? 1 : 0) + (film ? 0.5 : 0) - (other ? 0.4 : 0) - (strange ? 0.2 : 0);
   // A song that is only spelled alike and is by somebody else is another song.
   return !exact && !singers.length && !film && someoneElse ? null : { row, sure, exact, film, score };
 }
 
-/** Our songs by the letters of their titles, by the frame of those, and by what is left without any one of the letters */
-interface Titles { base: Map<string, number[]>; frame: Map<string, number[]>; less: Map<string, number[]> }
-const put = (map: Map<string, number[]>, key: string, row: number) => {
-  const rows = map.get(key);
-  if (!rows) map.set(key, [row]);
-  else if (rows.at(-1) !== row) rows.push(row);
-};
-const oneLess = (key: string): string[] => (key.length > 4 ? Array.from(key, (_, i) => key.slice(0, i) + key.slice(i + 1)) : []);
-
-function* waysOf({ title, singer = "", film = "", loose }: Asked): Generator<Way> {
-  const parts = [title, singer, film].filter(Boolean);
-  for (const [i, part] of (loose ? parts : [title]).entries()) {
-    const [others, at] = [parts.filter((_, k) => k !== i), i ? "later" : "first"] as const;
-    yield { title: part, others, at };
-    // "Kesariya Lofi Flip": the title ends before one of the words for a version.
-    const words = part.split(" ");
-    for (let k = 1, found = 0; k < words.length && found < 3; k++) {
-      if (!versionOf(wordsOf(words[k] ?? "")).size) continue;
-      yield { title: `${words.slice(0, k).join(" ")} - ${words.slice(k).join(" ")}`, others, at };
-      found++;
-    }
-  }
-  if (!loose) return;
-  // A dash or a comma may have been a part of the title itself.
-  if (parts.length > 1) return yield { title: parts.join(" "), others: [], at: "first" };
-  // "Tum Hi Ho Arijit Singh"
-  const words = title.split(" ");
-  for (let k = 1; k < Math.min(words.length, 10); k++) {
-    const [left, right] = [words.slice(0, k).join(" "), words.slice(k).join(" ")];
-    yield { title: left, others: [right], at: "guess" };
-    yield { title: right, others: [left], at: "guess" };
-  }
-}
+/** Our songs by the letters and by the frame of their titles */
+interface Titles { base: Map<string, number[]>; frame: Map<string, number[]> }
+const put = (map: Map<string, number[]>, key: string, row: number) => { const rows = map.get(key); if (rows) rows.push(row); else map.set(key, [row]); };
 
 function find(lib: Library, titles: Titles, asked: Asked): Found {
+  const parts = [asked.title, asked.singer ?? "", asked.film ?? ""].filter(Boolean);
+  // In a line any part may be the title. And a dash or a comma may have been a part of the title itself.
+  const ways: [title: string, others: string[]][] = (asked.loose ? parts : parts.slice(0, 1)).map((title, i) => [title, parts.filter((_, k) => k !== i)]);
+  if (asked.loose && parts.length > 1) ways.push([parts.join(" "), []]);
+
   const fits = new Map<number, Fit>();
-  for (const way of waysOf(asked)) {
-    const key = baseTitle(way.title);
-    const less = oneLess(key);
-    const rows = [titles.base.get(key), titles.frame.get(bones(key)), titles.less.get(key), ...less.flatMap((k) => [titles.base.get(k), titles.less.get(k)])];
-    for (const row of new Set(rows.flatMap((some) => some ?? []))) {
-      const fit = compare(lib, row, way);
+  const look = (title: string, others: string[], rows: number[]) => {
+    for (const row of rows) {
+      const fit = compare(lib, row, title, others, title === asked.title || !others.length);
       if (fit && fit.score > (fits.get(row)?.score ?? 0)) fits.set(row, fit);
     }
+  };
+  for (const [title, others] of ways) {
+    const key = baseTitle(title);
+    look(title, others, [...new Set([...(titles.base.get(key) ?? []), ...(titles.frame.get(bones(key)) ?? [])])]);
   }
+  // Search forgives more, but takes longer.
+  if (![...fits.values()].some((fit) => fit.sure)) for (const [title, others] of ways.slice(0, 2)) look(title, others, lib.index.find(title, 5));
+
   const best = [...fits.values()].sort((a, b) => b.score - a.score || a.row - b.row);
   const [first, second] = best.filter((fit) => fit.sure);
   // Two that fit: only a better one than the other is sure.
@@ -305,32 +254,31 @@ function find(lib: Library, titles: Titles, asked: Asked): Found {
  * singer is named, and if it is not another version. rest: called every now and then, so that the page can answer taps: see openLibrary.
  */
 export async function match(lib: Library, songs: Asked[], rest?: () => Promise<void>): Promise<Found[]> {
-  const titles: Titles = { base: new Map(), frame: new Map(), less: new Map() };
+  const titles: Titles = { base: new Map(), frame: new Map() };
   for (const row of lib.shop.songs.keys()) {
     const key = lib.shop.base(row);
     put(titles.base, key, row);
     put(titles.frame, bones(key), row);
-    for (const less of oneLess(key)) put(titles.less, less, row);
-    if (rest && row % 1000 === 999) await rest();
+    if (rest && row % 2000 === 1999) await rest();
   }
   const found: Found[] = [];
   for (const asked of songs) {
     found.push(find(lib, titles, asked));
-    if (rest && found.length % 20 === 0) await rest();
+    if (rest && found.length % 25 === 0) await rest();
   }
   return found;
 }
 
 // ---- The other way ----
 
-interface Out { title: string; singer: string; film: string }
+type Out = Pick<{ title: string; singer: string; film: string }, "title" | "singer"> & { film?: string };
 
 /** One line for each song, as people write them and as other programs read them. */
-export const asLines = (songs: Omit<Out, "film">[]): string => songs.map(({ title, singer }) => (singer ? `${title} - ${singer}` : title)).join("\n");
+export const asLines = (songs: Out[]): string => songs.map(({ title, singer }) => (singer ? `${title} - ${singer}` : title)).join("\n");
 
 /** For spreadsheets and other programs. A title that begins with "=" would be worked out there as a formula, so it gets a sign in front that makes it text. */
 export function asTable(songs: Out[]): string {
   const cell = (text: string) => `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
-  const rows = [["Title", "Artist", "Album"], ...songs.map(({ title, singer, film }) => [title, singer, film])];
+  const rows = [["Title", "Artist", "Album"], ...songs.map(({ title, singer, film = "" }) => [title, singer, film])];
   return `\ufeff${rows.map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`; // the first sign tells a spreadsheet how letters such as "é" are written
 }

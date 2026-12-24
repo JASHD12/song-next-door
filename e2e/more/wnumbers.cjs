@@ -96,17 +96,17 @@ module.exports = async (kit) => {
     await says(page, "The picture is in your downloads.");
     // Not empty: ink and at least four walls, in more than a few places.
     const paints = await page.evaluate(async (data) => {
-      const picture = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: "image/png" }));
+      const picture = await createImageBitmap(await (await fetch(data).catch(() => null))?.blob() ?? new Blob([Uint8Array.from(atob(data.split(",")[1]), (c) => c.charCodeAt(0))], { type: "image/png" }));
       const pen = Object.assign(document.createElement("canvas"), { width: 1080, height: 1920 }).getContext("2d");
       pen.drawImage(picture, 0, 0);
       const { data: dots } = pen.getImageData(0, 0, 1080, 1920);
       const counts = {};
       for (let i = 0; i < dots.length; i += 4 * 7) { const colour = `${dots[i]},${dots[i + 1]},${dots[i + 2]}`; counts[colour] = (counts[colour] ?? 0) + 1; }
       return Object.entries(counts).filter(([, n]) => n > 3000).map(([colour]) => colour);
-    }, png.toString("base64"));
+    }, `data:image/png;base64,${png.toString("base64")}`);
     assert(paints.includes("20,32,74"), `no ink: ${paints}`);
     assert(paints.length >= 7, `only ${paints}`);
-    assert.deepEqual(sent, []);
+    assert.deepEqual(sent.filter((url) => !url.startsWith("data:")), []);
 
     // With one, the visitor sees that, and closing it is no fault.
     await page.evaluate(() => {

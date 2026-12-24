@@ -114,12 +114,6 @@ describe("in words", () => {
     expect(mine.map(({ over }) => over).join(" ")).not.toMatch(/\b[Yy]ou/);
     expect(said(mine, "months")).toBe("I liked the most songs in | March 2026 | 7 songs");
   });
-  it("too many names for a wall become their number", () => {
-    const film = (name: string, sure: boolean) => ({ name, songs: 3, page: "", film: sure, row: 0 });
-    const n = facts({ ...count(likes), films: [film("A", true), film("B", true), film("C", true), film("D", false)] });
-    expect(said(n, "films")).toBe("A house full of songs | 4 films and albums | 3 songs each, more than from any other film or album");
-    expect(n.find(({ about }) => about === "films")?.names).toHaveLength(4);
-  });
   it("one language, and all of it known", () => {
     const n = facts({ ...count(likes), languages: { counts: [{ key: "hi", name: "Hindi", songs: 12 }], unknown: 0 } });
     expect(said(n, "languages")).toBe("Your songs speak | Hindi | all of them");

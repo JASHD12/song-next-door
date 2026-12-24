@@ -10,8 +10,3 @@
 /data/videos.json
   ! Cache-Control
   Cache-Control: public, max-age=3600
-/app.json
-  Cache-Control: public, max-age=300
-# This name has no ending that would say what it is, and iPhones want to know.
-/.well-known/apple-app-site-association
-  Content-Type: application/json
