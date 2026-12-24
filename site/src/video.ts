@@ -182,19 +182,7 @@ export class Video {
     const first = this.video;
     const place = document.createElement("div"); // the script puts its frame in the place of this element
     this.room.append(place);
-    // At this moment the script tells YouTube the whole address of the page, also a shared list behind the #. That is nobody's business, so
-    // for this moment it is the address of the start page.
-    const { href } = location;
-    history.replaceState(history.state, "", "/");
-    try {
-      this.player = this.make(api, place, first);
-    } finally {
-      history.replaceState(history.state, "", href);
-    }
-  }
-
-  private make(api: Api, place: HTMLElement, first: string): Player {
-    return new api.Player(place, {
+    this.player = new api.Player(place, {
       host: HOST, videoId: first, width: "100%", height: "100%",
       playerVars: { autoplay: 1, playsinline: 1, origin: location.origin },
       events: {

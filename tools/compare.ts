@@ -1,6 +1,6 @@
 // Do visitors like the engine's picks more often than popular songs? Section 8.4 of HANDOVER.md. No network and no files here.
 
-export interface Vote { sid: string; kind: string; to_id: number; card: number; src: string; version: string }
+export interface Vote { sid: string; kind: string; to_id: number; card: number; src: string }
 export interface Side { likes: number; ratings: number }
 export type Result =
   | { ratings: number; enough: false }
@@ -29,16 +29,6 @@ export function counted(votes: Vote[]): Vote[] {
   const key = (v: Vote) => `${v.sid} ${v.to_id}`;
   for (const v of rated) said.set(key(v), (said.get(key(v)) ?? new Set()).add(v.kind));
   return rated.filter((v) => said.get(key(v))?.size === 1 && v.card >= 2 && v.card <= 5 && (v.src === "engine" || v.src === "popular"));
-}
-
-/** The votes of each engine, in the order in which the engines first got one. `engines` names the engine of each data version. */
-export function byEngine(votes: Vote[], engines: Record<string, string>): [string, Vote[]][] {
-  const out = new Map<string, Vote[]>();
-  for (const v of votes) {
-    const name = Object.hasOwn(engines, v.version) ? engines[v.version]! : `data ${v.version}, which has no name in tools/engines.ts`;
-    out.set(name, [...(out.get(name) ?? []), v]);
-  }
-  return [...out];
 }
 
 export function compare(votes: Vote[]): Result {

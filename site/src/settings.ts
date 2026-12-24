@@ -21,16 +21,3 @@ export const EXAMPLES = [
   1594544794, // Naatu Naatu
   1502968258, // Vaathi Coming
 ];
-
-// ----- The phone app. The build writes these lines into files that the app and the phones read: tools/app-files.ts. -----
-// Only for tests on your own computer, a variable takes the place of a line: VITE_APP_CLIPS=android,ios npm run dev
-/** Where the app may show Apple's clips and covers: "", "android", "ios" or "android,ios". It asks again every hour. A site without clips says no to both, whatever stands here. */
-export const APP_CLIPS = "";
-/** The oldest builds of the app that are still good, Android first, then iPhone. Whoever has an older one is asked to update. */
-export const APP_OLDEST = "1,1";
-/** The app's name in both stores: package and bundleIdentifier in app/app.config.ts */
-export const APP_ID = "com.songnextdoor.app";
-/** SHA-256 fingerprints of the keys that sign the app for Android, with commas between them. Google Play has three. With them, links to songs open the app. */
-export const APP_FINGERPRINTS = "";
-/** The Team ID in Apple's developer account, ten letters and digits. The same for iPhones. */
-export const APP_TEAM = "";

@@ -1,6 +1,5 @@
 // Everything the page loads from its own address. Sections 5 and 7.1 of HANDOVER.md.
 import { addChart, type Library, openLibrary } from "./library.ts";
-import { chartRows } from "./lists.ts";
 import type { ChartSong, NextFile, SongFile } from "./types.ts";
 import { fresh, type VideoFile } from "./videos.ts";
 
@@ -58,18 +57,15 @@ export class Files {
 
   /**
    * Adds the songs of Apple's chart that our own server knows. They are an extra: if this fails, the page carries on without a word.
-   * In small pieces, because each song takes a phone several milliseconds. Returns the rows of all songs of the chart, for their list.
+   * In small pieces, because each song takes a phone several milliseconds.
    */
-  async chart(lib: Library): Promise<number[]> {
+  async chart(lib: Library): Promise<void> {
     try {
       const { songs } = await read<{ songs: ChartSong[] }>("/api/new");
       for (let i = 0; i < songs.length; i += 20) {
         addChart(lib, songs.slice(i, i + 20));
         await rest();
       }
-      return chartRows(lib, songs);
-    } catch {
-      return []; // the site works without them
-    }
+    } catch { /* the site works without them */ }
   }
 }

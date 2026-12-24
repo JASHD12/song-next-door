@@ -27,7 +27,7 @@ export function songPages(root: string, { address, clips, full }: Choices): Plug
       for (const name of readdirSync(path.join(out, "data", version, "next"))) {
         for (const [id, list] of Object.entries(read(`${version}/next/${name}`))) lib.shop.next.set(lib.shop.rowOf.get(Number(id)), list);
       }
-      for (const name of ["about.html", "privacy.html", "app-privacy.html", "terms.html", "404.html"]) {
+      for (const name of ["about.html", "privacy.html", "terms.html", "404.html"]) {
         const file = path.join(out, name);
         writeFileSync(file, drawText(readFileSync(file, "utf8")));
       }

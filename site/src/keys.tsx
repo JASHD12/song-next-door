@@ -1,6 +1,7 @@
 // Keys for people with a keyboard, the panel that explains them, and the way to that panel at the end of the page.
 // Keys that work without Ctrl need a switch (WCAG 2.1.4): people who speak to their computer, or whose hand slips, set them off by mistake.
 import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
+import { saved } from "./mine.ts";
 import type { Page } from "./page.ts";
 import { FULL } from "./settings.ts";
 import { Sheet } from "./sheet.tsx";
@@ -23,15 +24,8 @@ const always = () => true;
 /** A full song plays, or waits. Not while the visitor still reads the notice */
 const plays = ({ listening }: Page) => Boolean(listening?.open && !listening.asks);
 
-/**
- * Closes the panel that is open in the browser's own way, which gives the reading position back to where it was. The browser tells the
- * panel a moment later. By then the next one may be open, and would be closed in its place: so the panel hears it at once.
- */
-function shut(): void {
-  const panel = document.querySelector<HTMLDialogElement>("dialog.panel[open]");
-  panel?.close();
-  panel?.dispatchEvent(new Event("close"));
-}
+/** Closes the panel that is open in the browser's own way, which gives the reading position back to where it was. */
+const shut = () => document.querySelector<HTMLDialogElement>("dialog.panel[open]")?.close();
 
 /** In the order of the help, which is made from this list. So it cannot promise anything else than what happens. */
 const KEYS: Key[] = [
@@ -45,10 +39,11 @@ const KEYS: Key[] = [
     },
   },
   {
-    keys: ["l"], says: "Like the song on screen, or undo that", behind: true, now: ({ own, view }) => Boolean(own) && view.at === "song",
-    does(page) {
-      if (page.view.at === "song") page.keyed = page.view.song.id;
-      page.likeHere();
+    keys: ["l"], says: "Like the song on screen, or take that back", behind: true, now: ({ own, view }) => Boolean(own) && view.at === "song",
+    does({ own, view }) {
+      if (!own || view.at !== "song") return;
+      if (own.liked(view.song.id)) own.unlike(view.song.id);
+      else own.like(saved(view.song));
     },
   },
   {
@@ -58,7 +53,7 @@ const KEYS: Key[] = [
   },
   { keys: ["k", " "], says: "Pause the full song, or go on", dock: true, now: plays, does: ({ listening }) => listening?.toggle() },
   { keys: ["n"], says: "Next full song", dock: true, now: plays, does: ({ listening }) => listening?.next() },
-  { keys: ["p"], says: "Back to the start, or to the song before", dock: true, now: plays, does: ({ listening }) => listening?.back() },
+  { keys: ["p"], says: "This song from its start, or the one before", dock: true, now: plays, does: ({ listening }) => listening?.back() },
   {
     keys: ["q"], says: "Open or close “Up next”", dock: true, now: plays,
     does(page) {
@@ -121,20 +116,9 @@ function press(page: Page, e: KeyboardEvent): boolean {
 
 export function useKeys(page: Page): void {
   useEffect(() => {
-    // Some browsers press a button only when the space bar comes up again. If it has paused the song, it must not do that too.
-    let spent = false;
-    const down = (e: KeyboardEvent) => {
-      const ours = press(page, e);
-      if (e.key === " ") spent = ours;
-      if (ours) e.preventDefault();
-    };
-    const up = (e: KeyboardEvent) => { if (e.key === " " && spent) e.preventDefault(); };
+    const down = (e: KeyboardEvent) => { if (press(page, e)) e.preventDefault(); };
     document.addEventListener("keydown", down);
-    document.addEventListener("keyup", up);
-    return () => {
-      document.removeEventListener("keydown", down);
-      document.removeEventListener("keyup", up);
-    };
+    return () => document.removeEventListener("keydown", down);
   }, [page]);
 }
 
@@ -170,9 +154,6 @@ function Help({ page }: { page: Page }) {
             <h2 id="keys" tabIndex={-1} ref={heading}>Keyboard</h2>
             <button type="button" onClick={close}>Close</button>
           </div>
-          {/* Before the list: beside the dock the panel is low, and this must be in sight */}
-          <button type="button" class="check" role="switch" aria-checked={on} aria-describedby="keys-off" onClick={() => own?.setKeys(!on)}><span class="box" /> Use these keys</button>
-          <p id="keys-off" class="hint">{on ? "They do nothing while you type." : "They are off. “Keyboard” at the end of the page opens this list."}</p>
           <dl>
             {keysOf(FULL).map(({ keys, says }) => (
               <div key={says}>
@@ -181,6 +162,8 @@ function Help({ page }: { page: Page }) {
               </div>
             ))}
           </dl>
+          <button type="button" class="check" role="switch" aria-checked={on} aria-describedby="keys-off" onClick={() => own?.setKeys(!on)}><span class="box" /> Use these keys</button>
+          <p id="keys-off" class="hint">{on ? "They do nothing while you type." : "They are off. “Keyboard” at the end of the page opens this list."}</p>
         </>
       )}
     </Sheet>
@@ -192,14 +175,6 @@ function Help({ page }: { page: Page }) {
  * so the first page is the same everywhere. Whoever has switched the keys off always sees it, because there is no other way back.
  */
 export function KeysLink({ page }: { page: Page }) {
-  const { keyed, own, songs, view } = page;
-  const off = songs === "open" && own?.mine.keys === false;
-  // Whoever cannot see the button "Like" change hears it: the reading position may be anywhere.
-  const said = view.at === "song" && view.song.id === keyed ? (page.likes(keyed) ? "Liked" : "Not liked any more") : "";
-  return (
-    <>
-      <button type="button" class={off ? "to-keys off" : "to-keys"} aria-haspopup="dialog" onClick={() => page.help(true)}>Keyboard</button>
-      <span class="unseen" role="status">{said}</span>
-    </>
-  );
+  const off = page.songs === "open" && page.own?.mine.keys === false;
+  return <button type="button" class={off ? "to-keys off" : "to-keys"} aria-haspopup="dialog" onClick={() => page.help(true)}>Keyboard</button>;
 }

@@ -5,7 +5,7 @@ import type { Library } from "./library.ts";
 import { type Mine, MOST, type Own, saved } from "./mine.ts";
 import { type Mix, MIX_LIKES, mixDay, mixes, mixReason, mixSongs, type MixSong } from "./mixes.ts";
 import type { Page } from "./page.ts";
-import { Plate, PlayAll } from "./play-all.tsx";
+import { PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, SongLine } from "./song.tsx";
 import { Door } from "./start.tsx";
@@ -77,12 +77,12 @@ function Songs({ page, lib, own, mix, others }: { page: Page; lib: Library; own:
         </div>
       ) : songs === "loading" ? <p class="notice wait" role="status">Mixing songs…</p> : (
         <>
-          <PlayAll page={page} rows={there.map(({ row }) => row)} from={title} />
+          <PlayAll page={page} rows={there.map(({ row }) => row)} />
           <ol class="lines">
             {shown.map((song, i) => (
               <li key={song.id}>
                 <a class="line" {...page.link(song.page)}>
-                  <Plate page={page} song={song} n={i + 1} />
+                  <span class={`number wall c${song.colour}`} aria-hidden="true">{i + 1}</span>
                   <span><SongLine facts={song.facts} /> <span class="why">{mixReason(lib, there[i]!)}</span></span>
                 </a>
               </li>

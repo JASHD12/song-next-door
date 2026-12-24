@@ -15,7 +15,6 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from . import display
-from .lines import json_lines
 from .score import Plays
 from .search import fold, pairs_of
 from .titles import film_name, singers, singers_first, split_title
@@ -239,7 +238,8 @@ def describe(song, listener, kind, raw, film, sure, film_names, songs, same) -> 
 def other_names(raw: Path, ids: set[str]) -> dict[str, str]:
     """Other spelling -> main name of the wanted artists: 'mohammad rafi' -> 'mohammed rafi'."""
     main, other = set(), defaultdict(set)
-    for artist in json_lines(raw / "artist_details.jsonl"):
+    for row in (raw / "artist_details.jsonl").read_text(encoding="utf8").splitlines():
+        artist = json.loads(row)
         if artist["id"] not in ids:
             continue
         name = singers(artist["name"])
@@ -264,8 +264,8 @@ def written(table: pa.Table, facts: list[dict], raw: Path | None = None, least: 
             films.add(f["film"])
             people.update(f["singers"])
     main = {}
-    for artist in json_lines(raw / "artist_details.jsonl") if raw else []:
-        name = artist["name"]
+    for row in (raw / "artist_details.jsonl").read_text(encoding="utf8").splitlines() if raw else []:
+        name = json.loads(row)["name"]
         low = singers(name)
         if len(low) == 1 and low[0] in people and name.isascii():
             main.setdefault(low[0], name)
@@ -314,7 +314,7 @@ def save_slim(plays: Plays, facts: list[dict], out: Path, least: int = 5) -> Non
 
 
 def read(out: Path) -> tuple[Plays, list[dict]]:
-    facts = json_lines(out / "songs.jsonl")
+    facts = [json.loads(x) for x in (out / "songs.jsonl").read_text(encoding="utf8").splitlines()]
     t = pq.read_table(out / "plays.parquet")
     columns = [np.asarray(t[c]).astype(np.int64) for c in ("listener", "visit", "song", "month", "film")]
     return Plays(*columns, len(facts)), facts

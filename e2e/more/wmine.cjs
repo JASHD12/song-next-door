@@ -249,22 +249,4 @@ module.exports = async (kit) => {
     await page.goto(base + kit.songPages.get(TUM_HI_HO));
     await dealt(page);
   }
-
-  await test("35k", "whoever reads our privacy page before the answer, or after a no, does not lose the likes", async ({ page, tap, base }) => {
-    await openPage(page, base);
-    const privacy = page.locator(".foot a", { hasText: "Privacy" });
-    assert.equal(await privacy.getAttribute("target"), null);
-    const read = async () => {
-      const [tab] = await Promise.all([page.waitForEvent("popup", { timeout: 5000 }), tap(privacy)]);
-      await shows(tab, "Privacy");
-      await tab.close();
-    };
-    await tap(like(board(page)));
-    await question(page).waitFor();
-    await read();
-    await tap(no(page));
-    await gone(question(page));
-    await read();
-    await liked(board(page)).waitFor();
-  });
 };

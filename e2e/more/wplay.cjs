@@ -115,14 +115,8 @@ module.exports = async (kit) => {
     await tap(full(board(page)));
     await agree(page, tap);
     const here = file.songs.findIndex(([id]) => id === TUM_HI_HO);
-    // In neither of the two lists: a song that is in a list plays with it, not once more after it. Chance may deal five that are.
-    const alone = (row) => film(row) !== film(here) && !file.songs[row][3].includes(file.singers.indexOf("Arijit Singh"));
-    while (!(await playable(page)).some(alone)) {
-      const seen = await dealt(page);
-      await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
-      await dealt(page, seen);
-    }
-    const added = songAt((await playable(page)).find(alone));
+    // In neither of the two lists: a song that is in a list plays with it, not once more after it.
+    const added = songAt((await playable(page)).find((row) => film(row) !== film(here) && !file.songs[row][3].includes(file.singers.indexOf("Arijit Singh"))));
     await cardOf(page, added.row).getByRole("button", { name: "Add to queue" }).dispatchEvent("click");
     const all = (name) => page.locator(".lines .name", { hasText: name }).first().waitFor();
     // First the long list of the singer, then the short one of the film.

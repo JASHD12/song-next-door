@@ -7,8 +7,8 @@ import { Cards } from "./cards.tsx";
 import { Dock } from "./dock.tsx";
 import { Keep } from "./keep.tsx";
 import { KeysHelp, KeysLink, useKeys } from "./keys.tsx";
-import { OwnPages } from "./later.tsx";
 import { SongList } from "./list.tsx";
+import { OwnPages } from "./own-pages.tsx";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
@@ -24,7 +24,7 @@ export function App({ page }: { page: Page }) {
   const { lib, listening, own, playing, songs, view } = page;
   // The visitor's own pages change their heading by themselves, so the window takes its title from there.
   useLayoutEffect(() => {
-    const title = view.at === "song" ? view.song.facts.title : view.at === "list" ? view.title : view.at === "my" || view.at === "shared" ? document.querySelector("h1")?.textContent : "";
+    const title = view.at === "song" ? view.song.facts.title : view.at === "list" ? view.title : view.at === "my" || view.at === "shared" ? document.getElementById("title")?.textContent : "";
     document.title = title ? `${title} | ${NAME}` : NAME;
   });
   useKeys(page);
@@ -63,7 +63,7 @@ export function App({ page }: { page: Page }) {
           lib && own && <OwnPages page={page} lib={lib} own={own} view={view} />
         ) : songs !== "failed" && <p class="notice" role="status">{view.chart ? "Looking for this song…" : "Loading songs…"}</p>}
       </main>
-      <Foot apart={listening?.open || own?.asks || own?.mine.may === "no"}><KeysLink page={page} /></Foot>
+      <Foot apart={listening?.open}><KeysLink page={page} /></Foot>
       {page.panel && <Panel key={page.panel.row} page={page} song={page.panel} />}
       {lib && listening?.listed && <UpNext page={page} lib={lib} listening={listening} />}
       {listening && playing && <Dock page={page} listening={listening} song={playing} />}
@@ -96,7 +96,7 @@ export const Yours = ({ here = false, ...link }: { href: string; onClick?: (e: M
   <a class="yours" {...link} aria-current={here ? "page" : undefined}><span>Your</span> <span>songs</span></a>
 );
 
-/** apart: a song plays in the dock, or likes are not stored (yet), and they would be gone with this page. So our other pages open in a tab of their own. children: what only a page with a script has. */
+/** apart: a song plays in the dock, and it would end if this page went. So our other pages open in a tab of their own. children: what only a page with a script has. */
 export const Foot = ({ apart = false, children }: { apart?: boolean | undefined; children?: ComponentChildren }) => {
   const target = apart ? "_blank" : undefined;
   return (

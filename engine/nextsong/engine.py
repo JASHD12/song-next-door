@@ -6,7 +6,7 @@ For a song a, the chance that b comes next is
 
 w(a, b) counts what listeners did (see score.py) and W(a) is its sum over b. guess(b | a) knows nothing about a's plays:
 it shares its weight between the same film, the same singers and the language, and inside each group by popularity. A
-song that many people played is ruled by its plays, a thin song by its clues. learned.py can put a better guess in its place.
+song that many people played is ruled by its plays, a thin song by its clues.
 
 score(b | a) = chance(b | a) / (n_b + damp) ^ calm        n_b = different listeners of b
 
@@ -64,8 +64,6 @@ class Engine:
     def __init__(self, plays: Plays, facts: list[dict], weight: sparse.csr_array, reach: np.ndarray, recent: np.ndarray, language: np.ndarray, codes: int):
         n = plays.songs
         self.songs, self.weight, self.reach = n, sparse.csr_array(weight).astype(np.float32), reach
-        self.guess: sparse.csr_array | None = None
-        self.second: sparse.csr_array | None = None
         self.mass = np.asarray(self.weight.sum(axis=1)).ravel()
         # Popularity inside a group: listeners of the last year, with a little weight for older ones.
         self.pop = (recent + 0.2 * reach).astype(np.float32)
@@ -101,32 +99,16 @@ class Engine:
         # Which of a song's singers people follow: those they stay with.
         self.follow = _rows(sparse.csr_array(self.singers @ sparse.diags_array(self.stay + 0.02)))
 
-    def learn(self, guess: sparse.csr_array) -> Engine:
-        """Uses this guess(b | a) for all songs a that have one. Its rows add up to 1, or are empty."""
-        self.guess = sparse.csr_array(guess).astype(np.float32)
-        self.plain = (np.asarray(self.guess.sum(axis=1)).ravel() == 0).astype(np.float32)
-        return self
-
-    def ask_second(self, chance: sparse.csr_array, share: float) -> Engine:
-        """A second model's chance(b | a) counts for this share, the engine's own for the rest."""
-        self.second, self.share = sparse.csr_array(chance).astype(np.float32), share
-        return self
-
     def score(self, visits: sparse.csr_array, c: Clues) -> sparse.csr_array:
         """visits: one row per visit with the fading weights of its songs."""
         v = sparse.csr_array(visits @ sparse.diags_array((1.0 / (self.mass + c.clues)).astype(np.float32)))
         out = v @ self.weight
-        if self.guess is not None:  # songs with a learned guess do not use the shelves
-            out = out + c.clues * (v @ self.guess)
-            v = sparse.csr_array(v @ sparse.diags_array(self.plain))
         if c.film:
             out = out + c.clues * c.film * ((v @ self.films) @ self.film_shelf)
         if c.singer:
             out = out + c.clues * c.singer * ((v @ self.follow) @ self.singer_shelf)
         if c.talk:
             out = out + c.clues * c.talk * ((v @ self.talk) @ self.talk_shelf)
-        if self.second is not None:
-            out = (1 - self.share) * out + self.share * (visits @ self.second)
         return sparse.csr_array(out @ sparse.diags_array(((self.reach + c.damp) ** -c.calm).astype(np.float32)))
 
     def visit(self, visits: list[list[int]], s: Settings, c: Clues) -> sparse.csr_array:
