@@ -61,16 +61,3 @@ export function readLink(hash: string): { name: string; songs: Saved[] } | null 
   // A link is ours if we would write it in just this way. That looks after the check sum, every number, how many there are, and the name.
   return songs.length && listLink({ name, songs }) === `${SHARED}#${text}` ? { name, songs } : null;
 }
-
-/**
- * Two lists as one, from their rows or their numbers. First what both have, in the order of the first list, then one of the first and one
- * of the second in turns. All of the first are in it, and never more of the second than the first has.
- */
-export function inTurns(first: number[], second: number[]): { both: number[]; all: number[] } {
-  const [here, there] = [new Set(first), new Set(second)];
-  const both = [...here].filter((x) => there.has(x));
-  const others = [...there].filter((x) => !here.has(x)).slice(0, here.size);
-  const own = [...here].filter((x) => !there.has(x));
-  const turns = Array.from({ length: Math.max(own.length, others.length) }, (_, i) => [own[i], others[i]]).flat().filter((x) => x !== undefined);
-  return { both, all: [...both, ...turns] };
-}

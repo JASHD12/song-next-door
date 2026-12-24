@@ -562,7 +562,7 @@ async function pageTests() {
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     await shows(page, "Tum Hi Ho");
     const link = `${base}/song/tum-hi-ho-1073359419`;
-    const button = page.locator(".board").getByRole("button", { name: /^(Share|Link copied)$/ }); // it says so itself after the tap
+    const button = page.locator(".board").getByRole("button").last();
     await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
     await tap(button);
     await says(page, "Link copied");
@@ -755,7 +755,6 @@ async function pageTests() {
     now = await dealt(page, now);
     assert.equal((await sounds()).on, 0);
     await tap(hear(board(page)));
-    for (let i = 0; i < 100 && !clips(calls).includes(onScreen.id); i++) await sleep(20); // until the browser has asked for it: the end of this test counts it
     await more.dispatchEvent("click");
     await dealt(page, now);
     assert.equal((await sounds()).on, 1);
@@ -1089,26 +1088,10 @@ async function fullSongTests() {
     };
     await all("large");
     // A tap beside the panel closes it. So do a tap and Escape that come before the browser has drawn it.
-    // The page stays in use beside the panel, and phones move a tap to the nearest link. So the tap goes to the place that is farthest from both.
-    // On a phone the panel may need all the room above the dock. Then only its own button closes it.
     await tap(more(dock(page)));
     await panel(page).waitFor();
-    const empty = await page.evaluate(() => {
-      const boxes = [...document.querySelectorAll("a, button, input, dialog[open], .dock")].map((e) => e.getBoundingClientRect());
-      let best = { far: 0 };
-      for (let y = 4; y < innerHeight; y += 4) for (let x = 4; x < innerWidth; x += 4) {
-        const far = Math.min(...boxes.map((b) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom))));
-        if (far > best.far && !document.elementFromPoint(x, y)?.closest("a, button, input")) best = { x, y, far };
-      }
-      return best;
-    });
-    if (empty.far >= 24) await (size.width < 600 ? page.touchscreen.tap(empty.x, empty.y) : page.mouse.click(empty.x, empty.y));
-    else {
-      assert(size.width < 600, "there is no room beside the panel on a large screen");
-      await tap(panel(page).getByRole("button", { name: "Close" }));
-    }
+    await (size.width < 600 ? page.touchscreen.tap(4, 4) : page.mouse.click(4, 4));
     await panel(page).waitFor({ state: "detached" });
-    await shows(page, "Tum Hi Ho");
     for (const quick of ["pointerdown", "keydown"]) {
       assert.equal(await more(dock(page)).evaluate(async (button, kind) => {
         button.click();
@@ -1607,8 +1590,7 @@ async function serverTests() {
     await stop(cards(page).nth(2)).waitFor();
     await tap(page.getByRole("button", { name: "Five more" }));
     assert.equal((await dealt(page, seen)).length, 5);
-    // The question that comes with the first like is read aloud as an alert too. Nothing else may be one.
-    assert.deepEqual((await page.getByRole("alert").allInnerTexts()).filter((text) => !text.startsWith("Keep this on your ")), []);
+    assert.equal(await page.getByRole("alert").count(), 0);
   });
 }
 

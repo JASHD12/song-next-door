@@ -41,8 +41,6 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
   // Off, but still in reach: a button that vanished from the keyboard's path would take the reading position with it.
   const off = mark ? "true" : undefined;
   const go = page.link(song.page);
-  // Liked before, so it says so from the start. That is no vote on this card yet, and no vote takes the like back.
-  const had = page.likes(song.id);
   return (
     <li class={`card wall c${song.colour} ${large ? "large" : ""} ${mark}`}>
       <div class="front">
@@ -59,7 +57,7 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
         <Listen page={page} song={song} described={id} />
       </div>
       <div class="choices">
-        <button type="button" class={had && !mark ? "vote had" : "vote"} aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "liked")}>{mark === "liked" || had ? "Liked" : "Like"}</button>
+        <button type="button" class="vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "liked")}>{mark === "liked" ? "Liked" : "Like"}</button>
         <button type="button" class="vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "skipped")}>{mark === "skipped" ? "Skipped" : "Skip"}</button>
         <FullSong page={page} song={song} described={id} />
         <More page={page} song={song} described={id} />
