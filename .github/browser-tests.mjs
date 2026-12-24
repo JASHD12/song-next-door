@@ -6,11 +6,11 @@ import path from "node:path";
 
 const root = path.join(import.meta.dirname, "..");
 
-/** Seconds of each test, only to make the parts even. Estimated so far: each run writes the real ones at its end. A test that is not here counts as 7. */
+/** Seconds of each test, only to make the parts even. Each run writes the real ones at its end. A test that is not here counts as 7. */
 const SECONDS = {
-  1: 4, 2: 3, "2b": 6, "2c": 8, "2d": 10, 3: 8, "3b": 6, "3c": 8, "3d": 3, 4: 14, "4b": 3, 5: 6, 6: 3, 7: 6, 8: 4, 9: 4, 10: 6, 11: 6, "11b": 8, "11c": 3,
-  12: 6, 13: 10, 14: 8, 15: 40, 16: 6, "16b": 5, 17: 5, "17b": 8, "17c": 6, 18: 30, "18b": 6, "18c": 20, 19: 3, "19b": 3, 20: 20, 21: 5, "21b": 10, 22: 10,
-  23: 25, 24: 6, 25: 4, 26: 5, 27: 8, 28: 15, 29: 10, "29b": 8, 30: 10, "30b": 4, 31: 10, "31b": 8, 32: 12, 33: 14, 34: 8, "34b": 8,
+  1: 12, 2: 10, "2b": 2, "2c": 1, "2d": 34, 3: 5, "3b": 2, "3c": 12, "3d": 1, 4: 9, "4b": 3, 5: 6, 6: 1, 7: 11, 8: 1, 9: 1, 10: 3, 11: 2, "11b": 8,
+  "11c": 1, 12: 6, 13: 2, 14: 2, 15: 40, 16: 6, "16b": 4, 17: 5, "17b": 8, "17c": 6, 18: 30, "18b": 6, "18c": 11, 19: 2, "19b": 3, 20: 4, 21: 5,
+  "21b": 10, 22: 5, 23: 8, 24: 1, 25: 4, 26: 1, 27: 8, 28: 15, 29: 1, "29b": 8, 30: 10, "30b": 4, 31: 10, "31b": 8, 32: 12, 33: 14, 34: 1, "34b": 8,
 };
 
 /** Tests that get their number from a loop, by file. All others have it as the first word of the call: test("2b", … */
