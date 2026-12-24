@@ -44,7 +44,8 @@ export function OwnPages(all: Parameters<typeof Pages>[0]) {
       },
     );
   };
-  useEffect(() => { if (!here) load(false); }, []);
+  // Also when the file came just after this was drawn: then nothing else would draw the page again.
+  useEffect(() => { if (place.current) load(false); }, []);
 
   const Here = here;
   if (Here) return <Here {...all} />;
