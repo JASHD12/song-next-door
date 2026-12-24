@@ -5,7 +5,7 @@ import { type My, myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type Saved } from "./mine.ts";
 import { Mixes } from "./mix.tsx";
-import { listName } from "./add-to-list.tsx";
+import { listName } from "./own-list.tsx";
 import type { Page } from "./page.ts";
 import { usePlace } from "./place.ts";
 import { NAME_OF, songs } from "./saved-songs.tsx";

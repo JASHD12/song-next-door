@@ -1,8 +1,7 @@
 // The names of the visitor's own lists. What happens on their pages is a matter for browser test 36.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { listName, LONGEST } from "../src/add-to-list.tsx";
-import { nameSign } from "../src/own-list.tsx";
+import { listName, LONGEST, nameSign } from "../src/own-list.tsx";
 
 describe("the name of a list", () => {
   it("loses its spaces, and stays as it was typed otherwise", () => {
