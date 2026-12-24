@@ -720,7 +720,17 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 /* </wkeys> */
 
 /* <wrelated> */
-
+/* "Singers next door": eight houses, whose room is there before their names are. Those do not grow beyond what fits on a wall of 14rem */
+.nearby h2 { padding-block: 1.5rem .5rem; }
+.nearby .houses { grid-template: repeat(4, minmax(10.5rem, auto)) / 1fr 1fr; }
+.nearby li { min-width: 0; }
+.nearby .empty { padding: .65rem var(--pad); background: var(--soft); color: var(--quiet); }
+.nearby .house { --beside: max(2 * var(--pad), 100cqi - 14rem); grid-template: "sign sign" auto "why why" 1fr "many door" auto / minmax(0, 1fr) auto; gap: .4rem .5rem; padding-top: .65rem; line-height: 1.3; }
+.nearby .why { grid-area: why; display: -webkit-box; align-self: start; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .88rem; }
+.nearby .many { grid-area: many; align-self: end; padding-bottom: .6rem; font-size: .88rem; }
+.nearby .door { width: 1.75rem; margin: 0; }
+@media (min-width: 44rem) { .nearby .houses { grid-template: repeat(2, minmax(10.5rem, auto)) / repeat(4, 1fr); } }
+@media (min-width: 72rem) { .nearby .houses { grid-template-rows: repeat(2, minmax(12rem, auto)); } .nearby :is(.why, .many) { font-size: .95rem; } .nearby .door { width: 2.25rem; } }
 /* </wrelated> */
 
 /* <wtaste> */
