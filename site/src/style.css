@@ -429,7 +429,22 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* </wsearch> */
 
 /* <wkeys> */
-
+/* The panel with the keys */
+.keys > div { padding: .5rem var(--pad) .75rem; }
+.keys .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.keys h2 { font-size: 1.6rem; }
+.keys .head button { min-height: 2.75rem; padding: 0 .75rem; border: 2px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+.keys dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; margin: .5rem 0 .4rem; }
+.keys dl > div { display: contents; }
+.keys dt { white-space: nowrap; }
+.keys dd { margin: 0; align-self: center; line-height: 1.25; }
+kbd { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; padding: 0 .5rem; border: 1px solid var(--quiet); border-bottom-width: 3px; border-radius: .3rem; background: var(--soft); font: 700 1rem/1 system-ui, sans-serif; }
+.keys .hint { margin: 0; text-align: start; }
+/* The way to it stands beside the links to our other pages, for people with a mouse or a touchpad: they have a keyboard too */
+.to-keys { display: none; align-items: center; min-height: 2.75rem; margin-inline: -.5rem auto; padding: 0; border: 0; background: none; color: var(--ink); font-size: .95rem; text-decoration: underline; }
+.to-keys.off { display: inline-flex; }
+@media (hover: hover) and (pointer: fine) { .to-keys { display: inline-flex; } }
+@media (min-width: 72rem) { .to-keys { font-size: 1rem; } }
 /* </wkeys> */
 
 /* <wrelated> */
