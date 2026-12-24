@@ -200,6 +200,8 @@ export interface Artists extends Watched {
   kept(song: ArtistSong): Kept;
   /** Full address of its cover, "" for none */
   cover(song: ArtistSong): string;
+  /** Full address of its sound file, for Playable.address. small: the file of "Save data". In a test build it may be a file inside the app, without "https" */
+  sound(song: ArtistSong, small: boolean): string;
 }
 
 export interface Playing { key: Key; title: string; artist: string; cover: string; playing: boolean; waiting: boolean; /** Seconds */ at: number; length: number; /** "" or what to say */ error: string }
