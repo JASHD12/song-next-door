@@ -1,0 +1,66 @@
+// What we say about privacy in the app, in one place: src/pages/app-privacy.tsx shows it, and the website can make its page /app-privacy from it.
+// Plain data without React and without imports, so that the website's build can read this file too.
+// Every sentence must be true for the code. src/pages/app-privacy.test.tsx compares what can be compared: change both together, and the day below.
+
+/** One heading, and under it texts and lists of points, in this order. No markup: whoever draws it treats it as text */
+export interface Part { title: string; text: (string | string[])[] }
+
+/** The day of the last change */
+export const CHANGED = "24 December 2026";
+
+export const LEAD = [
+  "This is the privacy policy of the app Song Next Door for Android and iPhone.",
+  "The app has no accounts, no adverts and no tracking.",
+];
+
+export const PRIVACY: Part[] = [
+  {
+    title: "What stays on your phone",
+    text: [
+      "The app keeps your liked songs, playlists, history, skips and settings on your phone. We cannot see them. We learn about a like or a skip only if you allow it, as the next part says.",
+      "What you type into the search box is not kept and not sent.",
+      "If your phone makes backups, they may hold a copy of what the app keeps.",
+      "“Save my library” puts your liked songs, playlists and history into a file. You alone decide where it goes.",
+    ],
+  },
+  {
+    title: "What the app sends, if you say yes",
+    text: [
+      "The app asks if it may tell us which picks you like. Without a yes, it sends us nothing about what you tap. With a yes, it tells us when you like or skip a pick on the page of a song, play its clip or open it. We store:",
+      [
+        "which of these you tapped, and when",
+        "the song of the page and the song on the card",
+        "the card's place, why the song was there, and the version of our song list",
+        "a random number, new at every start of the app and with every new visit",
+      ],
+      "This shows us if our picks are good. We cannot tell who you are. We delete it after 180 days.",
+      "You can change your answer in Settings at any time. After a no, nothing more is sent.",
+    ],
+  },
+  {
+    title: "Who sees something when the app loads",
+    text: [
+      "Whoever sends something to your phone sees its internet address. For this app, these are two:",
+      [
+        "Our own website. From there come new song lists, the next songs, new songs of Apple's India chart, and the word if clips are switched on. Cloudflare runs it. It sees which files the app asks for, and uses your internet address to deliver them and to stop abuse. We do not store it.",
+        "Apple, but only while clips are switched on and the page of a song is open. The app then asks Apple for the clips and covers of that song and of the songs on its cards, so Apple sees which songs these are. The app saves no clip and no cover on your phone.",
+      ],
+      "When you open a full song in another app or on a web page, it learns which song you want. Then its own rules apply.",
+    ],
+  },
+  {
+    title: "How to delete everything",
+    text: [
+      [
+        "Your history: with “Clear history” in Settings. Liked songs and playlists: in your library.",
+        "Everything on your phone: remove the app. Backups of your phone, and files that you saved yourself, stay until you delete them.",
+        "What was sent after a yes has no name on it, so we cannot find yours. It is deleted by itself after 180 days.",
+      ],
+    ],
+  },
+  {
+    // The address of CONTACT belongs under this last part
+    title: "Questions",
+    text: ["Write to us on our public page. Everybody can read what stands there, so please leave out anything private."],
+  },
+];
