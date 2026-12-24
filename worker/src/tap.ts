@@ -24,13 +24,20 @@ function readTap<T>(body: ArrayBuffer, check: (x: Record<string, unknown>) => T 
   return rest && { ...rest, sid: x["sid"] };
 }
 
+/** Who counts as one address. An IPv6 home has all addresses that share the first four of the eight parts, so only those count */
+export function homeOf(address: string): string {
+  if (!address.includes(":")) return address;
+  const [left = [], right = []] = address.split("::").map((half) => half.split(":").filter(Boolean));
+  return [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right].slice(0, 4).join(":");
+}
+
 /** Checks a tap and saves it. `name` is for the log and for the answer to a wrong body. */
 export async function saveTap<T>(request: Request, env: Env, name: string, check: (x: Record<string, unknown>) => T | null, save: (tap: T & { sid: string }) => D1PreparedStatement): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin !== null && origin !== new URL(request.url).origin) return json({ error: "origin" }, 403);
   // The address is only the key of a counter that forgets it after a minute. We never store or log it.
   const address = request.headers.get("cf-connecting-ip") ?? "none";
-  if (!(await env.PER_ADDRESS.limit({ key: address })).success) return json({ error: "busy" }, 429);
+  if (!(await env.PER_ADDRESS.limit({ key: homeOf(address) })).success) return json({ error: "busy" }, 429);
   const body = await readBody(request, MOST_BYTES);
   if (typeof body === "number") return json({ error: "size" }, body);
   const tap = readTap(body, check);

@@ -43,15 +43,18 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
   const name = list.name || "A shared list";
   const { likes, lists } = own.mine;
 
-  // A song that we do not know may be one of the chart, and those come a moment after the others. After that nothing more turns up in the list.
-  const [late, setLate] = useState(false);
+  // A song that we do not know may be one of the chart, and those come a moment after the others. What comes even later moves no line here:
+  // it is counted, a sentence below the list speaks of it, and it is in the copy that the visitor keeps.
+  const [waited, setWaited] = useState(false);
   const all = useMemo(() => rowsOf(lib, list.songs).length === list.songs.length, []);
-  const ready = all || page.charted || late;
+  const ready = all || page.charted || waited;
   useEffect(() => {
     if (ready) return;
-    const end = setTimeout(() => setLate(true), PATIENCE);
+    const end = setTimeout(() => setWaited(true), PATIENCE);
     return () => clearTimeout(end);
   }, [ready]);
+
+  const [arrived, some] = useMemo(() => { const rows = ready ? [...new Set(rowsOf(lib, list.songs))] : []; return [rows, rows.length > 0]; }, [ready, page.charted]);
 
   const [mixed, setMixed] = useState(wasMixed);
   const mix = () => {
@@ -59,20 +62,23 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
     setMixed(!mixed);
   };
   const { songs, both, theirs } = useMemo(() => {
-    const theirs = ready ? rowsOf(lib, list.songs) : [];
+    const theirs = arrived;
     const { both, all } = inTurns(theirs, mixed ? rowsOf(lib, own.mine.likes) : []);
     return { songs: page.painted(all), both: new Set(both), theirs: new Set(theirs) };
-  }, [ready, mixed]);
-  const missing = list.songs.length - theirs.size;
-  const facts = !ready ? "Loading songs…" : missing ? `${count(songs.length)}, and ${missing} that we do not have` : count(songs.length);
+  }, [ready, mixed, some]);
+  const late = arrived.filter((row) => !theirs.has(row));
+  /** What a copy gets: a list alone in its own order, a mix with the late ones at its end */
+  const whole = useMemo(() => (!late.length ? songs : mixed ? [...songs, ...page.painted(late)] : page.painted(arrived)), [songs, arrived]);
+  const missing = list.songs.length - arrived.length;
+  const facts = !ready ? "Loading songs…" : missing ? `${count(whole.length)}, and ${missing} that we do not have` : count(whole.length);
 
   /** The visitor's own copy, as long as it has the same songs in the same order */
-  const copy = lists.find((l) => l.songs.length === songs.length && l.songs.every(({ id }, i) => id === songs[i]?.id));
+  const copy = lists.find((l) => l.songs.length === whole.length && l.songs.every(({ id }, i) => id === whole[i]?.id));
   const [full, setFull] = useState(false);
   const link = useRef<HTMLAnchorElement>(null);
   const tapped = useRef(false);
   const keep = () => {
-    tapped.current = own.make(listName(mixed ? `${name} and my likes` : name, lists.map((l) => l.name)), songs.map(saved)) > 0;
+    tapped.current = own.make(listName(mixed ? `${name} and my likes` : name, lists.map((l) => l.name)), whole.map(saved)) > 0;
     setFull(!tapped.current);
   };
   // The button that was tapped is a link now. The reading position goes there.
@@ -113,6 +119,7 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
               </li>
             ))}
           </ol>
+          {late.length > 0 && <p class="small-print">{late.length === 1 ? "1 more song came late. It is" : `${late.length} more songs came late. They are`} in the copy that you keep.</p>}
         </>
       ) : ready && <WayOn page={page} text="None of these songs is on this site now. Start with another one:" />}
     </section>

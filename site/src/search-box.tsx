@@ -31,7 +31,7 @@ export function Search({ page }: { page: Page }) {
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
-  /** Newest first. In memory only: gone with the page */
+  /** Newest first. In memory only: gone with the page, and with "Delete everything" (page.forgotten) */
   const [finds, setFinds] = useState<Find[]>([]);
 
   // Letters typed before this script was there count too.

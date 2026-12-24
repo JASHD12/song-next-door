@@ -1,6 +1,7 @@
 import { applyD1Migrations } from "cloudflare:test";
 import { env as rawEnv } from "cloudflare:workers";
 import type { Env } from "../src/env.ts";
+import { reread } from "../src/chart.ts";
 import worker from "../src/index.ts";
 
 export const env = rawEnv as unknown as Env & { TEST_MIGRATIONS: Parameters<typeof applyD1Migrations>[1] };
@@ -8,6 +9,7 @@ export const HOME = "https://x.test";
 
 /** Empty tables, whatever the test before left behind. */
 export async function freshTables() {
+  reread();
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
   await env.DB.batch([env.DB.prepare("DELETE FROM events"), env.DB.prepare("DELETE FROM new_songs"), env.DB.prepare("DELETE FROM wrong_videos")]);
 }
