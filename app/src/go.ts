@@ -10,7 +10,7 @@ export function openSong(key: Key, from: From): void {
 }
 
 /** The songs of a singer, a film or a language: openList({ singer: "Arijit Singh" }), openList({ film: "Aashiqui 2", of: 1073359419 }) */
-export function openList(asked: Exclude<Asked, { song: number } | null>): void {
+export function openList(asked: Extract<Asked, { singer: string } | { film: string } | { language: string }>): void {
   router.push({ pathname: "/list", params: "of" in asked ? { film: asked.film, of: String(asked.of) } : asked });
 }
 
