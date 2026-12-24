@@ -489,7 +489,7 @@ main > .copies > h2 { padding: 0; }
 .into h3 { padding-inline: var(--pad); font-weight: 700; }
 .into .check { width: 100%; padding-inline: var(--pad); gap: .75rem; text-align: start; }
 .into .check:focus-visible { outline-offset: -3px; }
-.into .check > .box { place-items: center; line-height: 1; }
+.into .check:not([role]) > .box { place-items: center; line-height: 1; } /* the plus. A tick would shrink to nothing */
 .into .all { max-height: 15.25rem; overflow-y: auto; }
 .into .count { flex: none; margin-inline-start: auto; color: var(--quiet); font-weight: 400; font-size: .9rem; }
 .into .naming { padding: .5rem var(--pad); }
@@ -548,7 +548,42 @@ main > .copies > h2 { padding: 0; }
 /* </wshare> */
 
 /* <wdecades> */
+/* "Or go back in time": a house for each language, with a painted door for each of its decades, all on one street */
+.times { display: grid; gap: var(--gap); }
+.times > li { container-type: normal; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding: .55rem var(--pad) 0; }
+.times h3 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; line-height: 1.35; }
+.times h3 > :first-child { font-weight: 700; font-size: 1.15rem; }
+.times ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: .4rem; }
+.times a { position: relative; display: block; text-decoration: none; }
+/* Its frame has round corners at the top. The link itself has none: it can be tapped up to its edges */
+.times a > span { display: grid; place-items: center; height: 3.9rem; padding-top: .5rem; border: .2rem solid var(--on-wall); border-bottom: 0; border-radius: 9rem 9rem 0 0; background: var(--foot); font: 800 1.2rem/1 var(--poster); font-stretch: 75%; white-space: nowrap; }
+/* The way to the songs of the chart. Its room is there before we know them */
+.chart { min-height: calc(3.25rem + var(--gap)); padding-top: var(--gap); }
+.chart a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.25rem; padding: .3rem var(--pad); background: var(--soft); font-weight: 700; text-decoration: none; }
+:is(.chart, .near) svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentcolor; stroke-width: 3; }
 
+/* From a list to the lists beside it. Five in a row on phones; six and more in two rows that are nearly even */
+.near ul { display: flex; flex-wrap: wrap; gap: var(--gap); padding-block: var(--gap); }
+.near li { flex: 1 1 auto; min-width: 3.75rem; }
+.near ul:has(li:nth-child(6)) > li { min-width: 4.6rem; }
+.near a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .5rem; background: var(--soft); font-weight: 600; text-align: center; text-decoration: none; }
+.near .earlier svg { transform: scaleX(-1); }
+.near .later { flex-direction: row-reverse; }
+@media (hover: hover) {
+  .times a:hover > span { background: var(--on-wall); color: var(--wall); }
+  :is(.chart, .near) a:hover { background: var(--ink); color: var(--page); }
+}
+@media (min-width: 44rem) {
+  .times { grid-template-columns: 1fr 1fr; }
+}
+/* All doors side by side: a house is as wide as its doors need */
+@media (min-width: 72rem) {
+  .times { display: flex; flex-wrap: wrap; }
+  .times > li { flex: 1 1 auto; padding-top: 1rem; }
+  .times ul { display: flex; }
+  .times ul > li { flex: 1 1 2.9rem; max-width: 5rem; }
+  .times a > span { height: 4.5rem; }
+}
 /* </wdecades> */
 
 /* <wplay> */
