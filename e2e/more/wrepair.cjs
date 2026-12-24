@@ -54,8 +54,12 @@ module.exports = async (kit) => {
     // The first song of "Up next" goes from the list when it begins.
     await tap(button(dock(page), "Up next"));
     const lines = upNext(page).locator("li .line");
-    await lines.nth(1).waitFor();
     for (const part of [lines.first(), upNext(page).locator("li").first().getByRole("button", { name: "Remove" })]) {
+      // Our picks come five at a time, when the last song begins.
+      while ((await lines.count()) < 2) {
+        await further(page);
+        await lines.first().waitFor();
+      }
       await part.focus();
       const second = await lines.nth(1).locator(".name").innerText();
       await further(page);
