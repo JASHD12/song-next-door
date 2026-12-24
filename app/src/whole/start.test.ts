@@ -14,7 +14,7 @@ it("a first evening, and the next one", async () => {
   // Welcome asks its three questions
   await phone.start();
   await phone.welcome({ languages: ["Tamil", "Hindi"], app: "Spotify", send: false });
-  await phone.see(HOME.best("Tamil"));
+  await phone.down(HOME.best("Tamil"));
   await phone.down(HOME.best("Hindi"));
 
   // Search knows the song with a typing error, and Back goes the whole way home

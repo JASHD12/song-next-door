@@ -247,6 +247,7 @@ export class Phone {
   }
   /** Turns the page on until the text is in sight: long lists draw only what is near the screen */
   async down(to: Name): Promise<void> {
+    await this.until(() => this.screen().length > 0, "nothing is in sight");
     for (let turns = 0; !this.sees(to); turns++) {
       let list: Piece | undefined;
       this.walk((piece) => { if (piece.type === "RCTScrollView" && !piece.props["horizontal"]) list ??= piece; return !list; });

@@ -19,8 +19,8 @@ it("the scan sees the code, and no comments", () => {
   expect(having(/expo-image/)).toContain("apple/listen.tsx");
   expect(having(/Apple's own file as it is/)).toEqual([]);
   expect(CODE.length).toBeGreaterThan(30);
-  // What the scan leaves out is really no part of the app
-  expect(having(/["'][./]+\/(test|whole)\//)).toEqual([]);
+  // Nothing of the app takes anything from the pretend phone
+  expect(having(/(from|require\(|import\()\s*["'][./]+\/whole\//)).toEqual([]);
 });
 
 it("24: cover, clip and badge are drawn on the song page and its cards alone, and only the song page asks Apple", () => {

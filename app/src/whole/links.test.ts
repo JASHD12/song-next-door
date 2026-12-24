@@ -50,7 +50,7 @@ it("a link of the website opens its song, and Back leads home", async () => {
   expect(phone.page()).toBe(page);
   await phone.stop();
   await phone.start(`${SITE}/privacy`);
-  await phone.see(HOME.best("Hindi"));
+  await phone.down(HOME.best("Hindi"));
   expect(phone.opened).toEqual([`${SITE}/about`, `${SITE}/privacy`]);
 });
 
