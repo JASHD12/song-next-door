@@ -125,6 +125,11 @@ export class PhonePlayer implements Player {
     else this.go(place);
   }
 
+  jump(place: number): void {
+    const at = this.line.at + 1 + place;
+    if (place >= 0 && this.line.songs[at]) this.go(at);
+  }
+
   seek(seconds: number): void {
     if (!this.now || !Number.isFinite(seconds)) return;
     this.at = Math.max(0, Math.min(seconds, this.now.length));

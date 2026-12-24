@@ -115,7 +115,6 @@ export const PLAYER = {
   /** What a tap on the button does, and what the screen reader says after it */
   repeat: { none: "Repeat all songs", all: "Repeat this song", single: "Stop repeating" },
   repeats: { none: "Repeat is off", all: "All songs repeat", single: "This song repeats" },
-  menu: (title: string) => `More for ${title}`,
   about: "About this song",
   aboutOf: (title: string) => `About ${title}`,
   // the bar

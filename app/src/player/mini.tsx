@@ -7,7 +7,7 @@ import { wallsOf } from "../parts/paint.ts";
 import { GROW, TARGET, useTheme } from "../parts/theme.ts";
 import { IconButton } from "../parts/button.tsx";
 import { PLAYER, WORDS } from "../texts.ts";
-import { Picture, usePlayer, useTime } from "./parts.tsx";
+import { Picture, press, usePlayer, useTime } from "./parts.tsx";
 
 export function MiniPlayer() {
   const { songs } = useApp();
@@ -33,7 +33,7 @@ export function MiniPlayer() {
         </Pressable>
         <Pressable
           accessibilityRole="button" accessibilityLabel={now.error ? WORDS.tryAgain : now.playing ? WORDS.pause : WORDS.play} accessibilityState={{ busy: now.waiting }}
-          onPress={() => (now.error ? player.retry() : player.toggle())}
+          onPress={() => press(player)}
           style={({ pressed }) => ({ width: 54, height: 54, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? theme.foot(wall) : "transparent" })}
         >
           {now.waiting ? <ActivityIndicator size={26} color={theme.onWall} /> : <Icon name={now.playing ? "pause" : "play"} size={28} colour={theme.onWall} />}

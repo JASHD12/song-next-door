@@ -8,15 +8,15 @@ import { openSong } from "../go.ts";
 import { AddToPlaylist } from "../parts/add.tsx";
 import { Button } from "../parts/button.tsx";
 import { wallsOf } from "../parts/paint.ts";
-import { SongRow } from "../parts/row.tsx";
+import { inRow, SongRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
 import { ROOM, Sign } from "../parts/sign.tsx";
 import { GAP, PAD, useTheme } from "../parts/theme.ts";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { MAIL } from "../settings.ts";
 import { languageName } from "../shared.ts";
-import { PLAYER, WORDS } from "../texts.ts";
-import { clock, keyOf, Picture, usePart, usePlayer } from "./parts.tsx";
+import { PANELS, PLAYER, WORDS } from "../texts.ts";
+import { clock, Heart, keyOf, Picture, tapSong, usePart, usePlayer, useWide } from "./parts.tsx";
 
 export function ArtistSongPage({ id }: { id: string }) {
   const { artists } = useApp();
@@ -27,21 +27,20 @@ export function ArtistSongPage({ id }: { id: string }) {
 }
 
 function Here({ song }: { song: ArtistSong }) {
-  const { artists, share, site, songs, store } = useApp();
+  const { artists, share, site, songs } = useApp();
   useWatch(songs); // the names of the rarer languages come with the songs
   const theme = useTheme();
   const player = usePlayer();
   const { now } = player;
   const key = keyOf(song);
   const kept = artists.kept(song);
-  const liked = usePart(store, () => store.isLiked(key));
+  const wide = useWide();
   const [adding, setAdding] = useState(false);
   const [wall = 0] = wallsOf([key], songs.lib);
   const words = { color: theme.onWall };
-  const third = { flex: 1 };
 
   const language = songs.lib ? languageName(songs.lib, song.language) : LANGUAGES.find(([code]) => code === song.language)?.[1];
-  const facts = [...song.artists, song.year ? String(song.year) : "", language, song.explicit ? WORDS.explicit : ""].filter(Boolean).join(" · ");
+  const facts = [...song.artists, song.year ? String(song.year) : "", language, song.explicit ? WORDS.explicit : ""].filter((fact) => fact !== undefined).filter(Boolean);
   /** More songs by each of its artists. A song of two of them stands with the first */
   const seen = new Set([song.id]);
   const more = song.artists.map((artist) => {
@@ -51,16 +50,13 @@ function Here({ song }: { song: ArtistSong }) {
   }).filter(({ theirs }) => theirs.length);
 
   const here = now?.key === key ? now : null;
-  const play = () => {
-    if (here) here.error ? player.retry() : player.toggle();
-    else player.play([key, ...more.flatMap(({ theirs }) => theirs.map(keyOf))], key);
-  };
+  const play = () => tapSong(player, [key, ...more.flatMap(({ theirs }) => theirs.map(keyOf))], key);
   return (
     <Screen title="" back head="wall" wall={wall}>
       <View style={{ backgroundColor: theme.wall(wall) }}>
         <View style={{ gap: 8, paddingHorizontal: PAD, paddingBottom: 12 }}>
           <Sign title={song.title} room={ROOM.next} colour={theme.onWall} />
-          <Body style={words}>{facts}</Body>
+          <Body style={words}>{inRow(facts)}</Body>
           <View style={{ flexDirection: "row", gap: 12, marginTop: 4 }}>
             <Picture title={song.title} cover={artists.cover(song)} wall={wall} size={112} />
             <View style={{ flex: 1, gap: 8 }}>
@@ -69,10 +65,10 @@ function Here({ song }: { song: ArtistSong }) {
             </View>
           </View>
         </View>
-        <View style={{ flexDirection: "row", gap: GAP }}>
-          <Button kind="wall" wall={wall} icon={liked ? "heart-full" : "heart"} label={liked ? WORDS.liked : WORDS.like} selected={liked} onPress={() => void (liked ? store.unlike(key) : store.like(kept))} style={third} />
-          <Button kind="wall" wall={wall} icon="plus" label={WORDS.addToPlaylist} onPress={() => setAdding(true)} style={third} />
-          {site !== "" && <Button kind="wall" wall={wall} icon="share" label={WORDS.share} onPress={() => share(kept)} style={third} />}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}>
+          <Heart song={kept} wall={wall} />
+          <Button kind="wall" wall={wall} icon="plus" label={WORDS.addToPlaylist} says={PANELS.addOf(song.title)} onPress={() => setAdding(true)} style={wide} />
+          {site !== "" && <Button kind="wall" wall={wall} icon="share" label={WORDS.share} says={PANELS.shareOf(song.title)} onPress={() => share(kept)} style={wide} />}
         </View>
       </View>
       {MAIL !== "" && <Report song={song} />}
@@ -82,7 +78,7 @@ function Here({ song }: { song: ArtistSong }) {
           {theirs.map((other) => (
             <SongRow
               key={other.id} song={artists.kept(other)} facts={[other.artists.join(", "), other.year ? String(other.year) : ""].filter(Boolean)} wall={wallsOf([keyOf(other)], songs.lib)[0] ?? 0}
-              onPress={() => player.play(theirs.map(keyOf), keyOf(other))} extra={[{ label: PLAYER.about, onPress: () => openSong(keyOf(other), "list") }]}
+              onPress={() => tapSong(player, theirs.map(keyOf), keyOf(other))} extra={[{ label: PLAYER.about, onPress: () => openSong(keyOf(other), "list") }]}
             />
           ))}
         </View>
@@ -122,7 +118,7 @@ function Gone({ id }: { id: string }) {
       <View style={{ alignItems: "flex-start", gap: 12, paddingHorizontal: PAD }}>
         {kept && kept.singers.length > 0 && <Body>{kept.singers.join(", ")}</Body>}
         <Body>{PLAYER.gone}</Body>
-        {liked && <Button icon="heart-full" label={WORDS.liked} selected onPress={() => void store.unlike(`o:${id}`)} />}
+        {liked && <Button icon="heart-full" label={WORDS.liked} selected onPress={() => void store.unlike(`o:${id}`).catch(() => { /* the heart stays */ })} />}
       </View>
     </Screen>
   );
