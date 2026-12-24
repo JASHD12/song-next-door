@@ -28,6 +28,11 @@ it("a title is as large as sign.ts says, for the width that it has", async () =>
   expect(screen.getByRole("header", { name: "Tum Hi Ho" })).toBeTruthy();
 });
 
+it("Android draws the tail of a g too, which reaches below its line", async () => {
+  await render(<Sign title="Mast Magan" room={ROOM.small} colour="#123456" width={300} />);
+  expect(styleOf("Mast Magan").overflow).toBe("visible"); // by itself, React Native cuts a text off at its lines
+});
+
 it("whoever knows the width gets the right size at once", async () => {
   await render(<Sign title="Tum Hi Ho" room={ROOM.next} colour="#123456" width={600} />);
   const size = styleOf("Tum Hi Ho").fontSize;
