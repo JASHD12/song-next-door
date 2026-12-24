@@ -1,4 +1,19 @@
-// Placeholder until the real part arrives. Its owner replaces the whole file.
+// "Liked songs", newest first.
+import { useCallback } from "react";
+import { useApp } from "../app-context.tsx";
 import { Screen } from "../parts/screen.tsx";
+import { LIBRARY, WORDS } from "../texts.ts";
+import { mergeSongs, SavedSongs, useStored } from "./saved.tsx";
 
-export function LikedPage() { return <Screen title="Liked songs" back />; }
+/** The wall of the liked songs, here and on the first page of the Library: a house keeps its colour when somebody enters it */
+export const LIKED = 0;
+
+export function LikedPage() {
+  const { store } = useApp();
+  const { answer } = useStored(useCallback(() => store.likes(), [store]), mergeSongs);
+  return (
+    <Screen title="" back head="wall" wall={LIKED} scroll={false}>
+      <SavedSongs title={WORDS.likedSongs} wall={LIKED} songs={answer} from="list" order={LIBRARY.order} empty={LIBRARY.noLikes} play />
+    </Screen>
+  );
+}
