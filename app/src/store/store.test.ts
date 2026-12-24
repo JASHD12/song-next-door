@@ -180,6 +180,22 @@ describe("history, test 23", () => {
   });
 });
 
+it("knows when each song was liked and last heard, and nothing of the others", async () => {
+  time = START;
+  const store = await open();
+  await store.like(song(1));
+  await store.heard(song(1));
+  time += 1000;
+  await store.like(song(1)); // it was liked before
+  await store.heard(song(1));
+  await store.like(own);
+  await store.skip(song(2));
+  expect(await store.times?.()).toEqual({ liked: new Map([["a:1", START], [own.key, START + 1000]]), heard: new Map([["a:1", START + 1000]]) });
+  await store.unlike("a:1");
+  await store.clearHistory();
+  expect(await store.times?.()).toEqual({ liked: new Map([[own.key, START + 1000]]), heard: new Map() });
+});
+
 describe("playlists", () => {
   it("newest first, with name, time and number of songs", async () => {
     time = START;
