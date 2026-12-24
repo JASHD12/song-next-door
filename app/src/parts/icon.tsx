@@ -28,11 +28,18 @@ class Brush {
   dot(x: number, y: number, r: number): ReactNode {
     return this.shape(`dot ${x} ${y}`, x - r, y - r, 2 * r, 2 * r, { backgroundColor: this.colour, borderRadius: r * this.unit });
   }
-  ring(x: number, y: number, r: number): ReactNode {
-    return this.shape(`ring ${x} ${y}`, x - r, y - r, 2 * r, 2 * r, { borderColor: this.colour, borderWidth: PEN * this.unit, borderRadius: r * this.unit });
+  ring(x: number, y: number, r: number, pen = PEN): ReactNode {
+    return this.shape(`ring ${x} ${y}`, x - r, y - r, 2 * r, 2 * r, { borderColor: this.colour, borderWidth: pen * this.unit, borderRadius: r * this.unit });
   }
   box(left: number, top: number, width: number, height: number, round = 0): ReactNode {
     return this.shape(`box ${left} ${top}`, left, top, width, height, { backgroundColor: this.colour, borderRadius: round * this.unit });
+  }
+  /** A box that stands on a ring around the middle of the field and points outwards. turn: where, in full turns */
+  tooth(turn: number, r: number, width: number, height: number): ReactNode {
+    const angle = 2 * Math.PI * turn;
+    return this.shape(`tooth ${turn}`, 12 + r * Math.sin(angle) - width / 2, 12 - r * Math.cos(angle) - height / 2, width, height, {
+      backgroundColor: this.colour, borderRadius: 0.8 * this.unit, transform: [{ rotate: `${angle}rad` }],
+    });
   }
   /** A box of lines. round: its four corners, from the top left one on, clockwise. open: sides without a line */
   frame(left: number, top: number, width: number, height: number, round: [number, number, number, number], ...open: ("Top" | "Right" | "Bottom" | "Left")[]): ReactNode {
@@ -61,6 +68,8 @@ class Brush {
 /** The side of the square in a heart. A half circle stands on each of its two upper sides */
 const SIDE = 11.4;
 const HALF = SIDE / 2;
+/** The half circles reach a little into the square, so that no thin line shows between them */
+const LAP = 0.6;
 
 /** Two arrows that go round */
 const loop = (b: Brush): ReactNode[] => [
@@ -72,13 +81,7 @@ const ICONS = {
   home: (b) => [...b.line([3, 11.6], [12, 3.8], [21, 11.6]), b.frame(5, 10.5, 14, 10.4, [0, 0, 1.6, 1.6], "Top"), b.box(10, 14, 4, 6, 2)],
   search: (b) => [b.ring(10.4, 10.4, 7.2), ...b.line([15.8, 15.8], [20.6, 20.6])],
   library: (b) => [...b.line([4.4, 4], [4.4, 20]), ...b.line([9.4, 4], [9.4, 20]), ...b.line([14.2, 4.6], [19.4, 19.6])],
-  settings: (b) => [
-    b.ring(12, 12, 6.2),
-    ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((n) => {
-      const [x, y] = [Math.cos((n * Math.PI) / 4), Math.sin((n * Math.PI) / 4)];
-      return b.line([12 + 7 * x, 12 + 7 * y], [12 + 9 * x, 12 + 9 * y]);
-    }),
-  ],
+  settings: (b) => [b.ring(12, 12, 7.8, 3.8), ...[0, 1, 2, 3, 4, 5, 6, 7].map((n) => b.tooth(n / 8, 8.4, 4, 3.8))],
   back: (b) => [...b.line([20.4, 12], [4.2, 12]), ...b.line([11, 5], [4, 12], [11, 19])],
   go: (b) => b.line([9, 5], [16, 12], [9, 19]),
   up: (b) => b.line([5, 15.5], [12, 8.5], [19, 15.5]),
@@ -89,7 +92,7 @@ const ICONS = {
   check: (b) => b.line([4.5, 12.5], [9.8, 17.8], [19.5, 6.5]),
   heart: (b) => [
     b.diamond(12, 12.7, SIDE,
-      b.frame(0, 0, SIDE, SIDE, [0, 0, 1.5, 0], "Top", "Left"), b.frame(0, -HALF, SIDE, HALF, [HALF, HALF, 0, 0], "Bottom"), b.frame(-HALF, 0, HALF, SIDE, [HALF, 0, 0, HALF], "Right"),
+      b.frame(0, 0, SIDE, SIDE, [0, 0, 1.5, 0], "Top", "Left"), b.frame(0, -HALF, SIDE, HALF + LAP, [HALF, HALF, 0, 0], "Bottom"), b.frame(-HALF, 0, HALF + LAP, SIDE, [HALF, 0, 0, HALF], "Right"),
       b.box(0, 0, PEN, PEN)),
   ],
   "heart-full": (b) => [b.diamond(12, 12.7, SIDE, b.box(0, 0, SIDE, SIDE, 1.5), b.dot(HALF, 0, HALF), b.dot(0, HALF, HALF))],
@@ -120,7 +123,7 @@ export type IconName = keyof typeof ICONS;
 export function Icon({ name, size = 24, colour }: { name: IconName; size?: number | undefined; colour?: string | undefined }) {
   const { text } = useTheme();
   return (
-    <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: size, height: size, pointerEvents: "none" }}>
+    <View testID="icon" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: size, height: size, pointerEvents: "none" }}>
       {ICONS[name](new Brush(size / 24, colour ?? text))}
     </View>
   );
