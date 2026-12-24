@@ -26,7 +26,7 @@ If you want changes, give an agent the whole folder and this message:
 - **The public contact is set:** the [Issues page](https://github.com/JASHD12/song-next-door/issues) of the public repo. Look there now and then. People need a free GitHub account to write, and everybody can read it. If you prefer a mailbox, make one only for this and put it into `CONTACT` in `site/src/settings.ts`.
 - **Keep the zip.** It holds the only copy of `data/`, the cleaned listening data, which is not on GitHub. The website runs without it, but new picks need it.
 - **Sign up with [MetaBrainz](https://metabrainz.org/supporters/account-type)**, who publish the listening data. Choose "Commercial", then the tier "Non-profit Organizations". It costs nothing and is meant for "authors of open-source software using our data". This code is public under the MIT licence, so it fits.
-- **The name.** Search "song next door" in the [trademark register](https://tmrsearch.ipindia.gov.in/tmrpublicsearch/): choose "Wordmark" and "Contains", then classes 9, 41 and 42. I found no clash on the web, but I did not search the register. A spare name is "Song After This". The name is stored in `site/src/settings.ts`, in the four `.html` files of `site/`, and in `site/public/manifest.webmanifest`.
+- **The name.** Search "song next door" in the [trademark register](https://tmrsearch.ipindia.gov.in/tmrpublicsearch/): choose "Wordmark" and "Contains", then classes 9, 41 and 42. I found no clash on the web, but I did not search the register. A spare name is "Song After This". The name is stored in `site/src/settings.ts`, in the five `.html` files of `site/`, and in `site/public/manifest.webmanifest`.
 
 ## 4. Going online: 15 minutes
 Cloudflare fetches the code from GitHub by itself. You need no key, password or card for this, and nothing on your computer.
@@ -88,7 +88,9 @@ npm run report
 Look at 900 ratings. If it says "No clear difference", look once more at 1,800, and then stop. Until then, say nothing in public about how much people like the picks.
 
 ## 7. Later
+- **Full songs on the page** are switched off until there is a list of videos (step 11 in section 9 of `HANDOVER.md`). For that list you will need a free Google key, made in a Google account of its own. Every click will stand here then. Until then "Full song" opens the other music apps.
 - **Apple objects?** In Cloudflare, open the Worker, **Settings**, **Build**, **Build variables and secrets**. Add `VITE_CLIPS` with the value `off`, and retry the last build. All clips and covers are gone when it is done. To bring them back, delete that variable. From your own computer, `npm run deploy-without-clips` does the same. Then answer Apple.
+- **YouTube objects?** The same way, with `VITE_FULL` in place of `VITE_CLIPS`. Its player is gone, and every word about it. Picks, clips and lists stay. From your own computer, `npm run deploy-without-full-songs` does the same. Then answer YouTube.
 - **Google.** The song pages ask search engines to stay out until the site has its own address. With a `.com` (about $11 a year at Cloudflare) the agent can open the first 1,500. See section 10 of `HANDOVER.md`.
 - **Fresh data** every few months: the agent runs the steps listed in `engine/nextsong/__main__.py`. About two hours, 12 GB of downloads, 16 GB of memory.
 - **The public repo:** `data/` and `raw/` stay out (`.gitignore` does that). Put the name you want people to see into `LICENSE`.
