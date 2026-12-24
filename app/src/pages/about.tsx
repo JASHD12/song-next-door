@@ -10,14 +10,14 @@ import { openAddress, Reading } from "./reading.tsx";
 const SOURCES = { ListenBrainz: "https://listenbrainz.org", MusicBrainz: "https://musicbrainz.org", Wikidata: "https://www.wikidata.org" };
 
 export function AboutPage() {
-  const { switches, player } = useApp();
+  const { switches, player, site } = useApp();
   useWatch(switches, player);
   return (
     <Screen title={SETTINGS.about} back>
       <Reading
         parts={[
           { title: "", text: [`${ABOUT.what} ${switches.clips ? ABOUT.clip : ABOUT.noClip}`, ABOUT.free] },
-          { title: ABOUT.songs, text: [ABOUT.known, ABOUT.chart, ...(player.on ? [ABOUT.artists] : [])] },
+          { title: ABOUT.songs, text: [ABOUT.known, ...(site ? [ABOUT.chart] : []), ...(player.on ? [ABOUT.artists] : [])] },
           { title: ABOUT.picks, text: [ABOUT.learned, [ABOUT.clues, ABOUT.visit, ABOUT.chance, ABOUT.offline], ABOUT.tested, ABOUT.weaker] },
           { title: ABOUT.thanks, text: [[ABOUT.data, ...(switches.clips ? [ABOUT.apple] : []), ABOUT.letters, ABOUT.code]] },
         ]}

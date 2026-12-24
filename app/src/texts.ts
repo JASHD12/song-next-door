@@ -97,7 +97,7 @@ export const SETTINGS = {
   clear: "Clear history",
   clearHint: "Forgets the songs that you opened.",
   clearAsk: "Clear your history?",
-  clearText: "The app forgets which songs you opened, and Home begins anew. Your liked songs and playlists stay.",
+  clearText: "The app forgets which songs you opened. Your liked songs and playlists stay.",
   clearYes: "Yes, clear it",
   clearNo: "No, keep it",
   cleared: "Your history is empty.",
@@ -105,8 +105,9 @@ export const SETTINGS = {
   noLibrary: "This file is not a saved library.",
   unchanged: "Nothing has changed.",
   nothingNew: "Everything in this file is here already.",
-  failed: "That did not work. Please try again.",
-  /** Empty for what did not grow. songs: those that came into playlists */
+  // The phone could not do it. The file may be a good one, so do not blame it
+  failed: "That did not work. Perhaps your phone is full, or the file is out of reach. Please try again.",
+  /** How much has come in. songs: into playlists */
   added: ({ likes, playlists, songs, history }: { likes: number; playlists: number; songs: number; history: number }): string => {
     const parts = [
       likes && some(likes, "liked song", "liked songs"), playlists && some(playlists, "playlist", "playlists"),
@@ -117,11 +118,10 @@ export const SETTINGS = {
 
   app: "This app",
   about: "About",
-  privacy: "Privacy",
   licences: "Licences",
   contact: "Contact",
   contactHint: "Opens a public page. Everybody can read what stands there.",
-  version: (version: string, build: string) => `Version ${version}, build ${build}`,
+  version: (version: string, build: number) => `Version ${version}, build ${build}`,
   changed: (day: string) => `Last changed on ${day}`,
 } as const;
 
@@ -132,24 +132,25 @@ export const ABOUT = {
   noClip: "Open the full song in the music app you already use.",
   free: "It is free, without login or adverts. Every song is a painted house, and songs from the same film have the same colour.",
   songs: "Where the songs come from",
-  known: "The app knows 12,000 songs that members of ListenBrainz play often. Their titles, films and years come from open data and from Apple.",
+  known: "The app knows 12,000 songs, the best known among the members of ListenBrainz. Titles, films and years come from open data and from Apple. Many songs are still missing.",
+  /** Only if our website has an address */
   chart: "New songs of Apple's India chart come along every day.",
-  /** Only with artist songs */
-  artists: "Full songs by artists are here because the artists agreed in writing.",
+  /** Only while the player is on */
+  artists: "Full songs play here only if everybody who owns them has agreed in writing.",
   picks: "How we find the next one",
   learned: "We learned from 6.6 million plays by 2,382 members of ListenBrainz, who share their listening publicly. Two songs are close when many different people play them within five songs of each other.",
   clues: "For songs with few listeners, the same film, singers and language help.",
   visit: "The last five songs you opened or liked count, the newest most. After a skip, that singer and film come up less.",
-  chance: "One of the five is a well-known song, drawn by chance. It shows us if our own picks do better.",
+  chance: "One of the five is a well-known song in the same language, drawn by chance. We compare our own picks with it.",
   offline: "Without a connection, your phone finds songs by itself: from the same film, by the same singer, or popular in the same language.",
-  tested: "We tested it on 262 people it had never seen. In about 1 of 8 cases, the song they really played next was among our five. With popular songs by the same singer it was 1 of 20. This shows what people play, not if they like our picks.",
+  tested: "We tested it on 262 people it had never seen. In about 1 of 8 cases, the song they really played next was among our five. With five popular songs by the same singer it was 1 of 20. This shows what people play, not if they like our picks.",
   weaker: "Hindi, Punjabi and Tamil songs are strong. Other languages have fewer listeners, so their picks are weaker.",
   thanks: "Thanks to",
   data: "ListenBrainz and MusicBrainz by the MetaBrainz Foundation, and Wikidata, for open data",
   apple: "Apple for clips and covers, provided courtesy of iTunes",
-  letters: "The Anek Project Authors for the letters of our titles",
+  letters: "The Anek Project Authors for Anek Latin, the letters of our titles",
   code: "Everybody who wrote the free software in this app. Their names are under Licences",
-  // Apple asks for the first sentence word for word: section 9.2 of its Apple Music Identity Guidelines
+  // Apple wants this sentence word for word, once in the app: section 9.2 of its Apple Music Identity Guidelines
   marks: "Apple and Apple Music are trademarks of Apple Inc., registered in the U.S. and other countries.",
   notConnected: "Song Next Door is not connected with Apple, YouTube, Spotify, Amazon or JioSaavn.",
   opens: "Opens the browser.",
