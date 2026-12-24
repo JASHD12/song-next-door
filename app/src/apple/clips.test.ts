@@ -67,6 +67,14 @@ describe("28: calls to Apple", () => {
     expect([clips.answered(901), clips.track(901), clips.answered(11)]).toEqual([true, undefined, true]);
   });
 
+  it("a song with a number of our own: nobody asks about it, and the page does not wait", async () => {
+    clips.want([900_001]);
+    expect([clips.answered(900_001), clips.track(900_001)]).toEqual([true, undefined]);
+    clips.want([11, 900_002, 12]);
+    await pass();
+    expect([asked(), clips.answered(900_002), clips.answered(11)]).toEqual([["11,12"], true, true]);
+  });
+
   it("many song pages quickly: at most 15 in 60 seconds, and pages that are hidden by then are not asked about", async () => {
     let end = () => {};
     for (let n = 1; n <= 20; n++) {

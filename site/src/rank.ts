@@ -41,16 +41,21 @@ export function baseTitle(title: string): string {
 
 /** All songs in memory. Rows are in order of popularity; songs from the chart are added after them. */
 export class Shop {
+  /** Also by the numbers that songs had before: see `moved` in types.ts */
   readonly rowOf = new Map<number, number>();
   /** Rows from here on are new songs from the chart. */
   readonly shipped: number;
   private readonly bases = new Map<number, string>();
   private readonly byLanguage = new Map<string, number[]>();
 
-  /** next: row -> its best next songs. It may be filled later, file by file. */
-  constructor(readonly songs: Song[], readonly next: Map<number, Next[]>, readonly clues?: Factors) {
+  /** next: row -> its best next songs. It may be filled later, file by file. moved: old number -> number now */
+  constructor(readonly songs: Song[], readonly next: Map<number, Next[]>, readonly clues?: Factors, readonly moved: ReadonlyMap<number, number> = new Map()) {
     this.shipped = songs.length;
     songs.forEach((s, row) => this.rowOf.set(s.id, row));
+    for (const [old, now] of moved) {
+      const row = this.rowOf.get(now);
+      if (row !== undefined && !this.rowOf.has(old)) this.rowOf.set(old, row);
+    }
   }
 
   song(row: number): Song {

@@ -1,6 +1,6 @@
 // The limits and checks of section 7.5 of HANDOVER.md, with a made-up Apple and a made-up clock.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Apple, readTrack } from "../src/apple.ts";
+import { Apple, ownNumber, readTrack } from "../src/apple.ts";
 
 const GOOD = {
   trackId: 7,
@@ -120,4 +120,12 @@ describe("calls to Apple", () => {
       expect(apple.track(1)).toBeDefined();
     });
   }
+  it("never names a song that has a number of our own: Apple does not have it", async () => {
+    apple.want([900_001, 5, 999_999]);
+    await vi.advanceTimersByTimeAsync(0);
+    apple.want([900_001]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(asked()).toEqual(["5"]);
+    expect([ownNumber(900_000), ownNumber(900_001), ownNumber(999_999), ownNumber(1_000_000), ownNumber(24_073_947)]).toEqual([false, true, true, false, false]);
+  });
 });

@@ -14,6 +14,8 @@ export interface Factors {
 }
 
 /** songs.json */
+export type Moved = [old: number, now: number, title?: string];
+
 export interface SongFile {
   version: string;
   /** Day the file was made, 2026-12-23 */
@@ -27,6 +29,8 @@ export interface SongFile {
   music: number[];
   /** Learned clues for chart songs. Older files have none. */
   clues?: Factors;
+  /** Songs that had a wrong number: which one, the right one, and the title that the old page had if it has another now. Older files have none. */
+  moved?: Moved[];
   /** Best known first, then more songs of languages that have few. A song's place in this list is its row number everywhere else. */
   songs: SongRow[];
 }

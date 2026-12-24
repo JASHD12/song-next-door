@@ -54,7 +54,9 @@ class PretendSite {
 
 /** Of the store, only the settings are needed here */
 class Settings extends Map<Setting, string> {
-  readonly store = { setting: (name: Setting) => this.get(name), set: async (name: Setting, value: string | null) => { if (value === null) this.delete(name); else this.set(name, value); } } as unknown as Store;
+  /** What the library heard about songs with another number, from each list that opened */
+  readonly moved: ReadonlyMap<number, number>[] = [];
+  readonly store = { setting: (name: Setting) => this.get(name), set: async (name: Setting, value: string | null) => { if (value === null) this.delete(name); else this.set(name, value); }, renumber: async (moved: ReadonlyMap<number, number>) => { this.moved.push(moved); } } as unknown as Store;
 }
 
 const SITE = "https://site.example";
@@ -441,4 +443,25 @@ it("a watcher that ends in the middle, itself or another one", async () => {
 it("keys that are not ours give no row", async () => {
   const songs = await opened(phone().start());
   expect([songs.rowOf("a:5000"), songs.rowOf("a:1"), songs.rowOf("o:test000001"), songs.rowOf("a:5000.0" as "a:1"), songs.rowOf("" as "a:1"), songs.keyOf(0)]).toEqual([0, undefined, undefined, undefined, undefined, "a:5000"]);
+});
+
+it("a song that had a wrong number is found by the old one too, and the library hears of it before anybody sees the list", async () => {
+  const first = async (more: object) => {
+    const file = { ...list(NEW, "2026-12-02"), ...more } as SongFile;
+    const one = phone(new PretendSite(file));
+    await opened(one.start()); // brings the list
+    const songs = one.start();
+    let heard = -1;
+    songs.watch(() => { if (heard < 0) heard = one.settings.moved.length; });
+    await opened(songs);
+    expect([songs.version, heard]).toEqual([NEW, 2]);
+    return { songs, moved: [...one.settings.moved[1]!] };
+  };
+  const { songs, moved } = await first({ moved: [[77, 5003], [78, 5004, "Old Title"]] });
+  expect([songs.rowOf("a:77"), songs.rowOf("a:5003"), songs.keyOf(3), await songs.wait(78)]).toEqual([3, 3, "a:5003", 4]);
+  expect(moved).toEqual([[77, 5003], [78, 5004]]);
+  for (const wrong of [null, 5, "x", {}, [5], [[77]], [["77", 5003]], [[77, 5003], null]]) {
+    const without = await first({ moved: wrong });
+    expect([without.songs.rowOf("a:77"), without.moved]).toEqual([undefined, []]);
+  }
 });

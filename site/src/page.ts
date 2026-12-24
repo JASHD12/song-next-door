@@ -14,6 +14,7 @@ import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
 import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
+import { renumber } from "./moved.ts";
 import { type Card, counting, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
 import type { Answers } from "./taste.ts";
@@ -98,6 +99,9 @@ export class Page {
   /** The rows of that chart, in the order of their list. Empty until then, and if our own server knows none */
   onChart: number[] = [];
 
+  /** The first drawing is done, which is the one of the build. From now on the page may show what only this visitor has */
+  awake = false;
+
   private version: string;
   /** The first card came with the page, before the songs did */
   private early: boolean;
@@ -154,6 +158,7 @@ export class Page {
   /** Loads the songs, then shows what the address asks for. again: after "Try again" */
   async load(again = false): Promise<void> {
     this.songs = "loading";
+    this.awake = true;
     if (this.view.at === "song") this.askApple();
     else if (asked(standing())) this.view = { at: "waiting", chart: false };
     this.changed();
@@ -304,6 +309,12 @@ export class Page {
   /** The visitor leaves for the song's page at Apple or for another app. */
   left(song: Shown): void {
     this.tell("open", song);
+  }
+
+  /** "Full song", when the visitor has chosen a usual app: the browser follows the link by itself. A clip stops, as when the panel opens. */
+  away(song: Shown): void {
+    this.player?.stop();
+    this.left(song);
   }
 
   /** Tells our own server about a tap on a card. The song on screen is not on a card, so taps on it are never sent. */
@@ -533,6 +544,7 @@ export class Page {
   private takeUp(lib: Library): void {
     const { listening, own } = this;
     if (!own) return;
+    own.know(renumber(lib.shop.moved));
     this.stopped = own.mine.going ?? null;
     const visit = this.stopped?.visit;
     if (visit && goesOn(visit)) this.resume(visit);

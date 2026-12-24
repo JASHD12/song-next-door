@@ -14,7 +14,7 @@ Google's own rules are at the end, each with its address and the day we read it.
 | 2 | **The switch on our website** (`/app.json`). Google forbids features "that are designed to be activated remotely" if they are not documented [3]. | Switching clips **off** is fine at any time. Clips come **on** only in a new version, whose texts and answers name them (part 7). Clips are a part of the build (`clips` in `app/app.config.ts`), so version 1 cannot show them, whatever the website says. |
 | 3 | **The test group.** Without 12 people who stay in the test for 14 days in a row, there is no launch [4]. | Ask 15 to 20 people. See `release.md`. |
 | 4 | **The age.** India's privacy law calls everybody under 18 a child. No rule of Google's says which age fits an app like ours. | We take the careful answer, "18 and over". The owner decides, best with the lawyer. |
-| 5 | **Rough words.** 757 of our 12,634 songs carry Apple's mark "Explicit", and some titles speak of drink. The app shows only names, no words of songs. | Say so in the rating form (part 5). Never pick such a song for a picture. |
+| 5 | **Rough words.** 754 of our 12,634 songs carry Apple's mark "Explicit", and some titles speak of drink. The app shows only names, no words of songs. | Say so in the rating form (part 5). Never pick such a song for a picture. |
 | 6 | **The name.** Nobody has searched for "Song Next Door" in the store or in the trademark register. | Owner: search both before the first upload (`docs/OWNER.md`, section 3). A spare name is "Song After This". |
 | 7 | **Names of singers.** Google writes: "Don't use a celebrity's name … without permission" [5]. In the texts below there is none. In real pictures of the app, names of singers can be seen. | We think that this is fine, because the app is about their songs. It is our reading. `pictures.md` has pictures with few names, in case Google objects. |
 | 8 | **The questions of the rating form** can only be seen with an account. | Part 5 has the facts for every subject. The owner chooses the answer that fits the wording. |
@@ -167,11 +167,11 @@ Monitor and improve > Policy and programs > **App content** [9]. All of them mus
 
 App content > **Content rating** > Start [14]. It asks for an email address: use the project's mailbox. Then for a category: it is not a game and not a social or messaging app, so take the one for all other apps. An office that works for many countries (IARC) gives the rating at once. For India it is its general rating.
 
-**The facts for every subject.** Counted on 24 December 2026 in `site/public/data/cd06084581/songs.json`, 12,634 songs. The app shows names of songs, films and singers. It shows no words of songs, no videos and no photos.
+**The facts for every subject.** Counted on 24 December 2026 in `site/public/data/17e7869f99/songs.json`, 12,634 songs. The app shows names of songs, films and singers. It shows no words of songs, no videos and no photos.
 
 | Subject | Fact | Answer that fits |
 |---|---|---|
-| Bad language | The word "Explicit" stands beside 757 songs (6.0%). About 40 titles have a rough word in them. | Yes, but rare and mild: only in titles |
+| Bad language | The word "Explicit" stands beside 754 songs (6.0%). About 40 titles have a rough word in them. | Yes, but rare and mild: only in titles |
 | Alcohol, tobacco, drugs | About 83 titles (0.7%) name a drink, smoking or a drug, such as "3 Peg". | Yes, named only. Nothing is shown, sold or praised |
 | Sex | About 45 titles (0.4%) are suggestive. No pictures. | Suggestive words only, rare |
 | Violence, weapons | About 35 titles (0.3%) name a weapon or a fight. One is called "Bin Laden". | Named only, rare |

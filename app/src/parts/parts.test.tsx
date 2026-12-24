@@ -1,7 +1,7 @@
 // Words, signs, buttons, pages and panels. Tests 15 and 18 of section 13 of HANDOVER-APP.md, as far as a machine can see them
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, type ViewStyle } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { contrast } from "../test/contrast.ts";
 import { show } from "../test/pretend.tsx";
@@ -92,6 +92,15 @@ describe("buttons", () => {
     expect(styleOf(screen.getByRole("button", { name: "Like" }))).toMatchObject({ minWidth: TARGET, minHeight: TARGET });
     expect(styleOf(screen.getByRole("checkbox", { name: "Rain, 3 songs", checked: true })).minHeight).toBeGreaterThanOrEqual(TARGET);
   });
+});
+
+it("the empty heart is one line of short pieces around its middle. A box with some of its sides, turned on its corner, is only a few dots on Android 7", async () => {
+  await render(<Icon name="heart" size={24} colour="#abcdef" />);
+  const pieces = screen.getByTestId("icon", { includeHiddenElements: true }).children.map((piece) => StyleSheet.flatten((piece as unknown as { props: { style: ViewStyle } }).props.style) as ViewStyle);
+  expect(pieces.length).toBeGreaterThan(10);
+  expect(pieces.filter((style) => Object.keys(style).some((key) => /^border.*Width$/.test(key)))).toEqual([]);
+  const across = pieces.map(({ left, width }) => Number(left) + Number(width) / 2);
+  expect(across.reduce((sum, x) => sum + x, 0) / across.length).toBeCloseTo(12, 5);
 });
 
 const ICONS: IconName[] = ["heart", "heart-full", "search", "back", "menu", "up", "down", "close", "play", "pause", "next", "previous", "shuffle", "repeat", "repeat-one", "sleep", "share", "settings", "plus", "check"];

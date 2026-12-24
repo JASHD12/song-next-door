@@ -84,3 +84,43 @@ def test_first_year_ignores_later_albums_and_other_songs():
     m = Matcher(old, {})
     assert m.first_year(song("Lag Ja Gale", ["lata mangeshkar", "madan mohan"], "woh kaun thi"), old[2]) == 1964
     assert m.first_year(song("Lag Ja Gale", ["lata mangeshkar"], ""), old[1]) == 1990  # one shared name is not enough for 1964
+
+
+def test_a_similar_title_and_one_shared_name_are_not_enough():
+    tracks = [
+        track(50, "Maahi", "Silent Ocean, Toshi Sabri & Sayeed Quadri", "Maahi - Single", year=2024),
+        track(51, "Jane Kyon", "Pritam & Shafqat Amanat Ali", "Always Kabhi Kabhi (Original Motion Picture Soundtrack)", year=2011),
+        track(52, "Koi Aane Wala Hai", "Strings", "Koi Aane Wala Hai", year=2008),
+        track(53, "Tomaye Dilam", "Moheener Ghoraguli", "Jhora Samayer Gaan", year=1996),
+        track(54, "Bariye Dao", "Anupam Roy", "Hits of Anupam Roy", year=2011),
+        track(55, "Manasavacha", "P. Unnikrishnan & K.S. Chithra", "Godavari (Original Motion Picture Soundtrack)", "Telugu", 2006),
+    ]
+    m = Matcher(tracks, {})
+    mahiya = {**song("Mahiya", ["suzanne d'mello", "annie khalid", "pritam", "sayeed quadri"], "awarapan"), "film_sure": True, "films": ["awarapan"]}
+    assert m.find(mahiya, "hi") is None  # the page showed "Maahi" for "Mahiya"
+    assert m.find(song("Jaane Kya", ["zubeen garg", "pritam"], "pyar ke side effects"), "hi") is None
+    # The same songs in another spelling stay together: the singer has no other name beside them, or the film is the same.
+    assert m.find(song("Koi Aanay Wala Hai", ["strings"], "koi aanay wala hai"), "hi")["id"] == 52
+    assert m.find(song("Tomay Dilam", ["moheener ghoraguli"], "jhara samayer gaan"), "bn")["id"] == 53
+    assert m.find(song("Barie Dao", ["anupam roy", "indraadip das gupta"], "cholo paltai"), "bn")["id"] == 54
+    assert m.find(song("Manasa Vacha", ["k. s. chithra", "unnikrishnan"], "godavari"), "te")["id"] == 55
+
+
+def test_a_version_made_later_is_not_the_song():
+    for title, album in (
+        ("Poopol Poopol (Chill Trap Beats)", "Poopol Poopol (Chill Trap Beats) - Single"),
+        ("Poopol Poopol (Amapiano)", "Prito Sounds World Tour"),
+        ("Poopol Poopol - Chill Flip", "Poopol Poopol"),
+        ("Poopol Poopol (8D Audio)", "Poopol Poopol"),
+        ("Poopol Poopol (Trending Version)", "Poopol Poopol"),
+        ("Poopol Poopol (Mixed)", "Boiler Room (DJ Mix)"),
+        ('Poopol Poopol (From "Minnale")', "Soulful Melodies - Flute Version (Instrumental)"),
+        ("Poopol Poopol", "Poopol Poopol (Chillwave) - Single"),
+    ):
+        m = Matcher([track(60, title, "Tippu, Karthik & Harris Jayaraj", album, "Tamil")], {})
+        assert m.find(song("Poopol Poopol", ["tippu", "karthik"], "minnale"), "ta") is None, title
+    m = Matcher([track(61, "Heer (House Flip)", "Somebody", "Heer"), track(62, "Trap", "Somebody", "Trap"), track(63, "Flip Side", "Somebody", "Flip Side")], {})
+    assert m.find(song("Heer - House Flip", ["somebody"]), "pa")["id"] == 61
+    both = Matcher([track(64, "Verappa", "Arivu", "Karuppu", "Tamil"), track(65, "Verappa (Extended)", "Arivu", "Karuppu", "Tamil")], {})
+    assert both.find(song("Verappa - Extended", ["arivu"], "karuppu"), "ta")["id"] == 65 and both.find(song("Verappa", ["arivu"], "karuppu"), "ta")["id"] == 64
+    assert m.find(song("Trap", ["somebody"]), "pa")["id"] == 62 and m.find(song("Flip Side", ["somebody"]), "pa")["id"] == 63

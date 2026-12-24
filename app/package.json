@@ -18,6 +18,15 @@
     "ios": "npm run data && npm run expo -- run:ios",
     "expo": "node --env-file=expo.env node_modules/expo/bin/cli"
   },
+  "expo": {
+    "autolinking": {
+      "exclude": [
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-worklets"
+      ]
+    }
+  },
   "dependencies": {
     "expo": "~58.1.5",
     "expo-audio": "~58.0.12",

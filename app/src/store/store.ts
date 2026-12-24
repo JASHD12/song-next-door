@@ -2,6 +2,7 @@
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 import type { Kept, Key, Playlist, Setting, Store } from "../contracts.ts";
 import { setAside } from "./aside.ts";
+import { renumber } from "./moved.ts";
 import { readLibrary, writeLibrary } from "./save.ts";
 import { Newer, prepare } from "./tables.ts";
 
@@ -25,6 +26,8 @@ class PhoneStore implements Store {
   private settings = new Map<Setting, string>();
   private readonly watchers = new Set<() => void>();
   private line: Promise<unknown> = Promise.resolve();
+  /** Numbers that songs had by mistake, and their numbers now */
+  private moved: ReadonlyMap<number, number> = new Map();
 
   constructor(private readonly db: SQLiteDatabase, private readonly now: () => number, readonly trouble: Store["trouble"]) {}
 
@@ -198,9 +201,19 @@ class PhoneStore implements Store {
   restore(text: string): Promise<boolean> {
     return this.inLine(async () => {
       if (!(await readLibrary(this.db, text, this.now()))) return false;
+      await renumber(this.db, this.moved).catch(() => {}); // the file can be from before. The next start tries again
       await this.refresh();
       this.tellAll();
       return true;
+    });
+  }
+
+  renumber(moved: ReadonlyMap<number, number>): Promise<void> {
+    return this.inLine(async () => {
+      this.moved = moved;
+      if (!moved.size || !(await renumber(this.db, moved))) return;
+      await this.refresh();
+      this.tellAll();
     });
   }
 

@@ -7,7 +7,10 @@ export interface Reported { song_id: number; video: string; voices: number }
 export const VOICES = 2;
 
 /** What to listen to, and the lines that take a wrong video out of the next list */
-export function reported(wrong: Reported[], file: SongFile, known: Set<string>): string[] {
+export function reported(all: Reported[], file: SongFile, known: Set<string>): string[] {
+  // Some pages were open, or some apps old, when a wrong number of a song was corrected
+  const moved = new Map(file.moved?.map(([old, now]) => [old, now]));
+  const wrong = all.map((one) => ({ ...one, song_id: moved.get(one.song_id) ?? one.song_id }));
   const rows = new Map(file.songs.map((song) => [song[0], song]));
   const open = wrong.filter((w) => w.voices >= VOICES && !known.has(`${w.song_id} ${w.video}`)).sort((a, b) => b.voices - a.voices);
   if (!open.length) return ["No video was called wrong by several visitors."];

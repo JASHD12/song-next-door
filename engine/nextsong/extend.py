@@ -25,12 +25,12 @@ def read(folder: Path) -> tuple[dict, Shelves]:
     return body, {n: json.loads((folder / "next" / f"{n}.json").read_text(encoding="utf8")) for n in range(SHELVES)}
 
 
-def _reason(a: Song, b: Song, reason: int) -> int:
+def reason(a: Song, b: Song, said: int) -> int:
     """A film or a singer is only named if the page knows it for both songs."""
     film, singer = a.film >= 0 and a.film == b.film, bool(set(a.singers) & set(b.singers))
-    if (reason == FILM and not film) or (reason == SINGER and not singer):
+    if (said == FILM and not film) or (said == SINGER and not singer):
         return FILM if film else SINGER if singer else GUESS
-    return reason
+    return said
 
 
 def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str, dict[str, str]], clues: Factors, full: int = FULL) -> int:
@@ -82,10 +82,10 @@ def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str,
         new.append(r)
     for r in new:
         a, seen, found = place[r], {place[r]}, []
-        for b, points, reason in shop.next[r]:
+        for b, points, said in shop.next[r]:
             if b in place and place[b] not in seen:
                 seen.add(place[b])
-                found.append([place[b], points, _reason(rows[a], rows[place[b]], reason)])
+                found.append([place[b], points, reason(rows[a], rows[place[b]], said)])
         shelves[rows[a].id % SHELVES][str(rows[a].id)] = found
     body["songs"] += [[s.id, s.title, s.film, list(s.singers), s.year, s.language, int(s.explicit)] for s in rows[before:]]
     used = [code for code, _ in count.most_common() if code]
