@@ -1,9 +1,12 @@
 // The start view: a street of six songs to begin with, and the languages.
-import { languageList } from "./address.ts";
+import { useMemo } from "preact/hooks";
+import { languageList, myPage } from "./address.ts";
 import { GoingOn } from "./going-on.tsx";
+import type { Library } from "./library.ts";
+import { type Own, rowsOf } from "./mine.ts";
 import type { Page, Shown, View } from "./page.ts";
 import { sign } from "./sign.ts";
-import { ROOM } from "./song.tsx";
+import { ROOM, SongLine } from "./song.tsx";
 
 /** The names of the languages in their own letters, by the codes of songs.json */
 const OWN: Record<string, string> = {
@@ -33,6 +36,7 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
       {/* Below that, and only once the songs are open: what depends on this device */}
       {page.lib && page.own && <GoingOn page={page} lib={page.lib} own={page.own} />}
       {/* <wyour> */}
+      {page.view.at === "start" && page.lib && page.own && <YourRow page={page} lib={page.lib} own={page.own} />}
       {/* </wyour> */}
     </>
   );
@@ -54,4 +58,30 @@ export const Door = () => (
   <svg class="door" viewBox="0 0 40 60" aria-hidden="true">
     <path class="frame" d="M0 60V20a20 20 0 0 1 40 0v40z" /><path d="M5 60V20A15 15 0 0 1 19 5v55zM21 60V5a15 15 0 0 1 14 15v40z" /><circle class="frame" cx="15" cy="36" r="2" /><circle class="frame" cx="25" cy="36" r="2" />
   </svg>
+);
+
+/** So many songs in the row "Your songs" */
+const LAST = 3;
+
+/** For those who have kept something: their last likes, and the way to all of it. Below everything else, because it comes after the first render. */
+function YourRow({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
+  const { likes, lately, lists } = own.mine;
+  const latest = likes.length ? likes : lately;
+  // Painted once, so that they keep their colours while other things on the page change.
+  const songs = useMemo(() => page.painted(rowsOf(lib, latest.slice(0, LAST))), [latest, page.charted]);
+  if (!latest.length && !lists.length) return null;
+  return (
+    <section aria-labelledby="yours">
+      <h2 id="yours">Your songs</h2>
+      <ul class="lines last">
+        {songs.map((song) => <li key={song.id}><a class="line" {...page.link(song.page)}><Letter title={song.facts.title} colour={song.colour} /><SongLine facts={song.facts} /></a></li>)}
+        <li><a class="line" {...page.link(myPage("songs"))}><span class="number home" aria-hidden="true"><Door /></span><span class="name">All your songs</span></a></li>
+      </ul>
+    </section>
+  );
+}
+
+/** The small wall of a song in the visitor's own lists, with the first letter of its title. Without a colour: we do not have the song. */
+export const Letter = ({ title, colour }: { title: string; colour?: number | undefined }) => (
+  <span class={colour === undefined ? "number" : `number wall c${colour}`} aria-hidden="true">{[...title.normalize("NFC")][0]?.toUpperCase()}</span>
 );
