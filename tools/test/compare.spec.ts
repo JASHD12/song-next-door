@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
-import { compare, counted, lines, type Vote } from "../compare.ts";
+import { readFileSync } from "node:fs";
+import { byEngine, compare, counted, lines, type Vote } from "../compare.ts";
+import { ENGINES } from "../engines.ts";
 
-const vote = (sid: number, to_id: number, src: string, liked: boolean, card = 3): Vote => ({ sid: `s${sid}`, kind: liked ? "like" : "skip", to_id, card, src });
+const vote = (sid: number, to_id: number, src: string, liked: boolean, card = 3): Vote => ({ sid: `s${sid}`, kind: liked ? "like" : "skip", to_id, card, src, version: "a1" });
 /** Page loads with four ratings each, two for each side. The shares say how many are liked; the two sides do not go together. */
 const visits = (n: number, engine: number, popular: number) =>
   Array.from({ length: n }, (_, s) => [0, 1].flatMap((k) => {
@@ -60,4 +62,19 @@ it("the same votes give the same range, and one side alone gives no verdict", ()
   const votes = visits(230, 0.55, 0.45);
   expect(compare(votes)).toEqual(compare(votes));
   expect(lines(compare(votes.concat(votes).map((v, i) => ({ ...v, sid: `s${i}`, src: "engine" }))))).toEqual(["1840 ratings, but all of them for one side. There is nothing to compare."]);
+});
+
+it("judges each engine alone, because two half results could hide that one is worse", () => {
+  const under = (version: string, votes: Vote[]) => votes.map((v) => ({ ...v, version, sid: `${version}${v.sid}` }));
+  const good = visits(225, 0.6, 0.4), bad = visits(225, 0.4, 0.6);
+  const parts = byEngine([...under("a1", good), ...under("a2", good.slice(0, 40)), ...under("b1", bad), ...under("zz", bad.slice(0, 8))], { a1: "first", a2: "first", b1: "second" });
+  expect(parts.map(([name, votes]) => [name, votes.length])).toEqual([["first", 940], ["second", 900], ["data zz, which has no name in tools/engines.ts", 8]]);
+  const verdicts = parts.map(([, votes]) => compare(votes)).map((r) => (r.enough ? r.verdict : "not enough"));
+  expect(verdicts).toEqual(["Visitors like the engine's picks more often than popular songs.", "Visitors like popular songs more often than the engine's picks.", "not enough"]);
+  expect(byEngine([], {})).toEqual([]);
+});
+
+it("the data on the site has a name in the list of engines", () => {
+  const { version } = JSON.parse(readFileSync(new URL("../../site/public/data/version.json", import.meta.url), "utf8")) as { version: string };
+  expect(Object.keys(ENGINES)).toContain(version);
 });
