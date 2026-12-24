@@ -11,6 +11,7 @@ import { sign } from "./sign.ts";
 import { ROOM, Row, SongLine } from "./song.tsx";
 import { useStay } from "./stay.ts";
 import { Suggestions } from "./suggest.tsx";
+import { TakeAlong } from "./take-along.tsx";
 import { COLOURS } from "./wall.ts";
 
 /** So long is a name at most. mine.ts counts its signs, and here every half of a sign counts, so it never cuts what comes from here */
@@ -190,6 +191,7 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
       {!editing && <PlayAll page={page} rows={rowsOf(lib, songs)} />}
       <Lines page={page} lib={lib} own={own} list={list} sorting={editing} say={say} />
       <p class="unseen" role="status">{said}</p>
+      {!editing && <TakeAlong lib={lib} name={name} songs={songs} />}
       <Suggestions page={page} lib={lib} own={own} list={list} />
     </section>
   );
