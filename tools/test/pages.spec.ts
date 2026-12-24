@@ -5,7 +5,7 @@ import { fill } from "../pages.ts";
 
 const read = (file: string) => readFileSync(path.join(import.meta.dirname, "../..", file), "utf8");
 const all = { contact: "songs@example.com", address: "https://x.workers.dev", clips: true, full: true };
-const PAGES = ["index", "about", "privacy", "terms", "404"].map((name) => `site/${name}.html`);
+const PAGES = ["index", "about", "privacy", "app-privacy", "terms", "404"].map((name) => `site/${name}.html`);
 
 it("the Privacy page says how to reach the owner", () => {
   expect(fill("%CONTACT%", all)).toBe('Write to us: <a href="mailto:songs@example.com">songs@example.com</a>');
@@ -41,6 +41,14 @@ it("Privacy and Terms say what YouTube asks of every site with its player", () =
   expect(privacy).toMatch(/cookies\.<\/li>/);
   const terms = fill(read("site/terms.html"), all);
   expect(terms).toContain('agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>');
+});
+
+it("the Privacy page says what stays on the visitor's device and how to delete it, with full songs and without", () => {
+  for (const full of [true, false]) {
+    const privacy = fill(read("site/privacy.html"), { ...all, full });
+    for (const words of ["the songs that you like, and your lists", "If you say no, nothing of this is stored", "Delete everything on this device"]) expect(privacy).toContain(words);
+    expect(/played to the end|size of the player/.test(privacy)).toBe(full);
+  }
 });
 
 it("leaves no mark of a part in any page, and every part is closed", () => {
