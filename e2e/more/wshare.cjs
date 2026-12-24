@@ -16,8 +16,7 @@ async function listener(base) {
     ask.on("data", (part) => body.push(part));
     ask.on("end", () => {
       heard.push(`${ask.method} ${ask.url} ${JSON.stringify(ask.headers)} ${Buffer.concat(body)}`);
-      // A connection of its own for each request: one that is used again may just be closing at the other end.
-      const on = http.request(base + ask.url, { agent: false, method: ask.method, headers: { ...ask.headers, host: new URL(base).host, connection: "close" } }, (back) => {
+      const on = http.request(base + ask.url, { method: ask.method, headers: { ...ask.headers, host: new URL(base).host } }, (back) => {
         answer.writeHead(back.statusCode, back.headers);
         back.pipe(answer);
       });

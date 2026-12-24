@@ -7,6 +7,7 @@ import type { Entry, Repeat } from "./queue.ts";
 import { Sheet } from "./sheet.tsx";
 import { SleepTimer } from "./sleep.tsx";
 import { SongLine } from "./song.tsx";
+import { useKept } from "./kept.ts";
 import { factsOf, reasonText } from "./words.ts";
 
 const REPEAT: Record<Repeat, [says: string, then: Repeat]> = { off: ["Repeat: off", "all"], all: ["Repeat: all songs", "one"], one: ["Repeat: this song", "off"] };
@@ -30,6 +31,10 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
     (songs?.[Math.min(lost.current, songs.length - 1)] ?? heading.current)?.focus();
     lost.current = -1;
   });
+  // The same when the next song begins by itself: it goes from the list, and then perhaps "Shuffle" goes too.
+  const choices = useRef<HTMLDivElement>(null);
+  useKept(list, () => (list.current?.querySelector<HTMLElement>(".line") ?? heading.current)?.focus());
+  useKept(choices, () => heading.current?.focus());
 
   const first = queue.at + 1;
   const coming = queue.songs.slice(first);
@@ -58,7 +63,7 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
             <button type="button" class="check" role="switch" aria-checked={mine.keep} onClick={() => listening.keep(!mine.keep)}><span class="box" /> Keep playing similar songs</button>
           )}
           <SleepTimer listening={listening} />
-          <div class="choices">
+          <div class="choices" ref={choices}>
             <button type="button" onClick={() => listening.repeat(then)}>{says}</button>
             {own > 1 && <button type="button" onClick={() => listening.shuffle()}>Shuffle</button>}
             {/* One button that changes, so the reading position stays */}
