@@ -2,6 +2,7 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, new look: browser test 21 failed by chance, about one run in six: with 10 of the 50 songs that the random card can be, the page of "Deewani Mastani" was 1,901 pixels long. Now the test always draws one of those, and the foot of every page is 8 pixels shorter. Measured after that with all 50 cards for the two longest pages of the test: 1,893 at most. Not measured: all 50 cards for other songs, so a longer page may exist.
 - 2026-12-24, bringing four branches together: the owner had approved two plans that differ on full songs: "no own player" in the ML plan, YouTube's player on the page in the other one. Assumed: both hold. YouTube's own player may stand on the website, behind a switch that stays off without the owner's Google key, and we never stream songs ourselves. The owner has not confirmed this reading.
 - 2026-12-24, bringing four branches together: two plans wanted to keep likes on the phone, one at once and one only after a yes. Taken: the careful one, for both.
 - 2026-12-24, new look: not checked: real phones, Safari and Firefox, a screen reader, Indian networks, how WhatsApp shows a link, and anything on Cloudflare itself. Everything ran in Chromium.

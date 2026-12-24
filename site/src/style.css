@@ -225,7 +225,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: .25rem; padding: 0 var(--pad) .25rem; color: var(--quiet); font-size: .85rem; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding: 0 var(--pad); color: var(--quiet); font-size: .85rem; }
 .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-inline-end: .6rem; color: var(--ink); font-size: .95rem; }
 
 @media (prefers-reduced-motion: reduce) { .waiting .mark { animation: none; } }

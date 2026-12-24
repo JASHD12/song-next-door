@@ -274,7 +274,7 @@ Plain names, no logos. The panel never shows a cover or a clip, and while clips 
 - Titles in Anek Latin: short ones in wide letters, long ones in narrow letters, each as large as its wall allows. The phone's own font for everything else.
 - Light and dark, following the phone. Dark is the same street at night.
 - Nothing scrolls sideways from 320 pixels up. Every button is at least 44 pixels high; a name within a line of text is as high as its line. Nothing may lie over a button.
-- **On a phone of 360 × 650 pixels the next song's clip button is in sight without scrolling, and the page is under 1,900 pixels long.** Of 190 songs measured, 189 meet the first and all meet the second.
+- **On a phone of 360 × 650 pixels the next song's clip button is in sight without scrolling, and the page is under 1,900 pixels long.** Of 190 songs measured with one random card each, 189 meet the first and all meet the second. The random card can make a page 39 pixels longer, so the test always draws a tall one.
 - Cards 2 to 5 look alike in every way, because the report compares how people like them (section 8.4).
 - Nothing moves by itself. The only movement is the ring while a clip loads, and not even that for people who ask for less movement.
 - The security header blocks `style="…"` in HTML and any outside script or font. Use the style sheet.

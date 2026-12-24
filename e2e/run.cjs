@@ -946,6 +946,8 @@ const MANY = ["Tum Hi Ho", "Kesariya", "Deewani Mastani", "Husn", "Kashmir Main 
 
 async function lookTests() {
   await test(21, "on a small phone the next song's clip button is in sight, and the page is not long", async ({ page }) => {
+    // One of the five cards is drawn at random from 50 songs. This draw gives a Hindi song a tall one, so the longest page is measured every time, not by chance.
+    await page.addInitScript(() => { Math.random = () => 0.14; });
     for (const name of MANY) {
       const [id] = file.songs.find(([, title]) => title === name);
       await page.goto(base + songPages.get(id));
