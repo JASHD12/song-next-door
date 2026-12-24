@@ -49,11 +49,28 @@ export const WELCOME = {
 // ===== search: src/pages/search.tsx =====
 
 export const SEARCH = {
+  box: "Search for a song, film or singer",
+  hint: "Song, film or singer",
+  clear: "Clear",
+  /** For the screen reader */
+  found: (count: number) => (count === 1 ? "1 result" : `${count} results`),
+  singer: "Singer",
+  composer: "Composer",
+  artistSongs: "Full songs by artists",
+  /** Songs of Apple's chart that came after the last letter */
+  late: "More songs",
+  last: "Your last finds",
+  languages: "Choose a language",
 } as const;
 
 // ===== list: src/pages/list.tsx =====
 
 export const LIST = {
+  /** Until the songs are open, and for a list that we do not have */
+  title: "Songs",
+  count: (count: number) => (count === 1 ? "1 song" : `${count.toLocaleString("en-IN")} songs, best known first`),
+  none: "We don't have songs for this.",
+  search: "Search for something else",
 } as const;
 
 // ===== song: src/pages/song.tsx, src/parts/card.tsx =====
