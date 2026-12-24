@@ -232,10 +232,10 @@ export function SavedSongs({ title, wall, songs, from, order, empty, play = fals
         </View>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}>
           {play && !row && sounding.length > 0 && (
-            <>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP, width: "100%" }}>
               <Button kind="wall" wall={wall} icon="play" label={WORDS.play} onPress={() => start(false)} style={FOOT} />
               <Button kind="wall" wall={wall} icon="shuffle" label={LIBRARY.shuffle} onPress={() => start(true)} style={FOOT} />
-            </>
+            </View>
           )}
           {children}
         </View>
@@ -269,7 +269,7 @@ function SearchBox({ list, text, onChange }: { list: string; text: string; onCha
       <TextInput
         ref={input} accessibilityLabel={LIBRARY.searchIn(list)} placeholder={LIBRARY.hint} placeholderTextColor={theme.quiet} value={text} onChangeText={onChange}
         autoCapitalize="none" autoCorrect={false} returnKeyType="search" maxFontSizeMultiplier={GROW}
-        style={{ flex: 1, minHeight: TARGET, paddingVertical: 0, color: theme.text, fontSize: 16 }}
+        style={{ flex: 1, minWidth: 0, minHeight: TARGET, paddingVertical: 0, color: theme.text, fontSize: 16 }}
       />
       {text !== "" && <IconButton icon="close" label={LIBRARY.clear} onPress={() => { onChange(""); input.current?.focus(); }} />}
     </View>

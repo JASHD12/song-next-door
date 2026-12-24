@@ -1,15 +1,16 @@
 // A playlist: its songs in the listener's own order. The mode "Edit" sorts them, takes some out, gives the list another name or deletes it.
 import { router, useLocalSearchParams } from "expo-router";
 import { memo, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, Text, TextInput, type TextInputInstance, useWindowDimensions, View } from "react-native";
+import { Pressable, Text, TextInput, type TextInputInstance, View } from "react-native";
 import { useApp } from "../app-context.tsx";
 import type { Kept, Playlist } from "../contracts.ts";
 import { SuggestedSongs } from "../find/suggest.tsx";
 import { Button, IconButton } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { Panel } from "../parts/panel.tsx";
+import { inRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
-import { GROW, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
+import { GROW, PAD, ROUND, TARGET, useGrow, useTheme } from "../parts/theme.ts";
 import { Body, Quiet } from "../parts/words.tsx";
 import { ShareList } from "../share-list.tsx";
 import { COLOURS } from "../shared.ts";
@@ -21,6 +22,8 @@ export const wallOf = (id: number) => id % COLOURS;
 
 /** Milliseconds. After a move the neighbour stands under the thumb. A tap that comes so soon is a second one for the song that moved: nobody reads and decides as fast */
 const QUICK = 600;
+/** The arrows grow with the phone's text, as every other sign on a button, but only so far that they fit into it */
+const LARGEST = 1.5;
 /** Characters, as for all texts that we restore from a file */
 const LONGEST = 300;
 
@@ -163,7 +166,7 @@ interface EditRowProps { song: Kept; place: number; last: boolean; /** The song 
 const EditRow = memo(function EditRow({ song, place, last, marked, step, takeOut }: EditRowProps) {
   const theme = useTheme();
   const { wall, facts } = useFacts(song);
-  const grown = Math.min(useWindowDimensions().fontScale, GROW);
+  const grown = useGrow();
   const { title } = song;
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", minHeight: 64, paddingLeft: PAD, paddingRight: 4, borderBottomWidth: 1, borderColor: theme.line, backgroundColor: marked ? theme.soft : "transparent" }}>
@@ -173,7 +176,7 @@ const EditRow = memo(function EditRow({ song, place, last, marked, step, takeOut
         </View>
         <View style={{ flex: 1 }}>
           <Body style={{ fontWeight: "700" }}>{title}</Body>
-          {facts.length > 0 && <Quiet>{facts.join(" · ")}</Quiet>}
+          {facts.length > 0 && <Quiet>{inRow(facts)}</Quiet>}
         </View>
       </View>
       <View style={{ flexDirection: "row", marginLeft: "auto" }}>
@@ -188,6 +191,7 @@ const EditRow = memo(function EditRow({ song, place, last, marked, step, takeOut
 /** One place up or down. Held, it goes all the way. A screen reader finds that among the actions of the button */
 function Arrow({ icon, label, far, disabled, onPress }: { icon: "up" | "down"; label: string; far: string; disabled: boolean; onPress: (all: boolean) => void }) {
   const theme = useTheme();
+  const grow = Math.min(useGrow(), LARGEST);
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={() => onPress(false)} onLongPress={() => onPress(true)}
@@ -197,7 +201,7 @@ function Arrow({ icon, label, far, disabled, onPress }: { icon: "up" | "down"; l
         borderColor: pressed || disabled ? theme.quiet : "transparent",
       })}
     >
-      <Icon name={icon} colour={disabled ? theme.quiet : theme.text} />
+      <Icon name={icon} size={24 * grow} colour={disabled ? theme.quiet : theme.text} />
     </Pressable>
   );
 }

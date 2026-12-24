@@ -8,10 +8,11 @@
     "node": ">=22.19"
   },
   "scripts": {
-    "check": "npm run data && npm run typecheck && npm test && npm run export",
+    "check": "npm run data && npm run typecheck && npm test && npm run test:tools && npm run export",
     "data": "node tools/data.mjs",
     "typecheck": "tsc --noEmit",
     "test": "jest",
+    "test:tools": "node --test tools/release-check.test.mjs",
     "export": "npm run expo -- export --platform android --platform ios && node tools/look.mjs",
     "android": "npm run data && npm run expo -- run:android",
     "ios": "npm run data && npm run expo -- run:ios",
