@@ -562,7 +562,7 @@ async function pageTests() {
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     await shows(page, "Tum Hi Ho");
     const link = `${base}/song/tum-hi-ho-1073359419`;
-    const button = page.locator(".board").getByRole("button").last();
+    const button = page.locator(".board").getByRole("button", { name: /^(Share|Link copied)$/ }); // it says so itself after the tap
     await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
     await tap(button);
     await says(page, "Link copied");
