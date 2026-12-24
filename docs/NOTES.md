@@ -6,6 +6,7 @@ Newest first. One line each: the date, the part, what you assumed, measured or c
 - 2026-12-24, known, not repaired: one title in `songs.json` ends in letters that no font has ("Tumhara Mera Milna Likha Toh Hoga Kahi"). Repair it with the next export.
 - 2026-12-24, known, not repaired: some songs carry the year of an older film of the same name. The cause is in `engine/nextsong/wikidata.py`, and a repair needs `data/`. The decades leave out what they can recognise.
 - 2026-12-24, known, not repaired: browser test 37 failed now and then on GitHub, at 360 pixels. Test 20 once took 52 ms for "tu", with a limit of 50. No cause was found for either.
+- 2026-12-24, known, not repaired: two unit tests of the import (`site/test/bring.spec.ts`, 500 songs) can pass their time limit of 5 seconds when the machine is busy. They need a longer limit of their own.
 - 2026-12-24, known, not repaired: votes can be forged by a script, within 600 a minute for one internet address. The owner decides (`docs/OWNER.md`, section 10).
 - 2026-12-24, known, not repaired: app: a no to "May the app tell us which picks you like?" that a full phone cannot write is forgotten when the app ends. If the answer before was a yes, that yes counts again.
 - 2026-12-24, known, not repaired: app: a phone whose clock is 30 days ahead at one start loses all its skips.
