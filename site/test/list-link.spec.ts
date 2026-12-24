@@ -64,7 +64,7 @@ describe("a list in a link", () => {
 
   it("stands behind the #, so the part that a server gets says nothing, and has only signs that every chat takes for a part of the link", () => {
     const { pathname, search, hash } = new URL(linkOf("A name 🎉", ALL.slice(0, 50)), "https://x.test");
-    expect(pathname + search).toBe("/?shared=list");
+    expect(pathname + search).toBe("/list");
     expect(asked({ pathname, search })).toEqual({ shared: true });
     expect(hash).toMatch(/^#[0-9A-Za-z]+$/);
   });
@@ -77,7 +77,7 @@ describe("a list in a link", () => {
   });
 
   it("is always written in the same way, because the links of today must open tomorrow", () => {
-    const link = "/?shared=list#a0600MY2D00SsAA008q6G008nat00UWSM00SK2K1Adhoh1meLtQVwHe";
+    const link = "/list#a0600MY2D00SsAA008q6G008nat00UWSM00SK2K1Adhoh1meLtQVwHe";
     expect(linkOf("Rain ☔ song", [1073359419, 1635014240])).toBe(link);
     expect(readLink(hashOf(link))).toEqual({ name: "Rain ☔ song", songs: [1073359419, 1635014240].map((id) => ({ id, title: "", singer: "", at: 0 })) });
   });
@@ -138,7 +138,7 @@ describe("a link that was not ours, or is not whole", () => {
   });
 
   it("so is anything else that may stand behind a #", () => {
-    for (const hash of ["", "#", "#a", "#a0", "#title", "#a000000", "#a000000000000", "#/?shared=list", "#%F0%9F%8E%89", "#🎉", `#${"a".repeat(100_000)}`]) expect(readLink(hash), hash.slice(0, 40)).toBeNull();
+    for (const hash of ["", "#", "#a", "#a0", "#title", "#a000000", "#a000000000000", "#/list", "#%F0%9F%8E%89", "#🎉", `#${"a".repeat(100_000)}`]) expect(readLink(hash), hash.slice(0, 40)).toBeNull();
   });
 
   it("a right check sum does not help a link that we would never write", () => {

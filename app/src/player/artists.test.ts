@@ -114,6 +114,16 @@ it("the phone's own copy is there at once, and a song that was taken away goes w
   expect((await start(null, disk)).artists.songs).toEqual(left);
 });
 
+it("says if a catalogue was read, also one without songs: only then is a song that it does not know gone", async () => {
+  const { disk, artists } = await start(null);
+  expect([artists.read, (await start("<html>Please log in</html>", disk)).artists.read]).toEqual([false, false]);
+  expect((await start(file(CATALOGUE.songs), disk)).artists.read).toBe(true);
+  for (const answer of [file([]), null]) {
+    const { artists } = await start(answer, disk);
+    expect([artists.songs, artists.read]).toEqual([[], true]);
+  }
+});
+
 it("a wrong answer changes nothing", async () => {
   const { disk } = await start(file(CATALOGUE.songs));
   const before = new Map(disk.files);

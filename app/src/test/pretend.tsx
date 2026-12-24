@@ -216,6 +216,10 @@ export class PretendVotes implements Votes {
 /** Empty, as in a new app. See ARTIST_SONGS */
 export class PretendArtists extends Told implements Artists {
   songs: ArtistSong[] = [];
+  /** With songs, it was read in any case */
+  private empty = false;
+  get read() { return this.empty || this.songs.length > 0; }
+  set read(read: boolean) { this.empty = read; }
   async open() {}
   find(text: string) { return this.songs.filter((song) => fold(text) && [song.title, ...song.artists].some((name) => fold(name).startsWith(fold(text)))); }
   of(key: Key) { return this.songs.find((song) => `o:${song.id}` === key); }
