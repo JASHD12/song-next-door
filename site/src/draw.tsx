@@ -1,7 +1,8 @@
 // Draws whole pages while the site is built, so that visitors, and WhatsApp, see something before any script runs: the start
 // page, and one page for every song with the song and the first of its next songs. Never part of the script in the browser.
 import { renderToString } from "preact-render-to-string";
-import { App, Brand, Foot } from "./app.tsx";
+import { myPage } from "./address.ts";
+import { App, Brand, Foot, Yours } from "./app.tsx";
 import type { Library } from "./library.ts";
 import { dealt, Page, type Ready, songView, startView } from "./page.ts";
 import { five } from "./rank.ts";
@@ -21,10 +22,10 @@ function whole(shell: string, ready: Ready, head = ""): string {
 
 export const drawStart = (shell: string, lib: Library): string => whole(shell, { version: lib.file.version, view: startView(lib, new Paint()), cards: [] });
 
-/** About, Privacy and "not found" have no script. They only get what every page has, and drawings of doors. */
+/** About, Privacy, Terms and "not found" have no script. They only get what every page has, and drawings of doors. */
 export const drawText = (html: string): string =>
   html
-    .replace("<!--top-->", () => renderToString(<header class="top"><a class="brand" href="/"><Brand /></a></header>))
+    .replace("<!--top-->", () => renderToString(<header class="top"><a class="brand" href="/"><Brand /></a><Yours href={myPage("songs")} /></header>))
     .replace("<!--foot-->", () => renderToString(<Foot />))
     .replace("<!--door-->", () => renderToString(<Door />))
     .replace(/<!--(\d+) doors-->/g, (_, n) => '<svg viewBox="0 0 16 21"><path d="M0 21V8a8 8 0 0 1 16 0v13z"/></svg>'.repeat(Number(n)));

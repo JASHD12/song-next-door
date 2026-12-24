@@ -1,15 +1,18 @@
 // What is on the page now, and what happens when the visitor does something. Sections 7.1 and 7.3 of HANDOVER.md.
 // Nothing here draws: app.tsx does, each time changed() is called.
-import { asked, songLink, songPage } from "./address.ts";
+import { asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
 import { type Kind, send } from "./events.ts";
 import { Files } from "./files.ts";
 import type { Library } from "./library.ts";
+import { Listening } from "./listening.ts";
 import { listOf, type More, moreOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
+import { Own, saved } from "./mine.ts";
 import { Player } from "./player.ts";
-import { type Card, NEWEST } from "./rank.ts";
-import { CLIPS, EXAMPLES } from "./settings.ts";
+import type { Seed } from "./radio.ts";
+import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
+import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
 import { Paint } from "./wall.ts";
 import { buttonLanguages, type Facts, factsOf, reasonText } from "./words.ts";
 
@@ -35,15 +38,21 @@ export type View =
   /** What the address asks for is not there yet. chart: it may be a song from the chart */
   | { at: "waiting"; chart: boolean }
   | { at: "song"; song: Shown; more: More }
-  /** all: so many songs belong to the list. songs: those on the page so far */
-  | { at: "list"; title: string; songs: Shown[]; all: number };
+  /** rows and all: every song of the list, and how many. songs: those on the page so far. order: what the list says about it. seed: a radio can begin here */
+  | { at: "list"; title: string; songs: Shown[]; all: number; rows: number[]; order: string; seed: Seed | null }
+  /** What the visitor keeps on this device: the page itself draws it from page.own, which may change at any moment */
+  | { at: "my"; what: My }
+  /** A list that somebody shares. It stands in location.hash: see list-link.ts */
+  | { at: "shared" };
 
 /** What the build has put into a page, so that it is complete before the songs are loaded: see tools/song-pages.ts */
 export interface Ready { version: string; view: View; cards: Dealt[] }
 
-/** What the browser remembers with each step of its history: where the visitor left the start view or a list. A song gets five new cards on the way back, so it begins at the top */
+/** What the browser remembers with each step of its history: where the visitor left a page. A song gets five new cards on the way back, so it begins at the top */
 interface Step { height?: number; songs?: number }
 
+/** So many picks are asked for to find a few with a video. Asking only for a few runs dry within an hour (tried with 200 made-up visitors) */
+const FAR = 60;
 /** How long an unknown number waits for the chart songs of our own server */
 const PATIENCE = 3000;
 /** So many songs of a list at a time */
@@ -64,6 +73,10 @@ export class Page {
   /** Covers, clips and badges. null when they are switched off, because then the page never talks to Apple, and while the build draws */
   readonly apple: Apple | null = null;
   readonly player: Player | null = null;
+  /** Full songs in the dock. null when they are switched off, because then the page never talks to YouTube, and while the build draws */
+  readonly listening: Listening | null = null;
+  /** The songs and lists that the visitor keeps on this device. null while the build draws */
+  readonly own: Own | null = null;
   /** Where to look after a change that the visitor asked for: at a height, or at the new cards. count goes up each time */
   look: { at: number | "cards"; count: number } = { at: 0, count: 0 };
 
@@ -85,9 +98,23 @@ export class Page {
     this.view = ready.view;
     this.cards = ready.cards;
     this.early = ready.cards.length > 0;
-    if (CLIPS && typeof document === "object") {
+    if (typeof document !== "object") return;
+    this.own = new Own(() => this.changed());
+    if (CLIPS) {
       this.apple = new Apple(() => this.changed());
       this.player = new Player(() => this.changed());
+    }
+    if (FULL) {
+      this.listening = new Listening({
+        tell: () => this.changed(),
+        after: (row, without, most) => this.after(row, without, most),
+        heard: (row) => {
+          this.memory = choose(this.memory, row);
+          this.kept(row);
+        },
+        // Not a song that the visitor had chosen or liked before: that they go on early does not make it a wrong one.
+        passed: (row) => { if (!this.memory.visit.includes(row)) this.memory = skip(this.memory, row); },
+      }, this.own);
     }
   }
 
@@ -121,47 +148,65 @@ export class Page {
       this.charted = true;
       this.changed();
     });
+    const videos = this.listening && this.files.videos(this.lib);
     await this.follow();
+    if (videos) this.listening?.know(await videos);
   }
 
-  /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. */
-  async follow(): Promise<void> {
+  /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. tapped: the visitor chose it on our page */
+  async follow(tapped = false): Promise<void> {
     const { lib } = this;
     if (!lib) return;
     this.panel = null; // on some phones Back leaves the page's panel open
+    if (this.listening) this.listening.listed = false;
     const turn = ++this.turn;
     const what = asked(location);
     if (!what) return this.start("");
-    if (!("song" in what)) {
-      const list = listOf(lib, what);
-      if (!list) return this.start("list");
+    if ("my" in what || "shared" in what) {
       this.leave();
-      this.view = { at: "list", title: list.title, songs: this.shown(lib, list.rows.slice(0, (history.state as Step | null)?.songs ?? SOME)), all: list.rows.length };
+      this.view = "my" in what ? { at: "my", what: what.my } : { at: "shared" };
       return this.changed();
     }
-    if (!lib.shop.rowOf.has(what.song)) {
+    // The songs of the chart come a little later than the others.
+    if ("song" in what ? !lib.shop.rowOf.has(what.song) : "chart" in what && !this.charted) {
       this.leave();
-      this.view = { at: "waiting", chart: true };
+      this.view = { at: "waiting", chart: "song" in what };
       this.changed();
       await Promise.race([this.chart, new Promise((done) => setTimeout(done, PATIENCE))]);
       if (turn !== this.turn) return;
     }
+    if (!("song" in what)) {
+      const list = listOf(lib, what);
+      if (!list) return this.start("list");
+      this.leave();
+      const { title, rows, order = "best known first" } = list;
+      this.view = { at: "list", title, songs: this.shown(lib, rows.slice(0, (history.state as Step | null)?.songs ?? SOME)), all: rows.length, rows, order, seed: "singer" in what || "film" in what ? what : null };
+      return this.changed();
+    }
     const row = lib.shop.rowOf.get(what.song);
-    if (row === undefined) this.start("song");
-    else this.show(lib, row);
+    if (row === undefined) return this.start("song");
+    if (tapped) this.kept(row);
+    this.show(lib, row);
+  }
+
+  /** The visitor chose this song, or heard it to its end: it goes into "Lately played". */
+  private kept(row: number): void {
+    const [song] = this.lib ? this.shown(this.lib, [row]) : [];
+    if (song) this.own?.heard(saved(song));
   }
 
   /** Goes to a page of this site without loading it anew. A new step for the browser's Back. */
   go(address: string): void {
     // The same page again is not a new step: Back would seem to do nothing.
-    if (location.pathname + location.search !== address) {
+    if (location.pathname + location.search + (address.includes("#") ? location.hash : "") !== address) {
       const { view } = this;
-      const step: Step | null = view.at === "list" ? { height: scrollY, songs: view.songs.length } : view.at === "start" ? { height: scrollY } : null;
+      // The visitor's own pages keep in their step how many songs they show, so that Back finds them long enough. That stays.
+      const step: Step | null = view.at === "list" ? { height: scrollY, songs: view.songs.length } : view.at === "song" ? null : { ...(history.state as Step | null), height: scrollY };
       history.replaceState(step, "");
       history.pushState(null, "", address);
     }
     this.lookAt(0);
-    void this.follow();
+    void this.follow(true);
   }
 
   /** A link to a page of this site. Until the songs are there, and when the visitor wants a new tab, the browser follows it by itself. */
@@ -197,10 +242,8 @@ export class Page {
   /** "More songs" under a list. */
   longer(): void {
     const { lib, view } = this;
-    const what = asked(location);
-    if (!lib || view.at !== "list" || !what || "song" in what) return;
-    const rows = listOf(lib, what)?.rows.slice(view.songs.length, view.songs.length + SOME) ?? [];
-    this.view = { ...view, songs: [...view.songs, ...this.shown(lib, rows)] };
+    if (!lib || view.at !== "list") return;
+    this.view = { ...view, songs: [...view.songs, ...this.shown(lib, view.rows.slice(view.songs.length, view.songs.length + SOME))] };
     this.changed();
   }
 
@@ -209,6 +252,7 @@ export class Page {
     if (dealt.mark) return;
     dealt.mark = mark;
     if (!this.early) this.remember(dealt.song.row, mark); // else when the songs are there
+    if (mark === "liked") this.own?.like(saved(dealt.song));
     this.tell(mark === "liked" ? "like" : "skip", dealt.song);
     this.changed();
   }
@@ -243,12 +287,139 @@ export class Page {
     if (card) send({ kind, from: view.song.id, to: song.id, card: at + 1, src: card.src, version });
   }
 
+  /** "Full song": here in the dock if we know its video, otherwise in another app. */
+  full(song: Shown): void {
+    if (!this.listening?.videoOf(song.row)) return this.open(song);
+    // While the dock is open, nothing from Apple is on the page, because the dock belongs to YouTube.
+    this.player?.stop();
+    this.apple?.want([]);
+    this.panel = null;
+    this.listening.play(song.row);
+  }
+
+  /** Our picks after a full song: the best ones that have a video. */
+  private async after(row: number, without: number[], most: number): Promise<Pick[]> {
+    const { lib, listening } = this;
+    if (!lib || !listening) return [];
+    const { visit } = choose(this.memory, row);
+    await this.files.next(lib, visit.slice(-NEWEST)).catch(() => { /* then popular songs follow */ });
+    return picks(lib.shop, visit, this.memory.skipped, without, FAR).filter((p) => listening.videoOf(p.row)).slice(0, most);
+  }
+
+  /** The song in the dock, in the colour that its house had last. */
+  get playing(): Shown | undefined {
+    const row = this.listening?.row ?? null;
+    return this.lib && row !== null ? this.shown(this.lib, [row])[0] : undefined;
+  }
+
+  /** Opens or closes the list "Up next". */
+  upNext(open: boolean): void {
+    if (!this.listening) return;
+    this.panel = null;
+    this.listening.listed = open;
+    this.changed();
+  }
+
+  /** Closes the dock. The covers and clips come back. */
+  closeDock(): void {
+    this.panel = null; // it has links to other apps, and Apple's covers may not stand beside those
+    this.listening?.close();
+    this.askApple();
+  }
+
   /** Opens the panel of other apps, which stops a clip. null closes it. */
   open(song: Shown | null): void {
     this.player?.stop();
     this.panel = song;
+    if (song && this.listening) this.listening.listed = false;
     this.changed();
   }
+
+  /** Songs with the colours of their walls, for the pages that draw their own lists: their rows from rowsOf() in mine.ts. */
+  painted(rows: number[]): Shown[] {
+    return this.lib ? this.shown(this.lib, rows) : [];
+  }
+
+  /** Loads what we know about the songs next to these: lib.shop.next has it afterwards. false: not all of it could be loaded. */
+  async fetched(rows: number[]): Promise<boolean> {
+    return this.lib ? this.files.next(this.lib, rows).then(() => true, () => false) : false;
+  }
+
+  // Each part of the site adds its methods between the two lines with its own name, and nothing anywhere else in this file.
+
+  // <wmine>
+
+  // </wmine>
+
+  // <wyour>
+
+  // </wyour>
+
+  // <wlists>
+
+  // </wlists>
+
+  // <wshare>
+
+  // </wshare>
+
+  // <wdecades>
+
+  // </wdecades>
+
+  // <wplay>
+  /** Plays these songs in the dock, one after the other. A stand-in until the real one comes. */
+  playAll(_rows: number[], _shuffled: boolean): void {}
+  // </wplay>
+
+  // <wmixes>
+
+  // </wmixes>
+
+  // <wradio>
+  /** Plays endless songs in the dock that begin here. A stand-in until the real one comes. */
+  radio(_seed: Seed): void {}
+  // </wradio>
+
+  // <wsuggest>
+
+  // </wsuggest>
+
+  // <wnumbers>
+
+  // </wnumbers>
+
+  // <wsleep>
+
+  // </wsleep>
+
+  // <wsearch>
+
+  // </wsearch>
+
+  // <wkeys>
+
+  // </wkeys>
+
+  // <wrelated>
+
+  // </wrelated>
+
+  // <wtaste>
+
+  // </wtaste>
+
+  // <wresume>
+
+  // </wresume>
+
+  // <wimport>
+
+  // </wimport>
+
+  // <wspeed>
+
+  // </wspeed>
 
   private lookAt(at: number | "cards"): void {
     this.look = { at, count: this.look.count + 1 };
@@ -322,9 +493,9 @@ export class Page {
     this.changed();
   }
 
-  /** One call to Apple for the song on screen and its cards */
+  /** One call to Apple for the song on screen and its cards. None while the dock is open. */
   private askApple(): void {
-    if (this.view.at === "song") this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
+    if (this.view.at === "song" && !this.listening?.open) this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
   }
 }
 
