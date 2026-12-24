@@ -90,3 +90,11 @@ export const PLAYER = {
 
 export const PANELS = {
 } as const;
+
+// ===== store: src/store/trouble.tsx, at the top of Home. Nearly nobody ever sees them =====
+
+export const STORE = {
+  broken: "Your library was damaged, so we began a new one. We kept the old file. If you have saved your library before, you can restore it in Settings.",
+  newer: "A newer version of this app has changed your library. Please update the app. Until then, nothing new is kept.",
+  closed: "We could not open your library. Your phone may be full. Close the app and open it again. Until then, nothing new is kept.",
+} as const;
