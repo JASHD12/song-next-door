@@ -890,6 +890,24 @@ async function serverTests() {
     assert.equal((await dealt(page)).length, 5);
   });
 
+  await test("17c", "whoever types before the songs of the chart have come still gets them, and nothing that is already listed moves", async ({ page, tap }) => {
+    let come;
+    const wait = new Promise((done) => { come = done; });
+    await page.route("**/api/new", async (route) => { await wait; await route.continue(); });
+    await page.goto(base);
+    await ready(page);
+    await search(page).pressSequentially("dakiya chand");
+    await page.waitForFunction(() => document.querySelector(".found button, .found p"));
+    const before = await results(page).allInnerTexts();
+    assert(before.every((text) => !text.includes("Dakiya Chaand Ka")));
+    come();
+    const found = results(page).filter({ hasText: "Dakiya Chaand Ka" });
+    await found.waitFor();
+    assert.deepEqual((await results(page).allInnerTexts()).slice(0, before.length), before);
+    await tap(found);
+    await shows(page, "Dakiya Chaand Ka");
+  });
+
   await test("16b", "on an address without https, where browsers leave out some functions, the page works and votes are kept", async ({ page, tap }) => {
     const sent = [];
     page.on("request", (q) => { if (q.url() === `${base}/api/event`) sent.push(JSON.parse(q.postData()).sid); });

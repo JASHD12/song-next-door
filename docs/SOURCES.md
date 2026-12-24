@@ -36,6 +36,17 @@ Checked on 23 December 2026: Apple knew all 199 songs we asked for, each with a 
 | Database: 100,000 rows written and 5 million read a day on the free plan | [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) |
 | Limits per address and per page load | [Rate limit setting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) |
 
+| Files: 20,000 for each version on the free plan. The site has about 12,300 | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) |
+| Cloudflare builds from GitHub: 3,000 minutes a month on the free plan | [Limits of builds](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) |
+
+## What shaped the pages
+
+| Fact | Source |
+|---|---|
+| Most common phone screen in India: 360 × 800 pixels, 15.4% | [StatCounter](https://gs.statcounter.com/screen-resolution-stats/mobile/india) |
+| Used for music in India: YouTube 32%, Spotify 31%, Amazon Music 17%, JioSaavn 16%, Gaana 11%, Apple Music 8% (15,373 people) | [EY and IMI, 2026](https://www.musicbusinessworldwide.com/files/2026/08/IMIxEY-final-report-How-India-listens-streams-and-pays-for-music-1.pdf) |
+| What WhatsApp needs for a link preview | [Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews) |
+
 ## Method
 
 | Fact | Source |
@@ -49,5 +60,5 @@ Checked on 23 December 2026: Apple knew all 199 songs we asked for, each with a 
 
 ## Other parts
 
-- Font: Yatra One, SIL Open Font License, text in `site/public/fonts/OFL.txt`.
+- Font: [Anek Latin](https://fonts.google.com/specimen/Anek+Latin), SIL Open Font License, text in `site/public/fonts/OFL.txt`. Cut down to one weight and the letters that the site needs.
 - Example songs in `check/` with numbers 1 to 7 are made up.

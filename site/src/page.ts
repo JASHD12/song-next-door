@@ -67,6 +67,9 @@ export class Page {
   /** Where to look after a change that the visitor asked for: at a height, or at the new cards. count goes up each time */
   look: { at: number | "cards"; count: number } = { at: 0, count: 0 };
 
+  /** The songs of Apple's chart have come, so a search may find more than before */
+  charted = false;
+
   private version: string;
   /** The first card came with the page, before the songs did */
   private early: boolean;
@@ -114,7 +117,10 @@ export class Page {
     this.songs = "open";
     this.version = this.lib.file.version;
     if (again && !this.early) this.lookAt(0); // the button that was tapped is gone
-    this.chart = this.files.chart(this.lib);
+    this.chart = this.files.chart(this.lib).then(() => {
+      this.charted = true;
+      this.changed();
+    });
     await this.follow();
   }
 
