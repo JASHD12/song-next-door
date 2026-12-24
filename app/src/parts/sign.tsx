@@ -13,7 +13,7 @@ const OURS = /^[\u0000-\u017f\u2000-\u206f]*$/;
 const [LINE, TALL] = [0.92, 1.3];
 /** Nobody can read less. Only titles much longer than any in our list come to it, and they get more lines */
 const LEAST = 14;
-/** iPhones cut off what stands higher than its line, such as the accent of an É. So the text gets room above and below, and gives it back outside */
+/** iPhones cut off what stands higher than its line, such as the accent of an É. So the text gets room above and below, and gives it back outside. Android needs "overflow" for that, or it cuts the tail of a g */
 const ACCENT = 0.16;
 
 /** The painted letters for a text: ours, or the thickest that the phone has. Never both at once: Android then takes neither */
@@ -48,7 +48,7 @@ export function Sign({ title, room, colour, width, about }: SignProps) {
       accessibilityRole="header" allowFontScaling={false} textBreakStrategy="balanced" lineBreakStrategyIOS="push-out"
       onLayout={width === undefined ? ({ nativeEvent: { layout } }) => setMeasured((before) => (Math.abs(layout.width - before) < 1 ? before : layout.width)) : undefined}
       style={[
-        { alignSelf: "stretch", color: colour, fontSize, lineHeight: fontSize * line, paddingVertical: fontSize * ACCENT, marginVertical: -fontSize * ACCENT, includeFontPadding: false },
+        { alignSelf: "stretch", color: colour, fontSize, lineHeight: fontSize * line, paddingVertical: fontSize * ACCENT, marginVertical: -fontSize * ACCENT, includeFontPadding: false, overflow: "visible" },
         painted(title, stretch),
       ]}
     >

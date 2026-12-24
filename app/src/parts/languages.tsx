@@ -53,6 +53,7 @@ const styles = StyleSheet.create({
   /** Less room on the right: on a small phone "മലയാളം" would break in two */
   house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingLeft: 12, paddingRight: 6, paddingVertical: 10 },
   tick: { position: "absolute", top: 8, right: 8 },
-  own: { fontSize: 20, lineHeight: 30, fontWeight: "700" },
+  /** With the phone's largest letters, Hindi, Tamil and Punjabi stand out of their line. Android would cut them off there */
+  own: { fontSize: 20, lineHeight: 30, fontWeight: "700", overflow: "visible" },
   name: { fontSize: 14, lineHeight: 19 },
 });

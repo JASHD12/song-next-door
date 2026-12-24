@@ -259,6 +259,6 @@ const styles = StyleSheet.create({
   street: { flexDirection: "row", flexWrap: "wrap", gap: GAP },
   // As in parts/languages.tsx
   house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingLeft: 12, paddingRight: 6, paddingVertical: 10 },
-  ownName: { fontSize: 20, lineHeight: 30, fontWeight: "700" },
+  ownName: { fontSize: 20, lineHeight: 30, fontWeight: "700", overflow: "visible" },
   theirName: { fontSize: 14, lineHeight: 19 },
 });
