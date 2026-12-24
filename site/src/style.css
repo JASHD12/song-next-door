@@ -18,6 +18,7 @@
   --gap: 3px; /* between two houses */
   --pad: .75rem;
   --dock: 0px; /* from the top of the dock to the bottom of the window while it is open, set by dock.tsx */
+  --keep: 0px; /* the height of the question about keeping, set by keep.tsx */
   font: 1rem/1.4 system-ui, sans-serif;
 }
 /* A wall, and its foot, which is painted a little stronger */
@@ -47,6 +48,7 @@ button { cursor: pointer; }
 
 /* For screen readers only */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+table.unseen { font-size: 1px; } /* a table is never narrower than its words, and would make the page wider */
 
 /* A painted title. sign.ts chooses how wide its letters are (w) and how large, in hundredths of the wall's width (s) */
 .sign { font: 800 1em/.92 var(--poster); font-size: calc((100cqi - var(--beside)) * var(--s) / 100); text-wrap: balance; }
@@ -419,8 +421,8 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .keep .button { flex: 1 1 0; padding-inline: .5rem; border-color: currentcolor; background: none; white-space: nowrap; }
 .keep :focus-visible { outline-color: var(--on-yellow); }
 /* The page can still be scrolled to its end, and the keyboard does not lead under the question */
-html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
-#app:has(.keep) { padding-bottom: calc(var(--dock) + 13rem); }
+html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + var(--keep) + 1rem); }
+#app:has(.keep) { padding-bottom: calc(var(--dock) + var(--keep) + 1rem); }
 /* One thing at a time: it waits until the sheet is closed */
 :root:has(dialog[open]) .keep { visibility: hidden; }
 @media (min-width: 44rem) {
@@ -608,11 +610,12 @@ main > .copies > h2 { padding: 0; }
 .queue h3 + ol { margin-top: .35rem; }
 .queue li button[aria-label] { display: grid; place-items: center; width: 2.5rem; padding: 0; border: 0; }
 .queue li { gap: 0; }
+.queue li button[aria-disabled] { color: color-mix(in srgb, currentcolor 35%, transparent); cursor: default; } /* at the ends of the list */
 .queue li svg { fill: none; stroke: currentcolor; stroke-width: 2.5; }
 .queue .further { width: 100%; margin-top: .5rem; }
 @media (hover: hover) {
   .play-all button:hover { background: var(--on-yellow); color: var(--yellow); }
-  .queue li button[aria-label]:hover { background: var(--soft); }
+  .queue li button[aria-label]:not([aria-disabled]):hover { background: var(--soft); }
 }
 
 .mixes { margin-top: 1.5rem; }
@@ -756,6 +759,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 .onward .button { flex: none; border-color: currentcolor; background: none; }
 .onward .ahead { min-width: 8rem; background: var(--on-yellow); color: var(--yellow); }
 .onward :focus-visible { outline-color: var(--on-yellow); }
+@media (max-width: 22rem) { .onward .ahead { min-width: 0; } } /* otherwise the words beside it take four lines, and the row covers what the keyboard stands on */
 /* The question of keep.tsx and the dock have their place there. Then the way on waits at the end of the page */
 :root:has(.keep, .dock) .onward { position: static; }
 /* The keyboard does not lead under it */
@@ -815,3 +819,44 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
 @media (min-width: 44rem) { .which { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 72rem) { .which { grid-template-columns: repeat(3, 1fr); } .missing { columns: 2; } }
 
+/* Where a song's facts have only one line, the others make room for "Explicit": it is never cut off */
+:is(.mine, .kept, .fits) .facts:has(.explicit) { display: flex; }
+:is(.mine, .kept, .fits) .facts:has(.explicit) > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:is(.mine, .kept, .fits) .facts:has(.explicit) > :last-child { flex: none; }
+
+/* Large letters on a phone. These widths count in the letters that the visitor has set in the browser: with letters of the usual size
+   every phone is wider. What stands side by side elsewhere stands one below the other here, and only the dock and the question about keeping stay in sight */
+@media (max-width: 19.99rem) {
+  html { scroll-padding-top: 0; }
+  .top { position: relative; }
+  .top:not(.start) { flex-wrap: wrap; }
+  .top:not(.start) .search { order: 1; flex-basis: 100%; }
+  .houses, .nearby .houses, .panel ul { grid-template: none / minmax(0, 1fr); }
+  .foot, .hear { flex-wrap: wrap; }
+  .foot nav { flex: 0 1 auto; }
+  .doors { grid-template-columns: repeat(5, 1.6rem); }
+  .play-all p { height: auto; }
+  /* Songs with buttons beside them */
+  :is(.mine, .fits, .liking, .queue) li { flex-wrap: wrap; justify-content: flex-end; height: auto; padding-bottom: .5rem; }
+  :is(.mine, .fits, .liking, .queue) li > .line { flex: 1 0 100%; }
+  :is(.mine, .kept, .fits) :is(.name, .facts, .facts:has(.explicit)) { display: block; white-space: normal; }
+  :is(.mine, .kept, .fits) .facts > span, :is(.mine, .kept, .fits) .facts:has(.explicit) > span { display: inline-block; }
+  .fits .why { display: block; }
+  .fresh { flex-wrap: wrap; }
+  .fresh label { flex-basis: 100%; }
+  .moves { flex: 1 1 100%; flex-wrap: wrap; padding-inline: var(--pad); }
+  .tongues { grid-template-columns: minmax(0, 1fr); }
+  .onward { position: static; flex-wrap: wrap; }
+  .onward p { flex-basis: 100%; }
+  /* The dock: its buttons in as many rows as they need */
+  .dock { grid-template: "word" auto "name" auto "tools" auto "screen" auto "choices" auto / minmax(0, 1fr); overflow-y: auto; }
+  .dock.small { grid-template: "word word" auto "screen name" 1fr "choices tools" auto / 200px minmax(0, 1fr); }
+  .small .screen { width: 200px; }
+  .dock :is(.tools, .choices) { flex-wrap: wrap; }
+  .dock.small :is(.tools, .choices) { padding: .35rem; }
+  .dock .tools { padding: 0 var(--pad) .35rem; }
+  .dock .tools > * { flex: 1 1 auto; }
+  .word { flex-wrap: wrap; }
+  /* At most half of what the dock leaves. The rest of it can be scrolled to */
+  .keep { max-height: calc((100dvh - var(--dock)) / 2); }
+}

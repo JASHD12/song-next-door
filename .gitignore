@@ -11,5 +11,18 @@ __pycache__/
 /raw
 # The listening data stays out of any public repo.
 /data/
+# The app: made anew by "npx expo prebuild" and "npm run data", never edited by hand.
+app/.expo/
+app/android/
+app/ios/
+app/src/selfcheck/examples.json
+# Signing keys, permissions of artists and their songs never get into git.
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+/permissions/
+/songs/
 # The list of videos. YouTube lets us keep it for 30 days only. "npm run videos" makes a new one.
 /site/public/data/videos.json
