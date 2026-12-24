@@ -473,8 +473,6 @@ export class Page {
   // <wkeys>
   /** The panel with the keys is open */
   helps = false;
-  /** The last song that was liked with its key, or not any more. 0 for none */
-  keyed = 0;
 
   /** Opens or closes that panel. It takes the place of any other one, and a clip stops as for those. */
   help(open: boolean): void {
