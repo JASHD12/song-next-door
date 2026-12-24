@@ -41,7 +41,7 @@ export type View =
 /** What the build has put into a page, so that it is complete before the songs are loaded: see tools/song-pages.ts */
 export interface Ready { version: string; view: View; cards: Dealt[] }
 
-/** What the browser remembers with each step of its history: where the visitor was when they left it */
+/** What the browser remembers with each step of its history: where the visitor left the start view or a list. A song gets five new cards on the way back, so it begins at the top */
 interface Step { height?: number; songs?: number }
 
 /** How long an unknown number waits for the chart songs of our own server */
@@ -150,7 +150,7 @@ export class Page {
     // The same page again is not a new step: Back would seem to do nothing.
     if (location.pathname + location.search !== address) {
       const { view } = this;
-      const step: Step = { height: scrollY, ...(view.at === "list" ? { songs: view.songs.length } : {}) };
+      const step: Step | null = view.at === "list" ? { height: scrollY, songs: view.songs.length } : view.at === "start" ? { height: scrollY } : null;
       history.replaceState(step, "");
       history.pushState(null, "", address);
     }

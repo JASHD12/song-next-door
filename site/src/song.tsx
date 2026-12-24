@@ -1,5 +1,5 @@
 // How a song looks: on screen, and as a line in a list.
-import { type ComponentChildren, Fragment } from "preact";
+import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { Cover, Listen } from "./apple-parts.tsx";
 import type { More } from "./lists.ts";
@@ -40,7 +40,7 @@ function allFacts(page: Page, f: Facts, more: More): ComponentChildren[] {
   const name = (text: string, address: string | undefined) => (address ? <a {...page.link(address)}>{text}</a> : text);
   return [
     f.film && <>{f.filmKind}: {name(f.film, more.film)}</>,
-    f.singers.length > 0 && f.singers.map((singer, i) => <Fragment key={singer}>{i > 0 && ", "}{name(singer, more.singers[i])}</Fragment>),
+    ...f.singers.map((singer, i) => name(singer, more.singers[i])),
     f.year,
     f.language,
   ].filter(Boolean);

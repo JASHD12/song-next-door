@@ -63,8 +63,9 @@ export function Search({ page }: { page: Page }) {
     if (e.key === "Escape") setOpen(false); // last, because the box opens the list when it is reached
   };
 
+  // data-songs tells the browser tests when the songs are there
   return (
-    <div role="search" class="search" ref={box} onKeyDown={keys}>
+    <div role="search" class="search" data-songs={page.songs} ref={box} onKeyDown={keys}>
       <label class="unseen" for="q">Search for a song, film or singer</label>
       <input
         id="q" type="search" placeholder="Song, film or singer" autocomplete="off" autocapitalize="off" spellcheck={false} enterkeyhint="search" ref={input}

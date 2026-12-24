@@ -68,7 +68,7 @@ button { cursor: pointer; }
 .search input::placeholder { color: var(--quiet); opacity: 1; }
 .found {
   position: absolute; inset: calc(100% + .3rem) 0 auto; max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior: contain;
-  background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25);
+  background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: .25rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25);
 }
 .found p { padding: .9rem; }
 
@@ -85,12 +85,12 @@ button { cursor: pointer; }
 /* A house: its front with the name, then what there is to hear, and at the foot its buttons */
 .wall { container-type: inline-size; background: var(--wall); color: var(--on-wall); --beside: calc(2 * var(--pad)); }
 .wall :focus-visible { outline-color: var(--on-wall); }
-.front { padding: .65rem var(--pad) 0; }
-.hear { display: flex; gap: .75rem; padding: .5rem var(--pad) .6rem; }
+.front { padding: .55rem var(--pad) 0; }
+.hear { display: flex; align-items: flex-start; gap: .75rem; padding: .5rem var(--pad); }
 .hear:empty { padding: 0; }
 .wall .choices { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .wall .choices > :is(button, a) {
-  flex: 1 1 0; display: flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0; border: 0; white-space: nowrap;
+  flex: 1 1 0; display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0; border: 0; white-space: nowrap;
   background: var(--foot); color: inherit; font-weight: 600;
 }
 .wall .choices > :focus-visible { outline-offset: -3px; }
@@ -106,8 +106,8 @@ button { cursor: pointer; }
 
 /* The song on screen */
 .song .facts { margin-top: .3rem; line-height: 1.5; }
-/* Names in a line of text: more room for a thumb than the line itself has */
-.song .facts a, .text a:not(.button) { padding-block: .75rem; }
+/* Names in a line of text can be tapped on the whole height of their line, but not beyond: there the next line begins */
+.song .facts a, .text a:not(.button) { padding-block: .125rem; }
 
 /* From Apple. The room is there before Apple answers */
 .cover {
@@ -125,31 +125,33 @@ button { cursor: pointer; }
 .on .mark { clip-path: none; border-radius: .1em; }
 .waiting .mark { background: none; border: .16em solid currentcolor; border-right-color: transparent; border-radius: 50%; animation: turn 1s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
-.badge { grid-area: badge; display: block; width: fit-content; height: 2.75rem; border-radius: .3rem; }
+/* Apple's badge as it is, with a little room above and below that can be tapped too */
+.badge { grid-area: badge; display: block; width: fit-content; height: 2.75rem; margin-top: -.3rem; padding-top: .3rem; border-radius: .3rem; }
 .badge img { display: block; width: auto; height: 34px; aspect-ratio: 140.62 / 41; } /* its exact shape, also before the file is there */
-.courtesy { grid-area: courtesy; align-self: center; font-size: .75rem; line-height: 1rem; }
+.courtesy { grid-area: courtesy; align-self: center; font-size: .75rem; line-height: 1rem; pointer-events: none; }
 
 /* The next songs */
 h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
-.street h2 { padding-block: .5rem .4rem; scroll-margin-top: 3.5rem; }
+.street h2 { padding-block: .4rem .3rem; scroll-margin-top: 3.5rem; }
 .cards { display: grid; gap: var(--gap); }
 .card { display: flex; flex-direction: column; }
 .card .front { flex: 1; position: relative; }
-.card .sign a { padding-block: .75rem; text-decoration: none; }
-.card .sign a::after { content: ""; position: absolute; inset: 0; } /* the whole front leads to the song */
-.card .facts { margin-top: .3rem; }
+.card .sign a { text-decoration: none; }
+/* The whole front leads to the song: this lies over all of it, and a tap goes through what lies higher still, such as the facts with their cut-off margin */
+.card .sign a::after { content: ""; position: absolute; inset: 0; }
+.card .front :is(.cover, .facts, .reason) { pointer-events: none; }
+.card .facts { margin-top: .2rem; }
 .reason { display: grid; font-weight: 600; }
 .reason > span, .reason::before, .reason::after { grid-area: 1 / 1; }
 .reason::before { content: attr(data-liked); visibility: hidden; }
 .reason::after { content: attr(data-skipped); visibility: hidden; }
-.reason, .card .facts { font-size: .92rem; line-height: 1.35; }
-.large .reason, .large .facts { font-size: 1rem; }
-.large .cover { width: 7.5rem; }
+.reason, .card .facts { font-size: .9rem; line-height: 1.3; }
+.large .reason, .large .facts { font-size: 1rem; line-height: 1.35; }
+.large .cover { width: 7rem; }
 .large .listen { grid-template: "clip" 3rem "badge" 2.125rem "courtesy" 1rem / 1fr; }
 .large .courtesy { margin-top: -.25rem; }
-.card:not(.large):has(.cover) { --beside: calc(2 * var(--pad) + 6.75rem); }
-.card:not(.large) .front:has(.cover) { display: grid; grid-template-columns: 6rem 1fr; gap: .75rem; align-items: start; }
-.card:not(.large) .cover { width: 6rem; }
+.card:not(.large):has(.cover) { --beside: calc(2 * var(--pad) + 6.25rem); }
+.card:not(.large) .front:has(.cover) { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; align-items: start; }
 .card:not(.large) .listen { grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: .15rem .75rem; }
 .vote[aria-disabled] { cursor: default; }
 .liked .vote:first-child, .skipped .vote + .vote { background: var(--on-wall) !important; color: var(--wall) !important; }
@@ -158,8 +160,8 @@ h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
 .skipped .cover { opacity: .5; }
 .skipped .sign, .skipped .facts { opacity: .75; }
 .card.empty { min-height: 14rem; background: var(--soft); padding: var(--pad); color: var(--quiet); }
-.more { display: block; width: 100%; min-height: 3.5rem; margin-top: var(--gap); border: 0; background: var(--yellow); color: var(--on-yellow); font: 800 1.6rem/1 var(--poster); font-stretch: 125%; }
-.hint { margin: .5rem var(--pad) 0; color: var(--quiet); text-align: center; font-size: .92rem; }
+.more { display: block; width: 100%; min-height: 3.25rem; margin-top: var(--gap); border: 0; background: var(--yellow); color: var(--on-yellow); font: 800 1.6rem/1 var(--poster); font-stretch: 125%; }
+.hint { margin: .4rem var(--pad) 0; color: var(--quiet); text-align: center; font-size: .9rem; }
 
 /* The start view: six houses with doors, on one street */
 main > section > h2 { padding-block: .9rem .5rem; }
@@ -223,7 +225,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: .75rem; padding: 0 var(--pad) .75rem; color: var(--quiet); font-size: .85rem; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: .25rem; padding: 0 var(--pad) .25rem; color: var(--quiet); font-size: .85rem; }
 .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-inline-end: .6rem; color: var(--ink); font-size: .95rem; }
 
 @media (prefers-reduced-motion: reduce) { .waiting .mark { animation: none; } }
@@ -254,6 +256,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .start .brand { grid-area: brand; }
   .start .search input { height: 4rem; font-size: 1.2rem; }
   .front { padding-top: 1.1rem; }
+  .wall .choices > :is(button, a) { min-height: 3rem; }
   .hear { gap: 1rem; padding-bottom: 1.1rem; }
   /* A low wall across the window: title, facts, and what there is to hear */
   .song { display: grid; grid-template-columns: 1fr 26rem; --beside: calc(100cqi - 30rem); }
@@ -272,9 +275,10 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .chances { grid-template-columns: 1fr 1fr; }
   .cards { grid-template-columns: 1.3fr 1fr 1fr; }
   .card.large { grid-area: 1 / 1 / 3 / 2; }
-  /* The title at the top, everything else at the bottom, whatever the height of the four beside it */
-  .large .front > div { display: flex; flex-direction: column; height: 100%; }
-  .large .facts { margin-top: auto; padding-top: .5rem; }
+  /* It is there before the four beside it, and grows with them. Only its buttons go down then, not what can be read */
+  .large .front { flex: none; }
+  .large .hear { flex: 1; }
+  .card.empty { min-height: 16.25rem; }
   .large .reason, .large .facts { font-size: 1.1rem; }
   .large .cover { width: 16rem; }
   .foot { font-size: .95rem; }
