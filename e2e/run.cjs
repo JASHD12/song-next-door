@@ -8,6 +8,7 @@ const { tmpdir } = require("node:os");
 const path = require("node:path");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { chromium } = require("playwright");
+const { alone, end } = require("./end.cjs");
 const { fakeApple } = require("./fake-apple.cjs");
 const { fakeYouTube, videoOf } = require("./fake-youtube.cjs");
 
@@ -56,7 +57,7 @@ async function open(site) {
   site.data = path.join(store, `${site.name}-data`);
   if (site === FULL) writeFileSync(path.join(site.folder, "data/videos.json"), JSON.stringify(videoList()));
   execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", site.data], { cwd: root, env, stdio: "pipe" });
-  site.server = spawn(process.execPath, [...wrangler, "dev", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", detached: true });
+  site.server = spawn(process.execPath, [...wrangler, "dev", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", ...alone() });
   for (let i = 0; ; i++) {
     if (await fetch(`${site.base}/api/health`).then((r) => r.ok, () => false)) break;
     assert(i < 120, "the local server did not start");
@@ -1897,7 +1898,7 @@ async function wholeSiteTests() {
 const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge"];
 /** What the tests above use, for those files */
 const kit = {
-  test, visitor, sound, fine, open, build, otherBuild, asBuilt, sleep,
+  test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,
   SIZES, SMALL_PHONE, PLAIN, FULL, BOTH, PAGES, TUM_HI_HO, KESARIYA, NOBODY, APPLE, LASTING, REASON,
   search, results, title, says, ready, houses, cards, dealt, places, unmoved, here, door, shows, songAt, songsHere,
   lookups, clips, hear, stop, board, covered, full, otherApps, panel, links, searches,
@@ -1907,7 +1908,20 @@ const kit = {
   get songPages() { return songPages; },
 };
 
+/** First of all: without a browser everything else would be for nothing. */
+async function begin() {
+  const { CHROMIUM_PATH } = process.env;
+  try {
+    browser = await chromium.launch({ ...(CHROMIUM_PATH ? { executablePath: CHROMIUM_PATH } : {}) });
+  } catch (e) {
+    if (!/executable doesn't exist/i.test(e.message)) throw e;
+    throw new Error(CHROMIUM_PATH ? `there is no Chromium at CHROMIUM_PATH: ${CHROMIUM_PATH}`
+      : "these tests need the browser Chromium, and this computer does not have the right one yet. Type this once, then start again what you started:\n\n    npx playwright install chromium\n");
+  }
+}
+
 async function main() {
+  await begin();
   await open(PLAIN);
   const { version } = JSON.parse(readFileSync(path.join(PLAIN.folder, "data/version.json"), "utf8"));
   file = JSON.parse(readFileSync(path.join(PLAIN.folder, "data", String(version), "songs.json"), "utf8"));
@@ -1919,7 +1933,6 @@ async function main() {
   assert.match(policy, /^default-src 'self'; connect-src 'self' https:\/\/itunes\.apple\.com; script-src 'self' https:\/\/www\.youtube\.com; frame-src https:\/\/www\.youtube-nocookie\.com;/);
   step("the page, both 404 answers and the security headers are served");
 
-  browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
   for (const size of SIZES) {
     const { context, page, errors, calls } = await visitor(PLAIN, size, "ok");
     await page.goto(base);
@@ -1943,7 +1956,9 @@ async function main() {
 main()
   .catch((e) => { console.error("FAILED ", e.message); process.exitCode = 1; })
   .finally(async () => {
-    await browser?.close();
-    for (const { server } of [PLAIN, FULL]) if (server) try { process.kill(-server.pid); } catch { /* already gone */ }
-    rmSync(store, { recursive: true, force: true });
+    setTimeout(() => process.exit(), 20_000).unref(); // never hang: whatever still runs then is left alone
+    await browser?.close().catch(() => {});
+    for (const { server } of [PLAIN, FULL]) end(server);
+    // Windows holds the files for a moment after their program has ended. A folder that stays among the temporary files is no fault.
+    try { rmSync(store, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* it stays */ }
   });
