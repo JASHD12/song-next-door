@@ -26,8 +26,8 @@ const PAUSE = 80;
 const ARRIVAL = 100;
 /** So many of the last finds, and so many artist songs: as many as are quickly drawn for every letter */
 const [LAST, OWN] = [5, 10];
-/** Longer than nearly every title, and still quick to search for */
-const LONGEST = 200;
+/** The search reads no more letters than these */
+const LONGEST = 100;
 
 /** Something that Search finds and opens. A film and a singer are written the way openList() takes them */
 type Hit = { song: Key } | { film: string; of: number } | { singer: string };
@@ -182,7 +182,7 @@ function Name({ name, what, wall, typed, onPress }: { name: string; what: string
   const theme = useTheme();
   const [start, end] = matchIn(name, typed);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${name}, ${what}`} onPress={onPress} style={({ pressed }) => [styles.line, pressed && { backgroundColor: theme.soft }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${name}, ${what}`} onPress={onPress} style={({ pressed }) => [styles.line, { borderColor: theme.line }, pressed && { backgroundColor: theme.soft }]}>
       {wall === undefined
         ? <View style={[styles.round, { backgroundColor: theme.soft }]}><Text allowFontScaling={false} style={[styles.letter, { color: theme.text }]}>{[...name][0]}</Text></View>
         : <Tile title={name} wall={wall} size={TILE} />}
@@ -250,7 +250,8 @@ const styles = StyleSheet.create({
   unseen: { position: "absolute", width: 1, height: 1, overflow: "hidden", color: "transparent" },
   list: { paddingBottom: PAD },
   heading: { paddingHorizontal: PAD, paddingTop: 16, paddingBottom: 8 },
-  line: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: PAD, paddingVertical: 6 },
+  // As in SongRow, so that all tiles and words stand in one line
+  line: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 7, paddingLeft: 12, paddingRight: PAD, borderBottomWidth: 1 },
   round: { width: TILE, height: TILE, borderRadius: TILE / 2, alignItems: "center", justifyContent: "center" },
   letter: { fontSize: 20, fontWeight: "700" },
   name: { flex: 1 },
