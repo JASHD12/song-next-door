@@ -5,7 +5,7 @@ const path = require("node:path");
 const { gzipSync } = require("node:zlib");
 
 module.exports = async (kit) => {
-  const { test, open, ready, shows, says, here, board, dealt, agree, plays, openSong, songAt, BOTH, PLAIN, FULL, TUM_HI_HO } = kit;
+  const { test, open, ready, shows, says, here, board, agree, plays, openSong, BOTH, PLAIN, FULL, TUM_HI_HO } = kit;
   /** The file with the visitor's own pages, and all scripts of ours */
   const OWN = /\/assets\/own-pages-[^/]+\.js$/;
   const SCRIPT = /\/assets\/[^/]+\.js$/;
@@ -69,9 +69,9 @@ module.exports = async (kit) => {
   });
 
   await test("53c", "a page that was left open over a new version of the site loads itself anew, once", async ({ page, tap, base }) => {
-    let opened = 0;
+    let opened = 0; // how often the whole page was loaded, without the steps within it
     let back = false;
-    page.on("framenavigated", (f) => { if (f === page.mainFrame()) opened++; });
+    page.on("domcontentloaded", () => { opened++; });
     await page.goto(base);
     await ready(page);
     // What this page was built from is no longer on the server. The browser itself still has the first script.
@@ -79,12 +79,12 @@ module.exports = async (kit) => {
     opened = 0;
     await tap(yours(page));
     await says(page, SORRY);
-    // The tap is a step within the page. After it the page was loaded anew, and only once although the file did not come then either.
-    assert.equal(opened, 2);
+    // Only once, although the file did not come then either.
+    assert.equal(opened, 1);
     back = true;
     await tap(again(page));
     await shows(page, "Your songs");
-    assert.equal(opened, 2);
+    assert.equal(opened, 1);
   });
 
   await test("53d", "a new version of the site does not interrupt a song", async (v) => {
@@ -102,4 +102,26 @@ module.exports = async (kit) => {
     await shows(page, "Your songs");
     assert.equal(await page.evaluate(() => window.tube.state), 1, "the song no longer plays");
   }, { sites: [FULL] });
+
+  /**
+   * The most bytes that may travel, packed. This is what stood here on 24 December 2026 and 15 in a hundred more.
+   * If one of these is passed, first look for what the first view does not need: it can come later, like own-pages.tsx.
+   */
+  const MOST = { view: 116_000, scripts: 45_500, styles: 11_500, own: 30_000 };
+  for (const [number, site] of [["53e", PLAIN], ["53f", FULL]]) {
+    await test(number, `the ${site.name} site stays small: its scripts, its styles, its first view and the visitor's own pages`, async () => {
+      const file = (name) => readFileSync(path.join(site.folder, name));
+      const packed = (names) => names.reduce((sum, name) => sum + (name.endsWith(".woff2") ? file(name) : gzipSync(file(name))).length, 0);
+      // What the first page itself asks for: scripts, styles and the letters
+      const asked = [...file("index.html").toString().matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="(\/(?:assets|fonts)\/[^"]+)"/g)].map(([, name]) => name);
+      const own = readdirSync(path.join(site.folder, "assets")).map((name) => `/assets/${name}`).filter((name) => OWN.test(name));
+      assert.equal(own.length, 1);
+      const scripts = asked.filter((name) => name.endsWith(".js"));
+      const styles = asked.filter((name) => name.endsWith(".css"));
+      assert(scripts.length > 0 && styles.length > 0 && asked.some((name) => name.endsWith(".woff2")), `${asked}`);
+      const now = { view: packed(["index.html", ...asked]), scripts: packed(scripts), styles: packed(styles), own: packed(own) };
+      console.log(`    ${Object.entries(now).map(([what, size]) => `${what} ${(size / 1000).toFixed(1)} of ${MOST[what] / 1000} KB`).join(", ")}`);
+      for (const what in MOST) assert(now[what] <= MOST[what], `${what}: ${now[what]} bytes, and ${MOST[what]} is the most`);
+    }, { sites: [site], sizes: [{ width: 360, height: 740 }] });
+  }
 };
