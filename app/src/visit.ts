@@ -14,5 +14,6 @@ export class PhoneVisit implements Visit {
   async deal(): Promise<Dealt> { return { cards: [], real: true }; }
   async home(): Promise<Card[]> { return []; }
   tap(): void {}
+  forget(): void {}
   watch(_tell: () => void): () => void { return () => {}; }
 }
