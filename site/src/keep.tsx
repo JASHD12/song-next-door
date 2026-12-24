@@ -37,19 +37,6 @@ export function Keep({ own }: { own: Own }) {
     return () => document.removeEventListener("keydown", key);
   }, []);
 
-  // How high it is: the page keeps so much free for it, whatever the size of the letters.
-  useLayoutEffect(() => {
-    const { style } = document.documentElement;
-    const measure = () => style.setProperty("--keep", `${box.current?.offsetHeight ?? 0}px`);
-    const watch = new ResizeObserver(measure);
-    measure();
-    if (box.current) watch.observe(box.current);
-    return () => {
-      watch.disconnect();
-      style.removeProperty("--keep");
-    };
-  }, []);
-
   const answer = (yes: boolean) => {
     const inside = box.current?.contains(document.activeElement);
     own.answer(yes);

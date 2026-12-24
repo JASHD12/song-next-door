@@ -17,7 +17,8 @@ function script(how) {
       this.frame = document.createElement("iframe");
       this.frame.title = "YouTube video player";
       this.frame.allow = "autoplay; encrypted-media; picture-in-picture";
-      this.frame.src = `${host}/embed/${videoId}?${new URLSearchParams({ ...playerVars, enablejsapi: "1" })}`;
+      // The real script tells YouTube the whole address of the page at this moment, also what stands behind the # (read on 24 December 2026)
+      this.frame.src = `${host}/embed/${videoId}?${new URLSearchParams({ ...playerVars, enablejsapi: "1", forigin: location.href })}`;
       place.replaceWith(this.frame);
       if (how.silent) return; // the frame never answers
       this.frame.addEventListener("load", () => {

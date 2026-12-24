@@ -5,10 +5,9 @@ import { myPage } from "./address.ts";
 import { decoded, FITS, type Found, match, readSongs } from "./bring.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, saved } from "./mine.ts";
-import { listName } from "./own-list.tsx";
+import { listName } from "./add-to-list.tsx";
 import type { Page, Shown } from "./page.ts";
 import { SongLine } from "./song.tsx";
-import { useStay } from "./stay.ts";
 
 const EXAMPLE = "Tum Hi Ho - Arijit Singh\nChaiyya Chaiyya - Sukhwinder Singh";
 const count = (songs: number) => (songs === 1 ? "1 song" : `${songs.toLocaleString("en-IN")} songs`);
@@ -26,7 +25,6 @@ export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }
   const [step, go] = useState<Step>({ at: "asking", says: "" });
   /** Stays when the visitor comes back from the result, to change something in it */
   const text = useRef("");
-  const place = useStay();
 
   const look = async (list: string, name: string) => {
     const songs = readSongs(list);
@@ -46,7 +44,7 @@ export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }
       </div>
       {step.at === "asking" && <Ask text={text} says={step.says} look={look} fail={(says) => go({ at: "asking", says })} />}
       {step.at === "looking" && <p class="notice" role="status">Looking for {count(step.songs)}…</p>}
-      {step.at === "found" && <Result page={page} own={own} name={step.name} found={step.found} again={() => { place.current = { at: "paste" }; go({ at: "asking", says: "" }); }} />}
+      {step.at === "found" && <Result page={page} own={own} name={step.name} found={step.found} again={() => go({ at: "asking", says: "" })} />}
     </section>
   );
 }

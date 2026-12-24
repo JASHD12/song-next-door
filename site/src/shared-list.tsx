@@ -5,7 +5,7 @@ import { myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { inTurns, readLink } from "./list-link.ts";
 import { MOST, type Own, rowsOf, saved } from "./mine.ts";
-import { listName } from "./own-list.tsx";
+import { listName } from "./add-to-list.tsx";
 import type { Page } from "./page.ts";
 import { Plate, PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";

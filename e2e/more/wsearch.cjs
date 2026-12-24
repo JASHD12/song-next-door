@@ -188,6 +188,10 @@ module.exports = async (kit) => {
     await tap(names(page).filter({ hasText: "Arijit Singh" }));
     await shows(page, "Songs by Arijit Singh");
     assert.equal(await before(page).count(), 0);
+    // The names of the singers next door come when they are near the window. Here they come first, so that only the box can move something.
+    await page.locator(".nearby").evaluate((street) => street.scrollIntoView({ behavior: "instant" }));
+    await page.locator(".nearby a").first().waitFor();
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     const still = await places(page);
     await tap(search(page));
     await before(page).waitFor();
@@ -227,15 +231,16 @@ module.exports = async (kit) => {
   await test("45h", "songs and singers of the chart that come after the last letter stand below everything that is there", async ({ page, base }) => {
     let come;
     const wait = new Promise((done) => { come = done; });
-    const song = { id: 9900000001, title: "Arijaan Test", credit: "Arijaanu & Arijit Singh", album: "Arijaan Test - Single", year: 2026, genre: "Bollywood", explicit: false };
+    const song = { id: 9900000001, title: "Arijit Anthem", credit: "Arijit Antaara & Arijit Anand", album: "Arijit Anthem - Single", year: 2026, genre: "Bollywood", explicit: false };
     await page.route("**/api/new", async (route) => { await wait; await route.fulfill({ json: { songs: [song] } }); });
     await start({ page, base });
-    await search(page).fill("arija");
-    await search(page).fill("arij");
-    await names(page).filter({ hasText: "Arijit Singh" }).waitFor();
+    await search(page).fill("arijit an");
+    await names(page).filter({ hasText: "Arijit Anand" }).waitFor();
     const [there, texts] = [await places(page, ".found li"), await lines(page)];
     come();
-    await page.locator(".found li").filter({ hasText: "Arijaan Test" }).waitFor();
+    const more = page.getByRole("list", { name: "More" });
+    await more.getByRole("button").filter({ hasText: "Arijit Anthem" }).waitFor();
+    await more.getByRole("link").filter({ hasText: "Arijit Antaara" }).waitFor();
     const now = await lines(page);
     assert.deepEqual(now.slice(0, texts.length), texts);
     unmoved(there, (await places(page, ".found li")).slice(0, texts.length));

@@ -5,14 +5,13 @@ import { type My, myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type Saved } from "./mine.ts";
 import { Mixes } from "./mix.tsx";
-import { listName } from "./own-list.tsx";
+import { listName } from "./add-to-list.tsx";
 import type { Page } from "./page.ts";
 import { usePlace } from "./place.ts";
 import { NAME_OF, songs } from "./saved-songs.tsx";
 import { sign } from "./sign.ts";
 import { ROOM } from "./song.tsx";
 import { Door, Start } from "./start.tsx";
-import { useStay } from "./stay.ts";
 import { COLOURS } from "./wall.ts";
 
 /** The other pages about the visitor's songs. The first one needs songs */
@@ -26,7 +25,6 @@ export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: O
   usePlace(page);
   /** What a tap has done, when the page is another one afterwards */
   const [says, say] = useState("");
-  const place = useStay();
   const { likes, lately, lists } = own.mine;
   const filled = likes.length + lately.length + lists.length > 0;
   const beginning = useMemo(() => (filled ? null : page.beginning()), [filled]);
@@ -41,9 +39,8 @@ export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: O
         <div class="board">
           <h1 id="title" tabIndex={-1}>{NAME_OF.songs}</h1>
           <p class="told" role="status">{says}</p>
-          {/* It gets the reading position after "Keep them", and so it is read aloud */}
-          <p id="where" tabIndex={-1}>{!filled ? "Your house is ready, but still empty. Like a song, and it moves in." : own.stored ? "Only on this device. Nobody else sees them." : own.refused ? "Your browser does not let us keep them. They go when you close this page." : "They go when you close this page."}</p>
-          {filled && !own.stored && !own.refused && <button type="button" class="button" onClick={() => { place.current = { at: "where" }; own.answer(true); }}>Keep them on this device</button>}
+          <p>{!filled ? "Your house is ready, but still empty. Like a song, and it moves in." : own.stored ? "Only on this device. Nobody else sees them." : own.refused ? "Your browser does not let us keep them. They go when you close this page." : "They go when you close this page."}</p>
+          {filled && !own.stored && !own.refused && <button type="button" class="button" onClick={() => own.answer(true)}>Keep them on this device</button>}
         </div>
         {filled ? (
           <ul class="houses pair">
@@ -170,7 +167,7 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
           <p id="sure" class="told">Delete your likes, your lists, your latest songs and your settings? Without a copy nobody can bring them back.</p>
           <div class="steps">
             <button type="button" class="button" ref={keep} onClick={close}>Keep everything</button>
-            <button type="button" class="button strong" onClick={() => { ask(false); say(""); page.forget(); done("Everything is deleted from this device."); }}>Delete everything</button>
+            <button type="button" class="button strong" onClick={() => { ask(false); say(""); page.forget(); done(page.listening && agreed > 0 ? "Everything that we kept is deleted from this device. What YouTube has stored you can only delete in the settings of your browser." : "Everything is deleted from this device."); }}>Delete everything</button>
           </div>
         </div>
       )}

@@ -12,7 +12,6 @@ import { Plate, PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, SongLine } from "./song.tsx";
 import { Door, OWN, WEB } from "./start.tsx";
-import { useStay } from "./stay.ts";
 import { HOUSES, houses, type Mixed, MOST, mix, nameOf, needed, still, why } from "./taste.ts";
 import { COLOURS } from "./wall.ts";
 import { buttonLanguages, factsOf } from "./words.ts";
@@ -151,11 +150,8 @@ function Mix({ page, lib, own }: Props) {
   const name = nameOf(lib, taste);
   const kept = own.mine.lists.find(({ id }) => id === taste.list);
   const [full, tell] = useState(false);
-  /** For the two buttons here that go when they are tapped */
-  const place = useStay();
   const keep = () => {
     if (!there.length) return;
-    place.current = { at: "kept" };
     const list = own.make(name, shown.map(saved));
     tell(!list);
     page.answer({ list });
@@ -170,7 +166,7 @@ function Mix({ page, lib, own }: Props) {
         </div>
         <div class="choices">
           {kept
-            ? <a id="kept" {...page.link(myPage(`list-${kept.id}`))}>Open your list</a>
+            ? <a {...page.link(myPage(`list-${kept.id}`))}>Open your list</a>
             : <button type="button" aria-disabled={!there.length || undefined} onClick={keep}>Keep as a list</button>}
           <button type="button" onClick={() => history.back()}>Choose again</button>
           {full ? <p class="full" role="status">You have {KEEPS.lists} lists already. Delete one, then there is room.</p> : <span class="unseen" role="status">{kept ? "Kept as a list" : ""}</span>}
@@ -179,7 +175,7 @@ function Mix({ page, lib, own }: Props) {
       {songs === "failed" ? (
         <div class="notice" role="alert">
           <p>Could not load the songs. Check your connection.</p>
-          <button type="button" class="button strong" onClick={() => { place.current = { at: "title" }; load(); }}>Try again</button>
+          <button type="button" class="button strong" onClick={load}>Try again</button>
         </div>
       ) : songs === "loading" ? <p class="notice wait" role="status">Mixing songs…</p> : (
         <>
