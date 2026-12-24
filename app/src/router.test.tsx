@@ -93,11 +93,11 @@ it("a link that comes while the app is open lies over the page in sight. The pla
 it("Home's search box leads to the first page of Search, and Back leads Home again", async () => {
   const at = await start();
   await go(openSearch);
-  expect(at()).toBe("(search) /search?type=1");
+  expect(at()).toBe("(search) /search"); // the page has read ?type=1 and taken it away: search.test.tsx
   await go(() => openSong("a:1001", "search"));
   await tab("Home");
   await go(openSearch);
-  expect(at()).toBe("(search) /search?type=1");
+  expect(at()).toBe("(search) /search"); // the page has read ?type=1 and taken it away: search.test.tsx
   await testRouter.back();
   expect(at()).toBe("(home) /");
 });
