@@ -17,10 +17,10 @@ module.exports = async (kit) => {
     await page.goto(base);
     await ready(page);
   };
-  /** A visitor who has said yes to keeping things, and has opened these songs before */
+  /** A visitor who has said yes to keeping things, and has opened these songs before, the last one first */
   const known = (page, songs) => page.addInitScript((lately) => {
     if (!localStorage.getItem("song-next-door")) localStorage.setItem("song-next-door", JSON.stringify({ may: "yes", lately }));
-  }, songs.map((id, i) => ({ id, title: "Kept", singer: "Kept", at: 1000 + i })));
+  }, songs.map((id, i) => ({ id, title: "Kept", singer: "Kept", at: 1000 - i })));
 
   await test(45, "arij finds Arijit Singh and his songs, aashiqui the film, and each says what it is", async (v) => {
     const { page, tap } = v;
@@ -216,7 +216,7 @@ module.exports = async (kit) => {
     await start({ page, base });
     await tap(search(page));
     await before(page).waitFor();
-    assert.deepEqual(await before(page).locator(".name").allTextContents(), ["Kesariya", "Tum Hi Ho"]);
+    assert.deepEqual(await before(page).locator(".name").allTextContents(), ["Tum Hi Ho", "Kesariya"]);
     await search(page).pressSequentially("t");
     assert.equal(await before(page).count(), 0);
     await search(page).fill("");
