@@ -85,6 +85,7 @@ export const CLIPS = {
 // ===== player: src/player/ =====
 
 export const PLAYER = {
+  failed: "Could not play this song. Check your connection.",
 } as const;
 
 // ===== panels: src/parts/, the menu of a song, rows and panels =====
