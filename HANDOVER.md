@@ -342,7 +342,7 @@ The text to search for is the title, a space and the main singer, encoded with `
 
 Gaana is missing because it refused our test machine, so nobody could see if its link finds the song.
 
-**One usual app** (`usual.tsx`). Below the links the panel asks "Which app do you use?". Whoever chooses one gets a real link in the place of every "Full song": one tap opens that app's search in a new tab, without the panel. `usualLink` in `apps.ts` makes the address. ⋯ still opens the panel with all apps, and there, or under "Your songs", the choice can be changed or taken back.
+**One usual app** (`usual.tsx`). Below the links the panel asks "Which app do you use?". Whoever chooses one gets a real link in the place of every "Full song": one tap opens that app's search in a new tab, without the panel. `usualLink` in `apps.ts` makes the address. ⋯ still opens the panel with all apps, and there the choice can be changed or taken back. "Your songs" shows it once there is one, with a button to take it back.
 - On a site with full songs the choice wins over YouTube's player, also for songs with a video. The panel says so.
 - The link still says only "Full song", and to a screen reader also "(opens in a new tab)". Apple's cover stands beside it, so no name, sign or colour of the chosen app may come there (rule 2).
 - A tap on it stops a clip and counts as opening the song in another app (8.1), as before.
@@ -432,7 +432,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 
 ### 7.12 Your songs
 - **The question** (`keep.tsx`): "Keep this on your phone?" with "Yes, keep it" and "No, only for now". It comes once, with the first like, list or restored copy, stands above the dock and never over the player, and waits while a panel is open. After a no everything works until the page is closed. If the browser does not let us keep anything, the page says so once.
-- **`/?my=songs`** leads to liked songs, songs lately played ("Lately opened" on a site without full songs), own lists, mixes, numbers, and the import. Below: the usual music app (7.6), "Save a copy", "Bring back a copy", and "Delete everything on this device". That also closes the dock and forgets the visit and the answers of "Start with singers you like". What YouTube stored can only be deleted in the browser's settings, and the page says so.
+- **`/?my=songs`** leads to liked songs, songs lately played ("Lately opened" on a site without full songs), own lists, mixes, numbers, and the import. Below: the usual music app, if one is chosen (7.6), "Save a copy", "Bring back a copy", and "Delete everything on this device". That also closes the dock and forgets the visit and the answers of "Start with singers you like". What YouTube stored can only be deleted in the browser's settings, and the page says so.
 - **An own list:** rename, delete, sort (Up, Down, Remove), play, share, copy as text or as a table for other apps. Below it "Songs that fit this list": five with a reason and "Add", and "Five others" (`suggest.ts`).
 - **"Where you stopped"** on the start view, with "Go on with" the last song, a button that plays it and the visitor's own songs after it, and "Not now". A visit goes on by itself for 12 hours, and is offered for 14 days.
 - **A shared list** shows the sender's name for it as text, never as page code (rule 7), and how many of its songs we do not have. "Keep this list" copies it, "Mix it with my likes" puts own likes between them. The build draws one empty page for all of them, with `noindex` and without the list's name.

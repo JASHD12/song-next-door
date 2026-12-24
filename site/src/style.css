@@ -251,11 +251,13 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel .ends { display: flex; }
 .panel .close[aria-disabled="true"] { text-decoration: none; cursor: default; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
-/* The usual app, in the panel and under "Your songs" */
+/* The usual app: chosen in the panel, and shown under "Your songs" */
 .usual { max-width: 32rem; padding: 1rem var(--pad) 0; }
 .usual label { font-weight: 600; }
 .usual select { display: block; width: 100%; min-height: 3rem; margin: .25rem 0 .4rem; padding: 0 .75rem; font: inherit; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: .25rem; }
 .usual p { color: var(--quiet); font-size: .9rem; }
+.chosen { max-width: 40rem; }
+.chosen :is(p, .button) { margin: 0 var(--pad) .75rem; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
 .panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - 3.5rem); border-top: 3px solid var(--ink); } /* the page's top row stays free, for a tap beside it */
 

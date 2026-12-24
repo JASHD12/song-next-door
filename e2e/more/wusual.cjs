@@ -89,7 +89,8 @@ module.exports = async (kit) => {
     if (size.width > 600) assert.equal(await which(page).inputValue(), "");
   });
 
-  await test("59b", "the choice is kept only after a yes, shows under Your songs, works before the songs are loaded, comes with the copy, and goes with Delete everything", async ({ page, tap, base }) => {
+  await test("59b", "the choice is kept only after a yes, shows under Your songs, works before the songs are loaded, comes with the copy, and goes with Delete everything", async (v) => {
+    const { page, tap, base } = v;
     await visit(page, base + songPages.get(TUM_HI_HO));
     const button = (name) => page.getByRole("button", { name, exact: true });
     const LASTS = /Your choice lasts until you close this page\./;
@@ -120,8 +121,10 @@ module.exports = async (kit) => {
     await page.unroute("**/songs.json");
 
     await page.goto(`${base}/?my=songs`);
-    await which(page).waitFor();
-    assert.equal(await which(page).inputValue(), "Spotify");
+    const chosen = page.getByRole("region", { name: "Your music app" });
+    await chosen.waitFor();
+    assert.match(await chosen.innerText(), /“Full song” opens Spotify\./);
+    await fine(v, "Your songs");
     assert.equal(await page.locator(APPLE).count(), 0);
     assert.doesNotMatch(await page.locator("main").innerText(), LASTS);
     const [copy] = await Promise.all([page.waitForEvent("download"), tap(button("Save a copy"))]);
@@ -129,11 +132,14 @@ module.exports = async (kit) => {
     await tap(button("Delete everything on this device"));
     await tap(button("Delete everything"));
     await says(page, "Everything is deleted from this device.");
-    assert.equal(await which(page).inputValue(), "");
+    assert.equal(await chosen.count(), 0);
     assert.equal(await record(page), null);
     await page.locator("input[type=file]").setInputFiles(file);
     await says(page, "Your copy is back: 1 song and your music app.");
-    assert.equal(await which(page).inputValue(), "Spotify");
+    assert.match(await chosen.innerText(), /“Full song” opens Spotify\..*Your choice lasts until you close this page\./s);
+    await tap(chosen.getByRole("button", { name: "Ask me each time" }));
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "“Full song” asks you each time again.");
+    assert.equal(await chosen.getByRole("button").count(), 0);
   });
 
   await test("59c", "the choice and the link work with the keyboard, with a middle click, with large letters, and without faults for a screen reader, in light and in dark", async (v) => {

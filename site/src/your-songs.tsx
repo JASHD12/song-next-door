@@ -13,7 +13,7 @@ import { sign } from "./sign.ts";
 import { ROOM } from "./song.tsx";
 import { Door, Start } from "./start.tsx";
 import { useStay } from "./stay.ts";
-import { Usual } from "./usual.tsx";
+import { Chosen } from "./usual.tsx";
 import { COLOURS } from "./wall.ts";
 
 /** The other pages about the visitor's songs. The first one needs songs */
@@ -70,10 +70,7 @@ export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: O
           <Ways page={page} ways={WAYS} />
         </section>
       )}
-      <section aria-labelledby="app">
-        <h2 id="app">Your music app</h2>
-        <Usual own={own} />
-      </section>
+      <Chosen own={own} />
       <Copies page={page} own={own} filled={filled} done={done} />
     </>
   );
