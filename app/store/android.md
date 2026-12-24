@@ -109,20 +109,20 @@ Song Next Door is an independent project. It is not connected with any music ser
 | How it picks, strong and weaker languages | The website's About page, `site/about.html` |
 | Opens another app or its website | Section 7.6, test 34 |
 | No account, no adverts, no tracking | Section 2, rule 6. `app/src/rules.test.ts` fails if a new package or permission comes in |
-| Asks first, 180 days | Section 7.5, test 32. `worker/src/index.ts` deletes older rows every day |
+| Asks first, 180 days | Section 7.5, test 32. `worker/src/chart.ts` deletes older rows every day (`KEEP_EVENTS`) |
 
 **Not in the text, on purpose:** how good the picks are, because we have no numbers from real users of the app. The words "free", "best", "new" or "top" in the name and the short description, because Google does not want them there [5]. The names of music services. "All songs". The number of our songs, because `HANDOVER-APP.md` allows only numbers from `docs/results.json`.
 
 ### Lines to add when a part is in the app
 
-Parts of the second group of 24 December 2026. **Add a line only if you have seen it working in the finished build.** Put it under "What you can do".
+These parts were still being built when this was written. **Add a line only if you have seen it working in the finished build,** here and in `ios.md`: a test compares both. Put it under "What you can do". Google wants every feature named in the listing, so none may be forgotten either.
 
-| Part | Line |
-|---|---|
-| Mixes on Home | `• Open mixes made from the songs you like. They are worked out on your phone.` |
-| Decades | `• Browse songs by decade.` |
-| Your numbers | `• See which singers and films you open most. Only you can see it.` |
-| Ideas for playlists | `• Get ideas for more songs in a playlist, and find singers who go together.` |
+| Part | It is in the app when this file is there, below `app/src/` | Line |
+|---|---|---|
+| Mixes on Home, from five likes on | `mixes/shelf.tsx` | `• Like a few songs, and find mixes made from them on Home, other ones each day. They are worked out on your phone.` |
+| Your numbers | `pages/numbers.tsx` | `• See your songs in numbers: singers, films, languages and decades. Nobody else sees them unless you share them.` |
+| Decades | `find/decades.tsx` | `• Browse songs by decade.` |
+| Ideas for playlists, and singers who go together | `find/suggest.tsx`, `find/related.tsx` | `• Get ideas for more songs in a playlist, and find singers who go together.` |
 
 ### Pictures
 
@@ -268,7 +268,7 @@ Taken out on purpose: microphone, storage, vibration, windows over other apps. N
 6. Take new pictures? **No.** Covers, clips and Apple's badge never appear in store pictures (`HANDOVER-APP.md`, section 2).
 7. Send the version for review **with the switch already on** (`APP_CLIPS` in `site/src/settings.ts`), so that Google sees what listeners will see.
 
-If Apple objects one day: switch off first (`VITE_CLIPS=off`, `docs/OWNER.md`, section 7). It takes an hour at most. Then answer Apple, and take the two lines out of the listing.
+If Apple objects one day: switch off first. For the app alone: empty `APP_CLIPS` and publish the website. For the website too: `VITE_CLIPS=off`, `docs/OWNER.md`, section 7. An hour later at most, no phone shows them any more. Then answer Apple, and take the two lines out of the listing.
 
 ## 8. Later: with full songs by artists
 
