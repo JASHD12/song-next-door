@@ -1,13 +1,119 @@
-// A list that somebody shares by a link. A stand-in until the real one comes.
+// What a friend sees who opens the link to a list. The list stands behind the # of the address, so our server never gets to know it: see
+// list-link.ts. It comes from outside: its name is only ever shown as text, and its songs are those that we have ourselves.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { myPage } from "./address.ts";
 import type { Library } from "./library.ts";
-import type { Own } from "./mine.ts";
+import { inTurns, readLink } from "./list-link.ts";
+import { MOST, type Own, rowsOf, saved } from "./mine.ts";
 import type { Page } from "./page.ts";
+import { PlayAll } from "./play-all.tsx";
+import { sign } from "./sign.ts";
+import { ROOM, SongLine } from "./song.tsx";
+import { COLOURS } from "./wall.ts";
 
-/** What it shows stands in location.hash: see list-link.ts */
-export function SharedList({}: { page: Page; lib: Library; own: Own }) {
+/** So long we wait for the songs of the chart if the list has one that we do not know. The same as in page.ts */
+const PATIENCE = 3000;
+
+const count = (songs: number) => (songs === 1 ? "1 song" : `${songs.toLocaleString("en-IN")} songs`);
+
+export function SharedList({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
+  // Somebody may open another list at the same address, where only the part behind the # is new. page.view is a new one each time.
+  const [hash, list] = useMemo(() => [location.hash, readLink(location.hash)] as const, [page.view]);
+  if (list) return <TheList key={hash} page={page} lib={lib} own={own} list={list} />;
   return (
     <section class="list" aria-labelledby="title">
-      <div class="board"><h1 id="title" tabIndex={-1}>A shared list</h1></div>
+      <div class="board"><h1 id="title" tabIndex={-1}>This link does not work</h1></div>
+      <WayOn page={page} text="A list stands in its link, and a part of this one is missing or not as it was. Ask for the whole link once more. Or start with a song of your own:" />
+    </section>
+  );
+}
+
+const WayOn = ({ page, text }: { page: Page; text: string }) => (
+  <div class="notice">
+    <p>{text}</p>
+    <a class="button strong" {...page.link("/")}>Pick a song</a>
+  </div>
+);
+
+/** What this page keeps in its step of the browser's history, so that Back finds the mix again */
+const wasMixed = (): boolean => Object(history.state).mixed === true;
+
+function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own; list: NonNullable<ReturnType<typeof readLink>> }) {
+  const name = list.name || "A shared list";
+  const { likes, lists } = own.mine;
+
+  // A song that we do not know may be one of the chart, and those come a moment after the others. After that nothing more turns up in the list.
+  const [late, setLate] = useState(false);
+  const all = useMemo(() => rowsOf(lib, list.songs).length === list.songs.length, []);
+  const ready = all || page.charted || late;
+  useEffect(() => {
+    if (ready) return;
+    const end = setTimeout(() => setLate(true), PATIENCE);
+    return () => clearTimeout(end);
+  }, [ready]);
+
+  const [mixed, setMixed] = useState(wasMixed);
+  const mix = () => {
+    history.replaceState({ ...Object(history.state), mixed: !mixed }, "");
+    setMixed(!mixed);
+  };
+  const { songs, both, theirs } = useMemo(() => {
+    const theirs = ready ? rowsOf(lib, list.songs) : [];
+    const { both, all } = inTurns(theirs, mixed ? rowsOf(lib, own.mine.likes) : []);
+    return { songs: page.painted(all), both: new Set(both), theirs: new Set(theirs) };
+  }, [ready, mixed]);
+  const missing = list.songs.length - theirs.size;
+  const facts = !ready ? "Loading songs…" : missing ? `${count(songs.length)}, and ${missing} that we do not have` : count(songs.length);
+
+  /** The visitor's own copy, as long as it has the same songs in the same order */
+  const copy = lists.find((l) => l.songs.length === songs.length && l.songs.every(({ id }, i) => id === songs[i]?.id));
+  const [full, setFull] = useState(false);
+  const link = useRef<HTMLAnchorElement>(null);
+  const tapped = useRef(false);
+  const keep = () => {
+    tapped.current = own.make(mixed ? `${name} and my likes` : name, songs.map(saved)) > 0;
+    setFull(!tapped.current);
+  };
+  // The button that was tapped is a link now. The reading position goes there.
+  useLayoutEffect(() => {
+    if (tapped.current && copy) link.current?.focus({ preventScroll: true });
+    if (copy) tapped.current = false;
+  });
+
+  return (
+    <section class="list shared" aria-labelledby="title">
+      <div class={`wall c${(list.songs[0]?.id ?? 0) % COLOURS}`}>
+        <div class="front">
+          <h1 id="title" class={`sign ${sign(name, ROOM.song)}`} tabIndex={-1}><bdi>{name}</bdi></h1>
+          <p>A list that somebody shared with you</p>
+          <p role="status">{facts}{mixed && ", with your likes in turns"}{mixed && both.size > 0 && `. First ${both.size === 1 ? "the one" : `the ${both.size}`} in both`}</p>
+        </div>
+        {songs.length > 0 && (
+          <div class="choices">
+            {copy ? <a ref={link} {...page.link(myPage(`list-${copy.id}`))}>Kept. Open my copy</a> : <button type="button" onClick={keep}>Keep this list</button>}
+            {(likes.length > 0 || mixed) && <button type="button" onClick={mix}>{mixed ? "Without my likes" : "Mix it with my likes"}</button>}
+            {full && !copy && <p class="beneath" role="alert">You have {MOST.lists} lists already, and no more fit. Delete one first.</p>}
+          </div>
+        )}
+      </div>
+      {songs.length > 0 ? (
+        <>
+          <PlayAll page={page} rows={songs.map((song) => song.row)} />
+          <ol class="lines">
+            {songs.map((song, i) => (
+              <li key={song.id}>
+                <a class="line" {...page.link(song.page)}>
+                  <span class={`number wall c${song.colour}`} aria-hidden="true">{i + 1}</span>
+                  <span>
+                    <SongLine facts={song.facts} />
+                    {mixed && (both.has(song.row) || !theirs.has(song.row)) && <span class="why">{both.has(song.row) ? "In both" : "From your likes"}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : ready && <WayOn page={page} text="None of these songs is on this site now. Start with another one:" />}
     </section>
   );
 }

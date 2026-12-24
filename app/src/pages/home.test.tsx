@@ -5,7 +5,7 @@ import type { Library } from "../shared.ts";
 import { addChart, type Card, type ChartSong, factsOf, reasonText } from "../shared.ts";
 import * as settings from "../settings.ts";
 import { CHART_SONG, FILE, pretendApp, type PretendApp, ROW, show } from "../test/pretend.tsx";
-import { CLIPS, HOME, STORE, WORDS } from "../texts.ts";
+import { CLIPS, FIND, HOME, STORE, WORDS } from "../texts.ts";
 import { HomePage } from "./home.tsx";
 
 // The six examples are real songs, and the nine made-up ones are not among them
@@ -146,7 +146,7 @@ it("it is there before the songs are open, with room for them", async () => {
   app.songs.lib = null;
   app.store.settings.set("languages", "hi");
   await home(app);
-  expect(parts()).toEqual([settings.NAME, settings.LINE, HOME.examples, "the artists", HOME.best("Hindi")]);
+  expect(parts()).toEqual([settings.NAME, settings.LINE, HOME.examples, "the artists", HOME.best("Hindi"), FIND.back]);
   expect(button(HOME.search)).toBeTruthy();
   expect(button(HOME.allOf("Hindi"))).toBeTruthy();
   expect(screen.getAllByLabelText(WORDS.loading)).toHaveLength(2); // once for each street, and not for each empty house
