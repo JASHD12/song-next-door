@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 from scipy import sparse
@@ -39,6 +40,7 @@ FACTS = (
     *("played more lately", "lately, after a new song", "new after new", "lent", "lent at all", "lists that have it"),
 )
 AT = {name: k for k, name in enumerate(FACTS)}
+PIECE = 200_000  # pairs handled at a time while learning
 LENT = ("lent", "lent at all", "lists that have it")
 SITE_ONLY = ("how well known", "language goes with it", "singer goes with it", "played more lately", "lately, after a new song", *LENT)
 ENGINE = tuple(n for n in FACTS if n != "place in the list")  # what the engine can know about a song on the site
@@ -213,7 +215,10 @@ class Weights:
 
     def chances(self, song: np.ndarray, x: np.ndarray) -> np.ndarray:
         """The guess for each pair. The pairs of one song must stand together."""
-        return _soft(x[:, [AT[n] for n in self.names]].astype(np.float64) @ self.value, np.flatnonzero(np.r_[True, song[1:] != song[:-1]]))
+        return self.soft(song, x[:, [AT[n] for n in self.names]])
+
+    def soft(self, song: np.ndarray, x: np.ndarray) -> np.ndarray:
+        return _soft(x.astype(np.float64) @ self.value, np.flatnonzero(np.r_[True, song[1:] != song[:-1]]))
 
     def text(self) -> str:
         return ", ".join(f"{self.names[k]} {self.value[k]:+.2f}" for k in np.argsort(-np.abs(self.value), kind="stable"))
@@ -233,29 +238,40 @@ def fit(x: np.ndarray, right: np.ndarray, song: np.ndarray, worth: np.ndarray, r
     # A fact that is the same for all candidates of a song cannot tell them apart. If that is so for nearly all songs, it
     # would get a huge weight from the few others.
     size = np.diff(np.r_[first, len(song)])
-    inside = x - np.repeat(np.add.reduceat(x, first, axis=0) / size[:, None], size, axis=0)
-    width = np.sqrt((inside**2).mean(axis=0))
+    # There are millions of pairs, so they are handled in pieces, each with whole songs.
+    cut_at = np.unique(np.r_[first[np.unique(np.searchsorted(first, np.arange(0, len(song), PIECE)).clip(0, len(first) - 1))], 0, len(song)])
+    pieces = [(slice(i, j), slice(*np.searchsorted(first, (i, j)))) for i, j in pairwise(cut_at.tolist())]
+
+    def inside(at: slice, songs: slice) -> np.ndarray:
+        some = x[at].astype(np.float64)
+        return some - np.repeat(np.add.reduceat(some, first[songs] - at.start, axis=0) / size[songs][:, None], size[songs], axis=0)
+
+    width = np.sqrt(sum((inside(*piece) ** 2).sum(axis=0) for piece in pieces) / len(song))
     use = width > 1e-3
     width = np.where(use, width, 1.0)
-    z = np.where(use, x / width, 0.0)
 
-    def lost(w: np.ndarray) -> float:
-        return float(-(worth * right * np.log(np.maximum(_soft(z @ w, first), 1e-300))).sum() + ridge / 2 * w @ w)
+    def look(w: np.ndarray, full: bool) -> tuple[float, np.ndarray, np.ndarray]:
+        """How badly the weights w do, and if full the slope and the bend of that number."""
+        lost, slope, bend = ridge / 2 * float(w @ w), ridge * w, ridge * np.eye(len(w))
+        for at, songs in pieces:
+            z = np.where(use, x[at] / width, 0.0)
+            start, much = first[songs] - at.start, worth[at]
+            p = _soft(z @ w, start)
+            lost -= float((much * right[at] * np.log(np.maximum(p, 1e-300))).sum())
+            if full:
+                middle = np.add.reduceat(z * p[:, None], start, axis=0)
+                slope = slope + z.T @ (much * (p - right[at]))
+                bend = bend + (z * (much * p)[:, None]).T @ z - (middle * much[start][:, None]).T @ middle
+        return lost, slope, bend
 
-    w = np.zeros(z.shape[1])
-    now = lost(w)
+    w = np.zeros(x.shape[1])
     for _ in range(steps):
-        p = _soft(z @ w, first)
-        slope = z.T @ (worth * (p - right)) + ridge * w
-        middle = np.add.reduceat(z * p[:, None], first, axis=0)
-        each = worth[first]
-        bend = (z * (worth * p)[:, None]).T @ z - (middle * each[:, None]).T @ middle + ridge * np.eye(len(w))
-        move, size = np.linalg.solve(bend, slope), 1.0
-        while (new := lost(w - size * move)) > now and size > 1e-6:
-            size /= 2
-        w = w - size * move
-        done, now = now - new, new
-        if done < 1e-7 * abs(now):
+        now, slope, bend = look(w, True)
+        move, part = np.linalg.solve(bend, slope), 1.0
+        while (new := look(w - part * move, False)[0]) > now and part > 1e-6:
+            part /= 2
+        w = w - part * move
+        if now - new < 1e-7 * abs(now):
             break
     return w / width
 
@@ -282,7 +298,7 @@ def lessons(facts: list[dict], plays: Plays, at: np.ndarray, language: np.ndarra
 
 def learn(some: tuple[np.ndarray, ...], names: tuple[str, ...], ridge: float) -> Weights:
     x, right, song, worth = some
-    return Weights(names, fit(x[:, [AT[n] for n in names]].astype(np.float64), right, song, worth, ridge))
+    return Weights(names, fit(x[:, [AT[n] for n in names]], right, song, worth, ridge))
 
 
 def guesses(world: World, weights: Weights, songs: np.ndarray, strict: bool = False) -> sparse.csr_array:

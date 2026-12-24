@@ -20,7 +20,7 @@ from multiprocessing import get_context
 import numpy as np
 
 from . import choose, evaluate
-from .engine import Clues
+from .engine import Clues, Engine
 from .rank import Shop, Song, from_clues, picks
 from .score import Plays, Settings
 from .site import Site
@@ -59,6 +59,7 @@ class Way:
     name: str
     shop: Callable[[Room], Shop] = lambda room: room.site.shop(Clues())
     new: Callable[[Room, Shop, list[Song]], list[Next]] = lambda room, shop, songs: [from_clues(shop, s) for s in songs]
+    engine: Callable[[Room], Engine] | None = None  # for ways that build on another way's engine
 
 
 @dataclass

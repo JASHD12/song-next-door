@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from collections import Counter
 from pathlib import Path
 
@@ -11,6 +10,7 @@ import numpy as np
 from . import language as lang
 from .apple import CERTAIN, Matcher, same_film
 from .choose import known
+from .lines import json_lines
 from .score import Plays, Settings, listeners_per_song, normal, pairs
 from .search import fold
 from .site import merge
@@ -84,5 +84,4 @@ def sure_languages(facts: list[dict], *lists: str) -> dict[int, str]:
 
 
 def read_tracks(file: Path) -> list[dict]:
-    rows = (json.loads(x) for x in file.read_text(encoding="utf8").splitlines())
-    return [r for r in rows if "done" not in r]
+    return [r for r in json_lines(file) if "done" not in r]

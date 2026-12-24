@@ -65,6 +65,7 @@ class Engine:
         n = plays.songs
         self.songs, self.weight, self.reach = n, sparse.csr_array(weight).astype(np.float32), reach
         self.guess: sparse.csr_array | None = None
+        self.second: sparse.csr_array | None = None
         self.mass = np.asarray(self.weight.sum(axis=1)).ravel()
         # Popularity inside a group: listeners of the last year, with a little weight for older ones.
         self.pop = (recent + 0.2 * reach).astype(np.float32)
@@ -106,6 +107,11 @@ class Engine:
         self.plain = (np.asarray(self.guess.sum(axis=1)).ravel() == 0).astype(np.float32)
         return self
 
+    def ask_second(self, chance: sparse.csr_array, share: float) -> Engine:
+        """A second model's chance(b | a) counts for this share, the engine's own for the rest."""
+        self.second, self.share = sparse.csr_array(chance).astype(np.float32), share
+        return self
+
     def score(self, visits: sparse.csr_array, c: Clues) -> sparse.csr_array:
         """visits: one row per visit with the fading weights of its songs."""
         v = sparse.csr_array(visits @ sparse.diags_array((1.0 / (self.mass + c.clues)).astype(np.float32)))
@@ -119,6 +125,8 @@ class Engine:
             out = out + c.clues * c.singer * ((v @ self.follow) @ self.singer_shelf)
         if c.talk:
             out = out + c.clues * c.talk * ((v @ self.talk) @ self.talk_shelf)
+        if self.second is not None:
+            out = (1 - self.share) * out + self.share * (visits @ self.second)
         return sparse.csr_array(out @ sparse.diags_array(((self.reach + c.damp) ** -c.calm).astype(np.float32)))
 
     def visit(self, visits: list[list[int]], s: Settings, c: Clues) -> sparse.csr_array:

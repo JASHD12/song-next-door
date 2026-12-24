@@ -20,8 +20,10 @@ import pyarrow.compute as pc
 from pyarrow import csv
 
 from .search import fold
+from .source import fetch
 from .wikidata import Released
 
+FOLDER = "https://data.metabrainz.org/pub/musicbrainz/data/fullexport/"
 YEARS = range(1930, time.gmtime().tm_year + 1)  # dates outside are mistakes: India's first film with sound is from 1931
 LATE = 9999  # stands for "no year"
 CANCELLED = 6  # status of a release that was planned but never came out. MusicBrainz leaves these out of its own first dates too
@@ -41,6 +43,10 @@ TABLES = {
     "track": ("id gid recording medium position number name artist_credit length edits_pending last_updated is_data_track", "recording medium"),
 }
 NAMES = ("recording", "recording_gid_redirect")  # today's ids, and the old ids of recordings that were merged into another
+
+
+def newest_core_file() -> str:
+    return f"{FOLDER}{fetch(FOLDER + 'LATEST').decode().strip()}/mbdump.tar.bz2"
 
 
 def _pairs(file, table: str, ids: pa.Array) -> Iterator[np.ndarray]:
