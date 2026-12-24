@@ -354,8 +354,8 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .panel.beside { inset: auto 1rem 1rem auto; width: calc(23rem - 6px); max-height: calc(100dvh - 1.5rem); }
   .dock:has(.ask) { width: calc(100% - 2rem); }
 }
-/* Laptops: to the left of the dock, where the sheet has the whole height */
-@media (min-width: 72rem) and (min-height: 31.26rem) {
+/* Low windows of laptops: above the dock there is not enough height for a list, but there is beside it */
+@media (min-width: 72rem) and (min-height: 31.26rem) and (max-height: 45rem) {
   .panel.beside { inset: auto calc(480px + 6px + 1.5rem) 1rem auto; max-height: calc(100dvh - 2rem); }
 }
 

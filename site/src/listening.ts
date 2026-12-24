@@ -30,6 +30,8 @@ const READ = 4000;
 const FAILS = 3;
 /** As long as this is the last word about it, a song can be paused. "": it is still on its way. blocked, slow: playVideo may start it */
 const TOGGLES = new Set<Listening["news"]>(["", "playing", "blocked", "slow"]);
+/** The music has stopped, and nothing goes on by itself */
+const STOPPED = new Set<Listening["news"]>(["failed", "stopped", "over"]);
 
 export class Listening {
   /** For each row its video at YouTube, "" for none. null while the list is on its way */
@@ -51,6 +53,12 @@ export class Listening {
   private pause: ReturnType<typeof setTimeout> | undefined;
   /** Goes up with every song and every change of the queue, so that late picks for an earlier one are dropped */
   private turn = 0;
+  /** Goes up with everything that decides what plays now, so that a step to the next song that was still on its way is not taken any more */
+  private step = 0;
+  /** The visitor has asked for the next song, and it is still being found. Then it comes, whatever the settings say */
+  private wanted = false;
+  /** Songs that the visitor took out of the queue: they do not come back by themselves while the dock is open */
+  private gone: number[] = [];
   /** Where the visitor was when the dock opened */
   private from: Element | null = null;
   /** The notice was answered, now or on an earlier visit. It holds as long as the dock is open: "Delete everything" does not stop the song */
@@ -98,19 +106,35 @@ export class Listening {
     if (!this.videoOf(row)) return;
     if (!this.open) this.from = document.activeElement;
     this.fails = 0;
-    if (row === this.row && !this.asks && this.news === "playing") this.video?.again();
+    if (row === this.row && !this.asks && this.news === "playing") this.again();
     else this.go(row === this.row ? this.queue : Q.play(this.queue, row));
   }
 
   playNext(row: number): void {
-    this.change(Q.playNext(this.queue, row));
+    this.put(Q.playNext(this.queue, row));
   }
 
   add(row: number): void {
-    this.change(Q.add(this.queue, row));
+    this.put(Q.add(this.queue, row));
+  }
+
+  /** The visitor has put a song into the queue. If the music has stopped, it goes on with that: nothing else would ever begin it. */
+  private put(queue: Q.Queue): void {
+    const next = STOPPED.has(this.news) ? Q.forth(queue) : null;
+    if (!next) return this.change(queue);
+    this.fails = 0;
+    this.go(next);
+  }
+
+  /** The visitor has skipped this song on its card: it goes out of our picks. What they put into the queue themselves stays. */
+  drop(row: number): void {
+    const at = this.queue.songs.findIndex((e, i) => i > this.queue.at && !e.own && e.row === row);
+    if (at > 0) this.remove(at);
   }
 
   remove(at: number): void {
+    const song = this.queue.songs[at];
+    if (song) this.gone.push(song.row);
     this.change(Q.remove(this.queue, at));
   }
 
@@ -145,13 +169,27 @@ export class Listening {
     const before = Q.back(this.queue);
     this.fails = 0;
     if (before && (this.video?.seconds ?? 0) < BEGUN) this.go(before);
-    else this.video?.again();
+    else if (this.news === "passing" || STOPPED.has(this.news)) this.go(this.queue); // perhaps it failed: then it has to be loaded anew
+    else this.again();
+  }
+
+  /** This song from its beginning. That is now the newest wish, so nothing else that was on its way comes. */
+  private again(): void {
+    this.settle();
+    this.video?.again();
+  }
+
+  /** It is decided what plays now: no step to the next song that is still on its way counts any more. */
+  private settle(): void {
+    this.step++;
+    this.wanted = this.waits = false;
+    clearTimeout(this.pause);
   }
 
   /** "Keep playing": our picks go on when the visitor's own songs are over. */
   keep(on: boolean): void {
     this.own.set({ keep: on });
-    if (on && this.news === "over") void this.on(false);
+    if (on && (this.news === "over" || (this.news === "failed" && this.goesOn))) void this.on(false);
     else this.change(on ? this.queue : Q.onlyOwn(this.queue));
   }
 
@@ -177,11 +215,12 @@ export class Listening {
 
   close(): void {
     this.turn++;
-    clearTimeout(this.pause);
+    this.settle();
     this.timer.set(null);
     this.queue = Q.EMPTY;
+    this.gone = [];
     this.news = "";
-    this.waits = this.looking = this.listed = false;
+    this.looking = this.listed = false;
     this.host.tell();
     // Back to the button that opened the dock, if it is still there. Otherwise to the top heading.
     const place = this.from?.isConnected && this.from !== document.body ? (this.from as HTMLElement) : document.getElementById("title");
@@ -212,8 +251,7 @@ export class Listening {
 
   /** The timer has ended: the song pauses, and from now on only the visitor goes on. */
   private sleep(): void {
-    clearTimeout(this.pause);
-    this.waits = false;
+    this.settle();
     this.news = "asleep";
     this.video?.rest();
     this.host.tell();
@@ -241,9 +279,8 @@ export class Listening {
   /** Plays the song at which this queue stands. */
   private go(queue: Q.Queue): void {
     if (!this.open) this.agreed = this.mine.agreed === NOTICE;
-    clearTimeout(this.pause);
+    this.settle();
     this.news = "";
-    this.waits = false;
     const video = this.videoOf(Q.playing(queue)?.row ?? -1);
     if (video) this.video?.play(video);
     this.change(queue);
@@ -267,7 +304,7 @@ export class Listening {
   private async find(row: number, most: number, turn: number): Promise<void> {
     this.looking = true;
     this.host.tell();
-    const picks = await this.host.after(row, this.queue.songs.map((e) => e.row), most);
+    const picks = await this.host.after(row, [...this.queue.songs.map((e) => e.row), ...this.gone], most);
     if (turn !== this.turn) return;
     this.looking = false;
     this.queue = Q.lineUp(this.queue, picks);
@@ -280,6 +317,7 @@ export class Listening {
     if (row === null) return;
     if (news === "ended") this.host.heard(row);
     if (this.news === "asleep" && news !== "playing") return; // the visitor may go on with the player's own button, and nothing else does
+    clearTimeout(this.pause); // this word is newer than the failure that the pause was for
     this.news = news;
     if (news === "playing") this.fails = 0;
     if (news === "ended") {
@@ -309,16 +347,27 @@ export class Listening {
   private async on(asked: boolean): Promise<void> {
     const { row } = this;
     if (row === null || (!asked && this.timer.look())) return;
+    this.wanted ||= asked;
     if (asked && this.news === "asleep") this.news = "";
-    if (!asked && this.queue.repeat === "one") {
+    if (!this.wanted && this.queue.repeat === "one") {
       this.news = "playing";
       this.video?.again();
       return this.host.tell();
     }
-    if (!Q.forth(this.queue) && (asked || this.mine.keep)) await this.find(row, this.mine.keep ? LINED : 1, ++this.turn);
-    if (row !== this.row || this.news === "asleep") return; // the visitor was quicker, or the timer has ended in the meantime
-    const queue = asked || this.goesOn ? Q.forth(this.queue) : null;
+    const step = ++this.step;
+    while (!Q.forth(this.queue) && (this.wanted || this.mine.keep)) {
+      const turn = ++this.turn;
+      await this.find(row, this.mine.keep ? LINED : 1, turn);
+      if (step !== this.step) return;
+      if (turn === this.turn) break; // otherwise the visitor has changed the queue in the meantime, and these picks were dropped
+    }
+    if (document.hidden) {
+      this.waits = true;
+      return;
+    }
+    const queue = this.wanted || this.goesOn ? Q.forth(this.queue) : null;
     if (queue) return this.go(queue);
+    this.wanted = false;
     this.news = "over";
     this.host.tell();
   }

@@ -1,78 +1,12 @@
 // The sleep timer: how it counts, what it does to the queue, and that its pause lasts.
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { Listening } from "../src/listening.ts";
-import { Own } from "../src/mine.ts";
-import type { Pick } from "../src/rank.ts";
+import { expect, it, vi } from "vitest";
 import { Timer } from "../src/timer.ts";
+import { look, open, pick, soon, yt } from "./tube.ts";
 
 const MINUTE = 60_000;
 const minutes = (n: number) => vi.advanceTimersByTimeAsync(n * MINUTE);
 /** The phone sleeps: its clock goes on, and the browser's own timers stand still */
 const asleepFor = (n: number) => vi.setSystemTime(Date.now() + n * MINUTE);
-
-/** YouTube's player, as far as we use it. It answers at once, and does nothing that nobody asked for. */
-class Tube {
-  state = -1;
-  at = 0;
-  asked: string[] = [];
-  constructor(_: unknown, private readonly how: { videoId: string; events: { onReady(): void; onStateChange(e: { data: number }): void; onError(): void; onAutoplayBlocked(): void } }) {
-    tube = this;
-    queueMicrotask(() => { how.events.onReady(); this.begin(how.videoId); });
-  }
-  say(data: number) { this.state = data; this.how.events.onStateChange({ data }); }
-  fail() { this.how.events.onError(); }
-  block() { this.how.events.onAutoplayBlocked(); }
-  begin(video: string) {
-    this.asked.push(video);
-    this.at = 0;
-    this.say(-1);
-    if (!slow) this.say(1);
-  }
-  loadVideoById(video: string) { this.begin(video); }
-  playVideo() { this.asked.push("play"); this.say(1); }
-  pauseVideo() { this.asked.push("pause"); if (this.state === 1 || this.state === 3) this.say(2); }
-  seekTo(at: number) { this.at = at; }
-  getCurrentTime() { return this.at; }
-  getPlayerState() { return this.state; }
-  destroy() {}
-}
-let tube: Tube;
-/** Every video stays on its way until the test lets it begin */
-let slow: boolean;
-
-const page = { hidden: false, look: () => {} };
-const look = (hidden: boolean) => { page.hidden = hidden; page.look(); };
-let heard: number[];
-let after: (without: number[], most: number) => Promise<Pick[]>;
-const picks = async (without: number[], most: number) => Array.from({ length: 50 }, (_, i) => 50 + i).filter((row) => !without.includes(row)).slice(0, most).map((row): Pick => ({ row, reason: 0, because: 0 }));
-
-/** The dock is open, and song 1 plays. keep: our picks go on after it. */
-async function open(keep = true) {
-  vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ agreed: 1, keep, small: false }), setItem: () => {} });
-  const l = new Listening({ tell: () => {}, after: (_, without, most) => after(without, most), heard: (row) => heard.push(row), passed: () => {} }, new Own(() => {}));
-  l.know(Array.from({ length: 100 }, (_, row) => `v${row}`));
-  l.play(1);
-  l.show({ append: () => {}, replaceChildren: () => {} } as unknown as HTMLElement);
-  await vi.advanceTimersByTimeAsync(0);
-  return l;
-}
-
-beforeEach(() => {
-  vi.useFakeTimers({ now: new Date("2026-12-24T22:00:00+05:30") });
-  [heard, slow, page.hidden, after] = [[], false, false, picks];
-  vi.stubGlobal("window", { YT: undefined });
-  vi.stubGlobal("location", { origin: "https://example.org" });
-  vi.stubGlobal("document", {
-    get hidden() { return page.hidden; }, activeElement: null, body: null, getElementById: () => null,
-    addEventListener: (_: string, f: () => void) => { page.look = f; },
-    createElement: () => ({}),
-    head: { append: () => queueMicrotask(() => { Object.assign(window, { YT: { Player: Tube } }); window.onYouTubeIframeAPIReady?.(); }) },
-  });
-});
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-});
 
 it("counts minutes: one that has begun is still there, and the last one ends the timer once", async () => {
   const [tell, done] = [vi.fn(), vi.fn()];
@@ -133,86 +67,86 @@ it("in the middle of a song: it pauses, nothing follows, and Go on goes on where
   const l = await open();
   l.timer.set(15);
   await minutes(14);
-  expect([l.news, tube.state]).toEqual(["playing", 1]);
-  tube.at = 100;
+  expect([l.news, yt.tube.state]).toEqual(["playing", 1]);
+  yt.tube.at = 100;
   await minutes(1);
-  expect([l.news, tube.state, l.timer.until, l.row]).toEqual(["asleep", 2, null, 1]);
+  expect([l.news, yt.tube.state, l.timer.until, l.row]).toEqual(["asleep", 2, null, 1]);
   await minutes(600);
-  expect([l.news, tube.asked]).toEqual(["asleep", ["v1", "pause"]]);
+  expect([l.news, yt.tube.asked]).toEqual(["asleep", ["v1", "pause"]]);
   l.wake();
-  expect([l.news, tube.asked.at(-1), tube.at, l.row]).toEqual(["playing", "play", 100, 1]);
-  tube.say(0);
-  await minutes(0);
-  expect([l.row, heard]).toEqual([50, [1]]); // and the evening is as before
+  expect([l.news, yt.tube.asked.at(-1), yt.tube.at, l.row]).toEqual(["playing", "play", 100, 1]);
+  yt.tube.say(0);
+  await soon();
+  expect([l.row, yt.heard]).toEqual([50, [1]]); // and the evening is as before
 });
 
 it("at the end of this song: the next one waits for Go on, whatever is on repeat", async () => {
   const l = await open();
   l.timer.set("song");
   await minutes(4);
-  tube.say(0);
+  yt.tube.say(0);
   await minutes(60);
-  expect([l.news, l.row, heard, l.timer.until, tube.asked]).toEqual(["asleep", 1, [1], null, ["v1", "pause"]]);
+  expect([l.news, l.row, yt.heard, l.timer.until, yt.tube.asked]).toEqual(["asleep", 1, [1], null, ["v1", "pause"]]);
   l.wake();
-  await minutes(0);
+  await soon();
   expect([l.news, l.row]).toEqual(["playing", 50]);
 
   // "This song" is the one that plays: after Next it is that one.
   l.timer.set("song");
   l.next();
-  await minutes(0);
+  await soon();
   expect([l.row, l.timer.until, l.news]).toEqual([51, "song", "playing"]);
   l.repeat("one");
-  tube.say(0);
+  yt.tube.say(0);
   await minutes(60);
   expect([l.news, l.row]).toEqual(["asleep", 51]);
   l.wake();
-  await minutes(0);
-  expect([l.news, l.row, tube.asked.at(-1)]).toEqual(["playing", 51, "play"]); // the same one again, because that is on repeat
+  await soon();
+  expect([l.news, l.row, yt.tube.asked.at(-1)]).toEqual(["playing", 51, "play"]); // the same one again, because that is on repeat
 });
 
 it("without songs of ours to follow, Go on still brings one, as Next does", async () => {
   const l = await open(false);
   l.timer.set("song");
-  tube.say(0);
+  yt.tube.say(0);
   await minutes(1);
   expect(l.news).toBe("asleep");
   l.wake();
-  await minutes(0);
+  await soon();
   expect([l.news, l.row]).toEqual(["playing", 50]);
 });
 
 it("a phone that slept over the end: the song that is on hold stays so, and the next one does not begin", async () => {
   const l = await open();
-  await minutes(0);
+  await soon();
   // The song ends while nobody looks at the page. The next one waits for the visitor, who comes back in the morning.
   l.timer.set(30);
   await minutes(10);
   look(true);
-  tube.say(0);
+  yt.tube.say(0);
   await minutes(1);
   expect([l.waits, l.row]).toEqual([true, 1]);
   asleepFor(480);
   look(false);
   await minutes(5);
-  expect([l.news, l.row, l.waits, tube.asked]).toEqual(["asleep", 1, false, ["v1", "pause"]]);
+  expect([l.news, l.row, l.waits, yt.tube.asked]).toEqual(["asleep", 1, false, ["v1", "pause"]]);
 
   // The browser of a phone pauses a song together with its page, and goes on by itself when the page is back.
   l.wake();
-  await minutes(0);
+  await soon();
   l.timer.set(30);
   look(true);
-  tube.say(2);
+  yt.tube.say(2);
   asleepFor(480);
   look(false);
   expect(l.news).toBe("asleep");
   await vi.advanceTimersByTimeAsync(500);
-  tube.say(1);
-  expect([l.news, tube.state]).toEqual(["asleep", 2]);
+  yt.tube.say(1);
+  expect([l.news, yt.tube.state]).toEqual(["asleep", 2]);
   // Later it is the visitor who taps the player's own button.
   await vi.advanceTimersByTimeAsync(5000);
-  tube.say(1);
-  expect([l.news, tube.state]).toEqual(["playing", 1]);
+  yt.tube.say(1);
+  expect([l.news, yt.tube.state]).toEqual(["playing", 1]);
 });
 
 it("coming back before the end changes nothing, except that the minutes are right", async () => {
@@ -221,41 +155,41 @@ it("coming back before the end changes nothing, except that the minutes are righ
   look(true);
   asleepFor(12);
   look(false);
-  expect([l.news, l.timer.left, tube.asked]).toEqual(["playing", 18, ["v1"]]);
+  expect([l.news, l.timer.left, yt.tube.asked]).toEqual(["playing", 18, ["v1"]]);
 });
 
 it("a video that is still on its way when the time is up does not begin, also after a long advert", async () => {
   const l = await open();
   l.timer.set(15);
   await vi.advanceTimersByTimeAsync(15 * MINUTE - 10);
-  slow = true;
-  tube.say(0);
+  yt.slow = true;
+  yt.tube.say(0);
   await vi.advanceTimersByTimeAsync(10);
-  expect([l.news, l.row, tube.state]).toEqual(["asleep", 50, -1]);
+  expect([l.news, l.row, yt.tube.state]).toEqual(["asleep", 50, -1]);
   await minutes(3); // adverts: YouTube's own, so we leave them alone
-  expect(tube.asked).toEqual(["v1", "v50", "pause"]);
-  tube.say(3);
-  tube.say(1);
-  expect([l.news, tube.state, tube.asked.slice(3)]).toEqual(["asleep", 2, ["pause"]]);
+  expect(yt.tube.asked).toEqual(["v1", "v50", "pause"]);
+  yt.tube.say(3);
+  yt.tube.say(1);
+  expect([l.news, yt.tube.state, yt.tube.asked.slice(3)]).toEqual(["asleep", 2, ["pause"]]);
   l.wake();
-  expect([l.news, tube.state]).toEqual(["playing", 1]);
+  expect([l.news, yt.tube.state]).toEqual(["playing", 1]);
 });
 
 it("picks that come after the end of the timer are lined up, but not played", async () => {
   const l = await open();
-  let come = (_: Pick[]) => {};
-  after = () => new Promise((done) => { come = done; });
+  let come = (_: ReturnType<typeof pick>[]) => {};
+  yt.after = () => new Promise((done) => { come = done; });
   while (l.queue.songs.length > 1) l.remove(1);
   l.timer.set(15);
   await vi.advanceTimersByTimeAsync(15 * MINUTE - 10);
-  tube.say(0); // nothing is lined up, so the next song has to be found first
+  yt.tube.say(0); // nothing is lined up, so the next song has to be found first
   await minutes(1);
   expect([l.news, l.row, l.looking]).toEqual(["asleep", 1, true]);
-  come([{ row: 77, reason: 0, because: 0 }]);
+  come([pick(77)]);
   await minutes(1);
   expect([l.news, l.row, l.queue.songs.length]).toEqual(["asleep", 1, 2]);
   l.wake();
-  await minutes(0);
+  await soon();
   expect([l.news, l.row]).toEqual(["playing", 77]);
 });
 
@@ -263,16 +197,16 @@ it("a song that cannot play: the timer still ends the evening, and 'this song' i
   const l = await open();
   l.timer.set(15);
   await vi.advanceTimersByTimeAsync(15 * MINUTE - 1000);
-  tube.fail();
+  yt.tube.fail();
   expect(l.news).toBe("passing"); // the next one would come in four seconds
   await minutes(10);
   expect([l.news, l.row]).toEqual(["asleep", 1]);
-  // Go on: once more, because nobody has heard it.
+  // Go on: once more, because nobody has yt.heard it.
   l.wake();
-  await minutes(0);
-  expect([l.news, l.row, tube.asked.at(-1)]).toEqual(["playing", 1, "v1"]);
+  await soon();
+  expect([l.news, l.row, yt.tube.asked.at(-1)]).toEqual(["playing", 1, "v1"]);
   l.timer.set("song");
-  tube.fail();
+  yt.tube.fail();
   await minutes(10);
   expect([l.news, l.row, l.timer.until]).toEqual(["failed", 1, "song"]);
 });
@@ -285,27 +219,27 @@ it("after the end only the visitor goes on: no late word of the player, but Next
     expect(l.news).toBe("asleep");
   };
   await again();
-  tube.fail();
-  tube.block();
+  yt.tube.fail();
+  yt.tube.block();
   await minutes(1);
   expect(l.news).toBe("asleep");
   l.next();
-  await minutes(0);
+  await soon();
   expect([l.news, l.row]).toEqual(["playing", 50]);
   await again();
   l.back();
-  await minutes(0);
+  await soon();
   expect([l.news, l.row]).toEqual(["playing", 1]);
   await again();
   l.play(9);
-  await minutes(0);
+  await soon();
   expect([l.news, l.row]).toEqual(["playing", 9]);
   await again();
   l.toggle();
-  expect([l.news, l.row, tube.asked.at(-1)]).toEqual(["playing", 9, "play"]);
+  expect([l.news, l.row, yt.tube.asked.at(-1)]).toEqual(["playing", 9, "play"]);
   await vi.advanceTimersByTimeAsync(5000);
   l.toggle();
-  expect([l.news, tube.state]).toEqual(["playing", 2]);
+  expect([l.news, yt.tube.state]).toEqual(["playing", 2]);
 });
 
 it("goes with the dock", async () => {

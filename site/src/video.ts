@@ -13,7 +13,7 @@ interface Player {
 }
 interface Api { Player: new (place: HTMLElement, options: object) => Player }
 declare global {
-  interface Window { YT?: Api; onYouTubeIframeAPIReady?: () => void }
+  interface Window { YT?: Api | undefined; onYouTubeIframeAPIReady?: () => void }
 }
 
 /**
@@ -39,7 +39,7 @@ let loading: Promise<Api> | undefined;
 function script(): Promise<Api> {
   if (!loading) {
     loading = new Promise<Api>((done, fail) => {
-      delete window.YT; // what a failed try has left: the script would think that it is already loading
+      window.YT = undefined; // what a failed try has left: the script would think that it is already loading. Its own "var" forbids delete
       window.onYouTubeIframeAPIReady = () => { if (window.YT) done(window.YT); };
       const tag = document.createElement("script");
       tag.src = SCRIPT;
@@ -51,6 +51,17 @@ function script(): Promise<Api> {
   }
   return loading;
 }
+
+/** Waits until somebody looks at the page: before that no new song may begin. */
+const inSight = () => new Promise<void>((done) => {
+  const look = () => {
+    if (document.hidden) return;
+    document.removeEventListener("visibilitychange", look);
+    done();
+  };
+  document.addEventListener("visibilitychange", look);
+  look();
+});
 
 /** One player for all songs of a dock. room: an element that is in sight and that nobody else puts anything into. */
 export class Video {
@@ -65,6 +76,8 @@ export class Video {
   private stuck = false;
   /** Until this time on the clock a video that begins is paused again, once */
   private quiet = 0;
+  /** It has begun while nobody looked at the page. It stands still until they are back */
+  private held = false;
   private closed = false;
   private patience: ReturnType<typeof setTimeout> | undefined;
 
@@ -95,6 +108,7 @@ export class Video {
   /** The end of the sleep timer: a pause that lasts, also if the song would begin or go on by itself a moment later. */
   rest(): void {
     clearTimeout(this.patience);
+    this.held = false;
     this.quiet = this.stuck ? 0 : Date.now() + (this.begun ? QUIET.begun : QUIET.coming);
     this.pause();
   }
@@ -128,8 +142,17 @@ export class Video {
   /** The visitor wants to hear it: if nothing happens for a while, we say so. */
   private wait(): void {
     this.quiet = 0;
+    this.held = false;
     clearTimeout(this.patience);
     this.patience = setTimeout(() => this.say("slow"), PATIENCE);
+  }
+
+  private async hold(): Promise<void> {
+    clearTimeout(this.patience);
+    this.pause();
+    this.held = true;
+    await inSight();
+    if (this.held && !this.closed) this.resume();
   }
 
   private fail(news: News): void {
@@ -149,7 +172,13 @@ export class Video {
     } catch {
       return this.say("away");
     }
-    if (this.closed || this.player) return;
+    const { hidden } = document;
+    if (hidden) {
+      clearTimeout(this.patience);
+      await inSight();
+    }
+    if (this.closed || this.player || this.quiet) return; // quiet: the sleep timer has ended in the meantime. resume() comes here again
+    if (hidden) this.wait();
     const first = this.video;
     const place = document.createElement("div"); // the script puts its frame in the place of this element
     this.room.append(place);
@@ -163,12 +192,14 @@ export class Video {
         },
         onStateChange: ({ data }: { data: number }) => {
           if (data === 1) {
+            const { begun } = this;
             this.begun = true;
             this.over = false;
             if (Date.now() < this.quiet) {
               this.quiet = 0;
               this.pause();
-            } else this.say("playing");
+            } else if (!begun && document.hidden) void this.hold();
+            else this.say("playing");
           } else if (data === 0 && this.begun) {
             this.over = true;
             this.say("ended");
