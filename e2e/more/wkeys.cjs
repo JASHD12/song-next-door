@@ -6,7 +6,8 @@ module.exports = async (kit) => {
 
   const help = (page) => page.getByRole("dialog", { name: "Keyboard" });
   const link = (page) => page.locator(".foot").getByRole("button", { name: "Keyboard" });
-  const gone = (part) => part.waitFor({ state: "detached" });
+  /** Until this panel has left the page. A role would not do: a dialog that has just closed has none any more, but the page hears of it only a moment later. */
+  const gone = (page, which) => page.locator(`dialog.${which}`).waitFor({ state: "detached" });
   /** Until the page has drawn, and a dialog has told that it closed */
   const settled = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 30))));
   /** The help as it can be read: the keys, and what each does */
@@ -31,7 +32,7 @@ module.exports = async (kit) => {
     await help(page).waitFor();
     assert.deepEqual(await written(page), [...EVERYWHERE.slice(0, 3), ...IN_DOCK, EVERYWHERE[3]]);
     await keyboard.press("?");
-    await gone(help(page));
+    await gone(page, "keys");
 
     await keyboard.press("/");
     assert.equal(await search(page).evaluate((box) => box === document.activeElement), true, "/ does not go to the search box");
@@ -74,7 +75,7 @@ module.exports = async (kit) => {
     await dock(page).getByRole("button", { name: "Up next" }).click();
     await upNext(page).locator("li").first().waitFor();
     await dock(page).getByRole("button", { name: "Up next" }).click();
-    await gone(upNext(page));
+    await gone(page, "queue");
     await page.evaluate(() => document.activeElement.blur());
     await keyboard.press("Space");
     assert.equal(await state(page), 2, "the space bar does not pause");
@@ -95,7 +96,7 @@ module.exports = async (kit) => {
     await settled(page);
     assert.deepEqual([await likes(page), await dealt(page)], [[], seen]);
     await keyboard.press("q");
-    await gone(upNext(page));
+    await gone(page, "queue");
 
     await keyboard.press("n");
     await page.waitForFunction(() => window.played.length === 2);
@@ -116,12 +117,12 @@ module.exports = async (kit) => {
     assert(above.y >= 0 && above.y + above.height <= under.y && button.y + button.height <= above.y + above.height, "the help does not end above the dock, or its switch is out of sight");
     await keyboard.press("q");
     await upNext(page).waitFor();
-    await gone(help(page));
+    await gone(page, "keys");
     await keyboard.press("?");
     await help(page).waitFor();
-    await gone(upNext(page));
+    await gone(page, "queue");
     await keyboard.press("/");
-    await gone(help(page));
+    await gone(page, "keys");
     assert.equal(await search(page).evaluate((box) => box === document.activeElement), true, "/ does not lead out of the help");
   }, { sites: [FULL] });
 
@@ -168,7 +169,7 @@ module.exports = async (kit) => {
     assert.equal(await panel(page).count(), 1);
     assert.equal(await help(page).count(), 0);
     await keyboard.press("Escape");
-    await gone(panel(page));
+    await gone(page, "panel");
     await still("behind a panel");
 
     await tap(full(board(page)));
@@ -227,7 +228,7 @@ module.exports = async (kit) => {
     const button = help(page).getByRole("switch", { name: "Use these keys", checked: true });
     assert.equal(await button.evaluate((b) => document.getElementById(b.getAttribute("aria-describedby")).textContent), "They do nothing while you type.");
     await keyboard.press("Escape");
-    await gone(help(page));
+    await gone(page, "keys");
     if (wide) assert.equal(await link(page).evaluate((b) => b === document.activeElement), true, "the reading position was lost");
 
     // Every way out: its own button, its own key, and a tap beside it.
@@ -237,7 +238,7 @@ module.exports = async (kit) => {
       if (out === "button") await tap(help(page).getByRole("button", { name: "Close" }));
       else if (out === "key") await keyboard.press("?");
       else await (wide ? page.mouse.click(4, 4) : page.touchscreen.tap(4, 4));
-      await gone(help(page));
+      await gone(page, "keys");
     }
   }, { sites: BOTH });
 
@@ -254,7 +255,7 @@ module.exports = async (kit) => {
       await settled(page);
       assert.equal(await help(page).count(), 1);
       await tap(help(page).getByRole("button", { name: "Close" }));
-      await gone(help(page));
+      await gone(page, "keys");
     };
     const dead = async () => {
       const seen = await dealt(page);
@@ -295,7 +296,7 @@ module.exports = async (kit) => {
     await tap(help(page).getByRole("switch", { name: "Use these keys", checked: false }));
     await help(page).getByRole("switch", { checked: true }).waitFor();
     await keyboard.press("?");
-    await gone(help(page));
+    await gone(page, "keys");
     await keyboard.press("?");
     await help(page).waitFor();
   });
