@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 import os
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
@@ -76,17 +77,14 @@ def pairs(plays: Plays, s: Settings, of: np.ndarray | None = None) -> tuple[spar
     # Whole listeners, about 300,000 plays at a time, on all processor cores.
     starts = np.flatnonzero(np.r_[True, plays.listener[1:] != plays.listener[:-1]])
     cuts = starts[np.r_[True, np.diff(starts // 300_000) > 0]].tolist() + [len(plays.song)]
-    found = []
-    with ThreadPoolExecutor(os.cpu_count() if of is None else 2) as team:
-        for some in team.map(lambda ab: _pairs_of_some(plays, s, of, *ab), itertools.pairwise(cuts)):
-            found.append(some)
-            if of is not None and len(found) > 1 and sum(len(f[0]) for f in found[1:]) > 20_000_000:
-                found = [_sum(found)]  # the pieces repeat many pairs: adding up early saves memory
+    if of is not None:
+        with ThreadPoolExecutor(2) as team:
+            return _in_little_room(team.map(lambda ab: _pairs_of_some(plays, s, of, *ab), itertools.pairwise(cuts)), plays.songs)
+    with ThreadPoolExecutor(os.cpu_count()) as team:
+        found = list(team.map(lambda ab: _pairs_of_some(plays, s, None, *ab), itertools.pairwise(cuts)))
     pair, weight, count = (np.concatenate(x) for x in zip(*found, strict=True))
-    del found
     size = plays.songs
-    where, shape = ((pair // size).astype(np.int32), (pair % size).astype(np.int32)), (size, size)
-    del pair
+    where, shape = (pair // size, pair % size), (size, size)
     w = sparse.coo_array((weight, where), shape=shape).tocsr()
     n = sparse.coo_array((count, where), shape=shape).tocsr()
     w.sum_duplicates()
@@ -95,6 +93,32 @@ def pairs(plays: Plays, s: Settings, of: np.ndarray | None = None) -> tuple[spar
         w.data[n.data < s.least] = 0
         w.eliminate_zeros()
     return w, n
+
+
+def _in_little_room(found: Iterable[tuple[np.ndarray, np.ndarray, np.ndarray]], size: int, most: int = 4_000_000) -> tuple[sparse.csr_array, sparse.csr_array]:
+    """The same two tables for a hundred million pairs: 40 ranges of pairs, each added up as soon as it holds `most` new ones."""
+    edges, shelves, new = None, [], []
+    for piece in found:
+        if edges is None:
+            edges = np.unique(np.quantile(piece[0], np.linspace(0, 1, 41)[1:-1]).astype(np.int64)) if len(piece[0]) else np.empty(0, np.int64)
+            shelves, new = [[] for _ in range(len(edges) + 1)], [0] * (len(edges) + 1)
+        cut = [0, *np.searchsorted(piece[0], edges).tolist(), len(piece[0])]
+        for k, (a, b) in enumerate(itertools.pairwise(cut)):
+            shelves[k].append(tuple(x[a:b].copy() for x in piece))
+            new[k] += b - a
+            if new[k] > most:
+                shelves[k], new[k] = [_sum(shelves[k])], 0
+    parts = []
+    for k in range(len(shelves)):  # each part is sorted, and so are the parts
+        parts.append(_sum(shelves[k]))
+        shelves[k] = []
+    pair = np.concatenate([p[0] for p in parts])
+    weight, count = (np.concatenate([p[k] for p in parts]) for k in (1, 2))
+    del parts
+    start = np.searchsorted(pair, np.arange(size + 1, dtype=np.int64) * size)
+    to = (pair % size).astype(np.int32)
+    start = start.astype(np.int32)
+    return sparse.csr_array((weight, to, start), shape=(size, size)), sparse.csr_array((count, to.copy(), start.copy()), shape=(size, size))
 
 
 def listeners_per_song(plays: Plays, since: int | None = None) -> np.ndarray:

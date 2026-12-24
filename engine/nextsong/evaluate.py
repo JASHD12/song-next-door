@@ -55,7 +55,8 @@ class Lesson:
         self.recent = listeners_per_song(self.plays, since=split.until - 12)
         self.reach = listeners_per_song(self.plays)
         self.weight, self.count = pairs(self.plays, s, of)
-        self.near = normal(self.weight, self.reach, s)
+        # Songs played near each other help to guess a language. With `of` all languages are known, and the table would be large.
+        self.near = normal(self.weight, self.reach, s) if of is None else sparse.csr_array(self.weight.shape, dtype=np.float32)
         self.language = lang.guess(facts, self.near, singer_language, sure)
         self.popular = popular(self.recent)[:400].tolist()
         self.by_language = popular_in_language(self.recent, self.language)
