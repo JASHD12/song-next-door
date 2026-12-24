@@ -159,8 +159,12 @@ export interface Clips extends Watched {
   track(id: number): Track | undefined;
   /** Apple has answered about this song, or could not be reached. Without a track then, nothing will come, and its room on the page goes. false: the room is kept free */
   answered(id: number): boolean;
-  /** Only the page in sight calls it */
-  want(ids: number[]): void;
+  /**
+   * The page in sight wants these: its song and its cards, six at most. It says so again when they change. The answer ends it, when the page loses sight:
+   * useFocusEffect(useCallback(() => clips.want(ids), [clips, ids])). By then the next page has often asked already, and its songs stay wanted.
+   * A clip whose song is not wanted any more stops
+   */
+  want(ids: number[]): () => void;
   /** Apple number of the song whose clip was started, or 0 */
   readonly playing: number;
   /** Started, but no sound yet */
