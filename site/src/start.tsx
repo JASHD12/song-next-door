@@ -1,10 +1,12 @@
-// The start view: a street of six songs to begin with, and the languages.
+// The start view: a street of six songs to begin with, the languages, and the decades of the largest of them.
 import { useMemo } from "preact/hooks";
-import { languageList, myPage } from "./address.ts";
+import { bestList, chartList, languageList, myPage } from "./address.ts";
+import { Arrow } from "./cards.tsx";
 import { GoingOn } from "./going-on.tsx";
 import type { Library } from "./library.ts";
+import { CHART, type Times } from "./lists.ts";
 import { type Own, rowsOf } from "./mine.ts";
-import type { Page, Shown, View } from "./page.ts";
+import type { Gone, Page, Shown, View } from "./page.ts";
 import { sign } from "./sign.ts";
 import { ROOM, SongLine } from "./song.tsx";
 
@@ -15,10 +17,17 @@ export const OWN: Record<string, string> = {
 /** Their codes on the web, where they differ from ours */
 export const WEB: Record<string, string> = { hr: "bgc", bh: "bho", ra: "raj" };
 
+/** A link led here to something that we do not have */
+const SORRY: Record<Exclude<Gone, "">, string> = {
+  song: "We don't have this song any more.",
+  list: "We don't have songs for this.",
+  chart: "We have no songs from Apple's India chart right now.",
+};
+
 export function Start({ page, view }: { page: Page; view: Extract<View, { at: "start" }> }) {
   return (
     <>
-      {view.gone && <p class="notice" role="alert">{view.gone === "song" ? "We don't have this song any more." : "We don't have songs for this."}</p>}
+      {view.gone && <p class="notice" role="alert">{SORRY[view.gone]}</p>}
       <section aria-labelledby="examples">
         <h2 id="examples">Start with one of these</h2>
         <ul class="houses">{view.songs.map((song) => <li key={song.id}><House page={page} song={song} /></li>)}</ul>
@@ -27,11 +36,22 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
         <h2 id="languages">Or choose a language</h2>
         <ul class="languages">
           {view.languages.map(([code, name]) => (
-            <li key={code}><a {...page.link(languageList(name))}>{OWN[code] && <><span lang={WEB[code] ?? code}>{OWN[code]}</span> </>}<span>{name}</span></a></li>
+            <li key={code}><a {...page.link(languageList(name))}><Language code={code} name={name} /></a></li>
           ))}
         </ul>
       </section>
+      {/* <wtaste> not on the visitor's own pages, which have a way there themselves */}
+      {page.view.at === "start" && <p class="or"><a {...page.link(myPage("taste"))}>Or start with singers you like</a></p>}
+      {/* </wtaste> */}
       {/* <wdecades> below what is there: the best of ten years, and the chart */}
+      {view.times.length > 0 && (
+        <section aria-labelledby="times">
+          <h2 id="times">Or go back in time</h2>
+          <ul class="times">{view.times.map((times, i) => <li key={times.code} class={`wall c${TIMES[i] ?? 0}`}><Street page={page} {...times} /></li>)}</ul>
+        </section>
+      )}
+      {/* Its room is there from the start: the songs of the chart come late, and then nothing may move */}
+      <p class="chart">{page.onChart.length > 0 && <a {...page.link(chartList)}>{CHART}<Arrow /></a>}</p>
       {/* </wdecades> */}
       {/* Below that, and only once the songs are open: what depends on this device */}
       {page.lib && page.own && <GoingOn page={page} lib={page.lib} own={page.own} />}
@@ -41,6 +61,22 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
     </>
   );
 }
+
+/** Its name in its own letters, and in English */
+const Language = ({ code, name }: { code: string; name: string }) => <>{OWN[code] && <><span lang={WEB[code] ?? code}>{OWN[code]}</span> </>}<span>{name}</span></>;
+
+/** The walls of the languages with decades, one after the other */
+const TIMES = [3, 0, 2, 5];
+
+/** A language, and a painted door for each of its decades */
+const Street = ({ page, code, name, decades }: Times & { page: Page }) => (
+  <>
+    <h3><Language code={code} name={name} /></h3>
+    <ul>
+      {decades.map((decade) => <li key={decade}><a {...page.link(bestList(code, decade))}><span><span class="unseen">{name} songs of the </span>{decade}s</span></a></li>)}
+    </ul>
+  </>
+);
 
 function House({ page, song }: { page: Page; song: Shown }) {
   const { title, film, singers } = song.facts;
