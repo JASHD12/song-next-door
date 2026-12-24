@@ -1,0 +1,280 @@
+// What the parts of the app promise each other, so that they can be built side by side. Types only.
+// The file named above an interface exports the real version. Pages and components get all of them from useApp() in app-context.tsx.
+import type { Card, Library, Track } from "./shared.ts";
+
+/** Names a song in everything we store. "a:1635014240" is a listed song with its Apple song number, "o:k3x9m2p7qa" an artist song with our own id. Never a row. */
+export type Key = `a:${number}` | `o:${string}`;
+
+/** A song as it was when it was stored. It stays readable when the song leaves our list. */
+export interface Kept {
+  key: Key;
+  title: string;
+  /** Main singer first. For artist songs: the artists */
+  singers: string[];
+  film: string;
+  /** 0: unknown */
+  year: number;
+  /** Language code, "" for others */
+  language: string;
+}
+
+/** Everything that changes tells its watchers, after the change. The answer ends it. useWatch() in app-context.tsx draws a component again. */
+export interface Watched { watch(tell: () => void): () => void }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// src/store/store.ts: openStore(name = "library.db", now = Date.now): Promise<Store>. Section 5 of HANDOVER-APP.md
+
+export interface Playlist { id: number; name: string; /** Milliseconds */ made: number; /** How many songs */ count: number }
+
+/** The names in the table `settings`. "welcome": "done" after the first start. "question": the time of the last "No answer" to section 7.5 */
+export type Setting = "welcome" | "languages" | "usual_app" | "visit" | "list" | "chart" | "send" | "send_plays" | "question" | "save_data" | "player";
+
+export interface Store extends Watched {
+  /** These two answer at once, from memory: rows and cards are drawn with them */
+  isLiked(key: Key): boolean;
+  setting(name: Setting): string | undefined;
+  /** null deletes it */
+  set(name: Setting, value: string | null): Promise<void>;
+
+  like(song: Kept): Promise<void>;
+  unlike(key: Key): Promise<void>;
+  /** Newest first */
+  likes(): Promise<Kept[]>;
+  skip(song: Kept): Promise<void>;
+  /** Skipped in the past 30 days */
+  skips(): Promise<Key[]>;
+  /** The page of a listed song was opened, or an artist song began to play */
+  heard(song: Kept): Promise<void>;
+  /** Newest first, 200 at most */
+  history(): Promise<Kept[]>;
+  clearHistory(): Promise<void>;
+
+  /** Newest first */
+  playlists(): Promise<Playlist[]>;
+  playlist(id: number): Promise<{ playlist: Playlist; songs: Kept[] } | null>;
+  makePlaylist(name: string): Promise<number>;
+  renamePlaylist(id: number, name: string): Promise<void>;
+  deletePlaylist(id: number): Promise<void>;
+  /** At the end. Nothing happens if the song is already in it */
+  addTo(id: number, song: Kept): Promise<void>;
+  takeOut(id: number, key: Key): Promise<void>;
+  /** To this place in the playlist, 0 for the first */
+  move(id: number, key: Key, place: number): Promise<void>;
+
+  /** The text of the file of "Save my library" */
+  save(): Promise<string>;
+  /** Only adds. false: this is not a saved library, and nothing has changed */
+  restore(text: string): Promise<boolean>;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// src/songs/songs.ts: new PhoneSongs({ store, disk, site, fetch, now, rest }). Section 6 of HANDOVER-APP.md
+
+/** The cache folder. The real one is src/songs/disk.ts, the pretend one src/test/disk.ts. Paths look like "next/<version>/12.json" */
+export interface Disk {
+  /** null: there is no such file */
+  read(path: string): Promise<string | null>;
+  write(path: string, text: string): Promise<void>;
+  move(from: string, to: string): Promise<void>;
+  remove(path: string): Promise<void>;
+  list(folder: string): Promise<string[]>;
+}
+
+export interface Found { /** Rows, five at most */ songs: number[]; /** of: Apple number of one song of the film */ films: { name: string; of: number }[]; singers: string[] }
+
+export interface Songs extends Watched {
+  /** null until the songs are open. Rows stay the same while the app runs, except in the change-over of section 6.2, which tells the watchers */
+  readonly lib: Library | null;
+  readonly version: string;
+  /** Opens the newest complete list on the phone. Then, in the background, looks for a newer one and for chart songs */
+  open(): Promise<void>;
+  /** Sees to it that these rows have their next songs: the real list, or after five seconds a stand-in. Never fails */
+  next(rows: number[]): Promise<void>;
+  /** Were the next songs of this row worked out on the phone, because the list did not come? Votes on such cards are never sent */
+  standIn(row: number): boolean;
+  /** For the search page. Empty while lib is null */
+  find(text: string): Found;
+  /** undefined: not in our list, or not any more */
+  rowOf(key: Key): number | undefined;
+  keyOf(row: number): Key;
+  kept(row: number): Kept;
+  /** The row of the song with this Apple number. Chart songs come late, so it waits for them, three seconds at most. undefined: we do not have it */
+  wait(id: number): Promise<number | undefined>;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// src/visit.ts: new PhoneVisit({ songs, store, now, random, uuid }). Section 6.6 of HANDOVER-APP.md
+
+/** Where a song was opened from. After four hours without a tap all of them start a new visit, except "card" and "home" */
+export type From = "search" | "list" | "playlist" | "link" | "card" | "home";
+
+export interface Dealt { cards: Card[]; /** false: a list behind them was a stand-in, so votes on them are not sent */ real: boolean }
+
+export interface Visit extends Watched {
+  /** Rows, newest last */
+  readonly rows: number[];
+  /** New at every start of the app and with every new visit. Never stored */
+  readonly sid: string;
+  /** The page of this song opens. It becomes the newest of the visit */
+  opened(row: number, from: From): void;
+  /** Like and Skip on a card. The store is told by the visit, not by the page */
+  liked(row: number): void;
+  skipped(row: number): void;
+  /** Five cards after the newest song of the visit. An earlier page calls opened(row, "card") before its "Five more" */
+  deal(): Promise<Dealt>;
+  /** Home's five songs. They do not count as shown, and stay the same until the newest song of the visit changes */
+  home(): Promise<Card[]>;
+  /** Any tap in the app keeps the visit alive */
+  tap(): void;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// src/apple/switches.ts, src/apple/clips.ts, src/apple/votes.ts. Sections 7.3 to 7.6 of HANDOVER-APP.md
+
+export interface Switches extends Watched {
+  /** A yes from /app.json that is less than an hour old. Built in: false */
+  readonly clips: boolean;
+  /** This build is older than `oldest`: Home says "Please update the app" */
+  readonly old: boolean;
+  /** At every start, and when a song page opens. Asks only if the last answer is more than an hour old */
+  ask(): Promise<void>;
+}
+
+export interface Clips extends Watched {
+  /** Apple's link, cover and clip of the song with this Apple number. Nothing while clips are switched off */
+  track(id: number): Track | undefined;
+  /** Only the page in sight calls it */
+  want(ids: number[]): void;
+  /** Apple number of the song whose clip was started, or 0 */
+  readonly playing: number;
+  /** Started, but no sound yet */
+  readonly waiting: boolean;
+  start(id: number): void;
+  /** Its page lost sight, a panel opened, the app left the screen */
+  stop(): void;
+}
+
+export interface Vote { kind: "like" | "skip" | "clip" | "open"; /** Rows: the song on the page, and the card's song */ from: number; to: number; /** Place of the card, 1 to 5 */ card: number; src: Card["src"]; /** Dealt.real */ real: boolean }
+export interface Votes {
+  /** Sends nothing without a yes to the question of section 7.5, nor for cards dealt with a stand-in list */
+  send(vote: Vote): void;
+}
+
+// Components of src/apple/parts.tsx. Without a good badge link, or with clips off, Cover and Listen draw nothing at all:
+//   <Cover id={number} title={string} size={number} />
+//   <Listen id={number} title={string} wall={number} onClip={() => void} onBadge={() => void} />      clip button, badge, "provided courtesy of iTunes"
+//   <OpenFull song={Kept} wall={number} onOpen={() => void} />                                         "Open the full song", with its panel
+//   <Question onAnswer={() => void} />                                                                  the text and the two buttons of section 7.5
+//   <UsualApp value={string | undefined} onChange={(name) => void} />                                   the choice of Welcome and Settings
+
+// ---------------------------------------------------------------------------------------------------------------------
+// src/player/artists.ts, src/player/player.ts. Sections 8 and 9.1 of HANDOVER-APP.md
+
+export interface ArtistSong {
+  /** Ten characters, a to z and 0 to 9 */
+  id: string;
+  title: string;
+  artists: string[];
+  language: string;
+  year: number;
+  seconds: number;
+  explicit: boolean;
+  /** File names. cover "": there is none */
+  high: string;
+  low: string;
+  cover: string;
+  /** Number in the register of permissions */
+  proof: string;
+}
+
+/** All artist songs. Empty while the player is switched off (`extra.player` in app.config.ts) or there is no catalogue */
+export interface Artists extends Watched {
+  readonly songs: ArtistSong[];
+  open(): Promise<void>;
+  find(text: string): ArtistSong[];
+  of(key: Key): ArtistSong | undefined;
+  kept(song: ArtistSong): Kept;
+  /** Full address of its cover, "" for none */
+  cover(song: ArtistSong): string;
+}
+
+export interface Playing { key: Key; title: string; artist: string; cover: string; playing: boolean; waiting: boolean; /** Seconds */ at: number; length: number; /** "" or what to say */ error: string }
+
+export interface Player extends Watched {
+  /** false: no "Play", no mini-player, no artist song anywhere */
+  readonly on: boolean;
+  /** null: nothing was started yet, on this phone */
+  readonly now: Playing | null;
+  /** What comes after it, in order */
+  readonly queue: ArtistSong[];
+  readonly shuffled: boolean;
+  readonly repeat: "none" | "all" | "single";
+  /** Minutes that are left, "song" for the end of the song, null for off */
+  readonly sleep: number | "song" | null;
+  /** Takes only the artist songs out of `list`, and begins with `first` */
+  play(list: Key[], first?: Key): void;
+  toggle(): void;
+  pause(): void;
+  next(): void;
+  previous(): void;
+  seek(seconds: number): void;
+  retry(): void;
+  playNext(key: Key): void;
+  addToQueue(key: Key): void;
+  takeOut(place: number): void;
+  move(from: number, to: number): void;
+  shuffle(on: boolean): void;
+  setRepeat(mode: "none" | "all" | "single"): void;
+  setSleep(after: number | "song" | null): void;
+}
+
+// Components: <MiniPlayer /> in src/player/mini.tsx, <PlayerPage /> in src/player/page.tsx, <ArtistSongPage id={string} /> in src/player/song-page.tsx,
+//   <ArtistShelf /> in src/player/shelf.tsx: "Full songs by artists" on Home
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Components of src/parts/. Section 7.7 of HANDOVER-APP.md. All sizes in dp, everything that can be tapped at least 48 by 48.
+//   theme.ts       useTheme(): Theme
+//   paint.ts       wallsOf(songs: (number | Key | Kept)[], lib: Library | null): number[]   one Paint for the whole run of the app. Artist songs: the sum of the letters of their id, modulo 6
+//   words.tsx      <Heading level={1 | 2 | 3}>, <Body>, <Quiet>                             props of Text
+//   button.tsx     <Button label={string} onPress kind="yellow" | "plain" | "wall" | "quiet" wall={number} disabled selected hint={string} icon={IconName} />
+//   icon.tsx       <Icon name={IconName} size colour />                                     drawn by us with views, or text signs of the phone's own font
+//   sign.tsx       <Sign title={string} room={number} colour />                             a painted title
+//   tile.tsx       <Tile title={string} wall={number} size={number} />
+//   screen.tsx     <Screen title={string} back={boolean} head="yellow" | "plain" scroll={boolean}>    the frame of a page, with the safe areas of the phone
+//   panel.tsx      <Panel title={string} onClose={() => void}>                              covers the whole screen, Android's Back closes it
+//   row.tsx        <SongRow song={Kept} facts={string[]} wall={number} onPress={() => void} />         tile, title, facts, heart when liked, and its menu
+//   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress }[]} />          Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue"
+//   card.tsx       <SongCard row={number} from={number} card={Card} place={number} wall={number} real={boolean} />      a whole card of the song page, votes included
+//   add.tsx        <AddToPlaylist song={Kept} onClose={() => void} />                       the panel with the playlists and "New playlist"
+
+export interface Theme {
+  dark: boolean;
+  page: string; text: string; quiet: string;
+  line: string; card: string; soft: string;
+  yellow: string; onYellow: string;
+  /** Text on a wall */
+  onWall: string;
+  /** Colours of wall 0 to 5, and of its foot for the buttons */
+  wall(n: number): string;
+  foot(n: number): string;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// src/app-context.tsx: <AppProvider app={App}>, useApp(): App, useWatch(...things: Watched[]): void
+// src/start.ts: makeApp(): Promise<App>, the real one. src/test/pretend.tsx: pretendApp(changes?: Partial<App>): Promise<App>, for tests of pages,
+//   with the nine made-up songs of site/test/small.ts, everything in memory, no network, no sound.
+
+export interface App {
+  store: Store;
+  songs: Songs;
+  visit: Visit;
+  switches: Switches;
+  clips: Clips;
+  votes: Votes;
+  artists: Artists;
+  player: Player;
+  /** "" while the website has no address: then there is no Share button */
+  site: string;
+  /** Opens the phone's share window with the website's address of the song. src/share.ts */
+  share(song: Kept): void;
+}
