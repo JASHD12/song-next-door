@@ -186,6 +186,9 @@ describe("finding the songs", () => {
     return n;
   }
 
+  /** Milliseconds. These measure 5,000 lines each, which takes a busy machine longer than the usual 5 seconds */
+  const SLOW = 60_000;
+
   it("finds nearly all of 500 songs in ten ways of writing, and takes less than 1 in 100 for another one", async () => {
     const total = { right: 0, unsure: 0, wrong: 0, missing: 0 };
     for (const way of Object.keys(WAYS)) {
@@ -197,7 +200,7 @@ describe("finding the songs", () => {
     }
     if (process.env.MEASURE) console.log("all", total);
     expect(total.wrong).toBeLessThan(20);
-  });
+  }, SLOW);
 
   it("takes no other song for one that we do not have: less than 1 in 100", async () => {
     const less = await openLibrary({ ...file, songs: file.songs.filter((_, row) => !picked.has(row)) });
@@ -206,7 +209,7 @@ describe("finding the songs", () => {
       if (process.env.MEASURE) console.log("without it:", way, n);
       expect(n.wrong, way).toBeLessThan(5);
     }
-  });
+  }, SLOW);
 
   it("takes no original for its remix, cover, live version or version in another language", async () => {
     const plain = songs.filter(({ title }) => !/mix|mashup|version|live|lo-?fi|male|unplugged|acoustic|theme|instrumental|reprise|score|intro/i.test(title));

@@ -134,7 +134,7 @@ export function songsLike(songs: Kept[], text: string): Kept[] {
 // The list
 
 /** An artist song that was taken back, or any while the player is switched off. Before the catalogue is open we cannot know, and say nothing */
-const isGone = ({ key }: Kept, { artists, player }: App) => key.startsWith("o:") && (!player.on || (artists.read && !artists.of(key)));
+const isGone = ({ key }: Kept, { artists, player }: App) => key.startsWith("o:") && (!player.on || (!artists.of(key) && artists.songs.length > 0));
 
 /** What stands under a title: the same as in every other list. For a song that has left our list, what was stored with it has to do */
 export function factsFor(song: Kept, app: App): string[] {

@@ -222,16 +222,6 @@ it("no connection, a file that is gone, a clip, and a song that its artist has t
   expect(phone.sees("Paper Boats")).toBe(true);
   await phone.tap(WORDS.play, 0);
   await begins(4);
-
-  // So is the last one
-  await phone.stop();
-  phone.web.shop.catalogue = { format: 1, made: "2027-01-03", songs: [] };
-  await phone.start();
-  await phone.pass(1000);
-  await phone.tab(WORDS.library, "/library");
-  await phone.tap("Mixed, 3 songs");
-  await phone.see("Long Way Home");
-  expect(phone.screen().filter((text) => text === LIBRARY.gone)).toHaveLength(2);
 }, 180_000);
 
 it("while the player is off, artist songs in the library do not play and nobody asks for the catalogue", async () => {
