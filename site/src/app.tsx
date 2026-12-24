@@ -45,7 +45,7 @@ export function App({ page }: { page: Page }) {
       <header class={start ? "top start" : "top"}>
         <a class="brand" {...page.link("/")}><Brand /></a>
         {start && <h1 id="title" tabIndex={-1}><Sentences text={LINE} /></h1>}
-        <Search page={page} />
+        <Search key={page.forgotten} page={page} />
         <Yours {...page.link(myPage("songs"))} here={view.at === "my"} />
       </header>
       <main>
