@@ -1,11 +1,18 @@
 // What the app's own files get for "react-native" in the browser: react-native-web, which here says that it is Android and lets text grow
 // as a phone does. Everything else in the page sees the plain react-native-web.
 import { createContext, createElement, forwardRef, useContext, useSyncExternalStore } from "react";
+import { Asset } from "expo-asset";
 import * as Web from "react-native-web";
 
 export * from "react-native-web";
 
 const { look } = globalThis;
+
+// What react-native-web does not know, or complains about
+const nothing = () => {};
+export const Image = Object.assign(forwardRef((props, ref) => createElement(Web.Image, { ...props, ref })), Web.Image, { resolveAssetSource: (file) => (file?.uri ? file : { uri: Asset.fromModule(file).uri }) });
+export const AccessibilityInfo = { ...Web.AccessibilityInfo, sendAccessibilityEvent: nothing, announceForAccessibilityWithOptions: nothing, isBoldTextEnabled: async () => false };
+export const BackHandler = { addEventListener: () => ({ remove: nothing }), exitApp: nothing };
 
 export const Platform = { ...Web.Platform, OS: "android", Version: 36, select: (of) => ("android" in of ? of.android : "native" in of ? of.native : of.default) };
 
