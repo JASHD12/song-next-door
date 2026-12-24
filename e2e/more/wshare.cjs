@@ -42,6 +42,7 @@ module.exports = async (kit) => {
   const stored = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), KEY);
   const button = (page, name) => page.getByRole("button", { name, exact: true });
   const all = { sites: kit.BOTH };
+  const { FULL, dock, agree, plays } = kit;
 
   await test(37, "a shared list opens on another phone in the same order, and our server never hears of it", async ({ base, size, tap, page: first }) => {
     const server = await listener(base);
@@ -214,4 +215,20 @@ module.exports = async (kit) => {
     await says(page, "None of these songs is on this site now. Start with another one:");
     await fine({ page, size }, "a list without a song of ours");
   });
+
+  await test("37e", "YouTube never hears on which page a song plays, nor what stands in a shared list", async ({ page, base, tubes, tap }) => {
+    const list = [KESARIYA, TUM_HI_HO];
+    const link = linkOf(NAME, list);
+    await page.goto(base + link);
+    await tap(button(page, "Play all"));
+    await agree(page, tap);
+    await plays(page, { id: KESARIYA, name: "Kesariya" });
+    const told = tubes.filter((url) => url.includes("/embed/"));
+    assert.deepEqual(told.map((url) => new URL(url).searchParams.get("forigin")), [`${base}/`]);
+    // The address is as it was, so that the list survives a reload and Back.
+    assert.equal(await page.evaluate(() => location.href), base + link);
+    await tap(button(dock(page), "Close"));
+    await page.reload();
+    await says(page, "2 songs");
+  }, { sites: [FULL] });
 };

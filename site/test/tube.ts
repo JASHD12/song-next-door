@@ -95,7 +95,8 @@ beforeEach(() => {
     if (!yt.late) yt.come();
   };
   vi.stubGlobal("window", window);
-  vi.stubGlobal("location", { origin: "https://example.org" });
+  vi.stubGlobal("location", { origin: "https://example.org", href: "https://example.org/" });
+  vi.stubGlobal("history", { state: null, replaceState: () => {} });
   vi.stubGlobal("addEventListener", () => {});
   vi.stubGlobal("document", {
     get hidden() { return yt.hidden; }, activeElement: null, body: null, getElementById: () => null,
