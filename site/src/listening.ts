@@ -27,6 +27,8 @@ const BEGUN = 5;
 const READ = 4000;
 /** So many failures in a row, and we stop */
 const FAILS = 3;
+/** As long as this is the last word about it, a song can be paused. "": it is still on its way. blocked, slow: playVideo may start it */
+const TOGGLES = new Set<Listening["news"]>(["", "playing", "blocked", "slow"]);
 
 export class Listening {
   /** For each row its video at YouTube, "" for none. null while the list is on its way */
@@ -139,6 +141,11 @@ export class Listening {
     else this.video?.again();
   }
 
+  /** Pauses the song, or goes on with it where it was. Not when it failed, or when nothing is left to play: then a pause would mean nothing. */
+  toggle(): void {
+    if (this.open && !this.asks && TOGGLES.has(this.news)) this.video?.toggle();
+  }
+
   /** "Keep playing": our picks go on when the visitor's own songs are over. */
   keep(on: boolean): void {
     this.mine.keep = on;
@@ -186,6 +193,28 @@ export class Listening {
     saveMine(this.mine);
     this.host.tell();
   }
+
+  // Each part of the site adds its methods and fields between the two lines with its own name.
+
+  // <wmine>
+
+  // </wmine>
+
+  // <wplay>
+
+  // </wplay>
+
+  // <wradio>
+
+  // </wradio>
+
+  // <wsleep>
+
+  // </wsleep>
+
+  // <wkeys>
+
+  // </wkeys>
 
   /** Plays the song at which this queue stands. */
   private go(queue: Q.Queue): void {
