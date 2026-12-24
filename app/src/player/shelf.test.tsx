@@ -1,7 +1,8 @@
 // "Full songs by artists" on Home: test 41, and what a tap on a house does
-import { expect, it } from "@jest/globals";
+import { expect, it, jest } from "@jest/globals";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Dimensions, StyleSheet } from "react-native";
+import { TWICE } from "../parts/taps.ts";
 import { ARTIST_SONGS, pretendApp, show } from "../test/pretend.tsx";
 import { ArtistShelf } from "./shelf.tsx";
 
@@ -31,9 +32,12 @@ it("a tap plays the song, and those after it follow. A second tap pauses it", as
   await fireEvent.press(button("Play Night Song by Farah"));
   expect([app.player.now?.title, app.player.queue.map(({ title }) => title)]).toEqual(["Night Song", ["Morning Song"]]);
   expect(screen.getByRole("button", { name: "Pause Night Song by Farah", selected: true })).toBeTruthy();
-  await act(async () => { app.player.seek(30); });
+  await fireEvent.press(button("Pause Night Song by Farah")); // the second half of a double tap
+  expect(app.player.now?.playing).toBe(true);
+  await act(async () => { app.player.seek(30); jest.advanceTimersByTime(TWICE); });
   await fireEvent.press(button("Pause Night Song by Farah"));
   expect(app.player.now).toMatchObject({ title: "Night Song", playing: false, at: 30 });
+  await act(async () => { jest.advanceTimersByTime(TWICE); });
   await fireEvent.press(button("Play Night Song by Farah"));
   expect(app.player.now).toMatchObject({ title: "Night Song", playing: true, at: 30 });
 });

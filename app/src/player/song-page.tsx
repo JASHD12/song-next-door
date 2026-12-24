@@ -11,6 +11,7 @@ import { wallsOf } from "../parts/paint.ts";
 import { inRow, SongRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
 import { ROOM, Sign } from "../parts/sign.tsx";
+import { useOnce } from "../parts/taps.ts";
 import { GAP, PAD, useTheme } from "../parts/theme.ts";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { MAIL } from "../settings.ts";
@@ -35,6 +36,7 @@ function Here({ song }: { song: ArtistSong }) {
   const key = keyOf(song);
   const kept = artists.kept(song);
   const wide = useWide();
+  const once = useOnce();
   const [adding, setAdding] = useState(false);
   const [wall = 0] = wallsOf([key], songs.lib);
   const words = { color: theme.onWall };
@@ -50,7 +52,7 @@ function Here({ song }: { song: ArtistSong }) {
   }).filter(({ theirs }) => theirs.length);
 
   const here = now?.key === key ? now : null;
-  const play = () => tapSong(player, [key, ...more.flatMap(({ theirs }) => theirs.map(keyOf))], key);
+  const play = () => once(key, () => tapSong(player, [key, ...more.flatMap(({ theirs }) => theirs.map(keyOf))], key));
   return (
     <Screen title="" back head="wall" wall={wall}>
       <View style={{ backgroundColor: theme.wall(wall) }}>
@@ -78,7 +80,7 @@ function Here({ song }: { song: ArtistSong }) {
           {theirs.map((other) => (
             <SongRow
               key={other.id} song={artists.kept(other)} facts={[other.artists.join(", "), other.year ? String(other.year) : ""].filter(Boolean)} wall={wallsOf([keyOf(other)], songs.lib)[0] ?? 0}
-              onPress={() => tapSong(player, theirs.map(keyOf), keyOf(other))} extra={[{ label: PLAYER.about, onPress: () => openSong(keyOf(other), "list") }]}
+              onPress={() => once(keyOf(other), () => tapSong(player, theirs.map(keyOf), keyOf(other)))} extra={[{ label: PLAYER.about, onPress: () => openSong(keyOf(other), "list") }]}
             />
           ))}
         </View>

@@ -382,6 +382,22 @@ describe("test 37: the sleep timer", () => {
     expect([player.sleep, player.now?.playing]).toEqual([null, true]);
   });
 
+  it("one that ran out during a long pause does not stop a start by the lock screen. After a call that nobody took it does", () => {
+    begun();
+    player.setSleep(15);
+    sound.headphonesOut();
+    here.time.now += 60 * 60_000;
+    sound.lockScreenPlay(true);
+    sound.runs(1);
+    expect([player.sleep, both()]).toEqual([null, "One playing, then Two Three Four Five"]);
+    player.setSleep(15);
+    here.time.now += 14.8 * 60_000;
+    sound.call();
+    here.time.now += 40_000;
+    sound.hangUp();
+    expect([player.sleep, both()]).toEqual([null, "One paused, then Two Three Four Five"]);
+  });
+
   it("at the end of the song the phone has nothing more to play, and the next song waits, paused", () => {
     begun(ALL, key(2));
     player.setRepeat("all");
@@ -472,6 +488,24 @@ describe("test 38: a song that cannot be played", () => {
 });
 
 describe("test 39: clips, calls and other sounds", () => {
+  it("a song that the lock screen or a headset starts stops the clip too", () => {
+    begun();
+    here.clips.start(1002);
+    sound.lockScreenPlay(true);
+    expect([both(), here.clips.playing]).toEqual(["One playing, then Two Three Four Five", 0]);
+  });
+
+  it("a song that turns out to be gone after a pause makes way for the next one in silence, and the clip goes on", () => {
+    begun();
+    here.clips.start(1002);
+    sound.gone();
+    expect(player.now).toMatchObject({ title: "Two", playing: false, waiting: false, at: 0, error: "" });
+    expect([sound.playing, sound.loads, here.clips.playing]).toEqual([false, 1, 1002]);
+    player.toggle();
+    sound.runs(1);
+    expect(both()).toBe("Two playing, then Three Four Five");
+  });
+
   it("a clip pauses the song, and it stays paused after the clip. A song stops the clip", () => {
     begun();
     here.clips.start(1002);

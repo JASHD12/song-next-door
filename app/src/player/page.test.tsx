@@ -143,6 +143,19 @@ describe("the bar", () => {
 describe("the queue", () => {
   const titles = (player: { queue: { title: string }[] }) => player.queue.map(({ title }) => title);
 
+  it("a double tap counts once, although by then another song stands under the finger", async () => {
+    const { player } = await page();
+    player.queue = [ARTIST_SONGS[1]!, ARTIST_SONGS[2]!, ARTIST_SONGS[1]!];
+    await act(async () => { player.tell(); });
+    const first = (name: RegExp) => fireEvent.press(screen.getAllByRole("button", { name })[0]!);
+    await first(/^Remove/);
+    await first(/^Remove/);
+    expect(titles(player)).toEqual(["Morning Song", "Night Song"]);
+    await soon(TWICE);
+    await first(/^Remove/);
+    expect(titles(player)).toEqual(["Night Song"]);
+  });
+
   it("a tap goes on from that song", async () => {
     const { player } = await page();
     await press("Play Morning Song by Gopal");
