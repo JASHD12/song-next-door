@@ -22,11 +22,12 @@ async function step(page, words) {
   else if (wish === "wait") await page.waitForTimeout(Number(number));
   else if (wish === "scroll") await page.evaluate((by) => { for (const box of globalThis.scrollers()) box.scrollTop += by; }, Number(number));
   else {
-    // What lies on top comes last in the page
-    const there = (exact) => page.getByLabel(name, { exact }).or(page.getByPlaceholder(name, { exact })).or(page.getByText(name, { exact })).filter({ visible: true }).last();
-    const it = (await there(true).count()) ? there(true) : there(false);
-    if (typed === undefined) await it.click({ timeout: 4000 });
-    else await page.getByLabel(name).or(page.getByPlaceholder(name)).and(page.locator("input, textarea")).filter({ visible: true }).last().fill(typed, { timeout: 4000 });
+    // In the panel that lies on top, if there is one
+    const panels = page.locator("[aria-modal=true]").filter({ visible: true });
+    const top = (await panels.count()) ? panels.last() : page.locator("#root");
+    const there = (exact) => top.getByLabel(name, { exact }).or(top.getByPlaceholder(name, { exact })).or(top.getByText(name, { exact })).filter({ visible: true }).first();
+    if (typed === undefined) await ((await there(true).count()) ? there(true) : there(false)).click({ timeout: 4000 });
+    else await top.getByLabel(name).or(top.getByPlaceholder(name)).and(top.locator("input, textarea")).filter({ visible: true }).first().fill(typed, { timeout: 4000 });
   }
   await page.waitForTimeout(450);
 }
@@ -57,7 +58,7 @@ async function pictures(browser, base, address, asked, said) {
   await context.addInitScript((look) => {
     if (!localStorage.getItem("look")) localStorage.setItem("look", JSON.stringify(look));
     // The boxes that scroll up and down and are in sight, the largest last
-    globalThis.scrollers = () => [...document.querySelectorAll("#root *, #root ~ div:not(#look) *")].filter((box) => box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY) && box.clientHeight > 200 && box.checkVisibility({ visibilityProperty: true }) && !box.closest("[aria-hidden=true]")).slice(-1);
+    globalThis.scrollers = () => [...([...document.querySelectorAll("[aria-modal=true]")].at(-1) ?? document.querySelector("#root")).querySelectorAll("*")].filter((box) => box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY) && box.clientHeight > 200 && box.checkVisibility({ visibilityProperty: true }) && !box.closest("[aria-hidden=true]")).slice(-1);
   }, { text: asked.text, clips: asked.clips, offline: asked.offline, old: asked.old, library: asked.library });
   const page = await context.newPage();
   const say = (words) => { const line = `${address}: ${words.replace(/\s+/g, " ").slice(0, 260)}`; if (!said.includes(line)) said.push(line); };
