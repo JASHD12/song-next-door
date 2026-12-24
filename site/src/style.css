@@ -428,7 +428,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* <wyour> */
 /* The row of the last likes on the start view */
 .number:not(.wall) { background: var(--soft); }
-.home .door { width: 1.35rem; margin: 0; align-self: end; fill: var(--yellow); }
+.home .door { grid-area: auto; width: 1.35rem; margin: 0; align-self: end; justify-self: center; fill: var(--yellow); }
 .home .frame { fill: var(--ink); }
 
 /* Liked songs, and lately played. Each song with the way to take it out beside it. Its facts are one line, because there is less room */
@@ -440,6 +440,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 .mine span.line .facts > span { display: block; } /* a song that we do not have: what is missing is not cut off */
 .mine .early { visibility: hidden; }
 .mine li > button { flex: none; min-width: 5.25rem; min-height: 2.75rem; margin-inline-end: var(--pad); padding: 0 .5rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-size: .95rem; font-weight: 600; }
+.send { margin-top: var(--gap); }
 .mine .gone { color: var(--quiet); }
 .mine .gone .name { text-decoration: line-through; }
 .mine .gone .number { background: var(--soft); color: inherit; }
@@ -456,7 +457,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* "Your songs": the two large houses. Their names do not grow beyond what fits on a wall of 17rem */
 .board .button { margin-top: .75rem; border-color: var(--on-yellow); background: var(--on-yellow); color: var(--yellow); }
 .board > p:empty { margin: 0; }
-.board > .says { font-weight: 700; }
+.board > .told { font-weight: 700; }
 .pair { margin-top: var(--gap); }
 .pair li { min-width: 0; }
 .pair .house { --beside: max(2 * var(--pad), 100cqi - 17rem); grid-template-columns: minmax(0, 1fr) auto; min-height: 9.5rem; }
@@ -471,9 +472,10 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 .copies { margin-top: 1.5rem; padding: 1rem var(--pad) 1.5rem; border-top: 1px solid var(--line); }
 main > .copies > h2 { padding: 0; }
 .copies p { max-width: 44rem; margin: .35rem 0 .75rem; color: var(--quiet); }
-.copies .answers + * { margin-top: 1rem; }
-.copies .says { color: var(--ink); font-weight: 600; }
-.copies .says:empty { margin: 0; }
+.steps { display: flex; flex-wrap: wrap; gap: .5rem; }
+.steps + * { margin-top: 1rem; }
+.copies .told { color: var(--ink); font-weight: 600; }
+.copies .told:empty { margin: 0; }
 @media (min-width: 72rem) {
   .last { grid-template-columns: repeat(4, 1fr); }
   .houses.pair { grid-template-columns: 1fr 1fr; }
@@ -697,32 +699,6 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 /* </wresume> */
 
 /* <wimport> */
-/* A list from another app: what the visitor pastes, and what we have found */
-.paste { max-width: 44rem; padding: 1rem var(--pad); }
-.paste h2 { padding: 0; font-size: 1.6rem; }
-.paste > label { font-weight: 600; }
-.paste p:empty { display: none; }
-.paste > * + * { margin-top: .75rem; }
-.paste [role="alert"] { font-weight: 600; }
-.paste textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .75rem; resize: vertical; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; }
-.paste ::placeholder { color: var(--quiet); opacity: 1; }
-.small-print { color: var(--quiet); font-size: .9rem; }
-.bring section > h2 { padding-block: .9rem .5rem; }
-.every { margin: 0 var(--pad) .75rem; }
-.which { display: grid; gap: var(--gap); }
-.which li { min-width: 0; padding: .75rem var(--pad) .5rem; background: var(--soft); }
-.which h3 { font-weight: 700; }
-.which .check { width: 100%; min-height: 3.25rem; gap: .75rem; font-weight: 400; text-align: start; }
-.which .name { display: block; font-weight: 600; line-height: 1.25; }
-.which .facts { display: block; font-size: .9rem; line-height: 1.35; }
-.missing { padding: 0 var(--pad) 1rem; }
-.missing li { padding-block: .3rem; }
-/* The way out of a list, quietly below its songs */
-.along { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1rem var(--pad); }
-.along > :is(h2, label, textarea) { flex-basis: 100%; padding: 0; }
-.along textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; }
-@media (min-width: 44rem) { .which { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 72rem) { .which { grid-template-columns: repeat(3, 1fr); } .missing { columns: 2; } }
 
 /* </wimport> */
 
