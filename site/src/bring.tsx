@@ -2,7 +2,7 @@
 // what is pasted or opened here is ever sent, and all of it is only shown as text.
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { myPage } from "./address.ts";
-import { decoded, FITS, type Found, match, readSongs } from "./bring.ts";
+import { decoded, FITS, type Found, match, readList } from "./bring.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, saved } from "./mine.ts";
 import { listName } from "./add-to-list.tsx";
@@ -18,8 +18,8 @@ type Step =
   /** says: why there is no result */
   | { at: "asking"; says: string }
   | { at: "looking"; songs: number }
-  /** name: what the new list may be called */
-  | { at: "found"; name: string; found: Found[] };
+  /** name: what the new list may be called. cut: the visitor's list was longer than we read */
+  | { at: "found"; name: string; found: Found[]; cut: boolean };
 
 export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
   const [step, go] = useState<Step>({ at: "asking", says: "" });
@@ -27,12 +27,12 @@ export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }
   const text = useRef("");
 
   const look = async (list: string, name: string) => {
-    const songs = readSongs(list);
+    const { songs, cut } = readList(list);
     if (!songs.length) return go({ at: "asking", says: list.trim() ? "We could not find a song in this. Write one song in each line, first its title, then its singer." : "There is no list yet. Paste one, or open a file." });
     go({ at: "looking", songs: songs.length });
     await rest();
     const found = await match(lib, songs, rest);
-    go({ at: "found", name, found });
+    go({ at: "found", name, found, cut });
   };
 
   return (
@@ -44,7 +44,7 @@ export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }
       </div>
       {step.at === "asking" && <Ask text={text} says={step.says} look={look} fail={(says) => go({ at: "asking", says })} />}
       {step.at === "looking" && <p class="notice" role="status">Looking for {count(step.songs)}…</p>}
-      {step.at === "found" && <Result page={page} own={own} name={step.name} found={step.found} again={() => go({ at: "asking", says: "" })} />}
+      {step.at === "found" && <Result page={page} own={own} name={step.name} found={step.found} cut={step.cut} again={() => go({ at: "asking", says: "" })} />}
     </section>
   );
 }
@@ -79,7 +79,7 @@ function Ask({ text, says, look, fail }: { text: { current: string }; says: stri
 
 const asked = ({ title, singer, film }: Found["asked"]) => [title, singer, film].filter(Boolean).join(" · ");
 
-function Result({ page, own, name, found, again }: { page: Page; own: Own; name: string; found: Found[]; again: () => void }) {
+function Result({ page, own, name, found, cut, again }: { page: Page; own: Own; name: string; found: Found[]; cut: boolean; again: () => void }) {
   const unsure = found.filter(({ rows, sure }) => !sure && rows.length);
   const missing = found.filter(({ rows }) => !rows.length);
   /** What the visitor has ticked among the unsure ones */
@@ -115,7 +115,8 @@ function Result({ page, own, name, found, again }: { page: Page; own: Own; name:
   return (
     <>
       <form class="paste" onSubmit={make}>
-        <h2 id="came" tabIndex={-1} ref={heading}>{sure ? `We have ${sure === found.length ? (sure === 1 ? "your song" : `all ${count(sure)}`) : `${sure} of your ${count(found.length)}`}` : unsure.length ? "We are not sure yet" : `We do not have ${found.length === 1 ? "this song" : "these songs"} yet`}</h2>
+        <h2 id="came" tabIndex={-1} ref={heading}>{sure ? `We have ${sure === found.length ? (cut ? `the first ${count(sure)}` : sure === 1 ? "your song" : `all ${count(sure)}`) : `${sure} of ${cut ? "the first" : "your"} ${count(found.length)}`}` : unsure.length ? "We are not sure yet" : `We do not have ${found.length === 1 ? "this song" : "these songs"} yet`}</h2>
+        {cut && <p>Your list is longer than we can read at a time. Bring the songs after the first {found.length.toLocaleString("en-IN")} as another list.</p>}
         {unsure.length > 0 && <p>{unsure.length === 1 ? "For 1 more" : `For ${unsure.length} more`} we need your help below.</p>}
         {(sure > 0 || unsure.length > 0) && (
           <div class="naming">
