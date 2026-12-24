@@ -24,6 +24,8 @@ class Plays:
     songs: int
 
     def where(self, keep: np.ndarray) -> Plays:
+        if keep.all():
+            return self
         return Plays(self.listener[keep], self.visit[keep], self.song[keep], self.month[keep], self.film[keep], self.songs)
 
 

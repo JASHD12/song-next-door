@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import display
 from . import language as lang
-from .rank import FILM, GUESS, SINGER, Factors, Shop, Song, base_title
+from .rank import FILM, GUESS, SINGER, WORLD, Factors, Shop, Song, base_title
 from .regional import FULL, NOT_THESE
 from .site import SHELVES, Site
 
@@ -33,8 +33,9 @@ def reason(a: Song, b: Song, said: int) -> int:
     return said
 
 
-def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str, dict[str, str]], clues: Factors, full: int = FULL) -> int:
-    """Changes body and shelves. made and shop: the site made from the newest data. Returns how many songs came in."""
+def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str, dict[str, str]], clues: Factors, full: int = FULL, foreign: bool = False) -> int:
+    """Changes body and shelves. made and shop: the site made from the newest data. Returns how many songs came in.
+    foreign: add the foreign songs of world.py and no others."""
     rows = [Song(r[0], r[1], r[2], tuple(r[3]), r[4], r[5], bool(r[6])) for r in body["songs"]]
     row_of = {s.id: i for i, s in enumerate(rows)}
     films, singers = body["films"], body["singers"]
@@ -64,7 +65,7 @@ def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str,
     before = len(rows)
     new = []
     for r, s in enumerate(shop.songs):  # best known first within each language
-        if r in place or s.language in NOT_THESE or count[s.language] >= full:
+        if r in place or (s.language != WORLD if foreign else s.language in NOT_THESE or count[s.language] >= full):
             continue
         count[s.language] += 1
         for k in s.singers:

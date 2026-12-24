@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import blake2b
 from pathlib import Path
 
@@ -21,13 +22,23 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
+from . import display
+from .apple import Apple, Matcher, Store, same_film
 from .artists import SOUTH_ASIA
 from .choose import Top, countries
+from .engine import Clues
+from .evaluate import Lesson, Split
+from .lines import json_lines
+from .rank import WORLD, Shop
+from .score import Plays, Settings
 from .search import fold
-from .songs import FIRST, IDS, LAST, READ, smaller
-from .titles import LISTED, plain, split_title
+from .site import Site
+from .songs import FIRST, IDS, LAST, READ, _codes, smaller
+from .titles import HERE, LISTED, film_name, plain, singers, split_title
 
 LEAST = 40  # listeners that a song needs to be read at all. Below this there are 200,000 more songs, too many for the memory
+MOST = 2000  # foreign songs on the site
+ASKED = 30  # listeners that a song of world_asked.tsv needs. Songs with so few were in the test, docs/RESULTS.md
 # Not music, or not for this list: sleep noises, songs for small children, speech
 NOT_SONGS = re.compile(
     r"\b(?:white|brown|pink) noise\b|\brain sounds?\b|\bsleep (?:sounds?|music|aid)\b|\bnature sounds?\b|\basmr\b|\bbinaural\b|\bnursery\b|"
@@ -44,6 +55,9 @@ class Foreign:
 
 
 def artists(raw: Path) -> Foreign:
+    kept = raw / "foreign_artists.json"  # reading them anew takes 2 GB of memory
+    if kept.exists():
+        return Foreign(*json.loads(kept.read_text(encoding="utf8")))
     wanted = json.loads((raw / "wanted.json").read_text(encoding="utf8"))
     ours, our_names = set(wanted["ids"]), set(wanted["names"])
     top, where = Top(raw), countries(raw)
@@ -56,7 +70,16 @@ def artists(raw: Path) -> Foreign:
             names.setdefault(mbid, name)
             if plain(name) not in our_names:
                 by_name.setdefault(plain(name), mbid)
+    kept.write_text(json.dumps([names, by_name], ensure_ascii=False), encoding="utf8")
     return Foreign(names, by_name)
+
+
+_MIX = np.uint64(0x9E3779B97F4A7C15)
+
+
+def _table(name: str) -> list[list[str]]:
+    """A hand-made list with tabs between its fields."""
+    return [r.split("\t") for r in (HERE / name).read_text(encoding="utf8").splitlines() if r and not r.startswith("#")]
 
 
 _ALL: tuple[Foreign, frozenset[str]]
@@ -104,7 +127,7 @@ def _read(file: Path) -> tuple[pa.Table, np.ndarray] | None:
     titles = table["recording_name"].combine_chunks().fill_null("").dictionary_encode()
     title = np.array([_title_number(t) for t in titles.dictionary.to_pylist()], np.uint64)[np.asarray(titles.indices)]
     first = np.array([_number(plain(c[1:].split(LISTED)[0])) if c else 0 for c in credit], np.uint64)
-    song = np.where(title == 0, np.uint64(0), title * np.uint64(0x9E3779B97F4A7C15) ^ first[who])
+    song = np.where(title == 0, np.uint64(0), title * _MIX ^ first[who])
     table = table.set_column(table.schema.get_field_index("artist_name"), "artist_name", pa.array(np.array(credit, object)[who], pa.string()))
     return table.drop_columns([IDS]), song
 
@@ -141,7 +164,11 @@ def load(raw: Path, least: int = LEAST, cores: int = 2, log=print) -> pa.Table:
         log(f"their plays: {sum(p[2] for p in parts):,}, different songs {len(songs):,}")
         for n in (5, 10, 20, 30, 40, 60, 80, 100, 150, 200):
             log(f"  songs with {n:3d} or more listeners: {(reach >= n).sum():,}")
-        known = songs[(reach >= least) & (songs != 0)]
+        wished = [(np.uint64(_title_number(title)), np.uint64(_number(plain(who)))) for title, who, _ in _table("world_asked.tsv")]
+        with np.errstate(over="ignore"):
+            wished = np.array([title * _MIX ^ who for title, who in wished], np.uint64)
+        known = songs[((reach >= least) | (np.isin(songs, wished) & (reach >= min(least, ASKED)))) & (songs != 0)]
+        del parts, songs, back, reach
         tables = [t for t in team.map(_chosen, ((f, known) for f in _files(raw))) if t is not None]
     return pa.concat_tables(tables)
 
@@ -163,3 +190,148 @@ def no_song(fact: dict) -> bool:
 def rows(facts: list[dict], least: int) -> Iterator[int]:
     """Foreign songs with enough listeners, best known first."""
     return (i for i, f in enumerate(facts) if f.get("foreign") and f["listeners"] >= least and not no_song(f))
+
+
+# --- the songs for the site ------------------------------------------------------------------
+
+# Words that only say which pressing it is. "Taylor's version" and "Felix Jaehn remix" stay.
+_PRESSING = re.compile(
+    r"\s*(?:[(\[]|\s-\s)\s*(?:(?:\d{4}\s*)?(?:digital(?:ly)?\s*)?re-?master(?:ed)?(?:\s*(?:version|\d{4}))*|(?:\d{4}\s*)?(?:single|album|radio|original|solo|main|po clean|7\""
+    r"|explicit)\s*(?:version|edit|mix)|edit)\s*(?:[)\]]|$)",
+    re.I,
+)
+SAY_NO = "-"
+
+
+def titled(facts: list[dict]) -> None:
+    """Writes the title that the page shows over the one from the files, and marks the songs that stay out."""
+    by_hand = {(t, plain(who)): shown for t, who, shown in _table("world_titles.tsv")}
+    for f in facts:
+        if not f.get("foreign"):
+            continue
+        shown = by_hand.get((f["title"], plain(f["singers"][0])), "")
+        f["title"] = shown or display.title(_PRESSING.sub("", f["title"]) or f["title"])
+        f["version"] = split_title(f["title"])[1]
+        f["out"] = shown == SAY_NO or no_song(f)
+
+
+def asked(f: dict) -> bool:
+    return any(fold(f["title"]) == fold(t) and plain(who) in f["singers"] for t, who, _ in _table("world_asked.tsv"))
+
+
+def candidates(facts: list[dict], most: int) -> list[int]:
+    """The best known foreign songs, more than are needed because Apple does not have all, and those that were asked for."""
+    some = [i for i in rows(facts, LEAST) if not facts[i]["out"]][:most]
+    return some + [i for i in rows(facts, ASKED) if asked(facts[i]) and not facts[i]["out"] and i not in set(some)]
+
+
+def artist_numbers(raw: Path, facts: list[dict], some: Iterable[int]) -> tuple[list[int], list[str]]:
+    """Apple's numbers of the artists of these songs, from MusicBrainz, and the names that have none there."""
+    known = {}
+    for a in json_lines(raw / "artist_details.jsonl"):
+        known[a["id"]] = a["apple"]
+    by_name = artists(raw).by_name
+    numbers: dict[int, None] = {}
+    missing: dict[str, None] = {}
+    for i in some:
+        name = facts[i]["singers"][0]
+        found = known.get(by_name.get(name, ""), [])[:2]
+        numbers |= dict.fromkeys(found)
+        if not found:
+            missing[name] = None
+    return list(numbers), list(missing)
+
+
+def search_artists(apple: Apple, store: Store, names: list[str], log=print) -> list[int]:
+    """Apple's numbers of artists whose number MusicBrainz does not know. The whole name must be the same."""
+    out = []
+    for name in names:
+        what = f"artist {name}"
+        if what not in store.done:
+            found = apple.ask("search", term=name, media="music", entity="musicArtist", limit=5)
+            numbers = [a["artistId"] for a in found if a.get("artistId") and plain(a.get("artistName", "")) == name][:1]
+            store.add(what, [{"id": f"artist {n}", "title": "", "credit": name, "album": "", "year": 0, "genre": "", "singer": n} for n in numbers])
+        out += [t["singer"] for t in store.tracks.values() if str(t["id"]).startswith("artist ") and t["credit"] == name]
+    log(f"{len(out)} of {len(names)} artists found by name")
+    return out
+
+
+def new_names() -> dict[str, str]:
+    return dict(_table("world_names.tsv"))
+
+
+def _named(f: dict) -> dict:
+    """The song for the Matcher: names cut the way it cuts Apple's credits, so that "Earth, Wind & Fire" fits itself."""
+    new = new_names()
+    return f | {"singers": [n for name in f["singers"] for one in (name, new.get(name, name)) for n in singers(one)]}
+
+
+def match(facts: list[dict], some: list[int], tracks: list[dict], there: set[int], most: int = MOST) -> list[int]:
+    """Gives the songs their Apple number, year and album, and returns the ones for the site. there: numbers that the site has.
+
+    Only what the page shows comes from here. The scores learned from the plays and the listeners' own album names."""
+    matcher = Matcher((t for t in tracks if not str(t["id"]).startswith("artist ")), {})
+    taken, out = set(there), []
+    for i in some:
+        f = facts[i]
+        if len(out) >= most and not asked(f):
+            continue
+        hit = matcher.find(_named(f))
+        if hit is None or hit["id"] in taken:
+            continue
+        taken.add(hit["id"])
+        out.append(i)
+        movie, sure = film_name(hit["title"], hit["album"])
+        fits = [n for n in dict.fromkeys([f["film"], *f.get("films", ())]) if same_film(fold(movie), fold(n))]
+        f |= {"apple": hit["id"], "explicit": hit["explicit"], "shown_year": matcher.first_year(_named(f), hit)}
+        # An album that Apple does not sell the song on would only confuse: then none is shown.
+        f |= {"shown_film": fits[0] if fits and fits[0] != split_title(f["title"])[0] else "", "shown_sure": sure}
+    return out
+
+
+def written(table: pa.Table, raw: Path, facts: list[dict]) -> dict[str, dict[str, str]]:
+    """How albums and artists are written: albums as in most plays, artists as in MusicBrainz."""
+    wanted = {n for f in facts if f.get("foreign") for n in f.get("films", ())}
+    (titles, title_text), (albums, album_text) = _codes(table["recording_name"]), _codes(table["release_name"])
+    both, count = np.unique(titles.astype(np.int64) * len(album_text) + albums, return_counts=True)
+    seen: dict[str, Counter] = defaultdict(Counter)
+    for k, n in zip(both.tolist(), count.tolist(), strict=True):
+        title, album = title_text[k // len(album_text)], album_text[k % len(album_text)]
+        name = film_name(title, album)[0]
+        if name in wanted:
+            seen[name][display.film(title, album)] += n
+    people = {name: artist for artist in reversed(artists(raw).names.values()) if (name := plain(artist))}
+    here = {n for f in facts if f.get("foreign") for n in f["singers"]}
+    return {"films": {n: c.most_common(1)[0][0] for n, c in sorted(seen.items())}, "people": {n: people[n] for n in sorted(here) if n in people} | new_names()}
+
+
+def albums(made: Site, facts: list[dict]) -> None:
+    """Puts the album and the year that the page shows beside each foreign song. The engine keeps the album that the
+    listeners saw, and knows no year: it would be Apple's."""
+    at: dict[tuple[str, str], int] = {}
+    for r, i in enumerate(made.at.tolist()):
+        f = facts[i]
+        if not f.get("foreign"):
+            continue
+        name, sure = f["shown_film"], f["shown_sure"]
+        place = -1
+        if name:  # two artists may have an album of the same name, but a film has many
+            key = (name, "" if sure else f["singers"][0])
+            place = at.setdefault(key, len(made.films))
+            if place == len(made.films):
+                made.films.append((name, int(sure)))
+        made.rows[r] = replace(made.rows[r], film=place, year=f["shown_year"])
+
+
+def site(plays: Plays, facts: list[dict], chosen: list[int], most: int, full: int) -> tuple[Site, Shop]:
+    """The site with the chosen foreign songs, learned from all plays. Only their own lists are used of it."""
+    foreign = np.array([bool(f.get("foreign")) for f in facts])
+    sure = {i: WORLD if f.get("foreign") else f.get("sure_language", "") for i, f in enumerate(facts)}
+    everybody = np.ones(int(plays.listener.max()) + 1, bool)
+    split = Split(everybody, ~everybody, int(plays.month.max()) + 1, 0)
+    lesson = Lesson(plays, facts, {}, split, Settings(), sure, of=foreign)
+    engine = lesson.engine()
+    chosen = sorted(chosen, key=lambda i: (-engine.pop[i], i))
+    made = Site(engine, facts, lesson.language, lesson.count, most, full=full, world=chosen)
+    albums(made, facts)
+    return made, made.shop(Clues())

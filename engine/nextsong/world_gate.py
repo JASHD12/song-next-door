@@ -55,10 +55,14 @@ def number(facts: list[dict], body: dict) -> int:
                 f["apple"] = id_
                 given.add(id_)
                 break
-    for i, f in enumerate(facts):  # any number will do for the test, Apple is not asked
+    return len(given)
+
+
+def any_number(facts: list[dict]) -> None:
+    """For the test any number will do: Apple is not asked."""
+    for i, f in enumerate(facts):
         if f.get("foreign"):
             f["apple"] = 10**12 + i
-    return len(given)
 
 
 @dataclass
@@ -94,6 +98,7 @@ class Turn:
 
     def __init__(self, data: Data, split: evaluate.Split, songs: int, foreign: int, clues: Clues | None = None) -> None:
         self.split, clues = split, clues or Clues()
+        any_number(data.facts)
         lesson = evaluate.Lesson(data.ours, data.our_facts, choose.known(), split, Settings())
         site = Site(lesson.engine(), data.our_facts, lesson.language, lesson.count, songs)
         self.before = site.shop(Clues())
