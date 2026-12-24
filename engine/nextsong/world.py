@@ -323,7 +323,9 @@ def match(facts: list[dict], some: list[int], tracks: list[dict], there: set[int
         fits = [n for n in dict.fromkeys([f["film"], *f.get("films", ())]) if same_film(fold(movie), fold(n))]
         f |= {"apple": hit["id"], "explicit": hit["explicit"], "shown_year": _year(matcher, _named(f), hit)}
         # An album that Apple does not sell the song on would only confuse: then none is shown.
-        fits.sort(key=lambda n: fold(n) != fold(movie))  # "Starboy" before "Starboy = 星聞人物"
+        fits.sort(key=lambda n: (fold(n) != fold(movie), len(n)))  # "Starboy" before "Starboy = 星聞人物"
+        if fits and not fits[0].isascii() and plain(movie).isascii():  # some listeners' files have a second name in another script
+            fits = [plain(movie)]
         f |= {"shown_film": fits[0] if fits and fits[0] != split_title(f["title"])[0] else "", "shown_sure": sure}
     return out
 
