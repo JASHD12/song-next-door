@@ -476,6 +476,19 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* What "Share this list" has to say, on a line of its own below the buttons */
 .beneath { flex-basis: 100%; padding: .4rem var(--pad) .5rem; }
 .beneath input { display: block; width: 100%; height: 2.75rem; margin-top: .3rem; padding: 0 .6rem; background: var(--card); color: var(--ink); border: 2px solid currentcolor; border-radius: .25rem; }
+/* Names of lists may be longer than any title of a song. Then sign.ts gives a size that the list above does not have, and the smallest one counts */
+:where(.sign) { --s: 7.5; }
+/* A shared list, as a friend sees it. On wide windows its name stays as large as on a wall of 36rem */
+.shared > .wall { --beside: max(2 * var(--pad), 100cqi - 36rem); }
+.shared h1 { max-width: 36rem; }
+.shared .front { padding-bottom: .6rem; }
+.shared .front p { margin-top: .3rem; }
+.shared .choices > :is(button, a) { flex: 1 1 auto; padding-inline: .6rem; text-decoration: none; }
+.shared .line > span { min-width: 0; }
+@media (min-width: 72rem) {
+  .shared .choices { justify-content: flex-end; gap: 0; background: var(--foot); }
+  .shared .choices > :is(button, a) { flex: 0 0 auto; min-width: 13rem; border-inline-start: var(--gap) solid var(--wall); }
+}
 /* </wshare> */
 
 /* <wdecades> */
