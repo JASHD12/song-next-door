@@ -6,6 +6,8 @@ Prepared 23 December 2026. Changed on 24 December 2026: new look, a page for eve
 
 **New on 24 December 2026.** The owner wants better picks with the help of ML, still free. The plan, with its open steps, is `docs/ML-PLAN.md`. None of it is built. The launch does not wait for it.
 
+**The phone app** for Android and iPhone is planned, and nothing of it is built. Everything about it is in `HANDOVER-APP.md`. This file is about the website. Its sections 2, 5 and 6 hold for the app too, and `HANDOVER-APP.md` names what else it takes over from here.
+
 **Start here:** read this file and `AGENTS.md`, then run the two commands in section 4.
 
 ---
@@ -62,6 +64,7 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 11. **Say what you did not check.**
 12. **YouTube's player** ([its rules](https://developers.google.com/youtube/terms/developer-policies), and how we keep each one: `docs/WHOLE-SONGS.md`): always in sight, at least 200 by 200 pixels, nothing in front of it, its buttons, links and adverts untouched. One player at a time. Only documented ways to steer it. No new song starts while the page is hidden. Only official uploads, none made for children. What YouTube's data service tells us is never older than 30 days. Playing is never behind a payment, a login, a task or a reward. No sound without the picture, no downloads.
 13. **The site stays useful without YouTube.** Picks, reasons, search and lists are our own and work without it. The page offers no YouTube search, charts, comments or numbers of views.
+14. **Our own player plays no song without written proof.** It exists only in the phone app, and a full song plays there only if every owner of the song has agreed in writing (`HANDOVER-APP.md`, sections 9 and 10).
 
 ---
 
@@ -80,13 +83,15 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 **Decided by the owner on 24 December 2026**
 1. The site stays a free song finder. Listeners pay ₹0.
 2. Full songs on the website play in YouTube's own player, always in sight (rule 12), or in the free apps that people already have. We never stream a label's songs ourselves. The player stays switched off until there is a list of videos, which needs the owner's Google key (step 11).
-3. A phone app is allowed. It plays in full only songs whose owners have agreed in writing, and it has no YouTube player. Its plan has a file of its own.
+3. A phone app is allowed. It plays in full only songs whose owners have agreed in writing, and it has no YouTube player. Its plan is `HANDOVER-APP.md`.
 4. Likes, lists and a memory of the listener's taste are allowed, but only on their own phone. Nothing is kept there before they say yes, it is never sent to us, and one tap deletes it. There is one store for all of it: `site/src/mine.ts`.
 5. A language model may label the 12,000 songs once with moods and occasions, for ₹3,000 at most and only with the owner's own key. People check 200 songs first. It writes no text for the site.
 
 **Not confirmed by the owner yet:** how points 1 and 2 fit together. That day the owner approved "no own player" in the plan for ML, and YouTube's player on the page in the plan for full songs. We read "own player" as one that streams songs itself. Then both hold.
 
 Point 4 changes two places of this file, once step 12 (or step 4 of `docs/ML-PLAN.md`) is built: "A reload forgets them" in 7.3 and the privacy text in 7.8. "Ten for today" in the ML plan is a set of cards, not a playlist. Section 2 stays whole.
+
+**The phone app may have** playlists, and full songs with a player that runs on, but only for songs under rule 14. Its own list of what not to build is in section 3 of `HANDOVER-APP.md`.
 
 If this file is silent or contradicts itself, take the cautious reading, write your assumption in `docs/NOTES.md`, and go on. Ask the owner only about the right-hand column.
 
@@ -140,6 +145,8 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add `0002_….sql` |
 | `e2e/run.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is made up |
+| `HANDOVER-APP.md` | The plan for the phone app, step by step | Keep it correct |
+| `app/` | The phone app | Not there yet. Step 1 of `HANDOVER-APP.md` makes it |
 | `docs/RESULTS.md`, `results.json` | Measured numbers and how to repeat them | Final |
 | `docs/ML-PLAN.md` | The plan for better picks with ML: steps, gates, which data may train a model | Open. Write each result into its table |
 | `docs/SOURCES.md` | Every outside fact, with its link | Add to it |
