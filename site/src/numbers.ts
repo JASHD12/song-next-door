@@ -153,7 +153,7 @@ const many = (n: number, what: string) => `${n.toLocaleString("en-IN")} ${what}$
 /** Up to three names in one, if that does not get too long to be painted in large letters. Otherwise only how many there are. */
 function together(names: string[], what: string): string {
   const all = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
-  return names.length === 1 || (names.length <= SHARED && all.length <= 60) ? all : many(names.length, what);
+  return names.length === 1 || (names.length <= SHARED && all.length <= 60) ? all : many(names.length, what.replace(" or ", "s and "));
 }
 const missing = (n: number, what: string) => (n ? `${many(n, "song")} ${n === 1 ? "is" : "are"} not counted: we do not know ${n === 1 ? "its" : "their"} ${what}.` : "");
 /** Those with the highest number */

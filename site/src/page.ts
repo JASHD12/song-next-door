@@ -1,18 +1,19 @@
 // What is on the page now, and what happens when the visitor does something. Sections 7.1 and 7.3 of HANDOVER.md.
 // Nothing here draws: app.tsx does, each time changed() is called.
-import { asked, type My, songLink, songPage } from "./address.ts";
+import { asked, type Asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
 import { type Kind, send } from "./events.ts";
 import { Files } from "./files.ts";
 import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
-import { listOf, type More, moreOf } from "./lists.ts";
+import { BEST, type List, listOf, type More, moreOf, type Near, type Times, timesOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
+import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
 import { buttonLanguages, type Facts, factsOf, reasonText } from "./words.ts";
 
@@ -32,14 +33,17 @@ export interface Shown {
 /** A song on a card. src: who picked it */
 export interface Dealt { song: Shown; reason: string; src: Card["src"]; mark: "" | "liked" | "skipped" }
 
+/** What a link asked for that we do not have. chart: our server knows no songs of Apple's chart */
+export type Gone = "" | "song" | "list" | "chart";
+
 export type View =
-  /** The six songs to begin with, and the languages. gone: a link led here whose song or list we do not have */
-  | { at: "start"; songs: Shown[]; languages: [code: string, name: string][]; gone: "" | "song" | "list" }
+  /** The six songs to begin with, the languages, and the decades of some of them. gone: a link led here to something that we do not have */
+  | { at: "start"; songs: Shown[]; languages: [code: string, name: string][]; times: Times[]; gone: Gone }
   /** What the address asks for is not there yet. chart: it may be a song from the chart */
   | { at: "waiting"; chart: boolean }
   | { at: "song"; song: Shown; more: More }
-  /** rows and all: every song of the list, and how many. songs: those on the page so far. order: what the list says about it. seed: a radio can begin here */
-  | { at: "list"; title: string; songs: Shown[]; all: number; rows: number[]; order: string; seed: Seed | null }
+  /** rows and all: every song of the list, and how many. songs: those on the page so far. order, about, near: see lists.ts. seed: a radio can begin here */
+  | { at: "list"; title: string; songs: Shown[]; all: number; rows: number[]; order: string; about: string; near: Near[]; seed: Seed | null }
   /** What the visitor keeps on this device: the page itself draws it from page.own, which may change at any moment */
   | { at: "my"; what: My }
   /** A list that somebody shares. It stands in location.hash: see list-link.ts */
@@ -82,6 +86,8 @@ export class Page {
 
   /** The songs of Apple's chart have come, so a search may find more than before */
   charted = false;
+  /** Their rows, in the order of their list. Empty until then, and if our own server knows none */
+  onChart: number[] = [];
 
   private version: string;
   /** The first card came with the page, before the songs did */
@@ -150,13 +156,13 @@ export class Page {
     this.songs = "open";
     this.version = this.lib.file.version;
     if (again && !this.early) this.lookAt(0); // the button that was tapped is gone
-    this.chart = this.files.chart(this.lib).then(() => {
+    this.chart = this.files.chart(this.lib).then((rows) => {
+      this.onChart = rows;
       this.charted = true;
       this.changed();
     });
-    const videos = this.listening && this.files.videos(this.lib);
-    await this.follow(cameFromUs());
-    if (videos) this.listening?.know(await videos);
+    if (this.listening) void this.files.videos(this.lib).then((videos) => this.listening?.know(videos));
+    await this.follow(cameFromUs()); // may take a while, if the address names a song that is perhaps in the chart
   }
 
   /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. tapped: the visitor chose it on our page */
@@ -182,11 +188,11 @@ export class Page {
       if (turn !== this.turn) return;
     }
     if (!("song" in what)) {
-      const list = listOf(lib, what);
-      if (!list) return this.start("list");
+      const list = "find" in what ? this.found(lib, what) : listOf(lib, what, this.onChart);
+      if (!list) return this.start("chart" in what ? "chart" : "list");
       this.leave();
-      const { title, rows, order = "best known first" } = list;
-      this.view = { at: "list", title, songs: this.shown(lib, rows.slice(0, (history.state as Step | null)?.songs ?? SOME)), all: rows.length, rows, order, seed: "singer" in what || "film" in what ? what : null };
+      const { title, rows, order = BEST, about = "", near = [] } = list;
+      this.view = { at: "list", title, songs: this.shown(lib, rows.slice(0, (history.state as Step | null)?.songs ?? SOME)), all: rows.length, rows, order, about, near, seed: "singer" in what || "film" in what ? what : null };
       return this.changed();
     }
     const row = lib.shop.rowOf.get(what.song);
@@ -383,7 +389,24 @@ export class Page {
   // </wmine>
 
   // <wyour>
+  /** The six songs to begin with and the languages, for a page of the visitor's that is still empty. */
+  beginning(): Extract<View, { at: "start" }> | null {
+    const view = this.lib && startView(this.lib, this.paint);
+    return view?.at === "start" ? view : null;
+  }
 
+  /** The page on screen is another one now: up to its title, and the reading position with it. */
+  top(): void {
+    this.lookAt(0);
+    this.changed();
+  }
+
+  /** "Delete everything on this device", and with it what this visit has learned. */
+  forget(): void {
+    if (this.listening?.open) this.closeDock(); // it would go on with songs that were picked for this visitor
+    this.memory = NOTHING;
+    this.own?.forget();
+  }
   // </wyour>
 
   // <wlists>
@@ -468,12 +491,18 @@ export class Page {
   // </wsleep>
 
   // <wsearch>
-
+  /** Every song that a search finds: what the box has no room for. null: none */
+  private found(lib: Library, { find }: Extract<Asked, { find: string }>): List | null {
+    const rows = lib.index.find(find, Infinity);
+    return rows.length ? { title: `Songs found with “${find}”`, rows, order: "closest first" } : null;
+  }
   // </wsearch>
 
   // <wkeys>
   /** The panel with the keys is open */
   helps = false;
+  /** The last song that was liked with its key, or not any more. 0 for none */
+  keyed = 0;
 
   /** Opens or closes that panel. It takes the place of any other one, and a clip stops as for those. */
   help(open: boolean): void {
@@ -491,7 +520,21 @@ export class Page {
   // </wrelated>
 
   // <wtaste>
+  /** The answers under "Start with singers you like". Only in memory: a reload asks anew. */
+  taste: Answers = { languages: [], singers: [], more: 0, list: 0 };
 
+  /** The visitor answers there. */
+  answer(change: Partial<Answers>): void {
+    this.taste = { ...this.taste, ...change };
+    this.changed();
+  }
+
+  /** Likes a song that stands in a list, or takes that back. A like counts for the next songs of this visit too, as on a card. */
+  prefer(song: Shown): void {
+    if (this.own?.liked(song.id)) return this.own.unlike(song.id);
+    this.remember(song.row, "liked");
+    this.own?.like(saved(song));
+  }
   // </wtaste>
 
   // <wresume>
@@ -503,7 +546,11 @@ export class Page {
   // </wimport>
 
   // <wspeed>
-
+  /** The file with the visitor's own pages has come. look: the visitor waits for the page, so the reading position goes to its title, at the height where they left it. */
+  arrived(look: boolean): void {
+    if (look) this.lookAt(this.look.at);
+    this.changed();
+  }
   // </wspeed>
 
   private lookAt(at: number | "cards"): void {
@@ -518,7 +565,7 @@ export class Page {
     this.early = false;
   }
 
-  private start(gone: "" | "song" | "list"): void {
+  private start(gone: Gone): void {
     const { lib } = this;
     if (!lib) return;
     this.leave();
@@ -614,7 +661,7 @@ export function songView(lib: Library, paint: Paint, row: number): Extract<View,
   return { at: "song", song, more: moreOf(lib, row) };
 }
 
-export function startView(lib: Library, paint: Paint, gone: "" | "song" | "list" = ""): View {
+export function startView(lib: Library, paint: Paint, gone: Gone = ""): View {
   const rows = EXAMPLES.map((id) => lib.shop.rowOf.get(id)).filter((row) => row !== undefined);
-  return { at: "start", songs: shown(lib, paint, rows), languages: buttonLanguages(lib), gone };
+  return { at: "start", songs: shown(lib, paint, rows), languages: buttonLanguages(lib), times: timesOf(lib), gone };
 }

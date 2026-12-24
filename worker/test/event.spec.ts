@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { homeOf } from "../src/event.ts";
 import { broken, call, env, freshTables, HOME, rows } from "./tools.ts";
 
 const good = { sid: "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11", kind: "like", from: 1635014240, to: 1073359419, card: 3, src: "engine", version: "37b1fa3af4" };
@@ -39,6 +40,11 @@ it("a repeated vote is answered the same and counted once", async () => {
   expect(await rows("SELECT kind, card FROM events ORDER BY id")).toEqual([{ kind: "like", card: 3 }, { kind: "clip", card: 3 }]);
 });
 
+it("counts an IPv6 address by its first half, however it is written", () => {
+  for (const [address, key] of [["203.0.113.9", "203.0.113.9"], ["none", "none"], ["2001:db8:1:2:3:4:5:6", "2001:db8:1:2"], ["2001:db8:1:2::6", "2001:db8:1:2"],
+    ["2001:db8::6", "2001:db8:0:0"], ["2001::2:3:4:5:6", "2001:0:0:2"], ["::1", "0:0:0:0"], ["2001:db8:1:2::", "2001:db8:1:2"]] as const) expect(homeOf(address), address).toBe(key);
+});
+
 describe("refuses", () => {
   it("another site, before anything else", async () => {
     for (const origin of ["https://evil.test", "http://x.test", "null", ""]) expect(await answer(await send("{", { origin }))).toEqual([403, "origin"]);
@@ -52,6 +58,14 @@ describe("refuses", () => {
     expect(await answer(await send(good))).toEqual([429, "busy"]);
     address = "10.9.9.9";
     expect((await send(good)).status).toBe(204); // another address is not affected
+  });
+
+  it("an IPv6 home over its limit, whichever of its addresses it takes", { timeout: 20_000 }, async () => {
+    await freshMinute();
+    const home = (i: number) => ({ "cf-connecting-ip": `2001:db8:0:${visitors}:${i.toString(16)}::1` });
+    const replies = await Promise.all(Array.from({ length: 640 }, (_, i) => send("{", home(i + 1)).then((r) => r.status)));
+    expect(replies.filter((s) => s === 400).length).toBe(600);
+    expect((await send(good, { "cf-connecting-ip": `2001:db8:0:${visitors}ff::1` })).status).toBe(204); // the house next door is not affected
   });
 
   it("a body without a stated size, and one that is too large", async () => {

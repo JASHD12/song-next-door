@@ -5,7 +5,7 @@ import { fill } from "../pages.ts";
 
 const read = (file: string) => readFileSync(path.join(import.meta.dirname, "../..", file), "utf8");
 const all = { contact: "songs@example.com", address: "https://x.workers.dev", clips: true, full: true };
-const PAGES = ["index", "about", "privacy", "terms", "404"].map((name) => `site/${name}.html`);
+const PAGES = ["index", "about", "privacy", "app-privacy", "terms", "404"].map((name) => `site/${name}.html`);
 
 it("the Privacy page says how to reach the owner", () => {
   expect(fill("%CONTACT%", all)).toBe('Write to us: <a href="mailto:songs@example.com">songs@example.com</a>');
@@ -21,6 +21,26 @@ it("without clips no page speaks of Apple's covers and clips", () => {
     expect(fill(read(page), all)).toMatch(/Apple (for|sees)|asks Apple|from Apple/);
     expect(fill(read(page), { ...all, clips: false })).not.toMatch(/Apple (for|sees)|asks Apple|from Apple|iTunes/);
   }
+});
+
+it("without clips no page promises them", () => {
+  for (const full of [true, false]) for (const page of PAGES.filter((page) => !page.includes("app-"))) expect(fill(read(page), { ...all, clips: false, full }), page).not.toMatch(/\bclips?\b/i);
+  expect(fill(read("site/about.html"), all)).toMatch(/short clip/);
+});
+
+it("About says what counts for the next songs, also those that played by themselves", () => {
+  const counts = (full: boolean) => /<li>The last five songs.*?<\/li>/.exec(fill(read("site/about.html"), { ...all, full }))?.[0];
+  expect(counts(false)).toBe("<li>The last five songs you picked or liked count, the newest most. After a skip, that singer and film come up less.</li>");
+  expect(counts(true)).toMatch(/played to the end/);
+  expect(counts(true)).toMatch(/"Next" in the first 30 seconds/);
+});
+
+it("Privacy does not promise more than is true: about the random number, and about what YouTube learns and keeps", () => {
+  const privacy = fill(read("site/privacy.html"), all);
+  expect(privacy).not.toContain("this page view"); // it stays the same from song to song
+  expect(privacy).toMatch(/a random number that stays the same until/);
+  expect(privacy).toMatch(/What YouTube has stored you can only delete in the settings of your browser/);
+  expect(privacy).toMatch(/YouTube sees .*the site that led you here/);
 });
 
 it("without full songs no page speaks of YouTube's player", () => {

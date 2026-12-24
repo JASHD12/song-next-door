@@ -50,3 +50,4 @@ export async function saveEvent(request: Request, env: Env): Promise<Response> {
   }
   return empty();
 }
+export const homeOf = (x: string) => x;
