@@ -143,7 +143,7 @@ hindi,tamil,telugu,punjabi,malayalam,kannada,bengali,bollywood,film,playlist,sim
 | Unrestricted web access | No | Links open outside, in the browser or another app. |
 | User-generated content, social media, messages and chat | No | Listeners cannot reach each other in the app. Sharing opens the phone's own window. |
 | Shared location, advertising, dating | No | None of it exists. |
-| Profanity or crude humour | **Infrequent** | "Explicit" stands beside 757 of 12,634 songs, and about 40 titles have a rough word. |
+| Profanity or crude humour | **Infrequent** | "Explicit" stands beside 754 of 12,634 songs, and about 40 titles have a rough word. |
 | Alcohol, tobacco, drugs | **Infrequent** | About 83 titles name them (0.7%). |
 | Mature or suggestive themes | **Infrequent** | About 45 titles (0.4%). |
 | Guns or other weapons | **Infrequent** | About 35 titles name one or a fight (0.3%). |
@@ -153,7 +153,7 @@ hindi,tamil,telugu,punjabi,malayalam,kannada,bengali,bollywood,film,playlist,sim
 | Made for Kids | No | |
 | Higher rating | Your choice, see below | |
 
-**This gives 13+,** because of the names of drinks. In Google's form we take "18 and over". That is about India's privacy law, not about rough words. If the lawyer wants the same here, choose **Override to Higher Age Rating** and 18+. We would leave 13+. **With clips on, do it again:** the 757 songs would then be heard.
+**This gives 13+,** because of the names of drinks. In Google's form we take "18 and over". That is about India's privacy law, not about rough words. If the lawyer wants the same here, choose **Override to Higher Age Rating** and 18+. We would leave 13+. **With clips on, do it again:** the 754 songs would then be heard.
 
 ---
 

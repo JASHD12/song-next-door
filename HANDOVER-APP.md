@@ -317,6 +317,8 @@ Once per start, the app asks the site for `/data/version.json`. If the version i
 
 **One exception:** the site keeps only its two newest versions. If a `next` file answers 404, the list on the phone is too old. The app loads the new list and changes over at once: songs on screen and in the visit are found again by their Apple numbers.
 
+**Songs whose number changed** (`moved` in `songs.json`, `HANDOVER.md` section 5): before anybody sees the newly opened list, `songs.ts` lets the store give likes, skipped songs, history, playlists and the kept queue their new numbers, in one step (`src/store/moved.ts`). A restored copy and a saved visit get them too. Links and shared lists find the song by either number. Songs with a number from 900001 to 999999 are not at Apple: `clips.ts` never asks for them.
+
 **Publish the website before an app whose built-in list is newer.** Otherwise that app asks for next songs which the site does not have, and shows stand-ins.
 
 ### 6.3 Next songs

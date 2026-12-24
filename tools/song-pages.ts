@@ -19,7 +19,7 @@ export function songPages(root: string, { address, clips, full, copy }: Choices)
       const from = performance.now();
       // The pages are drawn by the same code as in the browser.
       const load = async (file: string) => (await runnerImport<any>(path.join(root, "src", file), { configFile: false, root, define, logLevel: "error" })).module;
-      const { drawStart, drawShared, drawSong, drawText, openLibrary } = await load("draw.tsx");
+      const { drawStart, drawShared, drawSong, drawText, oldPages, openLibrary } = await load("draw.tsx");
       const read = (file: string) => JSON.parse(readFileSync(path.join(out, "data", file), "utf8"));
       const { version } = read("version.json");
       const file = read(`${version}/songs.json`);
@@ -41,6 +41,7 @@ export function songPages(root: string, { address, clips, full, copy }: Choices)
         const page = drawSong(shell, lib, row, address);
         writeFileSync(path.join(out, `${page.address}.html`), page.html);
       }
+      for (const { address: old, row } of oldPages(lib)) writeFileSync(path.join(out, `${old}.html`), drawSong(shell, lib, row, address).html);
       console.log(`${file.songs.length} song pages in ${((performance.now() - from) / 1000).toFixed(1)} seconds`);
     },
   };

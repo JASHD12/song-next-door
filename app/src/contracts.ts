@@ -81,6 +81,8 @@ export interface Store extends Watched {
   save(): Promise<string>;
   /** Only adds. false: this is not a saved library, and nothing has changed */
   restore(text: string): Promise<boolean>;
+  /** Songs that had a wrong number: old number -> number now. What is kept under an old one goes to the new one, now and after every restore */
+  renumber(moved: ReadonlyMap<number, number>): Promise<void>;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

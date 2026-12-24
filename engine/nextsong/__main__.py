@@ -5,9 +5,15 @@ With the data in the pack, no network needed:
   site    writes site/public/data and the examples in check/ (about 1 minute)
   look    shows the first picks for a few songs: python -m nextsong look "kesariya" "munbe vaa"
   add     puts songs for thin languages and the learned clues for chart songs into the shipped files; the songs there stay
+  correct puts nextsong/corrections.tsv into the shipped files: the right Apple number, film or year; no song moves
   taste   writes docs/TASTE-TEST.md, a sheet for people who know the songs
   tune    tries other settings on the tuning months (about 5 minutes)
   extra   the other numbers in docs/RESULTS.md: other methods, typed spellings, how many ratings are needed (about 5 minutes)
+
+With the network, but without the pack:
+  check-apple   asks Apple about every song on the site, 200 in a call, and prints those whose title, singers, film or year do not fit
+          (about 6 minutes). "check-apple --changed" asks only about the songs of corrections.tsv, "check-apple <file>" reads answers
+          that were kept, one JSON object of Apple's in a line. Such a file holds Apple's facts, so it never goes into the repo
 
 To make a new data set, in this order (about 2 hours, 12 GB of downloads, 16 GB of memory):
   fetch   public files -> raw/
@@ -212,14 +218,14 @@ def _site():
 
 
 def site() -> None:
-    from . import examples
+    from . import corrections, examples
 
     made, shop, written = _site()
     log(f"{len(shop.songs):,} songs")
     body = json.dumps([[vars(s) for s in shop.songs], list(shop.next.items())], default=list)
     version = hashlib.sha256(body.encode()).hexdigest()[:10]
     SITE.mkdir(parents=True, exist_ok=True)
-    sizes = made.write(shop, written, version, time.strftime("%Y-%m-%d"), SITE)
+    sizes = made.write(shop, written, version, time.strftime("%Y-%m-%d"), SITE, corrections.moved(corrections.load(), {s.id for s in shop.songs}))
     # The version before this one stays, for visitors who have the page open while a new one goes online.
     old = sorted((p for p in SITE.iterdir() if p.is_dir() and p.name != version), key=lambda p: -p.stat().st_mtime)
     for folder in old[1:]:
@@ -230,7 +236,7 @@ def site() -> None:
 
 def add() -> None:
     from . import chart as chart_
-    from . import examples, extend
+    from . import extend
 
     old = json.loads((SITE / "version.json").read_text())["version"]
     body, shelves = extend.read(SITE / old)
@@ -238,9 +244,45 @@ def add() -> None:
         sys.exit("this version has the additions already")
     made, shop, written = _site()
     log(f"{extend.add(body, shelves, made, shop, written, chart_.load())} songs added, {len(body['songs'])} in all")
+    _again(body, shelves)
+
+
+def _again(body: dict, shelves: dict) -> None:
+    """Writes the shipped files anew, under a new version, with the examples."""
+    from . import examples, extend
+
     version = hashlib.sha256(json.dumps([{k: v for k, v in body.items() if k not in ("version", "made")}, shelves]).encode()).hexdigest()[:10]
     extend.write(body, shelves, version, time.strftime("%Y-%m-%d"), SITE)
     log(f"version {version}, examples: {examples.write(SITE / version, CHECK, version)}")
+
+
+def correct() -> None:
+    from . import corrections, extend
+
+    old = json.loads((SITE / "version.json").read_text())["version"]
+    body, shelves = extend.read(SITE / old)
+    changed = corrections.apply(body, shelves, corrections.load())
+    log(f"{changed} songs corrected, {len(body['moved'])} of them have another number")
+    if changed:
+        _again(body, shelves)
+
+
+def check_apple(*words: str) -> None:
+    from . import check, extend
+    from .apple import Apple
+
+    body, _ = extend.read(SITE / json.loads((SITE / "version.json").read_text())["version"])
+    wanted = [s[0] for s in body["songs"]]
+    if "--changed" in words:
+        from . import corrections
+
+        wanted = [f.number for f in corrections.load()]
+    files = [w for w in words if not w.startswith("--")]
+    answers = check.read(Path(files[0])) if files else check.ask(Apple(log), wanted, log)
+    found = check.doubts(body, answers, set(wanted))
+    for line in found:
+        print(line)
+    log(f"{len(found)} of {len(wanted)} songs are doubtful")
 
 
 def look(*asked: str) -> None:
@@ -272,7 +314,8 @@ def taste() -> None:
     log("written to docs/TASTE-TEST.md")
 
 
-STEPS = {f.__name__: f for f in (fetch, clean, apple, match, regional, years, test, tune, extra, chart, site, add, look, taste)}
+_ALL = (fetch, clean, apple, match, regional, years, test, tune, extra, chart, site, add, correct, check_apple, look, taste)
+STEPS = {f.__name__.replace("_", "-"): f for f in _ALL}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in STEPS:

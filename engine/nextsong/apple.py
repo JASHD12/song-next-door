@@ -7,6 +7,7 @@ https://performance-partners.apple.com/search-api
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -18,7 +19,7 @@ from pathlib import Path
 from .lines import json_lines
 from .search import bones, fold, pairs_of
 from .source import AGENT
-from .titles import film_name, plain, singers, split_title
+from .titles import film_name, plain, roles, singers, split_title
 from .wikidata import Released
 
 PAUSE = 4.0  # seconds between the starts of two calls
@@ -139,6 +140,23 @@ def same_film(a: str, b: str) -> bool:
     return bool(a and b) and (a.startswith(b) or b.startswith(a)) and min(len(a), len(b)) >= min(4, max(len(a), len(b)))
 
 
+# Words of a recording that was made later out of the song: another recording, not another spelling. titles.py has the usual ones,
+# which also part our own songs. These stand only here, so that the songs of a data set that was made before stay as they are.
+_LATER = re.compile(
+    r"\b(?:chill\s?(?:wave|out|step)?|synth\s?wave|(?:afro\s)?trap|(?:deep|afro|tech)\s?house|amapiano|(?:uk\s)?garage|drill|flip|mixed|8d|trending|stripped(?:[\s-]down)?"
+    r"|a\s?capp?ella|orchestral|piano|guitar|flute|violin|teaser|promo|voice\s?over|re-?visit(?:ed)?|re-?vamped|re-?cut|extended|radio edit|alterations"
+    r"|bass boosted|jhankar|new version|vocals only)\b"
+)
+_LATER_ALBUM = re.compile(r"\bdj mix\b|\binstrumental\b|\bflute\b|\bkaraoke\b|\bchill\s?wave\b|\bmashup\b|\bremix\b")
+
+
+def later(title: str) -> frozenset[str]:
+    """'Poopol Poopol (Chill Trap Beats)' -> chill, trap. What stands before the brackets is the song's name: "Trap" is no version of anything."""
+    text = plain(title)
+    cut = min([i for i in (text.find(sign) for sign in (" (", " [", " - ", " | ")) if i > 0], default=len(text))
+    return frozenset(_LATER.findall(re.sub(r"\bfrom\s+\"[^\"]*\"?", " ", text[cut:])))
+
+
 class Matcher:
     """Our song -> the best Apple track, or None. Wrong matches are worse than missing ones."""
 
@@ -156,6 +174,8 @@ class Matcher:
     def find(self, song: dict, language: str = "") -> dict | None:
         base, version = split_title(song["title"])
         mine, names, film = fold(base), set(song["singers"]), fold(song["film"])
+        made, crew = later(song["title"]), roles()
+        ours = {n for n in names if n not in crew}
         seen = [fold(x) for x in song.get("films", ()) if x] + [film] * bool(film)
         best, top = None, 0.0
         for t, f, v, who, movie, sure, place in self.by_bones.get(bones(mine), ()):
@@ -165,6 +185,13 @@ class Matcher:
             shared = len(names & who)
             if not shared or like < (0.6 if shared > 1 or movie == film else 0.75):
                 continue
+            # "Mahiya" and "Maahi" share a writer. Another spelling needs a singer who is alone in one of the two credits.
+            alone = not names & who <= crew.keys() and (len(ours) < 2 or sum(n not in crew for n in who) < 2)
+            if f != mine and shared == 1 and not alone and not same_film(movie, film):
+                continue
+            new = later(t["title"])
+            if new - made or (_LATER_ALBUM.search(plain(t["album"])) and not version and not made):
+                continue
             certain = CERTAIN.get(t["genre"].lower(), "")
             score = 2 * like + 0.5 * min(shared, 3) + (1.0 if film and movie == film else 0) + (0.3 if sure else 0)
             score += 0.8 if language and certain == language else -0.8 if language and certain else 0
@@ -172,6 +199,7 @@ class Matcher:
                 score -= 1.5  # another film's version of the song: "Zingaat" of Sairat is not "Zingaat" of Dhadak
                 if shared < len(who):
                     continue
+            score -= 0.5 if made != new else 0  # ours is a version, and Apple's title does not say so: only if nothing fits better
             score -= 0.7 if any(w in plain(t["album"]) for w in _WEAK) else 0
             score -= min(place, 100_000) / 1_000_000  # Apple lists better known tracks first
             if score > top:

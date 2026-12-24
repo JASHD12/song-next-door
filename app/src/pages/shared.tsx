@@ -62,7 +62,7 @@ function TheList({ name, ids }: { name: string; ids: number[] }) {
   // Rows change with a newer song list
   const list = useMemo(() => {
     if (!lib || !known) return undefined;
-    const rows = known.flatMap((id) => songs.rowOf(`a:${id}`) ?? []);
+    const rows = [...new Set(known.flatMap((id) => songs.rowOf(`a:${id}`) ?? []))]; // a song can stand there under its old and its new number
     const walls = wallsOf(rows, lib);
     return rows.map((row, i) => ({ song: songs.kept(row), facts: shortFacts(factsOf(lib, row)), wall: walls[i] ?? 0 }));
   }, [known, lib, songs]);

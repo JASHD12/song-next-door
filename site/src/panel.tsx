@@ -9,6 +9,7 @@ import { SERVER } from "./settings.ts";
 import { Sheet } from "./sheet.tsx";
 import { sign } from "./sign.ts";
 import { ROOM } from "./song.tsx";
+import { Usual } from "./usual.tsx";
 
 export function Panel({ page, song }: { page: Page; song: Shown }) {
   const { title, singers } = song.facts;
@@ -34,6 +35,7 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>
           <p id="searches" class="hint">Each app opens with a search for this song.</p>
+          {page.own && <Usual own={page.own} />}
           {!here && lists}
           <div class="ends">
             {SERVER && page.listening?.row === song.row && (

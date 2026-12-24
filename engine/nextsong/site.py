@@ -143,8 +143,8 @@ class Site:
     def shop(self, c: Clues, k: int = KEEP) -> Shop:
         return Shop(list(self.rows), self.next_lists(c, k))
 
-    def write(self, shop: Shop, written: dict[str, dict[str, str]], version: str, made: str, out: Path) -> dict[str, int]:
-        """songs.json, the files next/<n>.json and version.json. Returns their sizes in bytes."""
+    def write(self, shop: Shop, written: dict[str, dict[str, str]], version: str, made: str, out: Path, moved: list | None = None) -> dict[str, int]:
+        """songs.json, the files next/<n>.json and version.json. moved: see corrections.py. Returns their sizes in bytes."""
         folder = out / version
         (folder / "next").mkdir(parents=True, exist_ok=True)
 
@@ -163,6 +163,8 @@ class Site:
             "music": sorted(self.music),
             "songs": [[s.id, s.title, s.film, list(s.singers), s.year, s.language, int(s.explicit)] for s in self.rows],
         }
+        if moved:
+            body["moved"] = moved
         if shop.clues:
             body["clues"] = vars(shop.clues)
         sizes = {"songs.json": dump(folder / "songs.json", body)}

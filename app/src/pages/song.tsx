@@ -31,7 +31,8 @@ export function SongPage() {
 
 function Song({ id, from }: { id: number; from: From }) {
   const { row, song, late } = useSong(`a:${id}`);
-  if (song) return <Known id={id} song={song} row={row} late={late} from={from} />;
+  // An old link can have a number that was wrong. Then the song has another one now, and Apple is asked about that
+  if (song) return <Known id={Number(song.key.slice(2))} song={song} row={row} late={late} from={from} />;
   return song === null && !late ? <Gone /> : <Looking quiet={song === undefined} />;
 }
 

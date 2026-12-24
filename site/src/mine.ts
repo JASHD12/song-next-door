@@ -5,13 +5,12 @@
 import { CHARTS } from "./charts.ts";
 import { type Going, readGoing } from "./going-on.ts";
 import type { Library } from "./library.ts";
+import type { Renumber } from "./moved.ts";
 import type { Facts } from "./words.ts";
 
-const KEY = "song-next-door";
+export const KEY = "song-next-door";
 /** Goes up when the notice about YouTube's player says something new. Then every visitor sees it again. */
 export const NOTICE = 1;
-/** Stands under our name in the file for a new phone. Goes up when that file gets a new shape */
-const FILE = 1;
 /** The most that we keep. title and name: letters, of a title or singer and of the name of a list. songs: in one list. file: letters in a file that comes in */
 export const MOST = { title: 200, name: 80, likes: 2000, lately: 200, lists: 100, songs: 500, file: 10_000_000 };
 /** For a list without a name, so that it can be read and tapped */
@@ -58,6 +57,8 @@ export interface Mine {
   lists: OwnList[];
   /** Where the visitor stopped, for two weeks: see going-on.ts. Missing if there is nothing to go on with */
   going?: Going;
+  /** The music app that "Full song" opens: a name from apps.ts, which does not follow names that it does not know. Missing: the panel asks. Kept only after a yes */
+  usual?: string;
 }
 type Player = Pick<Mine, "agreed" | "keep" | "small">;
 
@@ -97,7 +98,7 @@ function listFrom(x: unknown): OwnList | null {
 }
 
 /** Likes, songs lately played and lists, in a record or in a file */
-const thingsFrom = (x: Partial<Record<keyof Mine, unknown>>): Pick<Mine, "likes" | "lately" | "lists"> =>
+export const thingsFrom = (x: Partial<Record<keyof Mine, unknown>>): Pick<Mine, "likes" | "lately" | "lists"> =>
   ({ likes: each(x.likes, songFrom, MOST.likes), lately: each(x.lately, songFrom, MOST.lately), lists: each(x.lists, listFrom, MOST.lists) });
 
 /** The record as it was written. What is missing or makes no sense is as on the first visit. */
@@ -108,23 +109,17 @@ export function readMine(text: string | null): Mine {
   } catch { /* not ours, or broken: begin anew */ }
   const may = x.may === "yes" ? "yes" : "";
   const going = may && readGoing(x.going, { song: songFrom, line: tidy });
-  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }) };
+  const usual = may && tidy(x.usual, MOST.name);
+  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }) };
 }
 
-const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);
+export const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);
 const without = (songs: Saved[], id: number) => songs.filter((song) => song.id !== id);
 /** Puts a song where its time belongs, newest first. If there are too many, the oldest goes. */
 function byTime(songs: Saved[], song: Saved, most: number): Saved[] {
   const at = songs.findIndex((other) => other.at <= song.at);
   return songs.toSpliced(at < 0 ? songs.length : at, 0, song).slice(0, most);
 }
-/** Adds those that are not there yet, as long as there is room. Those that are there all stay. */
-function join(songs: Saved[], more: Saved[], most: number): Saved[] {
-  const added = more.filter(({ id }) => !has(songs, id)).slice(0, Math.max(0, most - songs.length));
-  return added.length ? [...songs, ...added] : songs;
-}
-const newestFirst = (songs: Saved[]) => songs.toSorted((a, b) => b.at - a.at);
-
 /** A change of the record. It may be done once more, on top of what another tab has written. If there is nothing to change, it returns the same record */
 type Edit = (mine: Mine) => Mine;
 
@@ -139,6 +134,8 @@ export class Own {
   private text: string | null | undefined;
   /** It has a yes in it */
   private held = false;
+  /** Gives songs that had a wrong number the right one: moved.ts, which comes with the songs */
+  renumber: Renumber = (things) => things;
 
   /** tell: something has changed, so draw. */
   constructor(private readonly tell: () => void) {
@@ -150,6 +147,12 @@ export class Own {
     };
     addEventListener("storage", follow); // another tab has written
     addEventListener("pageshow", follow); // the browser shows a page again that it had put aside, and nobody told that page what happened meanwhile
+  }
+
+  /** The songs are here, and we know which of them had another number before. The device gets the new ones with the next change. */
+  know(renumber: Renumber): void {
+    this.renumber = renumber;
+    this.now = renumber(this.now);
   }
 
   /** Never change it from outside. Each change makes a new one */
@@ -192,6 +195,14 @@ export class Own {
 
   /** Switches the short cuts of the keyboard on or off. */
   setKeys(on: boolean): void { this.change((mine) => (mine.keys === on ? mine : { ...mine, keys: on }), true); }
+
+  /** The music app that "Full song" opens. "": ask each time. Nobody is asked because of it whether we may keep it */
+  setUsual(app: string): void {
+    this.change((mine) => {
+      const { usual = "", ...rest } = mine;
+      return usual === app ? mine : { ...rest, ...(app && { usual: app }) };
+    });
+  }
 
   liked(id: number): boolean { return has(this.now.likes, id); }
   /** song.at decides about its place: a song that was taken out goes back to where it stood. */
@@ -250,38 +261,6 @@ export class Own {
     });
   }
 
-  /** Everything as one file, for a new phone. Without the settings: the notice of YouTube's player has to be read on each device. */
-  file(): string {
-    const { likes, lately, lists } = this.now;
-    return JSON.stringify({ [KEY]: FILE, made: new Date().toISOString(), likes, lately, lists });
-  }
-  /** Only adds, as long as there is room. Returns how many different songs came in, and how many lists. null: not our file, and nothing has changed */
-  restore(text: string): { songs: number; lists: number } | null {
-    let x: Record<string, unknown> = {};
-    try {
-      if (text.length <= MOST.file) x = Object(JSON.parse(text));
-    } catch { /* no file of ours */ }
-    if (x[KEY] !== FILE) return null;
-    const { likes, lately, lists } = thingsFrom(x);
-    this.look();
-    const before = this.now;
-    this.change((mine) => {
-      const [moreLikes, moreLately] = [join(mine.likes, likes, MOST.likes), join(mine.lately, lately, MOST.lately)];
-      // A list that is here already, because the file comes from this phone or is read for the second time, gets the songs that it lacks.
-      const longer = mine.lists.map((list) => {
-        const songs = join(list.songs, lists.find(({ id }) => id === list.id)?.songs ?? [], MOST.songs);
-        return songs === list.songs ? list : { ...list, songs };
-      });
-      const more = lists.filter(({ id }) => !mine.lists.some((list) => list.id === id)).slice(0, MOST.lists - mine.lists.length);
-      const same = moreLikes === mine.likes && moreLately === mine.lately && !more.length && longer.every((list, i) => list === mine.lists[i]);
-      return same ? mine : { ...mine, likes: newestFirst(moreLikes), lately: newestFirst(moreLately), lists: [...longer, ...more] };
-    }, true);
-    const { now } = this;
-    const added = (songs: Saved[], was: Saved[] = []) => songs.filter(({ id }) => !has(was, id)).map(({ id }) => id);
-    const came = [added(now.likes, before.likes), added(now.lately, before.lately), ...now.lists.map((list) => added(list.songs, before.lists.find(({ id }) => id === list.id)?.songs))];
-    return { songs: new Set(came.flat()).size, lists: now.lists.length - before.lists.length };
-  }
-
   /** "Delete everything on this device": as on the first visit, also in the other tabs. */
   forget(): void {
     try {
@@ -304,7 +283,7 @@ export class Own {
   }
 
   /** worth: something that the visitor wants to find again, so now is the time to ask. */
-  private change(edit: Edit, worth = false): void {
+  change(edit: Edit, worth = false): void {
     const looked = this.look();
     const next = edit(this.now);
     if (next !== this.now) {
@@ -317,7 +296,7 @@ export class Own {
   }
 
   /** Takes over what another tab has written since we last looked. Returns if there was anything. */
-  private look(): boolean {
+  look(): boolean {
     let text: string | null;
     try {
       text = localStorage.getItem(KEY);
@@ -327,7 +306,7 @@ export class Own {
     }
     if (text === this.text) return false;
     this.text = text;
-    const kept = readMine(text);
+    const kept = this.renumber(readMine(text));
     const gone = this.held && !kept.may;
     this.held = kept.may === "yes";
     if (this.held && this.now.may !== "no") {

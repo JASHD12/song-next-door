@@ -1,5 +1,6 @@
 // songs.json, opened: everything that search, picks and the cards need.
 import { addAll, Places } from "./incoming.ts";
+import type { Renumber } from "./moved.ts";
 import { type Next, Shop, type Song } from "./rank.ts";
 import { type Entry, Index } from "./search.ts";
 import type { ChartSong, SongFile } from "./types.ts";
@@ -11,9 +12,14 @@ export interface Library {
   file: SongFile;
   /** Rows that came from the chart of one language, with the code of that language. Other new rows came from the Top 100. */
   charts: Map<number, string>;
+  /** Only on the page, see files.ts: what the visitor kept, under today's numbers */
+  renumber?: Renumber;
 }
 
 const entry = (s: Song, films: string[], singers: string[]): Entry => ({ title: s.title, film: films[s.film] ?? "", singers: s.singers.map((k) => singers[k] ?? "") });
+
+/** Old numbers of songs, and their numbers now. A link, a like or a list from before still finds its song. */
+export const movesOf = ({ moved }: Pick<SongFile, "moved">): Map<number, number> => new Map((moved ?? []).map(([old, now]) => [old, now]));
 
 /**
  * next can be filled later, one file at a time, while songs are chosen.
@@ -30,7 +36,7 @@ export async function openLibrary(file: SongFile, next: Map<number, Next[]> = ne
   }
   index.finish();
   await rest?.();
-  return { shop: new Shop(songs, next, file.clues), index, places: new Places(films, [...file.singers], file.music), file, charts: new Map() };
+  return { shop: new Shop(songs, next, file.clues, movesOf(file)), index, places: new Places(films, [...file.singers], file.music), file, charts: new Map() };
 }
 
 /** Adds the songs of GET /api/new to search and picks, once. from: the language whose chart they are from, "" for the Top 100. Returns the rows of those that the site did not have yet. */

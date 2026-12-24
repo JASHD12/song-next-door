@@ -51,7 +51,8 @@ export class Places {
 
 /**
  * Adds the chart songs that the site does not have yet, in the order of the chart. The same song can have several Apple
- * numbers, so a song with the same title and a shared singer is not new either.
+ * numbers, so a song with the same title and a shared singer is not new either. A number that one of our songs had by mistake
+ * belongs to another song, but links to it mean ours. So that other song stays out.
  */
 export function addAll(shop: Shop, places: Places, rows: ChartSong[]): number[] {
   const titled = new Map<string, number[]>();
