@@ -68,4 +68,4 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
   );
 }
 
-const Arrow = () => <svg viewBox="0 0 24 24" width={26} height={26}><path d="M3 12h16M12.5 5l7 7-7 7" /></svg>;
+export const Arrow = () => <svg viewBox="0 0 24 24" width={26} height={26}><path d="M3 12h16M12.5 5l7 7-7 7" /></svg>;

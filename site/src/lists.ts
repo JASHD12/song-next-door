@@ -102,13 +102,17 @@ const fromFilm = (lib: Library, name: string, of: number): List => {
   return withAbout(lib, `Songs from ${name}`, film >= 0 && lib.places.films[film] === name ? rowsWith(lib, (song) => song.film === film) : []);
 };
 
+export const CHART = "Lately on Apple's India chart";
+/** So long our server keeps a song that has left the chart: KEEP_SONGS in worker/src/chart.ts */
+const DAYS = 60;
+
 /** The list that an address asks for. chart: what chartRows has found. null: there is none. */
 export function listOf(lib: Library, asked: Exclude<Asked, { song: number } | { my: My } | { shared: true } | null>, chart: number[] = []): List | null {
   const list = "language" in asked ? inLanguage(lib, asked.language)
     : "best" in asked ? ofDecade(lib, asked.best.language, asked.best.decade)
     : "singer" in asked ? bySinger(lib, asked.singer)
     : "film" in asked ? fromFilm(lib, asked.film, asked.of)
-    : { title: "Lately on Apple's India chart", rows: chart, order: "the latest chart first", about: "All of them were on it in the past 60 days" };
+    : { title: CHART, rows: chart, order: "the latest chart first", about: `All of them were on it in the past ${DAYS} days` };
   return list?.rows.length ? list : null;
 }
 
