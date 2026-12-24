@@ -36,7 +36,7 @@ WHAT IS IN THE CODE BUT OFF
 2. A player for full songs by artists who have given us their permission in writing. No such song exists yet. It is off in this build and cannot be switched on from outside.
 
 DATA
-The app has no tracking and no code of others for adverts, statistics or crash reports. If the user says yes to a clear question, it sends us a like or skip of a pick, or that a pick was opened: the two songs, the place in the list, the time and a random number that is new at every start. We cannot tell who it is, and we delete it after 180 days. The answer can be changed in Settings at any time.
+The app has no tracking and no code of others for adverts, statistics or crash reports. If the user says yes to a clear question, it sends us a like or skip of a pick, or that a pick was opened: the two songs, the place in the list, why the song was there, the version of our song list, the time, and a random number that is new at every start. We cannot tell who it is, and we delete it after 180 days. The answer can be changed in Settings at any time.
 
 CONTACT
 <your name>, <your mailbox>, <your phone number with +91>

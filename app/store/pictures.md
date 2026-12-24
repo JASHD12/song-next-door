@@ -1,6 +1,6 @@
 # Pictures for both stores
 
-For the owner, and for the agent who takes them. Written on 24 December 2026. **No picture of the app has been taken yet:** they come from the finished app on a real phone or an emulator, never from a drawing.
+For the owner, and for the agent who takes them. Written on 24 December 2026. **No picture of the app has been taken yet:** they come from the finished app on a real phone or an emulator, never from a drawing or a browser.
 
 ## 1. What never gets into a picture
 
