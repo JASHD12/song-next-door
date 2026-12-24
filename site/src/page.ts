@@ -1,12 +1,12 @@
 // What is on the page now, and what happens when the visitor does something. Sections 7.1 and 7.3 of HANDOVER.md.
 // Nothing here draws: app.tsx does, each time changed() is called.
-import { asked, type My, songLink, songPage } from "./address.ts";
+import { asked, type Asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
 import { type Kind, send } from "./events.ts";
 import { Files } from "./files.ts";
 import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
-import { listOf, type More, moreOf } from "./lists.ts";
+import { type List, listOf, type More, moreOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
@@ -154,9 +154,8 @@ export class Page {
       this.charted = true;
       this.changed();
     });
-    const videos = this.listening && this.files.videos(this.lib);
-    await this.follow(cameFromUs());
-    if (videos) this.listening?.know(await videos);
+    if (this.listening) void this.files.videos(this.lib).then((videos) => this.listening?.know(videos));
+    await this.follow(cameFromUs()); // may take a while, if the address names a song that is perhaps in the chart
   }
 
   /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. tapped: the visitor chose it on our page */
@@ -182,7 +181,7 @@ export class Page {
       if (turn !== this.turn) return;
     }
     if (!("song" in what)) {
-      const list = listOf(lib, what);
+      const list = "find" in what ? this.found(lib, what) : listOf(lib, what);
       if (!list) return this.start("list");
       this.leave();
       const { title, rows, order = "best known first" } = list;
@@ -468,7 +467,11 @@ export class Page {
   // </wsleep>
 
   // <wsearch>
-
+  /** Every song that a search finds: what the box has no room for. null: none */
+  private found(lib: Library, { find }: Extract<Asked, { find: string }>): List | null {
+    const rows = lib.index.find(find, Infinity);
+    return rows.length ? { title: `Songs found with “${find}”`, rows, order: "closest first" } : null;
+  }
   // </wsearch>
 
   // <wkeys>
