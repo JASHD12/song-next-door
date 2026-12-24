@@ -2,6 +2,9 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-24, one usual app: not checked: real phones. There the link may open the app itself instead of its website; that is up to the phone. Nor was looked at if each app's search finds the song; the addresses are those that the panel had before.
+- 2026-12-24, one usual app: assumed: the browser may show the link's address in its own corner or menu, for example `open.spotify.com`. That is the browser's and not our page, so rule 2 is read as kept. While the dock plays, a tap on the link does not pause the song there, as with the links of the panel.
+- 2026-12-24, one usual app: while the browser tests were written, one run loaded Spotify's real page for a search, because a new tab was faster than the pretend answer. Tests 59 to 59e now lead every such link to a page of ours.
 - 2026-12-24, test copy: what a visitor keeps on https://jashd12.github.io lies in one store for all Pages sites of this GitHub account. Another site of the owner there could read or delete it, and "delete the data of this site" in the browser takes the data of all of them. The real site has an address of its own.
 - 2026-12-24, test copy: GitHub's guide says that it logs and stores visitors' internet addresses "for security purposes" (docs.github.com, "What is GitHub Pages", read that day). The Privacy page of the copy says so and links there. How long GitHub keeps them is not checked.
 - 2026-12-24, test copy: a page cannot say `frame-ancestors` or `X-Content-Type-Options` by itself, so another site could show the copy in a frame. Assumed to be fine for a test. Caching is what GitHub sets.

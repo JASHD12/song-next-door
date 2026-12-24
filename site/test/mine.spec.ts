@@ -583,6 +583,64 @@ it("the short cuts of the keyboard stay off after a yes, and are on again when e
   expect(tab.own.mine.keys).toBe(true);
 });
 
+describe("the usual app for full songs", () => {
+  it("lasts for the visit without a question, is written with a yes, and can be taken back", () => {
+    const tab = open();
+    on(tab, (own) => own.setUsual("Spotify"));
+    expect([tab.own.mine.usual, tab.own.asks, tab.told, kept.size]).toEqual(["Spotify", false, 1, 0]);
+    on(tab, (own) => own.setUsual("Spotify"));
+    expect(tab.told).toBe(1);
+    on(tab, (own) => own.like(song(1)));
+    on(tab, (own) => own.answer(true));
+    expect([record().usual, open().own.mine.usual]).toEqual(["Spotify", "Spotify"]);
+    on(tab, (own) => own.setUsual("JioSaavn"));
+    expect(tabs.map(({ own }) => own.mine.usual)).toEqual(["JioSaavn", "JioSaavn"]);
+    on(tab, (own) => own.setUsual(""));
+    expect(tabs.map(({ own }) => "usual" in own.mine)).toEqual([false, false]);
+    expect(record()).not.toHaveProperty("usual");
+  });
+
+  it("after a no it still counts until the page is closed, and nothing of it is written, also not with the player's settings", () => {
+    const tab = open();
+    on(tab, (own) => { own.like(song(1)); own.answer(false); own.setUsual("Spotify"); });
+    on(tab, (own) => own.set({ agreed: 1 }));
+    expect(tab.own.mine.usual).toBe("Spotify");
+    expect(kept.get(KEY)).not.toContain("Spotify");
+    expect(open().own.mine.usual).toBeUndefined();
+  });
+
+  it("goes with Delete everything, in all tabs", () => {
+    const tab = open();
+    on(tab, (own) => { own.setUsual("Spotify"); own.answer(true); });
+    const other = open();
+    expect(other.own.mine.usual).toBe("Spotify");
+    on(other, (own) => own.forget());
+    expect([tab.own.mine, other.own.mine, kept.size]).toEqual([FIRST, FIRST, 0]);
+  });
+
+  it("comes along in the file, but never takes the place of a choice that is there", () => {
+    const old = open();
+    on(old, (own) => { own.like(song(1)); own.setUsual("Spotify"); });
+    const text = old.own.file();
+    expect(open().own.file()).not.toContain("usual");
+    const { own } = open();
+    expect(own.restore(text)).toEqual({ songs: 1, lists: 0, usual: "Spotify" });
+    expect(own.mine.usual).toBe("Spotify");
+    own.setUsual("JioSaavn");
+    expect(own.restore(text)).toEqual({ songs: 0, lists: 0 });
+    expect(own.mine.usual).toBe("JioSaavn");
+  });
+
+  it("anything strange in the record or the file is no choice, or a short plain text", () => {
+    for (const usual of [7, null, {}, ["Spotify"], "", " \n "]) {
+      expect(readMine(JSON.stringify({ may: "yes", usual }))).toEqual({ ...FIRST, may: "yes" });
+      expect(open().own.restore(JSON.stringify({ [KEY]: 1, usual }))).toEqual({ songs: 0, lists: 0 });
+    }
+    expect(readMine(JSON.stringify({ may: "yes", usual: `Spot\u202e${"x".repeat(500)}` })).usual).toHaveLength(MOST.name);
+    expect(readMine(JSON.stringify({ usual: "Spotify" }))).toEqual(FIRST); // without a yes nobody has written this
+  });
+});
+
 it("a song is kept with its title and main singer, and found again as long as we have it", async () => {
   const lib = await small();
   vi.useFakeTimers({ now: 1234 });
