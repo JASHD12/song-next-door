@@ -5,7 +5,7 @@ import type { Library } from "./library.ts";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
-import { LINE, NAME } from "./settings.ts";
+import { FULL, LINE, NAME } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
 import { Start } from "./start.tsx";
 import { factsOf } from "./words.ts";
@@ -48,8 +48,8 @@ export function App({ page }: { page: Page }) {
         )}
       </main>
       <footer class="foot">
-        <nav aria-label="Pages of this site"><a href="/about">About</a> <a href="/privacy">Privacy</a></nav>
-        <p>Free. No login, no adverts.</p>
+        <nav aria-label="Pages of this site"><a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a></nav>
+        <p>{FULL ? "Free. No login, no adverts of our own." : "Free. No login, no adverts."}</p>
       </footer>
       {lib && page.panel !== null && <Panel page={page} lib={lib} row={page.panel} />}
     </>

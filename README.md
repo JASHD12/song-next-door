@@ -2,6 +2,8 @@
 
 **Pick a song you love. Get the next one.** A free website for people who like Indian songs. Choose a song, see one that people often play next and four more, each with its reason. Hear a short clip, then open the full song in the app you already use. No login, no adverts.
 
+**Being built:** full songs in YouTube's player on the page, a queue, and playlists that stay on your own device. [docs/WHOLE-SONGS.md](docs/WHOLE-SONGS.md) says why it is done this way.
+
 ![The page with the song Tum Hi Ho and five next songs](docs/shots/song-1280-dark.png)
 
 *The grey squares stand for the song covers, which come from Apple while you use the page.*

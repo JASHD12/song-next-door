@@ -70,6 +70,7 @@ Look at 900 ratings. If it says "No clear difference", look once more at 1,800, 
 
 ## 7. Later
 - **Apple objects?** `npm run deploy-without-clips` takes all clips and covers off the site at once. The next `npm run deploy` brings them back. Then answer Apple.
+- **YouTube objects?** `npm run deploy-without-full-songs` takes its player off the site at once, and every word about it. Picks, clips and lists stay. Then answer YouTube.
 - **Fresh data** every few months: the agent runs the steps listed in `engine/nextsong/__main__.py`. About two hours, 12 GB of downloads, 16 GB of memory.
 - **The public repo:** `data/` and `raw/` stay out (`.gitignore` does that). Put the name you want people to see into `LICENSE`.
 

@@ -27,6 +27,10 @@ The legal text names the older badges "Download on iTunes" and "Download on App 
 
 Checked on 23 December 2026: Apple knew all 199 songs we asked for, each with a clip and a cover. They were the 50 best-known songs of our list and 149 drawn at random. Clips came from `audio-ssl.itunes.apple.com`, covers from `mzstatic.com`.
 
+## YouTube, and everything about full songs
+
+Rules, prices, laws and measurements have their own file: [WHOLE-SONGS.md](WHOLE-SONGS.md).
+
 ## Cloudflare
 
 | Fact | Source |

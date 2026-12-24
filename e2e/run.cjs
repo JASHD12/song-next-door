@@ -1,4 +1,5 @@
-// Browser tests against the built site and a local copy of the server. Run "npm run build" first; "npm run check" does it all.
+// Browser tests against a build of the site and a local copy of the server. "npm run check" runs them after everything else.
+// The build is their own, with full songs switched on: whether "npm run build" has them depends on the list of videos on your machine.
 // Needs Chromium once: npx playwright install chromium. A machine that already has one: CHROMIUM_PATH=/path/to/chromium
 const assert = require("node:assert/strict");
 const { execFileSync, spawn } = require("node:child_process");
@@ -15,6 +16,19 @@ const port = process.env.E2E_PORT ?? "8790";
 const base = `http://localhost:${port}`;
 const wrangler = [path.join(root, "node_modules/wrangler/bin/wrangler.js")];
 const env = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
+/** The files that the server hands out */
+const dist = path.join(store, "site");
+/** Builds the site into a folder of its own, with these switches. Vite allows one build of a project at a time: if another one runs, this one waits. */
+async function build(folder, switches) {
+  for (let i = 0; ; i++) {
+    try {
+      return execFileSync(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", folder], { cwd: root, env: { ...env, VITE_CLIPS: "on", ...switches }, stdio: "pipe" });
+    } catch (e) {
+      if (i === 40 || !/another Vite build/.test(String(e.stderr))) throw e;
+      await sleep(250);
+    }
+  }
+}
 const step = (text) => console.log(`ok  ${text}`);
 const SIZES = [{ width: 360, height: 740 }, { width: 1280, height: 800 }];
 
@@ -132,6 +146,25 @@ const searches = ({ name, singer }) => {
   ];
 };
 
+/** Hands out another build of the site to this visitor: its pages and scripts come from there, the songs still from the server. */
+async function otherBuild(page, name, switches) {
+  const folder = path.join(store, name);
+  await build(folder, switches);
+  await page.route(({ origin, pathname }) => origin === base && (/^\/\w*$/.test(pathname) || pathname.startsWith("/assets/")), (route) => {
+    const { pathname } = new URL(route.request().url());
+    return route.fulfill({ path: path.join(folder, pathname === "/" ? "index.html" : pathname.startsWith("/assets/") ? pathname : `${pathname}.html`) });
+  });
+}
+
+/** index.html and app.tsx must begin with the same page, or the first drawing would change what the visitor already sees. */
+const sameFirstPage = async (page) => {
+  const drawn = await page.evaluate(async () => {
+    const shell = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
+    return [document, shell].map((d) => d.getElementById("app").innerHTML);
+  });
+  assert.equal(drawn[0], drawn[1], "index.html and app.tsx no longer begin with the same page");
+};
+
 async function pageTests() {
   await test(1, "search finds Tum Hi Ho by three spellings, and a tap puts it on screen and into the address", async ({ page, tap }) => {
     for (const typed of ["tumhi ho", "तुम ही हो", "aashiqui"]) {
@@ -195,11 +228,7 @@ async function pageTests() {
     // Then the songs come late.
     await page.waitForFunction(() => performance.getEntriesByType("resource").some((r) => r.name.endsWith(".js") && r.responseEnd));
     await says(page, "Loading songs…");
-    const drawn = await page.evaluate(async () => {
-      const shell = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
-      return [document, shell].map((d) => d.getElementById("app").innerHTML);
-    });
-    assert.equal(drawn[0], drawn[1], "index.html and app.tsx no longer begin with the same page");
+    await sameFirstPage(page);
     await search(page).pressSequentially(" ho");
     assert.equal(await results(page).count(), 0);
     await results(page).filter({ hasText: "Tum Hi Ho" }).first().waitFor();
@@ -607,12 +636,7 @@ async function pageTests() {
   });
 
   await test(15, "a build with VITE_CLIPS=off makes no call to Apple", async ({ page, calls, tap }) => {
-    const other = path.join(store, "clips-off");
-    execFileSync(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", other], { cwd: root, env: { ...env, VITE_CLIPS: "off" }, stdio: "pipe" });
-    await page.route(({ origin, pathname }) => origin === base && (pathname === "/" || pathname.startsWith("/assets/")), (route) => {
-      const { pathname } = new URL(route.request().url());
-      return route.fulfill({ path: path.join(other, pathname === "/" ? "index.html" : pathname) });
-    });
+    await otherBuild(page, "clips-off", { VITE_CLIPS: "off", VITE_FULL: "on" });
     await page.goto(base);
     await ready(page);
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
@@ -630,11 +654,35 @@ async function pageTests() {
     assert.doesNotMatch(await page.locator("body").innerText(), /apple|itunes|clip/i);
     assert.deepEqual(calls, []);
   }, { sizes: [SIZES[0]] });
+
+  await test(22, "a build with VITE_FULL=off never calls YouTube and does not speak of it", async ({ page, calls, tap }) => {
+    await otherBuild(page, "full-off", { VITE_FULL: "off" });
+    let go;
+    const hold = new Promise((done) => { go = done; });
+    await page.route("**/songs.json", async (route) => { await hold; await route.continue(); });
+    await page.goto(base);
+    await page.locator("audio").waitFor({ state: "attached" }); // the script has run
+    await sameFirstPage(page);
+    go();
+    await ready(page);
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await covered(page);
+    assert.equal(await page.getByRole("button", { name: "Play full song" }).count(), 0);
+    await tap(cards(page).nth(1).getByRole("button", { name: "Like" }));
+    await tap(page.getByRole("button", { name: "Five more" }));
+    assert.doesNotMatch(await page.locator("body").innerText(), /youtube/i);
+    for (const [address, heading] of PAGES) {
+      await page.goto(base + address);
+      assert.equal(await title(page).innerText(), heading);
+      assert.doesNotMatch((await page.locator("body").innerText()).replace("Song Next Door is not connected with Apple, Spotify, YouTube or JioSaavn.", ""), /youtube/i);
+    }
+    assert.deepEqual(calls.filter(({ url }) => !/apple\.com|mzstatic\.com/.test(new URL(url).hostname)), []);
+  }, { sizes: [SIZES[0]] });
 }
 
 /** Runs SQL in the local database and returns the rows. */
 const sql = (command) => JSON.parse(execFileSync(process.execPath, [...wrangler, "d1", "execute", "DB", "--local", "--persist-to", store, "--json", "--command", command], { cwd: root, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }))[0].results;
-const PAGES = [["/about", "About"], ["/privacy", "Privacy"], ["/nothing-here", "Page not found"]];
+const PAGES = [["/about", "About"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/nothing-here", "Page not found"]];
 /** A song that is only on the chart. Made up, by a singer whom the site knows */
 const CHART_SONG = 1999999999;
 
@@ -762,8 +810,8 @@ async function wholeSiteTests() {
     }
   });
 
-  await test("18b", "About and Privacy open from the start page, and lead back", async ({ page, tap }) => {
-    for (const [address, heading] of PAGES.slice(0, 2)) {
+  await test("18b", "About, Privacy and Terms open from the start page, and lead back", async ({ page, tap }) => {
+    for (const [address, heading] of PAGES.slice(0, 3)) {
       await page.goto(base);
       await ready(page);
       await tap(page.locator(".foot").getByRole("link", { name: heading }));
@@ -832,8 +880,9 @@ async function wholeSiteTests() {
 
 async function main() {
   assert(await fetch(base).then(() => false, () => true), `port ${port} is in use. Stop that server or set E2E_PORT, or this would test the wrong copy`);
+  await build(dist, { VITE_FULL: "on" });
   execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", store], { cwd: root, env, stdio: "pipe" });
-  server = spawn(process.execPath, [...wrangler, "dev", "--persist-to", store, "--port", port, "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", detached: true });
+  server = spawn(process.execPath, [...wrangler, "dev", "--assets", dist, "--persist-to", store, "--port", port, "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", detached: true });
   for (let i = 0; ; i++) {
     if (await fetch(`${base}/api/health`).then((r) => r.ok, () => false)) break;
     assert(i < 120, "the local server did not start");
@@ -859,7 +908,7 @@ async function main() {
     step(`first view at ${size.width} pixels: fits, no serious accessibility fault, no errors`);
   }
   const { version } = await (await fetch(`${base}/data/version.json`)).json();
-  file = JSON.parse(readFileSync(path.join(root, "dist/data", String(version), "songs.json"), "utf8"));
+  file = JSON.parse(readFileSync(path.join(dist, "data", String(version), "songs.json"), "utf8"));
   await pageTests();
   await wholeSiteTests();
   await serverTests(); // last: the chart song that it adds would turn up in the other tests
