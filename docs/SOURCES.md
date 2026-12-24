@@ -221,20 +221,9 @@ Everything from here to "Other parts" was checked on 24 December 2026, unless a 
 | What counts as "product interaction" | [Apple](https://developer.apple.com/app-store/app-privacy-details/) |
 | People in India sign up only in the Apple Developer app. A person's legal name is shown as the seller | [Apple](https://developer.apple.com/support/enrollment/) |
 
-### Links between website and app
-
-| Fact | Source |
-|---|---|
-| Android asks the website for `/.well-known/assetlinks.json` before a link opens the app | [Android](https://developer.android.com/training/app-links/configure-assetlinks) |
-| The fingerprints of an app's keys stand in Play Console | [Google](https://support.google.com/googleplay/android-developer/answer/9842756) |
-| Every app needs a privacy policy at a web address | [Google](https://support.google.com/googleplay/android-developer/answer/10144311) |
-| iPhones ask for `/.well-known/apple-app-site-association`, which names the Team ID | [Apple](https://developer.apple.com/documentation/xcode/supporting-associated-domains) |
-
 Prices in rupees use US$1 = ₹92.4.
 
 ## Other parts
 
-- Letter keys must be possible to switch off: [WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html).
-- The phone's Back closes a panel where the browser has [CloseWatcher](https://developer.mozilla.org/en-US/docs/Web/API/CloseWatcher).
 - Font: [Anek Latin](https://fonts.google.com/specimen/Anek+Latin), SIL Open Font License, text in `site/public/fonts/OFL.txt`. Cut down to one weight and the letters that the site needs.
 - Example songs in `check/` with numbers 1 to 7 are made up.

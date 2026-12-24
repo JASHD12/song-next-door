@@ -3,8 +3,8 @@
   "name": "song-next-door",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
-  // Everything except /api/ is a plain file: free and unlimited. Only /api/ runs code, and the list of videos, which may not be given out after 30 days.
-  "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/data/videos.json"] },
+  // Everything except /api/ is a plain file: free and unlimited. Only /api/ runs code.
+  "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
   // Replace the made-up id with the real one from `npx wrangler d1 create song-next-door`. An id is not a secret.
   "d1_databases": [{ "binding": "DB", "database_name": "song-next-door", "database_id": "00000000-0000-0000-0000-000000000001", "migrations_dir": "worker/migrations" }],
   "ratelimits": [

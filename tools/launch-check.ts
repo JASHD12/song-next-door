@@ -4,7 +4,6 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { loadEnv } from "vite";
 import { appChoices } from "./app-files.ts";
-import { clean } from "./old.ts";
 import { appConfig, check, checkApp, databaseId, setting } from "./ready.ts";
 
 const root = path.join(import.meta.dirname, "..");
@@ -22,13 +21,10 @@ const videos = () => {
   try { return JSON.parse(read("site/public/data/videos.json")); } catch { return null; }
 };
 
-const list = videos(); // read first, so that the reminder can still say how old it was
-clean(root, Date.now(), console.log);
-
 const site = check({
   contact: setting(settings, "CONTACT"), address: setting(settings, "ADDRESS"), databaseId: databaseId(read("wrangler.jsonc")),
   tracked: git("ls-files", "data", "raw", "site/public/data/videos.json"), keys: git("grep", "-lE", "AIza[0-9A-Za-z_-]{35}"),
-  videos: list, version: JSON.parse(read("site/public/data/version.json")).version, now: Date.now(),
+  videos: videos(), version: JSON.parse(read("site/public/data/version.json")).version, now: Date.now(),
 });
 const app = checkApp({
   app: appChoices((name) => setting(settings, name)),

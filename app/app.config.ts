@@ -11,7 +11,7 @@ const clips = test;
 /** The website, as SITE in src/settings.ts has it. That file cannot be loaded here, because it needs a phone */
 const site = (test && process.env["EXPO_PUBLIC_SITE"]) || /^export const ADDRESS = "(.*)";$/m.exec(readFileSync(path.join(__dirname, "src/settings.ts"), "utf8"))?.[1];
 if (site === undefined) throw new Error("app.config.ts does not find the line ADDRESS in src/settings.ts");
-/** Links to songs and shared lists on this host open the app. "" while the website has no address. The website's half is in /.well-known/: section 11 of HANDOVER-APP.md */
+/** Links to songs on this host open the app. "" while the website has no address. The website's half is in /.well-known/: section 11 of HANDOVER-APP.md */
 const host = site.startsWith("https://") ? new URL(site).hostname : "";
 
 const config: ExpoConfig = {
@@ -29,8 +29,7 @@ const config: ExpoConfig = {
     adaptiveIcon: { foregroundImage: "./assets/icon-front.png", monochromeImage: "./assets/icon-one-colour.png", backgroundColor: "#ffc31f" },
     blockedPermissions: ["SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "VIBRATE", "RECORD_AUDIO"].map((name) => `android.permission.${name}`),
     // Android asks the website if it agrees (autoVerify). Only then does a link open the app without a question. Every other page stays in the browser
-    // The names of these paths are in the website's address.ts, and in its file for iPhones: tools/app-files.ts
-    ...(host && { intentFilters: [{ action: "VIEW", autoVerify: true, data: [{ pathPrefix: "/song/" }, { path: "/list" }, { path: "/list/" }].map((page) => ({ scheme: "https", host, ...page })), category: ["BROWSABLE", "DEFAULT"] }] }),
+    ...(host && { intentFilters: [{ action: "VIEW", autoVerify: true, data: { scheme: "https", host, pathPrefix: "/song/" }, category: ["BROWSABLE", "DEFAULT"] }] }),
   },
   ios: {
     bundleIdentifier: "com.songnextdoor.app", buildNumber: "1", supportsTablet: false, config: { usesNonExemptEncryption: false },

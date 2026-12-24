@@ -5,7 +5,6 @@ import { afterEach, expect, it, jest } from "@jest/globals";
 import type { ExpoConfig } from "expo/config";
 import { LINE, withLine } from "../plugins/no-url-cache.ts";
 import { ADDRESS } from "./settings.ts";
-import { listLink, songPage } from "./shared.ts";
 
 const before = { ...process.env };
 afterEach(() => { process.env = { ...before }; jest.dontMock("node:fs"); });
@@ -26,27 +25,18 @@ function build({ test = false, site = "", address }: { test?: boolean; site?: st
   if (!config) throw new Error("no config");
   return config;
 }
-/** What Android gives to the app: the pages of songs, and the one page of shared lists. Not "/", and nothing that only begins with "/list" */
 const links = ({ android, ios }: ExpoConfig) => [android?.intentFilters, ios?.associatedDomains];
-const linksTo = (host: string) => [[{ action: "VIEW", autoVerify: true, data: [{ scheme: "https", host, pathPrefix: "/song/" }, { scheme: "https", host, path: "/list" }, { scheme: "https", host, path: "/list/" }], category: ["BROWSABLE", "DEFAULT"] }], [`applinks:${host}`]];
+const linksTo = (host: string) => [[{ action: "VIEW", autoVerify: true, data: { scheme: "https", host, pathPrefix: "/song/" }, category: ["BROWSABLE", "DEFAULT"] }], [`applinks:${host}`]];
 
 it("version 1 goes to the stores without clips and without the player. Test builds have both", () => {
   expect(build().extra).toEqual({ player: false, clips: false });
   expect(build({ test: true }).extra).toEqual({ player: true, clips: true });
 });
 
-it("50: links to songs and shared lists open the app, and the start page does not, on the website's own address and nowhere else", () => {
+it("50: links to songs open the app, on the website's own address and nowhere else", () => {
   expect(links(build({ address: "https://songs.example" }))).toEqual(linksTo("songs.example"));
   expect(links(build())).toEqual(ADDRESS ? linksTo(new URL(ADDRESS).hostname) : [undefined, undefined]);
   expect(links(build({ address: "" }))).toEqual([undefined, undefined]);
-});
-
-it("50: the paths are those of the links that the website and the app give away", () => {
-  const [filter] = build({ address: "https://songs.example" }).android?.intentFilters ?? [];
-  const data = [filter?.data ?? []].flat();
-  const opens = (address: string) => { const { pathname } = new URL(address, "https://songs.example"); return data.some(({ path, pathPrefix }) => (path ? pathname === path : pathname.startsWith(pathPrefix ?? "/"))); };
-  for (const address of [songPage("Tum Hi Ho", 1073359419), listLink({ name: "Rain", songs: [{ id: 1001 }] }), "/list/#a"]) expect([address, opens(address)]).toEqual([address, true]);
-  for (const address of ["/", "/#a0", "/?song=1001", "/about", "/lists", "/list/x", "/song"]) expect([address, opens(address)]).toEqual([address, false]);
 });
 
 it("50: only a test build takes the address of a computer that stands in for the website, and only with https", () => {

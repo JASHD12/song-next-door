@@ -65,11 +65,11 @@ it("says later when the database fails", async () => {
   log.mockRestore();
 });
 
-it("the daily job deletes what is older than 30 days", async () => {
+it("the daily job deletes what is older than 180 days", async () => {
   const now = Date.now(), day = 86_400_000;
   const put = (sid: string, at: number) => env.DB.prepare("INSERT INTO wrong_videos (sid, song_id, video, at) VALUES (?, 1, 'v', ?)").bind(sid, at).run();
-  await put("old", now - 31 * day);
-  await put("young", now - 29 * day);
+  await put("old", now - 181 * day);
+  await put("young", now - 179 * day);
   const quiet = [vi.spyOn(console, "error"), vi.spyOn(console, "log")].map((spy) => spy.mockImplementation(() => {}));
   await daily(env, now, async () => new Response("", { status: 500 }));
   for (const spy of quiet) spy.mockRestore();

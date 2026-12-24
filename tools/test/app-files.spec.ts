@@ -31,7 +31,7 @@ it("links to songs open the app: the files as Google and Apple want them", () =>
     target: { namespace: "android_app", package_name: "com.songnextdoor.app", sha256_cert_fingerprints: [PRINT] },
   }]);
   // https://developer.apple.com/documentation/xcode/supporting-associated-domains
-  expect(file(APPLE)).toEqual({ applinks: { details: [{ appIDs: ["ABCDE12345.com.songnextdoor.app"], components: [{ "/": "/song/*" }, { "/": "/list" }, { "/": "/list/" }] }] } });
+  expect(file(APPLE)).toEqual({ applinks: { details: [{ appIDs: ["ABCDE12345.com.songnextdoor.app"], components: [{ "/": "/song/*" }] }] } });
 });
 
 it("takes several fingerprints, because Google Play signs a new app with three keys", () => {

@@ -2,7 +2,6 @@ import { daily, newSongs } from "./chart.ts";
 import type { Env } from "./env.ts";
 import { saveEvent } from "./event.ts";
 import { json } from "./reply.ts";
-import { videos } from "./videos.ts";
 import { saveWrong } from "./wrong.ts";
 
 const wrongMethod = (allowed: string) => json({ error: "method" }, 405, { allow: allowed, "cache-control": "no-store" });
@@ -10,7 +9,6 @@ const wrongMethod = (allowed: string) => json({ error: "method" }, 405, { allow:
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname === "/data/videos.json") return videos(request, env);
     if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (pathname === "/api/event") return request.method === "POST" ? saveEvent(request, env) : wrongMethod("POST");
     if (pathname === "/api/wrong") return request.method === "POST" ? saveWrong(request, env) : wrongMethod("POST");

@@ -13,7 +13,7 @@ const list = (address: string) => `/list${address.slice(1)}`;
 
 /**
  * The page of the app for an address of the website: /song/tum-hi-ho-1073359419, /?song=1073359419, /?singer=Arijit+Singh,
- * /?film=…&of=…, /?language=Tamil, /?best=hi-1990, /?chart=india, or a shared list: /list#…. Home for anything else.
+ * /?film=…&of=…, /?language=Tamil, /?best=hi-1990, /?chart=india, or a shared list. Home for anything else.
  */
 export function pageFor(address: string): string {
   const url = new URL(address, NOWHERE);
@@ -32,7 +32,7 @@ export function pageFor(address: string): string {
 
 /**
  * The address to open in the browser, if only the website has this page: /about, /privacy, and pages that came after this build.
- * "": the app has it. Addresses below /song/ and shared lists are never sent away, not even broken ones: the phone gives those to the app, so
+ * "": the app has it. Addresses below /song/ are never sent away, not even broken ones: the phone gives those to the app, so
  * the browser would send them back without end. The host is always our own, whatever stands in the link. site: "" while it has none.
  */
 export function browserFor(address: string, site: string): string {

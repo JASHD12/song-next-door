@@ -1,2 +1,0 @@
-# The same line endings on every computer. Without this, Git for Windows would write its own, and the lists in tools/ would end in a sign that nobody sees.
-* text=auto eol=lf

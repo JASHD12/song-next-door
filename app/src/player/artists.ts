@@ -68,7 +68,6 @@ const begins = (name: string, letters: string) => letters.length > 1 && words(na
 
 export class PhoneArtists implements Artists {
   songs: ArtistSong[] = [];
-  read = false;
   private byKey = new Map<string, ArtistSong>();
   private opened = false;
   private readonly watchers = new Set<() => void>();
@@ -109,7 +108,6 @@ export class PhoneArtists implements Artists {
 
   private take(songs: ArtistSong[]): void {
     this.songs = songs;
-    this.read = true;
     this.byKey = new Map(songs.map((song) => [`o:${song.id}`, song]));
     for (const tell of [...this.watchers]) tell();
   }

@@ -1,9 +1,7 @@
 // Browser test 48: "Wrong video?". kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
-const { readFileSync, writeFileSync } = require("node:fs");
-const path = require("node:path");
 
-module.exports = async ({ test, sleep, SIZES, FULL, TUM_HI_HO, openSong, agree, plays, more, dock, board, cards, cardOf, playable, full, panel, fine, sql, songAt, videoOf }) => {
+module.exports = async ({ test, FULL, TUM_HI_HO, openSong, agree, plays, more, dock, board, cards, cardOf, playable, full, panel, fine, sql, songAt, videoOf }) => {
   await test(48, "whoever calls the video of the playing song wrong is thanked, and our server keeps song and video once", async (v) => {
     const { page, tap, base } = v;
     const sent = [];
@@ -60,26 +58,4 @@ module.exports = async ({ test, sleep, SIZES, FULL, TUM_HI_HO, openSong, agree, 
     assert.deepEqual(rest, { song: TUM_HI_HO, video: videoOf(TUM_HI_HO) });
     assert.deepEqual(sql(`SELECT song_id, video FROM wrong_videos WHERE sid = '${sid}'`, FULL), [{ song_id: TUM_HI_HO, video: videoOf(TUM_HI_HO) }]);
   }, { sites: [FULL] });
-
-  await test("48b", "our server gives out the list of videos for 30 days, and not a day longer", async ({ base }) => {
-    const file = path.join(FULL.folder, "data/videos.json"), good = readFileSync(file, "utf8");
-    const get = (headers = {}) => fetch(`${base}/data/videos.json`, { headers });
-    /** The local server needs a moment to see a new file. */
-    const until = async (status) => {
-      for (let i = 0; (await get()).status !== status; i++) {
-        assert(i < 60, `the server never answered ${status}`);
-        await sleep(250);
-      }
-    };
-    const reply = await get();
-    assert.deepEqual([reply.status, await reply.text(), reply.headers.get("cache-control"), reply.headers.get("x-content-type-options")], [200, good, "public, max-age=3600", "nosniff"]);
-    assert.equal((await get({ "if-none-match": reply.headers.get("etag") })).status, 304);
-    try {
-      writeFileSync(file, JSON.stringify({ ...JSON.parse(good), made: new Date(Date.now() - 31 * 86_400_000).toISOString().slice(0, 10) }));
-      await until(410);
-    } finally {
-      writeFileSync(file, good);
-    }
-    await until(200);
-  }, { sizes: [SIZES[0]], sites: [FULL] });
 };

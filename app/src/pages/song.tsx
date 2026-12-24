@@ -2,7 +2,7 @@
 // song/find.ts looks for the song, song/wall.tsx draws its wall, song/street.ts deals the next songs and song/next.tsx shows them.
 import { useIsFocused, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef } from "react";
-import { AccessibilityInfo, AppState, ScrollView, type ScrollViewInstance, StyleSheet, type TextInstance, View } from "react-native";
+import { AccessibilityInfo, ScrollView, type ScrollViewInstance, StyleSheet, type TextInstance, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import type { From, Kept } from "../contracts.ts";
 import { openList, openSearch } from "../go.ts";
@@ -47,17 +47,8 @@ function Known({ id, song, row, late, from }: { id: number; song: Kept; row: num
 
   useEffect(() => {
     if (!inSight) return;
-    const ask = () => void switches.ask();
-    ask();
-    // The page may stay open for hours. It asks again when the app comes back, and once when the hour of a yes is over, but never from a pocket
-    const awake = AppState.addEventListener("change", (now) => { if (now === "active") ask(); });
-    let on = switches.clips;
-    const end = switches.watch(() => {
-      const over = on && !switches.clips;
-      on = switches.clips;
-      if (over && AppState.currentState === "active") ask();
-    });
-    return () => { end(); awake.remove(); clips.stop(); };
+    void switches.ask();
+    return () => clips.stop();
   }, [inSight]);
 
   // One call to Apple for the song and its cards, only while they are in sight. A clip whose card has just left stops with it
