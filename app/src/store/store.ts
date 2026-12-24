@@ -29,7 +29,9 @@ class PhoneStore implements Store {
   /** Reads the copies, and tidies up. At the start, and after a restore */
   async refresh(): Promise<void> {
     this.liked = new Set((await this.db.getAllAsync<{ key: Key }>("SELECT key FROM likes")).map(({ key }) => key));
+    const no = this.settings.get("send") === "no"; // perhaps it could not be written
     this.settings = new Map((await this.db.getAllAsync<{ name: Setting; value: string }>("SELECT name, value FROM settings")).map(({ name, value }) => [name, value]));
+    if (no) this.settings.set("send", "no");
     // A full phone may refuse this. Then it waits for the next change
     await this.db.withTransactionAsync(() => this.tidy(this.now())).catch(() => {});
   }
@@ -44,10 +46,23 @@ class PhoneStore implements Store {
   setting(name: Setting): string | undefined { return this.settings.get(name); }
 
   set(name: Setting, value: string | null): Promise<void> {
+    if (name === "send" && value === "no") return this.no();
     const told = !QUIET.includes(name);
     return value === null
       ? this.change(() => this.run("DELETE FROM settings WHERE name = ?", name), () => this.settings.delete(name), told)
       : this.change(() => this.run("INSERT OR REPLACE INTO settings VALUES (?, ?)", name, value), () => this.settings.set(name, value), told);
+  }
+
+  /** Nothing more is sent after a no. So it counts at once, and until the app ends even if a full phone cannot write it */
+  private no(): Promise<void> {
+    const remember = () => { this.settings.set("send", "no"); };
+    remember();
+    this.tellAll();
+    return this.change(() => this.run("INSERT OR REPLACE INTO settings VALUES ('send', 'no')"), remember).catch((error: unknown) => {
+      remember(); // a yes from before it may have come through meanwhile
+      this.tellAll();
+      throw error;
+    });
   }
 
   find(key: Key): Promise<Kept | null> {

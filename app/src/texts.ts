@@ -180,6 +180,7 @@ export const LIBRARY = {
   clearHistory: "Clear history",
   clearQuestion: "Clear your history?",
   clearText: "The app forgets which songs you opened. Your liked songs and playlists stay as they are.",
+  failed: "That did not work. Perhaps the phone is full.",
 } as const;
 
 // ===== playlist: src/pages/playlist.tsx, src/parts/add.tsx =====
@@ -386,6 +387,9 @@ export const CLIPS = {
   why: "If you say yes, it sends us the song when you like or skip a pick, play its clip or open it. We learn if our picks are good. We cannot tell who you are, and we delete it after 180 days.",
   yes: "Yes, send it",
   no: "No, keep it on my phone",
+  // The phone could not write the answer down. A no counts all the same until the app is closed
+  notKept: "Your phone could not keep this answer. Perhaps it is full. Please make some room and tap again.",
+  noNotKept: "The app sends nothing now, but your phone could not keep this answer. Perhaps it is full. Please make some room and tap again, or the app will not know it after a restart.",
 } as const;
 
 // ===== player: src/player/ =====

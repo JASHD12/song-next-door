@@ -125,6 +125,31 @@ describe("the choices", () => {
     expect((await again()).setting("send")).toBe("no");
   });
 
+  it("a no counts at once even if the phone is full, and the page says that it could not be kept", async () => {
+    const { store } = await library();
+    await store.set("send", "yes");
+    const app = await open(store);
+    const post = jest.fn(async () => new Response(null, { status: 204 }));
+    const votes = new PhoneVotes({ store, songs: app.songs, visit: app.visit, site: "https://site.example", fetch: post as unknown as typeof fetch });
+    const { db } = store as unknown as { db: { execAsync(sql: string): Promise<void> } };
+    await db.execAsync("PRAGMA query_only = 1"); // from now on every write fails
+
+    await press(CLIPS.no);
+    expect(await screen.findByText(CLIPS.noNotKept)).toBeTruthy();
+    expect(screen.getByText(SETTINGS.sendsNot)).toBeTruthy();
+    for (const kind of ["like", "skip", "clip", "open"] as const) votes.send({ kind, from: 0, to: 3, card: 2, src: "engine", real: true });
+    expect(post).not.toHaveBeenCalled();
+    // A yes that cannot be kept changes nothing
+    await press(CLIPS.yes);
+    expect(await screen.findByText(CLIPS.notKept)).toBeTruthy();
+    expect(store.setting("send")).toBe("no");
+
+    await db.execAsync("PRAGMA query_only = 0");
+    await press(CLIPS.no);
+    await waitFor(() => expect(screen.queryByText(CLIPS.notKept)).toBeNull());
+    expect(screen.queryByText(CLIPS.noNotKept)).toBeNull();
+  });
+
   it("\"Save data\" is only there with the player, and is kept", async () => {
     const { store, again } = await library();
     const app = await open(store);

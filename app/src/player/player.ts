@@ -25,7 +25,7 @@ const START = 3;
 const GONE_IN_A_ROW = 3;
 /** While a song plays, its place is kept this often. Each time costs a write, and every row on the screen is drawn anew */
 const KEEP = 10_000;
-/** So long an event about the song before may still come after a jump */
+/** So long an event from before may still come after a jump, or after a clip has paused the song */
 const LATE = 2_000;
 
 const alike = (some: readonly Entry[], others: readonly Entry[]) => some.length === others.length && some.every((entry, i) => entry === others[i]);
@@ -59,6 +59,8 @@ export class PhonePlayer implements Player {
   /** Places of the phone's list that we have just left by a tap. What still comes about them is old */
   private readonly left = new Set<number>();
   private leftUntil = 0;
+  /** A clip has just paused the song. Until then the phone may still say that it plays */
+  private clipUntil = 0;
 
   private gone = 0;
   private heard: Entry | undefined;
@@ -73,7 +75,11 @@ export class PhonePlayer implements Player {
     this.on = needs.on;
     if (!needs.on) return;
     needs.artists.watch(() => this.catalogue());
-    needs.clips.watch(() => { if (needs.clips.playing) this.pause(); });
+    needs.clips.watch(() => {
+      if (!needs.clips.playing) return;
+      this.pause();
+      this.clipUntil = needs.now() + LATE;
+    });
     this.catalogue();
   }
 
@@ -252,6 +258,11 @@ export class PhonePlayer implements Player {
 
   private follow(state: SoundState): void {
     if (!this.ready || (this.left.has(state.index) && this.needs.now() < this.leftUntil)) return;
+    const { clips } = this.needs;
+    if (state.playing && clips.playing) {
+      if (this.needs.now() < this.clipUntil) return;
+      clips.stop(); // the song was started from the notification or with a headset
+    }
     if (state.index !== this.place && !this.moved(state.index)) return;
     if (state.error) return this.failed(state.error);
     if (state.ended) return this.over();

@@ -49,6 +49,13 @@ it("both descriptions say the same, with the languages of the app and measured n
   expect(text("worker/src/chart.ts")).toContain("KEEP_EVENTS = 180 * DAY");
 });
 
+it("the notes for Apple name everything that the website can change", () => {
+  const notes = boxes.filter(({ paper, most }) => paper.endsWith("review-notes.md") && most !== 500);
+  expect(notes.filter(({ words }) => /nothing else can be changed/i.test(words))).toEqual([]);
+  const first = notes.find(({ most }) => most === 4000)?.words ?? "";
+  for (const loaded of ["/app.json", "a newer song list", "lists of next songs", "new songs of Apple's India chart"]) expect(first).toContain(loaded);
+});
+
 it("every file that the papers name as proof is there", () => {
   const named = PAPERS.flatMap((paper) => [...text(paper).matchAll(/`((?:app|site|worker|docs|check|tools)\/[\w./()[\],+-]*|HANDOVER[\w-]*\.md)`/g)].map(([, file]) => file ?? ""));
   expect(named.length).toBeGreaterThan(50);

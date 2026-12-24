@@ -17,6 +17,7 @@ import { TITLE } from "../privacy-text.ts";
 import { BUILD, CONTACT, ONE_TAP } from "../settings.ts";
 import { pickFile, saveToPhone } from "../store/file.ts";
 import { SETTINGS, WORDS } from "../texts.ts";
+import { findsOf } from "./finds.ts";
 import { Line, openAddress } from "./reading.tsx";
 
 /** What the phone cannot store stays as it was, and the page shows that. A second tap tries again */
@@ -103,7 +104,8 @@ const fresh = (now: Set<Key>, before: Set<Key>): number => [...now].filter((key)
 type Act = "save" | "restore" | "clear";
 
 function YourLibrary() {
-  const { store, visit } = useApp();
+  const app = useApp();
+  const { store, visit } = app;
   const [doing, setDoing] = useState<Act | null>(null);
   const [said, setSaid] = useState<{ of: Act; text: string } | null>(null);
   const [asking, setAsking] = useState(false);
@@ -138,6 +140,7 @@ function YourLibrary() {
   async function clear(): Promise<string> {
     await store.clearHistory();
     visit.forget(); // or Home would still say "Next after" the last song
+    findsOf(app).forget();
     return SETTINGS.cleared;
   }
 

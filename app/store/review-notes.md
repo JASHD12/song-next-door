@@ -32,8 +32,11 @@ WHAT PLAYS IN IT
 Nothing in this version. The app contains no songs, covers, photos or lyrics. Names of songs, films and singers come from open data (ListenBrainz, MusicBrainz, Wikidata, all CC0), from Apple's Search API and from Apple's India chart feed.
 
 WHAT IS IN THE CODE BUT OFF
-1. Previews and covers of Apple's Search API. They are off. The app reads a small file on our website, https://<our address>/app.json, which says if they may be shown. It says no. We will change it to yes only for a version that you have reviewed with previews on, and with Apple's permission. Once on, the same file can take them away again within an hour if you ask us to. It can do one more thing: show "Please update the app" to people with an old version. Nothing else can be changed from outside.
+1. Previews and covers of Apple's Search API. They are off. The app reads a small file on our website, https://<our address>/app.json, which says if they may be shown. It says no. We will change it to yes only for a version that you have reviewed with previews on, and with Apple's permission. Once on, the same file can take them away again within an hour if you ask us to. It can do one more thing: show "Please update the app" to people with an old version. This file can do nothing else.
 2. A player for full songs by artists who have given us their permission in writing. No such song exists yet. It is off in this build and cannot be switched on from outside.
+
+WHAT IT LOADS FROM OUR WEBSITE
+Data about songs, never code, and without a new version of the app: a newer song list (names, films, singers, years), which replaces the one in the app, the lists of next songs, and new songs of Apple's India chart. So songs can be added, corrected or taken out. What the app can do stays the same.
 
 DATA
 The app has no tracking and no code of others for adverts, statistics or crash reports. If the user says yes to a clear question, it sends us a like or skip of a pick, or that a pick was opened: the two songs, the place in the list, why the song was there, the version of our song list, the time, and a random number that is new at every start. We cannot tell who it is, and we delete it after 180 days. The answer can be changed in Settings at any time.
@@ -46,7 +49,7 @@ CONTACT
 
 <!-- at most 500 characters -->
 ```
-No sign-in. Try: Search, type "tumhi ho", open the song, see five next songs with reasons. Search, picks and library work offline. No songs, covers or lyrics in the app; full songs open in the music app the user chose. In the code but off: 30-second previews (our file https://<our address>/app.json says no; only on in a reviewed version) and a player for artists' own songs (cannot be switched on from outside). That file can also ask users of old versions to update.
+No sign-in. Try: Search, type "tumhi ho", open the song, see five next songs with reasons. Search, picks and library work offline. No songs, covers or lyrics in the app; full songs open in the music app the user chose. In the code but off: 30-second previews (our file https://<our address>/app.json says no; only on in a reviewed version) and a player for artists' own songs (cannot be switched on from outside). Newer song lists come from our site. That file can also ask for an update.
 ```
 
 ---
@@ -63,8 +66,10 @@ Put this in place of "WHAT PLAYS IN IT" and point 1 of "WHAT IS IN THE CODE BUT 
 ```
 WHAT PLAYS IN IT
 Previews of up to 30 seconds from Apple's Search API (lookup, country=IN). They are on in this version. A preview plays only after a tap, one at a time, and stops when the page is left. When it ends, nothing else starts. It is streamed and never saved. Beside every preview and cover is Apple's "Listen on Apple Music" badge, which opens that song, and the words "provided courtesy of iTunes". Apple's permission is attached.
-Our file https://<our address>/app.json can take previews away within an hour if you ask us to. In the same way it can show "Please update the app". Nothing else can be changed from outside.
+Our file https://<our address>/app.json can take previews away within an hour if you ask us to. In the same way it can show "Please update the app". This file can do nothing else.
 ```
+
+"WHAT IT LOADS FROM OUR WEBSITE" stays. In "DATA", put "a like or skip of a pick, or that its clip was played or it was opened" in place of "a like or skip of a pick, or that a pick was opened": with clips, a yes covers the clips too.
 
 ### For Google: the form for proof, before the upload
 

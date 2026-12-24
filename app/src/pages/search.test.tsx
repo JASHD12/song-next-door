@@ -2,6 +2,7 @@
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { router } from "expo-router";
+import type { ReactElement } from "react";
 import { AccessibilityInfo, Platform, ScrollView, TextInput } from "react-native";
 import type { App, Store } from "../contracts.ts";
 import { LANGUAGES } from "../data.ts";
@@ -11,8 +12,10 @@ import { addChart, fold, nothingFound, openLibrary, type SongFile } from "../sha
 import { PhoneSongs } from "../songs/songs.ts";
 import { PretendDisk } from "../test/disk.ts";
 import { ARTIST_SONGS, CHART_SONG, FILE, pretendApp, type PretendApp, PretendSongs, show } from "../test/pretend.tsx";
-import { SEARCH, WORDS } from "../texts.ts";
+import { LIBRARY, SEARCH, SETTINGS, WORDS } from "../texts.ts";
+import { HistoryPage } from "./history.tsx";
 import { matchIn, SearchPage } from "./search.tsx";
+import { SettingsPage } from "./settings.tsx";
 
 type Node = { type: string; children: Node[] | null } | string;
 const said = (node: Node): string => (typeof node === "string" ? node : (node.children ?? []).map(said).join(""));
@@ -241,6 +244,35 @@ describe("songs of the chart", () => {
     expect(screen.getAllByText("Tamil Song")).toHaveLength(1);
     await type("");
     expect(order("Tamil Song", "Ninth Song")).toEqual(["Tamil Song"]);
+  });
+});
+
+describe("clearing the history", () => {
+  /** Search stays open under the page that clears */
+  const find = async (page: ReactElement) => {
+    const { app } = await show(<><SearchPage />{page}</>, "/search");
+    await search("tamil");
+    await fireEvent.press(screen.getByText("Tamil Song"));
+    await act(() => router.back());
+    await type("");
+    expect(order(SEARCH.last, "Tamil Song")).toEqual([SEARCH.last, "Tamil Song"]);
+    return app;
+  };
+
+  it("in History takes the last finds away too, also from a Search that is still open", async () => {
+    const app = await find(<HistoryPage />);
+    app.store.opened = [app.songs.kept(0)];
+    await act(() => app.store.tell());
+    await fireEvent.press(await screen.findByRole("button", { name: LIBRARY.clearHistory }));
+    await fireEvent.press(screen.getAllByRole("button", { name: LIBRARY.clearHistory }).at(-1)!);
+    expect(order(SEARCH.last, "Tamil Song")).toEqual([]);
+  });
+
+  it("in Settings does the same", async () => {
+    await find(<SettingsPage />);
+    await fireEvent.press(await screen.findByRole("button", { name: SETTINGS.clear }));
+    await fireEvent.press(screen.getByRole("button", { name: SETTINGS.clearYes }));
+    expect(order(SEARCH.last, "Tamil Song")).toEqual([]);
   });
 });
 

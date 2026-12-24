@@ -20,23 +20,17 @@ import { Tile } from "../parts/tile.tsx";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { COLOURS, factsOf, fold, nothingFound } from "../shared.ts";
 import { SEARCH, WORDS } from "../texts.ts";
+import { findsOf, type Hit, nameOf } from "./finds.ts";
 import { ListedSong } from "./list.tsx";
 
 /** So many milliseconds after the last letter the search begins */
 const PAUSE = 80;
 /** Android opens no keyboard for a page that is still on its way to the screen, so we wait so many milliseconds for it */
 const ARRIVAL = 100;
-/** So many of the last finds, and so many artist songs: as many as are quickly drawn for every letter */
-const [LAST, OWN] = [5, 10];
+/** So many artist songs: as many as are quickly drawn for every letter */
+const OWN = 10;
 /** The search reads no more letters than these */
 const LONGEST = 100;
-
-/** Something that Search finds and opens. A film and a singer are written the way openList() takes them */
-type Hit = { song: Key } | { film: string; of: number } | { singer: string };
-const nameOf = (hit: Hit) => JSON.stringify(hit);
-
-/** What the listener has opened from Search, newest first. Only in memory: it is gone with this run of the app */
-const opened = new WeakMap<App, Hit[]>();
 
 function look(songs: Songs, text: string): Hit[] {
   const found = songs.find(text);
@@ -64,7 +58,8 @@ function useHits(app: App, text: string): { hits: Hit[]; own: Hit[]; late: Hit[]
 export function SearchPage() {
   const app = useApp();
   const { songs, artists, player } = app;
-  useWatch(songs, artists);
+  const finds = findsOf(app);
+  useWatch(songs, artists, finds);
   const theme = useTheme();
   const navigation = useNavigation();
   const { type } = useLocalSearchParams<{ type?: string }>();
@@ -103,7 +98,7 @@ export function SearchPage() {
 
   /** among: the list in which it stands. An artist song plays in the app, and the others after it are its queue */
   const open = (hit: Hit, among: Hit[]) => {
-    opened.set(app, [hit, ...(opened.get(app) ?? []).filter((other) => nameOf(other) !== nameOf(hit))].slice(0, LAST));
+    finds.add(hit);
     Keyboard.dismiss();
     if (!("song" in hit)) openList(hit);
     else if (artists.of(hit.song)) player.play(among.flatMap((other) => ("song" in other ? other.song : [])), hit.song);
@@ -115,8 +110,7 @@ export function SearchPage() {
     if (now[0]) open(now[0], now);
   };
   const lines = (some: Hit[], typed = asked) => some.map((hit) => <Line key={nameOf(hit)} hit={hit} typed={typed} onPress={() => open(hit, some)} />);
-  // Read while drawing, not watched: a song that is opened again only goes to the top when nobody looks
-  const last = opened.get(app) ?? [];
+  const last = finds.hits;
 
   const field = (
     <View accessibilityRole="search" style={[styles.box, { backgroundColor: theme.card, borderColor: theme.text }]}>

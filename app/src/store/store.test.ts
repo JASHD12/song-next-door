@@ -332,6 +332,25 @@ describe("a restart", () => {
     for (const one of [store, await open(file)]) expect((["languages", "send", "usual_app", "welcome"] as const).map((name) => one.setting(name))).toEqual(["hi,ta", undefined, undefined, ""]);
   });
 
+  it("a no to sending counts at once, also if it cannot be written, and a restored file does not undo it", async () => {
+    const store = await open(newFile());
+    await store.set("send", "yes");
+    const { db } = store as unknown as { db: { execAsync(sql: string): Promise<void> } };
+    await db.execAsync("PRAGMA query_only = 1");
+    const written = store.set("send", "no");
+    expect(store.setting("send")).toBe("no");
+    await expect(written).rejects.toThrow();
+    expect(store.setting("send")).toBe("no");
+    await expect(store.set("send", "yes")).rejects.toThrow();
+    expect(store.setting("send")).toBe("no");
+    await db.execAsync("PRAGMA query_only = 0");
+    expect(await store.restore("a:77")).toBe(true);
+    expect(store.setting("send")).toBe("no");
+    // A yes that was still on its way when the no came
+    await Promise.all([store.set("send", "yes"), store.set("send", "no")]);
+    expect(store.setting("send")).toBe("no");
+  });
+
   /** The same songs in another list, all of them in other rows. gone: numbers of songs that it does not have */
   const newList = (gone: number[] = []): SongFile => ({ ...FILE, version: "9876543210", songs: [...FILE.songs].reverse().filter(([id]) => !gone.includes(id)) });
   const number = (key: Key) => Number(key.slice(2));

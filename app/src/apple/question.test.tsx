@@ -55,7 +55,9 @@ it("in Settings the answer that holds is marked, and it can be changed at any ti
 it("an answer that the phone could not store counts as none", async () => {
   const { app, onAnswer } = await draw();
   app.store.set = async () => { throw new Error("the phone is full"); };
+  expect(screen.queryByText(CLIPS.notKept)).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: CLIPS.yes }));
   expect(onAnswer).not.toHaveBeenCalled();
+  expect(screen.getByText(CLIPS.notKept)).toBeTruthy();
   expect(screen.queryAllByRole("button", { selected: true })).toEqual([]);
 });

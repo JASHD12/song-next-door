@@ -59,6 +59,19 @@ describe("the history", () => {
     expect([store.isLiked("a:50001"), (await store.playlist(id))?.songs.length]).toEqual([true, 1]);
   });
 
+  it("says so when the phone cannot clear it, and keeps the visit too", async () => {
+    const { app, store } = await real();
+    await store.heard(song(1));
+    app.visit.memory = { ...app.visit.memory, visit: [ROW.first] };
+    await show(<HistoryPage />, "/history", app);
+    await screen.findByText("1 song");
+    store.clearHistory = async () => { throw new Error("database or disk is full"); };
+    await tap("Clear history");
+    await fireEvent.press(screen.getAllByRole("button", { name: "Clear history" }).at(-1)!);
+    expect(await screen.findByText("That did not work. Perhaps the phone is full.")).toBeTruthy();
+    expect([titles(), app.visit.rows]).toEqual([["Song 1"], [ROW.first]]);
+  });
+
   it("has friendly words and a way on while it is empty, and grows while it is open", async () => {
     const { app, store } = await real();
     const { at } = await show(<HistoryPage />, "/history", app);
