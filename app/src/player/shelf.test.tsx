@@ -1,6 +1,7 @@
 // "Full songs by artists" on Home: test 41, and what a tap on a house does
 import { expect, it } from "@jest/globals";
 import { act, fireEvent, screen } from "@testing-library/react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import { ARTIST_SONGS, pretendApp, show } from "../test/pretend.tsx";
 import { ArtistShelf } from "./shelf.tsx";
 
@@ -49,4 +50,16 @@ it("says that a song is explicit, and shows our own cover", async () => {
   await shelf(true, [{ ...ARTIST_SONGS[0]!, explicit: true, cover: "own.jpg" }]);
   expect(button("Play Own Song by Farah · Explicit")).toBeTruthy();
   expect(screen.getByText("Own Song")).toBeTruthy();
+});
+
+it("its houses are wider with large letters, so that no word of a title breaks", async () => {
+  const wide = () => Number(StyleSheet.flatten(button("Play Own Song by Farah").props.style).width);
+  const real = Dimensions.get("window");
+  for (const [fontScale, width] of [[1, 160], [2, 240]] as const) {
+    Dimensions.set({ window: { ...real, fontScale } });
+    await shelf();
+    expect(wide()).toBe(width);
+    await screen.unmount();
+  }
+  Dimensions.set({ window: real });
 });

@@ -263,7 +263,8 @@ const styles = StyleSheet.create({
   name: { flex: 1 },
   match: { fontWeight: "800" },
   street: { flexDirection: "row", flexWrap: "wrap", gap: GAP },
-  house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingHorizontal: 12, paddingVertical: 10 },
+  // As in parts/languages.tsx
+  house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingLeft: 12, paddingRight: 6, paddingVertical: 10 },
   ownName: { fontSize: 20, lineHeight: 30, fontWeight: "700" },
   theirName: { fontSize: 14, lineHeight: 19 },
 });

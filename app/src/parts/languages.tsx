@@ -50,7 +50,8 @@ export function Languages({ value, onChange }: { value: string[]; onChange: (cod
 
 const styles = StyleSheet.create({
   street: { flexDirection: "row", flexWrap: "wrap", gap: 3 },
-  house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingHorizontal: 12, paddingVertical: 10 },
+  /** Less room on the right: on a small phone "മലയാളം" would break in two */
+  house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingLeft: 12, paddingRight: 6, paddingVertical: 10 },
   tick: { position: "absolute", top: 8, right: 8 },
   own: { fontSize: 20, lineHeight: 30, fontWeight: "700" },
   name: { fontSize: 14, lineHeight: 19 },
