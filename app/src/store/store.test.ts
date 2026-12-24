@@ -94,6 +94,20 @@ describe("likes and skips", () => {
     expect(heard).toHaveLength(3);
   });
 
+  it("nobody hears of the place in the queue, which is kept every ten seconds while a song plays", async () => {
+    const file = newFile();
+    const store = await open(file);
+    const told = jest.fn();
+    store.watch(told);
+    await store.set("player", "a");
+    await store.set("player", "b");
+    expect([store.setting("player"), look(file, "SELECT value FROM settings WHERE name = 'player'"), told.mock.calls.length]).toEqual(["b", [{ value: "b" }], 0]);
+    await store.set("player", null);
+    expect([store.setting("player"), told.mock.calls.length]).toEqual([undefined, 0]);
+    await store.set("visit", "1");
+    expect(told).toHaveBeenCalledTimes(1);
+  });
+
   it("skips are kept for 30 days, also in an app that nobody opened meanwhile", async () => {
     time = START;
     const file = newFile();
