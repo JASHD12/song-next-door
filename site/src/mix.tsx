@@ -5,10 +5,11 @@ import type { Library } from "./library.ts";
 import { type Mine, MOST, type Own, saved } from "./mine.ts";
 import { type Mix, MIX_LIKES, mixDay, mixes, mixReason, mixSongs, type MixSong } from "./mixes.ts";
 import type { Page } from "./page.ts";
-import { PlayAll } from "./play-all.tsx";
+import { Plate, PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, SongLine } from "./song.tsx";
 import { Door } from "./start.tsx";
+import { useStay } from "./stay.ts";
 import { COLOURS } from "./wall.ts";
 
 /** A mix keeps the colour of its house. */
@@ -54,6 +55,8 @@ function Songs({ page, lib, own, mix, others }: { page: Page; lib: Library; own:
   /** The number of the list that the visitor made of it. null: not yet. 0: there are too many lists */
   const [list, keep] = useState<number | null>(null);
   const kept = own.mine.lists.find(({ id }) => id === list);
+  /** For the two buttons here that go when they are tapped */
+  const place = useStay();
   const date = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long" });
 
   return (
@@ -65,24 +68,24 @@ function Songs({ page, lib, own, mix, others }: { page: Page; lib: Library; own:
         </div>
         <div class="choices">
           {kept
-            ? <a {...page.link(myPage(`list-${kept.id}`))}>Open your list</a>
-            : <button type="button" aria-disabled={!there.length || undefined} onClick={() => { if (there.length) keep(own.make(`${title}, ${date}`, shown.map(saved))); }}>Keep as a list</button>}
+            ? <a id="kept" {...page.link(myPage(`list-${kept.id}`))}>Open your list</a>
+            : <button type="button" aria-disabled={!there.length || undefined} onClick={() => { if (there.length) { place.current = { at: "kept" }; keep(own.make(`${title}, ${date}`, shown.map(saved))); } }}>Keep as a list</button>}
           {list === 0 ? <p class="full" role="status">You have {MOST.lists} lists already. Delete one, then there is room.</p> : <span class="unseen" role="status">{kept ? "Kept as a list" : ""}</span>}
         </div>
       </div>
       {songs === "failed" ? (
         <div class="notice" role="alert">
           <p>Could not load the songs. Check your connection.</p>
-          <button type="button" class="button strong" onClick={load}>Try again</button>
+          <button type="button" class="button strong" onClick={() => { place.current = { at: "title" }; load(); }}>Try again</button>
         </div>
       ) : songs === "loading" ? <p class="notice wait" role="status">Mixing songs…</p> : (
         <>
-          <PlayAll page={page} rows={there.map(({ row }) => row)} />
+          <PlayAll page={page} rows={there.map(({ row }) => row)} from={title} />
           <ol class="lines">
             {shown.map((song, i) => (
               <li key={song.id}>
                 <a class="line" {...page.link(song.page)}>
-                  <span class={`number wall c${song.colour}`} aria-hidden="true">{i + 1}</span>
+                  <Plate page={page} song={song} n={i + 1} />
                   <span><SongLine facts={song.facts} /> <span class="why">{mixReason(lib, there[i]!)}</span></span>
                 </a>
               </li>
