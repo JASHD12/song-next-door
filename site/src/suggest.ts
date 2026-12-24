@@ -86,12 +86,13 @@ const SPOKEN = /^(hi|ta|pa|te|ml|ur|bn|kn|mr|gu)\b/;
  * For an empty list of a listener without likes: ten of the best-known songs in their languages.
  *
  * heard: songs that they chose here. Each language comes as often as it does among these. Without any, the languages of their device count,
- * such as "ta-IN", and without those all songs.
+ * such as "ta-IN", and without those all songs. chosen: in the phone app, the codes of the languages that they chose. These count before the device's.
  */
-export function wellKnown({ shop }: Library, heard: number[], device: readonly string[], without: number[]): Pick[] {
+export function wellKnown({ shop }: Library, heard: number[], device: readonly string[], without: number[], chosen: readonly string[] = []): Pick[] {
   const count = new Map<string, number>();
   const add = (language: string) => { if (language) count.set(language, (count.get(language) ?? 0) + 1); };
   for (const row of heard) add(shop.song(row).language);
+  if (!count.size) for (const code of chosen) add(code);
   if (!count.size) for (const name of new Set(device.map((name) => SPOKEN.exec(name)?.[1] ?? ""))) add(name);
   const lists = [...count].map(([language, share]) => ({ rows: shop.popular(language), share }));
   if (!lists.length) lists.push({ rows: shop.songs.slice(0, shop.shipped).map((_, row) => row), share: 1 });
@@ -111,6 +112,8 @@ export interface Listener {
   skipped(): number[];
   /** navigator.languages */
   device: readonly string[];
+  /** Codes of the languages that they chose, if there is such a choice: in the phone app */
+  chosen?: readonly string[];
 }
 
 /** The suggestions under one list, as long as the page is open: whoever comes back to the list finds them as they were. */
@@ -173,7 +176,7 @@ export class Suggested {
     const { lib, listener, fit } = this;
     const beside = this.shown.filter(stays).map(({ row }) => row);
     const without = [...this.listed, ...this.seen, ...listener.skipped()];
-    const ten = fit.length ? suggest(lib, fit, without, this.luck) : wellKnown(lib, listener.heard(), listener.device, without);
+    const ten = fit.length ? suggest(lib, fit, without, this.luck) : wellKnown(lib, listener.heard(), listener.device, without, listener.chosen);
     const fresh = together(lib.shop, ten, beside, FIVE - beside.length);
     for (const { row } of fresh) this.seen.add(row);
     this.shown = [...this.shown.flatMap((pick) => (stays(pick) ? [pick] : fresh.splice(0, 1))), ...fresh];
