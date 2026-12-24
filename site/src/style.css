@@ -764,8 +764,10 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
 .liking .line > :last-child { min-width: 0; }
 .liking li > button { flex: none; min-width: 4.25rem; min-height: 2.75rem; margin-inline-end: var(--pad); padding: 0 .5rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
 .liking [aria-pressed="true"] { background: var(--ink); color: var(--page); }
+/* Below a wall, and not below a yellow head, these words stand in the middle of their line */
+@media (max-width: 43.99rem) { .mix .play-all p { padding-top: .3rem; } }
 @media (min-width: 72rem) {
-  .taste .choose { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .taste .choose { grid-template-columns: repeat(6, 1fr); }
   .taste .choose button { min-height: 7rem; }
   .taste .choose button > :first-child { font-size: 1.75rem; }
   .taste .house { grid-template-columns: minmax(0, 1fr); }
