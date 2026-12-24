@@ -27,11 +27,11 @@ jest.mock("../../parts/card.tsx", () => {
   return { ...real, SongCard: (props: SongCardProps) => { mockDrawn.set(Number(useApp().songs.keyOf(props.row).slice(2)), props); return createElement(real.SongCard, props); } };
 });
 
-/** The nine songs of the tests, and forty more by singers of their own, so that there is always something left to deal */
+/** The nine songs of the tests, and two hundred more by singers of their own, so that there is always something left to deal */
 const MANY: SongFile = {
   ...FILE,
-  singers: [...FILE.singers, ...Array.from({ length: 40 }, (_, i) => `Singer ${i}`)],
-  songs: [...FILE.songs, ...Array.from({ length: 40 }, (_, i): SongFile["songs"][number] => [3001 + i, `Song number ${i}`, -1, [FILE.singers.length + i], 1980 + i, "hi", 0])],
+  singers: [...FILE.singers, ...Array.from({ length: 200 }, (_, i) => `Singer ${i}`)],
+  songs: [...FILE.songs, ...Array.from({ length: 200 }, (_, i): SongFile["songs"][number] => [3001 + i, `Song number ${i}`, -1, [FILE.singers.length + i], 1980 + (i % 40), "hi", 0])],
 };
 const library = (change: Partial<SongFile> = {}) => openLibrary(structuredClone({ ...MANY, ...change }));
 const phone = async (changes: Parameters<typeof pretendApp>[0] = {}) => pretendApp({ songs: new PretendSongs(await library()), ...changes });
@@ -297,14 +297,11 @@ it("28: many song pages quickly one after the other: 15 calls in a minute at mos
   await open("/song/1001?from=search", app);
   expect(asked()).toEqual([[1001, ...ids(app)].join()]);
   for (let i = 0; i < 20; i++) {
-    await change(() => openSong(`a:${3001 + i}`, "search"));
+    await change(() => openSong(`a:${3181 + i}`, "search"));
     await settle();
   }
-  expect(title()).toBe("Song number 19");
-  expect(apple.mock.calls.length).toBeLessThanOrEqual(15);
-  const before = apple.mock.calls.length;
+  expect([title(), asked().length]).toEqual(["Song number 199", 15]);
   await act(async () => { await jest.advanceTimersByTimeAsync(60_000); });
   // Of all the pages that had to wait, only the one in sight is asked about
-  console.log(before, asked(), ids(app), performance.now());
-  expect(asked().slice(before)).toEqual([[3020, ...ids(app)].join()]);
+  expect(asked().slice(15)).toEqual([[3200, ...ids(app)].join()]);
 });

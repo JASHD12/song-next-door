@@ -259,5 +259,5 @@ it("12: in the real app, Back after a link leads Home, and after a card to the s
   await press("button", "Back");
   expect([title(), mockApp.visit.ways]).toEqual(["First Song", [[ROW.first, "link"], [ROW.duet, "card"]]]);
   await testRouter.back();
-  expect(at()).toBe("/");
+  expect(page.getPathname()).toBe("/");
 });
