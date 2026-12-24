@@ -36,6 +36,12 @@ function Share({ song }: { song: Shown }) {
   );
 }
 
+/** Kept on this device, like every like: see mine.ts. A second tap takes it back. */
+function Like({ page, song }: { page: Page; song: Shown }) {
+  const on = page.likes(song.id);
+  return <button type="button" class={on ? "had" : undefined} aria-pressed={on} onClick={() => page.likeHere()}>{on ? "Liked" : "Like"}</button>;
+}
+
 /** Everything about the song on screen: film, all singers, year, language. The names lead to more songs, where there are more. */
 function allFacts(page: Page, f: Facts, more: Lists): ComponentChildren[] {
   const name = (text: string, address: string | undefined) => (address ? <a {...page.link(address)}>{text}</a> : text);
@@ -62,8 +68,7 @@ export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; mo
       </div>
       <div class="choices">
         <FullSong page={page} song={song} />
-        {/* <wyour> Like for the song on screen */}
-        {/* </wyour> */}
+        <Like page={page} song={song} />
         <Share song={song} />
         <More page={page} song={song} />
       </div>
