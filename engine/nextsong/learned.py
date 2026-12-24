@@ -231,9 +231,9 @@ def _soft(score: np.ndarray, first: np.ndarray) -> np.ndarray:
     return up / np.repeat(np.add.reduceat(up, first), size)
 
 
-def fit(x: np.ndarray, right: np.ndarray, song: np.ndarray, worth: np.ndarray, ridge: float, steps: int = 30) -> np.ndarray:
+def fit(x: np.ndarray, right: np.ndarray, song: np.ndarray, worth: np.ndarray, ridge: float, steps: int = 30, base: np.ndarray | None = None) -> np.ndarray:
     """The weights. right: the share of each candidate in what people played next, adding up to 1 for each song.
-    worth: how much each song counts, one number per pair."""
+    worth: how much each song counts, one number per pair. base: a score each pair has already; the weights add to it."""
     first = np.flatnonzero(np.r_[True, song[1:] != song[:-1]])
     # A fact that is the same for all candidates of a song cannot tell them apart. If that is so for nearly all songs, it
     # would get a huge weight from the few others.
@@ -256,7 +256,7 @@ def fit(x: np.ndarray, right: np.ndarray, song: np.ndarray, worth: np.ndarray, r
         for at, songs in pieces:
             z = np.where(use, x[at] / width, 0.0)
             start, much = first[songs] - at.start, worth[at]
-            p = _soft(z @ w, start)
+            p = _soft(z @ w if base is None else z @ w + base[at], start)
             lost -= float((much * right[at] * np.log(np.maximum(p, 1e-300))).sum())
             if full:
                 middle = np.add.reduceat(z * p[:, None], start, axis=0)
