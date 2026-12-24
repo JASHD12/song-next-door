@@ -529,7 +529,12 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* </wmixes> */
 
 /* <wradio> */
-
+/* In the sheet behind ⋯: the button, and beside it what it does */
+.radio { display: flex; align-items: center; gap: .75rem; padding: 1rem var(--pad) 0; }
+.radio .button { flex: none; gap: .55rem; min-height: 3.5rem; }
+.radio p { color: var(--quiet); font-size: .95rem; line-height: 1.3; }
+/* In "Up next", in the place and as high as the switch that a radio does not need */
+.on-air { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
 /* </wradio> */
 
 /* <wsuggest> */

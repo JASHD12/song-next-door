@@ -25,7 +25,7 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
           </div>
           {/* Each part that belongs behind ⋯ stands here, above the other apps */}
           {here && lists}
-          <Radio page={page} seed={{ song: song.id }} />
+          <Radio page={page} seed={{ song: song.id }} close={close} />
           <ul>
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>
