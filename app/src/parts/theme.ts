@@ -1,6 +1,6 @@
 // The colours of the street, by day and by night, and the few measures that all pages share. The colours are the website's:
 // theme.test.ts compares them with site/src/style.css.
-import { useColorScheme } from "react-native";
+import { useColorScheme, useWindowDimensions } from "react-native";
 import type { Theme } from "../contracts.ts";
 
 /** Between two houses */
@@ -39,6 +39,9 @@ export const DARK: Theme = {
 
 /** Follows the phone */
 export const useTheme = (): Theme => (useColorScheme() === "dark" ? DARK : LIGHT);
+
+/** How much larger the phone's setting makes text, 1 to GROW. For what stands beside words and has to grow with them, such as an icon */
+export const useGrow = (): number => Math.min(Math.max(useWindowDimensions().fontScale, 1), GROW);
 
 /** A colour between two: so much of the first, the rest of the second. Like color-mix in a style sheet, for walls and words that fade */
 export function mix(first: string, second: string, part: number): string {
