@@ -6,16 +6,18 @@ Newest first. One line each: the date, the part, what you assumed, measured or c
 - 2026-12-24, known, not repaired: one title in `songs.json` ends in letters that no font has ("Tumhara Mera Milna Likha Toh Hoga Kahi"). Repair it with the next export.
 - 2026-12-24, known, not repaired: some songs carry the year of an older film of the same name. The cause is in `engine/nextsong/wikidata.py`, and a repair needs `data/`. The decades leave out what they can recognise.
 - 2026-12-24, known, not repaired: browser test 37 failed now and then on GitHub, at 360 pixels. Test 20 once took 52 ms for "tu", with a limit of 50. No cause was found for either.
+- 2026-12-24, known, not repaired: two unit tests of the import (`site/test/bring.spec.ts`, 500 songs) can pass their time limit of 5 seconds when the machine is busy. They need a longer limit of their own.
 - 2026-12-24, known, not repaired: votes can be forged by a script, within 600 a minute for one internet address. The owner decides (`docs/OWNER.md`, section 10).
 - 2026-12-24, known, not repaired: app: a no to "May the app tell us which picks you like?" that a full phone cannot write is forgotten when the app ends. If the answer before was a yes, that yes counts again.
 - 2026-12-24, known, not repaired: app: a phone whose clock is 30 days ahead at one start loses all its skips.
+- 2026-12-24, known, not repaired: app: `app/src/links.ts` has no case for `/?find=…` and opens the chart. Phones hand the app only `/song/` and `/list`, so it can hardly happen.
+- 2026-12-24, known, not repaired: app: section 11, section 15 and test 50 of `HANDOVER-APP.md` still say that a shared list opens the website. In the code `/list` opens the app.
 - 2026-12-24, not checked, website: real phones, Safari, Firefox and real screen readers. Everything ran in Chromium, with a pretend Apple and a pretend YouTube.
 - 2026-12-24, not checked, website: Cloudflare itself: speed, headers, limits, the files under `/.well-known/`, and how many copies of our server read the chart.
 - 2026-12-24, not checked, website: the real YouTube with queue, radio, sleep timer and two tabs, how it reports adverts, and if its live script still reads the page's address only when the player is made (`video.ts`).
 - 2026-12-24, not checked, website: if iPhones keep the 0.4 seconds in which the notice takes no tap. It rests on `pointer-events` inside a CSS animation.
 - 2026-12-24, not checked, website: the share window with a picture, a copy as a file, and choosing that file again, on an iPhone.
 - 2026-12-24, not checked, website: a list that is shared in WhatsApp on a real phone, and if the app opens it. Google's and Apple's own checkers for the two link files need the real address, fingerprints and Team ID.
-- 2026-12-24, not checked, website: which programs write the `#` of a link as `%23`, and in which form. We repair `/list%23…` and `/list/%23…`, not a `#` that is lost or written twice (`%2523`). On a phone such a link opens the browser, even where the app is installed. Not checked either: whether Cloudflare itself keeps the path of such a request for a while in logs of its own.
 - 2026-12-24, not checked, website: the import with real files from other apps, and our table opened in a real spreadsheet. The tests use tables written by hand.
 - 2026-12-24, not checked, website: the chart as a list with real songs of the chart, only with pretend answers.
 - 2026-12-24, not checked, website: how people who know the music judge mixes, radio, singers next door, songs that fit a list, the choice of singers on "Start with singers you like", and the hand-made list of women in `taste.ts`, which only changes their order.

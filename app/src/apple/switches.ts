@@ -65,7 +65,7 @@ export class PhoneSwitches extends Told implements Switches {
       this.old = old;
       this.look(news);
     } catch {
-      // No connection, or nonsense. That is no answer: clips stay off, and the next song page asks again
+      // No connection, or nonsense. That is no answer: clips stay off, and a song page asks again: when it opens, or when the app comes back to it
     }
   }
 

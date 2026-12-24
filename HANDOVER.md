@@ -132,7 +132,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/index.html`, `site/src/draw.tsx`, `tools/song-pages.ts` | The empty page, and the build step that draws the start page and 12,634 song pages with the same code as the browser. About 6 seconds. It gets the switches from `vite.config.ts`, because it reads no `.env` file | Built. Browser test 3d compares what the build drew with what the script begins with |
 | `site/src/page.ts`, `memory.ts`, `files.ts`, `events.ts` | What is on the page and what a tap does; the visit; loading; telling the server about taps | Built |
 | `site/src/kept.ts`, `stay.ts`, `place.ts` | The reading position: when a part goes by itself, when a tap changes its own list, and when the visitor comes back to a page | Built |
-| `site/src/address.ts`, `lists.ts`, `lost.ts`, `find-names.ts` | All addresses; the lists; the way from an old address of a song to today's, and from a shared list with `%23` to its `#`; films and singers in the search. `DAYS` in `lists.ts` must equal `KEEP_SONGS` in `worker/src/chart.ts` | Built |
+| `site/src/address.ts`, `lists.ts`, `lost.ts`, `find-names.ts` | All addresses; the lists; the way from an old address of a song to today's; films and singers in the search. `DAYS` in `lists.ts` must equal `KEEP_SONGS` in `worker/src/chart.ts` | Built |
 | `site/src/sign.ts`, `wall.ts` | How large and wide a title is painted; the colour of its wall | Built |
 | `site/src/apple.ts`, `player.ts`, `apps.ts`, `share.ts` | Calls to Apple and their limits; the one clip player; links to other apps; sharing | Built |
 | `site/src/app.tsx`, `search-box.tsx`, `start.tsx`, `list.tsx`, `song.tsx`, `cards.tsx`, `apple-parts.tsx`, `panel.tsx`, `keys.tsx`, `words.ts`, `style.css` | How it looks and what it says | Built |
@@ -203,7 +203,7 @@ To see full songs without a Google key, write a small `site/public/data/videos.j
 | `keys` | If letter keys are on |
 
   A song is `{id, title, singer, at}`, with title and singer as text, so it can be shown before `songs.json` is there. Every tab reads the record before it writes, and follows the browser's `storage` event. "Save a copy" writes the same as `song-next-door-<date>.json`. Bringing it back only adds.
-- **The link of a shared list** is `/list#<code>` (`list-link.ts`). What stands behind the `#` never reaches a server. Some programs write it as `%23`: then our server gets the whole path and answers "Page not found", and that page repairs the address in the browser (`mended` in `address.ts`, `lost.ts`). We do not store it, and the Privacy page says so. The code has only letters and digits: `a` for this way of writing, the length of the name, name and Apple song numbers in groups of six, a check sum of four. A link holds the first 200 songs, about 1,300 letters. **Old links must open forever.** A new way of writing gets a new first letter.
+- **The link of a shared list** is `/list#<code>` (`list-link.ts`). What stands behind the `#` never reaches a server. The code has only letters and digits: `a` for this way of writing, the length of the name, name and Apple song numbers in groups of six, a check sum of four. A link holds the first 200 songs, about 1,300 letters. **Old links must open forever.** A new way of writing gets a new first letter.
 - **`/app.json`** → `{"clips": {"android": false, "ios": false}, "oldest": {"android": 1, "ios": 1}}`: if the app may offer clips, and the oldest build that still counts. It comes from `APP_CLIPS` and `APP_OLDEST` in `settings.ts`. Browsers keep it for five minutes.
 - **`/.well-known/assetlinks.json`** and **`apple-app-site-association`** let the app open `/song/…` and `/list`. The build writes them only when `APP_FINGERPRINTS` or `APP_TEAM` in `settings.ts` is filled in. Both are empty today. Variables that begin with `VITE_APP_` replace these settings, only for tries. The launch check refuses while one is set.
 
@@ -423,7 +423,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 
 ### 7.12 Your songs
 - **The question** (`keep.tsx`): "Keep this on your phone?" with "Yes, keep it" and "No, only for now". It comes once, with the first like, list or restored copy, stands above the dock and never over the player, and waits while a panel is open. After a no everything works until the page is closed. If the browser does not let us keep anything, the page says so once.
-- **`/?my=songs`** leads to liked songs, songs lately played ("Lately opened" on a site without full songs), own lists, mixes, numbers, and the import. Below: "Save a copy", "Bring back a copy", and "Delete everything on this device". That also closes the dock and forgets the visit and the answers of "Start with singers you like". What YouTube stored can only be deleted in the browser's settings, and the page says so.
+- **`/?my=songs`** leads to liked songs, songs lately played ("Lately opened" on a site without full songs), own lists, mixes, numbers, and the import. Below: "Save a copy", "Bring back a copy", and "Delete everything on this device". That also closes the dock and forgets the visit. What YouTube stored can only be deleted in the browser's settings, and the page says so.
 - **An own list:** rename, delete, sort (Up, Down, Remove), play, share, copy as text or as a table for other apps. Below it "Songs that fit this list": five with a reason and "Add", and "Five others" (`suggest.ts`).
 - **"Where you stopped"** on the start view, with "Go on with" the last song, a button that plays it and the visitor's own songs after it, and "Not now". A visit goes on by itself for 12 hours, and is offered for 14 days.
 - **A shared list** shows the sender's name for it as text, never as page code (rule 7), and how many of its songs we do not have. "Keep this list" copies it, "Mix it with my likes" puts own likes between them. The build draws one empty page for all of them, with `noindex` and without the list's name.
@@ -433,7 +433,7 @@ All of it is worked out on the device, and nothing is sent.
 - **Mixes for you** (`mixes.ts`), from five likes on: up to five, each for a group of at least three likes with a language and a singer or the years in common, and "Something new" by singers not liked yet. 30 songs, at most six of them own ones. They stay the same all day, which begins at 4 in the morning. A mix can be kept as a list.
 - **Your songs in numbers** (`numbers.ts`), from ten songs on. It only counts. What we do not know is not counted, and the page says how much that is. Ties stand together. "Share as a picture" paints it on the device.
 - **Bring your songs** (`bring.ts`): text or a file with a song on each line, up to 1,000 lines. Three groups: found, "Which one do you mean?", not in our library. What we measured is in `docs/NOTES.md`.
-- **Start with singers you like** (`taste.ts`): languages, up to five singers, and a mix of 30 songs. The answers are only in memory, and "Delete everything" forgets them.
+- **Start with singers you like** (`taste.ts`): languages, up to five singers, and a mix of 30 songs. The answers are only in memory.
 
 ---
 
@@ -544,7 +544,7 @@ One step at a time. After each: run `npm run check`, commit locally, and write t
 | 9. Player | The dock, the notice, "Full song" and "More" | Browser tests 18c and 27 to 31 |
 | 10. Queue | Next, Back, "Up next", playing on | Browser tests 32 to 34, unit tests of the queue |
 | 11. Videos | `npm run videos`, the list, "Wrong video?" | Unit tests of the matching and of a pretend YouTube, browser test 48. 200 drawn matches compared by title and credits, at least 196 right |
-| 12. Your songs | Likes and lists on the device, sharing a list, a copy as a file | Browser tests 35 to 37h, 51 |
+| 12. Your songs | Likes and lists on the device, sharing a list, a copy as a file | Browser tests 35 to 37g, 51 |
 | 13. More ways to find songs | Decades, the chart, "Play all", "Shuffle", mixes. Beyond the plan: radio, sleep timer, songs that fit a list, singers next door, numbers, import, films and singers in the search, keys | Browser tests 38 to 57 |
 
 The new look of 24 December (7.7, a page for every song, lists of films and singers) was no step of its own. Browser tests 2c, 3b to 3d, 11c, 17c, 19b and 21 to 25 came with it.
@@ -607,7 +607,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 35, 35c to 35i, 35k | Likes: the question, a reload, taking back (35), no answer (35c), two tabs (35d), no store (35e) and a full one (35i), the keyboard and axe (35f), the question beside dock and panels (35g), a song heard to its end is lately played (35h), Privacy read before the answer (35k) |
 | 35b, 35bb to 35bg | The page "Your songs", a copy as a file, deleting everything |
 | 36 to 36e | Own lists: make, rename, sort, delete, 500 songs, playing in order |
-| 37 to 37h | A shared list opens in the same order, its name is only text, and neither our server nor YouTube hears of it. Keeping, mixing, broken links, late chart songs, the drawn page, a link with `%23` |
+| 37 to 37g | A shared list opens in the same order, its name is only text, and neither our server nor YouTube hears of it. Keeping, mixing, broken links, late chart songs, the drawn page |
 | 38 to 38g | Decades and the chart |
 | 39 to 39e | "Play all", "Shuffle" and the queue of a list |
 | 40 to 40e | Mixes |
@@ -620,7 +620,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 47 to 47c | `/app.json`, the files for the app's links, the app's privacy page |
 | 48 | "Wrong video?" stands only in "More" of the song that plays, and our server keeps song and video once |
 | 49 to 49d | Singers and films next door |
-| 50 to 50e | Start with singers you like, and "Delete everything" after it |
+| 50 to 50d | Start with singers you like |
 | 51 to 51d | Where you stopped |
 | 52 to 52d | Bring songs from another app |
 | 53 to 53f | Slow and missing connections, own pages that do not load, sizes |

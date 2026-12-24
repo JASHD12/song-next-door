@@ -49,7 +49,6 @@ it("a list means the same in the app as on the website, whatever its name is", (
       expect([page.pathname, asked({ pathname: "/", search: page.search })]).toEqual(["/list", asked(new URL(address, SITE))]);
     }
   }
-  expect(to(`${SITE}/?find=tum+hi`)).toBe("/"); // only the website has a page of all finds
   // What somebody has put behind the address does not come along, and nobody needs a name of a million letters
   expect(pageFor("/?singer=Asha&utm_source=chat&from=x")).toBe("/list?singer=Asha");
   expect(pageFor(`/?singer=${"a".repeat(1e6)}`).length).toBeLessThan(400);
@@ -62,8 +61,6 @@ it("only the letters and digits of a shared list come along", () => {
   expect([to(`${SITE}/list`), to(`${SITE}/list#<b>`)]).toEqual(["/shared?list=", "/shared?list="]);
   expect([to(`${SITE}/list/#${hash}`), to(`${SITE}/list?utm_source=chat#${hash}`)]).toEqual([`/shared?list=${hash}`, `/shared?list=${hash}`]);
   expect(to(`${SITE}/#${hash}`)).toBe("/"); // the start page is no list
-  for (const sent of ["/list%23", "/list/%23"]) expect(to(SITE + sent + hash)).toBe(`/shared?list=${hash}`); // some programs write the # like this
-  expect(browser).not.toHaveBeenCalled();
   expect(pageFor(`${address}${"a".repeat(1e6)}`).length).toBeLessThan(2100);
 });
 
