@@ -12,8 +12,9 @@ export const TITLE = "Privacy policy";
 /** The day of the last change */
 export const CHANGED = "24 December 2026";
 
+// No name of a kind of phone: Apple refuses an app that speaks of the others
 export const LEAD = [
-  "This is the privacy policy of the app Song Next Door for Android and iPhone.",
+  "This is the privacy policy of the app Song Next Door.",
   "The app has no accounts, no adverts and no tracking.",
 ];
 
