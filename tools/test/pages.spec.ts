@@ -23,6 +23,26 @@ it("without clips no page speaks of Apple's covers and clips", () => {
   }
 });
 
+it("without clips no page promises them", () => {
+  for (const full of [true, false]) for (const page of PAGES.filter((page) => !page.includes("app-"))) expect(fill(read(page), { ...all, clips: false, full }), page).not.toMatch(/\bclips?\b/i);
+  expect(fill(read("site/about.html"), all)).toMatch(/short clip/);
+});
+
+it("About says what counts for the next songs, also those that played by themselves", () => {
+  const counts = (full: boolean) => /<li>The last five songs.*?<\/li>/.exec(fill(read("site/about.html"), { ...all, full }))?.[0];
+  expect(counts(false)).toBe("<li>The last five songs you picked or liked count, the newest most. After a skip, that singer and film come up less.</li>");
+  expect(counts(true)).toMatch(/played to the end/);
+  expect(counts(true)).toMatch(/"Next" in the first 30 seconds/);
+});
+
+it("Privacy does not promise more than is true: about the random number, and about what YouTube learns and keeps", () => {
+  const privacy = fill(read("site/privacy.html"), all);
+  expect(privacy).not.toContain("this page view"); // it stays the same from song to song
+  expect(privacy).toMatch(/a random number that stays the same until/);
+  expect(privacy).toMatch(/What YouTube has stored you can only delete in the settings of your browser/);
+  expect(privacy).toMatch(/YouTube sees .*the site that led you here/);
+});
+
 it("without full songs no page speaks of YouTube's player", () => {
   // About says that we are not connected with YouTube, with or without its player.
   const words = (page: string, full: boolean) => fill(read(page), { ...all, full }).replace(/Song Next Door is not connected with .*?\./, "");

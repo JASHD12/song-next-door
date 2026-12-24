@@ -15,6 +15,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from pathlib import Path
 
+from .lines import json_lines
 from .search import bones, fold, pairs_of
 from .source import AGENT
 from .titles import film_name, plain, singers, split_title
@@ -84,8 +85,7 @@ class Store:
     def __init__(self, file: Path) -> None:
         self.file, self.tracks, self.done = file, {}, set()
         if file.exists():
-            for row in file.read_text(encoding="utf8").splitlines():
-                item = json.loads(row)
+            for item in json_lines(file):
                 if "done" in item:
                     self.done.add(item["done"])
                 else:

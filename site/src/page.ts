@@ -1,13 +1,13 @@
 // What is on the page now, and what happens when the visitor does something. Sections 7.1 and 7.3 of HANDOVER.md.
 // Nothing here draws: app.tsx does, each time changed() is called.
-import { asked, type My, songLink, songPage } from "./address.ts";
+import { asked, type Asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
 import { type Kind, send } from "./events.ts";
 import { Files } from "./files.ts";
 import { dealAround, type Going, goesOn, Keeping, type LeftVisit } from "./going-on.ts";
 import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
-import { BEST, listOf, type More, moreOf, type Near, type Times, timesOf } from "./lists.ts";
+import { BEST, type List, listOf, type More, moreOf, type Near, type Times, timesOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
@@ -191,7 +191,7 @@ export class Page {
       if (turn !== this.turn) return;
     }
     if (!("song" in what)) {
-      const list = listOf(lib, what, this.onChart);
+      const list = "find" in what ? this.found(lib, what) : listOf(lib, what, this.onChart);
       if (!list) return this.start("chart" in what ? "chart" : "list");
       this.leave();
       const { title, rows, order = BEST, about = "", near = [] } = list;
@@ -494,7 +494,11 @@ export class Page {
   // </wsleep>
 
   // <wsearch>
-
+  /** Every song that a search finds: what the box has no room for. null: none */
+  private found(lib: Library, { find }: Extract<Asked, { find: string }>): List | null {
+    const rows = lib.index.find(find, Infinity);
+    return rows.length ? { title: `Songs found with “${find}”`, rows, order: "closest first" } : null;
+  }
   // </wsearch>
 
   // <wkeys>
@@ -589,7 +593,11 @@ export class Page {
   // </wimport>
 
   // <wspeed>
-
+  /** The file with the visitor's own pages has come. look: the visitor waits for the page, so the reading position goes to its title, at the height where they left it. */
+  arrived(look: boolean): void {
+    if (look) this.lookAt(this.look.at);
+    this.changed();
+  }
   // </wspeed>
 
   private lookAt(at: number | "cards"): void {
