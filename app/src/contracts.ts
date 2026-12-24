@@ -60,6 +60,8 @@ export interface Store extends Watched {
   /** Newest first, 200 at most */
   history(): Promise<Kept[]>;
   clearHistory(): Promise<void>;
+  /** When each song was liked, and when it was last heard, in milliseconds. taste.ts needs it for "today" and "this month". Without it, no time is known */
+  times?(): Promise<{ liked: ReadonlyMap<Key, number>; heard: ReadonlyMap<Key, number> }>;
 
   /** Newest first */
   playlists(): Promise<Playlist[]>;
