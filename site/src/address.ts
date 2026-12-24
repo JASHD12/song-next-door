@@ -1,7 +1,7 @@
 // The addresses of the site: what stands in the address bar, and what it asks for. Section 7.3 of HANDOVER.md.
 
-/** The pages of what the visitor keeps on this device. songs: the overview. mix-2: the second mix. list-7: the own list with this number */
-export type My = "songs" | "likes" | "lately" | "numbers" | `mix-${number}` | `list-${number}`;
+/** The pages of what the visitor keeps on this device. songs: the overview. mix-2: the second mix. list-7: the own list with this number. bring: songs from another app */
+export type My = "songs" | "likes" | "lately" | "numbers" | "taste" | "bring" | `mix-${number}` | `list-${number}`;
 
 /** What an address asks for. Films are named together with one of their songs, because different films may share a name. */
 export type Asked =
@@ -36,7 +36,7 @@ export const myPage = (what: My): string => list({ my: what });
 export const SHARED = list({ shared: "list" });
 
 /** What the visitor's own pages are called in an address. Anything else is the overview. */
-const mine = (word: string): My => (/^(likes|lately|numbers|(mix|list)-\d{1,9})$/.test(word) ? (word as My) : "songs");
+const mine = (word: string): My => (/^(likes|lately|numbers|taste|bring|(mix|list)-\d{1,9})$/.test(word) ? (word as My) : "songs");
 /** The number at the end of mix-2 or list-7. NaN for the other pages */
 export const numberOf = (what: My): number => Number(what.split("-")[1]);
 
