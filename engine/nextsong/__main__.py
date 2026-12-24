@@ -4,6 +4,7 @@ With the data in the pack, no network needed:
   test    the final comparison; the numbers must equal docs/results.json (about 2 minutes)
   site    writes site/public/data and the examples in check/ (about 1 minute)
   look    shows the first picks for a few songs: python -m nextsong look "kesariya" "munbe vaa"
+  add     puts songs for thin languages and the learned clues for chart songs into the shipped files; the songs there stay
   taste   writes docs/TASTE-TEST.md, a sheet for people who know the songs
   tune    tries other settings on the tuning months (about 5 minutes)
   extra   the other numbers in docs/RESULTS.md: other methods, typed spellings, how many ratings are needed (about 5 minutes)
@@ -13,6 +14,9 @@ To make a new data set, in this order (about 2 hours, 12 GB of downloads, 16 GB 
   clean   raw/ -> raw/clean
   apple   Apple song numbers -> raw/apple.jsonl; can be stopped and started again
   match   raw/ -> data/
+  regional  looks up the singers of thin languages too, then matches again (about 3 minutes)
+  years   MusicBrainz' core file (7.9 GB more) -> data/open.jsonl, the facts without anything from Apple; learned.py needs it
+  chart   learns the clues for chart songs -> nextsong/chart_clues.json; "chart --check" prints the gate's numbers (3 minutes)
 Then run tune, "test --rehearse" while anything still changes, and once at the end "test --write" and site.
 """
 
@@ -24,6 +28,8 @@ import shutil
 import sys
 import time
 from pathlib import Path
+
+from .lines import json_lines
 
 ENGINE = Path(__file__).resolve().parent.parent
 HOME = ENGINE.parent
@@ -83,8 +89,8 @@ def apple(singers: int = 1500) -> None:
 
     wanted = json.loads((RAW / "wanted.json").read_text(encoding="utf8"))
     same = songs.other_names(RAW, set(wanted["ids"]))
-    chosen = [json.loads(r) for r in (RAW / "artists_chosen.jsonl").read_text(encoding="utf8").splitlines()]
-    details = {r["id"]: r["apple"] for r in map(json.loads, (RAW / "artist_details.jsonl").read_text(encoding="utf8").splitlines())}
+    chosen = json_lines(RAW / "artists_chosen.jsonl")
+    details = {r["id"]: r["apple"] for r in json_lines(RAW / "artist_details.jsonl")}
     service, store = Apple(log), Store(RAW / "apple.jsonl")
     numbers = [n for r in chosen for n in details.get(r["id"], [])[:2]]
     songs_of_singers(service, store, list(dict.fromkeys(numbers))[:singers], log=log)
@@ -106,7 +112,49 @@ def match() -> None:
     same = songs.other_names(RAW, set(wanted["ids"]))
     plays, facts = join(plays, facts, read_tracks(RAW / "apple.jsonl"), same, Released.read(RAW / "films.tsv"), log)
     songs.save_slim(plays, facts, DATA)
+    lines = ({"film": f["own_film"][0], "film_sure": f["own_film"][1], "mbids": f["mbids"]} for f in facts)
+    (RAW / "clean/own.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines), encoding="utf8")
     shutil.copy(RAW / "clean/written.json", DATA / "written.json")
+
+
+def regional() -> None:
+    from . import choose, songs
+    from . import language as lang
+    from .apple import Apple, Store, songs_of_singers
+    from .match import sure_languages
+    from .regional import their_singers, without_number
+    from .score import Settings, listeners_per_song, normal, pairs
+
+    plays, facts = songs.read(DATA)
+    near = normal(pairs(plays, Settings())[0], listeners_per_song(plays), Settings())
+    at = without_number(facts, lang.guess(facts, near, choose.known(), sure_languages(facts)))
+    same = songs.other_names(RAW, set(json.loads((RAW / "wanted.json").read_text(encoding="utf8"))["ids"]))
+    known: dict[str, list[int]] = {}
+    for r in json_lines(RAW / "artist_details.jsonl"):
+        known.setdefault(r["name"].lower(), r["apple"])
+    store = Store(RAW / "apple.jsonl")
+    numbers = their_singers(facts, at, store.tracks.values(), same, known)
+    log(f"{len(at)} songs of thin languages without an Apple number, by {len(numbers)} singers")
+    songs_of_singers(Apple(log), store, numbers, log=log)
+    match()
+
+
+def years() -> None:
+    from . import source
+    from .wikidata import Released
+    from .years import newest_core_file, open_years, recording_years
+
+    own = json_lines(RAW / "clean/own.jsonl")
+    kept = RAW / "recording_years.json"
+    if not kept.exists():
+        packed = RAW / "mbdump.tar.bz2"
+        if not packed.exists():
+            source.fetch_big(newest_core_file(), packed, log=log)
+        kept.write_text(json.dumps(recording_years(packed, (m for f in own for m in f["mbids"]), log)), encoding="utf8")
+    found = open_years(own, Released.read(RAW / "films.tsv"), json.loads(kept.read_text(encoding="utf8")))
+    rows = ({"film": f["film"], "film_sure": f["film_sure"], "year": y} for f, y in zip(own, found, strict=True))
+    (DATA / "open.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf8")
+    log(f"an open year for {sum(map(bool, found)):,} of {len(found):,} songs, and for {sum(map(bool, found[:SONGS])):,} of the first {SONGS:,}")
 
 
 def test(*words: str) -> None:
@@ -129,12 +177,29 @@ def extra() -> None:
     more.others(DATA, log)
 
 
+def chart(*words: str) -> None:
+    from . import chart as chart_
+    from . import songs
+    from .match import sure_languages
+
+    plays, facts = songs.read(DATA)
+    sure = sure_languages(facts)
+    if "--check" in words:
+        log(json.dumps(chart_.check(plays, facts, SONGS, sure, chart_.load())))
+        return
+    chart_.save(chart_.learn_all(plays, facts, list(json_lines(DATA / "open.jsonl")), SONGS, sure, log))
+
+
 def _site():
+    from dataclasses import replace
+
+    from . import chart as chart_
     from . import evaluate, songs
     from . import language as lang
     from .choose import known
     from .engine import Clues
     from .match import sure_languages
+    from .regional import FULL
     from .score import Settings
     from .site import Site
 
@@ -142,8 +207,8 @@ def _site():
     lesson = evaluate.Lesson.of_everybody(plays, facts, known(), Settings(), sure_languages(facts))
     # The page shows the languages corrected after the final test. The engine keeps the ones it was tested with.
     shown = lang.guess(facts, lesson.near, known(), sure_languages(facts, "languages.tsv", "labels.tsv"))
-    site = Site(lesson.engine(), facts, shown, lesson.count, SONGS)
-    return site, site.shop(Clues()), json.loads((DATA / "written.json").read_text(encoding="utf8"))
+    site = Site(lesson.engine(), facts, shown, lesson.count, SONGS, full=FULL)
+    return site, replace(site.shop(Clues()), clues=chart_.load()), json.loads((DATA / "written.json").read_text(encoding="utf8"))
 
 
 def site() -> None:
@@ -161,6 +226,21 @@ def site() -> None:
         shutil.rmtree(folder)
     log(f"version {version}: songs.json {sizes['songs.json'] / 1e6:.2f} MB, all files {sum(sizes.values()) / 1e6:.1f} MB")
     log(f"examples: {examples.write(SITE / version, CHECK, version)}")
+
+
+def add() -> None:
+    from . import chart as chart_
+    from . import examples, extend
+
+    old = json.loads((SITE / "version.json").read_text())["version"]
+    body, shelves = extend.read(SITE / old)
+    if "clues" in body:
+        sys.exit("this version has the additions already")
+    made, shop, written = _site()
+    log(f"{extend.add(body, shelves, made, shop, written, chart_.load())} songs added, {len(body['songs'])} in all")
+    version = hashlib.sha256(json.dumps([{k: v for k, v in body.items() if k not in ("version", "made")}, shelves]).encode()).hexdigest()[:10]
+    extend.write(body, shelves, version, time.strftime("%Y-%m-%d"), SITE)
+    log(f"version {version}, examples: {examples.write(SITE / version, CHECK, version)}")
 
 
 def look(*asked: str) -> None:
@@ -192,7 +272,7 @@ def taste() -> None:
     log("written to docs/TASTE-TEST.md")
 
 
-STEPS = {f.__name__: f for f in (fetch, clean, apple, match, test, tune, extra, site, look, taste)}
+STEPS = {f.__name__: f for f in (fetch, clean, apple, match, regional, years, test, tune, extra, chart, site, add, look, taste)}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in STEPS:

@@ -7,6 +7,7 @@ import { appChoices, appFiles } from "./tools/app-files.ts";
 import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
 import { songPages } from "./tools/song-pages.ts";
+import { videoList } from "./tools/video-list.ts";
 
 const site = path.join(import.meta.dirname, "site");
 const settings = readFileSync(path.join(site, "src/settings.ts"), "utf8");
@@ -36,6 +37,6 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, appFiles(app, clips), songPages(site, choices)],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, appFiles(app, clips), videoList(full && listed()), songPages(site, choices)],
   };
 });

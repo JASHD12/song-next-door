@@ -29,10 +29,16 @@ class Split:
     end: int  # guess plays from `until` to before this month
 
 
-def tuning_splits(listeners: int, folds: int = 5) -> list[Split]:
+def tuning_splits(listeners: int, folds: int = 5, start: int = TUNE, end: int = TEST) -> list[Split]:
     """Everyone outside the final test group takes one turn as a stranger."""
     group, turn = groups(listeners), np.random.default_rng(11).integers(0, folds, listeners)
-    return [Split((group == 0) & (turn != f), (group == 0) & (turn == f), TUNE, TEST) for f in range(folds)]
+    return [Split((group == 0) & (turn != f), (group == 0) & (turn == f), start, end) for f in range(folds)]
+
+
+def check_splits(listeners: int, folds: int = 5) -> list[Split]:
+    """The same people and turns, but August to December. No setting was ever chosen on these months, so each step of
+    docs/ML-PLAN.md looks at them once, when everything about it is decided."""
+    return tuning_splits(listeners, folds, TEST, END)
 
 
 def final_split(listeners: int) -> Split:

@@ -5,7 +5,7 @@ import { type My, myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type Saved } from "./mine.ts";
 import { Mixes } from "./mix.tsx";
-import { listName } from "./own-list.tsx";
+import { listName } from "./add-to-list.tsx";
 import type { Page } from "./page.ts";
 import { usePlace } from "./place.ts";
 import { NAME_OF, songs } from "./saved-songs.tsx";
@@ -170,7 +170,7 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
           <p id="sure" class="told">Delete your likes, your lists, your latest songs and your settings? Without a copy nobody can bring them back.</p>
           <div class="steps">
             <button type="button" class="button" ref={keep} onClick={close}>Keep everything</button>
-            <button type="button" class="button strong" onClick={() => { ask(false); say(""); page.forget(); done("Everything is deleted from this device."); }}>Delete everything</button>
+            <button type="button" class="button strong" onClick={() => { ask(false); say(""); page.forget(); done(page.listening && agreed > 0 ? "Everything that we kept is deleted from this device. What YouTube has stored you can only delete in the settings of your browser." : "Everything is deleted from this device."); }}>Delete everything</button>
           </div>
         </div>
       )}

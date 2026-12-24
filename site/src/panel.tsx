@@ -1,8 +1,8 @@
 // The sheet with other apps for a full song. It never shows a cover or a clip: Apple's may not promote another service.
 import { useState } from "preact/hooks";
+import { AddToList } from "./add-to-list.tsx";
 import { appLinks } from "./apps.ts";
 import { LikedSong } from "./liked-song.tsx";
-import { AddToList } from "./own-list.tsx";
 import type { Page, Shown } from "./page.ts";
 import { Radio } from "./radio.tsx";
 import { Sheet } from "./sheet.tsx";
@@ -33,6 +33,9 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>
           <p id="searches" class="hint">Each app opens with a search for this song.</p>
+          {page.listening?.row === song.row && (
+            <button type="button" class="close" aria-disabled={page.saidWrong(song)} onClick={() => page.wrongVideo(song)}>{page.saidWrong(song) ? "Thank you. We will check this video." : "Wrong video?"}</button>
+          )}
           {!here && lists}
           <button type="button" class="close" onClick={close}>Close</button>
         </>

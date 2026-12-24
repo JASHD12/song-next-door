@@ -1,5 +1,5 @@
-// Tells our own server about taps on cards, so that npm run report can compare the engine's picks with popular songs.
-// Section 8.1 of HANDOVER.md. Nothing here says who the visitor is, and nothing on the page waits for it.
+// Tells our own server about taps on cards, so that npm run report can compare the engine's picks with popular songs, and about wrong videos.
+// Sections 8.1 and 8.4 of HANDOVER.md. Nothing here says who the visitor is, and nothing on the page waits for it.
 
 export type Kind = "like" | "skip" | "clip" | "open";
 
@@ -16,12 +16,17 @@ export interface Tap {
   version: string;
 }
 
-/** A random number for this page load. A reload makes a new one. Not crypto.randomUUID(): browsers have that only on https addresses. */
+/** A random number for this page load, the same for every song until then. A reload makes a new one. Not crypto.randomUUID(): browsers have that only on https addresses. */
 const sid = [...crypto.getRandomValues(new Uint8Array(16))]
   .map((byte, i) => (i === 6 ? (byte & 15) | 64 : i === 8 ? (byte & 63) | 128 : byte).toString(16).padStart(2, "0"))
   .join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
 
-export function send(tap: Tap): void {
+function post(address: string, tap: object): void {
   // keepalive: the tap may lead away from the page
-  fetch("/api/event", { method: "POST", keepalive: true, body: JSON.stringify({ sid, ...tap }) }).catch(() => { /* the page works without it */ });
+  fetch(address, { method: "POST", keepalive: true, body: JSON.stringify({ sid, ...tap }) }).catch(() => { /* the page works without it */ });
 }
+
+export const send = (tap: Tap): void => post("/api/event", tap);
+
+/** The visitor says that this video is not the song. `song` is an Apple song number. */
+export const sendWrong = (song: number, video: string): void => post("/api/wrong", { song, video });

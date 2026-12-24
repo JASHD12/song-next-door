@@ -2,6 +2,14 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, better picks, going on after the owner wrote "continue": the site, `site/public/data`, `check/` and `docs/results.json` are still unchanged. `data/` was rebuilt here with `clean`, `apple`, `match`, `regional`, `years` (217,523 songs; published: 217,546). First measurements exist, the numbers follow when the check months have been looked at. `make -C engine check` was not run: it compares with the original `data/`, which is not on this machine.
+- 2026-12-24, better picks: `sessions.py` and `years.py` are reviewed now: the formulas by brute force in the tests, the table columns against MusicBrainz' own CreateTables.sql.
+- 2026-12-24, better picks: a real bug in the "Final" files `apple.py`, `match.py` and `songs.py`: Python's `splitlines()` also cuts at the character U+0085, and an Apple album has one in its name, so `match` stopped. All files with one JSON object per line are now read with `lines.json_lines`. The test came first.
+- 2026-12-24, better picks: Apple's search refuses after about three calls a minute (answer 403). So `regional` looks up the singers of thin languages, not single songs.
+- 2026-12-24, better picks: a rebuild makes a new random `raw/listener_key`, and the listeners get new numbers. So the 20% kept for the final test are other people than before, some of whom were used for tuning. The gates use August to December, which no setting was chosen on. A final claim needs newer months or the owner's zip.
+- 2026-12-24, better picks: `match.py` lets Apple's album decide which film a song belongs to, not only its year and language. So `learned.py` learns from the listeners' own film names (`own_film`). When the weights are used, not learned, they see the facts of the site.
+- 2026-12-24, better picks: found with made-up plays: a fact that is the same for nearly all candidates got a senseless weight (-100,610). It is now left out, with a test.
+- 2026-12-24, better picks: browser test 28 (the player on a small phone) once ran into its time limit while the machine was busy with a download and other tests. On a quiet machine all browser tests passed. No cause was looked for.
 - 2026-12-24, bringing the branches together: the app's rule about full songs became rule 14 of `HANDOVER.md`, because 12 and 13 were taken by YouTube's player. The website plays full songs only in that player, the app only songs whose owners agreed in writing.
 - 2026-12-24, full songs in the new look: one button, "Full song", on every kind of site. A tap on it before the list of videos has come opens the other apps, also for a song that has a video. Assumed to be better than a button whose words change a moment later.
 - 2026-12-24, full songs in the new look: ⋯ ("More") stands only on sites with full songs. There "Full song" plays on the page, so without ⋯ nobody could open such a song in another app.
