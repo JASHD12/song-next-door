@@ -4,7 +4,7 @@ const { existsSync, readFileSync } = require("node:fs");
 const path = require("node:path");
 
 module.exports = async (kit) => {
-  const { test, build, fine, title, ready, SIZES, PLAIN, BOTH, TUM_HI_HO, KESARIYA } = kit;
+  const { test, end, build, fine, title, ready, SIZES, PLAIN, BOTH, TUM_HI_HO, KESARIYA } = kit;
   const root = path.join(__dirname, "../..");
   const PRINTS = ["A0", "0F", "77"].map((start) => [start, ...Array(31).fill("14")].join(":")); // Google Play has three
   const LINES = { VITE_APP_CLIPS: "android", VITE_APP_OLDEST: "3,2", VITE_APP_ID: "com.example.app", VITE_APP_FINGERPRINTS: PRINTS.join(","), VITE_APP_TEAM: "ABCDE12345" };
@@ -50,7 +50,7 @@ module.exports = async (kit) => {
       assert.deepEqual([chart.status, await chart.json()], [200, { songs: [] }]);
     }, { sizes: [SIZES[0]], sites: [READY] });
   } finally {
-    if (READY.server) try { process.kill(-READY.server.pid); } catch { /* already gone */ }
+    end(READY.server);
   }
 
   await test("47c", "the privacy policy of the app opens from Privacy, says every word of the app's own, and leads back", async (v) => {

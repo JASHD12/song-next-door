@@ -139,7 +139,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/src/videos.ts` | Which YouTube video belongs to which song, and until when we may use that | Built |
 | `site/src/video.ts`, `queue.ts`, `listening.ts`, `radio.ts`, `timer.ts` | YouTube's player through its documented script; the queue as plain functions; what happens when a song ends or fails; the picks of a radio; the sleep timer's clock | Built |
 | `tools/match.ts` | Does this video belong to a song of ours? Plain functions. Section 7.11 | Built. After a change count up `RULES` in `youtube.ts` |
-| `tools/youtube.ts`, `videos.ts` | Collects the list of videos; the command around it, with network and files | Built. Not yet tried with the real YouTube |
+| `tools/youtube.ts`, `videos.ts`, `old.ts` | Collects the list of videos; the command around it, with network and files; deletes what is 30 days old | Built. Not yet tried with the real YouTube |
 | `tools/channels.tsv`, `wrong-videos.tsv` | The channels that count; the videos that must not be used for a song | Add to them |
 | `site/src/dock.tsx`, `up-next.tsx`, `sheet.tsx`, `play-all.tsx`, `radio.tsx`, `sleep.tsx` | The dock with its notice, and the buttons that play or queue a song; "Up next"; the frame of all panels; the buttons above a list; the sleep timer | Built |
 | `site/src/mine.ts`, `keep.tsx` | The one record on the visitor's device, which the app reads too; the question before anything is kept | Built. Every new entry goes through `mine.ts` |
@@ -157,11 +157,11 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/public/apple-music-badge.svg` | Apple's own badge file | Never change or redraw it |
 | `site/public/fonts/` | Anek Latin at one weight, from narrow to wide letters, for titles. `sign.ts` knows the width of each letter, so a new font file needs new numbers there | Final |
 | `worker/src/body.ts`, `env.ts` | Safe reading of a request body; the names of the server's tools | Final |
-| `worker/src/index.ts`, `tap.ts`, `event.ts`, `wrong.ts`, `chart.ts`, `reply.ts` | The server: its addresses, the checks of every tap, votes, wrong videos, chart songs and the daily job | Built |
+| `worker/src/index.ts`, `tap.ts`, `event.ts`, `wrong.ts`, `videos.ts`, `chart.ts`, `reply.ts` | The server: its addresses, the checks of every tap, votes, wrong videos, chart songs and the daily job | Built |
 | `tools/compare.ts`, `engines.ts`, `reported.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
 | `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add a new file |
 | `worker/migrations/0002_wrong_videos.sql` | The table of 8.5 | The same. The owner's guide holds both as text to paste, so a new table belongs there too |
-| `e2e/run.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
+| `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is made up |
 | `HANDOVER-APP.md` | Everything about the phone app | Keep it correct |
@@ -191,7 +191,7 @@ To see full songs without a Google key, write a small `site/public/data/videos.j
 - **`/data/version.json`** → `{"version": "…"}`. Browsers keep it for five minutes. Everything else sits under `/data/<version>/` and never changes, so a page never mixes two versions. The engine keeps the version before the newest one for visitors who still have it open.
 - **`/data/<version>/songs.json`** (910 KB, 378 KB compressed): 12,634 songs, 6,695 films and albums, 4,803 singers. The first 12,000 are the best known; the 634 behind them belong to languages that have few. `clues` holds the learned factors for chart songs, in thousandths. Films and singers are lists; each song points to places in them. Year 0 means unknown. Language `""` means "Other".
 - **`/data/<version>/next/<n>.json`** (about 25 KB compressed), where n is the Apple song number modulo 256: the 100 best next songs of each song, as `[row, score, reason]`.
-- **`/data/videos.json`** (about 100 KB compressed, not in git) → `{"version": "…", "made": "2026-12-24", "videos": ["…", "", …]}`: for each row of `songs.json` the song's video at YouTube, or `""`. `npm run videos` makes it (7.11). It stands outside the versions, because it is made anew every month. `fresh` in `site/src/videos.ts` says if it may be used: it must belong to the same version of the songs, and be less than 30 days old. The build looks at it too. Without a fresh list it leaves full songs out, on the plain pages as well.
+- **`/data/videos.json`** (about 100 KB compressed, not in git) → `{"version": "…", "made": "2026-12-24", "videos": ["…", "", …]}`: for each row of `songs.json` the song's video at YouTube, or `""`. `npm run videos` makes it (7.11). It stands outside the versions, because it is made anew every month. `fresh` in `site/src/videos.ts` says if it may be used: it must belong to the same version of the songs, and be less than 30 days old. The build looks at it too, and our server gives out no older one (8). Without a fresh list it leaves full songs out, on the plain pages as well.
 - **The record on the visitor's device,** in `localStorage` under `song-next-door` (`mine.ts`). Before a yes it holds only `agreed` (the number of the notice of 7.9 that was accepted), `keep` ("Keep playing similar songs") and `small` (the player's size). After it also:
 
 | Name | What it holds |
@@ -368,7 +368,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 
 **Privacy** says, in this order:
 - We have no accounts and set no cookies.
-- When you like, skip, play a clip or open a song from a card, we store: that tap, the two song numbers, the card's place, why the song was there, the version of the song list, the time, and a random number made for this page view. We cannot tell who you are. We delete it after 180 days.
+- When you like, skip, play a clip or open a song from a card, we store: that tap, the two song numbers, the card's place, why the song was there, the version of the song list, the time, and a random number made for this page view. We cannot tell who you are. We delete it after 180 days, and what you told us about a video after 30.
 - With full songs only: this site uses YouTube API Services. What YouTube sees and may store, that it may show adverts, what it tells the page, and a link to Google's Privacy Policy. (YouTube asks for all of this.)
 - What stays on the visitor's own device, only after a yes, and how to delete it. What a shared list's link holds. On every site.
 - Your browser asks Apple for covers and clips, so Apple sees your internet address, as with any website.
@@ -414,12 +414,12 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 - **2. The details** of the best video of each song. YouTube must say of it: may be embedded, public, not made for children, no age limit, plays in India, not live, 1.5 to 12 minutes long. If not, the next one is asked about. Its title and text are matched again.
 - **3. At most 100 searches a day** for the best-known songs that have none. This is the only way to YouTube's "Topic" channels: they have no readable list of uploads.
 - **Limits:** 10,000 units a day, of which 1,500 are kept back so that each run can end with a list. When they are spent, run it again the next day; YouTube's day begins at midnight in California. A run that finds nothing never replaces an older list.
-- **What is kept:** `raw/youtube/state.json`, not in git. Everything from YouTube is deleted there after 30 days. Channels are read again after 20 days, a search is repeated after 90. After new songs, or a new number in `RULES`, all channels are read again.
-- **A match** (`match.ts`) needs the title at the start of the unexplained part of the video's title, **and** the film or a singer. A title that is spelled differently or goes on needs both. "Remix", "cover", "live" and their like stand in both titles or in neither. Another film, another known singer or another language that is named: no. If two songs fit, neither gets the video.
+- **What is kept:** `raw/youtube/state.json`, not in git. Everything from YouTube is deleted there after 30 days, and so are `check.tsv` and an old list on the owner's computer: `tools/old.ts` does it at every start of `npm run videos`, `npm run report` and `npm run launch-check`. Channels are read again after 20 days, a search without a find is repeated after 90. A song whose found video was deleted is searched for again at once, and the run says how many. After new songs all channels are read again; after a new number in `RULES` all finds go too.
+- **A match** (`match.ts`) needs the title at the start of the unexplained part of the video's title, **and** the film or a singer. A title that is spelled differently or goes on needs both. "Remix", "cover", "live", "Jhankar", "sitar" and their like stand in both titles or in neither, and so does whatever stands before "Version", unless it is a word such as "film" or "full", a language or our singer. Another film, another known singer or another language that is named: no. If two songs fit, neither gets the video.
 - **Order:** sure matches first, then lyric videos, "Topic" uploads and film videos, because still pictures need less data.
 - **The check by hand:** each run writes `raw/youtube/check.tsv` with 200 matches drawn at random. At least 196 must be right. Wrong ones go into `tools/wrong-videos.tsv`.
 - **"Wrong video?"** stands in "More" of the song that plays, and only there. A tap sends song and video to our server (8.5) and turns into a thank you.
-- **A list that may not be used** (switched off, too old, for other songs) is deleted from what the build writes (`tools/video-list.ts`). But a list that is online stays there if nobody deploys. The page ignores it after 30 days, the file still stands on our server. So deploy anew every month (`docs/OWNER.md`, section 9).
+- **A list that may not be used** (switched off, too old, for other songs) is deleted from what the build writes (`tools/video-list.ts`). A list that is online is given to nobody after 30 days, by the page or by our server. The file itself lies at Cloudflare until the next deploy (`docs/OWNER.md`, section 9).
 
 ### 7.12 Your songs
 - **The question** (`keep.tsx`): "Keep this on your phone?" with "Yes, keep it" and "No, only for now". It comes once, with the first like, list or restored copy, stands above the dock and never over the player, and waits while a panel is open. After a no everything works until the page is closed. If the browser does not let us keep anything, the page says so once.
@@ -439,7 +439,7 @@ All of it is worked out on the device, and nothing is sent.
 
 ## 8. The server
 
-One Cloudflare Worker (`worker/src/`). Everything outside `/api/` is a plain file and never reaches your code.
+One Cloudflare Worker (`worker/src/`). Everything outside `/api/` is a plain file and never reaches your code, but for one: `/data/videos.json` goes through `videos.ts`, which answers 410 `{"error":"old"}` when the list is 30 days old. That is one call of the free 100,000 a day for each visitor and hour.
 
 ### 8.1 `POST /api/event`
 
@@ -480,9 +480,9 @@ Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in th
 2. Read the details of all of them in one call: `https://itunes.apple.com/lookup?id=<numbers>&country=IN`. Keep results with `kind` = `song`. Both calls send `User-Agent: song-next-door/1.0`: without one the chart answers 400, and Cloudflare sends none by itself.
 3. If either call fails, takes longer than 15 seconds, or gives fewer than 50 usable songs: keep yesterday's list and write one line to the log with the reason.
 4. Otherwise save each song: `trackId`, `trackName`, `artistName` → credit, `collectionName` → album (empty if missing), year of `releaseDate`, `primaryGenreName` → genre, `trackExplicitness` = `explicit`, place on the chart, last seen now. A song that is already there gets the new place and `last_seen`; `first_seen` stays. Cut every text at 300 characters.
-5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago and events and reports of wrong videos older than 180 days.
+5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago, events older than 180 days, and reports of wrong videos older than 30 days.
 
-Try it locally: start `npx wrangler dev --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+21+*+*+*"`. That makes two real calls to Apple. (`/__scheduled` does not work here, because everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead. `GET /api/health` says if the server reaches its database.
+Try it locally: start `npx wrangler dev --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+21+*+*+*"`. That makes two real calls to Apple. (`/__scheduled` does not work here, because almost everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead. `GET /api/health` says if the server reaches its database.
 
 It is not known if Apple answers calls that come from Cloudflare's machines. If it refuses, the site works without chart songs. Tell the owner; do not look for a way around it.
 
@@ -501,7 +501,7 @@ Why 900: in simulations with four or five ratings per visitor, 900 ratings found
 
 Put the sums in one function without network or files, and test it with made-up votes.
 
-`npm run report` also lists the videos that at least two page loads called wrong, each with a line to copy into `tools/wrong-videos.tsv` (`reported.ts`).
+`npm run report` also lists the videos that at least two page loads of the past 30 days called wrong, each with a line to copy into `tools/wrong-videos.tsv` (`reported.ts`).
 
 ### 8.5 `POST /api/wrong`
 
@@ -619,6 +619,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 46 to 46e | Keys |
 | 47 to 47c | `/app.json`, the files for the app's links, the app's privacy page |
 | 48 | "Wrong video?" stands only in "More" of the song that plays, and our server keeps song and video once |
+| 48b | Our server gives out the list of videos for 30 days, and after that answers 410 |
 | 49 to 49d | Singers and films next door |
 | 50 to 50e | Start with singers you like, and "Delete everything" after it |
 | 51 to 51d | Where you stopped |

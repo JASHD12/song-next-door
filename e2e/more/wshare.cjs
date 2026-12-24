@@ -1,7 +1,6 @@
 // Browser tests 37 and 37 with a letter behind it: a list that somebody shares. kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
 const http = require("node:http");
-const path = require("node:path");
 
 const KEY = "song-next-door";
 /** No song has this number. The one of the other tests is too large for a link */
@@ -31,7 +30,7 @@ async function listener(base) {
 
 module.exports = async (kit) => {
   const { test, visitor, sound, fine, says, shows, ready, songAt, here, SIZES, TUM_HI_HO, KESARIYA } = kit;
-  const { listLink } = await import(path.join(__dirname, "../../site/src/list-link.ts"));
+  const { listLink } = await import("../../site/src/list-link.ts");
   const linkOf = (name, ids) => listLink({ name, songs: ids.map((id) => ({ id })) });
   const lines = (page) => page.locator(".lines li").evaluateAll((all) => all.map((li) => [li.querySelector(".number").textContent, li.querySelector(".name").textContent, li.querySelector(".why")?.textContent ?? ""]));
   const numbered = (songs) => songs.map(({ name }, i) => [String(i + 1), name, ""]);

@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { SongFile } from "../../site/src/types.ts";
-import { type Ask, collect, type Details, empty, isTopic, playable, Refused, seconds, shares, type State, theirDay } from "../youtube.ts";
+import { type Ask, collect, type Details, empty, hide, isTopic, playable, Refused, seconds, shares, type State, theirDay } from "../youtube.ts";
 
 const DAY = 86_400_000, NOW = Date.parse("2026-12-24T12:00:00Z");
 const LABEL = "UClabel0000000000000000A", SECOND = "UCsecond000000000000000B", FAN = "UCfan000000000000000000C", TOPIC = "UCtopic0000000000000000D";
@@ -155,6 +155,35 @@ it("asks about every video again in every run, and forgets what is 30 days old",
   expect(later.count("playlistItems")).toBe(0); // the uploads were read ten days ago
   await run(pretend([]).ask, { state, now: NOW + 45 * DAY });
   expect(state.found).toEqual({});
+});
+
+it.each([["31 days later", 31, 0], ["with new rules", 1, 1]])("a song whose video only a search had found is searched for again %s, and not once more after that", async (_, days, older) => {
+  const { ask, count } = pretend([TUM, SUNN, KUN]);
+  const { state } = await run(ask);
+  expect([state.searched["33"], count("search")]).toEqual(["2026-12-24", 1]);
+  state.rules -= older;
+  const { videos, said } = await run(ask, { state, now: NOW + days * DAY });
+  expect(videos).toEqual(["tum-video", "sunn", "kun"]);
+  expect(count("search")).toBe(2);
+  expect(said).toContain("3 songs lost a video");
+  await run(ask, { state, now: NOW + (days + 1) * DAY });
+  expect(count("search")).toBe(2);
+});
+
+it("31 days later, and the day's searches are spent: it says which songs are still open", async () => {
+  const { ask } = pretend([TUM, SUNN, KUN]);
+  const { state } = await run(ask);
+  const { videos, left } = await run(async (method, params) => { if (method === "search") throw new Refused("quotaExceeded", "no"); return ask(method, params); }, { state, now: NOW + 31 * DAY });
+  expect(videos).toEqual(["tum-video", "sunn", ""]);
+  expect(left).toEqual(["1 songs to search for, 100 a day"]);
+});
+
+it("no key is ever printed, also not in Google's own words", () => {
+  const key = `AI${"zaSyExample-Example_Example0123456789"}`; // in two parts, or the launch check would take it for a real one
+  expect(hide(`Permission denied: Consumer 'api_key:${key}' has been suspended. (forbidden)`)).toBe("Permission denied: Consumer 'api_key:[key]' has been suspended. (forbidden)");
+  expect(hide("Headers.append: \"another kind, 42\" is an invalid header value", "another kind, 42")).not.toContain("42");
+  expect(hide("Consumer 'api_key:AQ.new-kind' has been suspended")).not.toContain("new-kind");
+  expect(hide("API key not valid. Please pass a valid API key.")).toBe("API key not valid. Please pass a valid API key.");
 });
 
 it("new songs: the channels are read again", async () => {

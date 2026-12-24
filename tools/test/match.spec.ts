@@ -14,6 +14,7 @@ const SONGS: Song[] = [
   song("Pani Da Rang (Male)", "Vicky Donor", "Ayushmann Khurrana"),
   song("Har Kisi Ko", "Boss", "Arijit Singh, Neeti Mohan"),
   song("Woh Ladki Hai Kahan", "Dil Chahta Hai", "Shaan, Kavita Krishnamurthy"),
+  song("Jaane Kyon Log Pyar", "Dil Chahta Hai", "Udit Narayan, Alka Yagnik"),
   song("Naa Ready", "Leo", "Thalapathy Vijay, Anirudh Ravichander", "ta"),
   song("Saathiya", "Saathiya", "Sonu Nigam, A. R. Rahman"),
   song("Mera Dil", "Salaam-E-Ishq", "Shaan, Nihira Joshi"),
@@ -27,6 +28,15 @@ const SONGS: Song[] = [
   song("Jhol - Acoustic", "Jhol - Acoustic", "Maanu, Annural Khalid", "ur", false),
   song("Shayad", "Love Aaj Kal", "Arijit Singh, Pritam"),
   song("E Hawa", "E Hawa", "মেঘদল", "bn", false),
+  song("Pardes", "Pardes", "Pari G", "hi", false),
+  song("Pardes - Slow Version", "Pardes", "Pari G", "hi", false),
+  song("Saat Samundar Paar - Jhankar Beats", "Vishwatma", "Sadhana Sargam"),
+  song("Aisa Banna Sawarna (Sitar Version)", "Aisa Banna Sawarna", "Adnan Khan", "hi", false),
+  song("Chura Liya (Lofi)", "Chura Liya", "Asha Bhosle", "hi", false),
+  song("Ikk Kudi (Reprised Version)", "Udta Punjab", "Diljit Dosanjh"),
+  song("Teri Meri Kahaani - Palak Muchhal Version", "Gabbar Is Back", "Palak Muchhal"),
+  song("Thaamarappoovil (Version 1)", "Chandralekha", "K. S. Chithra", "ml"),
+  song("Thaamarappoovil (Version 2)", "Chandralekha", "K. S. Chithra", "ml"),
   song("Param Sundari", "Mimi", "Shreya Ghoshal, A. R. Rahman"),
   // Whoever sings on eight songs or more is known as a singer
   ...Array.from({ length: 8 }, (_, i) => song(`Another Song ${i}`, "", "Shreya Ghoshal", "hi", false)),
@@ -58,6 +68,20 @@ describe("finds the song in what labels write", () => {
     ["Aditya Rikhari - Sahiba (Official Music Video)", "Sahiba / Sahiba"],
     ["Coke Studio | Season 14 | Pasoori | Ali Sethi x Shae Gill", "Pasoori / Pasoori"],
     ["Tum Hi Ho (Film Version) | Aashiqui 2", "Tum Hi Ho / Aashiqui 2"],
+    ["Tum Hi Ho (Full HD Version) | Aashiqui 2", "Tum Hi Ho / Aashiqui 2"],
+    ["Tum Hi Ho (Hindi Version) | Aashiqui 2", "Tum Hi Ho / Aashiqui 2"],
+    ["Tum Hi Ho - Arijit Singh Version | Aashiqui 2", "Tum Hi Ho / Aashiqui 2"],
+    ["Tum Hi Ho Full Song | Aashiqui 2 | Slow Romantic Songs | Wedding Songs", "Tum Hi Ho / Aashiqui 2"],
+    // A title that says such a word itself still finds its video
+    ["Pardes (Slow Version) | Pari G", "Pardes - Slow Version / Pardes"],
+    ["Saat Samundar Paar (Jhankar) | Vishwatma | Sadhana Sargam", "Saat Samundar Paar - Jhankar Beats / Vishwatma"],
+    ["Saat Samundar Paar - Jhankar Beats | Vishwatma", "Saat Samundar Paar - Jhankar Beats / Vishwatma"],
+    ["Aisa Banna Sawarna | Sitar | Adnan Khan", "Aisa Banna Sawarna (Sitar Version) / Aisa Banna Sawarna"],
+    ["Chura Liya (Lo Fi) | Asha Bhosle", "Chura Liya (Lofi) / Chura Liya"],
+    ["Ikk Kudi (Reprise) | Udta Punjab | Diljit Dosanjh", "Ikk Kudi (Reprised Version) / Udta Punjab"],
+    ["Teri Meri Kahaani (Palak Muchhal Version) | Gabbar Is Back", "Teri Meri Kahaani - Palak Muchhal Version / Gabbar Is Back"],
+    ["Thaamarappoovil Video Song | Chandralekha | K S Chithra", "Thaamarappoovil (Version 1) / Chandralekha"],
+    ["Thaamarappoovil - Version, 02 | Chandralekha | K S Chithra", "Thaamarappoovil (Version 2) / Chandralekha"],
   ])("%s", (title, wanted) => expect(names(title)).toEqual([wanted]));
 
   it("a title that goes on, or is spelled differently, only with film and singer", () => {
@@ -88,6 +112,10 @@ describe("finds nothing in", () => {
     ["karaoke", "Tum Hi Ho Karaoke | Aashiqui 2"],
     ["the sad one", "Tum Hi Ho (Sad) | Aashiqui 2"],
     ["the woman's version", "Pani Da Rang (Female) | Vicky Donor | Sukanya | Ayushmann Khurrana"],
+    ...["(Jhankar)", "- Jhankar Beats", "| Jhankar |", "(Slow Version)", "(Slow)", "Slow Version", "(Rain Version)", "(Rain Full Version)", "(Wedding Version)", "(New Version)", "(Version 2)", "(Lo Fi)",
+      "Lo Fi Mix", "(Revival)", "| Sitar", "| First Look", "| 1 Hour Loop", "| 10 Hours", "(Non Stop)"].map((more) => [`the song made anew, or no song: ${more}`, `Tum Hi Ho ${more} | Aashiqui 2 | Arijit Singh`]),
+    ["another version of a song that has a slow one", "Pardes (Rain Version) | Pari G"],
+    ["another version, when its name runs into the title", "Jaane Kyon Log Pyar (Rain Version) | Dil Chahta Hai | Udit Narayan"],
     ["a teaser", "Tum Hi Ho Teaser | Aashiqui 2"],
     ["a live concert", "Arijit Singh - Tum Hi Ho Live | Aashiqui 2"],
     ["slowed and reverb", "Tum Hi Ho [Slowed + Reverb] | Arijit Singh"],
@@ -111,6 +139,7 @@ describe("finds nothing in", () => {
     expect(names("Tum Hi Ho | Arijit Singh", { text: "Movie: Some Other Film" })).toEqual([]);
     expect(names("Tum Hi Ho | Aashiqui 2", { text: "Singer: Somebody Else" })).toEqual([]);
     expect(names("Tum Hi Ho", topic("Tum Hi Ho", "A Cover Band", "Aashiqui 2"))).toEqual([]);
+    expect(names("Tum Hi Ho", topic("Tum Hi Ho", "Arijit Singh", "Aashiqui 2 (Jhankar)"))).toEqual([]);
   });
 
   it("a channel in another language", () => {
