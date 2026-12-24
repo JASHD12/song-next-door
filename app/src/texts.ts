@@ -72,6 +72,39 @@ export const LIBRARY = {
 export const PLAYLIST = {
 } as const;
 
+// ===== numbers: src/pages/numbers.tsx =====
+// What stands on the houses comes from the website's numbers.ts. Here is only what the app says in another way: it has playlists and a history
+
+export const NUMBERS = {
+  title: "Your songs in numbers",
+  /** Below the number of all songs */
+  all: "liked, opened or put in a playlist",
+  inPlaylists: (playlists: number, songs: number) => `In ${playlists} of your playlists ${songs === 1 ? "stands" : "stand"}`,
+
+  // Where a tap leads, for the screen reader
+  opensList: "Opens the list",
+  opensSong: "Opens the song",
+  opensDecade: (language: string, decade: string) => `Opens the best known ${language} songs of the ${decade}`,
+
+  // Fewer than ten songs
+  soon: "Your street is still being built",
+  toGo: (songs: number) => `${songs} ${songs === 1 ? "song" : "songs"} to go`,
+  why: "With ten songs, this page shows which singers, films and years you come back to.",
+  have: (songs: number) => (songs ? `You have ${songs} so far.` : "You have none so far."),
+  how: "Like a song, open it or put it in a playlist. Each one counts once.",
+  find: "Find a song",
+
+  // What a friend reads: "Of my 248 songs, 38 are by Arijit Singh, 7 are from Aashiqui 2 and 120 are from the 2010s. And yours?"
+  share: "Share your numbers",
+  by: (songs: number, singer: string) => `${songs.toLocaleString("en-IN")} ${songs === 1 ? "is" : "are"} by ${singer}`,
+  from: (songs: number, film: string) => `${songs.toLocaleString("en-IN")} ${songs === 1 ? "is" : "are"} from ${film}`,
+  in: (songs: number, language: string) => `${songs.toLocaleString("en-IN")} ${songs === 1 ? "is" : "are"} in ${language}`,
+  oldest: (year: number) => `the oldest is from ${year}`,
+  friend: (songs: number, told: string[]) => `Of my ${songs.toLocaleString("en-IN")} songs, ${[told.slice(0, -1).join(", "), told.at(-1)].filter(Boolean).join(" and ")}. And yours?`,
+
+  here: "All of this was worked out on your phone. Nothing is sent.",
+} as const;
+
 // ===== settings: src/pages/settings.tsx =====
 
 export const SETTINGS = {
