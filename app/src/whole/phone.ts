@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { format } from "node:util";
 import type * as FileSystem from "expo-file-system";
 import type * as Native from "react-native";
+import { CLIPS, HOME, SEARCH, WELCOME, WORDS } from "../texts.ts";
 import { type Names, Speaker } from "./sound.ts";
 import { nativeSqlite } from "./sqlite.ts";
 import { type Call, SITE, SONGS, Web } from "./web.ts";
@@ -30,6 +31,8 @@ const inside = (name: string, path: string) => join(dirname(require.resolve(`${n
 /** The time of the first start. All stories begin here, so that nothing depends on the day of the test */
 const BEGIN = Date.parse("2027-01-15T09:00:00+05:30");
 const STEP = 20;
+/** Milliseconds between two taps of a quick listener */
+const FINGER = 450;
 
 const plain = (text: string) => text.replace(/\s+/g, " ").trim();
 const fits = (text: string, name: Name) => (typeof name === "string" ? plain(text) === name : name.test(plain(text)));
@@ -53,10 +56,11 @@ export class Phone {
   readonly files = new Map<string, Uint8Array | null>();
   readonly folder = mkdtempSync(join(tmpdir(), "phone-"));
   private time = BEGIN;
+  private tapped = 0;
   private seed = 1;
   private run = { on: false };
   private sqlite: ReturnType<typeof nativeSqlite> | undefined;
-  private lib!: typeof import("expo-router/testing-library");
+  private lib!: typeof import("expo-router/testing-library") & typeof import("@testing-library/react-native");
   private container: Piece | null = null;
   private native!: typeof Native;
   private later: Later = setTimeout;
@@ -68,8 +72,12 @@ export class Phone {
   private readonly undo: (() => void)[] = [];
 
   constructor(private readonly kind: { player?: boolean; site?: string } = {}) {
-    this.replace(console, "error", (...what: unknown[]) => { this.complaints.push(format(...what)); });
-    this.replace(console, "warn", (...what: unknown[]) => { this.complaints.push(format(...what)); });
+    const complain = (...what: unknown[]) => {
+      // The website's server runs here too, and writes into its own log
+      if (!/^(event not saved|chart songs not read):/.test(String(what[0]))) this.complaints.push(format(...what));
+    };
+    this.replace(console, "error", complain);
+    this.replace(console, "warn", complain);
     this.replace(Math, "random", () => { this.seed = (this.seed * 48271) % 2147483647; return this.seed / 2147483647; });
     this.mock();
   }
@@ -84,6 +92,8 @@ export class Phone {
     jest.useRealTimers();
     jest.resetModules();
     jest.useFakeTimers();
+    this.lib = quietly(() => require("expo-router/testing-library") as typeof this.lib);
+    // Only now: loading all that has begun a new pretend clock, and the one before stands still for good
     jest.setSystemTime(this.time);
     const { setTimeout: later } = globalThis;
     this.later = (job, ms) => later(() => { if (run.on) job(); }, ms);
@@ -91,7 +101,6 @@ export class Phone {
     this.replaceTimers();
     this.speaker = new Speaker((address) => this.web.sound(address), this.later);
     this.sqlite = nativeSqlite(join(this.folder, "SQLite"), (job) => new Promise((done, fail) => { this.later(() => { try { done(job()); } catch (error) { fail(error); } }, 1); }));
-    this.lib = quietly(() => require("expo-router/testing-library") as typeof this.lib);
     this.prepare();
     const { createElement } = require("react") as typeof import("react");
     const { ExpoRoot } = require("expo-router") as { ExpoRoot: React.ComponentType<{ context: unknown; location: string }> };
@@ -163,6 +172,7 @@ export class Phone {
       ...kept.filter(([, text]) => /mzstatic|itunes\.apple|music\.apple/.test(text)).map(([name]) => `Something of Apple's was kept in ${name}`),
       ...this.pictures.filter(({ address, policy }) => address.includes("mzstatic") && policy !== "none").map(({ address }) => `Kept in the phone's store of pictures: ${address}`),
       ...this.apple().filter(({ page }) => !page.startsWith("/song/")).map(({ page }) => `Apple was asked from the page ${page}`),
+      ...this.web.calls.filter(({ quiet }) => !quiet).map(({ address }) => `Kept in the phone's store of answers, or sent with cookies: ${address.href}`),
     ];
     if (wrong.length) throw new Error(wrong.join("\n"));
   }
@@ -189,12 +199,15 @@ export class Phone {
   has(name: Name): boolean { return this.names().some((label) => fits(label, name)); }
   /** Taps the thing with this name. Several of them: `place` counts from 0 */
   async tap(name: Name, place?: number): Promise<void> {
+    // Nobody finds the next thing sooner. The app takes a quicker tap for the second half of the first
+    if (Date.now() < this.tapped + FINGER) await this.pass(this.tapped + FINGER - Date.now());
     const found = () => this.targets().filter((piece) => fits(this.nameOf(piece), name));
     await this.until(() => found().length > (place ?? 0), `nothing to tap is called ${name}`);
     const all = found();
     if (place === undefined && all.length > 1) throw new Error(`${all.length} things are called ${name}. ${this.sight()}`);
     const piece = all[place ?? 0]!;
     if (this.isOff(piece)) throw new Error(`switched off: ${name}`);
+    this.tapped = Date.now();
     await this.lib.fireEvent.press(piece as never);
     await this.pass(STEP);
   }
@@ -221,6 +234,23 @@ export class Phone {
     const field = this.field(name);
     await this.lib.fireEvent(field as never, "submitEditing", { nativeEvent: { text: field?.props["value"] ?? "" } });
     await this.pass(STEP);
+  }
+  /** Turns the page on until the text is in sight: long lists draw only what is near the screen */
+  async down(to: Name): Promise<void> {
+    for (let turns = 0; !this.sees(to); turns++) {
+      let list: Piece | undefined;
+      this.walk((piece) => { if (piece.type === "RCTScrollView" && !piece.props["horizontal"]) list ??= piece; return !list; });
+      if (!list || turns > 40) throw new Error(`not on this page: ${to}\n${this.sight()}`);
+      // A phone tells a list how large it is, and how large its rows are. Here every row is a screen high
+      const rows = list.children.flatMap((inner) => (typeof inner === "string" ? [] : inner.children)).filter((row) => typeof row !== "string") as Piece[];
+      const [width, high] = [360, 600];
+      const height = (rows.length + 1) * high;
+      await this.lib.fireEvent(list as never, "layout", { nativeEvent: { layout: { x: 0, y: 0, width, height: high } } });
+      for (const [i, row] of rows.entries()) if (row.props["onLayout"]) await this.lib.fireEvent(row as never, "layout", { nativeEvent: { layout: { x: 0, y: i * high, width, height: high } } });
+      await this.lib.fireEvent(list as never, "contentSizeChange", width, height);
+      await this.lib.fireEvent(list as never, "scroll", { nativeEvent: { contentOffset: { x: 0, y: Math.min(turns + 1, rows.length) * high }, contentSize: { width, height }, layoutMeasurement: { width, height: high } } });
+      await this.pass(100);
+    }
   }
   /** Android's own Back: a panel closes, or the page before comes back. false: the app would leave the screen */
   async back(): Promise<boolean> {
@@ -250,6 +280,39 @@ export class Phone {
     const { getRouteInfoFromState } = require(inside("expo-router", "build/global-state/getRouteInfoFromState.js")) as { getRouteInfoFromState(state: unknown): { pathnameWithParams: string } };
     return this.run.on && navigationRef.current ? getRouteInfoFromState(navigationRef.current.getRootState()).pathnameWithParams : "";
   }
+  // Whole ways, for the stories that begin behind them
+
+  /** Answers the questions of the first start. What is left out is skipped */
+  async welcome({ languages = ["Hindi"], app = "", send }: { languages?: string[]; app?: string; send?: boolean } = {}): Promise<void> {
+    await this.see(WELCOME.title.languages);
+    for (const language of languages) await this.tap(language);
+    await this.tap(languages.length ? WELCOME.next : WELCOME.skip);
+    await this.see(WELCOME.title.app);
+    if (app) await this.tap(app);
+    await this.tap(app ? WELCOME.next : WELCOME.skip);
+    if (this.kind.site !== "") {
+      await this.see(WELCOME.title.question);
+      await this.tap(send === undefined ? WELCOME.skip : send ? CLIPS.yes : CLIPS.no);
+    }
+    await this.see(HOME.examples);
+  }
+  /** From any page: the tab Search, the letters, and the song with exactly this title */
+  async find(text: string, title: string): Promise<void> {
+    await this.tap(WORDS.search);
+    if (this.page().split("?")[0] !== "/search") await this.tap(WORDS.search); // the first page of the tab
+    await this.type(SEARCH.box, text);
+    await this.tap(new RegExp(`^${title}, `), 0);
+    await this.see(title);
+    await this.dealt();
+  }
+  /** Waits for five cards that can be voted on */
+  async dealt(ms?: number): Promise<string[]> {
+    await this.until(() => this.cards().length === 5, "no five cards", ms);
+    return this.cards();
+  }
+  /** The titles on the cards, from top to bottom */
+  cards(): string[] { return this.names().flatMap((name) => /^Skip(?:ped)? (.+)$/.exec(name)?.[1] ?? []); }
+
   apple(): Call[] { return this.web.calls.filter(({ address }) => address.hostname === "itunes.apple.com"); }
 
   async pass(ms: number): Promise<void> { await this.lib.act(async () => { await jest.advanceTimersByTimeAsync(ms); }); }
@@ -325,17 +388,14 @@ export class Phone {
       shareAsync: async (address: string) => { this.sent.push({ name: address.split("/").at(-1) ?? "", text: await new (this.fileSystem().File)(address).text() }); },
     }));
     jest.doMock("expo-image", () => ({ Image: this.picture() }));
-    // The website's own code reaches for the browser's fetch, and the parts of the app get it handed in
-    Object.defineProperty(globalThis, "fetch", { configurable: true, get: () => this.fetch, set: () => {} });
-    this.undo.push(() => { delete (globalThis as { fetch?: unknown }).fetch; });
+    this.replace(globalThis, "fetch", undefined);
     this.replace(globalThis, "crypto", undefined); // phones have none
   }
-  private fetch: unknown;
-
   /** After a restart everything of React Native is new, so its stand-ins are set anew */
   private prepare(): void {
     const { run } = this;
-    this.fetch = this.web.fetch(() => this.page(), () => run.on);
+    require("expo"); // it brings a fetch of its own, and would put that in the place of ours later on
+    Object.defineProperty(globalThis, "fetch", { configurable: true, writable: true, value: this.web.fetch(() => this.page(), () => run.on) });
     const RN = (this.native = require("react-native") as typeof Native);
     const remember = <T>(all: Set<T>, one: T) => { all.add(one); return { remove: () => { all.delete(one); } }; };
     Object.assign(RN.AppState, { currentState: "active", addEventListener: (event: string, tell: (state: string) => void) => (event === "change" ? remember(this.states, tell) : { remove() {} }) });

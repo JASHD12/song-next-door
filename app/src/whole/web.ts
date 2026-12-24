@@ -12,7 +12,7 @@ export const SONGS = "https://songs.example";
 const ROOT = join(process.cwd(), "..");
 const text = (...path: string[]) => readFileSync(join(ROOT, ...path), "utf8");
 
-export interface Call { address: URL; method: string; body: string; at: number; /** The page that was in sight */ page: string }
+export interface Call { address: URL; method: string; body: string; at: number; /** The page that was in sight */ page: string; /** Without cookies, and not to be kept */ quiet: boolean }
 interface Reply { status: number; body: string; headers?: Record<string, string> }
 const ok = (body: string): Reply => ({ status: 200, body });
 const NONE: Reply = { status: 404, body: "<!doctype html><title>Not found</title>" };
@@ -27,6 +27,8 @@ export class Site {
   app: string | null = null;
   /** The name in /data/version.json */
   version: string = BUILT_IN;
+  /** Are the files of the list that is built into the app still there? */
+  old = true;
   /** Song lists besides the built-in one, by version: the text of songs.json, and of next/<part>.json */
   readonly lists = new Map<string, { songs: string; next: (part: number) => string | null }>();
   readonly db = new DatabaseSync(":memory:");
@@ -57,7 +59,7 @@ export class Site {
   }
   private file(version: string, name: string, part: string | undefined): Reply | null {
     const list = this.lists.get(version);
-    if (!list) return version === BUILT_IN ? ok(text("site/public/data", version, part ? `${name}/${part}.json` : `${name}.json`)) : null;
+    if (!list) return version === BUILT_IN && this.old ? ok(text("site/public/data", version, part ? `${name}/${part}.json` : `${name}.json`)) : null;
     const found = part ? list.next(Number(part)) : list.songs;
     return found === null ? null : ok(found);
   }
@@ -116,9 +118,9 @@ export class Web {
 
   /** The app's fetch. It answers and fails as Expo's own fetch does on a phone. `on`: this run of the phone still goes on */
   fetch(page: () => string, on: () => boolean) {
-    return async (input: unknown, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<unknown> => {
+    return async (input: unknown, init: { method?: string; body?: unknown; signal?: AbortSignal; credentials?: string; headers?: Record<string, string> } = {}): Promise<unknown> => {
       const address = new URL(String(input));
-      const call: Call = { address, method: init.method ?? "GET", body: typeof init.body === "string" ? init.body : "", at: Date.now(), page: page() };
+      const call: Call = { address, method: init.method ?? "GET", body: typeof init.body === "string" ? init.body : "", at: Date.now(), page: page(), quiet: init.credentials === "omit" && init.headers?.["cache-control"] === "no-store" };
       this.calls.push(call);
       const { signal } = init;
       const stopped = () => Object.assign(new Error("fetch failed: The operation was aborted."), { cause: signal?.reason });
@@ -155,6 +157,8 @@ export class Web {
     return apple ? { seconds: 30 } : song && !this.shop.missing.has(file) ? { seconds: song.seconds } : { code: MISSING };
   }
 
+  /** Every path of the website that was asked for, in order */
+  paths(): string[] { return this.calls.filter(({ address }) => address.origin === SITE).map(({ address }) => address.pathname); }
   /** The calls to Apple's lookup, each with its song numbers */
   asked(): number[][] {
     return this.calls.filter(({ address }) => address.hostname === "itunes.apple.com").map(({ address }) => (address.searchParams.get("id") ?? "").split(",").map(Number));
