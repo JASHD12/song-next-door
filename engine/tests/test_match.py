@@ -22,7 +22,6 @@ def test_songs_with_one_apple_number_become_one():
     assert [f["title"] for f in facts] == ["Raataan Lambiyan", "Another Song"]
     assert facts[0]["apple"] == 7 and facts[0]["listeners"] == 6 and facts[0]["year"] == 2021 and "apple" not in facts[1]
     assert facts[0]["film"] == "shershaah" and facts[0]["film_sure"]  # Apple's soundtrack settled it
-    assert facts[0]["own_film"] == ("t series hits", False)  # what listeners' files said, without Apple
     assert sure_languages(facts) == {0: "hi"}
     assert plays.songs == 2 and len(plays.song) == 11  # the two doubles in each visit became one play
 

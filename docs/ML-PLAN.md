@@ -1,6 +1,6 @@
 # Smarter picks with ML, free for India: plan for the next agent
 
-Written on 24 December 2026 from research and from tests on the shipped data. The code for steps 1, 2, 4 and 6 is begun, but nothing has been measured on real plays yet, and the website is unchanged. **The owner has paused this work. Go on only when they say so.** Where it stands: `docs/NOTES.md`, "better picks, paused".
+Written on 24 December 2026 from research and from tests on the shipped data. Nothing here is built yet, except the three small tests in `engine/studies/`.
 
 **Owner, copy this for the next agent:**
 
@@ -8,12 +8,12 @@ Written on 24 December 2026 from research and from tests on the shipped data. Th
 
 | Step | What it brings | State |
 |---|---|---|
-| 1. Data and a fair ruler | Trustworthy numbers for everything below | Open, begun. `ruler.py`, `check_splits` and the report by engine are written. Missing: `data/`, the numbers, the learning curve |
-| 2. Learned clues | Better picks for new and little-played songs | Open, begun. `learned.py` and `ways.py` run on made-up plays only. Missing: open years, chart songs in the browser, card 4, the gate |
+| 1. Data and a fair ruler | Trustworthy numbers for everything below | Open |
+| 2. Learned clues | Better picks for new and little-played songs | Open. Tried on the shipped lists |
 | 3. Languages and devotional songs | New songs in 14 languages, more songs in thin ones | Open. The lists were tried once |
-| 4. Taste on the phone | "Ten for today" | Open. The test before building is written (`own.py`), not run |
+| 4. Taste on the phone | "Ten for today" | Open |
 | 5. Wish box | "Sad Punjabi from the 90s, no remix" | Open. Needs the owner's key |
-| 6. Better next-song model | A little better everywhere | Open, begun. `sessions.py` is not reviewed |
+| 6. Better next-song model | A little better everywhere | Open |
 | 7. Learn from real taps | The truth about likes and discovery | Open. Needs the site online |
 
 When a step ends, write "Done" or "Dropped", the date and the measured result into its line.
