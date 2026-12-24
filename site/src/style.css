@@ -786,15 +786,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
 /* </wtaste> */
 
 /* <wresume> */
-/* "Where you stopped" on the start view: the song, and what to do with it beside it, or below it on a phone */
-.going > div { display: flex; flex-wrap: wrap; align-items: center; }
-.going .line { flex: 1 1 18rem; width: auto; min-width: 0; }
-.going .line > :last-child { min-width: 0; overflow-wrap: anywhere; }
-.going p { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: .35rem var(--pad) .5rem; }
-.going .button { flex: 1 1 auto; max-width: 22rem; }
-.going .early { visibility: hidden; }
-.going [aria-disabled] { border-color: var(--line); background: var(--soft); color: var(--quiet); }
-@media (min-width: 44rem) { .going p { flex-grow: 0; } }
+
 /* </wresume> */
 
 /* <wimport> */

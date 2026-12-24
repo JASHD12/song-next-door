@@ -352,16 +352,6 @@ export class Listening {
   }
   // </wkeys>
 
-  // <wresume>
-  /** The queue of an earlier visit goes on, with the song at which it stood. */
-  goOn(queue: Q.Queue): void {
-    if (!this.open) this.from = document.activeElement;
-    this.fails = 0;
-    this.radio = null;
-    this.go(queue);
-  }
-  // </wresume>
-
   /** Plays the song at which this queue stands. */
   private go(queue: Q.Queue): void {
     if (!this.open) this.agreed = this.mine.agreed === NOTICE;
