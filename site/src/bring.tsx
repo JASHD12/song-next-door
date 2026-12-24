@@ -145,13 +145,15 @@ function Which({ page, one, chosen, tap }: { page: Page; one: Found; chosen: num
   const songs = useMemo(() => page.painted(one.rows), [one]);
   const id = useId();
   return (
-    <li role="group" aria-labelledby={id}>
-      <h3 id={id}><bdi>{asked(one.asked)}</bdi></h3>
-      {songs.map((song) => (
-        <button key={song.row} type="button" class="check" role="checkbox" aria-checked={chosen.includes(song.row)} onClick={() => tap(song.row)}>
-          <span class="box" /> <SongLine facts={song.facts} />
-        </button>
-      ))}
+    <li>
+      <div role="group" aria-labelledby={id}>
+        <h3 id={id}><bdi>{asked(one.asked)}</bdi></h3>
+        {songs.map((song) => (
+          <button key={song.row} type="button" class="check" role="checkbox" aria-checked={chosen.includes(song.row)} onClick={() => tap(song.row)}>
+            <span class="box" /> <SongLine facts={song.facts} />
+          </button>
+        ))}
+      </div>
     </li>
   );
 }
