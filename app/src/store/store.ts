@@ -7,6 +7,8 @@ import { Newer, prepare } from "./tables.ts";
 
 const HISTORY = 200; // songs
 const SKIPS = 30 * 24 * 60 * 60 * 1000; // 30 days
+/** The watchers do not hear of these. The place in the queue is kept every ten seconds while a song plays, only the player reads it, and each time every list would be drawn again */
+const QUIET: Setting[] = ["player"];
 
 /** Songs that nothing points to any more */
 const LOOSE = `DELETE FROM songs WHERE ${["likes", "skips", "history", "playlist_songs"].map((table) => `NOT EXISTS (SELECT 1 FROM ${table} WHERE ${table}.key = songs.key)`).join(" AND ")}`;
@@ -42,9 +44,10 @@ class PhoneStore implements Store {
   setting(name: Setting): string | undefined { return this.settings.get(name); }
 
   set(name: Setting, value: string | null): Promise<void> {
+    const told = !QUIET.includes(name);
     return value === null
-      ? this.change(() => this.run("DELETE FROM settings WHERE name = ?", name), () => this.settings.delete(name))
-      : this.change(() => this.run("INSERT OR REPLACE INTO settings VALUES (?, ?)", name, value), () => this.settings.set(name, value));
+      ? this.change(() => this.run("DELETE FROM settings WHERE name = ?", name), () => this.settings.delete(name), told)
+      : this.change(() => this.run("INSERT OR REPLACE INTO settings VALUES (?, ?)", name, value), () => this.settings.set(name, value), told);
   }
 
   find(key: Key): Promise<Kept | null> {
@@ -187,13 +190,13 @@ class PhoneStore implements Store {
     return turn;
   }
 
-  /** One change, all of it or nothing. work gets the time of the call. remember brings the copies up to date afterwards */
-  private change(work: (at: number) => Promise<void>, remember: () => void = () => {}): Promise<void> {
+  /** One change, all of it or nothing. work gets the time of the call. remember brings the copies up to date afterwards. told: the watchers hear of it */
+  private change(work: (at: number) => Promise<void>, remember: () => void = () => {}, told = true): Promise<void> {
     const at = this.now();
     return this.inLine(async () => {
       await this.db.withTransactionAsync(() => work(at));
       remember();
-      this.tellAll();
+      if (told) this.tellAll();
     });
   }
 

@@ -14,6 +14,8 @@ export const TEST = process.env.EXPO_PUBLIC_TEST === "1";
 export const SITE = (TEST && process.env.EXPO_PUBLIC_SITE) || ADDRESS;
 /** Full songs by artists: on in test builds from step 5 on, in every build from step 6 on. Set in app.config.ts */
 export const PLAYER = Constants.expoConfig?.extra?.["player"] === true;
+/** May this build show Apple's clips, covers and badges at all? If so, the website's /app.json still has to say yes. Set in app.config.ts */
+export const CLIPS = Constants.expoConfig?.extra?.["clips"] === true;
 /** The number of this build, one higher with every upload. Set in app.config.ts. The website's /app.json says which one is too old: section 7.4 */
 export const BUILD = Number(Platform.OS === "ios" ? Constants.expoConfig?.ios?.buildNumber : Constants.expoConfig?.android?.versionCode);
 /** One tap opens the usual app. false: the panel always asks. Section 7.6 */
