@@ -1,4 +1,4 @@
-// Browser tests 35b and 35bb to 35be: "Your songs", "Liked songs", "Lately played", and the row on the start view.
+// Browser tests 35b and 35bb to 35bf: "Your songs", "Liked songs", "Lately played", and the row on the start view.
 const assert = require("node:assert/strict");
 const { readFileSync, writeFileSync, mkdtempSync } = require("node:fs");
 const os = require("node:os");
@@ -44,6 +44,7 @@ module.exports = async (kit) => {
       await waitFor(page, say(all.length));
       assert.equal(await lines(page).count(), Math.min(24, all.length));
       assert.equal(await page.getByLabel("Search in this list").count(), all.length > 20 ? 1 : 0);
+      assert.equal(await page.getByRole("button", { name: "Share this list" }).count(), what === "likes" ? 1 : 0);
       if (count === 1) {
         const button = lines(page).getByRole("button");
         await tap(button);
@@ -267,6 +268,9 @@ module.exports = async (kit) => {
     await shows(page, "Your songs");
     await page.locator(".house", { hasText: "Rain" }).waitFor();
     assert.equal((await record(page)).lists[0].name, "Rain");
+    await page.getByLabel("Name of a new list").fill("Rain");
+    await page.keyboard.press("Enter");
+    await shows(page, "Rain 2"); // no two lists look the same
   });
 
   await test("35be", "these pages speak of playing only on a site with full songs", async ({ page, base }) => {
@@ -278,4 +282,24 @@ module.exports = async (kit) => {
       if (what === "lately") assert.equal(await title(page).innerText(), on ? "Lately played" : "Lately opened");
     }
   }, { sizes: [SIZES[0]], sites: BOTH });
+
+  await test("35bf", "while a song plays, deleting everything closes the player for good", async (v) => {
+    const { page, tap, base } = v;
+    await visit(page, base, { likes: kept(3) }, "/terms");
+    await kit.openSong(v);
+    await tap(kit.full(kit.board(page)));
+    await kit.agree(page, tap);
+    await kit.dock(page).locator("iframe").waitFor();
+    await tap(page.locator(".yours"));
+    await shows(page, "Your songs");
+    assert.equal(await kit.dock(page).count(), 1);
+    await tap(page.getByRole("button", { name: "Delete everything on this device" }));
+    await tap(page.getByRole("button", { name: "Delete everything", exact: true }));
+    await waitFor(page, "Everything is deleted from this device.");
+    assert.equal(await kit.dock(page).count(), 0);
+    await sleep(500);
+    assert.equal(await page.evaluate(() => localStorage.length), 0);
+    await page.reload();
+    await page.getByText("Your house is ready, but still empty.").waitFor();
+  }, { sites: [FULL] });
 };

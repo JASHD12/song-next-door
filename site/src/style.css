@@ -428,7 +428,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* <wyour> */
 /* The row of the last likes on the start view */
 .number:not(.wall) { background: var(--soft); }
-.home .door { width: 1.35rem; margin: 0; align-self: end; fill: var(--yellow); }
+.home .door { grid-area: auto; width: 1.35rem; margin: 0; align-self: end; justify-self: center; fill: var(--yellow); }
 .home .frame { fill: var(--ink); }
 
 /* Liked songs, and lately played. Each song with the way to take it out beside it. Its facts are one line, because there is less room */
@@ -440,6 +440,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 .mine span.line .facts > span { display: block; } /* a song that we do not have: what is missing is not cut off */
 .mine .early { visibility: hidden; }
 .mine li > button { flex: none; min-width: 5.25rem; min-height: 2.75rem; margin-inline-end: var(--pad); padding: 0 .5rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-size: .95rem; font-weight: 600; }
+.send { margin-top: var(--gap); }
 .mine .gone { color: var(--quiet); }
 .mine .gone .name { text-decoration: line-through; }
 .mine .gone .number { background: var(--soft); color: inherit; }
@@ -456,7 +457,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* "Your songs": the two large houses. Their names do not grow beyond what fits on a wall of 17rem */
 .board .button { margin-top: .75rem; border-color: var(--on-yellow); background: var(--on-yellow); color: var(--yellow); }
 .board > p:empty { margin: 0; }
-.board > .says { font-weight: 700; }
+.board > .told { font-weight: 700; }
 .pair { margin-top: var(--gap); }
 .pair li { min-width: 0; }
 .pair .house { --beside: max(2 * var(--pad), 100cqi - 17rem); grid-template-columns: minmax(0, 1fr) auto; min-height: 9.5rem; }
@@ -471,9 +472,10 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 .copies { margin-top: 1.5rem; padding: 1rem var(--pad) 1.5rem; border-top: 1px solid var(--line); }
 main > .copies > h2 { padding: 0; }
 .copies p { max-width: 44rem; margin: .35rem 0 .75rem; color: var(--quiet); }
-.copies .answers + * { margin-top: 1rem; }
-.copies .says { color: var(--ink); font-weight: 600; }
-.copies .says:empty { margin: 0; }
+.steps { display: flex; flex-wrap: wrap; gap: .5rem; }
+.steps + * { margin-top: 1rem; }
+.copies .told { color: var(--ink); font-weight: 600; }
+.copies .told:empty { margin: 0; }
 @media (min-width: 72rem) {
   .last { grid-template-columns: repeat(4, 1fr); }
   .houses.pair { grid-template-columns: 1fr 1fr; }
@@ -548,42 +550,7 @@ main > .copies > h2 { padding: 0; }
 /* </wshare> */
 
 /* <wdecades> */
-/* "Or go back in time": a house for each language, with a painted door for each of its decades, all on one street */
-.times { display: grid; gap: var(--gap); }
-.times > li { container-type: normal; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding: .55rem var(--pad) 0; }
-.times h3 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; line-height: 1.35; }
-.times h3 > :first-child { font-weight: 700; font-size: 1.15rem; }
-.times ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: .4rem; }
-.times a { position: relative; display: block; text-decoration: none; }
-/* Its frame has round corners at the top. The link itself has none: it can be tapped up to its edges */
-.times a > span { display: grid; place-items: center; height: 3.9rem; padding-top: .5rem; border: .2rem solid var(--on-wall); border-bottom: 0; border-radius: 9rem 9rem 0 0; background: var(--foot); font: 800 1.2rem/1 var(--poster); font-stretch: 75%; white-space: nowrap; }
-/* The way to the songs of the chart. Its room is there before we know them */
-.chart { min-height: calc(3.25rem + var(--gap)); padding-top: var(--gap); }
-.chart a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.25rem; padding: .3rem var(--pad); background: var(--soft); font-weight: 700; text-decoration: none; }
-:is(.chart, .near) svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentcolor; stroke-width: 3; }
 
-/* From a list to the lists beside it. Five in a row on phones; six and more in two rows that are nearly even */
-.near ul { display: flex; flex-wrap: wrap; gap: var(--gap); padding-block: var(--gap); }
-.near li { flex: 1 1 auto; min-width: 3.75rem; }
-.near ul:has(li:nth-child(6)) > li { min-width: 4.6rem; }
-.near a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .5rem; background: var(--soft); font-weight: 600; text-align: center; text-decoration: none; }
-.near .earlier svg { transform: scaleX(-1); }
-.near .later { flex-direction: row-reverse; }
-@media (hover: hover) {
-  .times a:hover > span { background: var(--on-wall); color: var(--wall); }
-  :is(.chart, .near) a:hover { background: var(--ink); color: var(--page); }
-}
-@media (min-width: 44rem) {
-  .times { grid-template-columns: 1fr 1fr; }
-}
-/* All doors side by side: a house is as wide as its doors need */
-@media (min-width: 72rem) {
-  .times { display: flex; flex-wrap: wrap; }
-  .times > li { flex: 1 1 auto; padding-top: 1rem; }
-  .times ul { display: flex; }
-  .times ul > li { flex: 1 1 2.9rem; max-width: 5rem; }
-  .times a > span { height: 4.5rem; }
-}
 /* </wdecades> */
 
 /* <wplay> */
