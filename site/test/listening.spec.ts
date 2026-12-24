@@ -306,3 +306,78 @@ it("Delete everything does not stop the song that plays, but the next time the n
   l.play(1);
   expect(l.asks).toBe(true);
 });
+
+const RADIO = { name: "Song one", songs: [1], singer: -1, film: -1 };
+const plays = () => { video.hear("playing"); video.hear("ended"); };
+
+it("a radio goes on whatever the switch says, asks its own question first, and leaves the switch as it was", async () => {
+  kept = null;
+  const l = new Listening({ tell: () => {}, after: (...asked) => after(...asked), heard: () => {}, passed: () => {} }, new Own(() => {}));
+  some(l);
+  l.tune(RADIO, 1, []);
+  expect([l.asks, l.row, l.radio?.name, video.played]).toEqual([true, 1, "Song one", []]);
+  l.agree(l.mine.keep);
+  l.show({} as HTMLElement);
+  await soon();
+  expect([l.mine.keep, toCome(l)]).toEqual([false, [50, 51, 52, 53, 54]]);
+  for (const row of [50, 51, 52, 53]) {
+    plays();
+    expect(l.row).toBe(row);
+  }
+  plays(); // the last one that is lined up: more come
+  await soon();
+  expect([l.row, toCome(l)]).toEqual([54, [55, 56, 57, 58, 59]]);
+});
+
+it("a radio ends when the visitor plays something else or closes the dock, but not when they go on within it", async () => {
+  const l = open(false);
+  const start = async () => { l.tune(RADIO, 1, []); video.hear("playing"); await soon(); };
+  await start();
+  l.jump(l.queue.at + 2);
+  l.next();
+  l.back();
+  l.playNext(7);
+  l.add(8);
+  l.play(l.row!); // this song again
+  expect(l.radio).not.toBeNull();
+  for (const other of [() => l.play(3), () => l.playAll([4, 5], false), () => l.close()]) {
+    await start();
+    other();
+    await soon();
+    expect(l.radio).toBeNull();
+    expect(l.queue.songs.slice(l.queue.at + 1).every((e) => e.own)).toBe(true);
+  }
+});
+
+it("a radio from the song that is on lets it play, opens Up next, and keeps the visitor's own songs", async () => {
+  const l = open(false);
+  l.playAll([1, 2, 3], false, "Best"); // as if from a list
+  video.hear("playing");
+  l.add(30);
+  l.repeat("all");
+  const before = [...video.played];
+  l.tune(RADIO, 1, []);
+  await soon();
+  expect([video.played, l.row, l.listed, l.queue.repeat, toCome(l)]).toEqual([before, 1, true, "off", [30]]);
+  plays();
+  await soon();
+  expect([l.row, toCome(l)]).toEqual([30, [50, 51, 52, 53, 54]]);
+});
+
+it("a like or a skip during a radio brings other songs, and nothing new leaves them alone", async () => {
+  const l = open(false);
+  l.steer([1], []); // no radio is on
+  l.tune(RADIO, 1, [9]);
+  await soon();
+  const { queue } = l;
+  l.steer([], []);
+  expect(l.queue).toBe(queue);
+  l.playNext(20);
+  const picks = after;
+  after = async () => [60, 61].map(pick);
+  l.steer([5], [6]);
+  l.remove(l.queue.at + 1); // the visitor's own: then ours come at once
+  await soon();
+  expect([toCome(l), l.radio?.liked, l.radio?.skipped, l.radio?.gone]).toEqual([[60, 61], [5], [6], [9, 20]]);
+  after = picks;
+});
