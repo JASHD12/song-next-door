@@ -715,6 +715,8 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 .which .check { width: 100%; min-height: 3.25rem; gap: .75rem; font-weight: 400; text-align: start; }
 .which .name { display: block; font-weight: 600; line-height: 1.25; }
 .which .facts { display: block; font-size: .9rem; line-height: 1.35; }
+/* There may be a thousand of them: the browser works out only those in sight */
+.bring .lines li { content-visibility: auto; contain-intrinsic-height: auto 3.5rem; }
 .missing { padding: 0 var(--pad) 1rem; }
 .missing li { padding-block: .3rem; }
 /* The way out of a list, quietly below its songs */

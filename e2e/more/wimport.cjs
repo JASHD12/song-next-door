@@ -89,14 +89,11 @@ module.exports = async (kit) => {
     await choose("empty.txt", "\n - \n");
     await says(page, "We could not find a song in this. Write one song in each line, first its title, then its singer.");
 
-    // 1,000 lines: more than one list holds, so there are two. And the page answers in between.
+    // 1,000 lines: more than one list holds, so there are two.
     const many = Array.from({ length: 1000 }, (_, i) => songAt(3 * i));
-    await page.evaluate(() => { window.longest = 0; new PerformanceObserver((list) => { for (const { duration } of list.getEntries()) window.longest = Math.max(window.longest, duration); }).observe({ entryTypes: ["longtask"] }); });
-    const from = Date.now();
     await paste(page, tap, many.map(({ name, singer }) => `${name}\t${singer}`).join("\n"));
     await page.getByRole("heading", { name: /^We have (all )?[\d,]+ (of your 1,000 )?songs$/ }).waitFor();
     const count = await page.locator(".lines li").count();
-    console.log(`    1,000 lines at ${size.width} pixels: ${count} found, ${Date.now() - from} milliseconds, longest step ${Math.round(await page.evaluate(() => window.longest))}`);
     assert(count > 950, `only ${count} of 1,000 songs were found`);
     await says(page, "One list takes 500 songs, so you get 2 lists.");
     await page.getByLabel("Name of the list").fill("Many");
