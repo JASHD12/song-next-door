@@ -1,0 +1,102 @@
+# Only on the branch of the safety copy: builds the Android app and drives it on a pretend phone. It never counts as failed, the log says how it went.
+name: Trial phone
+on:
+  push:
+permissions:
+  contents: read
+concurrency:
+  group: trial-phone-${{ github.sha }}
+env:
+  EXPO_NO_TELEMETRY: "1"
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    name: Build ${{ matrix.kind }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: normal, test: "", abis: "x86_64,arm64-v8a" }
+          - { kind: test, test: "1", abis: "x86_64" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            app/package-lock.json
+      - run: npm ci && npm ci --prefix app
+      - run: npm run data --prefix app
+      - name: The Android project
+        working-directory: app
+        run: |
+          if [ -n "${{ matrix.test }}" ]; then export EXPO_PUBLIC_TEST=1; echo "EXPO_PUBLIC_TEST=1" >> "$GITHUB_ENV"; fi
+          npm run -s expo -- prebuild --platform android --no-install
+      - name: Build
+        working-directory: app/android
+        run: |
+          export JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}"; echo "$ANDROID_HOME"; java -version 2>&1 | head -1
+          yes 2>/dev/null | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=${{ matrix.abis }} --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" 2>&1 | tail -80
+          mkdir -p "$RUNNER_TEMP/apk"; cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apk/${{ matrix.kind }}.apk"; ls -l "$RUNNER_TEMP/apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-${{ matrix.kind }}
+          path: ${{ runner.temp }}/apk
+          retention-days: 3
+  phone:
+    name: Android ${{ matrix.api }}
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 24, image: "system-images;android-24;default;x86_64" }
+          - { api: 36, image: "system-images;android-36;google_apis;x86_64" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: apk-*
+          merge-multiple: true
+          path: apk
+      - name: The pretend phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; ls -l /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          yes 2>/dev/null | sdkmanager --licenses >/dev/null 2>&1 || true
+          yes 2>/dev/null | sdkmanager --install emulator platform-tools "${{ matrix.image }}" 2>&1 | tail -3
+          echo no | avdmanager create avd --force --name phone --package "${{ matrix.image }}" --device pixel_4 | tail -2
+          ini="${ANDROID_AVD_HOME:-$HOME/.android/avd}/phone.avd/config.ini"; [ -f "$ini" ] || ini=$(find "$HOME" -path '*phone.avd/config.ini' | head -1)
+          printf 'hw.ramSize=3072\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n' >> "$ini"
+          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -accel on -cores 3 > emulator.log 2>&1 &
+          timeout 400 adb wait-for-device
+          for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell getprop ro.build.version.release; adb shell getprop ro.product.cpu.abilist
+      - name: Drive it
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 -m pip install --quiet --break-system-packages pillow || true
+          echo "TRIAL BEGINS"; python3 trial-phone/drive.py apk out || true; echo "TRIAL ENDS"
+          tail -5 emulator.log
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-${{ matrix.api }}
+          path: out
+          retention-days: 3
