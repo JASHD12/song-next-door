@@ -40,6 +40,7 @@ export class PretendStore extends Told implements Store {
   skipped: Kept[] = [];
   opened: Kept[] = [];
   lists: { playlist: Playlist; songs: Kept[] }[] = [];
+  trouble: Store["trouble"];
 
   isLiked(key: Key) { return this.liked.some((song) => song.key === key); }
   setting(name: Setting) { return this.settings.get(name); }
@@ -205,6 +206,7 @@ export class PretendArtists extends Told implements Artists {
   of(key: Key) { return this.songs.find((song) => `o:${song.id}` === key); }
   kept(song: ArtistSong): Kept { return { key: `o:${song.id}`, title: song.title, singers: song.artists, film: "", year: song.year, language: song.language }; }
   cover(song: ArtistSong) { return song.cover && `https://songs.example/${song.cover}`; }
+  sound(song: ArtistSong, small: boolean) { return `https://songs.example/${small ? song.low : song.high}`; }
 }
 
 /** Off, as in a new app. app.player.on = true switches it on. It has no sound, and its time stands still */
