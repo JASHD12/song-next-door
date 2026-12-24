@@ -79,6 +79,23 @@ export const SETTINGS = {
 // ===== clips: src/apple/parts.tsx, the clip button, the badge, "Open the full song", the question =====
 
 export const CLIPS = {
+  hear: "Hear a clip",
+  hearOf: (title: string) => `Hear a clip of ${title}`,
+  stop: "Stop",
+  stopOf: (title: string) => `Stop the clip of ${title}`,
+  /** Apple's own words for its badge, and the ones it wants beside every clip and cover. Do not change them */
+  badge: "Listen on Apple Music",
+  courtesy: "provided courtesy of iTunes",
+  openFullOf: (title: string) => `Open the full song: ${title}`,
+  searches: "Each app opens with a search for this song.",
+  remember: "Remember my choice",
+  change: "You can change it in Settings.",
+  askEachTime: "Ask me each time",
+  // Section 7.5 of HANDOVER-APP.md, word for word. A test compares them
+  question: "May the app tell us which picks you like?",
+  why: "If you say yes, it sends us the song when you like or skip a pick, play its clip or open it. We learn if our picks are good. We cannot tell who you are, and we delete it after 180 days.",
+  yes: "Yes, send it",
+  no: "No, keep it on my phone",
 } as const;
 
 // ===== player: src/player/ =====
