@@ -301,6 +301,7 @@ describe("the page itself", () => {
       expect(at()).toBe(address);
       await screen.unmount();
     }
+    expect(SETTINGS.version("1.2.0", NaN)).toBe("Version 1.2.0"); // a build without a number
     await show(<SettingsPage />, "/settings");
     await press(`${SETTINGS.contact}, ${SETTINGS.contactHint}`);
     expect(opened.mock.calls).toEqual([[settings.CONTACT]]);

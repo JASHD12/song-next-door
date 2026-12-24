@@ -1,8 +1,12 @@
-// The songs of a singer, a film or a language, best known first: /list?singer=…, /list?film=…&of=…, /list?language=…
+// The songs of a singer, a film, a language or a decade, best known first, and of the chart:
+// /list?singer=…, /list?film=…&of=…, /list?language=…, /list?best=hi-1990, /list?chart=india
 import { useLocalSearchParams } from "expo-router";
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
+import { chartNote, useChart } from "../find/chart.tsx";
+import { DecadeRow, decadeIn } from "../find/decades.tsx";
+import { Related } from "../find/related.tsx";
 import { openSearch, openSong } from "../go.ts";
 import { Button } from "../parts/button.tsx";
 import { wallsOf } from "../parts/paint.ts";
@@ -11,7 +15,7 @@ import { Screen } from "../parts/screen.tsx";
 import { PAD, useTheme } from "../parts/theme.ts";
 import { Body } from "../parts/words.tsx";
 import { factsOf, type Library, listOf, shortFacts } from "../shared.ts";
-import { LIST, WORDS } from "../texts.ts";
+import { FIND, LIST, WORDS } from "../texts.ts";
 
 /** What stands in the address under this name. Of several the first one, "" for none */
 const one = (value: string | string[] | undefined): string => (Array.isArray(value) ? value[0] : value) ?? "";
@@ -23,10 +27,16 @@ export function ListPage() {
   const theme = useTheme();
   const params = useLocalSearchParams();
   const [language, singer, film, of] = [one(params["language"]), one(params["singer"]), one(params["film"]), Number(one(params["of"])) || 0];
+  const [best, onChart] = [one(params["best"]), one(params["chart"]) === "india"];
+  const decade = useMemo(() => (language ? null : decadeIn(best)), [language, best]);
+  const chart = useChart(onChart);
 
   /** Goes up when songs of the chart come */
   const count = lib?.shop.songs.length ?? 0;
-  const list = useMemo(() => lib && listOf(lib, language ? { language } : singer ? { singer } : { film, of }), [lib, count, language, singer, film, of]);
+  const list = useMemo(() => {
+    if (!lib) return null;
+    return listOf(lib, language ? { language } : singer ? { singer } : decade ? { best: decade } : onChart ? { chart: true } : { film, of }, chart.rows);
+  }, [lib, count, language, singer, film, of, decade, onChart, chart.rows]);
 
   // A song of the chart may bring this list, and it comes late. Until then nobody reads that we do not have it.
   const missing = !!lib && !list;
@@ -37,7 +47,12 @@ export function ListPage() {
     setWaited(false);
     void songs.wait(of).then(() => { if (here) setWaited(true); });
     return () => { here = false; };
-  }, [songs, missing, language, singer, film, of]);
+  }, [songs, missing, language, singer, film, of, best, onChart]);
+
+  // Another decade in the same place begins at its top
+  const songList = useRef<FlatList<number>>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => { songList.current?.scrollToOffset({ offset: 0, animated: false }); }, [language, best]);
 
   const draw = useCallback(({ item }: { item: number }) => (lib ? <Line lib={lib} row={item} /> : null), [lib]);
 
@@ -46,16 +61,29 @@ export function ListPage() {
     return (
       <Screen title={LIST.title} back head="yellow">
         <View style={styles.sentence}>
-          <Body accessibilityLiveRegion="polite">{none ? LIST.none : WORDS.loading}</Body>
+          <Body accessibilityLiveRegion="polite">{!none ? WORDS.loading : onChart ? FIND.noChart : LIST.none}</Body>
           {none && <Button label={LIST.search} onPress={openSearch} />}
         </View>
       </Screen>
     );
   }
-  const { title, rows } = list;
+  const { title, rows, order } = list;
+  const about = onChart ? chartNote(chart.at, list.about) : list.about;
+  const code = decade?.language ?? (language && lib?.shop.song(rows[0] ?? 0).language);
+  const under = (
+    <>
+      <Body style={{ color: theme.onYellow }}>{LIST.count(rows.length, order)}</Body>
+      {about && <Body style={{ color: theme.onYellow }}>{about}</Body>}
+    </>
+  );
   return (
-    <Screen title={title} back head="yellow" under={<Body style={{ color: theme.onYellow }}>{LIST.count(rows.length)}</Body>} scroll={false}>
-      <FlatList testID="songs" data={rows} renderItem={draw} keyExtractor={String} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11} contentContainerStyle={styles.list} />
+    <Screen title={title} back head="yellow" under={under} scroll={false}>
+      <FlatList
+        ref={songList} testID="songs" data={rows} renderItem={draw} keyExtractor={String} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11} contentContainerStyle={styles.list}
+        ListHeaderComponent={lib && code ? <DecadeRow lib={lib} code={code} decade={decade?.decade} /> : undefined}
+        ListFooterComponent={singer || film ? <Related singer={singer} film={film} of={of} near={near} /> : undefined}
+        onEndReached={() => setNear(true)} onEndReachedThreshold={1}
+      />
     </Screen>
   );
 }

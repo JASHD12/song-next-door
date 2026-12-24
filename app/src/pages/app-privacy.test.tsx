@@ -38,6 +38,7 @@ it("every word of it is on the page, with headings for the screen reader and the
 it("the stores want: the name of the app, the words privacy policy, a way to reach us, and a day that exists", () => {
   expect(TITLE).toBe("Privacy policy");
   expect(LEAD[0]).toContain(`the privacy policy of the app ${NAME}`);
+  expect(said).not.toMatch(/android|google|play store|iphone/i); // Apple refuses an app that speaks of other phones
   // The last part speaks of a public page. For a mailbox it needs other words
   expect(CONTACT).toMatch(/^https:/);
   expect(PRIVACY.at(-1)?.text[0]).toContain("our public page");
