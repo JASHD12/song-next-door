@@ -48,6 +48,15 @@ Rules, prices, laws and measurements have their own file: [WHOLE-SONGS.md](WHOLE
 | Files: 20,000 for each version on the free plan. The site has about 12,300 | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) |
 | Cloudflare builds from GitHub: 3,000 minutes a month on the free plan | [Limits of builds](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) |
 
+## GitHub Pages, for the test copy
+
+Checked on 24 December 2026.
+
+| Fact | Source |
+|---|---|
+| A site may have 1 GB, about 100 GB of traffic a month, and 10 minutes to go online. It is not meant as free hosting for a business | [Limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) |
+| Visitors' internet addresses are logged and stored for security | [What is GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) |
+
 ## What shaped the pages
 
 | Fact | Source |
