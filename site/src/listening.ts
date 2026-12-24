@@ -363,7 +363,7 @@ export class Listening {
   }
 
   private change(queue: Q.Queue): void {
-    this.queue = queue;
+    this.queue = this.keeps || queue.repeat !== "off" ? queue : Q.onlyOwn(queue); // a pick that will not come is not listed, also after Back
     this.host.tell();
     void this.fill(LINED);
   }
@@ -431,7 +431,7 @@ export class Listening {
       return this.host.tell();
     }
     const step = ++this.step;
-    while (!Q.forth(this.queue) && (this.wanted || this.keeps)) {
+    while (!Q.forth(this.queue) && (this.wanted || (this.keeps && this.queue.repeat !== "one"))) {
       const turn = ++this.turn;
       await this.find(row, this.keeps ? LINED : 1, turn);
       if (step !== this.step) return;
@@ -441,8 +441,10 @@ export class Listening {
       this.waits = true;
       return;
     }
+    if (!this.wanted && this.queue.repeat === "one") return this.on(false); // chosen in the meantime
     const queue = this.wanted || this.goesOn ? Q.forth(this.queue) : null;
     if (queue) return this.go(queue);
+    this.queue = Q.onlyOwn(this.queue); // another tab may have turned "Keep playing" off
     this.wanted = false;
     this.news = "over";
     this.host.tell();

@@ -79,9 +79,13 @@ export class Video {
   /** It has begun while nobody looked at the page. It stands still until they are back */
   private held = false;
   private closed = false;
+  /** The site's other tabs. Rule 12: one player at a time, so whenever a song begins or goes on in one, the others pause. Nothing is stored */
+  private readonly tabs = new BroadcastChannel("full-song");
   private patience: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(private readonly room: HTMLElement, private readonly tell: (news: News) => void) {}
+  constructor(private readonly room: HTMLElement, private readonly tell: (news: News) => void) {
+    this.tabs.onmessage = () => this.pause();
+  }
 
   /** Plays a video from its beginning, in place of the one before. */
   play(video: string): void {
@@ -134,6 +138,7 @@ export class Video {
 
   close(): void {
     this.closed = true;
+    this.tabs.close();
     clearTimeout(this.patience);
     this.player?.destroy();
     this.room.replaceChildren();
@@ -206,12 +211,15 @@ export class Video {
           if (data === 1) {
             const { begun } = this;
             this.begun = true;
-            this.over = false;
+            this.over = this.stuck = false; // stuck: the visitor has got it going in the player itself
             if (Date.now() < this.quiet) {
               this.quiet = 0;
               this.pause();
             } else if (!begun && document.hidden) void this.hold();
-            else this.say("playing");
+            else {
+              if (!this.closed) this.tabs.postMessage("plays");
+              this.say("playing");
+            }
           } else if (data === 0 && this.begun) {
             this.over = true;
             this.say("ended");

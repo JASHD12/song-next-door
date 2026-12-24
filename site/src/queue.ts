@@ -35,9 +35,13 @@ export const playing = (q: Queue): Entry | undefined => q.songs[q.at];
 export const coming = (q: Queue): Entry[] => q.songs.slice(q.at + 1);
 const own = (q: Queue, without = -1): Entry[] => coming(q).filter((e) => e.own && e.row !== without);
 const ours = (q: Queue, without = -1): Entry[] => coming(q).filter((e) => !e.own && e.row !== without);
+/** Our picks that were heard already. With "Repeat: all songs" they come again, and only then may a pick of ours stand there */
+const again = (q: Queue, without = -1): Entry[] => (q.repeat === "all" ? ours(q, without) : []);
+/** What stays when our picks go */
+const staying = (q: Queue, without = -1): Entry[] => [...own(q, without), ...again(q, without)];
 
 /** The visitor plays a song now. Their own songs to come stay, our picks go: new ones follow this song. */
-export const play = (q: Queue, row: number): Queue => ({ ...q, songs: [...upToNow(q), chosen(row), ...own(q, row)], at: q.at + 1 });
+export const play = (q: Queue, row: number): Queue => ({ ...q, songs: [...upToNow(q), chosen(row), ...staying(q, row)], at: q.at + 1 });
 
 /** Plays a whole list now. The songs that the visitor had added themselves go on after it. What is left of a list before it goes. */
 export function playAll(q: Queue, rows: readonly number[], name = ""): Queue {
@@ -54,8 +58,8 @@ export const add = (q: Queue, row: number): Queue => ({ ...q, songs: [...upToNow
 /** Our picks, at the end. */
 export const lineUp = (q: Queue, picks: Pick[]): Queue => ({ ...q, songs: [...q.songs, ...picks.map((pick) => ({ row: pick.row, pick, own: false, from: null }))] });
 
-/** Without our picks. */
-export const onlyOwn = (q: Queue): Queue => ({ ...q, songs: [...upToNow(q), ...own(q)] });
+/** Without our picks, except those that repeat. */
+export const onlyOwn = (q: Queue): Queue => ({ ...q, songs: [...upToNow(q), ...staying(q)] });
 
 /** Without the visitor's own songs. */
 export const clear = (q: Queue): Queue => ({ ...q, songs: [...upToNow(q), ...ours(q)] });
@@ -63,7 +67,7 @@ export const clear = (q: Queue): Queue => ({ ...q, songs: [...upToNow(q), ...our
 /** What clear() took out comes back, after what the visitor has added since. Our picks go: they were for a queue without these songs. */
 export function putBack(q: Queue, songs: readonly Entry[]): Queue {
   const since = own(q);
-  return { ...q, songs: [...upToNow(q), ...since, ...songs.filter(({ row }) => !since.some((e) => e.row === row))] };
+  return { ...q, songs: [...upToNow(q), ...since, ...songs.filter(({ row }) => !since.some((e) => e.row === row)), ...again(q)] };
 }
 
 /** Takes a song to come out of the queue. i is its place in songs, as below. */
