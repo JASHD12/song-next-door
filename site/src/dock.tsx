@@ -1,27 +1,8 @@
 // The dock: YouTube's player at the bottom of the window, always in sight, with nothing in front of it. Rule 12 and section 7.9 of HANDOVER.md.
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import type { Library } from "./library.ts";
 import type { Listening } from "./listening.ts";
-import type { Page } from "./page.ts";
+import type { Page, Shown } from "./page.ts";
 import { SongLine } from "./song.tsx";
-import { factsOf } from "./words.ts";
-
-interface Button { page: Page; row: number; /** The id of the title it belongs to */ described: string }
-
-/** "Play full song". It does not name YouTube, because Apple's cover may stand beside it: the dock does. */
-export function FullSong({ page, row, described }: Button) {
-  const video = page.listening ? page.listening.videoOf(row) : undefined;
-  if (video === undefined) return null;
-  // Its room is there from the start: the list of videos comes after the first cards.
-  if (video === null) return <span class="button full later">Play full song</span>;
-  return video
-    ? <button type="button" class="button strong full" aria-describedby={described} onClick={() => page.play(row)}>Play full song</button>
-    : <button type="button" class="button full" aria-haspopup="dialog" aria-describedby={described} onClick={() => page.open(row)}>Other apps</button>;
-}
-
-export const More = ({ page, row, described }: Button) => (
-  <button type="button" class="button" aria-haspopup="dialog" aria-describedby={described} onClick={() => page.open(row)}>{page.listening ? "More" : "Open in another app"}</button>
-);
 
 /** What to say when no song plays. */
 const TROUBLE: Partial<Record<Listening["news"], string>> = {
@@ -46,12 +27,12 @@ function useMedia(query: string): boolean {
   return fits;
 }
 
-interface Props { page: Page; lib: Library; listening: Listening; row: number }
+interface Props { page: Page; listening: Listening; /** The one that plays */ song: Shown }
 
-export function Dock({ page, lib, listening, row }: Props) {
+export function Dock({ page, listening, song }: Props) {
   const { asks, mine, news } = listening;
   const box = useRef<HTMLElement>(null);
-  const name = useRef<HTMLButtonElement>(null);
+  const name = useRef<HTMLAnchorElement>(null);
   const room = useRef<HTMLDivElement>(null);
 
   // How much of the window the dock takes: search results, panels and the end of the page stay clear of it.
@@ -87,7 +68,7 @@ export function Dock({ page, lib, listening, row }: Props) {
   const trouble = TROUBLE[news];
   if (asks) return <section class="dock" aria-label="Full songs" ref={box}><Notice listening={listening} close={() => page.closeDock()} /></section>;
   return (
-    <section class={`dock ${small ? "small" : ""}`} aria-label="Full songs" ref={box}>
+    <section class={`dock wall c${song.colour} ${small ? "small" : ""}`} aria-label="Full songs" ref={box}>
       {trouble && (
         <div class="word">
           <p role="alert">{trouble}</p>
@@ -95,23 +76,23 @@ export function Dock({ page, lib, listening, row }: Props) {
           {news === "over" && !mine.keep && <button type="button" class="button" onClick={() => listening.keep(true)}>Keep playing</button>}
         </div>
       )}
-      <button type="button" class="line" ref={name} onClick={() => page.pick(row)}><SongLine lib={lib} row={row} /></button>
+      <a class="line" ref={name} {...page.link(song.page)}><SongLine facts={song.facts} /></a>
       <div class="tools">
-        {narrow && !low && <button type="button" class="button" onClick={() => listening.resize(!mine.small)}>{mine.small ? "Larger" : "Smaller"}</button>}
-        <button type="button" class="button" onClick={() => page.closeDock()}>Close</button>
+        {narrow && !low && <button type="button" onClick={() => listening.resize(!mine.small)}>{mine.small ? "Larger" : "Smaller"}</button>}
+        <button type="button" onClick={() => page.closeDock()}>Close</button>
       </div>
       <div class="screen">
         <p>{news === "away" ? "" : "Loading YouTube's player…"}</p>
         <div class="video" ref={room} />
       </div>
       <div class="choices">
-        {!few && <button type="button" class="button" onClick={() => listening.back()}>Back</button>}
-        <button type="button" class="button" onClick={() => listening.next()}>Next</button>
-        {!few && <button type="button" class="button" aria-expanded={listening.listed} onClick={() => page.upNext(!listening.listed)}>Up next</button>}
-        {!few && <button type="button" class="button" aria-haspopup="dialog" onClick={() => page.open(page.panel === row ? null : row)}>More</button>}
-        <a class="source" href={`https://www.youtube.com/watch?v=${listening.videoOf(row)}`} target="_blank" rel="noopener"><img src="/youtube-icon.svg" width={29} height={20} alt="" /> <span>YouTube</span></a>
+        {!few && <button type="button" onClick={() => listening.back()}>Back</button>}
+        <button type="button" onClick={() => listening.next()}>Next</button>
+        {!few && <button type="button" aria-expanded={listening.listed} onClick={() => page.upNext(!listening.listed)}>Up next</button>}
+        {!few && <button type="button" aria-haspopup="dialog" onClick={() => page.open(page.panel?.row === song.row ? null : song)}>More</button>}
+        <a class="source" href={`https://www.youtube.com/watch?v=${listening.videoOf(song.row)}`} target="_blank" rel="noopener"><img src="/youtube-icon.svg" width={29} height={20} alt="" /> <span>YouTube</span></a>
       </div>
-      <p class="unseen" role="status">{news === "playing" ? `Now playing: ${factsOf(lib, row).title}` : ""}</p>
+      <p class="unseen" role="status">{news === "playing" ? `Now playing: ${song.facts.title}` : ""}</p>
     </section>
   );
 }
@@ -135,7 +116,7 @@ function Notice({ listening, close }: { listening: Listening; close: () => void 
       <ul>
         {ACCEPT.map(([address, text]) => <li key={address}><a href={address} target="_blank" rel="noopener">{text}</a></li>)}
       </ul>
-      <div class="choices">
+      <div class="row">
         <button type="button" class="button strong" onClick={() => listening.agree(true)}>Play, and keep going</button>
         <button type="button" class="button" onClick={() => listening.agree(false)}>Play only this song</button>
         <button type="button" class="button" onClick={close}>Not now</button>

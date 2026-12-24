@@ -79,6 +79,16 @@ export class Listening {
     return this.videos && (this.videos[row] ?? "");
   }
 
+  /** Can this song be put into the queue? */
+  takes(row: number): boolean {
+    return this.open && !this.asks && row !== this.row && !!this.videoOf(row);
+  }
+
+  /** Its place among the visitor's own songs to come: 1 plays next, 0 is none. */
+  placeOf(row: number): number {
+    return Q.coming(this.queue).findIndex((e) => e.own && e.row === row) + 1;
+  }
+
   know(videos: string[]): void {
     this.videos = videos;
     this.host.tell();

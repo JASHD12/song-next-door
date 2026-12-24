@@ -1,0 +1,87 @@
+// The pages that are drawn while the site is built. Section 7.3 of HANDOVER.md.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { drawSong, drawStart, drawText } from "../src/draw.tsx";
+import { openLibrary } from "../src/library.ts";
+import type { Ready } from "../src/page.ts";
+import type { Next } from "../src/rank.ts";
+import { FILE, ROW, small } from "./small.ts";
+
+const shell = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const NEXT = new Map<number, Next[]>([[ROW.first, [[ROW.otherSinger, 900, 0], [ROW.sameFilm, 500, 1], [ROW.sameAlbum, 400, 2], [ROW.duet, 300, 2]]]]);
+const ready = (html: string) => JSON.parse(/<script type="application\/json" id="ready">(.*?)<\/script>/s.exec(html)![1]!) as Ready;
+const says = (html: string, name: string) => new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`).exec(html)?.[1];
+
+describe("the page of a song", async () => {
+  const lib = await openLibrary(structuredClone(FILE), NEXT);
+  const { address, html } = drawSong(shell, lib, ROW.first, "https://x.test");
+  it("says in its head what WhatsApp shows", () => {
+    expect(address).toBe("/song/first-song-1001");
+    expect(html).toContain("<title>First Song | Song Next Door</title>");
+    expect(says(html, "og:title")).toBe("First Song by Asha");
+    expect(says(html, "og:description")).toBe("Songs next door: Other Song, Second Song, Album Song");
+    expect(says(html, "og:url")).toBe("https://x.test/song/first-song-1001");
+    expect(html.match(/<title>/g)).toHaveLength(1);
+    expect(html.match(/og:title/g)).toHaveLength(1);
+  });
+  it("stays out of search engines for now, and only the song pages do", () => {
+    expect(says(html, "robots")).toBe("noindex");
+    expect(says(drawStart(shell, lib), "robots")).toBeUndefined();
+  });
+  it("shows the song and the best pick, with its reason, before any script runs", () => {
+    const page = html.slice(html.indexOf('<div id="app">'), html.indexOf("<script type=\"application/json\""));
+    expect(page).toMatch(/<h1 [^>]*>First Song<\/h1>/);
+    expect(page).toContain('<a href="/song/other-song-1005">Other Song</a>');
+    expect(page).toContain("Often played with First Song");
+    expect(page).not.toContain("Second Song");
+  });
+  it("carries what it was drawn from", () => {
+    const { version, view, cards } = ready(html);
+    expect(version).toBe(FILE.version);
+    expect(view).toMatchObject({ at: "song", song: { id: 1001, row: 0, page: address } });
+    expect(cards).toMatchObject([{ song: { id: 1005 }, src: "engine", reason: "Often played with First Song", mark: "" }]);
+  });
+  it("works for a song without singer, year, film and next songs", () => {
+    const { html } = drawSong(shell, lib, ROW.lonely, "");
+    expect(says(html, "og:title")).toBe("Lonely Song");
+    expect(says(html, "og:url")).toBeUndefined();
+  });
+  it("never turns a name into page code", async () => {
+    const file = structuredClone(FILE);
+    file.songs[ROW.first]![1] = "</script><img src=x>\"$&$'";
+    file.singers[0] = "<b>Asha</b>";
+    const { html } = drawSong(shell, await openLibrary(file, NEXT), ROW.first, "");
+    expect(html).not.toMatch(/<img src=x|<b>Asha/);
+    expect(html.match(/<\/script>/g)).toHaveLength(2); // of the data and of the page
+    const { view } = ready(html);
+    expect(view.at === "song" && view.song.facts).toMatchObject({ title: "</script><img src=x>\"$&$'", singers: ["<b>Asha</b>", "Music Man"] });
+  });
+});
+
+it("the start page is complete before any script runs", async () => {
+  const lib = await small();
+  const html = drawStart(shell, lib);
+  expect(html).toContain('<h2 id="examples">Start with one of these</h2>');
+  expect(html).toContain("<title>Song Next Door</title>");
+  expect(ready(html)).toMatchObject({ version: FILE.version, view: { at: "start", gone: "" }, cards: [] });
+  expect(html).not.toMatch(/<!--(page|ready)-->/);
+});
+
+it("the plain pages get the same head and foot as the rest", () => {
+  for (const name of ["about", "privacy", "terms", "404"]) {
+    const html = drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8"));
+    expect(html, name).toContain('<a class="brand" href="/">');
+    expect(html, name).toContain('<footer class="foot">');
+    expect(html, name).not.toMatch(/<!--(top|foot|door|\d+ doors)-->/);
+  }
+});
+
+it("every page leads to Privacy and Terms, as YouTube asks of every site with its player", async () => {
+  // Section III.A of https://developers.google.com/youtube/terms/developer-policies
+  const lib = await openLibrary(structuredClone(FILE), NEXT);
+  const pages = [drawStart(shell, lib), drawSong(shell, lib, ROW.first, "").html, ...["about", "privacy", "terms", "404"].map((name) => drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8")))];
+  for (const html of pages) {
+    const foot = html.slice(html.indexOf('<footer class="foot">'));
+    for (const link of ["/privacy", "/terms"]) expect(foot).toContain(`<a href="${link}">`);
+  }
+});

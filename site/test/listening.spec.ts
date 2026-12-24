@@ -162,3 +162,16 @@ it("Back goes to the song before, and later in a song to its beginning", async (
   l.back();
   expect([l.row, video.again]).toEqual([1, 2]);
 });
+
+it("knows which songs the queue takes, and where one stands among the visitor's own", async () => {
+  const l = open(true);
+  await soon();
+  expect([l.takes(1), l.takes(2), l.takes(100)]).toEqual([false, true, false]); // it plays; it has a video; it has none
+  l.add(2);
+  l.add(3);
+  l.playNext(4);
+  expect([2, 3, 4, 5].map((row) => l.placeOf(row))).toEqual([2, 3, 1, 0]);
+  expect(l.placeOf(50)).toBe(0); // our pick, not the visitor's own
+  l.close();
+  expect(l.takes(2)).toBe(false);
+});

@@ -30,8 +30,9 @@ it("without full songs no page speaks of YouTube's player", () => {
     expect(words(page, true)).toContain("YouTube");
     expect(words(page, false)).not.toMatch(/YouTube|Google's|full song|adverts of our own/i);
   }
-  expect(PAGES.map((page) => words(page, true).includes("No login, no adverts of our own.</p>"))).toEqual([true, true, true, true, true]);
-  expect(PAGES.map((page) => words(page, false).includes("No login, no adverts.</p>"))).toEqual([true, true, true, true, true]);
+  // YouTube may show adverts, so with its player we can only speak for ourselves.
+  expect(words("site/about.html", true)).toContain("without login or adverts of our own.");
+  expect(words("site/about.html", false)).toContain("without login or adverts.");
 });
 
 it("Privacy and Terms say what YouTube asks of every site with its player", () => {
@@ -43,7 +44,6 @@ it("Privacy and Terms say what YouTube asks of every site with its player", () =
   expect(privacy).toMatch(/cookies\.<\/li>/);
   const terms = fill(read("site/terms.html"), all);
   expect(terms).toContain('agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>');
-  for (const page of PAGES) for (const link of ["/privacy", "/terms"]) expect(read(page)).toContain(`<a href="${link}">`);
 });
 
 it("leaves no mark of a part in any page, and every part is closed", () => {
@@ -61,8 +61,10 @@ it("the numbers on the About page are the measured ones", () => {
   const { data, site } = JSON.parse(read("docs/results.json"));
   const about = read("site/about.html");
   const oneIn = (percent: number) => Math.round(100 / percent);
-  expect(about).toContain(`about 1 of ${oneIn(site["Song Next Door"].right)} cases`);
-  expect(about).toContain(`in 1 of ${oneIn(site["same singer"].right)}.`);
+  for (const [ours, whose] of [[site["Song Next Door"], "songs from Song Next Door"], [site["same singer"], "popular songs by the same singer"]]) {
+    const n = oneIn(ours.right);
+    expect(about).toContain(`<b>1 of ${n}</b><p>With five ${whose}</p><div class="doors" aria-hidden="true"><!--${n} doors--></div>`);
+  }
   expect(about).toContain(`listening of ${data.strangers} people`);
   expect(about).toContain(`by ${data.listeners.toLocaleString("en")} members`);
   expect(about).toContain(`${(data.plays / 1e6).toFixed(1)} million plays`);

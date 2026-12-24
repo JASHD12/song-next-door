@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fold } from "../src/fold.ts";
-import { buttonLanguages, factsOf, nothingFound, shortFacts } from "../src/words.ts";
+import { type Facts, answer, buttonLanguages, factsOf, nextFacts, nothingFound, shortFacts } from "../src/words.ts";
 import { ROW, small } from "./small.ts";
 
 describe("what the page says about a song", async () => {
@@ -11,9 +11,28 @@ describe("what the page says about a song", async () => {
     expect(factsOf(lib, ROW.lonely)).toEqual({ title: "Lonely Song", film: "", filmKind: "Album", singers: [], year: "", language: "", explicit: false });
   });
   it("puts film or album, main singer and year under a title", () => {
-    expect(shortFacts(factsOf(lib, ROW.first))).toEqual(["Big Film ·", "Asha · 2001"]);
-    expect(shortFacts(factsOf(lib, ROW.otherSinger))).toEqual(["Chand · 2010"]);
-    expect(shortFacts(factsOf(lib, ROW.lonely))).toEqual([""]);
+    expect(shortFacts(factsOf(lib, ROW.first))).toEqual(["Big Film", "Asha", "2001"]);
+    expect(shortFacts(factsOf(lib, ROW.otherSinger))).toEqual(["Chand", "2010"]);
+    expect(shortFacts(factsOf(lib, ROW.lonely))).toEqual([]);
+  });
+  it("leaves out an album that is only named after its song, but never a film", () => {
+    const facts = factsOf(lib, ROW.first);
+    expect(shortFacts({ ...facts, film: "First Song", filmKind: "Album" })).toEqual(["Asha", "2001"]);
+    expect(shortFacts({ ...facts, film: "First Song" })).toEqual(["First Song", "Asha", "2001"]);
+  });
+  it("names on a card what it shares with the song on screen, once, and another language", () => {
+    const [first, sameFilm, tamil, lonely] = [ROW.first, ROW.sameFilm, ROW.tamil, ROW.lonely].map((row) => factsOf(lib, row)) as [Facts, Facts, Facts, Facts];
+    expect(nextFacts(sameFilm, first, "Often played with First Song")).toEqual(["Same film: Big Film", "Bela", "2001"]);
+    expect(nextFacts(sameFilm, first, "Same film: Big Film")).toEqual(["Bela", "2001"]);
+    expect(nextFacts(sameFilm, tamil, "")).toEqual(["Big Film", "Bela", "2001", "Hindi"]);
+    expect(nextFacts(tamil, first, "")).toEqual(["Chand", "2012", "Tamil"]);
+    expect(nextFacts(lonely, first, "")).toEqual([]);
+  });
+  it("answers a tap on Like or Skip with what it does", () => {
+    expect(answer("liked", factsOf(lib, ROW.first))).toBe("More like this next.");
+    expect(answer("skipped", factsOf(lib, ROW.first))).toBe("Less of Asha and Big Film next.");
+    expect(answer("skipped", factsOf(lib, ROW.otherSinger))).toBe("Less of Chand next.");
+    expect(answer("skipped", factsOf(lib, ROW.lonely))).toBe("It will not come again.");
   });
   it("has a button for each language with enough songs, never for Other", () => {
     expect(buttonLanguages(lib, 1)).toEqual([["hi", "Hindi"], ["ta", "Tamil"]]);

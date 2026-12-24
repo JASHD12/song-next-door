@@ -1,41 +1,28 @@
-// The panel "More" of a song: its place in the queue, and its links to other apps. It never shows a cover or a clip: Apple's may not
-// promote another service.
-import { useState } from "preact/hooks";
+// The sheet of other apps: behind "Full song" for a song without a video, and behind "More" in the dock. It never shows a cover or
+// a clip: Apple's may not promote another service.
 import { appLinks } from "./apps.ts";
-import type { Library } from "./library.ts";
-import type { Page } from "./page.ts";
+import type { Page, Shown } from "./page.ts";
 import { Sheet } from "./sheet.tsx";
-import { posterSize } from "./song.tsx";
-import { factsOf } from "./words.ts";
+import { sign } from "./sign.ts";
+import { ROOM } from "./song.tsx";
 
-export function Panel({ page, lib, row }: { page: Page; lib: Library; row: number }) {
-  const { title, singers } = factsOf(lib, row);
-  const { listening } = page;
-  const [said, say] = useState("");
-  const line = (where: "playNext" | "add", words: string) => () => {
-    listening?.[where](row);
-    say(words);
-  };
+export function Panel({ page, song }: { page: Page; song: Shown }) {
+  const { title, singers } = song.facts;
   return (
-    <Sheet beside={listening?.open ?? false} labelledby="panel" describedby="searches" gone={() => page.open(null)}>
+    <Sheet beside={page.listening?.open ?? false} class={`c${song.colour}`} labelledby="panel" describedby="searches" gone={() => page.open(null)}>
       {(close) => (
         <>
-          <h2 id="panel" class={posterSize(title)}>{title}</h2>
-          {singers[0] && <p>{singers[0]}</p>}
-          {listening?.open && !listening.asks && listening.row !== row && listening.videoOf(row) && (
-            <>
-              <div class="choices">
-                <button type="button" class="button" onClick={line("playNext", "It plays after this song.")}>Play next</button>
-                <button type="button" class="button" onClick={line("add", "It is the last of your songs now.")}>Add to the queue</button>
-              </div>
-              <p class="hint" role="status">{said}</p>
-            </>
-          )}
+          <div class="wall">
+            <div class="front">
+              <h2 id="panel" class={`sign ${sign(title, ROOM.song)}`}>{title}</h2>
+              {singers[0] && <p>{singers[0]}</p>}
+            </div>
+          </div>
           <ul>
-            {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(row)}>{name}</a></li>)}
+            {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>
           <p id="searches" class="hint">Each app opens with a search for this song.</p>
-          <button type="button" class="button wide" onClick={close}>Close</button>
+          <button type="button" class="close" onClick={close}>Close</button>
         </>
       )}
     </Sheet>

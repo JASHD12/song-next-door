@@ -2,15 +2,26 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, full songs in the new look: the button is called "Full song" everywhere and never changes. With a video it plays here, without one it leads to other apps. A tap in the first moments, before the list of videos is there, leads to other apps too.
+- 2026-12-24, full songs in the new look: "Play next" and "Add to queue" moved from a panel to the room of Apple's clip, which is empty while the dock is open. In a build without clips there is no such room, so there the cards grow when the dock opens.
+- 2026-12-24, full songs in the new look: the foot of every page says only "Free. No login.": with the third link, Terms, a longer text took a second line, and the page was too long for test 21. That we show no adverts of our own stands on the About page.
+- 2026-12-24, full songs in the new look: tried with a pretend Apple and a pretend YouTube, in pictures at 320, 360 and 1280 pixels, light and dark. The browser tests of the player have the numbers 26 to 34b now.
 - 2026-12-24, step 8: the build decides by itself if full songs are in: only with a list of videos that is less than 30 days old (`listed` in `vite.config.ts`). So the plain pages never promise what the site cannot do, whichever deploy command the owner uses. The browser tests make their own build with `VITE_FULL=on`.
 - 2026-12-24, step 8: YouTube wants playing to be "clearly and unequivocally identifiable as a YouTube action", Apple forbids advertising others next to its covers. Decided: the button on a card says only "Play full song"; the dock, where nothing of Apple's stands, says YouTube.
 - 2026-12-24, step 10: assumed: 30 seconds for a skip, 5 seconds for Back, 5 picks at a time. Spotify and YouTube Music do something similar, but nobody has measured what fits here.
 - 2026-12-24, step 10: a full song that is heard or passed over changes our picks, but is not sent to our server. The Privacy page need not name it, and `npm run report` does not show it.
 - 2026-12-24, step 9: tried by hand with the real YouTube in Chromium at 360 and 1280 pixels: the player comes after the notice, plays, changes to a second song without a new player, and a video that does not exist is told. Not tried: a real phone, an iPhone, playing from India.
 - 2026-12-24, step 9: a video that does not exist gives error 150 ("the owner does not allow it"), not 100. So all errors have one text.
-- 2026-12-24, step 9: `site/public/_headers` allows YouTube's script and frame even in a build without full songs. Test 22 proves that such a build never calls them.
+- 2026-12-24, step 9: `site/public/_headers` allows YouTube's script and frame even in a build without full songs. Test 26 proves that such a build never calls them.
 - 2026-12-24, step 9: while the dock is open the room of Apple's clip and badge stays empty, so that nothing on the page moves when the dock opens or closes.
 - 2026-12-24, step 8: not checked: if a lawyer finds the Privacy and Terms pages complete. They hold what section III.A of YouTube's policies asks for, and a unit test keeps that.
+- 2026-12-24, new look: not checked: real phones, Safari and Firefox, a screen reader, Indian networks, how WhatsApp shows a link, and anything on Cloudflare itself. Everything ran in Chromium.
+- 2026-12-24, new look: the search links of YouTube and Amazon Music were tried in a real browser with four songs (Tum Hi Ho, Vaathi Coming, Husn, Lag Ja Gale Se Phir), and each found the right one. Gaana answered 403 "Access Denied" to this machine every time, so it was left out.
+- 2026-12-24, new look: covers come at 264 pixels by changing the end of the address that Apple gives. That is common but not documented. If it ever stops, the page falls back to Apple's own address (browser test 11c).
+- 2026-12-24, new look: measured at 360 × 650 pixels with 190 songs: the next song's clip button ends at 568 pixels in the middle and at 682 at most (one song above 650); the page is 1,763 pixels long in the middle and 1,872 at most.
+- 2026-12-24, new look: measured: 83 KB for the start page and 87 KB for a song page, without the songs (429 KB). The limit is 200 KB.
+- 2026-12-24, new look: faults that the new tests found and that are repaired: a tap on the line with film and singer did nothing; results on the start page could not be read in the dark; covers were not square on laptops; names were squeezed at 1,024 pixels; whoever typed the name of a chart song before the chart had come did not get it.
+- 2026-12-24, new look: whoever lands on a song page causes two calls to Apple instead of one, because its first two covers do not wait for the list of songs. The limit of 15 a minute counts both.
 - 2026-12-23, end: `npm audit` names 6 weak spots (2 high) in packages that only the build uses, below `@preact/preset-vite`. They need hostile HTML as input, and the build reads only our own pages. Nothing of them reaches the visitor or the server: `npm audit --omit=dev` finds none.
 - 2026-12-23, end: tried once with the real Apple, in Chromium on a computer: six covers, six badges with links and a playing 30-second clip after one call. The daily job read the real chart too. Not tried: phones, other browsers, and calls from Cloudflare's machines.
 - 2026-12-23, step 6: test 19 measured 47 KB for the first view, and the songs 429 KB more. Test 20: 7 ms for a typical letter, 24 ms for the slowest, with the processor slowed 4 times.
@@ -30,6 +41,8 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-23, step 1: this machine must not call anything but npm and PyPI, so the local Cloudflare tools ran with `CLOUDFLARE_CF_FETCH_ENABLED=false`, `WRANGLER_SEND_METRICS=false` and `WRANGLER_SEND_ERROR_REPORTS=false`.
 
 ## Reports to the owner
+
+**Full songs in the new look.** Works: the player, the queue and "Up next" stand in the new street of painted houses, in the colour of the song that plays. One button, "Full song", plays the song here if we know its video, and leads to other apps if not. While a song plays, every card offers "Play next" and "Add to queue". Not checked: real phones. Next: step 11, the list of videos.
 
 **Step 10, the queue.** Works: after a song the next one comes by itself, first the visitor's own, then our picks with their reasons. "Up next" shows them. Back, Next, Repeat and Shuffle work. Tried with a pretend YouTube; the real one comes at the end of step 13. Not checked: real phones. Next: step 11, the list of videos.
 

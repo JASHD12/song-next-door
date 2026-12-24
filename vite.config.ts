@@ -5,6 +5,7 @@ import { defineConfig, loadEnv } from "vite";
 import { fresh } from "./site/src/videos.ts";
 import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
+import { songPages } from "./tools/song-pages.ts";
 
 const site = path.join(import.meta.dirname, "site");
 const settings = readFileSync(path.join(site, "src/settings.ts"), "utf8");
@@ -32,6 +33,6 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       rolldownOptions: { input: ["index", "about", "privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, songPages(site, choices.address)],
   };
 });

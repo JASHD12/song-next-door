@@ -6,16 +6,26 @@
     <title>About | Song Next Door</title>
     <meta name="description" content="What Song Next Door does, how it picks the next song, and how well that works." />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0f1836" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="app"><header class="top"><a class="brand" href="/">Song Next Door</a></header>
+    <div id="app"><!--top-->
     <main class="text">
-      <section class="board"><h1 class="poster line-of-site">About</h1></section>
-      <p>Pick an Indian song you love. We show one that people often play next, and four more, each with its reason. Hear a short clip<!--full-->, play the full song here,<!--/full--> or open the song in the app you already use. It is free, without login or adverts<!--full--> of our own<!--/full-->.</p>
+      <section class="board"><h1>About</h1></section>
+      <p>Pick an Indian song you love. We show one that people often play next, and four more, each with its reason. Hear a short clip, then <!--full-->play the full song here, or <!--/full-->open the song in the app you already use. It is free, without login or adverts<!--full--> of our own<!--/full-->.</p>
+      <p>Every song is a painted house. Songs from the same film have the same colour.</p>
+
+      <h2>How well it works</h2>
+      <p>We tested it on the past listening of 262 people it had never seen. How often did five songs include the one they really played next?</p>
+      <div class="chances">
+        <div class="wall c4"><div class="front"><b>1 of 8</b><p>With five songs from Song Next Door</p><div class="doors" aria-hidden="true"><!--8 doors--></div></div></div>
+        <div class="wall c5"><div class="front"><b>1 of 20</b><p>With five popular songs by the same singer</p><div class="doors" aria-hidden="true"><!--20 doors--></div></div></div>
+      </div>
+      <p>This shows what people play, not if they like our picks.</p>
 
       <!--full--><h2>Full songs</h2>
       <p>Full songs play in YouTube's own player, from the official channels of music companies and artists. That is why the player always stays in sight, may show adverts and does not play on with the screen off. We earn nothing from it.</p>
@@ -29,10 +39,6 @@
         <li>One of the five is a well-known song in the same language, drawn by chance. It shows us if our own picks do better.</li>
       </ul>
 
-      <h2>How well that works</h2>
-      <p>We tested it on the past listening of 262 people it had never seen. Among five picks, it had the song they really played next in about 1 of 8 cases. Popular songs by the same singer had it in 1 of 20.</p>
-      <p>This shows what people play, not if they like our picks.</p>
-
       <h2>Where it is weaker</h2>
       <ul>
         <li>ListenBrainz members are mostly keen music fans. Hindi, Punjabi and Tamil songs are strong. Other languages have fewer listeners, so their picks are weaker.</li>
@@ -44,11 +50,11 @@
       <ul>
         <li><a href="https://listenbrainz.org">ListenBrainz</a> and <a href="https://musicbrainz.org">MusicBrainz</a> by the MetaBrainz Foundation, and <a href="https://www.wikidata.org">Wikidata</a>, for open data.</li>
         <!--clips--><li>Apple for clips and covers, provided courtesy of iTunes.</li><!--/clips-->
-        <li>The Yatra Project Authors for the typeface <a href="https://fonts.google.com/specimen/Yatra+One">Yatra One</a> (<a href="/fonts/OFL.txt">SIL Open Font License</a>).</li>
+        <li>The Anek Project Authors for the typeface <a href="https://fonts.google.com/specimen/Anek+Latin">Anek Latin</a> (<a href="/fonts/OFL.txt">SIL Open Font License</a>).</li>
       </ul>
-      <p>Song Next Door is not connected with Apple, Spotify, YouTube or JioSaavn.</p>
+      <p>Song Next Door is not connected with Apple, YouTube, Spotify, Amazon or JioSaavn.</p>
       <p><a class="button strong" href="/">Pick a song</a></p>
     </main>
-    <footer class="foot"><nav aria-label="Pages of this site"><a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a></nav><p>Free. No login, no adverts<!--full--> of our own<!--/full-->.</p></footer></div>
+    <!--foot--></div>
   </body>
 </html>
