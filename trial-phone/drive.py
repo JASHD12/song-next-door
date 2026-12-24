@@ -282,7 +282,7 @@ if API >= 31 and "arm64-v8a" in sh("getprop ro.product.cpu.abilist"): # this And
         tap("Skip this question|^Skip$"); tap("Skip this question|^Skip$"); find("Try one of these", 60); time.sleep(8); return f"{ms} ms, {re.findall(r'primaryCpuAbi=.*', sh(f'dumpsys package {APP}'))}"
     @step("the file for real phones finds a song")
     def _(): tab("Search"); tap("Search for a song|Song, film or singer"); write("mahiya"); t = find("^Mahiya,"); point(*t.mid); find("^Skip ", 60); time.sleep(2); return seen(dump())[:400]
-    @step("the file for real phones keeps a like")
+    @step("the file for real phones keeps a like after a new start")
     def _(): tap("^Like Mahiya"); find("^Liked Mahiya"); point(*scroll_to("^Open the full song").mid); find("YouTube Music", 10); shot("the file for real phones panel"); tap("^Close$"); scroll_to("^Five more$"); shot("the file for real phones cards"); stop(); start(); time.sleep(6); tab("Library"); return find("^Liked songs, 1 song", 40).says()
 log = adb("logcat", "-d", time_limit=120); open(f"{OUT}/logcat-all.txt", "w").write(log)
 both = (open(f"{OUT}/logcat-normal.txt").read() if FULL else "") + log

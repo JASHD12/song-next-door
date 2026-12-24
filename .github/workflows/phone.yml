@@ -22,7 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { kind: normal, test: "", abis: "x86_64" }
           - { kind: arm, test: "", abis: "armeabi-v7a,arm64-v8a" }
+          - { kind: test, test: "1", abis: "x86_64" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,7 +48,7 @@ jobs:
         run: |
           export JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}"; echo "$ANDROID_HOME"; java -version 2>&1 | head -1
           yes 2>/dev/null | "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
-          ./gradlew :app:assembleRelease -PreactNativeArchitectures=${{ matrix.abis }} -Pexpo.useLegacyPackaging=${{ matrix.kind == 'arm' }} --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" > build.txt 2>&1 || true; [ -f app/build/outputs/apk/release/app-release.apk ] || { tail -80 build.txt; exit 1; }
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=${{ matrix.abis }} -Pexpo.useLegacyPackaging=true --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" > build.txt 2>&1 || true; [ -f app/build/outputs/apk/release/app-release.apk ] || { tail -80 build.txt; exit 1; }
           mkdir -p "$RUNNER_TEMP/apk"; cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apk/${{ matrix.kind }}.apk"; ls -l "$RUNNER_TEMP/apk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -63,6 +65,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { api: 24, image: "system-images;android-24;default;x86_64" }
           - { api: 36, image: "system-images;android-36;google_apis;x86_64" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -96,7 +99,7 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           python3 -m pip install --quiet --break-system-packages pillow || true
-          echo "TRIAL BEGINS"; python3 trial-phone/drive.py apk out arm || true; echo "TRIAL ENDS"
+          echo "TRIAL BEGINS"; python3 trial-phone/drive.py apk out || true; echo "TRIAL ENDS"
           tail -5 emulator.log
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
