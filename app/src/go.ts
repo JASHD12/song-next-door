@@ -37,8 +37,13 @@ export function openSong(key: Key, from: From): void {
 }
 
 /** The songs of a singer, a film or a language: openList({ singer: "Arijit Singh" }), openList({ film: "Aashiqui 2", of: 1073359419 }) */
+<<<<<<< HEAD
 export function openList(asked: Exclude<Asked, { song: number } | null>): void {
   open("/list", "of" in asked ? { film: asked.film, of: String(asked.of) } : asked);
+=======
+export function openList(asked: Extract<Asked, { singer: string } | { film: string } | { language: string }>): void {
+  router.push({ pathname: "/list", params: "of" in asked ? { film: asked.film, of: String(asked.of) } : asked });
+>>>>>>> app-build
 }
 
 /** The search box of Home: the tab Search, with an empty box and the keyboard open. Whatever lay over that page goes, so Back leads Home again */
