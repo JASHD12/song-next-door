@@ -48,6 +48,7 @@ button { cursor: pointer; }
 
 /* For screen readers only */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+table.unseen { font-size: 1px; } /* a table is never narrower than its words, and would make the page wider */
 
 /* A painted title. sign.ts chooses how wide its letters are (w) and how large, in hundredths of the wall's width (s) */
 .sign { font: 800 1em/.92 var(--poster); font-size: calc((100cqi - var(--beside)) * var(--s) / 100); text-wrap: balance; }
@@ -776,6 +777,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 .onward .button { flex: none; border-color: currentcolor; background: none; }
 .onward .ahead { min-width: 8rem; background: var(--on-yellow); color: var(--yellow); }
 .onward :focus-visible { outline-color: var(--on-yellow); }
+@media (max-width: 22rem) { .onward .ahead { min-width: 0; } } /* otherwise the words beside it take four lines, and the row covers what the keyboard stands on */
 /* The question of keep.tsx and the dock have their place there. Then the way on waits at the end of the page */
 :root:has(.keep, .dock) .onward { position: static; }
 /* The keyboard does not lead under it */
