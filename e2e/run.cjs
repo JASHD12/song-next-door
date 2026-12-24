@@ -1795,6 +1795,7 @@ async function wholeSiteTests() {
       for (const [address] of PAGES.slice(0, 3)) {
         await page.goto(base + address);
         await fine(v, `${address}, ${colorScheme}`);
+        assert.equal(await page.locator(".foot p").innerText(), "Free. No login, no adverts of our own."); // YouTube's player may show some
       }
     }
   }, { sites: [FULL] });

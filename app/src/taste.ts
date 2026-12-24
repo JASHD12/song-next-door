@@ -5,7 +5,7 @@ import type { Kept, Key, Store } from "./contracts.ts";
 import type { Mine, OwnList, Saved } from "./shared.ts";
 
 /** Nothing liked, nothing heard, no playlist. What only the website's player asks about is as on a first visit */
-const NOTHING_YET: Mine = { agreed: 0, keep: false, small: false, may: "yes", likes: [], lately: [], lists: [] };
+const NOTHING_YET: Mine = { agreed: 0, keep: false, small: false, may: "yes", keys: true, likes: [], lately: [], lists: [] };
 
 /** Only our own songs, "a:…". The website's functions do not know the artist songs, and would take their number for one of Apple's */
 function savedOf(songs: Kept[], times?: ReadonlyMap<Key, number>): Saved[] {
