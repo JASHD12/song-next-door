@@ -6,9 +6,8 @@ import type { Library } from "./library.ts";
 import { type Own, rowsOf, type Saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
 import { usePlace } from "./place.ts";
-import { Plate, PlayAll } from "./play-all.tsx";
+import { PlayAll } from "./play-all.tsx";
 import { FULL } from "./settings.ts";
-import { ShareList } from "./share-list.tsx";
 import { SongLine } from "./song.tsx";
 import { Letter, Start } from "./start.tsx";
 import { factsOf } from "./words.ts";
@@ -91,8 +90,7 @@ export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library;
   for (const song of page.painted(rowsOf(lib, onPage.filter(({ id }) => !painted.has(id))))) painted.set(song.id, song);
 
   if (!all.length) return <NoSongsYet page={page} what={what} />;
-  const kept = all.filter(({ id }) => now.has(id));
-  const left = kept.length;
+  const left = all.filter(({ id }) => now.has(id)).length;
   const toggle = (song: Saved) => {
     if (now.has(song.id)) {
       out.add(song.id);
@@ -113,7 +111,7 @@ export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library;
           </label>
         )}
       </div>
-      <PlayAll page={page} rows={rowsOf(lib, found.filter(({ id }) => now.has(id)))} from={NAME_OF[what]} />
+      <PlayAll page={page} rows={rowsOf(lib, found.filter(({ id }) => now.has(id)))} />
       {!found.length && <p class="notice">No song here fits. Try another word.</p>}
       <ol class="lines mine" ref={list}>
         {onPage.map((song) => {
@@ -123,7 +121,7 @@ export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library;
           return (
             <li key={song.id} id={markOf(song.id)} data-line class={here ? "" : "gone"}>
               {known ? (
-                <a class="line" {...page.link(known.page)}>{page.listening?.now === known.row ? <Plate page={page} song={known} n={0} /> : <Letter title={title} colour={known.colour} />}<SongLine facts={known.facts} /></a>
+                <a class="line" {...page.link(known.page)}><Letter title={title} colour={known.colour} /><SongLine facts={known.facts} /></a>
               ) : (
                 <span class="line">
                   <Letter title={title} />
@@ -137,7 +135,6 @@ export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library;
         })}
       </ol>
       {some < found.length && <button type="button" class="more" onClick={() => { next.current = some; show(some + SOME); }}>More songs</button>}
-      {what === "likes" && <div class="wall c0 send"><div class="choices"><ShareList name="Songs I like" songs={kept} /></div></div>}
     </section>
   );
 }

@@ -5,7 +5,6 @@ import { type My, myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type Saved } from "./mine.ts";
 import { Mixes } from "./mix.tsx";
-import { listName } from "./own-list.tsx";
 import type { Page } from "./page.ts";
 import { usePlace } from "./place.ts";
 import { NAME_OF, songs } from "./saved-songs.tsx";
@@ -38,7 +37,7 @@ export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: O
       <section class="list" aria-labelledby="title">
         <div class="board">
           <h1 id="title" tabIndex={-1}>{NAME_OF.songs}</h1>
-          <p class="told" role="status">{says}</p>
+          <p class="says" role="status">{says}</p>
           <p>{!filled ? "Your house is ready, but still empty. Like a song, and it moves in." : own.stored ? "Only on this device. Nobody else sees them." : own.refused ? "Your browser does not let us keep them. They go when you close this page." : "They go when you close this page."}</p>
           {filled && !own.stored && !own.refused && <button type="button" class="button" onClick={() => own.answer(true)}>Keep them on this device</button>}
         </div>
@@ -99,7 +98,7 @@ function NewList({ page, own }: { page: Page; own: Own }) {
   const field = useRef<HTMLInputElement>(null);
   const make = (e: Event) => {
     e.preventDefault();
-    const id = own.make(listName(field.current?.value ?? "", own.mine.lists.map(({ name }) => name)));
+    const id = own.make(field.current?.value ?? "");
     if (id) page.go(myPage(`list-${id}`));
     else say(true);
   };
@@ -155,17 +154,17 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
     <section class="copies" aria-labelledby="copies">
       <h2 id="copies">A new phone?</h2>
       <p>{filled ? "Your songs are only on this device. Save a copy, send the file to your new phone, and bring it back there." : "If you have saved a copy of your songs, bring it back here."}</p>
-      <div class="steps">
+      <div class="answers">
         {filled && <button type="button" class="button" onClick={() => { save(own); say("The copy is saved. Look among your downloads."); }}>Save a copy</button>}
         <button type="button" class="button" onClick={() => file.current?.click()}>Bring back a copy</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => void back(e.currentTarget)} />
         {(filled || may === "yes" || agreed > 0) && <button ref={remove} type="button" class="button" aria-expanded={sure} onClick={() => ask(!sure)}>Delete everything on this device</button>}
       </div>
-      <p class="told" role="status">{says}</p>
+      <p class="says" role="status">{says}</p>
       {sure && (
         <div role="group" aria-labelledby="sure" onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
-          <p id="sure" class="told">Delete your likes, your lists, your latest songs and your settings? Without a copy nobody can bring them back.</p>
-          <div class="steps">
+          <p id="sure" class="says">Delete your likes, your lists, your latest songs and your settings? Without a copy nobody can bring them back.</p>
+          <div class="answers">
             <button type="button" class="button" ref={keep} onClick={close}>Keep everything</button>
             <button type="button" class="button strong" onClick={() => { ask(false); say(""); page.forget(); done("Everything is deleted from this device."); }}>Delete everything</button>
           </div>

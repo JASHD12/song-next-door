@@ -25,7 +25,7 @@ export function SongList({ page, list }: { page: Page; list: Extract<View, { at:
         ))}
       </ol>
       {songs.length < all && <button type="button" class="more" onClick={() => page.longer()}>More songs</button>}
-      {page.lib && seed && "singer" in seed && <Related page={page} lib={page.lib} singer={seed.singer} />}
+      {page.lib && seed && !("song" in seed) && <Related key={JSON.stringify(seed)} page={page} lib={page.lib} what={seed} />}
     </section>
   );
 }
