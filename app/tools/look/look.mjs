@@ -1,28 +1,32 @@
 // The phone app in a browser, so that people can see it and judge it by eye before there is a phone.
 // The app has no web version and gets none: react-native-web and all stand-ins go only into a copy outside the repo.
 //
-//   node app/tools/look/look.mjs            makes the copy, builds it, walks through the app and takes the pictures
-//   node app/tools/look/look.mjs build      only the copy and the build
-//   node app/tools/look/look.mjs walk       only the walk, with the last build. walk home,search: only the parts of these names
-//   node app/tools/look/look.mjs serve      the last build at http://localhost:8099, for your own browser
+//   node app/tools/look/look.mjs /library "/song/1073359419>Share"      builds the app of this working copy and takes pictures of these pages: see pages.mjs
+//   node app/tools/look/look.mjs all          the whole app: three sheets, and a preview that any local server can show
+//   node app/tools/look/look.mjs build        only the build
+//   node app/tools/look/look.mjs again /library    only the pictures, with the last build
+//   node app/tools/look/look.mjs serve        the last build at http://localhost:8099, for your own browser
 //
 // Needs "npm ci" here and in app/, Chromium (CHROMIUM_PATH=/path/to/chromium, or npx playwright install chromium), and once the internet, for react-native-web.
-// LOOK=/folder: where the copy, the preview and the pictures go. LOOK_FROM=/folder: another working copy of the repo to look at.
+// LOOK=/folder: where the copy, the previews and the pictures go. LOOK_FROM=/folder: another working copy of the repo to look at. One build at a time in one folder.
 //
 // What a browser lacks is played: sqlite.js (the database), files.js (files, sharing), react-native.js (Android, text size, links), frame.js (the phone's
-// bars), and page.js the website and Apple. Sounds, covers and the chart are made up. No call leaves the machine: the page's rules forbid it too.
+// bars), start.js (a library with something in it, and parts that nobody has written yet), and page.js the website and Apple. Sounds, covers and the chart
+// are made up. No call leaves the machine: the page's rules forbid it too.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const repo = process.env.LOOK_FROM ?? path.join(here, "../../..");
+const repo = process.env.LOOK_FROM || path.join(here, "../../..");
 const place = process.env.LOOK ?? path.join(tmpdir(), "song-look");
 const app = path.join(place, "copy/app");
-const preview = path.join(place, "preview");
+const preview = path.join(place, "previews", path.basename(path.resolve(repo)));
+/** The website's song list. The previews read it from the repo */
+const songs = path.join(repo, "site/public/data");
 
 /** Only for the copy. The versions are those that Expo names for its web builds, or the newest */
 const PACKAGES = ["react-native-web@~0.21.4", "sql.js@1", "@fontsource/roboto@5", ...["devanagari", "tamil", "telugu", "malayalam", "bengali", "kannada", "gurmukhi"].map((script) => `@fontsource/noto-sans-${script}@5`), "@fontsource/noto-naskh-arabic@5"];
@@ -69,17 +73,18 @@ function copyApp() {
   cpSync(here, path.join(app, "look"), { recursive: true });
   writeFileSync(path.join(app, "metro.config.js"), `const path = require("node:path");
 const config = require("./metro.phone.js");
-const FILES = { "react-native": "react-native.js", "expo-sqlite": "sqlite.js", "expo-file-system": "files.js", "expo-sharing": "files.js", "expo-status-bar": "frame.js" };
+const FILES = { "react-native": "react-native.js", "expo-sqlite": "sqlite.js", "expo-file-system": "files.js", "expo-sharing": "files.js", "expo-status-bar": "frame.js", "../start.ts": "start.js", "expo-router/testing-library": "start.js" };
 config.resolver.resolveRequest = (context, name, platform) => {
-  const file = (context.originModulePath.startsWith(path.join(__dirname, "src")) && FILES[name]) || (name.endsWith("/NativeSafeAreaProvider") && "frame.js");
+  const file = (context.originModulePath.startsWith(path.join(__dirname, "src")) && FILES[name]) || (name === "./SafeAreaProvider" && "frame.js");
   return file ? { type: "sourceFile", filePath: path.join(__dirname, "look", file) } : context.resolveRequest(context, name, platform);
 };
 module.exports = config;
 `);
+  waiting();
   const files = path.join(app, "public/look");
   rmSync(path.join(app, "public"), { recursive: true, force: true });
-  cpSync(path.join(repo, "site/public/data"), path.join(app, "public/data"), { recursive: true });
-  cpSync(path.join(repo, "site/public/data"), path.join(place, "copy/site/public/data"), { recursive: true });
+  rmSync(path.join(place, "copy/site/public"), { recursive: true, force: true });
+  for (const version of readdirSync(songs)) if (existsSync(path.join(songs, version, "songs.json"))) cpSync(path.join(songs, version, "songs.json"), path.join(place, "copy/site/public/data", version, "songs.json"));
   cpSync(path.join(here, "page.js"), path.join(files, "page.js"));
   const web = path.join(place, "packages/node_modules");
   for (const file of ["sql-wasm.js", "sql-wasm.wasm"]) cpSync(path.join(web, "sql.js/dist", file), path.join(files, file));
@@ -114,26 +119,59 @@ html, body { height: 100%; margin: 0; } body { overflow: hidden; } #root { displ
 `);
 }
 
+/** Parts of the app that are still placeholders, and what takes their place until they are there: the pretend parts of the tests, with the real songs */
+const WAITING = {
+  "songs/songs.ts": `import { builtIn } from "../data.ts"; import { openLibrary } from "../shared.ts"; import { PretendSongs } from "../test/pretend.tsx";
+export class PhoneSongs extends PretendSongs { constructor() { super(null); } async open() { this.lib ??= await openLibrary(builtIn()); this.tell(); } }`,
+  "visit.ts": 'import { PretendVisit } from "./test/pretend.tsx"; export class PhoneVisit extends PretendVisit { constructor({ songs, store }) { super(songs, store); } }',
+  "player/player.ts": 'import { PretendPlayer } from "../test/pretend.tsx"; export class PhonePlayer extends PretendPlayer { constructor({ artists, on }) { super(artists); this.on = on; } }',
+  "apple/switches.ts": 'import { PretendSwitches } from "../test/pretend.tsx"; export class PhoneSwitches extends PretendSwitches { clips = globalThis.look.clips; old = globalThis.look.old; }',
+  "apple/clips.ts": 'import { PretendClips } from "../test/pretend.tsx"; export class PhoneClips extends PretendClips { constructor({ switches }) { super(switches); } }',
+};
+function waiting() {
+  const all = Object.entries(WAITING).filter(([file]) => readFileSync(path.join(app, "src", file), "utf8").startsWith("// Placeholder"));
+  for (const [file, code] of all) writeFileSync(path.join(app, "src", file), code);
+  if (all.length) console.log(`Still placeholders, played by the tests' pretend parts: ${all.map(([file]) => file).join(", ")}`);
+}
+
 function build() {
   copyApp();
   const env = { ...process.env, EXPO_NO_TELEMETRY: "1", CI: "1", EXPO_PUBLIC_TEST: "1", EXPO_PUBLIC_SITE: "https://site.invalid" };
-  execFileSync("npx", ["expo", "export", "--platform", "web", "--output-dir", preview], { cwd: app, env, stdio: "inherit" });
+  // Not made small: that takes half of the time. What it says is only shown when it fails
+  try { execFileSync("npx", ["expo", "export", "--platform", "web", "--no-minify", "--output-dir", preview], { cwd: app, env, stdio: "pipe" }); } catch (e) {
+    console.error(`${e.stdout}${e.stderr}`.split("\n").filter((line) => line.trim()).slice(-30).join("\n"));
+    process.exit(1);
+  }
 }
 
 const KINDS = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm", ".ttf": "font/ttf", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".m4a": "audio/mp4" };
 /** Files, and the app's page for every address that is no file */
 function serve(port) {
   const server = createServer((request, reply) => {
-    const asked = path.join(preview, decodeURIComponent(new URL(request.url, "http://localhost").pathname));
-    const file = asked.startsWith(preview) && path.extname(asked) && existsSync(asked) ? asked : path.join(preview, "index.html");
+    const name = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    const [folder, asked] = name.startsWith("/data/") ? [songs, path.join(songs, name.slice(5))] : [preview, path.join(preview, name)];
+    const file = asked.startsWith(folder) && path.extname(asked) && existsSync(asked) ? asked : path.join(preview, "index.html");
     reply.writeHead(200, { "content-type": KINDS[path.extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
     reply.end(readFileSync(file));
   });
   return new Promise((done) => server.listen(port, "127.0.0.1", () => done(server)));
 }
 
-const [what = "all", parts] = process.argv.slice(2);
+const [what = "", ...rest] = process.argv.slice(2);
+const pages = (what === "again" ? rest : [what, ...rest]).filter((page) => page.startsWith("/"));
 mkdirSync(place, { recursive: true });
-if (what === "all" || what === "build") build();
-if (what === "all" || what === "walk") await (await import("./walk.mjs")).walk({ place, serve, parts: parts?.split(",") });
-if (what === "serve") { await serve(8099); console.log("http://localhost:8099"); }
+if (what === "serve") {
+  await serve(8099);
+  console.log("http://localhost:8099");
+} else if (what === "all" || what === "build" || pages.length) {
+  if (what !== "again") build();
+  const { sheet, whole } = what === "build" ? {} : await import("./pages.mjs");
+  if (pages.length) await sheet({ pages, serve, out: process.env.LOOK_OUT || path.join(place, "pictures", `${path.basename(preview)}.png`) });
+  if (what === "all") {
+    cpSync(songs, path.join(preview, "data"), { recursive: true });
+    await whole({ serve, folder: path.join(place, "pictures") });
+  }
+} else {
+  console.error("Name the pages, such as: node app/tools/look/look.mjs / /library. More is in the first lines of look.mjs.");
+  process.exitCode = 1;
+}

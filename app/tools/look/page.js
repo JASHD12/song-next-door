@@ -1,7 +1,7 @@
 // Runs in the browser before the app. The website, Apple and the phone around the app are played from here, so that no call leaves the machine.
-// Every value, sound and picture is made up. What is asked for stands in the browser's storage as `look`: {dark, text, clips, offline, old}.
+// Every value, sound and picture is made up. What is asked for stands in the browser's storage as `look`: {dark, text, clips, offline, old, library}.
 (() => {
-  const look = (globalThis.look = { dark: undefined, text: 1, clips: true, offline: false, old: false, ...JSON.parse(localStorage.getItem("look") ?? "{}"), /** What would have left the machine, and the votes */ out: [], votes: [] });
+  const look = (globalThis.look = { dark: undefined, text: 1, clips: true, offline: false, old: false, library: "few", ...JSON.parse(localStorage.getItem("look") ?? "{}"), /** What would have left the machine, and the votes */ out: [], votes: [] });
 
   // ---- The phone: a clock in the colour that the page asks for, the line at the foot, and what would have opened
   const layer = Object.assign(document.createElement("div"), { innerHTML: '<div class="bar"><b>12:30</b><i></i></div><div class="foot"></div><p role="status"></p>' });
