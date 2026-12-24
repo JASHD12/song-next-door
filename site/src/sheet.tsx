@@ -15,11 +15,8 @@ export function Sheet({ beside, class: more = "", labelledby, describedby, gone,
     gone();
   };
   // The browser gives the reading position back to the button that opened the panel, if the dialog is closed before it goes.
-  // That button may be gone by then: the small form of the dock has fewer of them.
-  const from = useRef(document.activeElement);
   const close = () => {
     dialog.current?.close();
-    if (!from.current?.isConnected) (document.querySelector<HTMLElement>(".dock .line") ?? document.getElementById("title"))?.focus({ preventScroll: true });
     end();
   };
 

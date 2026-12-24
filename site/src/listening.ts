@@ -261,7 +261,6 @@ export class Listening {
     if (!songs.length) return;
     if (!this.open) this.from = document.activeElement;
     this.fails = 0;
-    this.radio = null;
     this.go(Q.playAll(this.queue, songs, name));
   }
 
