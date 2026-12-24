@@ -164,6 +164,11 @@ export interface Votes {
   send(vote: Vote): void;
 }
 
+// src/apple/apps.ts, section 7.6 of HANDOVER-APP.md. The names are also what the setting `usual_app` holds. "" there: "Ask me each time"
+//   APPS: readonly string[]                                              the six names of Welcome, in its order
+//   appLinks(song: Kept, clips: boolean): [name: string, address: string][]    for the panel. While clips are on, without Apple Music
+//   usualLink(app: string, song: Kept, badge?: string): string           where one tap leads. Apple Music: the badge's link, without one its search. "": there is no such app
+
 // Components of src/apple/parts.tsx. Without a good badge link, or with clips off, Cover and Listen draw nothing at all:
 //   <Cover id={number} title={string} size={number} />
 //   <Listen id={number} title={string} wall={number} onClip={() => void} onBadge={() => void} />      clip button, badge, "provided courtesy of iTunes"
@@ -240,8 +245,9 @@ export interface Player extends Watched {
 //   theme.ts       useTheme(): Theme
 //   paint.ts       wallsOf(songs: (number | Key | Kept)[], lib: Library | null): number[]   one Paint for the whole run of the app. Artist songs: the sum of the letters of their id, modulo 6
 //   words.tsx      <Heading level={1 | 2 | 3}>, <Body>, <Quiet>                             props of Text
-//   button.tsx     <Button label={string} onPress kind="yellow" | "plain" | "wall" | "quiet" wall={number} disabled selected hint={string} icon={IconName} />
-//   icon.tsx       <Icon name={IconName} size colour />                                     drawn by us with views, or text signs of the phone's own font
+//   button.tsx     <Button label={string} onPress kind="yellow" | "plain" | "wall" | "quiet" | "clip" wall={number} disabled selected busy hint={string} icon={IconName} />
+//                  "clip": the strongest button on a wall, for "Hear a clip". Text in the wall's colour on onWall; in the dark onYellow on yellow. busy: a ring in place of the icon, and the screen reader hears it
+//   icon.tsx       <Icon name={IconName} size colour />                                     drawn by us with views, or text signs of the phone's own font. "play" and "stop" are for the clip
 //   sign.tsx       <Sign title={string} room={number} colour />                             a painted title
 //   tile.tsx       <Tile title={string} wall={number} size={number} />
 //   screen.tsx     <Screen title={string} back={boolean} head="yellow" | "plain" scroll={boolean}>    the frame of a page, with the safe areas of the phone
