@@ -1,6 +1,7 @@
 // The next songs: one large card and four smaller ones, which all look alike, because the report compares how people like them.
 import { NoSongs } from "./app.tsx";
 import { Cover, Listen } from "./apple-parts.tsx";
+import { FullSong, More } from "./dock.tsx";
 import type { Dealt, Page, Shown } from "./page.ts";
 import { sign } from "./sign.ts";
 import { ROOM, Row } from "./song.tsx";
@@ -58,7 +59,8 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
       <div class="choices">
         <button type="button" class="vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "liked")}>{mark === "liked" ? "Liked" : "Like"}</button>
         <button type="button" class="vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "skipped")}>{mark === "skipped" ? "Skipped" : "Skip"}</button>
-        <button type="button" aria-haspopup="dialog" aria-describedby={id} onClick={() => page.open(song)}>Full song</button>
+        <FullSong page={page} song={song} described={id} />
+        <More page={page} song={song} described={id} />
         {/* The same as a tap on the title, for people who look for a button */}
         <a class="go" {...go} tabIndex={-1} aria-hidden="true"><Arrow /></a>
       </div>

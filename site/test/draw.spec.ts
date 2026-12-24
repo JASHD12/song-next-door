@@ -67,8 +67,14 @@ it("the start page is complete before any script runs", async () => {
   expect(html).not.toMatch(/<!--(page|ready)-->/);
 });
 
-it("About, Privacy and \"not found\" get the same head and foot as the rest", () => {
-  for (const name of ["about", "privacy", "404"]) {
+it("every page leads to Privacy and Terms, as YouTube asks of every site with its player", async () => {
+  // Section III.A of https://developers.google.com/youtube/terms/developer-policies
+  const pages = ["about", "privacy", "terms", "404"].map((name) => drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8")));
+  for (const html of [drawStart(shell, await small()), ...pages]) for (const link of ["/privacy", "/terms"]) expect(html).toContain(`<a href="${link}">`);
+});
+
+it("About, Privacy, Terms and \"not found\" get the same head and foot as the rest", () => {
+  for (const name of ["about", "privacy", "terms", "404"]) {
     const html = drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8"));
     expect(html, name).toContain('<a class="brand" href="/">');
     expect(html, name).toContain('<footer class="foot">');

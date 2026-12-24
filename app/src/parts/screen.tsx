@@ -1,22 +1,63 @@
-// Placeholder until the real part arrives. Its owner replaces the whole file.
-import type { ReactNode } from "react";
-import { ScrollView, View } from "react-native";
-import { useTheme } from "./theme.ts";
+// The frame of a page: a head with its title, room for the phone's own bars, and what stands below it. The keyboard never covers a field.
+import { router, useIsFocused } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { type ReactNode, useContext } from "react";
+import { KeyboardAvoidingView, ScrollView, View } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
+import { WORDS } from "../texts.ts";
+import { IconButton } from "./button.tsx";
+import { PAD, useTheme } from "./theme.ts";
 import { Heading } from "./words.tsx";
 
 export interface ScreenProps {
+  /** "" for a page whose title stands on a wall of its own */
   title: string;
   /** Shows a button that leads back */
   back?: boolean | undefined;
-  head?: "yellow" | "plain" | undefined;
+  /** yellow: the head of Home and of a list. wall: in the colour of a song */
+  head?: "yellow" | "plain" | "wall" | undefined;
+  /** The wall of head="wall", 0 to 5 */
+  wall?: number | undefined;
   /** false: the page brings its own list that scrolls. Otherwise the frame scrolls */
   scroll?: boolean | undefined;
+  /** At the right end of the head, such as the wheel of the Library */
+  right?: ReactNode;
+  /** In the head, below the title: a search box, or how many songs there are */
+  under?: ReactNode;
   children?: ReactNode;
 }
 
-/** The frame of a page, with the safe areas of the phone */
-export function Screen({ title, scroll = true, children }: ScreenProps) {
-  const page = { flex: 1, backgroundColor: useTheme().page };
-  const inside = <><Heading>{title}</Heading>{children}</>;
-  return scroll ? <ScrollView style={page}>{inside}</ScrollView> : <View style={page}>{inside}</View>;
+/** The room that the phone's own bars take */
+export const useEdges = () => useContext(SafeAreaInsetsContext) ?? { top: 0, bottom: 0, left: 0, right: 0 };
+
+/** Is this page in sight, with no other one on top? Always yes outside of the pages, as in a panel */
+function useInSight(): boolean {
+  try { return useIsFocused(); } catch { return true; }
+}
+
+const goBack = () => { if (router.canGoBack()) router.back(); else router.replace("/"); };
+
+export function Screen({ title, back = false, head = "plain", wall = 0, scroll = true, right, under, children }: ScreenProps) {
+  const theme = useTheme();
+  const edges = useEdges();
+  const inSight = useInSight();
+  const [ground, words] = head === "yellow" ? [theme.yellow, theme.onYellow] : head === "wall" ? [theme.wall(wall), theme.onWall] : [theme.page, theme.text];
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.page }}>
+      {inSight && <StatusBar style={head === "yellow" || !theme.dark ? "dark" : "light"} />}
+      <View style={{ paddingTop: edges.top, backgroundColor: ground }}>
+        <View style={{ flexDirection: "row", alignItems: "flex-start", paddingLeft: back ? 4 : PAD, paddingRight: right ? 4 : PAD }}>
+          {back && <IconButton icon="back" label={WORDS.back} colour={words} onPress={goBack} style={{ marginTop: 4 }} />}
+          <View style={{ flex: 1, minHeight: 56, justifyContent: "center", paddingVertical: 10, paddingLeft: back ? 4 : 0 }}>
+            {title !== "" && <Heading style={{ color: words }}>{title}</Heading>}
+          </View>
+          {right && <View style={{ marginTop: 4 }}>{right}</View>}
+        </View>
+        {under && <View style={{ paddingHorizontal: PAD, paddingBottom: PAD }}>{under}</View>}
+      </View>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        {scroll ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: edges.bottom + PAD }}>{children}</ScrollView> : children}
+      </KeyboardAvoidingView>
+    </View>
+  );
 }
