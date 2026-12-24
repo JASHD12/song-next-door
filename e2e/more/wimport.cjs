@@ -8,7 +8,7 @@ module.exports = async (kit) => {
   const { test, fine, says, shows, songAt, here, SIZES, TUM_HI_HO, KESARIYA } = kit;
   const button = (page, name) => page.getByRole("button", { name, exact: true });
   const field = (page) => page.getByLabel("Your list, one song in each line");
-  const names = (page, part) => page.locator(`${part} .name`).allInnerTexts();
+  const names = (page, part) => page.locator(`${part} .name`).allTextContents();
   /** Everything that the page asks for from now on */
   const watch = (page) => { const asked = []; page.on("request", (r) => asked.push(`${r.method()} ${r.url()} ${r.postData() ?? ""}`)); return asked; };
   const open = async (page, base) => {
