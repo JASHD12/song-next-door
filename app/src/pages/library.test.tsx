@@ -70,11 +70,12 @@ describe("a new playlist", () => {
   });
 
   it("two quick taps on Save make one", async () => {
-    await page();
+    const { at } = await page();
     await typing("Night");
     const save = screen.getByRole("button", { name: "Save" });
     await act(async () => { for (let i = 0; i < 2; i++) save.props["onClick"]({ nativeEvent: {}, stopPropagation() {} }); });
-    await waitFor(async () => expect(await names()).toEqual(["Night"]));
+    await waitFor(() => expect(at()).toBe("/playlist/1"));
+    expect(await names()).toEqual(["Night"]);
   });
 
   it("spaces alone are no name, and Close makes nothing", async () => {
@@ -104,21 +105,22 @@ describe("a new playlist", () => {
   });
 
   it("a name of signs that take two characters is never cut in half", async () => {
-    await page();
+    const { at } = await page();
     await typing("🎵".repeat(200)); // 400 characters as the phone counts them
     await tap("Save");
-    await waitFor(async () => expect(await names()).toHaveLength(1));
+    await waitFor(() => expect(at()).toBe("/playlist/1"));
     expect((await names())[0]).toMatch(/^(🎵)+$/u);
   });
 
   it("says when the phone could not store it, and can be tried again", async () => {
-    await page();
+    const { at } = await page();
     const make = jest.spyOn(app.store, "makePlaylist").mockRejectedValueOnce(new Error("database or disk is full"));
     await typing("Night");
     await tap("Save");
     expect(await screen.findByText("That did not work. Perhaps the phone is full.")).toBeTruthy();
     await tap("Save");
-    await waitFor(async () => expect(await names()).toEqual(["Night"]));
+    await waitFor(() => expect(at()).toBe("/playlist/1"));
+    expect(await names()).toEqual(["Night"]);
     expect(make).toHaveBeenCalledTimes(2);
   });
 });
