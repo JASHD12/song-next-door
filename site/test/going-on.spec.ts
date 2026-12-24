@@ -240,7 +240,7 @@ describe("keeping", () => {
     vi.advanceTimersByTime(500);
     keeping.look(Q.EMPTY, []);
     vi.advanceTimersByTime(2000);
-    expect(going().queue).toBe(null);
+    expect(going()!.queue).toBe(null);
   });
 
   it("does not touch what is there before something has changed, nor for our picks alone", () => {
