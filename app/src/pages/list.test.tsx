@@ -82,13 +82,11 @@ describe("a list that we do not have", () => {
 
   it("waits for a song of the chart first, which may bring it", async () => {
     const { app, songs } = await late();
-    await open("/list?film=Chart%20Song%20-%20Single&of=2001", app);
+    await open("/list?film=New%20Film&of=2001", app);
     expect([!!screen.queryByText(WORDS.loading), screen.queryByText(LIST.none), songs.asked]).toEqual([true, null, [2001]]);
-    addChart(songs.lib!, [CHART_SONG]);
-    const made = listOf(songs.lib!, { film: "Chart Song - Single", of: 2001 });
+    addChart(songs.lib!, [{ ...CHART_SONG, album: "New Film (Original Motion Picture Soundtrack)" }]);
     await act(async () => { songs.tell(); songs.answer(); });
-    if (made) expect(titles()).toEqual(["Chart Song"]);
-    else expect(screen.getByText(LIST.none)).toBeTruthy();
+    expect([heads(), titles()]).toEqual([["Songs from New Film"], ["Chart Song"]]);
   });
 
   it("says so only when the wait is over", async () => {

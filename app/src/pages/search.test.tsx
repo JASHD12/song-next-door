@@ -3,11 +3,13 @@ import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { AccessibilityInfo, Platform, ScrollView, TextInput } from "react-native";
-import type { App } from "../contracts.ts";
-import { builtIn, LANGUAGES } from "../data.ts";
+import type { App, Store } from "../contracts.ts";
+import { LANGUAGES } from "../data.ts";
 import { openSearch } from "../go.ts";
 import { OWN_NAMES } from "../parts/languages.tsx";
-import { addChart, fold, type Library, nothingFound, openLibrary, type SongFile } from "../shared.ts";
+import { addChart, fold, nothingFound, openLibrary, type SongFile } from "../shared.ts";
+import { PhoneSongs } from "../songs/songs.ts";
+import { PretendDisk } from "../test/disk.ts";
 import { ARTIST_SONGS, CHART_SONG, FILE, pretendApp, type PretendApp, PretendSongs, show } from "../test/pretend.tsx";
 import { SEARCH, WORDS } from "../texts.ts";
 import { matchIn, SearchPage } from "./search.tsx";
@@ -42,17 +44,17 @@ beforeEach(() => { for (const mock of [focus, scrollTo, announce]) mock.mockClea
 const open = async (address = "/search", app?: PretendApp) => show(<SearchPage />, address, app);
 const appWith = async (file: SongFile) => pretendApp({ songs: new PretendSongs(await openLibrary(file)) } as Partial<App>);
 
-describe("with the 12,000 songs", () => {
-  let real: Library;
-  beforeAll(async () => { real = await openLibrary(builtIn()); }, 60_000);
-  const start = async (address?: string) => open(address, await pretendApp({ songs: new PretendSongs(real) } as Partial<App>));
+describe("with the 12,000 songs, as the app opens them", () => {
+  const store = { setting: () => undefined, set: async () => {} } as unknown as Store;
+  const phone = () => new PhoneSongs({ store, disk: new PretendDisk(), site: "", fetch: async () => { throw new Error("no website here"); }, now: Date.now, rest: async () => {} });
+  const real = phone();
+  beforeAll(() => real.open(), 60_000);
+  const start = async (songs = real) => open("/search", await pretendApp({ songs } as unknown as Partial<App>));
 
   it.each(["tumhi ho", "तुम ही हो", "aashiqui"])("%s: Tum Hi Ho is among the five", async (text) => {
     const { at } = await start();
     await search(text);
-    const { songs } = new PretendSongs(real).find(text);
-    expect(songs).toHaveLength(5);
-    expect(screen.getAllByText("Tum Hi Ho").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /^More for / })).toHaveLength(5);
     await fireEvent.press(screen.getAllByText("Tum Hi Ho")[0]!);
     expect(at()).toBe("/song/1073359419?from=search");
   });
@@ -79,24 +81,29 @@ describe("with the 12,000 songs", () => {
   it("aashiqui: the film says that it is one, and leads to its songs", async () => {
     const { at } = await start();
     await search("aashiqui 2");
-    await fireEvent.press(screen.getByRole("button", { name: "Aashiqui 2, Film" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Aashiqui 2, Film, 2013" }));
     expect(plain(at())).toMatch(/^\/list\?film=Aashiqui 2&of=\d+$/);
   });
 
+  it("deewana: films of one name are told apart by their years", async () => {
+    await start();
+    await search("deewana");
+    const films = screen.getAllByRole("button", { name: /^Deewana, (Film|Album), \d{4}$/ }).map(({ props }) => props["accessibilityLabel"] as string);
+    expect(films.length).toBeGreaterThan(1);
+    expect(new Set(films).size).toBe(films.length);
+  });
+
   it("letters typed while the songs open give results as soon as they are there", async () => {
-    const { app } = await start();
-    app.songs.lib = null;
-    await act(() => app.songs.tell());
-    await type("tum");
-    await wait(80);
+    const songs = phone();
+    await start(songs);
+    await search("tum");
     expect(screen.getByText(WORDS.loading)).toBeTruthy();
-    await type("tumhi ho");
-    await wait(80);
-    app.songs.lib = real;
-    await act(() => app.songs.tell());
+    await search("tumhi ho");
+    expect([told(), screen.queryByText("Tum Hi Ho")]).toEqual([WORDS.loading, null]);
+    await act(() => songs.open());
     expect(screen.getAllByText("Tum Hi Ho").length).toBeGreaterThan(0);
     expect(screen.queryByText(WORDS.loading)).toBeNull();
-  });
+  }, 60_000);
 });
 
 describe("while typing", () => {
@@ -174,7 +181,7 @@ describe("while typing", () => {
 
   it("a pasted page of text is cut, so that the search stays quick", async () => {
     await open();
-    expect(box().props["maxLength"]).toBe(200);
+    expect(box().props["maxLength"]).toBe(100);
   });
 
   it("the list begins at its top again with every new answer", async () => {
@@ -418,7 +425,7 @@ describe("for a screen reader", () => {
     await search("music");
     expect(screen.getByRole("button", { name: `Music Man, ${SEARCH.composer}` })).toBeTruthy();
     await search("small");
-    expect(screen.getByRole("button", { name: "Small Album, Album" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Small Album, Album, 2005" })).toBeTruthy();
   });
 });
 
