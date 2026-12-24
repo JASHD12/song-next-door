@@ -689,7 +689,53 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 /* </wrelated> */
 
 /* <wtaste> */
+/* The quiet line below the languages */
+.or { padding-inline: var(--pad); }
+.or a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
 
+/* "Start with singers you like": languages and singers are walls and houses that can be chosen, several of them */
+.taste .choose { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: var(--gap); margin-top: var(--gap); }
+.taste .choose button { position: relative; display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; min-height: 5.5rem; padding: .5rem var(--pad); border: 0; text-align: start; line-height: 1.35; }
+.taste .choose button > :first-child { font-weight: 700; font-size: 1.25rem; white-space: nowrap; }
+.taste .choose button > :nth-child(2) { font-size: .95rem; }
+.taste .houses { margin-top: var(--gap); }
+.taste .houses li { min-width: 0; }
+.taste .house { width: 100%; min-height: 8.5rem; grid-template-columns: minmax(0, 1fr) auto; border: 0; text-align: start; }
+.taste .house .facts { min-width: 0; }
+.taste .house .facts > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.taste .house .facts > :first-child { font-weight: 600; }
+/* Chosen: the wall and its writing change their colours, there is a tick, and the door of a house stands open with light behind it */
+.taste [aria-pressed="true"] { background: var(--on-wall); color: var(--wall); }
+.taste .choose [aria-pressed="true"]::after { content: ""; position: absolute; inset: .55rem .55rem auto auto; width: 1.1rem; height: 1.1rem; background: currentcolor; clip-path: polygon(17% 48%, 40% 68%, 80% 20%, 92% 31%, 41% 90%, 6% 60%); }
+.taste [aria-pressed="true"] .door { fill: var(--yellow); }
+.taste [aria-pressed="true"] .door .frame { fill: var(--wall); }
+.taste .others { display: block; width: 100%; min-height: 3.25rem; margin-top: var(--gap); border: 0; background: var(--soft); font-weight: 700; }
+.taste .others:focus-visible { outline-offset: -3px; }
+
+/* The way on. It stays in sight, so that nobody has to look for it below 24 houses */
+.onward { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: .5rem; padding: .5rem var(--pad); border-top: 3px solid var(--ink); background: var(--yellow); color: var(--on-yellow); }
+.onward p { flex: 1; line-height: 1.25; font-weight: 600; }
+.onward .button { flex: none; border-color: currentcolor; background: none; }
+.onward .ahead { min-width: 8rem; background: var(--on-yellow); color: var(--yellow); }
+.onward :focus-visible { outline-color: var(--on-yellow); }
+/* The question of keep.tsx and the dock have their place there. Then the way on waits at the end of the page */
+:root:has(.keep, .dock) .onward { position: static; }
+/* The keyboard does not lead under it */
+html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
+
+/* The mix: each song with its Like beside it */
+.liking li { display: flex; align-items: center; min-width: 0; }
+.liking .line { flex: 1; min-width: 0; padding-inline-end: .5rem; }
+.liking .line > :last-child { min-width: 0; }
+.liking li > button { flex: none; min-width: 4.25rem; min-height: 2.75rem; margin-inline-end: var(--pad); padding: 0 .5rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+.liking [aria-pressed="true"] { background: var(--ink); color: var(--page); }
+@media (min-width: 72rem) {
+  .taste .choose { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .taste .choose button { min-height: 7rem; }
+  .taste .choose button > :first-child { font-size: 1.75rem; }
+  .taste .house { grid-template-columns: minmax(0, 1fr); }
+  .onward { gap: .75rem; }
+}
 /* </wtaste> */
 
 /* <wresume> */

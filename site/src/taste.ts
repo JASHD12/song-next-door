@@ -1,11 +1,14 @@
 // "Start with singers you like": whose houses stand in the street, and the mix that follows from the visitor's answers.
 // Plain functions. The page that asks is taste.tsx.
 import type { Library } from "./library.ts";
-import { NEWEST, type Pick, picks, POPULAR } from "./rank.ts";
+import { GUESS, NEWEST, type Pick, picks, POPULAR } from "./rank.ts";
 import { languageName, reasonText } from "./words.ts";
 
 /** What the visitor has chosen: codes of languages, and places in lib.places.singers. Both may be empty. */
 export interface Taste { languages: string[]; singers: number[] }
+
+/** The answers so far, as page.ts keeps them. more: how often "Show others" was tapped. list: the number of the visitor's own list that holds the mix, 0 for none */
+export interface Answers extends Taste { more: number; list: number }
 
 /** A house with the name of a singer. song: the row of a song by which people may know them */
 export interface House { singer: number; song: number }
@@ -88,17 +91,26 @@ export function houses(lib: Library, languages: string[], most: number): House[]
   while (out.length < most && streets.some((s) => s.left.length)) {
     for (const street of streets) {
       const { decades } = street;
-      street.left = street.left.filter((s) => !out.some((o) => o.singer === s.singer));
+      const last = out.at(-1)?.singer;
+      for (const s of streets) s.left = s.left.filter(({ singer }) => singer !== last);
       const women = out.slice(-2).some((s) => s.woman) ? [] : street.left.filter((s) => s.woman);
       // The more houses a decade has, the better known its next singer must be.
       const worth = (s: Known) => s.fame / (1 + (decades.get(s.decade) ?? 0));
-      const [next] = (women.length ? women : street.left).sort((a, b) => worth(b) - worth(a) || a.singer - b.singer);
+      let next: Known | undefined;
+      for (const s of women.length ? women : street.left) if (!next || worth(s) > worth(next)) next = s;
       if (!next) continue;
       decades.set(next.decade, (decades.get(next.decade) ?? 0) + 1);
       out.push(next);
     }
   }
   return out.slice(0, most).map(({ singer, song }) => ({ singer, song }));
+}
+
+/** Those of the chosen singers whose houses still stand there after the visitor has chosen other languages. */
+export function still(lib: Library, languages: string[], singers: number[]): number[] {
+  if (!singers.length) return singers;
+  const street = houses(lib, languages, HOUSES);
+  return singers.filter((singer) => street.some((house) => house.singer === singer));
 }
 
 /** One place where songs come from: a singer, or a language if no singer was chosen. rows: best known first */
@@ -128,8 +140,9 @@ const inTurns = <T>(lists: T[][]): T[] => Array.from({ length: Math.max(0, ...li
 /**
  * Songs of the chosen singers, best known first, and in turns with them what fits: the picks of the ranking, by other singers. All in the
  * chosen languages, as long as there are enough. Never two songs of one singer in a row, and no song in two versions.
+ * skipped: rows that the visitor has skipped in this visit. They do not come again.
  */
-export function mix(lib: Library, taste: Taste, most = SONGS): Mixed[] {
+export function mix(lib: Library, taste: Taste, skipped: number[] = [], most = SONGS): Mixed[] {
   const { shop } = lib;
   const { languages, singers } = taste;
   const composers = new Set(lib.file.music);
@@ -143,14 +156,15 @@ export function mix(lib: Library, taste: Taste, most = SONGS): Mixed[] {
   const own = all.map(({ singer, rows }) => rows.map((row): Mixed => ({ ...popular(row), chosen: singer })));
   const found = starts.map((rows) =>
     // The best-known song counts most, so it is the newest of the visit.
-    picks(shop, rows.toReversed(), [], [], FAR).filter(({ row }) => !voices(row).some((k) => singers.includes(k))).map((pick): Mixed => ({ ...pick, chosen: -1 })),
+    // A song that is only a guess stays away: a well-known one has a better reason.
+    picks(shop, rows.toReversed(), skipped, [], FAR).filter(({ row, reason }) => reason !== GUESS && !voices(row).some((k) => singers.includes(k))).map((pick): Mixed => ({ ...pick, chosen: -1 })),
   );
   const fitting = found.map((songs) => songs.filter(inLanguage));
   const spare = inTurns((languages.length ? languages : [""]).map((code) => shop.popular(code))).map(popular);
   const elsewhere = inTurns(found.map((songs) => songs.filter((song) => !inLanguage(song))));
 
   const out: Mixed[] = [];
-  const titles = new Set<string>();
+  const titles = new Set(skipped.map((row) => shop.base(row)));
   /** Moves the first song that may come now from this list into the mix. */
   const take = (songs: Mixed[]): boolean => {
     const last = out.at(-1);
