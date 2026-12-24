@@ -22,8 +22,8 @@ module.exports = async (kit) => {
   const notice = (page) => page.getByRole("heading", { name: "Full songs play in YouTube's player" });
   const kept = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}"), KEPT);
   const focus = (page) => page.evaluate(() => document.activeElement.textContent);
-  /** What an earlier visit has left. Not again after a reload, or what the page has kept since would be lost. */
-  const left = (page, record) => page.addInitScript(([key, text]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, text); }, [KEPT, JSON.stringify({ may: "yes", ...record })]);
+  /** What an earlier visit has left. Once only, or what the page has kept or deleted since would be lost. */
+  const left = (page, record) => page.addInitScript(([key, text]) => { if (!sessionStorage.getItem("left")) localStorage.setItem(key, text); sessionStorage.setItem("left", "yes"); }, [KEPT, JSON.stringify({ may: "yes", ...record })]);
   const words = ({ id, name, singer }) => ({ id, title: name, singer });
   const queue = (at = Date.now(), place = 2) => ({ at, place, repeat: "off", lists: [LIST], songs: five.map((song) => ({ ...words(song), list: 0 })) });
   const visit = (songs, at = Date.now()) => ({ at, songs: songs.map(words), quiet: false });
@@ -148,9 +148,8 @@ module.exports = async (kit) => {
     const why = await cards(page).first().locator(".reason span").innerText();
     // Now one of just before
     await page.evaluate(([key, record]) => {
-      addEventListener("pagehide", (e) => e.stopImmediatePropagation(), true);
       localStorage.setItem(key, record);
-      window.addEventListener("unload", () => localStorage.setItem(key, record));
+      Storage.prototype.setItem = () => {}; // so that this page, which may still have something to write, does not replace it
     }, [KEPT, JSON.stringify({ may: "yes", going: { queue: queue(), visit: visit(tamil) } })]);
     await page.reload();
     const langs = await others();
