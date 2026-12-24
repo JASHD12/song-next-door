@@ -21,7 +21,7 @@ function whole(shell: string, ready: Ready, head = ""): string {
 
 export const drawStart = (shell: string, lib: Library): string => whole(shell, { version: lib.file.version, view: startView(lib, new Paint()), cards: [] });
 
-/** About, Privacy and "not found" have no script. They only get what every page has, and drawings of doors. */
+/** About, Privacy, Terms and "not found" have no script. They only get what every page has, and drawings of doors. */
 export const drawText = (html: string): string =>
   html
     .replace("<!--top-->", () => renderToString(<header class="top"><a class="brand" href="/"><Brand /></a></header>))
