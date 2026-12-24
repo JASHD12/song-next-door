@@ -47,7 +47,7 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
   // it is counted, a sentence below the list speaks of it, and it is in the copy that the visitor keeps.
   const [waited, setWaited] = useState(false);
   const all = useMemo(() => rowsOf(lib, list.songs).length === list.songs.length, []);
-  const ready = all || page.charted || waited;
+  const ready = all || page.indian || waited;
   useEffect(() => {
     if (ready) return;
     const end = setTimeout(() => setWaited(true), PATIENCE);

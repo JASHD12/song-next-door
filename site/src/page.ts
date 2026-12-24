@@ -30,6 +30,8 @@ export interface Shown {
   colour: number;
   /** The address of its page */
   page: string;
+  /** The language whose chart it is from, if it came with one */
+  chart?: string;
 }
 
 /** A song on a card. src: who picked it */
@@ -88,9 +90,11 @@ export class Page {
   /** Where to look after a change that the visitor asked for: at a height, or at the new cards. count goes up each time */
   look: { at: number | "cards"; count: number } = { at: 0, count: 0 };
 
-  /** The songs of Apple's chart have come, so a search may find more than before */
-  charted = false;
-  /** Their rows, in the order of their list. Empty until then, and if our own server knows none */
+  /** Goes up when songs of one of Apple's charts have come, because a search may then find more than before */
+  charted = 0;
+  /** Our server has answered about Apple's India chart, or could not. Until then we do not know if a song has left our list */
+  indian = false;
+  /** The rows of that chart, in the order of their list. Empty until then, and if our own server knows none */
   onChart: number[] = [];
 
   private version: string;
@@ -165,7 +169,8 @@ export class Page {
     if (again && !this.early) this.lookAt(0); // the button that was tapped is gone
     this.chart = this.files.chart(this.lib).then((rows) => {
       this.onChart = rows;
-      this.charted = true;
+      this.indian = true;
+      this.charted++;
       this.changed();
     });
     if (this.listening) void this.files.videos(this.lib).then((videos) => this.listening?.know(videos));
@@ -187,11 +192,11 @@ export class Page {
       return this.changed();
     }
     // The songs of the chart come a little later than the others.
-    if ("song" in what ? !lib.shop.rowOf.has(what.song) : "chart" in what && !this.charted) {
+    if ("song" in what ? !lib.shop.rowOf.has(what.song) : "chart" in what && !this.indian) {
       this.leave();
       this.view = { at: "waiting", chart: "song" in what };
       this.changed();
-      await Promise.race([this.chart, new Promise((done) => setTimeout(done, PATIENCE))]);
+      await Promise.race(["song" in what && what.chart ? this.language(lib, what.chart, what.song) : this.chart, new Promise((done) => setTimeout(done, PATIENCE))]);
       if (turn !== this.turn) return;
     }
     if (!("song" in what)) {
@@ -604,7 +609,15 @@ export class Page {
     if (location.pathname + location.search !== this.view.song.page) history.replaceState(history.state, "", this.view.song.page);
     this.memory = choose(this.memory, row);
     if (!this.early) this.player?.stop();
-    void this.fill(lib, row);
+    // After the cards: whoever goes on in this language gets its new songs too.
+    void this.fill(lib, row).then(() => this.language(lib, lib.shop.song(row).language));
+  }
+
+  /** Adds the songs of Apple's chart of one language to search and picks. The cards on the page stay as they are. */
+  private async language(lib: Library, code: string, song?: number): Promise<void> {
+    if (!await this.files.language(lib, code, song)) return;
+    this.charted++;
+    this.changed();
   }
 
   /** "Five new": new cards under the song on screen, for the visit as it is now. */
@@ -656,13 +669,16 @@ const cameFromUs = (): boolean =>
 
 const pageOf = (lib: Library, row: number): string => {
   const { id, title } = lib.shop.song(row);
-  return row < lib.shop.shipped ? songPage(title, id) : songLink(id);
+  return row < lib.shop.shipped ? songPage(title, id) : songLink(id, lib.charts.get(row));
 };
 
 /** Songs of one page, each with its facts and the colour of its wall. */
 export function shown(lib: Library, paint: Paint, rows: number[]): Shown[] {
   const colours = paint.page(rows.map((row) => lib.shop.song(row)));
-  return rows.map((row, i) => ({ id: lib.shop.song(row).id, row, facts: factsOf(lib, row), colour: colours[i] ?? 0, page: pageOf(lib, row) }));
+  return rows.map((row, i) => {
+    const chart = lib.charts.get(row);
+    return { id: lib.shop.song(row).id, row, facts: factsOf(lib, row), colour: colours[i] ?? 0, page: pageOf(lib, row), ...(chart && { chart }) };
+  });
 }
 
 /** The cards that the ranking has dealt, painted together with the song on screen. */

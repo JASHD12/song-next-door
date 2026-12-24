@@ -2,7 +2,7 @@
 // Their names are typed by somebody, or came with a link: they are only ever shown as text. No covers here: Apple's stay on the cards.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { count, listName, NameField, nameOf } from "./add-to-list.tsx";
-import { myPage } from "./address.ts";
+import { myPage, songLink } from "./address.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type OwnList, rowsOf, type Saved, saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
@@ -133,10 +133,11 @@ function Lines({ page, lib, own, list, sorting, say }: { page: Page; lib: Librar
       const inside = (
         <>
           {now ? <Plate page={page} song={now} n={i + 1} /> : <span class="number" aria-hidden="true">{i + 1}</span>}
-          <span id={`own-${song.id}`}>{now && now.row < lib.shop.shipped ? <SongLine facts={now.facts} /> : <Kept song={song} gone={page.charted && !now} explicit={now?.facts.explicit ?? false} />}</span>
+          <span id={`own-${song.id}`}>{now && now.row < lib.shop.shipped ? <SongLine facts={now.facts} /> : <Kept song={song} gone={page.indian && !now && !song.chart} explicit={now?.facts.explicit ?? false} />}</span>
         </>
       );
-      if (!sorting) return <li key={song.id}>{now ? <a class="line" {...page.link(now.page)}>{inside}</a> : <span class="line">{inside}</span>}</li>;
+      const to = now?.page ?? (song.chart && songLink(song.id, song.chart));
+      if (!sorting) return <li key={song.id}>{to ? <a class="line" {...page.link(to)}>{inside}</a> : <span class="line">{inside}</span>}</li>;
       // Off, but still in reach at the ends of the list: a button that vanished would take the reading position with it.
       const button = (word: "Up" | "Down" | "Remove", off: boolean, tap: (button: HTMLElement) => void) => (
         <button type="button" id={`${word}-${song.id}`} aria-describedby={`own-${song.id}`} aria-disabled={off ? "true" : undefined} onClick={(e) => { if (!off) tap(e.currentTarget); }}>{word}</button>

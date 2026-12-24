@@ -148,7 +148,7 @@ const unmoved = (before, now) => {
   const moved = now.map(({ what, at }, i) => ({ what, at, was: before[i]?.at ?? [] })).filter(({ at, was }) => !at.every((n, k) => Math.abs(n - was[k]) < 0.02)).slice(0, 5).map(({ what, at, was }) => `${what} is now at ${at}, and was at ${was}`);
   assert(!moved.length && now.length === before.length, `something moved, came or went (${before.length} parts before, ${now.length} now):\n${moved.join("\n")}`);
 };
-const REASON = /^(Often played with .|Same film: .|Same album: .|Also by .|Fans of .+ also play .|Popular( in .+)?$|You might like this$|Lately on Apple's India chart)/;
+const REASON = /^(Often played with .|Same film: .|Same album: .|Also by .|Fans of .+ also play .|Popular( in .+)?$|You might like this$|Lately on Apple's (India chart|chart of .+ songs))/;
 const here = (page) => page.evaluate(() => location.pathname + location.search);
 /** The way from a card to its song */
 const door = (card) => card.locator("h3 a");
@@ -1563,6 +1563,49 @@ async function serverTests() {
     await tap(found);
     await page.waitForFunction((id) => new URLSearchParams(location.search).get("song") === id, String(CHART_SONG));
     assert.equal((await dealt(page)).length, 5);
+  });
+
+  const kannada = file.songs.find((song) => song[5] === "kn");
+  const singer = file.singers[kannada[3][0]];
+  sql(`INSERT INTO chart_songs VALUES ('kn', ${CHART_SONG + 1}, 'Hosa Haadu Namma', '${singer.replaceAll("'", "''")}', 'Hosa Haadu Namma - Single', 2026, 'Kannada', 0, 1, ${Date.now()}, ${Date.now()})`);
+  await test("17d", "with a Kannada song on screen the songs of Apple's Kannada chart come once, then they are on a card and found by search, and their link opens", async ({ page, tap }) => {
+    const asked = [];
+    page.on("request", (q) => { if (q.url().startsWith(`${base}/api/new`)) asked.push(new URL(q.url()).search); });
+    await page.goto(`${base}/?song=${kannada[0]}`);
+    const seen = await dealt(page);
+    await page.waitForLoadState("networkidle");
+    await tap(page.getByRole("button", { name: "Five more" }));
+    await dealt(page, seen);
+    const card = cards(page).filter({ hasText: "Hosa Haadu Namma" });
+    assert.match(await card.locator(".reason").innerText(), /^Lately on Apple's chart of Kannada songs/);
+    assert.deepEqual(asked.sort(), ["", "?chart=kn"]);
+    await search(page).pressSequentially("hosa haadu namma");
+    await tap(results(page).filter({ hasText: "Hosa Haadu Namma" }));
+    await shows(page, "Hosa Haadu Namma");
+    assert.equal(await here(page), `/?song=${CHART_SONG + 1}&chart=kn`);
+    await page.reload(); // as whoever gets the link
+    await shows(page, "Hosa Haadu Namma");
+    assert.equal((await dealt(page)).length, 5);
+  });
+
+  await test("17e", "a kept song from the Kannada chart is a link after a new start, and our server hears nothing about it before a tap", async ({ page, tap }) => {
+    const asked = [];
+    page.on("request", (q) => { if (q.url().startsWith(`${base}/api/new`)) asked.push(new URL(q.url()).search); });
+    await page.goto(`${base}/about`);
+    const song = { id: CHART_SONG + 1, title: "Hosa Haadu Namma", singer: "Somebody", at: 5, chart: "kn" };
+    await page.evaluate((song) => localStorage.setItem("song-next-door", JSON.stringify({ agreed: 0, keep: true, small: false, may: "yes", likes: [song], lately: [], lists: [{ id: 7, name: "Mine", made: 5, songs: [song] }] })), song);
+    for (const what of ["list-7", "likes"]) {
+      await page.goto(`${base}/?my=${what}`);
+      const line = page.locator(".lines a.line").filter({ hasText: "Hosa Haadu Namma" });
+      await line.waitFor();
+      await page.waitForLoadState("networkidle");
+      assert.equal(await line.getAttribute("href"), `/?song=${song.id}&chart=kn`);
+      assert.doesNotMatch(await line.innerText(), /not on this site|not in our list/i);
+      assert(!asked.some((search) => search.includes("chart")), `asked for ${asked}`);
+    }
+    await tap(page.locator(".lines a.line").filter({ hasText: "Hosa Haadu Namma" }));
+    await shows(page, "Hosa Haadu Namma");
+    assert(asked.includes(`?chart=kn&song=${song.id}`), `asked for ${asked}`);
   });
 
   await test("17c", "whoever types before the songs of the chart have come still gets them, and nothing that is already listed moves", async ({ page, tap }) => {

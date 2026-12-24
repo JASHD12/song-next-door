@@ -30,11 +30,17 @@ describe("reasons", async () => {
     expect(says(stranger, 5, -1, "new")).toBe("Lately on Apple's India chart");
     expect(says(ashaAgain, 2, ROW.first, "new")).toBe("Lately on Apple's India chart, also by Asha");
   });
+  it("a song from the chart of one language", () => {
+    const [tamil] = addChart(lib, [chart(4, "New Tamil", "Nobody", "Tamil")], "ta") as [number];
+    const [hindi] = addChart(lib, [chart(5, "New Hindi", "Chand", "Bollywood")], "hi") as [number];
+    expect(says(tamil, 5, -1, "new")).toBe("Lately on Apple's chart of Tamil songs");
+    expect(says(hindi, 2, ROW.otherSinger, "new")).toBe("Lately on Apple's chart of Bollywood songs, also by Chand");
+  });
   it("a song from the chart on screen: its next songs have reasons too, and none of them says Other", () => {
     for (const row of [ashaAgain, stranger, odia]) {
       const cards = five(lib.shop, [row], [], [], 0.5);
       expect(cards.length).toBeGreaterThan(0);
-      for (const card of cards) expect(reasonText(lib, card)).toMatch(/^(Same (film|album): .|Also by .|Popular( in (Hindi|Tamil))?$|Lately on Apple's India chart|You might like this$)/);
+      for (const card of cards) expect(reasonText(lib, card)).toMatch(/^(Same (film|album): .|Also by .|Popular( in (Hindi|Tamil))?$|Lately on Apple's (India chart|chart of (Tamil|Bollywood) songs)|You might like this$)/);
     }
   });
 });

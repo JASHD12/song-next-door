@@ -1,4 +1,5 @@
 // Everything the page loads from its own address. Sections 5 and 7.1 of HANDOVER.md.
+import { CHARTS } from "./charts.ts";
 import { addChart, type Library, openLibrary } from "./library.ts";
 import { chartRows } from "./lists.ts";
 import type { ChartSong, NextFile, SongFile } from "./types.ts";
@@ -18,6 +19,8 @@ async function read<T>(address: string, init?: RequestInit): Promise<T> {
 export class Files {
   private folder = "";
   private readonly shelves = new Map<number, Promise<void>>();
+  /** The charts of single languages that are here or on their way */
+  private readonly languages = new Map<string, Promise<boolean>>();
 
   /** songs.json, ready for search and picks. again: do not trust the version number that the browser has kept. */
   async library(again: boolean): Promise<Library> {
@@ -57,19 +60,43 @@ export class Files {
   }
 
   /**
+   * The songs of Apple's chart of one language, once, unless loading failed. False if nothing was loaded now.
+   * song: what a link asks for. It may have left the chart since, so our server is asked for it by its number if it is not among them.
+   */
+  async language(lib: Library, code: string, song?: number): Promise<boolean> {
+    if (!CHARTS.has(code)) return false;
+    const before = this.languages.get(code);
+    if (before) {
+      await before;
+      if (!song || lib.shop.rowOf.has(song)) return false;
+    }
+    const coming = this.add(lib, `/api/new?chart=${code}${song ? `&song=${song}` : ""}`, code).then((songs) => songs !== null);
+    if (!before) this.languages.set(code, coming);
+    const came = await coming;
+    if (!came && !before) this.languages.delete(code);
+    return came;
+  }
+
+  /**
    * Adds the songs of Apple's chart that our own server knows. They are an extra: if this fails, the page carries on without a word.
    * In small pieces, because each song takes a phone several milliseconds. Returns the rows of all songs of the chart, for their list.
    */
   async chart(lib: Library): Promise<number[]> {
+    const songs = await this.add(lib, "/api/new", "");
+    return songs ? chartRows(lib, songs) : [];
+  }
+
+  /** The songs of the answer, or null if none came. */
+  private async add(lib: Library, address: string, from: string): Promise<ChartSong[] | null> {
     try {
-      const { songs } = await read<{ songs: ChartSong[] }>("/api/new");
+      const { songs } = await read<{ songs: ChartSong[] }>(address);
       for (let i = 0; i < songs.length; i += 20) {
-        addChart(lib, songs.slice(i, i + 20));
+        addChart(lib, songs.slice(i, i + 20), from);
         await rest();
       }
-      return chartRows(lib, songs);
+      return songs;
     } catch {
-      return []; // the site works without them
+      return null; // the site works without them
     }
   }
 }

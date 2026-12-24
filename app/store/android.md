@@ -167,7 +167,7 @@ Monitor and improve > Policy and programs > **App content** [9]. All of them mus
 
 App content > **Content rating** > Start [14]. It asks for an email address: use the project's mailbox. Then for a category: it is not a game and not a social or messaging app, so take the one for all other apps. An office that works for many countries (IARC) gives the rating at once. For India it is its general rating.
 
-**The facts for every subject.** Counted on 24 December 2026 in `site/public/data/3895d7bb42/songs.json`, 12,634 songs. The app shows names of songs, films and singers. It shows no words of songs, no videos and no photos.
+**The facts for every subject.** Counted on 24 December 2026 in `site/public/data/cd06084581/songs.json`, 12,634 songs. The app shows names of songs, films and singers. It shows no words of songs, no videos and no photos.
 
 | Subject | Fact | Answer that fits |
 |---|---|---|
