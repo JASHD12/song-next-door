@@ -1,7 +1,7 @@
 // The top of the page: the wall of the song on screen. Its title, where it comes from, what there is to hear, and at the foot its buttons.
 // Nothing that is tapped here is a vote: section 7.2 of HANDOVER-APP.md.
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useApp, useWatch } from "../../app-context.tsx";
 import { Cover, Listen, OpenFull } from "../../apple/parts.tsx";
 import type { Kept } from "../../contracts.ts";
@@ -9,7 +9,7 @@ import { AddToPlaylist } from "../../parts/add.tsx";
 import { Button } from "../../parts/button.tsx";
 import { painted, ROOM, Sign } from "../../parts/sign.tsx";
 import { useOnce } from "../../parts/taps.ts";
-import { GAP, GROW, PAD, ROUND, TARGET, useTheme } from "../../parts/theme.ts";
+import { GAP, GROW, PAD, ROUND, TARGET, useGrow, useTheme } from "../../parts/theme.ts";
 import { firstLetter } from "../../parts/tile.tsx";
 import { Body } from "../../parts/words.tsx";
 import { PANELS, WORDS } from "../../texts.ts";
@@ -73,13 +73,13 @@ function Hear({ song: { key, title }, wall }: { song: Kept; wall: number }) {
 
 function Foot({ song, wall, listed, inSight }: { song: Kept; wall: number; listed: boolean; inSight: boolean }) {
   const { clips, share, site } = useApp();
-  const { fontScale } = useWindowDimensions();
+  const grow = useGrow();
   const { liked, tap } = useLike(song);
   const once = useOnce();
   const [adding, setAdding] = useState(false);
   useEffect(() => { if (!inSight) setAdding(false); }, [inSight]); // a link from outside has opened another page
   /** So wide that nothing moves when "Like" becomes "Liked". With large letters, what does not fit goes below */
-  const wide = (points: number) => ({ flexGrow: 1, flexBasis: points * Math.min(Math.max(fontScale, 1), GROW) });
+  const wide = (points: number) => ({ flexGrow: 1, flexBasis: points * grow });
   return (
     <View style={styles.foot}>
       <OpenFull song={song} wall={wall} />

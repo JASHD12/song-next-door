@@ -51,12 +51,10 @@ function Known({ id, song, row, late, from }: { id: number; song: Kept; row: num
     return () => clips.stop();
   }, [inSight]);
 
-  // One call to Apple for the song and its cards, only while they are in sight. The answer of want() takes back what still waits for its turn
+  // One call to Apple for the song and its cards, only while they are in sight. A clip whose card has just left stops with it
   useEffect(() => {
     if (!inSight || !switches.clips || !street.turn) return;
-    const ids = [id, ...street.cards.map(({ key }) => Number(key.slice(2)))];
-    if (clips.playing && !ids.includes(clips.playing)) clips.stop(); // its card has just left
-    return clips.want(ids);
+    return clips.want([id, ...street.cards.map(({ key }) => Number(key.slice(2)))]);
   }, [inSight, switches.clips, street.turn]);
 
   // "Five more" leads to the first of the new cards, and a screen reader with it
