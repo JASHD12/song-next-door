@@ -2,7 +2,6 @@
 // Also the buttons of a song that belong to it.
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { usualLink } from "./apps.ts";
 import { placed } from "./folder.ts";
 import type { Listening } from "./listening.ts";
 import type { Page, Shown } from "./page.ts";
@@ -15,19 +14,12 @@ import { shortFacts } from "./words.ts";
 interface Button { page: Page; song: Shown; /** The id of the title it belongs to */ described?: string }
 
 /**
- * "Full song": a link to the visitor's usual app if they have chosen one. If not, it plays here if the song has a video, and otherwise opens
- * the other apps. It always looks the same, because the list of videos comes after the page. It names no service, not even the chosen one and
- * not for a screen reader, because Apple's cover may stand beside it: the dock and the panel do.
+ * "Full song": plays here if the song has a video, and otherwise opens the other apps. It always looks the same, because the list of
+ * videos comes after the page. It does not name YouTube, because Apple's cover may stand beside it: the dock does.
  */
 export function FullSong({ page, song, described }: Button) {
-  const at = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
-  // The link takes the place of the button when a choice comes, perhaps from another tab. The reading position stays.
-  useKept(at, () => at.current?.focus());
-  const { title, singers } = song.facts;
-  const usual = page.awake && usualLink(page.own?.mine.usual, title, singers[0] ?? "");
-  if (usual) return <a class="full" ref={at} href={usual} target="_blank" rel="noopener" aria-describedby={described} onClick={() => page.away(song)}>Full song<span class="unseen"> (opens in a new tab)</span></a>;
   const here = Boolean(page.listening?.videoOf(song.row));
-  return <button type="button" class="full" ref={at} aria-haspopup={here ? undefined : "dialog"} aria-describedby={described} onClick={() => page.full(song)}>Full song</button>;
+  return <button type="button" aria-haspopup={here ? undefined : "dialog"} aria-describedby={described} onClick={() => page.full(song)}>Full song</button>;
 }
 
 /** What else there is to do with a song: the visitor's own lists, and the other apps, for songs whose "Full song" plays here */

@@ -131,14 +131,12 @@ module.exports = async (kit) => {
     await tap(otherApps(board(page)));
     await panel(page).waitFor();
     assert.equal(await page.getByText("Wrong video?").count(), 0);
-    await page.getByLabel("Which app do you use?").selectOption("Spotify");
     await tap(button(panel(page), "Close"));
     await panel(page).waitFor({ state: "detached" });
     await tap(button(board(page), "Like"));
     await tap(button(page, "Yes, keep it"));
     await page.reload();
     await button(board(page), "Liked").waitFor();
-    assert.match(await board(page).locator("a.full").getAttribute("href"), /^https:\/\/open\.spotify\.com\/search\/Tum%20Hi%20Ho%20/); // the usual app is kept too
     await tap(page.locator(".yours"));
     await page.waitForFunction((address) => location.pathname + location.search === address, `${FOLDER}/?my=songs`);
     await page.locator(`a[href="${FOLDER}/?my=likes"]`).first().waitFor();
