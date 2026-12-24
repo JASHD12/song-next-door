@@ -1,14 +1,12 @@
 # Song Next Door: build handover
 
-Prepared 23 December 2026, brought up to date on 24 December 2026, when website and phone app became one line of work. This file is complete on its own. If anything you were told earlier differs, follow this file. Where the code differs, the code is right, except for the rules in section 2: then ask.
+Prepared 23 December 2026. Changed on 24 December 2026: new look, a page for every song, lists of films and singers; and, as the owner approved them, rules 12 and 13 and steps 8 to 13 (full songs, queue, playlists). This file is complete on its own. If anything you were told earlier differs, follow this file.
 
-**Status.** The website is built, steps 1 to 13 of section 9: the data, the engine, the page, the server, the report, the launch checks, full songs with a queue, likes, lists, mixes and radio. The phone app is built too, without songs by artists. **Nothing is online:** there is no Cloudflare account, no web address and no app in a store. All tests use a pretend Apple and a pretend YouTube, and nobody has tried site or app on a real phone (section 10).
+**Status.** Steps 1 to 7 are built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. Steps 8 to 10 are built too: the rules, the player and the queue for full songs. Their tests use a pretend YouTube. Step 11 is built and tested with a pretend YouTube, but has not run yet, because it needs the owner's Google key. Steps 12 and 13 are open (section 9). The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip. The website is not online: there is no Cloudflare account or web address yet. The owner can put it online at any time with `docs/OWNER.md`. Without a list of videos (section 5) the build leaves full songs out by itself, so nobody gets them before the first run of `npm run videos`.
 
-**What waits for the owner** is in `docs/OWNER.md`: the way online, a Google key for the list of videos, and the open questions. Without that list (section 5) the build leaves full songs out by itself. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip.
+**New on 24 December 2026.** The owner wants better picks with the help of ML, still free. The plan, with its open steps, is `docs/ML-PLAN.md`. Built so far: learned clues for chart songs and 634 more songs for thin languages. The gain is small, and most other ideas did not help (`docs/RESULTS.md`). The launch does not wait for the rest.
 
-**Better picks with the help of ML,** still free: the plan with its open steps is `docs/ML-PLAN.md`. The gain so far is small, and most ideas did not help (`docs/RESULTS.md`). The launch does not wait for the rest.
-
-**The phone app** for Android and iPhone is in `app/`, and everything about it is in `HANDOVER-APP.md`. This file is about the website. Its sections 2, 5 and 6 hold for the app too, and the app uses many files of `site/src/`. So a change there needs the app's tests as well.
+**The phone app** for Android and iPhone is planned, and nothing of it is built. Everything about it is in `HANDOVER-APP.md`. This file is about the website. Its sections 2, 5 and 6 hold for the app too, and `HANDOVER-APP.md` names what else it takes over from here.
 
 **Start here:** read this file and `AGENTS.md`, then run the two commands in section 4.
 
@@ -29,14 +27,13 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 | Part | What it does |
 |---|---|
 | Top of the page | Search box, always there |
-| Start view | Six example songs, a link for each language, singers, decades, the chart. For who has said yes: where they stopped, and their songs |
-| The song on screen | Title, film, singers, year, language, clip, Apple Music badge, "Full song", Like, "Share" and ⋯ ("More": add to a list, other apps, radio) |
-| One large card and four smaller ones | The next songs. Each has a reason, a clip, Like, Skip, "Full song" and ⋯. A tap on its front goes to that song |
+| Start view | Six example songs, a link for each language |
+| The song on screen | Title, film, singers, year, language, clip, Apple Music badge, "Full song", "Share". On a site with full songs also ⋯ ("More": the other apps) |
+| One large card and four smaller ones | The next songs. Each has a reason, a clip, Like, Skip and "Full song", and ⋯ as above. A tap on its front goes to that song |
 | Below the cards | "Five more" |
-| Lists | The best-known songs of a language, decade, singer or film, songs from the chart, all songs that a search finds |
-| Your songs | Liked songs, songs lately played, own lists, mixes, numbers. Only on this device |
+| Lists | The best-known songs in a language, by a singer, or from a film |
 | The dock, at the bottom of the window | YouTube's player with the song that plays, Back, Next, "Up next" and "More". Only there while the visitor listens |
-| Other pages | About, Privacy, the app's Privacy, Terms |
+| Other pages | About, Privacy, Terms. Linked from the bottom of every page |
 
 **Words used here**
 - *Row*: a song's place in `songs.json`, starting at 0. Rows are in order of popularity.
@@ -47,7 +44,6 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 - *Chart song*: a song from Apple's India chart that `songs.json` does not know yet.
 - *Full song*: the whole song, in YouTube's player on our page. A *clip* is Apple's 30 seconds.
 - *Dock*: the place at the bottom of the window with YouTube's player. It opens with the first full song and goes when the visitor closes it.
-- *The record*: what stays on the visitor's device after a yes (section 5).
 - *Queue*: the full songs heard since the dock opened, the one that plays, and those to come.
 - *Site with full songs*: one that was built with the switch `FULL` on (section 7.9). A site without them has no dock and never calls YouTube.
 
@@ -69,8 +65,6 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 12. **YouTube's player** ([its rules](https://developers.google.com/youtube/terms/developer-policies), and how we keep each one: `docs/WHOLE-SONGS.md`): always in sight, at least 200 by 200 pixels, nothing in front of it, its buttons, links and adverts untouched. One player at a time. Only documented ways to steer it. No new song starts while the page is hidden. Only official uploads, none made for children. What YouTube's data service tells us is never older than 30 days. Playing is never behind a payment, a login, a task or a reward. No sound without the picture, no downloads.
 13. **The site stays useful without YouTube.** Picks, reasons, search and lists are our own and work without it. The page offers no YouTube search, charts, comments or numbers of views.
 14. **Our own player plays no song without written proof.** It exists only in the phone app, and a full song plays there only if every owner of the song has agreed in writing (`HANDOVER-APP.md`, sections 9 and 10).
-
-**Where the code and a rule do not fully meet. The owner decides, and until then neither changes.** Rule 6 says that likes never reach us. The list of liked songs never does. But a tap on Like, Skip, a clip or an app link **on a card** is sent to our server (8.1), without a name, with a random number for this page load. The Privacy page says so. The report of 8.4 needs these taps. Either the rule gets the words "the list of likes", or the page stops sending, and then there is no comparison with popular songs.
 
 ---
 
@@ -95,7 +89,7 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 
 **Not confirmed by the owner yet:** how points 1 and 2 fit together. That day the owner approved "no own player" in the plan for ML, and YouTube's player on the page in the plan for full songs. We read "own player" as one that streams songs itself. Then both hold.
 
-"Ten for today" in the ML plan is a set of cards, not a playlist.
+Point 4 changes two places of this file, once step 12 (or step 4 of `docs/ML-PLAN.md`) is built: "A reload forgets them" in 7.3 and the privacy text in 7.8. "Ten for today" in the ML plan is a set of cards, not a playlist. Section 2 stays whole.
 
 **The phone app may have** playlists, and full songs with a player that runs on, but only for songs under rule 14. Its own list of what not to build is in section 3 of `HANDOVER-APP.md`.
 
@@ -115,7 +109,7 @@ npm ci && npx playwright install chromium && npm run check
 make -C engine check
 ```
 
-The first takes a while, because it runs all browser tests one after another, the second less than three. The second needs about 3 GB of memory and ends with "same numbers as docs/results.json". If your machine already has a Chromium, skip the `playwright install` and set `CHROMIUM_PATH` to it. If the second cannot run on your machine, say so and go on: the website needs no Python.
+The first takes some minutes, the second less than three. The second needs about 3 GB of memory and ends with "same numbers as docs/results.json". If your machine already has a Chromium, skip the `playwright install` and set `CHROMIUM_PATH` to it. If the second cannot run on your machine, say so and go on: the website needs no Python.
 
 The local Cloudflare tools send usage statistics to Cloudflare and fetch one small file. To stop that, set `WRANGLER_SEND_METRICS=false`, `WRANGLER_SEND_ERROR_REPORTS=false` and `CLOUDFLARE_CF_FETCH_ENABLED=false`.
 
@@ -131,41 +125,32 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/.env.without-clips`, `.env.without-full-songs` | The switches of the owner's two emergency builds (section 9) | Built |
 | `site/index.html`, `site/src/draw.tsx`, `tools/song-pages.ts` | The empty page, and the build step that draws the start page and 12,634 song pages with the same code as the browser. About 6 seconds. It gets the switches from `vite.config.ts`, because it reads no `.env` file | Built. Browser test 3d compares what the build drew with what the script begins with |
 | `site/src/page.ts`, `memory.ts`, `files.ts`, `events.ts` | What is on the page and what a tap does; the visit; loading; telling the server about taps | Built |
-| `site/src/kept.ts`, `stay.ts`, `place.ts` | The reading position: when a part goes by itself, when a tap changes its own list, and when the visitor comes back to a page | Built |
-| `site/src/address.ts`, `lists.ts`, `lost.ts`, `find-names.ts` | All addresses; the lists; the way from an old address of a song to today's; films and singers in the search. `DAYS` in `lists.ts` must equal `KEEP_SONGS` in `worker/src/chart.ts` | Built |
+| `site/src/address.ts`, `lists.ts`, `lost.ts` | The addresses of songs and lists; the lists; the way from an old address of a song to today's | Built |
 | `site/src/sign.ts`, `wall.ts` | How large and wide a title is painted; the colour of its wall | Built |
 | `site/src/apple.ts`, `player.ts`, `apps.ts`, `share.ts` | Calls to Apple and their limits; the one clip player; links to other apps; sharing | Built |
-| `site/src/app.tsx`, `search-box.tsx`, `start.tsx`, `list.tsx`, `song.tsx`, `cards.tsx`, `apple-parts.tsx`, `panel.tsx`, `keys.tsx`, `words.ts`, `style.css` | How it looks and what it says | Built |
+| `site/src/app.tsx`, `search-box.tsx`, `start.tsx`, `list.tsx`, `song.tsx`, `cards.tsx`, `apple-parts.tsx`, `panel.tsx`, `words.ts`, `style.css` | How it looks and what it says | Built |
 | `site/src/videos.ts` | Which YouTube video belongs to which song, and until when we may use that | Built |
-| `site/src/video.ts`, `queue.ts`, `listening.ts`, `radio.ts`, `timer.ts` | YouTube's player through its documented script; the queue as plain functions; what happens when a song ends or fails; the picks of a radio; the sleep timer's clock | Built |
+| `site/src/video.ts`, `queue.ts`, `listening.ts` | YouTube's player through its documented script; the queue as plain functions; what happens when a song ends or fails | Built |
 | `tools/match.ts` | Does this video belong to a song of ours? Plain functions. Section 7.11 | Built. After a change count up `RULES` in `youtube.ts` |
 | `tools/youtube.ts`, `videos.ts` | Collects the list of videos; the command around it, with network and files | Built. Not yet tried with the real YouTube |
 | `tools/channels.tsv`, `wrong-videos.tsv` | The channels that count; the videos that must not be used for a song | Add to them |
-| `site/src/dock.tsx`, `up-next.tsx`, `sheet.tsx`, `play-all.tsx`, `radio.tsx`, `sleep.tsx` | The dock with its notice, and the buttons that play or queue a song; "Up next"; the frame of all panels; the buttons above a list; the sleep timer | Built |
-| `site/src/mine.ts`, `keep.tsx` | The one record on the visitor's device, which the app reads too; the question before anything is kept | Built. Every new entry goes through `mine.ts` |
-| `site/src/later.tsx`, `own-pages.tsx` | The visitor's own pages, in a script of their own that comes when it is needed | Built. **New own pages go into `own-pages.tsx`, never into `app.tsx`,** and nothing in the first script may import them |
-| `site/src/your-songs.tsx`, `saved-songs.tsx`, `own-list.tsx`, `add-to-list.tsx`, `liked-song.tsx`, `going-on.ts`, `.tsx` | Your songs, liked and lately played songs, an own list, its two buttons, "Where you stopped" | Built |
-| `site/src/list-link.ts`, `share-list.tsx`, `shared-list.tsx` | The link of a shared list (the app uses this file too), and its page | Built |
-| `site/src/bring.ts`, `.tsx`, `take-along.tsx` | Bring songs from another app; copy a list as text or table | Built |
-| `site/src/mixes.ts`, `mix.tsx`, `suggest.ts`, `.tsx`, `related.ts`, `.tsx`, `taste.ts`, `.tsx`, `numbers.ts`, `.tsx`, `picture.ts` | Mixes, songs that fit a list, singers next door, "Start with singers you like", your songs in numbers and their picture. Its colours must be those of `style.css` | Built |
+| `site/src/dock.tsx`, `up-next.tsx`, `sheet.tsx` | The dock with its notice, and the buttons "Full song", "More", "Play next" and "Add to queue"; the list "Up next"; the frame that both "More" and "Up next" use | Built |
+| `site/src/mine.ts` | The one record that stays on the visitor's device | Built. Step 12 adds to it |
 | `site/public/youtube-icon.svg` | YouTube's own icon file for small use | Never change or redraw it |
-| `site/about.html`, `privacy.html`, `app-privacy.html`, `terms.html`, `404.html`, `tools/pages.ts` | The plain pages. The build puts in head, foot, contact and address, and the parts about clips and full songs only when these are switched on | Built |
-| `tools/app-privacy-copy.ts` | The app's privacy text. A copy of `app/src/privacy-text.ts` | Never edit. After a change there: `cp app/src/privacy-text.ts tools/app-privacy-copy.ts` |
-| `tools/app-files.ts`, `video-list.ts` | What the site tells the app (section 5); keeps a list of videos off the site that may not be used | Built |
+| `site/about.html`, `privacy.html`, `terms.html`, `404.html`, `tools/pages.ts` | The plain pages. The build puts in head, foot, contact and address, and the parts about clips and full songs only when these are switched on | Built |
 | `site/public/icon.svg`, `icon-192.png`, `icon-512.png`, `touch-icon.png`, `sharing.png`, `manifest.webmanifest` | The sign of the site, the sharing picture, and what a phone needs for its home screen. `node tools/pictures.cjs` draws the PNG files again | Built |
 | `site/public/_headers` | Security and caching | Final, unless a browser test shows a fault |
 | `site/public/apple-music-badge.svg` | Apple's own badge file | Never change or redraw it |
 | `site/public/fonts/` | Anek Latin at one weight, from narrow to wide letters, for titles. `sign.ts` knows the width of each letter, so a new font file needs new numbers there | Final |
 | `worker/src/body.ts`, `env.ts` | Safe reading of a request body; the names of the server's tools | Final |
 | `worker/src/index.ts`, `tap.ts`, `event.ts`, `wrong.ts`, `chart.ts`, `reply.ts` | The server: its addresses, the checks of every tap, votes, wrong videos, chart songs and the daily job | Built |
-| `tools/compare.ts`, `engines.ts`, `reported.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
+| `tools/compare.ts`, `reported.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
 | `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add a new file |
 | `worker/migrations/0002_wrong_videos.sql` | The table of 8.5 | The same. The owner's guide holds both as text to paste, so a new table belongs there too |
-| `e2e/run.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
-| `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
+| `e2e/run.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is made up |
-| `HANDOVER-APP.md` | Everything about the phone app | Keep it correct |
-| `app/` | The phone app. `app/README.md` says how to run it, `app/RELEASES.md` and `app/store/` hold the way into the stores | Built, without songs by artists |
+| `HANDOVER-APP.md` | The plan for the phone app, step by step | Keep it correct |
+| `app/` | The phone app | Not there yet. Step 1 of `HANDOVER-APP.md` makes it |
 | `docs/RESULTS.md`, `results.json` | Measured numbers and how to repeat them | Final |
 | `docs/ML-PLAN.md` | The plan for better picks with ML: steps, gates, which data may train a model | Open. Write each result into its table |
 | `docs/SOURCES.md` | Every outside fact, with its link | Add to it |
@@ -192,20 +177,6 @@ To see full songs without a Google key, write a small `site/public/data/videos.j
 - **`/data/<version>/songs.json`** (910 KB, 378 KB compressed): 12,634 songs, 6,695 films and albums, 4,803 singers. The first 12,000 are the best known; the 634 behind them belong to languages that have few. `clues` holds the learned factors for chart songs, in thousandths. Films and singers are lists; each song points to places in them. Year 0 means unknown. Language `""` means "Other".
 - **`/data/<version>/next/<n>.json`** (about 25 KB compressed), where n is the Apple song number modulo 256: the 100 best next songs of each song, as `[row, score, reason]`.
 - **`/data/videos.json`** (about 100 KB compressed, not in git) → `{"version": "…", "made": "2026-12-24", "videos": ["…", "", …]}`: for each row of `songs.json` the song's video at YouTube, or `""`. `npm run videos` makes it (7.11). It stands outside the versions, because it is made anew every month. `fresh` in `site/src/videos.ts` says if it may be used: it must belong to the same version of the songs, and be less than 30 days old. The build looks at it too. Without a fresh list it leaves full songs out, on the plain pages as well.
-- **The record on the visitor's device,** in `localStorage` under `song-next-door` (`mine.ts`). Before a yes it holds only `agreed` (the number of the notice of 7.9 that was accepted), `keep` ("Keep playing similar songs") and `small` (the player's size). After it also:
-
-| Name | What it holds |
-|---|---|
-| `may` | `"yes"`. A no is not written down |
-| `likes`, `lately` | Liked songs, 2,000 at most, and songs lately played, 200 at most, both newest first |
-| `lists` | 100 at most: `{id, name, made, songs}`, 500 songs each, a name of 80 letters |
-| `going` | Where the visitor stopped: the queue and the last five songs of the visit. Counts for 14 days |
-| `keys` | If letter keys are on |
-
-  A song is `{id, title, singer, at}`, with title and singer as text, so it can be shown before `songs.json` is there. Every tab reads the record before it writes, and follows the browser's `storage` event. "Save a copy" writes the same as `song-next-door-<date>.json`. Bringing it back only adds.
-- **The link of a shared list** is `/list#<code>` (`list-link.ts`). What stands behind the `#` never reaches a server. The code has only letters and digits: `a` for this way of writing, the length of the name, name and Apple song numbers in groups of six, a check sum of four. A link holds the first 200 songs, about 1,300 letters. **Old links must open forever.** A new way of writing gets a new first letter.
-- **`/app.json`** → `{"clips": {"android": false, "ios": false}, "oldest": {"android": 1, "ios": 1}}`: if the app may offer clips, and the oldest build that still counts. It comes from `APP_CLIPS` and `APP_OLDEST` in `settings.ts`. Browsers keep it for five minutes.
-- **`/.well-known/assetlinks.json`** and **`apple-app-site-association`** let the app open `/song/…` and `/list`. The build writes them only when `APP_FINGERPRINTS` or `APP_TEAM` in `settings.ts` is filled in. Both are empty today. Variables that begin with `VITE_APP_` replace these settings, only for tries. The launch check refuses while one is set.
 
 ---
 
@@ -249,27 +220,22 @@ five(lib.shop, visit, skipped, shown, Math.random()); // the five cards
 ### 7.1 Loading
 1. Every page is complete before any script runs: the start page, and for each song its page with the song and card 1. What a page was drawn from stands in it as JSON (`id="ready"`), and the script goes on from there. Until the songs are loaded, links work as plain links, and whoever types reads "Loading songs…". Clip, "Full song", Like and Skip on card 1 already work; a vote is sent at once and counts for the visit when the songs are there.
 2. Load `version.json`, then `songs.json`, then open the library as in section 6. Then run the search for whatever was typed meanwhile.
-3. Ask `/api/new` in the background. If it answers, call `addChart`. If not, carry on without a word.  A search that is open then gets the new songs below those already listed. The list of videos comes in the same way, only on a site with full songs (7.9).
+3. Ask `/api/new` in the background. If it answers, call `addChart`. If not, carry on without a word. A search that is open then gets the new songs below those already listed. The list of videos comes in the same way, only on a site with full songs (7.9).
 4. If the songs cannot be loaded: "Could not load the songs. Check your connection." and a "Try again" button.
-5. The visitor's own pages (`/?my=…`) and shared lists have a script of their own. If it does not come: "Could not load this page. Check your connection." and "Try again".
-6. While a `next` file loads: empty cards for those that will come, and "Loading the next songs…". If it cannot be loaded, in place of the cards: "Could not load the next songs." and "Try again".
+5. While a `next` file loads: empty cards for those that will come, and "Loading the next songs…". If it cannot be loaded, in place of the cards: "Could not load the next songs." and "Try again".
 
 ### 7.2 Search and start view
-- Show the five results of `find` on every letter typed: title, film or album, main singer, year. Tapping one picks it, and so does Enter for the first one. Below them up to three films and three singers, by the beginning of any word, also in a similar spelling (`find-names.ts`), and "All N songs found", which leads to a list.
-- The empty box shows the last three finds of this visit, and after a yes the songs lately played.
+- Show the five results of `find` on every letter typed: title, film or album, main singer, year. Tapping one picks it, and so does Enter for the first one.
 - After a pick the box is empty again, and the keyboard's place moves to the title of the song on screen.
 - Nothing found and at least two letters left after `fold`: "We don't have this song yet. Try the film or singer." (`fold` turns "aa" into "a", so somebody who types "aashiqui" does not see this too early.)
 - `fold` knows Latin and Hindi letters only. If letters were typed and it returns nothing, as for Tamil or Telugu letters, show the same two sentences and add: "Search works with English and Hindi letters."
 - It must work with the keyboard alone and with a screen reader.
 - Six example songs from `EXAMPLES`.
 - A link for every language with at least 20 songs, most songs first: its own name in its own letters, and the English name from `languages`.
-- "Start with singers you like" (7.13), "Or go back in time" with the decades of four languages, and a link to the chart. Below them come the parts that only this device knows: "Where you stopped" and "Your songs". Bhojpuri and Gujarati have no button until somebody has judged their picks (`NOT_JUDGED`).
-- **Lists** (`list.tsx`): the best-known songs in a language, of a decade, by a singer or from a film, songs lately on Apple's India chart, and all songs that a search finds. 24 at a time, with "More songs". With full songs "Play all", "Shuffle" and, for singers and films, a radio. On the song on screen, the film and each singer lead to their list, if it has another song.
-- A decade needs 20 songs. Songs whose year cannot be right stay out of it: those from 12 or more years before the other songs of their singers. A list of a singer or film says from which years and in which languages its songs mostly are, from five songs on.
-- **"Singers next door", "Films next door"** end such a list: up to eight, whose songs often come next after songs of this one, each with a reason that is true of the two (`related.ts`).
+- **Lists:** the best-known songs in a language, by a singer, or from a film, 24 at a time, with "More songs". On the song on screen, the film and each singer lead to their list, if it has another song.
 
 ### 7.3 What happens when
-The page keeps four things in memory: the song on screen, `visit`, `skipped` and `shown` (every song that was on a card). A reload forgets them. Only after a yes (7.12) the last five songs of the visit and the queue stay for later. Then a reload deals the cards from that visit again, and card 1 stays as the build drew it.
+The page keeps four things in memory only: the song on screen, `visit`, `skipped` and `shown` (every song that was on a card). A reload forgets them, and the queue of section 7.10 too.
 
 | The visitor | On screen | Cards | Sent to the server |
 |---|---|---|---|
@@ -277,7 +243,6 @@ The page keeps four things in memory: the song on screen, `visit`, `skipped` and
 | taps the front of a card, or its arrow | that song | five new | nothing |
 | taps Like on a card | no change | that card is marked "Liked" and says "More like this next." Nothing else moves | `like` |
 | taps Skip on a card | no change | that card is marked "Skipped" and says "Less of *main singer* and *film* next." Its text and background fade. Nothing else moves | `skip` |
-| taps Like on the song on screen or in a list | "Liked". A second tap takes it back | no change | nothing |
 | taps "Five more" | no change | five new | nothing |
 | starts a clip on a card | no change | no change | `clip` |
 | taps the badge or an app link of a card | no change | no change | `open` |
@@ -285,14 +250,14 @@ The page keeps four things in memory: the song on screen, `visit`, `skipped` and
 
 - **Any song that comes on screen or is liked** goes to the end of `visit`. If it is already there, it moves to the end. If it was skipped, it leaves `skipped`.
 - **"Five new"** means: call `five`, shuffle cards 2 to 5, show them, and add all of them to `shown`.
-- After Like or Skip, both buttons of that card are off. There is no undo on the card. A Like there also puts the song among the liked songs (7.12), where it can be taken out. Use `aria-disabled`, not `disabled`, so that the keyboard does not lose its place.
+- After Like or Skip, both buttons of that card are off. There is no undo. Use `aria-disabled`, not `disabled`, so that the keyboard does not lose its place.
 - A skipped card's Apple badge does not fade (rule 1 in section 2).
 - **Picking the song that is already on screen** gives five new cards, but no new step in the browser's history.
 - **Back to the start view or a list** shows it as it was left: as many songs, at the same height. Back to a song shows five new cards, so it begins at the top. `visit`, `skipped` and `shown` stay.
 - If `five` returns fewer than five cards, show those. If it returns none: "That is all we know after these songs. Search for another one."
 - Nothing on the page moves by itself. Only a tap on "Five more", which stands below the cards, takes the page up to the first new card.
-- **Taps on the song on screen itself** (Like, clip, badge, other apps, share) are never sent to the server.
-- **Addresses:** a song is at `/song/<its title>-<Apple song number>`, for example `/song/tum-hi-ho-1073359419`. Only the number counts: an old title in the address leads to the right page (`lost.ts` on the "not found" page). Links of the first kind, `/?song=<number>`, keep working and turn into the new address. Chart songs have no page of their own and keep that kind. Lists are at `/?language=Tamil`, `/?best=hi-1990`, `/?chart=india`, `/?find=<text>`, `/?singer=<name>` and `/?film=<name>&of=<number of one of its songs>`, because 275 film names belong to more than one film. Own pages are at `/?my=` with `songs`, `likes`, `lately`, `numbers`, `taste`, `bring`, `mix-<n>` or `list-<n>`, a shared list at `/list#…`. `address.ts` has them all. Picking a song or a list adds a step to the browser's history. Back and Forward do not.
+- **Taps on the song on screen itself** (clip, badge, other apps, share) are never sent to the server.
+- **Addresses:** a song is at `/song/<its title>-<Apple song number>`, for example `/song/tum-hi-ho-1073359419`. Only the number counts: an old title in the address leads to the right page (`lost.ts` on the "not found" page). Links of the first kind, `/?song=<number>`, keep working and turn into the new address. Chart songs have no page of their own and keep that kind. Lists are at `/?language=Tamil`, `/?singer=<name>` and `/?film=<name>&of=<number of one of its songs>`, because 275 film names belong to more than one film. Picking a song or a list adds a step to the browser's history. Back and Forward do not.
 - **A number that `songs.json` does not have** may be a chart song: wait for `/api/new`, three seconds at most. If it is still unknown, show the start view with "We don't have this song any more." The address stays, so that a reload can still find a chart song later.
 - **"Share"** uses the phone's own share window (`navigator.share`). Without one, it copies the link and says "Link copied".
 - **The page title** is "<song title> | Song Next Door". Lists put their own title there. A shared link of a song shows "<song title> by <main singer>" and "Songs next door:" with the three best picks; other pages show the site's name and line. The picture is always the same one, made for the site, never a song cover. That picture needs the site's full address, `ADDRESS` in `settings.ts`. The owner knows it only after the first deploy. While it is empty, leave the picture out.
@@ -310,7 +275,7 @@ The page keeps four things in memory: the song on screen, `visit`, `skipped` and
 | 4 | Popular in *language of the song on this card* — or only "Popular" when it has none |
 | 5 | You might like this |
 
-When `src` is `new`, the text is instead "Lately on Apple's India chart". If the reason is 2, add ", also by *singer*". In a mix a liked song says "You liked this". In a shared list that was mixed with own likes, songs say "In both" or "From your likes".
+When `src` is `new`, the text is instead "Lately on Apple's India chart". If the reason is 2, add ", also by *singer*".
 
 ### 7.5 Apple: covers, clips and badge
 - One call per set of cards, straight from the browser. (Whoever lands on the page of a song makes two: one for the song and card 1 at once, one for the other four.) The address: `https://itunes.apple.com/lookup?id=<numbers, separated by commas>&country=IN`. Ask only for songs you have not asked about yet: the song on screen and the five cards, six at most.
@@ -326,7 +291,7 @@ When `src` is `new`, the text is instead "Lately on Apple's India chart". If the
 - **While the dock is open** (7.9) the page asks Apple nothing and shows none of this either.
 
 ### 7.6 Other apps
-**On a site without full songs** "Full song", on the song on screen and on every card, opens a panel at the bottom of the screen with the title, the main singer and five links that open in a new tab. **On a site with full songs** (7.9) it does that only for songs without a video. The button ⋯ ("More") beside it, and "More" in the dock, open the panel for every song, on both kinds of site. There the panel also has "Add to a list" and, with full songs, a radio from this song.
+**On a site without full songs** "Full song", on the song on screen and on every card, opens a panel at the bottom of the screen with the title, the main singer and five links that open in a new tab. **On a site with full songs** (7.9) it does that only for songs without a video. The button ⋯ ("More") beside it, and "More" in the dock, open the panel for every song.
 
 The text to search for is the title, a space and the main singer, encoded with `encodeURIComponent`.
 
@@ -340,7 +305,7 @@ The text to search for is the title, a space and the main singer, encoded with `
 
 Gaana is missing because it refused our test machine, so nobody could see if its link finds the song.
 
-Plain names, no logos. The panel never shows a cover or a clip, and while clips are on it does not mention Apple. It locks the page, and the area behind it is filled completely, so that no other service stands next to Apple's covers. While the dock is open nothing from Apple is on the page. Then the panel stands above the dock, in low and wide windows left of it, and never over the player. The rest of the page stays in use. Escape, a tap beside the panel, or the phone's own Back closes it.
+Plain names, no logos. The panel never shows a cover or a clip, and while clips are on it does not mention Apple. It locks the page, and the area behind it is filled completely, so that no other service stands next to Apple's covers. While the dock is open nothing from Apple is on the page. Then the panel stands above the dock and never over the player, the rest of the page stays in use, and Escape or a tap beside the panel closes it.
 
 ### 7.7 How it looks
 - **A street of painted houses.** Every song stands on a wall of one of six colours. Songs from one film or album share a colour, and two different ones on a page never do, so a repeated cover makes sense at first sight. A house keeps its colour when the visitor enters it.
@@ -354,15 +319,12 @@ Plain names, no logos. The panel never shows a cover or a clip, and while clips 
 - The security header blocks `style="…"` in HTML and any outside script or font. Use the style sheet.
 - Songs marked `explicit` show a small "Explicit" label.
 - Do not show a language called "Other".
-- Letters twice as large as usual hide nothing and cut nothing off (browser tests 57 to 57e).
-- **Sizes that must hold** (browser tests 53e and 53f), packed: first view 116,000 bytes, its scripts 45,500, styles 11,500, the own pages 30,000. The scripts of a site with full songs are at about 44,100, so there is little room left.
-- **Keys on a computer** (`keys.tsx`): / search, L like, F five more, K or Space pause, N next, P back, Q "Up next", ? the list of keys. Not while somebody types, and they can be switched off.
 - It works in Chrome 111 and Safari 16.4 (both from 2023) and newer. That is what Vite builds for by default. Do not use newer functions.
 
 ### 7.8 About, Privacy and Terms
-Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same header and footer, which the build puts in. (Cloudflare serves `about.html` and the others without the ending. A new page must be named in two places: the inputs in `vite.config.ts`, and the list in `tools/song-pages.ts`.) `/app-privacy` is the phone app's own text, made from `tools/app-privacy-copy.ts`. The stores ask for its address. What stands between `<!--clips-->` and `<!--/clips-->`, or `<!--full-->` and `<!--/full-->`, is only there when clips or full songs are switched on.
+Three plain pages, `/about`, `/privacy` and `/terms`, with the same header and footer, which the build puts in. (Cloudflare serves `about.html` and the others without the ending. A new page must be named in two places: the inputs in `vite.config.ts`, and the list in `tools/song-pages.ts`.) What stands between `<!--clips-->` and `<!--/clips-->`, or `<!--full-->` and `<!--/full-->`, is only there when clips or full songs are switched on.
 
-**The foot of every page** links to About, Privacy and Terms and says "Free. No login, no adverts." With full songs it says "Free. No login, no adverts of our own.", because YouTube's player may show some.
+**The foot of every page** links to all three and says "Free. No login, no adverts." With full songs it says "Free. No login, no adverts of our own.", because YouTube's player may show some.
 
 **About** says: what the site does; how it picks (section 6, in simple words); the main result (the line "In one sentence" in `docs/RESULTS.md`); that the members of ListenBrainz are mostly keen music fans, so Hindi, Punjabi and Tamil are strong and other languages weaker; that part of their listening was probably chosen by the music apps' own autoplay. Credits: ListenBrainz and MusicBrainz (MetaBrainz Foundation) and Wikidata for data, Apple for clips and covers "provided courtesy of iTunes", Anek Latin (SIL Open Font License). And: "Song Next Door is not connected with Apple, YouTube, Spotify, Amazon or JioSaavn." On a site with full songs also: they play in YouTube's own player, from official channels; that is why it always stays in sight, may show adverts and does not play on with the screen off; we earn nothing from it.
 
@@ -370,7 +332,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 - We have no accounts and set no cookies.
 - When you like, skip, play a clip or open a song from a card, we store: that tap, the two song numbers, the card's place, why the song was there, the version of the song list, the time, and a random number made for this page view. We cannot tell who you are. We delete it after 180 days.
 - With full songs only: this site uses YouTube API Services. What YouTube sees and may store, that it may show adverts, what it tells the page, and a link to Google's Privacy Policy. (YouTube asks for all of this.)
-- What stays on the visitor's own device, only after a yes, and how to delete it. What a shared list's link holds. On every site.
+- With full songs only: what stays on the visitor's own device, and how to delete it.
 - Your browser asks Apple for covers and clips, so Apple sees your internet address, as with any website.
 - Cloudflare runs the site. It uses your internet address to deliver the page and to stop abuse. We do not store it.
 - When you open a song in another app, that app's own rules apply.
@@ -379,13 +341,11 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 **Terms** says that picks may be wrong, that the site can end at any time, that clips and covers come from Apple, and that nobody may do anything against the law with the site. With full songs also: by using the site you agree to be bound by the YouTube Terms of Service, with a link (YouTube asks for that too), a video can disappear at any time, and please no downloads, no hidden player, no removed adverts.
 
 ### 7.9 The dock: full songs
-- **The switch `FULL`** (`settings.ts`). `vite.config.ts` decides it when the site is built: on if there is a fresh list of videos (section 5), otherwise off. `VITE_FULL=on` or `VITE_FULL=off` overrules that. Off, the page has nothing from YouTube but the search link of 7.6: no dock, no call to YouTube, no word about its player on the plain pages. The pages that the build draws get both switches through `define` in `tools/song-pages.ts`, because the part of Vite that draws them reads no `.env` file. If they differed, the page would jump when its script begins (browser tests 3d and 15).
+- **The switch `FULL`** (`settings.ts`). `vite.config.ts` decides it when the site is built: on if there is a fresh list of videos (section 5), otherwise off. `VITE_FULL=on` or `VITE_FULL=off` overrules that. Off, the page has nothing from YouTube but the search link of 7.6: no ⋯, no dock, no call to YouTube, no word about its player on the plain pages. The pages that the build draws get both switches through `define` in `tools/song-pages.ts`, because the part of Vite that draws them reads no `.env` file. If they differed, the page would jump when its script begins (browser tests 3d and 15).
 - **"Full song"** stands on the song on screen and on every card, and always looks the same. If the song has a video, it plays in the dock. If not, the other apps open (7.6). The list of videos comes after the page, so a tap before that opens the other apps too. ⋯ ("More") beside it opens them for every song.
 - **The dock** is a region at the bottom of the window, outside `<main>`, in the colour of its song. It has the song (a tap puts it on screen), Close, the player, Back, Next, "Up next", "More", and YouTube's icon on a plain ground, which links to the video. Phones: the player is as wide as the window, 480 pixels at most. "Smaller" makes it 240 by 200 pixels (200 by 200 on the smallest), and the song, "Larger", Close, Next and YouTube's icon stand beside it. From 44rem on: a box of 480 by 270 at the bottom right. In windows up to 500 pixels high always the small form.
-- **The notice** comes in the dock before the first song. It says what YouTube sees and links to what the visitor accepts. Its answers are "Play, and keep going" (our picks follow), "Play only this song" (or "these songs", or for a radio only "Play the radio") and "Not now". They take no tap in the first 0.4 seconds, so that nobody agrees with a double tap. The first two are kept in `mine.ts`, so whoever has agreed is not asked again. If its text gets a new meaning, count `NOTICE` up: then everybody is asked again.
-- **While the dock is open** (from the notice on) letters stand in the place of covers, there is no clip and no badge, and Apple is asked nothing. After the notice "Play next" and "Add to queue" stand in the room of clip and badge, for every song that has a video. The song that plays says "Playing now" there. So nothing moves when the dock opens or closes. (With `CLIPS` off there is no such room, so there it comes and goes with the dock.) Closing the dock closes the panel too and brings Apple's parts back.
-- **A song that plays pauses our player in other tabs** (`BroadcastChannel`), because rule 12 allows one player at a time.
-- **YouTube does not hear which page is open.** Its script reads the page's address when the player is made. So `video.ts` sets the address to `/` for that moment. No player is made while the page is hidden.
+- **The notice** comes in the dock before the first song. It says what YouTube sees and links to what the visitor accepts. Its answers are "Play, and keep going" (our picks follow), "Play only this song" and "Not now". The first two are kept in `mine.ts`, so whoever has agreed is not asked again. If its text gets a new meaning, count `NOTICE` up: then everybody is asked again.
+- **While the dock is open** (from the notice on) letters stand in the place of covers, there is no clip and no badge, and Apple is asked nothing. After the notice "Play next" and "Add to queue" stand in the room of clip and badge, for every song that has a video and does not play already. So nothing moves when the dock opens or closes. (With `CLIPS` off there is no such room, so there it comes and goes with the dock.) Closing the dock closes the panel too and brings Apple's parts back.
 - **`--dock`** is the height that the dock takes. Search results, the panel and the end of the page stay clear of it.
 - **One player for all songs.** It lives in an element that Preact leaves alone. Never move or draw it anew: the song would begin again.
 - **When no song plays** the dock says why: "Tap the play button in the video." when the phone wants a tap on the player itself (iPhone), "The song has not started yet." after 15 seconds of silence, "YouTube cannot be reached.", or "YouTube cannot play this video here." for every error number. YouTube also reports "the owner does not allow it" for videos that do not exist, so the numbers do not say why.
@@ -394,7 +354,6 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 
 ### 7.10 The queue
 - **`queue.ts`** has plain functions, each of which returns a new queue. **`listening.ts`** connects them with the player and with our picks.
-- **"Play all" and "Shuffle"** (`play-all.tsx`) put up to 200 songs of a list into the queue, those that have a video. Songs that the visitor had added follow after them, and the rest of an older list goes. "Up next" says from which list a song comes.
 - The songs heard since the dock opened stay in the queue, for Back and "Repeat: all songs". Closing the dock empties it.
 - **The visitor's own songs come first, our picks after them.** "Full song" plays at once: own songs to come stay, our picks go, and new ones follow the new song. "Play next" puts a song before the visitor's own songs to come, "Add to queue" behind them. Both stand on every other song of the page that has a video. A pick of ours that the visitor moves up, or asks for with one of these buttons, is from then on their own.
 - **Our picks** are fetched when the last song of the queue begins, five at a time: `picks(shop, visit, skipped, songs of the queue, 60)`, and of these the first five that have a video. Asking only for five runs dry within an hour. They come only with "Keep playing similar songs" on (the first notice asks for that) and with Repeat off.
@@ -403,9 +362,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 - Back begins the song again after 5 seconds, before that it goes to the song before.
 - **A video that fails** is told for 4 seconds, then the next song comes. After three in a row we stop. A song that is to be repeated alone is not passed over.
 - **While the page is hidden no new song begins.** It begins when the visitor is back. YouTube forbids players that go on in the background.
-- **"Up next"** stands above the dock and changes with every song. It lists the songs to come, 30 at a time, our picks with their reasons. A tap on a song plays it. Each has "Up", "Down" and "Remove". Above them: the switch "Keep playing similar songs", "Repeat" (off, all songs, this song), "Shuffle", the sleep timer, and "Clear" with its "Undo". The page itself never moves when a song changes.
-- **A radio** (`radio.ts`) starts from a song, a singer or a film and plays on whatever the switch says. Its picks stay near the start: the same language, at most 15 years apart, at most two of five by one singer or from one film. Every third looks at a song that the visitor liked. It ends when something else is played or the dock closes.
-- **The sleep timer** (`timer.ts`): 15, 30, 45 or 60 minutes, or the end of the song. It goes by the clock, is never stored, and ends with the dock.
+- **"Up next"** stands above the dock and changes with every song. It lists the songs to come, our picks with their reasons. A tap on a song plays it. Each has "Remove", and all but the first have "Up". Above them: the switch "Keep playing similar songs", "Repeat" (off, all songs, this song) and, from two own songs on, "Shuffle". The page itself never moves when a song changes.
 
 ### 7.11 The list of videos
 `npm run videos` asks YouTube and writes `/data/videos.json` (section 5). It needs a Google key in `YOUTUBE_KEY` (rule 9). `docs/OWNER.md`, section 9, has every click.
@@ -419,21 +376,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 - **Order:** sure matches first, then lyric videos, "Topic" uploads and film videos, because still pictures need less data.
 - **The check by hand:** each run writes `raw/youtube/check.tsv` with 200 matches drawn at random. At least 196 must be right. Wrong ones go into `tools/wrong-videos.tsv`.
 - **"Wrong video?"** stands in "More" of the song that plays, and only there. A tap sends song and video to our server (8.5) and turns into a thank you.
-- **A list that may not be used** (switched off, too old, for other songs) is deleted from what the build writes (`tools/video-list.ts`). But a list that is online stays there if nobody deploys. The page ignores it after 30 days, the file still stands on our server. So deploy anew every month (`docs/OWNER.md`, section 9).
-
-### 7.12 Your songs
-- **The question** (`keep.tsx`): "Keep this on your phone?" with "Yes, keep it" and "No, only for now". It comes once, with the first like, list or restored copy, stands above the dock and never over the player, and waits while a panel is open. After a no everything works until the page is closed. If the browser does not let us keep anything, the page says so once.
-- **`/?my=songs`** leads to liked songs, songs lately played ("Lately opened" on a site without full songs), own lists, mixes, numbers, and the import. Below: "Save a copy", "Bring back a copy", and "Delete everything on this device". That also closes the dock and forgets the visit. What YouTube stored can only be deleted in the browser's settings, and the page says so.
-- **An own list:** rename, delete, sort (Up, Down, Remove), play, share, copy as text or as a table for other apps. Below it "Songs that fit this list": five with a reason and "Add", and "Five others" (`suggest.ts`).
-- **"Where you stopped"** on the start view, with "Go on with" the last song, a button that plays it and the visitor's own songs after it, and "Not now". A visit goes on by itself for 12 hours, and is offered for 14 days.
-- **A shared list** shows the sender's name for it as text, never as page code (rule 7), and how many of its songs we do not have. "Keep this list" copies it, "Mix it with my likes" puts own likes between them. The build draws one empty page for all of them, with `noindex` and without the list's name.
-
-### 7.13 Mixes, numbers, import
-All of it is worked out on the device, and nothing is sent.
-- **Mixes for you** (`mixes.ts`), from five likes on: up to five, each for a group of at least three likes with a language and a singer or the years in common, and "Something new" by singers not liked yet. 30 songs, at most six of them own ones. They stay the same all day, which begins at 4 in the morning. A mix can be kept as a list.
-- **Your songs in numbers** (`numbers.ts`), from ten songs on. It only counts. What we do not know is not counted, and the page says how much that is. Ties stand together. "Share as a picture" paints it on the device.
-- **Bring your songs** (`bring.ts`): text or a file with a song on each line, up to 1,000 lines. Three groups: found, "Which one do you mean?", not in our library. What we measured is in `docs/NOTES.md`.
-- **Start with singers you like** (`taste.ts`): languages, up to five singers, and a mix of 30 songs. The answers are only in memory.
+- **When full songs are off,** the build deletes `videos.json` from what it writes.
 
 ---
 
@@ -452,8 +395,6 @@ Body, at most 1,024 bytes of JSON:
 - `sid`: a random UUID, made once per page load and kept in memory only. Made with `crypto.getRandomValues`: browsers have `crypto.randomUUID` only on https addresses.
 - `kind`: `like`, `skip`, `clip` or `open`. `src`: `engine`, `new` or `popular`, as returned by `five`.
 - `from`: the song on screen. `to`: the song on the card. `card`: its place on the page, 1 to 5, after shuffling.
-- A Like on the song on screen, in a list, with the key L or in "Start with singers you like" is never sent.
-- The phone app sends the same taps, without an `Origin` header and only after a yes. They count together with those of the site.
 - The browser sends it with `fetch(…, {method: "POST", keepalive: true})` and ignores the answer.
 
 Checks, in this order:
@@ -461,18 +402,16 @@ Checks, in this order:
 | What must be true | Otherwise |
 |---|---|
 | The `Origin` header is missing, or it is this site's own address (`new URL(request.url).origin`) | 403 `{"error":"origin"}` |
-| This internet address is within its limit (`PER_ADDRESS`, key: header `cf-connecting-ip`, of an IPv6 address only the first half, or `none` if it is missing, as in tests), 600 a minute | 429 `{"error":"busy"}` |
+| This internet address is within its limit (`PER_ADDRESS`, key: header `cf-connecting-ip`, or `none` if it is missing, as in tests) | 429 `{"error":"busy"}` |
 | The body states its size and is not too large (`readBody`) | 411 or 413 `{"error":"size"}` |
 | The body is a valid JSON object; `sid` is a lower-case UUID; `kind` and `src` are allowed words; `from` and `to` are whole numbers from 1 to 999,999,999,999; `card` is a whole number from 1 to 5; `version` is ten characters of 0-9 and a-f | 400 `{"error":"bad_event"}` |
-| This page load is within its limit (`PER_TAB`, key: `sid`), 60 a minute | 429 `{"error":"busy"}` |
+| This page load is within its limit (`PER_TAB`, key: `sid`) | 429 `{"error":"busy"}` |
 
 Then `INSERT OR IGNORE` and answer 204, also when the same vote was already there. Unknown extra fields are ignored. If the database fails: 503 `{"error":"later"}`, and log the reason without the body. Other methods: 405.
 
-One vote writes three rows. Cloudflare's free plan allows 100,000 a day, so about 33,000 votes. We read that number and have not tried it. Whoever writes a script can forge votes within these limits.
-
 ### 8.2 `GET /api/new`
 
-Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in the past 60 days, newest `last_seen` first, then by `place`, 200 at most. Header `cache-control: public, max-age=3600`. The server keeps an answer that has songs in its own memory for an hour, because Cloudflare's cache does nothing on `workers.dev`. So a new chart can show up to two hours late. If the database fails: 503. The browser drops the songs it already has (`addChart` does that).
+Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in the past 60 days, newest `last_seen` first, then by `place`, 200 at most. Header `cache-control: public, max-age=3600`. If the database fails: 503. The browser drops the songs it already has (`addChart` does that).
 
 ### 8.3 The daily job (`scheduled`)
 
@@ -482,7 +421,7 @@ Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in th
 4. Otherwise save each song: `trackId`, `trackName`, `artistName` → credit, `collectionName` → album (empty if missing), year of `releaseDate`, `primaryGenreName` → genre, `trackExplicitness` = `explicit`, place on the chart, last seen now. A song that is already there gets the new place and `last_seen`; `first_seen` stays. Cut every text at 300 characters.
 5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago and events and reports of wrong videos older than 180 days.
 
-Try it locally: start `npx wrangler dev --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+21+*+*+*"`. That makes two real calls to Apple. (`/__scheduled` does not work here, because everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead. `GET /api/health` says if the server reaches its database.
+Try it locally: start `npx wrangler dev --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+21+*+*+*"`. That makes two real calls to Apple. (`/__scheduled` does not work here, because everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead.
 
 It is not known if Apple answers calls that come from Cloudflare's machines. If it refuses, the site works without chart songs. Tell the owner; do not look for a way around it.
 
@@ -515,19 +454,7 @@ Put the sums in one function without network or files, and test it with made-up 
 
 ## 9. Steps
 
-**All 13 steps are built.** The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
-
-**What is open**
-
-| Work | Waits for |
-|---|---|
-| The first real run of `npm run videos` (step 11): compare 200 drawn matches by title and credits, at least 196 right, otherwise stricter rules and a new draw. Then write the share of songs with a video, language by language, into `docs/WHOLE-SONGS.md` | The owner's Google key |
-| Put the site online, then see if Apple answers Cloudflare (8.3), how a link looks in WhatsApp, and if the app opens our links | The owner |
-| The report at 900 votes (8.4) | Visitors |
-| Bhojpuri and Gujarati on the start view, and the 634 songs added for thin languages | People who know the songs |
-| The list of videos after 30 days without a deploy (7.11): a deploy every month, or our server hands the list out and stops by itself | The owner's choice |
-| The open steps of `docs/ML-PLAN.md`. Step 4 there can begin: likes are there now | Its own gates |
-| Known small faults, at the top of `docs/NOTES.md` | Nobody |
+**Steps 1 to 7 were built on 23 December 2026, steps 8 to 11 on 24 December.** The first real run of step 11 waits for the owner's key. Steps 12 and 13 come next. The steps of `docs/ML-PLAN.md` are open too. They have gates of their own, and step 4 there waits for step 12 here. The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
 
 One step at a time. After each: run `npm run check`, commit locally, and write the owner three lines: what works now, what you did not check, what comes next. If nobody reads along, collect them in `docs/NOTES.md`.
 
@@ -544,28 +471,42 @@ One step at a time. After each: run `npm run check`, commit locally, and write t
 | 9. Player | The dock, the notice, "Full song" and "More" | Browser tests 18c and 27 to 31 |
 | 10. Queue | Next, Back, "Up next", playing on | Browser tests 32 to 34, unit tests of the queue |
 | 11. Videos | `npm run videos`, the list, "Wrong video?" | Unit tests of the matching and of a pretend YouTube, browser test 48. 200 drawn matches compared by title and credits, at least 196 right |
-| 12. Your songs | Likes and lists on the device, sharing a list, a copy as a file | Browser tests 35 to 37g, 51 |
-| 13. More ways to find songs | Decades, the chart, "Play all", "Shuffle", mixes. Beyond the plan: radio, sleep timer, songs that fit a list, singers next door, numbers, import, films and singers in the search, keys | Browser tests 38 to 57 |
+| 12. Your songs | Likes and lists on the device, sharing a list, a copy as a file | Browser tests 35 to 37 |
+| 13. More ways to find songs | The best of a decade, liked songs, own and shared lists, "Play all", "Shuffle", a mix from likes | Browser tests 38 and 39 |
 
 The new look of 24 December (7.7, a page for every song, lists of films and singers) was no step of its own. Browser tests 2c, 3b to 3d, 11c, 17c, 19b and 21 to 25 came with it.
 
-- **`npm run launch-check`** fails with a clear message for each of: `CONTACT` is empty; the database id in `wrangler.jsonc` is still the made-up one; `data/`, `raw/` or the list of videos is tracked by git; a Google key stands in a file that git tracks; the settings for the app do not fit `app/app.config.ts`. An empty `ADDRESS` is only a reminder, not a failure. So is a list of videos that is missing, belongs to other songs, or is older than 20 days.
+- **`npm run launch-check`** fails with a clear message for each of: `CONTACT` is empty; the database id in `wrangler.jsonc` is still the made-up one; `data/`, `raw/` or the list of videos is tracked by git; a Google key stands in a file that git tracks. An empty `ADDRESS` is only a reminder, not a failure. So is a list of videos that is missing, belongs to other songs, or is older than 20 days.
 - **`npm run deploy`** runs `check`, then `launch-check`, then the database migrations on the live database, then `wrangler deploy`.
 - **`npm run deploy-without-clips`** is the owner's emergency switch in case Apple objects, **`npm run deploy-without-full-songs`** the one in case YouTube objects. They must be quick: `launch-check`, build with `VITE_CLIPS=off` or `VITE_FULL=off`, `wrangler deploy`.
 - Never run these three yourself. `docs/OWNER.md` tells the owner how. Once Cloudflare is connected to the repo (section 4 there), every push to `main` goes live by itself. So push there only with the owner's yes, and after `npm run check`.
 - **README:** what it is, a picture, how it works, how to run it, the measured results with their limits, credits, licence. It says that `data/` is not included and how to make it.
 
-- **With full songs the site goes online from the owner's computer** (`npm run deploy`), and the automatic build at Cloudflare is switched off. Cloudflare builds from GitHub, where the list of videos is not (rule 8), so each push would take full songs off again.
-- **GitHub checks every push** (`checks.yml`): Website, Browser tests in four parts, App, App tests in three parts, Engine. It builds no app for phones.
-- **No moods:** we have no such data. Step 5 of `docs/ML-PLAN.md` may bring them.
+### Steps 11 to 13 in detail
+
+This is the plan that the owner approved, fitted to the new look. What is built already is described in section 7.
+
+**11. The list of videos.** Built: 7.11, 8.4 and 8.5. Tried on 1,192 public titles from Wikidata's pairs of song and video, title and channel only: 288 right, 57 missed, 4 that differ from Wikidata and look like its errors.
+- **Open, with the key:** a first run; 200 drawn matches compared, at least 196 right, otherwise stricter rules and a new draw. Then write the share of songs with a video, language by language, into `docs/WHOLE-SONGS.md`.
+- **How the list reaches the site:** Cloudflare builds from GitHub, where the list is not (rule 8). Decided: with full songs the site goes online from the owner's computer (`npm run deploy`), and the automatic build is switched off (`docs/OWNER.md`, section 9). Otherwise each push to `main` would take full songs off again. If that is a nuisance, our own server could hand the list out, with `VITE_FULL=on` for the build at Cloudflare.
+
+**12. Your songs.** `site/src/mine.ts` grows: likes, lists, songs lately played and settings in its one record in `localStorage`, as Apple song numbers with title and singer as text.
+- **Nothing is kept without a yes.** The first Like or list asks once: "Keep this on your phone?" The same answer counts for step 4 of `docs/ML-PLAN.md`, so nobody is asked twice.
+- Without a yes, and where the browser does not let us save, everything works until the page is closed, and the page says so.
+- Like on a card also saves the song. The panel of 7.6 gets "Add to a list". Lists: make, rename, sort, delete. "Delete everything on this device". A copy as a file, to take it to a new phone.
+- A shared list is a link with the name and up to 200 songs behind the `#`, which never reaches a server. `share.ts` hands it to the phone.
+
+**13. More ways to find songs.** Built already: the lists of a language, a singer and a film, a page for every song (7.2, 7.3), and `manifest.webmanifest` with its icons for the home screen.
+- To add: the best of a decade (`/?best=hi-1990`), liked songs, own and shared lists, all in the view that the other lists have (`list.tsx`).
+- Each list gets "Play all" and "Shuffle" on a site with full songs. `playAll` and `shuffle` are in `queue.ts`.
+- "Mix from your likes": five liked songs drawn by chance as the visit, then `picks`.
+- No moods: we have no such data. Step 5 of `docs/ML-PLAN.md` may bring them.
 
 ### Browser tests
 
-They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`. They build the site twice by themselves, each with a server and a database of its own: without full songs at port 8790 (or `E2E_PORT`), and with full songs and a pretend list of videos one port higher. In that list every fifth song has no video. So it does not matter if your machine has a list. `E2E_ONLY=3,4b npm run e2e` runs only those. Two runs side by side need ports that are three apart, because 47b starts a third server. Each test runs at 360 and 1280 pixels, unless it says otherwise. `fake-apple.cjs` and `fake-youtube.cjs` stand in for Apple and YouTube. Never call the real ones from a test.
+They are in `e2e/run.cjs`. They build the site twice by themselves, each with a server and a database of its own: without full songs at port 8790 (or `E2E_PORT`), and with full songs and a pretend list of videos one port higher. In that list every fifth song has no video. So it does not matter if your machine has a list. `E2E_ONLY=3,4b npm run e2e` runs only those. Two runs side by side need ports that are two apart. Each test runs at 360 and 1280 pixels, unless it says otherwise. `fake-apple.cjs` and `fake-youtube.cjs` stand in for Apple and YouTube. Never call the real ones from a test.
 
-**For who writes tests:** cards 2 to 5 are shuffled at each load. "Singers next door" fills only when it comes near the window. A closed panel loses its role before it is gone. GitHub finds the tests by their numbers in the text, so a number that comes from a loop must stand in `IN_A_LOOP` in `.github/browser-tests.mjs`.
-
-**Which site:** 1 to 26 use the one without full songs, 18c and 27 to 34b the one with them. 3d, 7, 11b, 18b, 19, 19b, 21, 21b and 23 run on both. In `e2e/more/` each test names its `sites`. On the site without full songs every test also fails if YouTube is called.
+**Which site:** 1 to 26 use the one without full songs, 18c, 27 to 34b and 48 the one with them. 3d, 7, 11b, 18b, 19, 19b, 21, 21b and 23 run on both. On the site without full songs every test also fails if YouTube is called.
 
 1. Typing `tumhi ho`, `तुम ही हो` and `aashiqui` each shows "Tum Hi Ho" among the five results. Tapping it puts it on screen and into the address.
 2. `xqzt` has no result and shows the sentence from 7.2.
@@ -601,34 +542,17 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 32. Five songs of the visitor play in order, then our picks, each with its reason, none twice.
 33. Back, Next, Up, Remove, "Play next", Shuffle, Repeat, and a tap on a song in "Up next". (`listening.spec.ts` tests that "Next" within 30 seconds counts as a skip and a song heard to the end as chosen.)
 34. While the page is hidden no new song starts. It starts when the page is back. (34b: a song that cannot play is passed over, and after three in a row we stop.)
+48. "Wrong video?" stands only in "More" of the song that plays. A tap says thank you, and our server keeps song and video once. (`e2e/more/wwrong.cjs`)
 
-| Number | What it proves |
-|---|---|
-| 35, 35c to 35i, 35k | Likes: the question, a reload, taking back (35), no answer (35c), two tabs (35d), no store (35e) and a full one (35i), the keyboard and axe (35f), the question beside dock and panels (35g), a song heard to its end is lately played (35h), Privacy read before the answer (35k) |
-| 35b, 35bb to 35bg | The page "Your songs", a copy as a file, deleting everything |
-| 36 to 36e | Own lists: make, rename, sort, delete, 500 songs, playing in order |
-| 37 to 37g | A shared list opens in the same order, its name is only text, and neither our server nor YouTube hears of it. Keeping, mixing, broken links, late chart songs, the drawn page |
-| 38 to 38g | Decades and the chart |
-| 39 to 39e | "Play all", "Shuffle" and the queue of a list |
-| 40 to 40e | Mixes |
-| 41 to 41e | The radio |
-| 42 to 42c | Songs that fit a list |
-| 43 to 43d | Your songs in numbers |
-| 44, 44b | The sleep timer |
-| 45 to 45h | Films and singers in the search, all songs found, last finds |
-| 46 to 46e | Keys |
-| 47 to 47c | `/app.json`, the files for the app's links, the app's privacy page |
-| 48 | "Wrong video?" stands only in "More" of the song that plays, and our server keeps song and video once |
-| 49 to 49d | Singers and films next door |
-| 50 to 50d | Start with singers you like |
-| 51 to 51d | Where you stopped |
-| 52 to 52d | Bring songs from another app |
-| 53 to 53f | Slow and missing connections, own pages that do not load, sizes |
-| 54 to 54d | Repairs of the player: among them the phone's Back (54c) and two tabs (54d) |
-| 56 | All parts together on small phones. There is no 55 |
-| 57 to 57e | Letters twice as large, and the reading position |
+Still to write, with steps 12 and 13:
 
-With a letter: 2b lists of languages and Back, 2c lists of films and singers, 2d "Your songs" in the head of every page, 3b a song page before the songs are loaded, 3c the same when loading fails, 3d what the build drew equals what the script begins with, 4b "Share", 11b nothing moves when Apple answers, 11c covers when Apple drops the sharper ones, 16b an address without https, 17b our own server down, 17c a search before the chart songs have come, 18b About, Privacy and Terms.
+35. Likes and lists survive a reload. Nothing is stored before a yes, so the end of test 10 stays as it is. "Delete everything" does.
+36. A shared list opens for another visitor in the same order. Its name is shown as text, never as page code, and is not in any call to our server.
+37. Where nothing can be stored, everything works until the page is closed.
+38. The best of a decade opens from its link, best known first. So do liked songs, own and shared lists, in the visitor's order. Back leads to where the visitor was. (2b and 2c prove this for languages, films and singers.)
+39. axe on every new view, in light and in dark.
+
+With a letter: 2b lists of languages and Back, 2c lists of films and singers, 3b a song page before the songs are loaded, 3c the same when loading fails, 3d what the build drew equals what the script begins with, 4b "Share", 11b nothing moves when Apple answers, 11c covers when Apple drops the sharper ones, 16b an address without https, 17b our own server down, 17c a search before the chart songs have come, 18b About, Privacy and Terms.
 
 Every test also fails on any call to an unknown address, any error in the console and any sideways scrolling. Keep it that way.
 
@@ -636,15 +560,13 @@ Every test also fails on any call to an unknown address, any error in the consol
 
 ## 10. What nobody has checked yet
 
-- Real phones, Safari, Firefox and real screen readers. How clips and the player's first tap work on an iPhone, and how each music app opens from a link.
+- Real phones: how clips play on an iPhone, and how each music app opens from a link.
 - If people like the picks. The test used past listening. The owner's taste test (`docs/OWNER.md`) comes before launch, the live comparison after.
 - If Apple answers Cloudflare's machines (8.3).
 - Apple's own view of this use, and YouTube's. We read the rules; nobody here is a lawyer.
-- Full songs on real phones and from India, and YouTube's adverts in the player. The real YouTube was only tried in a computer's browser, with the old look, and before queue, radio, sleep timer and the trick with the address (7.9).
+- Full songs on real phones and from India, and YouTube's adverts in the player. The real YouTube was only tried in a computer's browser, and with the old look.
 - How a link looks in WhatsApp. The pages say what WhatsApp's documents ask for, but nobody has sent one yet.
 - If Gaana's search link works (section 7.6).
-- The import with real files from other apps. The files that let the app open our links, with Google's and Apple's own tools.
-- Mixes, radio, singers next door and songs that fit a list were measured by counting (`docs/NOTES.md`). Nobody who knows the music has judged them.
 - The gains in `docs/ML-PLAN.md`. They were measured on the shipped lists, not on `data/`, and not with listeners.
 
 **Search engines.** Every song page says `noindex` for now (`draw.tsx`). Two reasons: a later move from `workers.dev` to an address of our own would need redirects for at least a year, and Google punishes masses of pages that hardly differ. When the site has its own address, open only about 1,500 pages first: the 1,000 best-known songs and the 100 best-known of each language. Then watch what Google does with them before opening more.

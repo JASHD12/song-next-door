@@ -366,39 +366,6 @@ it("the chart is asked for once per start and again after six hours, also by two
   expect([site.times("/api/new"), songs.rowOf("a:9001"), songs.rowOf("a:9002")]).toEqual([2, SONGS, SONGS + 1]);
 });
 
-it("after a start without a connection the chart is asked for again a few minutes later, and not at every letter", async () => {
-  const { site, start } = phone(new PretendSite(mockOwn, [chart(1)]));
-  site.offline = true;
-  const songs = await opened(start());
-  await pass(4 * 60);
-  for (const text of ["n", "na", "nay"]) songs.find(text);
-  await pass();
-  expect(site.times("/api/new")).toBe(1);
-  await pass(2 * 60);
-  for (const text of ["n", "na", "nay"]) songs.find(text);
-  await pass();
-  expect(site.times("/api/new")).toBe(2);
-  // An error of the server and a page of somebody else's Wi-Fi are no answers either
-  site.offline = false;
-  for (const [i, wrong] of [500, "<html>"].entries()) {
-    site.answers.set("/api/new", wrong);
-    await pass(6 * 60);
-    songs.find("naya");
-    songs.find("naya 1");
-    await pass();
-    expect(site.times("/api/new")).toBe(3 + i);
-  }
-  site.answers.clear();
-  await pass(6 * 60);
-  songs.find("naya");
-  await pass();
-  expect([site.times("/api/new"), songs.rowOf("a:9001")]).toEqual([5, SONGS]);
-  // Now six hours count again
-  await pass(5.9 * 3600);
-  songs.find("naya");
-  expect(site.times("/api/new")).toBe(5);
-});
-
 it("a list with learned clues, one without them as older ones are, and one whose clues nobody can read", async () => {
   const clues = { language: 4000, years: [3000, 2000, 10], no_year: 500 };
   const first = async (made: Partial<Record<keyof SongFile, unknown>>) => {

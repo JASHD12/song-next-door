@@ -22,8 +22,6 @@ const SOON = 1.5 * SECOND;
 const SMALL = 20 * SECOND;
 const LARGE = 300 * SECOND;
 const CHART_AGAIN = 6 * HOUR;
-/** After no answer. Not sooner: every search and every song page would ask, and our server's free quota is for all */
-const CHART_RETRY = 300 * SECOND;
 /** "Lately on the chart" is no longer true for an older answer */
 const CHART_OLD = 30 * 24 * HOUR;
 /** Chart songs that are added without a rest: each takes a phone several milliseconds */
@@ -116,9 +114,8 @@ export class PhoneSongs implements Songs {
   private readonly going = new Map<string, Promise<unknown>>();
   /** All chart songs of this run. A newer list needs them again */
   private readonly charted = new Map<number, ChartSong>();
-  /** When we last asked for chart songs, how long that counts, and the work that followed */
+  /** When we last asked for chart songs, and the work that followed */
   private asked = -Infinity;
-  private pause = CHART_AGAIN;
   private charting: Promise<void> = Promise.resolve();
   /** Whoever waits for a chart song looks again after every piece */
   private readonly waiting = new Set<() => void>();
@@ -339,12 +336,11 @@ export class PhoneSongs implements Songs {
 
   // ---- Chart songs
 
-  /** Asks once per start, and again when the last answer is six hours old, or five minutes after no answer. It ends when all songs are in */
+  /** Asks once per start, and again when the last time is six hours ago. It ends when all songs are in */
   private chart(): Promise<void> {
     const { now, site } = this.needs;
-    if (site && Math.abs(now() - this.asked) >= this.pause) {
+    if (site && Math.abs(now() - this.asked) >= CHART_AGAIN) {
       this.asked = now();
-      this.pause = CHART_AGAIN;
       this.charting = this.askChart().catch(() => {}); // the app works without them
     }
     return this.charting;
@@ -358,10 +354,7 @@ export class PhoneSongs implements Songs {
       if (last) await this.put(last.songs);
       songs = await answer;
     }
-    if (!songs) {
-      this.pause = CHART_RETRY;
-      return;
-    }
+    if (!songs) return;
     this.keep("chart", JSON.stringify({ at: this.needs.now(), songs }));
     await this.put(songs);
   }

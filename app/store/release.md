@@ -64,7 +64,7 @@ Give it this message:
 > Read AGENTS.md, HANDOVER.md and HANDOVER-APP.md, then `app/store/release.md`. Do part 3 of it, step by step. Publish nothing and spend no money. Tell me at the end what is done and what I have to do.
 
 1. **The address.** Put the website's address into `ADDRESS` in `site/src/settings.ts` and `app/src/settings.ts`, both the same. Until then the app has no chart songs, no newer lists and no Share.
-2. **Links to songs and shared lists open the app.** `intentFilters` in `app/app.config.ts` for paths beginning `/song/` and for `/list`, as section 11 of `HANDOVER-APP.md` says.
+2. **Links to songs open the app.** `intentFilters` in `app/app.config.ts` for paths beginning `/song/`, as section 11 of `HANDOVER-APP.md` says.
 3. **Clips as a part of the build,** switched off in version 1: row 2 of part 1 in `android.md`.
 4. **Size of the code.** Measure the files `classes*.dex` in the release build. Above 10 MB together, switch on R8 with `expo-build-properties`, and try every page of the app afterwards [4].
 5. **The website** shows `/app-privacy` with the same words as the app, and has the project's mailbox on a page.
