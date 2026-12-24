@@ -68,8 +68,18 @@ class Brush {
 /** The side of the square in a heart. A half circle stands on each of its two upper sides */
 const SIDE = 11.4;
 const HALF = SIDE / 2;
-/** The half circles reach a little into the square, so that no thin line shows between them */
-const LAP = 0.6;
+/** The middle of the line around that heart, from the notch over the left half to the point below and back */
+const HEART = ((): [number, number][] => {
+  const r = HALF - PEN / 2;
+  const [away, up] = [HALF * Math.SQRT1_2, Math.sqrt(r * r - (HALF * HALF) / 2)]; // of the middle of a half circle from the middle of the heart, and of the notch from there
+  const [first, last] = [Math.atan2(up, away), 1.25 * Math.PI];
+  const left = [0, 1, 2, 3, 4, 5, 6, 7].map((n): [number, number] => {
+    const turn = first + (n / 7) * (last - first);
+    return [12 - away + r * Math.cos(turn), 12.7 - away - r * Math.sin(turn)];
+  });
+  const right = left.map(([x, y]): [number, number] => [24 - x, y]).reverse();
+  return [...left, [12, 12.7 + (SIDE - PEN) * Math.SQRT1_2], ...right];
+})();
 
 /** Two arrows that go round */
 const loop = (b: Brush): ReactNode[] => [
@@ -90,11 +100,8 @@ const ICONS = {
   menu: (b) => [b.dot(12, 5, 2), b.dot(12, 12, 2), b.dot(12, 19, 2)],
   plus: (b) => [...b.line([12, 4.5], [12, 19.5]), ...b.line([4.5, 12], [19.5, 12])],
   check: (b) => b.line([4.5, 12.5], [9.8, 17.8], [19.5, 6.5]),
-  heart: (b) => [
-    b.diamond(12, 12.7, SIDE,
-      b.frame(0, 0, SIDE, SIDE, [0, 0, 1.5, 0], "Top", "Left"), b.frame(0, -HALF, SIDE, HALF + LAP, [HALF, HALF, 0, 0], "Bottom"), b.frame(-HALF, 0, HALF + LAP, SIDE, [HALF, 0, 0, HALF], "Right"),
-      b.box(0, 0, PEN, PEN)),
-  ],
+  // Only lines, no box with some of its sides: turned on its corner, Android 7 draws of such a box a few dots
+  heart: (b) => b.line(...HEART),
   "heart-full": (b) => [b.diamond(12, 12.7, SIDE, b.box(0, 0, SIDE, SIDE, 1.5), b.dot(HALF, 0, HALF), b.dot(0, HALF, HALF))],
   share: (b) => [b.dot(6, 12, 3), b.dot(17.5, 5.4, 3), b.dot(17.5, 18.6, 3), ...b.line([17.5, 5.4], [6, 12], [17.5, 18.6])],
   delete: (b) => [
