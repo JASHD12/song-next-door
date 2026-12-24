@@ -154,9 +154,8 @@ export class Page {
       this.charted = true;
       this.changed();
     });
-    const videos = this.listening && this.files.videos(this.lib);
-    await this.follow(cameFromUs());
-    if (videos) this.listening?.know(await videos);
+    if (this.listening) void this.files.videos(this.lib).then((videos) => this.listening?.know(videos));
+    await this.follow(cameFromUs()); // may take a while, if the address names a song that is perhaps in the chart
   }
 
   /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. tapped: the visitor chose it on our page */
@@ -383,7 +382,24 @@ export class Page {
   // </wmine>
 
   // <wyour>
+  /** The six songs to begin with and the languages, for a page of the visitor's that is still empty. */
+  beginning(): Extract<View, { at: "start" }> | null {
+    const view = this.lib && startView(this.lib, this.paint);
+    return view?.at === "start" ? view : null;
+  }
 
+  /** The page on screen is another one now: up to its title, and the reading position with it. */
+  top(): void {
+    this.lookAt(0);
+    this.changed();
+  }
+
+  /** "Delete everything on this device", and with it what this visit has learned. */
+  forget(): void {
+    if (this.listening?.open) this.closeDock(); // it would go on with songs that were picked for this visitor
+    this.memory = NOTHING;
+    this.own?.forget();
+  }
   // </wyour>
 
   // <wlists>
@@ -474,6 +490,8 @@ export class Page {
   // <wkeys>
   /** The panel with the keys is open */
   helps = false;
+  /** The last song that was liked with its key, or not any more. 0 for none */
+  keyed = 0;
 
   /** Opens or closes that panel. It takes the place of any other one, and a clip stops as for those. */
   help(open: boolean): void {
