@@ -26,16 +26,36 @@ it("name, line, contact, address and examples are the website's", () => {
 /** Whoever adds a package or a permission also has to add it here, and to say why in the commit */
 const PACKAGES = [
   "expo", "expo-audio", "expo-build-properties", "expo-constants", "expo-crypto", "expo-file-system", "expo-font", "expo-image", "expo-linking", "expo-router", "expo-sharing",
-  "expo-sqlite", "expo-status-bar", "expo-system-ui", "react", "react-dom", "react-native", "react-native-safe-area-context", "react-native-screens",
+  "expo-splash-screen", "expo-sqlite", "expo-status-bar", "expo-system-ui", "react", "react-dom", "react-native", "react-native-safe-area-context", "react-native-screens",
 ];
+/** Only for tests and types. Nothing of them gets into the app */
+const TOOLS = ["@jest/globals", "@testing-library/react-native", "@types/jest", "@types/node", "@types/react", "jest", "jest-expo", "typescript"];
 const PERMISSIONS = ["android.permission.INTERNET", "android.permission.MODIFY_AUDIO_SETTINGS"];
+/** For full songs with the screen off. Until step 6 only test builds have them */
+const PLAYER = ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"];
+
+/** The native projects as "expo prebuild" would make them, for a normal build or a test build */
+function made(test: boolean) {
+  const env = { ...process.env, EXPO_NO_TELEMETRY: "1", EXPO_PUBLIC_TEST: test ? "1" : "" };
+  const out = execFileSync(process.execPath, ["node_modules/expo/bin/cli", "config", "--type", "introspect", "--json"], { cwd: app, encoding: "utf8", env });
+  const { android, ios } = JSON.parse(out)._internal.modResults;
+  const { manifest } = android.manifest;
+  type Item = { $: Record<string, string> };
+  return {
+    permissions: (manifest["uses-permission"] as Item[]).filter(({ $ }) => $["tools:node"] !== "remove").map(({ $ }) => $["android:name"]).sort(),
+    http: (manifest.application as Item[])[0]?.$["android:usesCleartextTraffic"],
+    // What an iPhone asks the listener for has to be explained in a text of its own: camera, microphone, photos, following people for adverts
+    asks: Object.keys(ios.infoPlist).filter((name) => name.endsWith("UsageDescription")),
+    background: ios.infoPlist.UIBackgroundModes ?? [],
+  };
+}
 
 it("no package and no permission comes in unseen", () => {
-  expect(Object.keys(JSON.parse(text("package.json")).dependencies).sort()).toEqual(PACKAGES);
-  const env = { ...process.env, EXPO_NO_TELEMETRY: "1" };
-  const config = JSON.parse(execFileSync("npx", ["expo", "config", "--type", "introspect", "--json"], { cwd: app, encoding: "utf8", env }));
-  const asked = (config._internal.modResults.android.manifest.manifest["uses-permission"] as { $: Record<string, string> }[]).filter(({ $ }) => $["tools:node"] !== "remove").map(({ $ }) => $["android:name"]);
-  expect(asked.sort()).toEqual(PERMISSIONS);
+  const { dependencies, devDependencies } = JSON.parse(text("package.json"));
+  expect(Object.keys(dependencies).sort()).toEqual(PACKAGES);
+  expect(Object.keys(devDependencies).sort()).toEqual(TOOLS);
+  expect(made(false)).toEqual({ permissions: PERMISSIONS, http: "false", asks: [], background: [] });
+  expect(made(true)).toEqual({ permissions: [...PERMISSIONS, ...PLAYER].sort(), http: "true", asks: [], background: ["audio"] });
 }, 60_000);
 
 it("Apple's badge is unchanged, and only shared.ts, data.ts and tests read files outside app/", () => {

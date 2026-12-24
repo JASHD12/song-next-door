@@ -1,7 +1,22 @@
 // The addresses of the site: what stands in the address bar, and what it asks for. Section 7.3 of HANDOVER.md.
 
+/** The pages of what the visitor keeps on this device. songs: the overview. mix-2: the second mix. list-7: the own list with this number. bring: songs from another app */
+export type My = "songs" | "likes" | "lately" | "numbers" | "taste" | "bring" | `mix-${number}` | `list-${number}`;
+
 /** What an address asks for. Films are named together with one of their songs, because different films may share a name. */
-export type Asked = { song: number } | { language: string } | { singer: string } | { film: string; of: number } | null;
+export type Asked =
+  | { song: number }
+  | { language: string }
+  | { singer: string }
+  | { film: string; of: number }
+  /** The best-known songs of a language, by its code in songs.json, from ten years: 1990 is 1990 to 1999 */
+  | { best: { language: string; decade: number } }
+  /** The songs of Apple's India chart that our own server knows */
+  | { chart: true }
+  | { my: My }
+  /** A list that somebody shares. It stands behind the #, which browsers never send, so it does not reach our server: see list-link.ts */
+  | { shared: true }
+  | null;
 
 const plain = (title: string) => title.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -13,16 +28,34 @@ const list = (what: Record<string, string>) => `/?${new URLSearchParams(what)}`;
 export const languageList = (name: string): string => list({ language: name });
 export const singerList = (name: string): string => list({ singer: name });
 export const filmList = (name: string, song: number): string => list({ film: name, of: String(song) });
+/** language: its code in songs.json. decade: its first year */
+export const bestList = (language: string, decade: number): string => list({ best: `${language}-${decade}` });
+export const chartList = list({ chart: "india" });
+export const myPage = (what: My): string => list({ my: what });
+/** Before the # of a shared list: list-link.ts puts the songs behind it */
+export const SHARED = list({ shared: "list" });
 
-/** null: the start view. A number that is no number becomes NaN, which no song has. */
+/** What the visitor's own pages are called in an address. Anything else is the overview. */
+const mine = (word: string): My => (/^(likes|lately|numbers|taste|bring|(mix|list)-\d{1,9})$/.test(word) ? (word as My) : "songs");
+/** The number at the end of mix-2 or list-7. NaN for the other pages */
+export const numberOf = (what: My): number => Number(what.split("-")[1]);
+
+/** null: the start view. A number that is no number becomes NaN, which no song and no list has. */
 export function asked({ pathname, search }: { pathname: string; search: string }): Asked {
   const page = /^\/song\/(?:.*-)?(\d+)$/.exec(pathname);
   if (page) return { song: Number(page[1]) };
   const words = new URLSearchParams(search);
-  const [song, language, singer, film] = ["song", "language", "singer", "film"].map((word) => words.get(word));
+  const [song, language, singer, film, best, chart, my, shared] = ["song", "language", "singer", "film", "best", "chart", "my", "shared"].map((word) => words.get(word));
   if (song) return { song: Number(song) };
   if (language) return { language };
   if (singer) return { singer };
   if (film) return { film, of: Number(words.get("of")) };
+  if (best) {
+    const [, code = "", decade] = /^([a-z]+)-(\d{4})$/.exec(best) ?? [];
+    return { best: { language: code, decade: Number(decade) } };
+  }
+  if (chart === "india") return { chart: true };
+  if (my) return { my: mine(my) };
+  if (shared === "list") return { shared: true };
   return null;
 }
