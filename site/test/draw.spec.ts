@@ -1,7 +1,7 @@
 // The pages that are drawn while the site is built. Section 7.3 of HANDOVER.md.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { drawShared, drawSong, drawStart, drawText } from "../src/draw.tsx";
+import { drawSong, drawStart, drawText } from "../src/draw.tsx";
 import { openLibrary } from "../src/library.ts";
 import type { Ready } from "../src/page.ts";
 import type { Next } from "../src/rank.ts";
@@ -24,7 +24,7 @@ describe("the page of a song", async () => {
     expect(html.match(/<title>/g)).toHaveLength(1);
     expect(html.match(/og:title/g)).toHaveLength(1);
   });
-  it("stays out of search engines for now, as shared lists do, and the start page does not", () => {
+  it("stays out of search engines for now, and only the song pages do", () => {
     expect(says(html, "robots")).toBe("noindex");
     expect(says(drawStart(shell, lib), "robots")).toBeUndefined();
   });
@@ -56,21 +56,6 @@ describe("the page of a song", async () => {
     const { view } = ready(html);
     expect(view.at === "song" && view.song.facts).toMatchObject({ title: "</script><img src=x>\"$&$'", singers: ["<b>Asha</b>", "Music Man"] });
   });
-});
-
-it("the page for shared lists has a plain name and picture, and tells no address, because that would be one without the list", async () => {
-  const lib = await small();
-  const { address, html } = drawShared(shell, lib);
-  expect(address).toBe("/list");
-  expect(html).toContain("<title>A shared list | Song Next Door</title>");
-  expect(["og:title", "og:description", "og:url", "robots"].map((name) => says(html, name))).toEqual(["A list of songs for you", "Somebody shared a list of songs with you. Open the link to see them.", undefined, "noindex"]);
-  expect(html.match(/<title>|og:title/g)).toHaveLength(2);
-  expect(html).toContain("<!--sharing picture-->"); // the build has filled it before: see tools/pages.ts
-  expect(html).toMatch(/<p class="notice" role="status">Loading songs…<\/p>/);
-  expect(ready(html)).toEqual({ version: FILE.version, view: { at: "waiting", chart: false }, cards: [] });
-  // The rest of the page is that of the start page: the same scripts, fonts and styles
-  const files = (page: string) => page.match(/<(?:script|link)\b[^>]*>/g);
-  expect(files(html)).toEqual(files(drawStart(shell, lib)));
 });
 
 it("the start page is complete before any script runs", async () => {

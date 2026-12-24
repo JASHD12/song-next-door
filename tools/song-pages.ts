@@ -1,4 +1,4 @@
-// Draws the pages of the site, one for every song and one for shared lists among them, right after Vite has built it: see site/src/draw.tsx.
+// Draws the pages of the site, one for every song among them, right after Vite has built it: see site/src/draw.tsx.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type Plugin, runnerImport } from "vite";
@@ -19,7 +19,7 @@ export function songPages(root: string, { address, clips, full }: Choices): Plug
       const from = performance.now();
       // The pages are drawn by the same code as in the browser.
       const load = async (file: string) => (await runnerImport<any>(path.join(root, "src", file), { configFile: false, root, define, logLevel: "error" })).module;
-      const { drawStart, drawShared, drawSong, drawText, openLibrary } = await load("draw.tsx");
+      const { drawStart, drawSong, drawText, openLibrary } = await load("draw.tsx");
       const read = (file: string) => JSON.parse(readFileSync(path.join(out, "data", file), "utf8"));
       const { version } = read("version.json");
       const file = read(`${version}/songs.json`);
@@ -34,8 +34,6 @@ export function songPages(root: string, { address, clips, full }: Choices): Plug
       const start = path.join(out, "index.html");
       const shell = readFileSync(start, "utf8");
       writeFileSync(start, drawStart(shell, lib));
-      const shared = drawShared(shell, lib);
-      writeFileSync(path.join(out, `${shared.address}.html`), shared.html);
       mkdirSync(path.join(out, "song"));
       for (let row = 0; row < file.songs.length; row++) {
         const page = drawSong(shell, lib, row, address);

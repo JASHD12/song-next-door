@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { asLines, asTable, decoded, FITS, match, readList, readSongs } from "../src/bring.ts";
 import { type Library, openLibrary } from "../src/library.ts";
+import { baseTitle } from "../src/rank.ts";
 import type { SongFile } from "../src/types.ts";
 
 const data = new URL("../public/data/", import.meta.url);
@@ -107,6 +108,25 @@ describe("finding the songs", () => {
     }
   });
 
+  it("asks when a word begins with another letter: that is another word and no slip", async () => {
+    const titled = (title: string, by: string) => file.songs.filter(([, name, , singers]) => name === title && singers.some((k) => file.singers[k] === by));
+    for (const [asked, by, ours] of [["Raatein", "Mitraz", "Baatein"], ["Lagaan", "Rawal", "Magan"], ["Kisi Ki Muskurahaton Pe", "Mukesh", "Kisi Ki Muskurahaton Se"], ["Billionaire", "Yo Yo Honey Singh", "Millionaire"], ["Ale Ale", "A. R. Rahman", "Nallai Allai"]] as const) {
+      const [song] = titled(ours, by);
+      const few = await openLibrary({ ...file, songs: titled(ours, by) });
+      const [found] = await match(few, readSongs(`${asked} - ${by}`));
+      expect([asked, song !== undefined, found?.sure, found?.rows]).toEqual([asked, true, false, [0]]);
+    }
+    for (const line of ["Tum Hi o - Arijit Singh", "Tum iH Ho - Arijit Singh", "TumH i Ho - Arijit Singh", "Tumhi Hoo - Arijit Singh"]) expect(await first(line), line).toBe(TUM_HI_HO);
+  });
+
+  it("knows a version from a name, and a live recording from an unplugged one", async () => {
+    const kind = async (text: string) => (await find(text)).map(([sure]) => sure);
+    // Its film is "Batla House", and that is no house mix.
+    expect(await kind("O Saki Saki - Neha Kakkar\nO Saki Saki (Remix) - Neha Kakkar")).toEqual(["sure", "unsure"]);
+    expect(await kind("Khamoshiyan (Unplugged) - Arijit Singh\nKhamoshiyan (Live) - Arijit Singh")).toEqual(["sure", "unsure"]);
+    expect(await kind("Ishq De Fanniyar - Radio Edit - Jyotica Tangri\nIshq De Fanniyar - Radio Edit (Remix) - Jyotica Tangri")).toEqual(["sure", "unsure"]);
+  });
+
   it("does not make up a song", async () => {
     for (const line of ["Xqzt Wvvk - Nobody", "<script>alert(1)</script>", "=SUM(A1:A9)", "Arijit Singh", "Tu Kahan Hai Meri Jaan Kal Tak - Shreya Ghoshal"]) expect(await first(line), line).not.toEqual(expect.any(Number));
     expect(await match(lib, [])).toEqual([]);
@@ -148,7 +168,7 @@ describe("finding the songs", () => {
     "as the name of a video": (s) => `${s.title} | ${s.film} | ${s.singers.join(", ")} | Official Video | 4K`,
   };
   const listOf = (way: string, all = songs) => (way === "as a table" ? "Track Name,Artist Name(s),Album Name\n" : "") + all.map((song, i) => WAYS[way]?.(song, i)).join("\n");
-  async function measure(where: Library, want: (song: One) => number | null, text: string, all = songs) {
+  async function measure(where: Library, want: (song: One, found: number) => number | null, text: string, all = songs) {
     const asked = readSongs(text);
     expect(asked).toHaveLength(all.length);
     const n = { right: 0, unsure: 0, wrong: 0, missing: 0 };
@@ -157,7 +177,7 @@ describe("finding the songs", () => {
       const song = all[i];
       if (row === undefined) n.missing++;
       else if (!sure) n.unsure++;
-      else if (song && where.shop.song(row).id === want(song)) n.right++;
+      else if (song && where.shop.song(row).id === want(song, row)) n.right++;
       else {
         n.wrong++;
         if (process.env.MEASURE) console.log("wrong:", asked[i], "=>", where.shop.song(row).title, where.places.films[where.shop.song(row).film]);
@@ -190,10 +210,18 @@ describe("finding the songs", () => {
 
   it("takes no original for its remix, cover, live version or version in another language", async () => {
     const plain = songs.filter(({ title }) => !/mix|mashup|version|live|lo-?fi|male|unplugged|acoustic|theme|instrumental|reprise|score|intro/i.test(title));
-    for (const version of ["(Remix)", "- Lofi Flip", "(Live)", "(Nepali Version)", "(Reprise)", "(Female Version)", "(Cover by Some Body)", "(Instrumental)", "(DJ Some Body)", "(Slowed + Reverb)", "Remix"]) {
-      const n = await measure(lib, () => null, plain.map((song) => `${song.title} ${version} - ${main(song)}`).join("\n"), plain);
+    // The word that our own title must say as well. None for "Some Body", of whom we have nothing.
+    const versions: [string, RegExp | null][] = [["(Remix)", /\bremix\b/i], ["- Lofi Flip", /\blo-?fi\b/i], ["(Live)", /\blive\b/i], ["(Nepali Version)", /\bnepali\b/i], ["(Reprise)", /\breprise\b/i], ["(Female Version)", /\bfemale\b/i],
+      ["(Cover by Some Body)", null], ["(Instrumental)", /\binstrumental\b/i], ["(DJ Some Body)", null], ["(Slowed + Reverb)", /\bslowed\b/i], ["Remix", /\bremix\b/i]];
+    for (const [version, word] of versions) {
+      // Some of these versions are truly in our library: "Aye Khuda (Remix)". Then it is right to take that one, with the same title, the same singer and the same word.
+      const truly = (song: One, row: number) => {
+        const { id, title, singers } = lib.shop.song(row);
+        return word?.test(title) && baseTitle(title) === baseTitle(song.title) && singers.some((k) => lib.places.singers[k] === main(song)) ? id : null;
+      };
+      const n = await measure(lib, truly, plain.map((song) => `${song.title} ${version} - ${main(song)}`).join("\n"), plain);
       if (process.env.MEASURE) console.log(version, n);
-      // Those few are named after a singer or stand on an album that says the same: "Muntazir (Live)" from Coke Studio.
+      // The few others stand on an album that says the same, "Muntazir (Live)" from Coke Studio, or are a remix with another name: "- Jhankar".
       expect(n.wrong, version).toBeLessThan(5);
     }
   });
