@@ -179,6 +179,8 @@ const board = (page) => page.locator(".board");
 const APPLE = 'img[src*="mzstatic"], .badge, .clip, .courtesy';
 /** The parts of the page that are there before Apple answers */
 const LASTING = ".board, .board h1, .board .facts, .board .choices button, .card, .card h3, .card .cover, .card .facts, .card .reason, .card .choices button, .more, .foot";
+/** The numbers at Apple of the cards that dealt() names. Nobody asks Apple about a number of our own (900001 to 999999), and any long walk can meet such a song. */
+const atApple = (cardIds) => cardIds.map((id) => songAt(Number(id.replace("song-", ""))).id).filter((id) => id <= 900_000 || id >= 1_000_000);
 /** Waits until Apple's answer for the song on screen and all cards is on the page. A song with a number of our own (900001 to 999999) never gets one: the random card may be such a song. */
 const covered = (page, songs = 6) => page.waitForFunction((n) => {
   const all = [...document.querySelectorAll(".board, .card:not(.empty)")];
@@ -934,7 +936,7 @@ async function pageTests() {
     await page.clock.fastForward(61_000);
     await covered(page, 2);
     assert.equal(lookups(calls).length, 16);
-    const last = now.map((id) => songAt(Number(id.replace("song-", ""))).id); // it may be fewer than five after so many
+    const last = atApple(now); // it may be fewer than five after so many
     assert.deepEqual(lookups(calls)[15].slice(-last.length), last);
   });
 
@@ -1177,7 +1179,7 @@ async function fullSongTests() {
     await dock(page).getByRole("button", { name: "Close" }).dispatchEvent("click");
     await covered(page);
     assert.deepEqual([await panel(page).count(), await dock(page).count(), await page.locator("iframe").count()], [0, 0, 0]);
-    assert.deepEqual(lookups(calls).at(-1).slice(-now.length), now.map((id) => songAt(Number(id.replace("song-", ""))).id));
+    assert.deepEqual(lookups(calls).at(-1).slice(-atApple(now).length), atApple(now));
     assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--dock")), "");
   }, on);
 
