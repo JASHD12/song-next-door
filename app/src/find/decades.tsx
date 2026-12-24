@@ -8,7 +8,7 @@ import { LANGUAGES } from "../data.ts";
 import { bestOf, openList } from "../go.ts";
 import { Button } from "../parts/button.tsx";
 import { chosenLanguages, OWN_NAMES } from "../parts/languages.tsx";
-import { PAD } from "../parts/theme.ts";
+import { GAP, PAD } from "../parts/theme.ts";
 import { Heading } from "../parts/words.tsx";
 import { asked, COLOURS, decadesOf, languageName, type Library } from "../shared.ts";
 import { FIND, HOME, WORDS } from "../texts.ts";
@@ -31,7 +31,7 @@ export function Decades() {
   return (
     <>
       <Heading level={2} style={styles.title}>{FIND.back}</Heading>
-      {streets.map(({ code, places }) => <Doors key={code} places={places} low />)}
+      <View style={styles.streets}>{streets.map(({ code, places }) => <Doors key={code} places={places} low />)}</View>
     </>
   );
 }
@@ -90,5 +90,6 @@ export const DecadeRow = memo(function DecadeRow({ lib, code, decade }: { lib: L
 
 const styles = StyleSheet.create({
   title: { paddingHorizontal: PAD, paddingTop: 16, paddingBottom: 8 },
+  streets: { gap: GAP },
   row: { gap: 8, paddingHorizontal: PAD, paddingVertical: 10 },
 });

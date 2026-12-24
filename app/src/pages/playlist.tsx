@@ -4,6 +4,7 @@ import { memo, type ReactNode, useCallback, useEffect, useRef, useState } from "
 import { Pressable, Text, TextInput, type TextInputInstance, View } from "react-native";
 import { useApp } from "../app-context.tsx";
 import type { Kept, Playlist } from "../contracts.ts";
+import { SuggestedSongs } from "../find/suggest.tsx";
 import { Button, IconButton } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { Panel } from "../parts/panel.tsx";
@@ -102,6 +103,8 @@ export function PlaylistPage() {
   const count = list?.songs.length ?? 0;
   const row = useCallback((song: Kept, place: number) => <EditRow song={song} place={place} last={place === count - 1} marked={song.key === marked} step={step} takeOut={takeOut} />, [count, marked, step, takeOut]);
 
+  const foot = list ? (near: boolean) => <SuggestedSongs playlist={id} songs={list.songs} near={near} /> : undefined;
+
   if (list === null) return <Screen title={WORDS.playlist} back><Nothing text={PLAYLIST.lost} way={PLAYLIST.toLibrary} onPress={toLibrary} /></Screen>;
 
   const wall = wallOf(id);
@@ -121,7 +124,7 @@ export function PlaylistPage() {
 
   return (
     <Screen title="" back head="wall" wall={wall} scroll={false}>
-      <SavedSongs title={list?.playlist.name ?? ""} wall={wall} songs={list?.songs} from="playlist" empty={PLAYLIST.empty} play extra={extra} row={editing ? row : undefined}>
+      <SavedSongs title={list?.playlist.name ?? ""} wall={wall} songs={list?.songs} from="playlist" empty={PLAYLIST.empty} play extra={extra} row={editing ? row : undefined} foot={foot}>
         {!list ? null : editing ? (
           <>
             <Button kind="wall" wall={wall} icon="edit" label={PLAYLIST.rename} onPress={() => open("name")} style={FOOT} />
