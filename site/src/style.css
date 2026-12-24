@@ -379,7 +379,23 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* ---- From here on each part of the site has a block of its own, between the two lines with its name ---- */
 
 /* <wmine> */
-
+/* "Liked", for the song on screen and on a card whose song was liked before: it looks as after a tap on the card's Like */
+.wall .choices > .had { background: var(--on-wall); color: var(--wall); }
+/* "Keep this on your phone?" It is the site that speaks, so it is yellow. Above the dock, and never over it */
+.keep { position: fixed; z-index: 1; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock)); padding: .75rem var(--pad); overflow-y: auto; border-top: 3px solid var(--ink); background: var(--yellow); color: var(--on-yellow); }
+.keep h2 { padding: 0; font-size: 1.4rem; }
+.keep p { margin-block: .3rem .75rem; }
+/* Both answers look the same */
+.keep .button { flex: 1 1 0; padding-inline: .5rem; border-color: currentcolor; background: none; white-space: nowrap; }
+.keep :focus-visible { outline-color: var(--on-yellow); }
+/* The page can still be scrolled to its end, and the keyboard does not lead under the question */
+html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
+#app:has(.keep) { padding-bottom: calc(var(--dock) + 13rem); }
+/* One thing at a time: it waits until the sheet is closed */
+:root:has(dialog[open]) .keep { visibility: hidden; }
+@media (min-width: 44rem) {
+  .keep { inset: auto 1rem max(1rem, calc(var(--dock) + .5rem)) auto; width: calc(480px + 6px); max-height: calc(100dvh - var(--dock) - 1.5rem); padding: 1rem 1.25rem 1.25rem; border: 3px solid var(--ink); box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .35); }
+}
 /* </wmine> */
 
 /* <wyour> */
