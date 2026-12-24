@@ -9,8 +9,6 @@ export type Asked =
   | { language: string }
   | { singer: string }
   | { film: string; of: number }
-  /** Every song that a search finds */
-  | { find: string }
   /** The best-known songs of a language, by its code in songs.json, from ten years: 1990 is 1990 to 1999 */
   | { best: { language: string; decade: number } }
   /** The songs of Apple's India chart that our own server knows */
@@ -30,9 +28,6 @@ const list = (what: Record<string, string>) => `/?${new URLSearchParams(what)}`;
 export const languageList = (name: string): string => list({ language: name });
 export const singerList = (name: string): string => list({ singer: name });
 export const filmList = (name: string, song: number): string => list({ film: name, of: String(song) });
-/** Longer than any title that people type. A search takes longer with every word, and a link may bring any text */
-export const LONGEST = 100;
-export const findList = (text: string): string => list({ find: text.trim().slice(0, LONGEST) });
 /** language: its code in songs.json. decade: its first year */
 export const bestList = (language: string, decade: number): string => list({ best: `${language}-${decade}` });
 export const chartList = list({ chart: "india" });
@@ -50,12 +45,11 @@ export function asked({ pathname, search }: { pathname: string; search: string }
   const page = /^\/song\/(?:.*-)?(\d+)$/.exec(pathname);
   if (page) return { song: Number(page[1]) };
   const words = new URLSearchParams(search);
-  const [song, language, singer, film, find, best, chart, my, shared] = ["song", "language", "singer", "film", "find", "best", "chart", "my", "shared"].map((word) => words.get(word));
+  const [song, language, singer, film, best, chart, my, shared] = ["song", "language", "singer", "film", "best", "chart", "my", "shared"].map((word) => words.get(word));
   if (song) return { song: Number(song) };
   if (language) return { language };
   if (singer) return { singer };
   if (film) return { film, of: Number(words.get("of")) };
-  if (find) return { find: find.slice(0, LONGEST) };
   if (best) {
     const [, code = "", decade] = /^([a-z]+)-(\d{4})$/.exec(best) ?? [];
     return { best: { language: code, decade: Number(decade) } };
