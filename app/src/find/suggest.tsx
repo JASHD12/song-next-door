@@ -16,8 +16,8 @@ import { FIND } from "../texts.ts";
 
 /** Milliseconds. After "Add" another song stands under the thumb. A tap that comes so soon is a second one for the song that was added */
 const QUICK = 600;
-/** The height of a line with a title and two lines of facts, at the usual size of text */
-const LINE = 74;
+/** The height of a row with its title, a singer and two lines for the reason, at the usual size of text. Nearly all of them fit, so that a new song in a place moves none of the others */
+const LINE = 92;
 
 /** What stands under a playlist, for as long as the app runs: whoever comes back finds the same songs */
 interface Under { five: Suggested; /** Rows, newest first */ likes: number[]; skips: number[]; history: number[]; chosen: string[] }
@@ -126,11 +126,10 @@ function Five({ app, lib, playlist, songs }: { app: App; lib: Library; playlist:
       {state !== "open" && <View style={{ minHeight: FIVE * least }}><Body accessibilityLiveRegion="polite" style={styles.words}>{FIND.looking}</Body></View>}
       {shown.map((pick, place) => {
         const song = app.songs.kept(pick.row);
-        const facts = [song.singers[0] ?? "", reasonText(lib, { ...pick, src: "engine" })].filter(Boolean);
         return (
           <View key={place} style={{ minHeight: Math.max(least, heights.current[place] ?? 0), justifyContent: "flex-end" }} onLayout={({ nativeEvent: { layout } }) => { heights.current[place] = Math.max(heights.current[place] ?? 0, layout.height); }}>
             <SongRow
-              song={song} facts={facts} wall={walls[place] ?? 0} onPress={() => openSong(song.key, "playlist")}
+              song={song} facts={song.singers.slice(0, 1)} why={reasonText(lib, { ...pick, src: "engine" })} wall={walls[place] ?? 0} onPress={() => openSong(song.key, "playlist")}
               right={<Button label={FIND.add} says={FIND.addThis(song.title)} onPress={() => add(pick.row, place)} style={styles.add} />}
             />
           </View>
