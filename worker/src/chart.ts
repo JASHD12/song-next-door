@@ -7,7 +7,7 @@ const LOOKUP = "https://itunes.apple.com/lookup?country=IN&id=";
 const AGENT = "song-next-door/1.0"; // Apple's chart answers 400 to a call without a name, and Cloudflare sends none by itself
 const DAY = 86_400_000;
 const KEEP_SONGS = 60 * DAY;
-const KEEP_EVENTS = 180 * DAY;
+const KEEP_TAPS = 180 * DAY;
 const FEWEST = 50; // a chart with fewer usable songs is broken
 const PATIENCE = 15_000;
 const LONGEST = 300;
@@ -85,7 +85,8 @@ export async function daily(env: Env, now = Date.now(), get: Fetch = (address, i
   }
   await env.DB.batch([
     env.DB.prepare("DELETE FROM new_songs WHERE last_seen < ?").bind(now - KEEP_SONGS),
-    env.DB.prepare("DELETE FROM events WHERE at < ?").bind(now - KEEP_EVENTS),
+    env.DB.prepare("DELETE FROM events WHERE at < ?").bind(now - KEEP_TAPS),
+    env.DB.prepare("DELETE FROM wrong_videos WHERE at < ?").bind(now - KEEP_TAPS),
   ]);
   reread();
 }

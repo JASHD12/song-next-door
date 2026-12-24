@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { homeOf } from "../src/event.ts";
+import { homeOf } from "../src/tap.ts";
 import { broken, call, env, freshTables, HOME, rows } from "./tools.ts";
 
 const good = { sid: "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11", kind: "like", from: 1635014240, to: 1073359419, card: 3, src: "engine", version: "37b1fa3af4" };

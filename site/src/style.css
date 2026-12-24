@@ -243,6 +243,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem var(--pad) 0; }
 .panel ul .button { width: 100%; min-height: 3.5rem; padding-inline: .5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.panel .close[aria-disabled="true"] { text-decoration: none; cursor: default; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
 .panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - 3.5rem); border-top: 3px solid var(--ink); } /* the page's top row stays free, for a tap beside it */
@@ -796,7 +797,15 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
 /* </wtaste> */
 
 /* <wresume> */
-
+/* "Where you stopped" on the start view: the song, and what to do with it beside it, or below it on a phone */
+.going > div { display: flex; flex-wrap: wrap; align-items: center; }
+.going .line { flex: 1 1 18rem; width: auto; min-width: 0; }
+.going .line > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.going p { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: .35rem var(--pad) .5rem; }
+.going .button { flex: 1 1 auto; max-width: 22rem; }
+.going .early { visibility: hidden; }
+.going [aria-disabled] { border-color: var(--line); background: var(--soft); color: var(--quiet); }
+@media (min-width: 44rem) { .going p { flex-grow: 0; } }
 /* </wresume> */
 
 /* <wimport> */

@@ -11,7 +11,7 @@ export const HOME = "https://x.test";
 export async function freshTables() {
   reread();
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
-  await env.DB.batch([env.DB.prepare("DELETE FROM events"), env.DB.prepare("DELETE FROM new_songs")]);
+  await env.DB.batch([env.DB.prepare("DELETE FROM events"), env.DB.prepare("DELETE FROM new_songs"), env.DB.prepare("DELETE FROM wrong_videos")]);
 }
 
 export const call = (path: string, init?: RequestInit, with_: Env = env) =>

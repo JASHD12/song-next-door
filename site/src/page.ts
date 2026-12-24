@@ -2,14 +2,16 @@
 // Nothing here draws: app.tsx does, each time changed() is called.
 import { asked, type Asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
-import { type Kind, send } from "./events.ts";
+import { type Kind, send, sendWrong } from "./events.ts";
 import { Files } from "./files.ts";
+import { dealAround, type Going, goesOn, Keeping, type LeftVisit } from "./going-on.ts";
 import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
 import { BEST, type List, listOf, type More, moreOf, type Near, type Times, timesOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
+import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
@@ -95,6 +97,8 @@ export class Page {
   private readonly files = new Files();
   private readonly paint = new Paint();
   private readonly watchers = new Set<() => void>();
+  /** Videos that the visitor called wrong */
+  private readonly wrong = new Set<string>();
   private chart: Promise<void> = Promise.resolve();
   /** Goes up with every change of view, so that a late answer to an earlier one is dropped */
   private turn = 0;
@@ -154,6 +158,7 @@ export class Page {
       return;
     }
     this.songs = "open";
+    this.takeUp(this.lib);
     this.version = this.lib.file.version;
     if (again && !this.early) this.lookAt(0); // the button that was tapped is gone
     this.chart = this.files.chart(this.lib).then((rows) => {
@@ -340,6 +345,20 @@ export class Page {
     this.panel = null; // it has links to other apps, and Apple's covers may not stand beside those
     this.listening?.close();
     this.askApple();
+  }
+
+  /** The visitor says that the video in the dock is not the song. */
+  wrongVideo(song: Shown): void {
+    const video = this.listening?.videoOf(song.row);
+    if (!video || this.wrong.has(video)) return;
+    this.wrong.add(video);
+    sendWrong(song.id, video);
+    this.changed();
+  }
+
+  /** Has the visitor said that? */
+  saidWrong(song: Shown): boolean {
+    return this.wrong.has(this.listening?.videoOf(song.row) ?? "");
   }
 
   /** Opens the panel of other apps, which stops a clip. null closes it. */
@@ -542,7 +561,51 @@ export class Page {
   // </wtaste>
 
   // <wresume>
+  /** Where an earlier visit stopped, until the visitor says "Not now" or plays something in the dock */
+  stopped: Going | null = null;
 
+  /** Once the songs are there: the visit of before goes on if it is not long ago, and from now on the page keeps where the visitor is. */
+  private takeUp(lib: Library): void {
+    const { listening, own } = this;
+    if (!own) return;
+    this.stopped = own.mine.going ?? null;
+    const visit = this.stopped?.visit;
+    if (visit && goesOn(visit)) this.resume(visit);
+    const song = (row: number) => {
+      const { id, title, singer } = saved({ id: lib.shop.song(row).id, facts: factsOf(lib, row) });
+      return { id, title, singer };
+    };
+    const keeping = new Keeping(own, song, this.memory.visit);
+    this.watch(() => {
+      // A queue whose notice is not answered has not begun. Whoever says "Not now" there still finds the old one the next time.
+      const queue = listening && !listening.asks ? listening.queue : EMPTY;
+      if (queue !== EMPTY || own.mine.may !== "yes") this.stopped = null;
+      keeping.look(queue, this.memory.visit);
+    });
+  }
+
+  /** Our picks count the songs of that visit again, before those of this one. */
+  resume(visit: LeftVisit | null | undefined): void {
+    if (!this.lib || !visit) return;
+    const before = rowsOf(this.lib, visit.songs).filter((row) => !this.memory.visit.includes(row));
+    if (before.length) this.memory = { ...this.memory, visit: [...before, ...this.memory.visit] };
+  }
+
+  /** The dock opens with the queue of before. After a tap only, and YouTube's notice comes first if it was never answered. */
+  goOn(queue: Queue): void {
+    // As with full(): nothing from Apple while the dock is open.
+    this.player?.stop();
+    this.apple?.want([]);
+    this.panel = null;
+    this.listening?.goOn(queue);
+  }
+
+  /** "Not now": the start view offers it no more, until something new is kept. The visit still counts for our picks. */
+  notNow(): void {
+    this.stopped = null;
+    const visit = this.own?.mine.going?.visit;
+    this.own?.leave({ queue: null, visit: visit ? { ...visit, quiet: true } : null });
+  }
   // </wresume>
 
   // <wimport>
@@ -613,7 +676,8 @@ export class Page {
         return this.changed();
       }
     }
-    const { cards, memory } = deal(lib.shop, this.memory);
+    // The first card came with the page, for the song on screen alone. It stays, also when an earlier visit goes on: see going-on.ts.
+    const { cards, memory } = (this.early && this.memory.visit.length > 1 ? dealAround : deal)(lib.shop, this.memory);
     this.memory = memory;
     const [before] = this.early ? this.cards : [];
     this.cards = dealt(lib, this.paint, onScreen, cards);

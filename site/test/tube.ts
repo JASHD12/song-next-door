@@ -79,9 +79,20 @@ export function shut(l: Listening): void {
 }
 export const toCome = (l: Listening) => l.queue.songs.slice(l.queue.at + 1).map((e) => e.row);
 
+/** The tabs of the browser: each hears what the others say, at once. */
+const tabs = new Set<Tab>();
+class Tab {
+  onmessage: ((e: { data: unknown }) => void) | null = null;
+  constructor(readonly name: string) { tabs.add(this); }
+  postMessage(data: unknown) { for (const tab of tabs) if (tab !== this && tab.name === this.name) tab.onmessage?.({ data }); }
+  close() { tabs.delete(this); }
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2026-12-24T22:00:00+05:30") });
   looks.clear();
+  tabs.clear();
+  vi.stubGlobal("BroadcastChannel", Tab);
   Object.assign(yt, { tubes: 0, slow: false, late: false, hidden: false, heard: [] });
   yt.after = async (_, without, most) => Array.from({ length: 50 }, (_, i) => 50 + i).filter((row) => !without.includes(row)).slice(0, most).map(pick);
   // As YouTube's own script does it (read on 24 December 2026): "var YT" at its top level makes a name that nobody can delete, and

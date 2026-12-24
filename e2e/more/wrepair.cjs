@@ -1,4 +1,4 @@
-// Browser tests 54 and 54b: the reading position in and around the dock, and a tap that comes too quickly. kit has everything that the tests in ../run.cjs use: see the list there.
+// Browser tests 54 to 54d: the reading position in and around the dock, a tap that comes too quickly, the phone's Back, and two tabs. kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
 
 module.exports = async (kit) => {
@@ -108,5 +108,48 @@ module.exports = async (kit) => {
     await search(page).fill("kesariya");
     await tap(results(page).filter({ hasText: "Kesariya" }).first());
     await board(page).locator("button:not([aria-haspopup])", { hasText: "Full song" }).waitFor();
+  }, { ...on, sizes: [SIZES[0]] });
+
+  await test("54c", "the phone's Back closes a panel beside the dock, and nothing else", async ({ page, tap, base }) => {
+    // No test can press the phone's Back. It reaches a page through its CloseWatcher, so that is where this test asks.
+    await page.addInitScript(() => {
+      window.watchers = new Set();
+      window.CloseWatcher = class extends window.CloseWatcher {
+        constructor() { super(); window.watchers.add(this); }
+        destroy() { super.destroy(); window.watchers.delete(this); }
+      };
+    });
+    await openSong({ page, base });
+    await tap(full(board(page)));
+    await agree(page, tap);
+    await page.waitForFunction(() => window.played?.length === 1);
+    const there = page.url();
+    for (const [name, panel] of [["Up next", upNext(page)], ["More", page.locator("dialog.beside")]]) {
+      await tap(button(dock(page), name));
+      await panel.waitFor();
+      assert.equal(await page.evaluate(() => window.watchers.size), 1, name);
+      await page.evaluate(() => [...window.watchers][0].requestClose());
+      await panel.waitFor({ state: "detached" });
+      assert.equal(await page.evaluate(() => window.watchers.size), 0, `${name}: a closed panel still waits for Back`);
+      await inside(page, button(dock(page), name), `${name}, Back`);
+    }
+    assert.deepEqual([page.url(), await begun(page), await page.evaluate(() => window.tube.state)], [there, 1, 1]);
+  }, { ...on, sizes: [SIZES[0]] });
+
+  await test("54d", "a full song that begins in one tab pauses the one in another", async ({ page, context, tap, base }) => {
+    const state = (tab, is) => tab.waitForFunction((n) => window.tube?.state === n, is);
+    await openSong({ page, base });
+    await tap(full(board(page)));
+    await agree(page, tap);
+    await state(page, 1);
+    const other = await context.newPage();
+    await openSong({ page: other, base });
+    await full(board(other)).click();
+    await state(other, 1);
+    await state(page, 2);
+    await page.evaluate(() => { window.tube.at = 40; window.tube.playVideo(); });
+    await state(other, 2);
+    await state(page, 1);
+    await other.close();
   }, { ...on, sizes: [SIZES[0]] });
 };
