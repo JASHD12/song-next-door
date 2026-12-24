@@ -1,7 +1,7 @@
 // The visit: the songs that the next picks are based on. Section 6.6 of HANDOVER-APP.md. What a choice and a skip do to it stands in the
 // website's memory.ts. The website forgets it with every reload. Here it is saved, and there again after a restart.
 import type { Dealt, From, Key, Songs, Store, Visit } from "./contracts.ts";
-import { type Card, choose, deal, type Library, type Memory, NEWEST, NOTHING, skip } from "./shared.ts";
+import { type Card, choose, counting, deal, type Library, type Memory, NOTHING, skip } from "./shared.ts";
 
 export interface VisitNeeds { songs: Songs; store: Store; now: () => number; random: () => number; uuid: () => string }
 
@@ -131,7 +131,7 @@ export class PhoneVisit implements Visit {
       const { songs } = this.needs;
       const { cards, afresh } = this.pick(visit, skips);
       this.memory = { ...this.memory, shown: [...(afresh ? [] : this.memory.shown), ...cards.flatMap((card) => this.idOf(card.row) ?? [])] };
-      const behind = songs.lib ? rowsOf(songs.lib, visit).slice(-NEWEST) : [];
+      const behind = songs.lib ? counting(songs.lib.shop, rowsOf(songs.lib, visit)) : [];
       return { cards, real: behind.every((row) => songs.lib?.shop.next.has(row) && !songs.standIn(row)) };
     });
     this.sets.set(page, set);
@@ -181,7 +181,7 @@ export class PhoneVisit implements Visit {
     // Asking for a list can bring a newer song list, with other rows. Then the lists of those are needed. More than twice would be a fault of the site
     for (let tries = 0; tries < 3; tries++) {
       const lib = await this.library();
-      await songs.next(rowsOf(lib, visit).slice(-NEWEST));
+      await songs.next(counting(lib.shop, rowsOf(lib, visit)));
       if (songs.lib === lib) break;
     }
     return skips;

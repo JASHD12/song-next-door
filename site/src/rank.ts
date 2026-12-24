@@ -87,7 +87,7 @@ export class Shop {
   }
 }
 
-/** No foreign song follows an Indian one. After a foreign song every song may come. */
+/** No foreign song follows an Indian one, and the shipped lists keep to that too. After a foreign song every song may come. */
 const mayFollow = (a: Song, b: Song): boolean => b.language !== WORLD || a.language === WORLD;
 
 /** What the learned clues say about playing b after a. */
@@ -134,16 +134,24 @@ export function fromClues(shop: Shop, song: Song): Next[] {
     .map(([r, points]) => [r, points, why.get(r) ?? GUESS]);
 }
 
+/**
+ * The songs of the visit that bring the next ones, newest last: only their lists are needed. After an Indian song foreign ones do not count,
+ * and after a foreign song Indian ones do not: in the test the others did not help (docs/RESULTS.md).
+ */
+export function counting(shop: Shop, visit: number[]): number[] {
+  const newest = visit.at(-1);
+  if (newest === undefined) return [];
+  const foreign = (row: number) => shop.song(row).language === WORLD;
+  const side = foreign(newest);
+  return visit.filter((row) => foreign(row) === side).slice(-NEWEST);
+}
+
 interface Scored extends Pick { score: number; part: number }
 
 function scores(shop: Shop, visit: number[], skipped: number[]): Scored[] {
   const found = new Map<number, Scored>();
-  const newest = visit.at(-1);
-  if (newest === undefined) return [];
-  const now = shop.song(newest);
-  visit.slice(-FADE.length).reverse().forEach((song, k) => {
+  counting(shop, visit).reverse().forEach((song, k) => {
     for (const [row, points, reason] of shop.next.get(song) ?? []) {
-      if (!mayFollow(now, shop.song(row))) continue;
       const part = (FADE[k] ?? 0) * points;
       const old = found.get(row);
       if (!old) found.set(row, { row, score: part, part, reason, because: song });

@@ -49,12 +49,12 @@ def final_split(listeners: int) -> Split:
 class Lesson:
     """What the methods may know, and nothing else."""
 
-    def __init__(self, plays: Plays, facts: list[dict], singer_language: dict, split: Split, s: Settings, sure: dict | None = None):
+    def __init__(self, plays: Plays, facts: list[dict], singer_language: dict, split: Split, s: Settings, sure: dict | None = None, of: np.ndarray | None = None):
         self.plays = plays.where(split.learners[plays.listener] & (plays.month < split.until))
         self.facts, self.settings, self.split = facts, s, split
         self.recent = listeners_per_song(self.plays, since=split.until - 12)
         self.reach = listeners_per_song(self.plays)
-        self.weight, self.count = pairs(self.plays, s)
+        self.weight, self.count = pairs(self.plays, s, of)
         self.near = normal(self.weight, self.reach, s)
         self.language = lang.guess(facts, self.near, singer_language, sure)
         self.popular = popular(self.recent)[:400].tolist()

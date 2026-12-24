@@ -100,7 +100,7 @@ class Turn:
         talk = {self.before.songs[r].id: lang.CODES.index(self.before.songs[r].language) for r in range(len(self.before.songs))}
         del lesson, site
         sure = {i: WORLD if f.get("foreign") else lang.CODES[talk.get(f.get("apple", 0), lang.CODES.index(""))] for i, f in enumerate(data.facts)}
-        both = evaluate.Lesson(data.both, data.facts, {}, split, Settings(), sure)
+        both = evaluate.Lesson(data.both, data.facts, {}, split, Settings(), sure, of=np.array([bool(f.get("foreign")) for f in data.facts]))
         engine = both.engine()
         # The best known ones among the learners: whom the strangers like is not known.
         chosen = sorted(world_rows(data.facts, 5), key=lambda i: (-engine.reach[i], i))[:foreign]

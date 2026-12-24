@@ -43,7 +43,7 @@ def raw(folder, listeners=5):
 def test_foreign_songs_and_ours_are_told_apart(tmp_path):
     raw(tmp_path)
     ours = songs.load(tmp_path / "listens", {"in1"}, {"arijit singh", "raja"})
-    foreign = world.load(tmp_path, cores=1, log=lambda _: None)
+    foreign = world.load(tmp_path, 5, cores=1, log=lambda _: None)
     plays, facts = songs.build(world.both(ours, foreign), {})
     # Nobody has no country, so nobody knows. Raja without an id is the Indian one. A name with commas stays one name.
     assert {f["title"]: (f["foreign"], f["singers"]) for f in facts} == {
@@ -59,7 +59,7 @@ def test_foreign_songs_and_ours_are_told_apart(tmp_path):
 
 def test_songs_with_few_listeners_are_not_read(tmp_path):
     raw(tmp_path, listeners=4)
-    assert world.load(tmp_path, cores=1, log=lambda _: None).num_rows == 0
+    assert world.load(tmp_path, 5, cores=1, log=lambda _: None).num_rows == 0
 
 
 def test_noises_are_no_songs():
@@ -69,7 +69,7 @@ def test_noises_are_no_songs():
 
 def shop():
     rows = [Song(1, "One", -1, (0,), 2020, "hi"), Song(2, "Two", -1, (1,), 2020, "hi"), Song(3, "Three", -1, (2,), 2020, WORLD), Song(4, "Four", -1, (0,), 2020, WORLD)]
-    lists = {0: [(2, 900, PLAYED), (1, 100, PLAYED)], 1: [(0, 500, PLAYED)], 2: [(3, 900, PLAYED), (0, 400, PLAYED)], 3: [(2, 800, GUESS)]}
+    lists = {0: [(1, 100, PLAYED)], 1: [(0, 500, PLAYED)], 2: [(3, 900, PLAYED), (0, 400, PLAYED)], 3: [(2, 800, GUESS)]}
     return Shop(rows, lists, clues=Factors(1000, [1000], 1000))
 
 
@@ -77,6 +77,8 @@ def test_no_foreign_song_follows_an_indian_one():
     s = shop()
     assert [p.row for p in picks(s, [0])] == [1]
     assert [p.row for p in picks(s, [2, 0])] == [1]  # also not because of the song before
+    assert [p.row for p in picks(s, [1, 2])] == [3, 0]  # the Indian song before does not count
+    assert [p.row for p in picks(s, [1, 2, 0, 3])] == []  # but none of the visit comes again
     assert [p.row for p in picks(s, [2])] == [3, 0]  # the other way round is allowed
     assert {c.row for c in five(s, [0], [], [], 0.5)} == {1}
     # A new song by a singer who has a foreign song on the site, too

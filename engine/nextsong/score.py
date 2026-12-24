@@ -39,7 +39,7 @@ class Settings:
     half_life: float = 0.0  # months after which a play counts half; 0 = old and new plays count the same
 
 
-def _pairs_of_some(plays: Plays, s: Settings, a: int, b: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _pairs_of_some(plays: Plays, s: Settings, of: np.ndarray | None, a: int, b: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Rows a to b, which hold whole listeners: (pair key, weight, different listeners)."""
     size, keys, weights = plays.songs, [], []
     visit, song = plays.visit[a:b], plays.song[a:b]
@@ -48,6 +48,8 @@ def _pairs_of_some(plays: Plays, s: Settings, a: int, b: int) -> tuple[np.ndarra
     fresh = (0.5**age).astype(np.float32)
     for d in range(1, s.window + 1):
         ok = (visit[:-d] == visit[d:]) & (song[:-d] != song[d:])
+        if of is not None:
+            ok &= of[song[:-d]] | of[song[d:]]
         x, y, w, f = song[:-d][ok], song[d:][ok], who[:-d][ok], fresh[:-d][ok] / d
         keys += [w + x * size + y, w + y * size + x]
         weights += [f, f * np.float32(s.back)]
@@ -62,16 +64,29 @@ def _pairs_of_some(plays: Plays, s: Settings, a: int, b: int) -> tuple[np.ndarra
     return pair, np.bincount(back, weights=one).astype(np.float32), np.bincount(back).astype(np.float32)
 
 
-def pairs(plays: Plays, s: Settings) -> tuple[sparse.csr_array, sparse.csr_array]:
-    """(weight w[a, b], number of different listeners behind it)."""
+def _sum(found: list[tuple[np.ndarray, np.ndarray, np.ndarray]]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Adds up the same pairs of several pieces."""
+    pair, back = np.unique(np.concatenate([f[0] for f in found]), return_inverse=True)
+    weight, count = (np.bincount(back, weights=np.concatenate([f[k] for f in found]), minlength=len(pair)).astype(np.float32) for k in (1, 2))
+    return pair, weight, count
+
+
+def pairs(plays: Plays, s: Settings, of: np.ndarray | None = None) -> tuple[sparse.csr_array, sparse.csr_array]:
+    """(weight w[a, b], number of different listeners behind it). of: yes or no per song, then only pairs with such a song."""
     # Whole listeners, about 300,000 plays at a time, on all processor cores.
     starts = np.flatnonzero(np.r_[True, plays.listener[1:] != plays.listener[:-1]])
     cuts = starts[np.r_[True, np.diff(starts // 300_000) > 0]].tolist() + [len(plays.song)]
-    with ThreadPoolExecutor(os.cpu_count()) as team:
-        found = list(team.map(lambda ab: _pairs_of_some(plays, s, *ab), itertools.pairwise(cuts)))
+    found = []
+    with ThreadPoolExecutor(os.cpu_count() if of is None else 2) as team:
+        for some in team.map(lambda ab: _pairs_of_some(plays, s, of, *ab), itertools.pairwise(cuts)):
+            found.append(some)
+            if of is not None and len(found) > 1 and sum(len(f[0]) for f in found[1:]) > 20_000_000:
+                found = [_sum(found)]  # the pieces repeat many pairs: adding up early saves memory
     pair, weight, count = (np.concatenate(x) for x in zip(*found, strict=True))
+    del found
     size = plays.songs
-    where, shape = (pair // size, pair % size), (size, size)
+    where, shape = ((pair // size).astype(np.int32), (pair % size).astype(np.int32)), (size, size)
+    del pair
     w = sparse.coo_array((weight, where), shape=shape).tocsr()
     n = sparse.coo_array((count, where), shape=shape).tocsr()
     w.sum_duplicates()

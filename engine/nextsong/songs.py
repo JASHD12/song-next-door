@@ -111,7 +111,23 @@ def join_versions(raw: list[tuple[str, str, str, str]], weight: np.ndarray, same
     return np.array([join.root(i) for i in range(len(raw))])
 
 
+TEXT = pa.dictionary(pa.int32(), pa.string())
+
+
+def smaller(table: pa.Table) -> pa.Table:
+    """The same table with every different name kept once. With tens of millions of plays this saves gigabytes."""
+    for i, field in enumerate(table.schema):
+        if field.type == pa.string():
+            table = table.set_column(i, field.name, pc.fill_null(table[field.name], "").cast(TEXT))
+    return table
+
+
 def _codes(column: pa.ChunkedArray) -> tuple[np.ndarray, list[str]]:
+    if column.type == TEXT:
+        coded = column.unify_dictionaries().combine_chunks()
+        # Arrow may keep a name twice, so names are numbered anew.
+        names = coded.dictionary.dictionary_encode()
+        return np.asarray(names.indices, dtype=np.int64)[np.asarray(coded.indices)], names.dictionary.to_pylist()
     coded = column.combine_chunks().fill_null("").dictionary_encode()
     return np.asarray(coded.indices, dtype=np.int64), coded.dictionary.to_pylist()
 
@@ -145,7 +161,9 @@ def build(table: pa.Table, same: dict[str, str], key: bytes = b"test") -> tuple[
     # Every different (title, credit, recording id), then the song it belongs to.
     key = (titles * len(credit_text) + credits) * len(id_text) + ids
     kinds, first, kind = np.unique(key, return_index=True, return_inverse=True)
+    del key
     raw = [(title_text[titles[i]], credit_text[credits[i]], id_text[ids[i]], album_text[albums[i]]) for i in first]
+    del credits, ids
     root = join_versions(raw, np.bincount(kind, minlength=len(kinds)), same)
 
     # Order songs by different listeners.
@@ -164,6 +182,7 @@ def build(table: pa.Table, same: dict[str, str], key: bytes = b"test") -> tuple[
     names = {name: i for i, name in enumerate(sorted({f for f, _ in films if f}))}
     film = np.array([names.get(f, -1) for f, _ in films])[album]
     sure = np.array([s for _, s in films])[album]
+    del titles, albums, album, both
 
     facts = describe(song, listener, kind, raw, film, sure, sorted(names), len(roots), same)
     if "foreign" in table.column_names:  # one play under an Indian artist's name is enough to make the song ours, see world.py

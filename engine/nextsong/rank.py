@@ -114,7 +114,7 @@ def factor(a: Song, b: Song, f: Factors) -> float:
 
 
 def may_follow(a: Song, b: Song) -> bool:
-    """No foreign song follows an Indian one. After a foreign song every song may come."""
+    """No foreign song follows an Indian one, and the shipped lists keep to that too. After a foreign song every song may come."""
     return b.language != WORLD or a.language == WORLD
 
 
@@ -149,14 +149,21 @@ def from_clues(shop: Shop, song: Song) -> list[tuple[int, int, int]]:
     return [(row, score[row], why[row]) for row in order if score[row] > 0]
 
 
+def counting(shop: Shop, visit: list[int]) -> list[int]:
+    """The songs of the visit that bring the next ones, newest last. After an Indian song foreign ones do not count, and
+    after a foreign song Indian ones do not: in the test the others did not help (docs/RESULTS.md)."""
+    if not visit:
+        return []
+    side = shop.songs[visit[-1]].language == WORLD
+    return [r for r in visit if (shop.songs[r].language == WORLD) == side][-len(FADE) :]
+
+
 def scores(shop: Shop, visit: list[int], skipped: list[int]) -> dict[int, tuple[float, int, int]]:
     """row -> (score, reason, because). The reason comes from the song that added most."""
     total: dict[int, float] = {}
     lead: dict[int, tuple[float, int, int]] = {}
-    for k, song in enumerate(reversed(visit[-len(FADE) :])):
+    for k, song in enumerate(reversed(counting(shop, visit))):
         for row, points, reason in shop.next.get(song, ()):
-            if not may_follow(shop.songs[visit[-1]], shop.songs[row]):
-                continue
             part = FADE[k] * points
             total[row] = total.get(row, 0.0) + part
             if row not in lead or part > lead[row][0]:

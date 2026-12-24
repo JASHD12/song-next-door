@@ -24,14 +24,14 @@ import pyarrow.parquet as pq
 from .artists import SOUTH_ASIA
 from .choose import Top, countries
 from .search import fold
-from .songs import FIRST, IDS, LAST, READ
+from .songs import FIRST, IDS, LAST, READ, smaller
 from .titles import LISTED, plain, split_title
 
-LEAST = 5  # listeners that a song needs to be read at all
+LEAST = 40  # listeners that a song needs to be read at all. Below this there are 200,000 more songs, too many for the memory
 # Not music, or not for this list: sleep noises, songs for small children, speech
 NOT_SONGS = re.compile(
     r"\b(?:white|brown|pink) noise\b|\brain sounds?\b|\bsleep (?:sounds?|music|aid)\b|\bnature sounds?\b|\basmr\b|\bbinaural\b|\bnursery\b|"
-    r"\bcocomelon\b|\bpinkfong\b|\bbaby shark\b|\bpodcast\b|\baudiobook\b|\bchapter \d+\b|\bepisode \d+\b|\blullab(?:y|ies)\b"
+    r"\bcocomelon\b|\bpinkfong\b|\bbaby shark\b|\bpodcast\b|\baudiobook\b|\bchapter \d+\b|\bepisode \d+\b"
 )
 
 
@@ -122,7 +122,7 @@ def _heard(file: Path) -> tuple[np.ndarray, np.ndarray, int]:
 
 def _chosen(job: tuple[Path, np.ndarray]) -> pa.Table | None:
     found = _read(job[0])
-    return None if found is None else found[0].filter(pa.array(np.isin(found[1], job[1])))
+    return None if found is None else smaller(found[0].filter(pa.array(np.isin(found[1], job[1]))))
 
 
 def _files(raw: Path) -> list[Path]:
@@ -147,14 +147,17 @@ def load(raw: Path, least: int = LEAST, cores: int = 2, log=print) -> pa.Table:
 
 
 def both(ours: pa.Table, foreign: pa.Table) -> pa.Table:
-    """One table for songs.build. The column "foreign" says where a play comes from."""
-    foreign = foreign.select(ours.column_names).cast(ours.schema)
+    """One table for songs.build. The column "foreign" says where a play comes from. Who played nothing of ours is left
+    out, so that songs.build gives every listener the same number with and without the foreign songs."""
+    foreign = foreign.filter(pc.is_in(foreign["user_id"], value_set=pc.unique(ours["user_id"])))
+    ours = smaller(ours)
+    foreign = smaller(foreign).select(ours.column_names)
     return pa.concat_tables([t.append_column("foreign", pa.array(np.full(t.num_rows, yes))) for t, yes in ((ours, False), (foreign, True))])
 
 
 def no_song(fact: dict) -> bool:
     """Noises, songs for small children and speech stay out."""
-    return any(NOT_SONGS.search(plain(text)) for text in (fact["title"], fact["film"], *fact["singers"]))
+    return any(NOT_SONGS.search(plain(text)) for text in (fact["title"], *fact["singers"]))
 
 
 def rows(facts: list[dict], least: int) -> Iterator[int]:
