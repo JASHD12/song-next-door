@@ -158,6 +158,10 @@ it("songs that the visitor takes out do not come back by themselves while the do
   expect(toCome(l)).toEqual([55, 56, 57, 58, 59]);
   l.add(50); // the visitor's own wish counts
   expect(toCome(l)[0]).toBe(50);
+  l.clear();
+  while (toCome(l).length) l.remove(1);
+  await soon();
+  expect(toCome(l)).toEqual([60, 61, 62, 63, 64]);
   shut(l);
   start(l, 2);
   await soon();
