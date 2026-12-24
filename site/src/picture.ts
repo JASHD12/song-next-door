@@ -14,8 +14,14 @@ export const YELLOW = "#ffc31f";
 /** Between two houses, and from the edge of a house to its words */
 const GAP = 8;
 const PAD = 40;
-const TOP = 330;
+const TOP = 190;
 const FOOT = 150;
+/** The width of a door */
+const DOOR = 48;
+/** The height of a singer or a film with its number */
+const NAME_LINE = 62;
+/** The least height of a language with its bar */
+const BAR = 50;
 /** Letters that the font of our titles does not have come from the device, which knows how to join them */
 const POSTER = "Anek, Until, system-ui, sans-serif";
 const PLAIN = "system-ui, sans-serif";
@@ -23,8 +29,12 @@ const PLAIN = "system-ui, sans-serif";
 const STRETCH = ["expanded", "normal", "condensed"];
 const poster = (size: number, stretch = "normal") => `800 ${stretch} ${size}px ${POSTER}`;
 
-/** The street from top to bottom: two houses side by side, or one alone. The number says how high the row is, compared with the others. */
-const STREET: [high: number, ...Fact["about"][]][] = [[1, "songs", "months"], [1.5, "singers"], [1.6, "languages", "decades"], [1.3, "films"], [1.1, "oldest", "newest"], [0.8, "lists"]];
+/** A line above the large words, a line below them, and the least height of the large words themselves */
+const OVER = 42;
+const UNDER = 39;
+const BIG = 90;
+/** The street from top to bottom: two houses side by side, or one alone */
+const STREET: Fact["about"][][] = [["songs", "months"], ["singers"], ["languages", "decades"], ["films"], ["oldest", "newest"], ["lists"]];
 
 /** All ways to break the words into so many lines, the best one: its longest line is the shortest. */
 function broken(words: string[], lines: number, width: (text: string) => number): { lines: string[]; widest: number } {
@@ -62,19 +72,20 @@ function paint(pen: Pen, text: string, x: number, y: number, width: number, heig
   return best.lines.length * line * best.size;
 }
 
-/** Plain words in lines of this width, two at most. Returns their height. */
-function write(pen: Pen, text: string, x: number, y: number, width: number, size: number, weight = 600): number {
-  pen.font = `${weight} ${size}px ${PLAIN}`;
-  const words = text.split(" ");
+/** Plain words in lines of this width, two at most */
+function wrapped(pen: Pen, text: string, width: number, size: number): string[] {
+  pen.font = `600 ${size}px ${PLAIN}`;
   const lines: string[] = [""];
-  for (const word of words) {
+  for (const word of text.split(" ")) {
     const longer = `${lines.at(-1)} ${word}`.trim();
     if (pen.measureText(longer).width <= width || !lines.at(-1)) lines[lines.length - 1] = longer;
     else lines.push(word);
   }
-  const shown = lines.length > 2 ? [lines[0]!, cut(pen, lines.slice(1).join(" "), width)] : lines;
-  shown.forEach((line, i) => pen.fillText(cut(pen, line, width), x, y + (i * 1.3 + 1) * size));
-  return shown.length * 1.3 * size;
+  return [lines[0]!, ...(lines.length > 1 ? [lines.slice(1).join(" ")] : [])].map((line) => cut(pen, line, width));
+}
+function write(pen: Pen, lines: string[], x: number, y: number, size: number): void {
+  pen.font = `600 ${size}px ${PLAIN}`;
+  lines.forEach((line, i) => pen.fillText(line, x, y + (i * 1.3 + 1) * size));
 }
 
 /** The text, or its beginning if it is too long */
@@ -99,13 +110,12 @@ function door(pen: Pen, x: number, y: number, size: number, foot: string): void 
   pen.restore();
 }
 
-/** Singers or films with their numbers, as many as there is room for */
-function names(pen: Pen, all: Fact["names"], x: number, y: number, width: number, height: number, foot: string): void {
-  const high = 62;
-  all.slice(0, Math.floor(height / high)).forEach(({ name, songs }, i) => {
-    const top = y + i * high;
+/** Singers or films with their numbers */
+function names(pen: Pen, all: Fact["names"], x: number, y: number, width: number, foot: string): void {
+  all.forEach(({ name, songs }, i) => {
+    const top = y + i * NAME_LINE;
     pen.fillStyle = foot;
-    pen.fillRect(x - PAD, top, width + 2 * PAD, high - GAP / 2);
+    pen.fillRect(x - PAD, top, width + 2 * PAD, NAME_LINE - GAP / 2);
     pen.fillStyle = INK;
     pen.font = `600 32px ${PLAIN}`;
     pen.fillText(cut(pen, name, width - 100), x, top + 41);
@@ -119,15 +129,17 @@ function names(pen: Pen, all: Fact["names"], x: number, y: number, width: number
 /** Each language in its own letters, with a bar */
 function tongues(pen: Pen, bars: Fact["bars"], x: number, y: number, width: number, height: number, wall: string): void {
   const most = Math.max(...bars.map(({ songs }) => songs));
-  const all = bars.slice(0, Math.max(1, Math.min(6, Math.floor(height / 58))));
-  const high = Math.min(84, height / all.length);
+  const room = Math.max(2, Math.floor(height / BAR));
+  // If there is no room for all, the last line says how many more there are.
+  const all = bars.length > room ? bars.slice(0, room - 1) : bars;
+  const high = Math.min(80, height / (all.length < bars.length ? all.length + 1 : all.length));
+  if (all.length < bars.length) write(pen, [`and ${bars.length - all.length} more`], x, y + all.length * high + 4, 30);
   all.forEach(({ key, name, songs }, i) => {
     const top = y + i * high;
     pen.fillStyle = INK;
     pen.font = `700 34px ${PLAIN}`;
     pen.fillText(cut(pen, OWN[key] ?? name, 170), x, top + high / 2 + 12);
-    const room = width - 185;
-    const long = Math.max(74, (room * songs) / most);
+    const long = Math.max(74, ((width - 185) * songs) / most);
     pen.fillRect(x + 185, top + 4, long, high - 10);
     pen.fillStyle = wall;
     pen.textAlign = "end";
@@ -165,7 +177,8 @@ function decades(pen: Pen, bars: Fact["bars"], x: number, y: number, width: numb
   });
 }
 
-function house(pen: Pen, fact: Fact, colour: number, x: number, y: number, width: number, height: number): void {
+/** named: so many singers or films may stand below the large words */
+function house(pen: Pen, fact: Fact, colour: number, x: number, y: number, width: number, height: number, named: number): void {
   const [wall, foot] = WALLS[colour % WALLS.length]!;
   pen.save();
   pen.beginPath();
@@ -175,23 +188,41 @@ function house(pen: Pen, fact: Fact, colour: number, x: number, y: number, width
   pen.fillRect(x, y, width, height);
   pen.fillStyle = INK;
   const [left, room] = [x + PAD, width - 2 * PAD];
-  let top = y + 26;
-  top += write(pen, fact.over, left, top, room, 32) + 12;
-  const drawn = fact.about === "languages" || fact.about === "decades" ? fact.bars : [];
-  const under = drawn.length ? "" : fact.under;
-  const rows = drawn.length ? [] : fact.names;
-  // The large words get about half of the wall if something else stands on it, too.
+  const over = wrapped(pen, fact.over, room, 32);
+  write(pen, over, left, y + 24, 32);
+  let top = y + 24 + over.length * OVER + 10;
   const end = y + height;
-  const line = under ? 104 : 24;
-  const list = Math.min(rows.length, Math.floor((height * 0.42) / 62)) * 62;
-  const big = drawn.length ? (end - top) * 0.3 : end - top - line - list - (list ? 10 : 0);
-  top += paint(pen, fact.big, left, top, room, Math.max(40, big)) + 14;
-  if (drawn.length) return fact.about === "languages" ? tongues(pen, drawn, left, top, room, end - top - 26, wall) : decades(pen, drawn, left, top, room, end - top - 20, wall), pen.restore();
-  const free = list ? 0 : 90;
-  if (under) write(pen, under, left, end - list - line + 4, room - free, 30, 500);
-  if (list) names(pen, rows, left, end - list, room, list, foot);
-  else door(pen, x + width - PAD - 70, end - 105, 70, foot);
+  const { bars } = fact;
+  if (bars.length) {
+    top += paint(pen, fact.big, left, top, room, Math.max(BIG, (end - top) * 0.3)) + 22;
+    if (fact.about === "languages") tongues(pen, bars, left, top, room, end - top - 22, wall);
+    else decades(pen, bars, left, top, room, end - top - 18, wall);
+  } else {
+    // From below: the names, the line above them, and the large words get what is left.
+    const rows = first(fact.names, named);
+    const list = rows.length * NAME_LINE;
+    const under = below(pen, fact, room);
+    const line = end - list - (under.length * UNDER + 24);
+    write(pen, under, left, line, 30);
+    paint(pen, fact.big, left, top, room, (list ? line : Math.min(line, end - 1.5 * DOOR)) - top - 8);
+    if (list) names(pen, rows, left, end - list, room, foot);
+    else door(pen, x + width - PAD - DOOR, end - 1.5 * DOOR, DOOR, foot);
+  }
   pen.restore();
+}
+
+/** The lines below the large words, beside the door. That a song was liked or listed says little to somebody else. */
+const below = (pen: Pen, fact: Fact, width: number): string[] => (fact.about === "songs" ? [] : wrapped(pen, fact.under, width - DOOR - 30, 30));
+
+/** So many names at most. Those with the same number stand there together or not at all. */
+const first = (names: Fact["names"], most: number) => names.slice(0, most).filter(({ songs }) => songs > (names[most]?.songs ?? 0));
+
+/** So high a house must be */
+function need(pen: Pen, fact: Fact, width: number, named: number): number {
+  const front = 24 + OVER + 10 + BIG;
+  if (fact.about === "languages" && fact.bars.length) return front + 44 + Math.min(4, fact.bars.length) * BAR;
+  if (fact.bars.length) return front + 44 + 180;
+  return front + Math.max(below(pen, fact, width - 2 * PAD).length * UNDER + 32, 1.5 * DOOR + 8) + first(fact.names, named).length * NAME_LINE;
 }
 
 /** Our name with its house, as at the top of every page */
@@ -235,18 +266,27 @@ export async function picture(all: Fact[]): Promise<File | null> {
   pen.fillStyle = YELLOW;
   pen.fillRect(0, 0, WIDE, TOP);
   pen.fillStyle = INK;
-  paint(pen, "My songs in numbers", PAD, 45, WIDE - 2 * PAD, TOP - 80);
+  paint(pen, "My songs in numbers", PAD, 30, WIDE - 2 * PAD, TOP - 50);
 
-  const rows = STREET.map(([high, ...about]) => ({ high, houses: about.flatMap((what) => all.filter((fact) => fact.about === what)) })).filter(({ houses }) => houses.length);
-  const whole = rows.reduce((sum, { high }) => sum + high, 0);
-  const room = HIGH - TOP - FOOT - GAP * (rows.length + 1);
-  let [y, colour] = [TOP + GAP, 0];
-  for (const { high, houses } of rows) {
-    const height = Math.round((room * high) / whole);
-    const width = (WIDE - GAP * (houses.length - 1)) / houses.length;
-    houses.forEach((fact, i) => house(pen, fact, colour++, i * (width + GAP), y, width, height));
-    y += height + GAP;
+  // As many names as there is room for. If one is still too many, the last row stays away: the large words must stay large.
+  let rows = STREET.map((about) => about.flatMap((what) => all.filter((fact) => fact.about === what))).filter((houses) => houses.length);
+  let named = 4;
+  const wide = (houses: Fact[]) => (WIDE - GAP * (houses.length - 1)) / houses.length;
+  const high = () => rows.map((houses) => Math.max(...houses.map((fact) => need(pen, fact, wide(houses), named))));
+  const room = () => HIGH - TOP - FOOT - GAP * (rows.length + 1);
+  const whole = () => high().reduce((sum, n) => sum + n, 0);
+  while (rows.length > 1 && whole() > room()) {
+    if (named > 1) named--;
+    else rows = rows.slice(0, -1);
   }
+  const more = room() / whole();
+  const heights = high();
+  let [y, colour] = [TOP + GAP, 0];
+  rows.forEach((houses, i) => {
+    const height = i < rows.length - 1 ? Math.round(heights[i]! * more) : HIGH - FOOT - GAP - y;
+    houses.forEach((fact, k) => house(pen, fact, colour++, k * (wide(houses) + GAP), y, wide(houses), height, named));
+    y += height + GAP;
+  });
   brand(pen);
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
   return blob && new File([blob], "my-songs-in-numbers.png", { type: "image/png" });
