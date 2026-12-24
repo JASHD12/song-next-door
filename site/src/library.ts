@@ -1,6 +1,5 @@
 // songs.json, opened: everything that search, picks and the cards need.
 import { addAll, Places } from "./incoming.ts";
-import type { Renumber } from "./moved.ts";
 import { type Next, Shop, type Song } from "./rank.ts";
 import { type Entry, Index } from "./search.ts";
 import type { ChartSong, SongFile } from "./types.ts";
@@ -12,8 +11,6 @@ export interface Library {
   file: SongFile;
   /** Rows that came from the chart of one language, with the code of that language. Other new rows came from the Top 100. */
   charts: Map<number, string>;
-  /** Only on the page, see files.ts: what the visitor kept, under today's numbers */
-  renumber?: Renumber;
 }
 
 const entry = (s: Song, films: string[], singers: string[]): Entry => ({ title: s.title, film: films[s.film] ?? "", singers: s.singers.map((k) => singers[k] ?? "") });
