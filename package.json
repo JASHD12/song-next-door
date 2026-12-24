@@ -9,6 +9,7 @@
     "typecheck": "tsc -p site && tsc -p worker && tsc -p tools",
     "test": "vitest run",
     "build": "vite build",
+    "build-pages": "vite build --mode pages",
     "dryrun": "wrangler deploy --dry-run",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --test-scheduled",
     "e2e": "node e2e/run.cjs",

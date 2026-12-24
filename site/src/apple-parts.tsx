@@ -3,6 +3,7 @@
 // While the dock is open they are gone, because nothing from Apple may stand beside YouTube's player. The queue uses their room then.
 import { useState } from "preact/hooks";
 import { Later } from "./dock.tsx";
+import { placed } from "./folder.ts";
 import type { Page, Shown } from "./page.ts";
 import { CLIPS } from "./settings.ts";
 
@@ -41,7 +42,7 @@ export function Listen({ page, song, described }: Props & { described: string })
       )}
       {track && (
         <>
-          <a class="badge" href={track.link} target="_blank" rel="noopener" aria-describedby={described} onClick={() => page.left(song)}><img src="/apple-music-badge.svg" width={117} height={34} alt="Listen on Apple Music" /></a>
+          <a class="badge" href={track.link} target="_blank" rel="noopener" aria-describedby={described} onClick={() => page.left(song)}><img src={placed("/apple-music-badge.svg")} width={117} height={34} alt="Listen on Apple Music" /></a>
           <p class="courtesy">provided courtesy of iTunes</p>
         </>
       )}

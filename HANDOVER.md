@@ -129,6 +129,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/src/fold.ts`, `search.ts`, `rank.ts`, `incoming.ts`, `library.ts`, `types.ts` | Search and ranking in the browser | Final. `site/test/check.spec.ts` proves they equal the engine |
 | `site/src/settings.ts` | Name, switches, example songs, contact | Add to it, keep the names |
 | `site/.env.without-clips`, `.env.without-full-songs` | The switches of the owner's two emergency builds (section 9) | Built |
+| `site/.env.pages`, `site/src/folder.ts`, `test-copy.css`, `tools/test-copy.ts` | The test copy for GitHub Pages (section 9): its switches and its folder, which is named only there; the one place that adds the folder to an address and takes it away; what its files need | Built. **Every address that goes to the browser past `page.link()` needs `placed()`,** or it leads out of the folder. Not in `address.ts`, which the app uses |
 | `site/index.html`, `site/src/draw.tsx`, `tools/song-pages.ts` | The empty page, and the build step that draws the start page and 12,634 song pages with the same code as the browser. About 6 seconds. It gets the switches from `vite.config.ts`, because it reads no `.env` file | Built. Browser test 3d compares what the build drew with what the script begins with |
 | `site/src/page.ts`, `memory.ts`, `files.ts`, `events.ts` | What is on the page and what a tap does; the visit; loading; telling the server about taps | Built |
 | `site/src/kept.ts`, `stay.ts`, `place.ts` | The reading position: when a part goes by itself, when a tap changes its own list, and when the visitor comes back to a page | Built |
@@ -570,6 +571,7 @@ The new look of 24 December (7.7, a page for every song, lists of films and sing
 
 - **With full songs the site goes online from the owner's computer** (`npm run deploy`), and the automatic build at Cloudflare is switched off. Cloudflare builds from GitHub, where the list of videos is not (rule 8), so each push would take full songs off again.
 - **GitHub checks every push** (`checks.yml`): Website, Browser tests in four parts, App, App tests in three parts, Engine. It builds no app for phones.
+- **The test copy on GitHub Pages:** `npm run build-pages` writes it into `dist-pages/`, for https://jashd12.github.io/song-next-door/ . About 106 MB in 12,916 files; GitHub allows 1 GB. It stands in a folder and has no server: `SERVER` in `settings.ts` is off, so nothing is sent, `/api/` is never asked, and there are no chart songs, no full songs and no "Wrong video?". The plain pages have parts for it between `<!--no server-->` and `<!--/no server-->`, and `<!--server-->` holds what is only true with our server: whoever changes Privacy looks at both. The content security policy stands in each page, taken from `_headers`, and every page says `noindex`. Only the built files go to the branch `gh-pages`, by hand, so a push to `main` does not change the copy. To take it down, switch Pages off or delete that branch.
 - **No moods:** we have no such data. Step 5 of `docs/ML-PLAN.md` may bring them.
 
 ### Browser tests
@@ -641,6 +643,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 54 to 54d | Repairs of the player: among them the phone's Back (54c) and two tabs (54d) |
 | 56 | All parts together on small phones. There is no 55 |
 | 57 to 57e | Letters twice as large, and the reading position |
+| 58 to 58e | The test copy for GitHub Pages, from a file server that answers as GitHub does: a walk through it (58), all kinds of addresses (58b), a shared list (58c), what the plain pages say (58d), all its files (58e, once). They fail if anything leaves the folder or is sent |
 
 With a letter: 2b lists of languages and Back, 2c lists of films and singers, 2d "Your songs" in the head of every page, 3b a song page before the songs are loaded, 3c the same when loading fails, 3d what the build drew equals what the script begins with, 4b "Share", 11b nothing moves when Apple answers, 11c covers when Apple drops the sharper ones, 16b an address without https, 17b our own server down, 17c a search before the chart songs have come, 17d the chart of the language on screen, 17e a kept song from such a chart, 18b About, Privacy and Terms.
 
