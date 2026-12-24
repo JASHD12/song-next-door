@@ -36,6 +36,8 @@ export interface Store extends Watched {
   /** null deletes it */
   set(name: Setting, value: string | null): Promise<void>;
 
+  /** The stored facts of any song that is somewhere in the library. For the page of a song that has left our list */
+  find(key: Key): Promise<Kept | null>;
   like(song: Kept): Promise<void>;
   unlike(key: Key): Promise<void>;
   /** Newest first */
@@ -263,6 +265,13 @@ export interface Theme {
 // src/app-context.tsx: <AppProvider app={App}>, useApp(): App, useWatch(...things: Watched[]): void
 // src/start.ts: makeApp(): Promise<App>, the real one. src/test/pretend.tsx: pretendApp(changes?: Partial<App>): Promise<App>, for tests of pages,
 //   with the nine made-up songs of site/test/small.ts, everything in memory, no network, no sound.
+
+// src/go.ts: openSong(key: Key, from: From) and openList(asked) lead to the pages of section 4.5, in the tab that is open.
+//   The song page gets `from` as a parameter and calls visit.opened(row, from) once. Listed songs: /song/[id], artist songs: /artist-song/[id].
+// src/texts.ts: every sentence on screen, in one block for each part.
+// src/pages/: HomePage (home.tsx), WelcomePage (welcome.tsx), SearchPage (search.tsx), ListPage (list.tsx), SongPage (song.tsx), LibraryPage (library.tsx),
+//   LikedPage (liked.tsx), HistoryPage (history.tsx), PlaylistPage (playlist.tsx), SettingsPage (settings.tsx). They take no props and read their
+//   parameters themselves with useLocalSearchParams. The files in src/app/ only show them.
 
 export interface App {
   store: Store;
