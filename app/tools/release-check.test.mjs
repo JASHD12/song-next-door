@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
-import { asked, build, codeFaults, lastBuild, manifestFaults, numberFaults, permissionFaults, SELF_CHECK, unpack } from "./release-check.mjs";
+import { asked, build, codeFaults, HARMLESS, lastBuild, manifestFaults, numberFaults, permissionFaults, SELF_CHECK, unpack } from "./release-check.mjs";
 
 const APP = "com.songnextdoor.app";
 const DUMP = `package: ${APP}
@@ -48,7 +48,7 @@ test("the build number must be higher than every one that Android has seen", () 
 });
 
 test("the self-check page is found in the code, whatever stands around its words", () => {
-  const clean = Buffer.from("LikeSkiphttps://itunes.apple.com/lookup?id=http://localhost:8081/http://hostname/HomeselfcheckSelf-check");
+  const clean = Buffer.from(`LikeSkiphttps://itunes.apple.com/lookup?id=${HARMLESS.join("")}HomeselfcheckSelf-check`);
   assert.deepEqual(codeFaults(clean), []);
   for (const words of SELF_CHECK) {
     assert.equal(codeFaults(Buffer.concat([clean, Buffer.from(`Home${words}Library`)])).length, 1);

@@ -101,6 +101,7 @@ export const LICENCES: Licence[] = [
   { name: "expo-modules-jsi", version: "58.0.24", licence: "MIT", text: t5 },
   { name: "expo-router", version: "58.1.2", licence: "MIT", text: t5 },
   { name: "expo-sharing", version: "58.0.25", licence: "MIT", text: t5 },
+  { name: "expo-splash-screen", version: "58.0.16", licence: "MIT", text: t5 },
   { name: "expo-sqlite", version: "58.0.20", licence: "MIT", text: t5 },
   { name: "expo-status-bar", version: "58.0.6", licence: "MIT", text: t5 },
   { name: "expo-system-ui", version: "58.0.7", licence: "MIT", text: t5 },

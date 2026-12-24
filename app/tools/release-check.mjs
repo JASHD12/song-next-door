@@ -1,6 +1,7 @@
 // Looks into a finished APK before it goes to a store. Test 49 of HANDOVER-APP.md.
 //   node tools/release-check.mjs app-release.apk         no self-check, no plain http, no unknown permission, a higher build number than the last one in RELEASES.md
 //   node tools/release-check.mjs --test app-release.apk  a test build: only its permissions
+//   node tools/release-check.mjs --code <files.hbc>      without an APK: only the code that "npm run export" has just made. GitHub does that after every push
 // Needs aapt2, which comes with the Android SDK (ANDROID_HOME). An app bundle (.aab) has to become an APK first: bundletool build-apks --mode=universal
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -15,8 +16,8 @@ const BACKGROUND_SOUND = ["android.permission.FOREGROUND_SERVICE", "android.perm
 
 /** Words that only the self-check page says. The test looks them up in src/selfcheck/, so that they stay the right ones */
 export const SELF_CHECK = ["Self-check on ", "Five next songs: ", " wrong of "];
-/** Two addresses in the code of React Native and expo-router, in every app that is made with them. Nothing is loaded from there */
-const LIBRARIES = ["http://localhost:8081/", "http://hostname/"];
+/** Addresses without https that may stand in the code, because nothing is loaded from there. The first three come from React Native and expo-router, the last one is a line in the licence of our typeface */
+export const HARMLESS = ["http://localhost:8081/", "http://hostname/", "http://localhost:3000", "http://scripts.sil.org/OFL"];
 
 /** All permissions that the app asks for, from "aapt2 dump permissions" */
 export const asked = (dump) => [...new Set([...dump.matchAll(/^uses-permission(?:-sdk-\d+)?: name='([^']+)'/gm)].map(([, name]) => name))];
@@ -51,7 +52,7 @@ export function codeFaults(code) {
   const texts = code.toString("latin1").replaceAll("\0", "");
   const faults = SELF_CHECK.filter((words) => texts.includes(words)).map((words) => `The self-check page is in it: "${words.trim()}"`);
   // Nothing stands between two texts, so every "http://" is looked at by itself. What follows it may already belong to the next text
-  const plain = texts.split("http://").slice(1).map((rest) => `http://${/^[\w.:/-]{0,40}/.exec(rest)[0]}`).filter((address) => !LIBRARIES.some((known) => address.startsWith(known)));
+  const plain = texts.split("http://").slice(1).map((rest) => `http://${/^[\w.:/-]{0,40}/.exec(rest)[0]}`).filter((address) => !HARMLESS.some((known) => address.startsWith(known)));
   return [...faults, ...[...new Set(plain)].map((address) => `An address without https is in it: ${address}`)];
 }
 
@@ -92,10 +93,19 @@ function findTool() {
   return tool;
 }
 
+/** Says what is wrong, or that all is well */
+function report(faults, well) {
+  for (const text of faults) console.error(`Not ready: ${text}`);
+  if (faults.length) process.exitCode = 1;
+  else console.log(well);
+}
+
 function main() {
   const test = process.argv.includes("--test");
-  const file = process.argv.slice(2).find((word) => !word.startsWith("--"));
-  if (!file) throw new Error("Which file? node tools/release-check.mjs [--test] <app.apk>");
+  const files = process.argv.slice(2).filter((word) => !word.startsWith("--"));
+  const [file] = files;
+  if (!file) throw new Error("Which file? node tools/release-check.mjs [--test] <app.apk>, or --code <files.hbc>");
+  if (process.argv.includes("--code")) return report(files.flatMap((name) => codeFaults(readFileSync(name)).map((fault) => `${name}: ${fault}`)), "The code has no self-check and no address without https.");
   const tool = findTool();
   const dump = (what, ...more) => execFileSync(tool, ["dump", what, file, ...more], { encoding: "utf8", maxBuffer: 2 ** 26 });
   const apk = readFileSync(file);
@@ -110,9 +120,7 @@ function main() {
     const releases = path.join(import.meta.dirname, "../RELEASES.md");
     faults.push(...codeFaults(unpack(apk, "assets/index.android.bundle")), ...manifestFaults(dump("xmltree", "--file", "AndroidManifest.xml")), ...numberFaults(number, lastBuild(readFileSync(releases, "utf8"))));
   }
-  for (const text of faults) console.error(`Not ready: ${text}`);
-  if (faults.length) process.exitCode = 1;
-  else console.log(test ? "No permission that we do not know." : "Ready for the store.");
+  report(faults, test ? "No permission that we do not know." : "Ready for the store.");
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) main();
