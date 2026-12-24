@@ -1,6 +1,7 @@
 // Everything the page loads from its own address. Sections 5 and 7.1 of HANDOVER.md.
 import { addChart, type Library, openLibrary } from "./library.ts";
 import type { ChartSong, NextFile, SongFile } from "./types.ts";
+import { fresh, type VideoFile } from "./videos.ts";
 
 const SHELVES = 256; // the next lists are spread over this many files
 
@@ -42,6 +43,16 @@ export class Files {
       this.shelves.set(n, loading);
     }
     return loading;
+  }
+
+  /** For each row its video at YouTube, "" for none. Empty without a list that we may use: then other apps play the full songs. */
+  async videos(lib: Library): Promise<string[]> {
+    try {
+      const list = await read<VideoFile>("/data/videos.json", { priority: "low" });
+      return fresh(list, lib.file.version) ? list.videos : [];
+    } catch {
+      return [];
+    }
   }
 
   /**

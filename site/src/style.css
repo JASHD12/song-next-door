@@ -17,6 +17,7 @@
   --poster: Anek, Until, system-ui, sans-serif;
   --gap: 3px; /* between two houses */
   --pad: .75rem;
+  --dock: 0px; /* from the top of the dock to the bottom of the window while it is open, set by dock.tsx */
   font: 1rem/1.4 system-ui, sans-serif;
 }
 /* A wall, and its foot, which is painted a little stronger */
@@ -33,9 +34,9 @@
 }
 
 *, ::before, ::after { box-sizing: border-box; }
-html { scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; }
+html { scroll-padding: 4rem 0 var(--dock); -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--ink); overflow-wrap: anywhere; }
-#app { max-width: 90rem; margin-inline: auto; }
+#app { max-width: 90rem; margin-inline: auto; padding-bottom: var(--dock); }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font: inherit; }
 ul, ol { list-style: none; }
 a { color: inherit; }
@@ -67,7 +68,7 @@ button { cursor: pointer; }
 }
 .search input::placeholder { color: var(--quiet); opacity: 1; }
 .found {
-  position: absolute; inset: calc(100% + .3rem) 0 auto; max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior: contain;
+  position: absolute; inset: calc(100% + .3rem) 0 auto; max-height: calc(100dvh - 5rem - var(--dock)); overflow-y: auto; overscroll-behavior: contain;
   background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: .25rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25);
 }
 .found p { padding: .9rem; }
@@ -96,6 +97,8 @@ button { cursor: pointer; }
 .wall .choices > :focus-visible { outline-offset: -3px; }
 .wall .choices > .go { flex: 0 0 3.75rem; }
 .go svg { fill: none; stroke: currentcolor; stroke-width: 3; }
+.wall .choices > .dots, .wall .choices > .dots + .go { flex: 0 0 3rem; }
+.dots svg { fill: currentcolor; }
 .said { flex-basis: 100%; }
 
 /* Facts in a row. Each dot stands in front of its fact, in a margin that is cut off, so no line begins or ends with one */
@@ -129,6 +132,10 @@ button { cursor: pointer; }
 .badge { grid-area: badge; display: block; width: fit-content; height: 2.75rem; margin-top: -.3rem; padding-top: .3rem; border-radius: .3rem; }
 .badge img { display: block; width: auto; height: 34px; aspect-ratio: 140.62 / 41; } /* its exact shape, also before the file is there */
 .courtesy { grid-area: courtesy; align-self: center; font-size: .75rem; line-height: 1rem; pointer-events: none; }
+/* While the dock is open nothing from Apple is there. In the room of the clip the song goes into the queue */
+.later { grid-row: clip; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.later button { padding: 0 .25rem; border: 2px solid var(--on-wall); border-radius: .25rem; background: none; font-weight: 600; }
+.later [aria-disabled] { border-color: transparent; cursor: default; }
 
 /* The next songs */
 h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
@@ -224,12 +231,81 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel ul .button { width: 100%; min-height: 3.5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+/* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
+.panel.beside { position: fixed; z-index: 3; inset: auto 0 calc(var(--dock) + .5rem); max-height: calc(100dvh - var(--dock) - 1rem); border-radius: .75rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .35); }
 
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding: 0 var(--pad); color: var(--quiet); font-size: .85rem; }
+/* Up next */
+.queue > div { padding: .5rem var(--pad) .75rem; }
+.queue .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.queue h2 { font-size: 1.6rem; }
+.queue button:not(.line, .check), .dock .word button { min-height: 2.75rem; padding: 0 .75rem; border: 2px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+.queue .choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+.queue .hint { margin: 1rem 0 0; }
+.queue ol { margin: .75rem calc(-1 * var(--pad)) 0; }
+.queue li { display: flex; align-items: center; gap: .4rem; padding-inline-end: var(--pad); border-top: 1px solid var(--line); }
+.queue .line { flex: 1; min-width: 0; padding-inline-end: .2rem; }
+.queue li button:not(.line) { flex: none; padding-inline: .5rem; border-width: 1px; font-size: .95rem; }
+.why { display: block; margin-top: .15rem; font-size: .9rem; font-weight: 600; }
+.check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 600; }
+.box { flex: none; display: grid; width: 1.6rem; height: 1.6rem; border: 2px solid currentcolor; border-radius: .25rem; }
+[aria-checked="true"] .box { background: var(--yellow); color: var(--on-yellow); }
+[aria-checked="true"] .box::after { content: ""; background: currentcolor; clip-path: polygon(17% 48%, 40% 68%, 80% 20%, 92% 31%, 41% 90%, 6% 60%); }
+
+/* The dock: YouTube's player at the bottom of the window, in the house of the song that plays. Always at least 200 by 200 pixels, and nothing lies higher */
+.dock {
+  position: fixed; z-index: 4; inset: auto 0 0; max-height: 100dvh; background: var(--wall, var(--card)); border-top: 3px solid var(--ink);
+  display: grid; grid-template: "word word" auto "name tools" auto "screen screen" auto "choices choices" auto / minmax(0, 1fr) auto;
+}
+.dock .line { grid-area: name; padding-inline-end: 0; }
+.dock .line > span { min-width: 0; }
+.dock .line .name, .dock .line .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock .line .facts { color: inherit; }
+.dock .line .facts > span { display: inline; }
+.dock :is(.tools, .choices) > * { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border: 0; background: var(--foot); color: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.dock .tools { grid-area: tools; display: flex; align-items: center; gap: var(--gap); padding-inline: .5rem var(--pad); }
+.dock .tools > * { padding-inline: .7rem; border-radius: .25rem; font-size: .95rem; }
+.dock .choices { grid-area: choices; display: flex; gap: var(--gap); }
+.dock .choices > * { flex: 1 1 auto; padding-inline: .35rem; }
+.dock .choices > :focus-visible { outline-offset: -3px; }
+.dock .choices > [aria-expanded="true"] { background: var(--on-wall); color: var(--wall); }
+.dock .choices > .source { gap: .5rem; background: var(--card); color: var(--ink); } /* YouTube's icon wants a plain ground */
+.word { grid-area: word; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem var(--pad); background: var(--yellow); color: var(--on-yellow); font-weight: 600; }
+.word button { flex: none; }
+.screen { grid-area: screen; position: relative; width: min(100%, 480px); min-height: 200px; aspect-ratio: 16 / 9; margin-inline: auto; background: #000; color: #fff; }
+.screen > * { position: absolute; inset: 0; }
+.screen p { display: grid; place-items: center; }
+.video iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* The small form: the player on the left, the rest beside it */
+.dock.small { grid-template: "word word" auto "screen name" 1fr "screen choices" auto "screen tools" auto / 240px minmax(0, 1fr); }
+.small .screen { width: 240px; height: 200px; min-height: 0; aspect-ratio: auto; }
+.dock.small .line { align-self: start; padding: .35rem .35rem 0; }
+.dock.small .line .name { white-space: normal; }
+.dock.small :is(.tools, .choices) { gap: var(--gap); padding: 0 .35rem .35rem; }
+.dock.small :is(.tools, .choices) > * { flex: 1; padding-inline: .2rem; border-radius: .25rem; font-size: .9rem; }
+.small .source span { position: absolute; clip-path: inset(50%); } /* there is only room for the picture; screen readers still read the word */
+@media (max-width: 25.99rem) { .source span { position: absolute; clip-path: inset(50%); } }
+@media (max-width: 22rem) {
+  .dock.small { grid-template-columns: 200px minmax(0, 1fr); }
+  .small .screen { width: 200px; }
+}
+/* What the visitor reads before the first song */
+.ask { grid-column: 1 / -1; max-height: calc(100dvh - 3px); overflow-y: auto; padding: 1rem var(--pad) .75rem; }
+.ask h2 { margin-bottom: .5rem; padding: 0; font-size: 1.5rem; }
+.ask p + p { margin-top: .5rem; }
+.ask ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-bottom: .5rem; }
+.ask a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
+.answers { display: flex; flex-wrap: wrap; gap: .5rem; }
+.answers .button { padding-inline: .9rem; }
+
+/* As high as its links: the sentence beside them breaks into two lines where the window is narrow */
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 var(--pad); color: var(--quiet); font-size: .85rem; line-height: 1.25; }
+.foot nav { flex: none; }
+.foot p { text-align: end; text-wrap: balance; }
 .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-inline-end: .6rem; color: var(--ink); font-size: .95rem; }
 
 @media (prefers-reduced-motion: reduce) { .waiting .mark { animation: none; } }
 @media (hover: hover) {
+  .dock :is(.tools, .choices) > :not(.source):hover { background: var(--on-wall); color: var(--wall); }
   .card .front:hover .sign a { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .12em; }
   .wall .choices > :not([aria-disabled]):hover { background: var(--on-wall); color: var(--wall); }
 }
@@ -240,6 +316,10 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .card.large { grid-column: 1 / -1; }
   .houses { grid-template-columns: repeat(3, 1fr); }
   .panel { max-width: 32rem; margin: auto; border-radius: .75rem; }
+  /* Room for the player beside the page */
+  .dock { inset: auto 1rem 1rem auto; width: calc(480px + 6px); border: 3px solid var(--ink); }
+  .dock.small { width: calc(240px + 23rem); }
+  .panel.beside { left: auto; right: 1rem; margin: 0; width: calc(480px + 6px); }
   .lines { display: grid; grid-template-columns: 1fr 1fr; }
   .lines li { border-bottom: 1px solid var(--line); }
   .lines li + li { border-top: 0; }
@@ -266,6 +346,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .song .cover { width: 8rem; }
   .song .choices { grid-column: 1 / -1; justify-content: flex-end; gap: 0; background: var(--foot); }
   .song .choices > button { flex: 0 0 13rem; border-inline-start: var(--gap) solid var(--wall); }
+  .wall.song .choices > .dots { flex-basis: 4.5rem; }
   /* Six houses side by side, their doors on the street */
   .houses { grid-template-columns: repeat(6, 1fr); }
   .house { grid-template: "sign" auto "facts" 1fr "door" auto / 1fr; gap: .6rem; padding-top: 1rem; }

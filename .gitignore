@@ -11,3 +11,5 @@ __pycache__/
 /raw
 # The listening data stays out of any public repo.
 /data/
+# The list of videos. YouTube lets us keep it for 30 days only. "npm run videos" makes a new one.
+/site/public/data/videos.json
