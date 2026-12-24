@@ -14,6 +14,7 @@ import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { LIBRARY, PLAYLIST, WORDS } from "../texts.ts";
 import { HISTORY } from "./history.tsx";
 import { LIKED } from "./liked.tsx";
+import { NumbersHouse } from "./numbers.tsx";
 import { PlaylistName, wallOf } from "./playlist.tsx";
 import { Nothing, useStored } from "./saved.tsx";
 
@@ -41,6 +42,7 @@ export function LibraryPage() {
         <House title={WORDS.likedSongs} facts={answer.likes ? WORDS.songs(answer.likes) : LIBRARY.noSongs} wall={LIKED} icon="heart-full" onPress={() => router.navigate("/liked")} />
         <House title={WORDS.history} facts={LIBRARY.opened} wall={HISTORY} icon="history" onPress={() => router.navigate("/history")} />
       </View>
+      <View style={{ marginTop: GAP }}><NumbersHouse /></View>
       {!answer.likes && !answer.playlists.length && <Nothing text={LIBRARY.empty} />}
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: PAD, rowGap: 8, paddingHorizontal: PAD, paddingTop: PAD, paddingBottom: 8 }}>
         <Heading level={2}>{PLAYLIST.all}</Heading>
