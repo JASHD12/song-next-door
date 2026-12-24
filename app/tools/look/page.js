@@ -66,7 +66,19 @@
     const was = Object.getOwnPropertyDescriptor(kind.prototype, "src");
     Object.defineProperty(kind.prototype, "src", { ...was, set(value) { was.set.call(this, source(value)); } });
   }
-  globalThis.Audio = function (address) { return Object.assign(document.createElement("audio"), { preload: "auto", ...(address && { src: address }) }); };
+  /** Begins only when it is loaded. In a browser Expo says "playing" and then "loaded, and it does not play", which no phone does, and the app takes that for an interruption */
+  globalThis.Audio = function (address) {
+    const audio = Object.assign(document.createElement("audio"), { preload: "auto", ...(address && { src: address }) });
+    const { play, pause } = HTMLMediaElement.prototype;
+    let turn = 0;
+    audio.play = () => {
+      if (audio.readyState > 1 || audio.error) return play.call(audio);
+      const mine = ++turn;
+      return new Promise((done, fail) => audio.addEventListener("loadeddata", () => { if (mine === turn) play.call(audio).then(done, fail); }, { once: true }));
+    };
+    audio.pause = () => { turn++; pause.call(audio); };
+    return audio;
+  };
 
   // ---- The website and Apple
   const track = (id) => ({
@@ -86,7 +98,8 @@
   const real = globalThis.fetch;
   globalThis.fetch = async (address, how) => {
     const url = new URL(address instanceof Request ? address.url : address, location.href);
-    if (look.offline) throw new TypeError("Failed to fetch");
+    // What the stand-ins fetch for themselves lies on the phone: the database
+    if (look.offline && !url.pathname.startsWith("/look/")) throw new TypeError("Failed to fetch");
     if (url.hostname === "itunes.apple.com" && url.pathname === "/lookup") {
       await new Promise((done) => setTimeout(done, 250));
       const results = (url.searchParams.get("id") ?? "").split(",").filter(Boolean).map((id) => track(Number(id)));
