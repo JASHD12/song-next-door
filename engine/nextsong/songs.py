@@ -166,6 +166,10 @@ def build(table: pa.Table, same: dict[str, str], key: bytes = b"test") -> tuple[
     sure = np.array([s for _, s in films])[album]
 
     facts = describe(song, listener, kind, raw, film, sure, sorted(names), len(roots), same)
+    if "foreign" in table.column_names:  # one play under an Indian artist's name is enough to make the song ours, see world.py
+        ours = np.bincount(song[~np.asarray(table["foreign"])], minlength=len(roots)) > 0
+        for f, mine in zip(facts, ours.tolist(), strict=True):
+            f["foreign"] = not mine
 
     turn = np.lexsort((time, listener))
     listener, time, song, film = listener[turn], time[turn], song[turn], film[turn]

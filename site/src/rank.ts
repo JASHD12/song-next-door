@@ -14,6 +14,9 @@ const FLOOR = 200; // so that a learned clue can lift a song that is little know
 
 export const PLAYED = 0, FILM = 1, SINGER = 2, FANS = 3, POPULAR = 4, GUESS = 5;
 
+/** Stands instead of a language at songs by artists from outside South Asia: "International". */
+export const WORLD = "wo";
+
 export interface Song {
   /** Apple song number */
   id: number;
@@ -62,13 +65,13 @@ export class Shop {
     return b;
   }
 
-  /** Best known songs in a language. A language without songs, such as "Other", gets all songs. */
+  /** Best known songs in a language. A language without songs, such as "Other", gets all Indian songs. */
   popular(language: string): number[] {
     let rows = this.byLanguage.get(language);
     if (!rows) {
       const all = Array.from({ length: this.shipped }, (_, i) => i);
       rows = all.filter((i) => this.song(i).language === language);
-      if (!rows.length) rows = all;
+      if (!rows.length) rows = all.filter((i) => this.song(i).language !== WORLD);
       this.byLanguage.set(language, rows);
     }
     return rows;
@@ -84,6 +87,9 @@ export class Shop {
   }
 }
 
+/** No foreign song follows an Indian one. After a foreign song every song may come. */
+const mayFollow = (a: Song, b: Song): boolean => b.language !== WORLD || a.language === WORLD;
+
 /** What the learned clues say about playing b after a. */
 function factor(a: Song, b: Song, f: Factors): number {
   let out = (a.language === b.language ? f.language : FACTOR) / FACTOR;
@@ -97,6 +103,7 @@ export function fromClues(shop: Shop, song: Song): Next[] {
   const singer: number[] = [];
   for (let r = 0; r < shop.shipped; r++) {
     const s = shop.song(r);
+    if (!mayFollow(song, s)) continue;
     if (song.film >= 0 && s.film === song.film) film.push(r);
     if (s.singers.some((x) => song.singers.includes(x))) singer.push(r);
   }
@@ -131,8 +138,12 @@ interface Scored extends Pick { score: number; part: number }
 
 function scores(shop: Shop, visit: number[], skipped: number[]): Scored[] {
   const found = new Map<number, Scored>();
+  const newest = visit.at(-1);
+  if (newest === undefined) return [];
+  const now = shop.song(newest);
   visit.slice(-FADE.length).reverse().forEach((song, k) => {
     for (const [row, points, reason] of shop.next.get(song) ?? []) {
+      if (!mayFollow(now, shop.song(row))) continue;
       const part = (FADE[k] ?? 0) * points;
       const old = found.get(row);
       if (!old) found.set(row, { row, score: part, part, reason, because: song });

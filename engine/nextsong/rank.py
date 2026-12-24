@@ -25,6 +25,7 @@ YEARS = 61  # so many places has the list of years apart; more years count like 
 PLAYED, FILM, SINGER, FANS, POPULAR, GUESS = range(6)
 # What a card is, for the comparison after launch.
 ENGINE, NEW, SPARE = "engine", "new", "popular"
+WORLD = "wo"  # stands instead of a language at songs by artists from outside South Asia, see world.py
 
 
 @dataclass(frozen=True)
@@ -91,9 +92,9 @@ class Shop:
         return self.bases[row]
 
     def popular(self, language: str) -> list[int]:
-        """Best known songs in a language. A language without songs, such as "Other", gets all songs."""
+        """Best known songs in a language. A language without songs, such as "Other", gets all Indian songs."""
         found = [i for i in range(self.shipped) if self.songs[i].language == language]
-        return found or list(range(self.shipped))
+        return found or [i for i in range(self.shipped) if self.songs[i].language != WORLD]
 
     def add_new(self, song: Song) -> int:
         """A song from the chart gets its next songs from clues only: same film, shared singers, same language."""
@@ -112,9 +113,14 @@ def factor(a: Song, b: Song, f: Factors) -> float:
     return out
 
 
+def may_follow(a: Song, b: Song) -> bool:
+    """No foreign song follows an Indian one. After a foreign song every song may come."""
+    return b.language != WORLD or a.language == WORLD
+
+
 def clue_points(shop: Shop, song: Song) -> tuple[dict[int, int], dict[int, int]]:
     """Points and reasons by fixed parts: each clue shares its weight among its songs by popularity, taken as 1 / (row + 20)."""
-    rows = range(shop.shipped)
+    rows = [r for r in range(shop.shipped) if may_follow(song, shop.songs[r])]
     film = [r for r in rows if song.film >= 0 and shop.songs[r].film == song.film]
     singer = [r for r in rows if any(x in song.singers for x in shop.songs[r].singers)]
     talk = shop.popular(song.language)[:200]
@@ -149,6 +155,8 @@ def scores(shop: Shop, visit: list[int], skipped: list[int]) -> dict[int, tuple[
     lead: dict[int, tuple[float, int, int]] = {}
     for k, song in enumerate(reversed(visit[-len(FADE) :])):
         for row, points, reason in shop.next.get(song, ()):
+            if not may_follow(shop.songs[visit[-1]], shop.songs[row]):
+                continue
             part = FADE[k] * points
             total[row] = total.get(row, 0.0) + part
             if row not in lead or part > lead[row][0]:
