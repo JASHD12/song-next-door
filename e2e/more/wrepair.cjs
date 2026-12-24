@@ -74,7 +74,7 @@ module.exports = async (kit) => {
 
   await test("54b", "a double tap on Full song does not answer the notice that nobody has read, and songs can play while a chart song is being looked for", async ({ page, tubes, tap, base }) => {
     await openSong({ page, base });
-    const [row] = await playable(page);
+    const row = (await playable(page)).at(-1);
     const from = full(cardOf(page, row));
     const answer = button(dock(page), "Play, and keep going");
     await tap(from);
