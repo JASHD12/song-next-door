@@ -6,9 +6,10 @@ import { useApp } from "../app-context.tsx";
 import { useEffect, useState } from "react";
 import type { App, Kept } from "../contracts.ts";
 import { builtIn } from "../data.ts";
+import { PlaylistPage } from "../pages/playlist.tsx";
 import { type Library, openLibrary } from "../shared.ts";
 import { pretendApp, type PretendApp, PretendSongs, show } from "../test/pretend.tsx";
-import { FIND } from "../texts.ts";
+import { FIND, PLAYLIST } from "../texts.ts";
 import { SuggestedSongs } from "./suggest.tsx";
 
 let real: Library;
@@ -179,6 +180,20 @@ describe("under an empty playlist", () => {
     await playlist([]);
     expect(titles()).toHaveLength(5);
   });
+});
+
+it("the page of a playlist has them below its songs, but not while it is sorted", async () => {
+  const app = await pretendApp({ songs: new PretendSongs({ ...real }) } as Partial<App>);
+  await app.store.makePlaylist("Night drive");
+  app.store.lists[0]!.songs = FILM().map((row) => app.songs.kept(row));
+  await show(<PlaylistPage />, "/playlist/1", app);
+  await settle();
+  const [first] = titles();
+  await fireEvent.press(adds()[0]!);
+  await settle();
+  expect([inList(app).at(-1), titles().length]).toEqual([first, 5]);
+  await fireEvent.press(screen.getByRole("button", { name: PLAYLIST.edit }));
+  expect(adds()).toEqual([]);
 });
 
 it("artist songs, and songs that have left our list, do not stop it", async () => {

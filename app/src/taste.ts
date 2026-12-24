@@ -23,6 +23,12 @@ export async function mineOf(store: Pick<Store, "likes" | "history" | "playlists
   return { ...NOTHING_YET, likes: savedOf(likes, times?.liked), lately: savedOf(history, times?.heard), lists };
 }
 
+/** Only the likes, newest first, for what is made from them alone */
+export async function likesOf(store: Pick<Store, "likes" | "times">): Promise<Saved[]> {
+  const [likes, times] = await Promise.all([store.likes(), store.times?.()]);
+  return savedOf(likes, times?.liked);
+}
+
 /** The record for a page or a component, and again after every change of the library. null: it is still being read */
 export function useMine(): Mine | null {
   const { store } = useApp();

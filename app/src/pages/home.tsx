@@ -10,6 +10,7 @@ import { LANGUAGES } from "../data.ts";
 import { AllOfChart } from "../find/chart.tsx";
 import { Decades } from "../find/decades.tsx";
 import { openList, openSearch, openSong } from "../go.ts";
+import { MixShelf } from "../mixes/shelf.tsx";
 import { Button } from "../parts/button.tsx";
 import { Door, Nameplate } from "../parts/door.tsx";
 import { Icon } from "../parts/icon.tsx";
@@ -39,7 +40,7 @@ export function HomePage() {
   const list = useRef<FlatList<string>>(null);
   useScrollToTop(list); // a tap on the tab Home, while Home is open
   const languages = languagesOn(store).join();
-  const parts = useMemo(() => ["first", "artists", ...languages.split(","), "decades", "chart", ...(TEST ? ["check"] : [])], [languages]);
+  const parts = useMemo(() => ["first", "mixes", "artists", ...languages.split(","), "decades", "chart", ...(TEST ? ["check"] : [])], [languages]);
   return (
     <View style={{ flex: 1, backgroundColor: theme.page }}>
       {inSight && <StatusBar style="dark" />}
@@ -53,6 +54,7 @@ export function HomePage() {
 /** The parts of the page by their names. Every other name is the code of a language */
 function draw({ item }: ListRenderItemInfo<string>): ReactNode {
   if (item === "first") return <First />;
+  if (item === "mixes") return <MixShelf />;
   if (item === "artists") return <ArtistShelf />;
   if (item === "decades") return <Decades />;
   if (item === "chart") return <Chart />;
