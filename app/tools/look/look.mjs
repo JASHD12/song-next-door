@@ -81,10 +81,10 @@ config.resolver.resolveRequest = (context, name, platform) => {
 module.exports = config;
 `);
   waiting();
-  // Expo's compiler leads "react-native" straight to react-native-web. A name that it does not know leads to our file
+  // Expo's compiler leads "react-native" straight to react-native-web, and writes "web" where Platform.OS stands. Names that it does not know lead to our file
   for (const file of readdirSync(path.join(app, "src"), { recursive: true }).filter((name) => /\.tsx?$/.test(name))) {
     const code = readFileSync(path.join(app, "src", file), "utf8");
-    if (code.includes('from "react-native"')) writeFileSync(path.join(app, "src", file), code.replaceAll('from "react-native"', 'from "look-native"'));
+    if (code.includes('from "react-native"')) writeFileSync(path.join(app, "src", file), code.replaceAll('from "react-native"', 'from "look-native"').replace(/\bPlatform\b/g, "Phone"));
   }
   const files = path.join(app, "public/look");
   rmSync(path.join(app, "public"), { recursive: true, force: true });

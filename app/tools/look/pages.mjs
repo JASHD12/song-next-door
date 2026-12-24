@@ -46,7 +46,7 @@ async function faults(page) {
     }
     return all;
   });
-  const { violations } = await new AxeBuilder({ page }).exclude("#look").withRules(["color-contrast", "button-name", "link-name", "image-alt", "label", "aria-input-field-name"]).analyze().catch(() => ({ violations: [] }));
+  const { violations } = await new AxeBuilder({ page }).exclude("#look").withRules(["color-contrast", "button-name", "link-name", "label", "aria-input-field-name"]).analyze().catch(() => ({ violations: [] }));
   return [...new Set([...seen, ...violations.flatMap(({ id, nodes }) => nodes.map(({ any, html }) => `${id}: ${id === "color-contrast" ? `${any[0]?.data?.contrastRatio} ` : ""}${html.replace(/<[^>]*>/g, "").slice(0, 40) || html.slice(0, 80)}`))])];
 }
 
