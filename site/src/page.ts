@@ -114,7 +114,7 @@ export class Page {
         },
         // Not a song that the visitor had chosen or liked before: that they go on early does not make it a wrong one.
         passed: (row) => { if (!this.memory.visit.includes(row)) this.memory = skip(this.memory, row); },
-      });
+      }, this.own);
     }
   }
 
@@ -407,6 +407,26 @@ export class Page {
   // <wkeys>
 
   // </wkeys>
+
+  // <wrelated>
+
+  // </wrelated>
+
+  // <wtaste>
+
+  // </wtaste>
+
+  // <wresume>
+
+  // </wresume>
+
+  // <wimport>
+
+  // </wimport>
+
+  // <wspeed>
+
+  // </wspeed>
 
   private lookAt(at: number | "cards"): void {
     this.look = { at, count: this.look.count + 1 };
