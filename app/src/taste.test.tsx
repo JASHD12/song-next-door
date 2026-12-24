@@ -13,7 +13,7 @@ const [gone, nobody] = [song("a:4444", "Gone Song", "Hema"), song("a:1006", "Lon
 
 it("an empty library gives an empty record", async () => {
   const { store } = await pretendApp();
-  expect(await mineOf(store)).toEqual({ agreed: 0, keep: false, small: false, may: "yes", likes: [], lately: [], lists: [] });
+  expect(await mineOf(store)).toEqual({ agreed: 0, keep: false, small: false, may: "yes", keys: true, likes: [], lately: [], lists: [] });
 });
 
 it("likes, history and playlists, each in its order, with our own songs only", async () => {
