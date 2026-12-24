@@ -14,7 +14,7 @@ export type Asked =
   /** The songs of Apple's India chart that our own server knows */
   | { chart: true }
   | { my: My }
-  /** A list that somebody shares. It stands behind the #, which browsers never send, so it does not reach our server: see list-link.ts */
+  /** A list that somebody shares. It stands behind the # of /list, which browsers never send, so it does not reach our server: see list-link.ts */
   | { shared: true }
   | null;
 
@@ -32,8 +32,8 @@ export const filmList = (name: string, song: number): string => list({ film: nam
 export const bestList = (language: string, decade: number): string => list({ best: `${language}-${decade}` });
 export const chartList = list({ chart: "india" });
 export const myPage = (what: My): string => list({ my: what });
-/** Before the # of a shared list: list-link.ts puts the songs behind it */
-export const SHARED = list({ shared: "list" });
+/** Before the # of a shared list: list-link.ts puts the songs behind it. A path of its own, because a phone gives whole paths to the app, and the start page stays in the browser */
+export const SHARED = "/list";
 
 /** What the visitor's own pages are called in an address. Anything else is the overview. */
 const mine = (word: string): My => (/^(likes|lately|numbers|taste|bring|(mix|list)-\d{1,9})$/.test(word) ? (word as My) : "songs");
@@ -44,8 +44,9 @@ export const numberOf = (what: My): number => Number(what.split("-")[1]);
 export function asked({ pathname, search }: { pathname: string; search: string }): Asked {
   const page = /^\/song\/(?:.*-)?(\d+)$/.exec(pathname);
   if (page) return { song: Number(page[1]) };
+  if (pathname === SHARED || pathname === `${SHARED}/`) return { shared: true };
   const words = new URLSearchParams(search);
-  const [song, language, singer, film, best, chart, my, shared] = ["song", "language", "singer", "film", "best", "chart", "my", "shared"].map((word) => words.get(word));
+  const [song, language, singer, film, best, chart, my] = ["song", "language", "singer", "film", "best", "chart", "my"].map((word) => words.get(word));
   if (song) return { song: Number(song) };
   if (language) return { language };
   if (singer) return { singer };
@@ -56,6 +57,5 @@ export function asked({ pathname, search }: { pathname: string; search: string }
   }
   if (chart === "india") return { chart: true };
   if (my) return { my: mine(my) };
-  if (shared === "list") return { shared: true };
   return null;
 }
