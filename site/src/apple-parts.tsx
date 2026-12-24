@@ -1,14 +1,18 @@
 // What comes from Apple: cover, clip and badge. They always stand together in one card, as Apple's rules want it.
 // The room for them is there from the start, so that nothing moves when Apple answers, and it stays empty if Apple does not.
+// While the dock is open they are gone, because nothing from Apple may stand beside YouTube's player. The queue uses their room then.
 import { useState } from "preact/hooks";
+import { Later } from "./dock.tsx";
 import type { Page, Shown } from "./page.ts";
 import { CLIPS } from "./settings.ts";
 
 interface Props { page: Page; song: Shown }
 
+const trackOf = ({ apple, listening }: Page, { id }: Shown) => (listening?.open ? undefined : apple?.track(id));
+
 /** The cover, or in its place the first letter of the title. */
 export function Cover({ page, song }: Props) {
-  const cover = page.apple?.track(song.id)?.cover ?? "";
+  const cover = trackOf(page, song)?.cover ?? "";
   /** Addresses that did not work */
   const [broken, setBroken] = useState<string[]>([]);
   if (!CLIPS) return null;
@@ -23,8 +27,9 @@ export function Cover({ page, song }: Props) {
 
 /** Clip and badge, with the words that Apple wants next to them. described: the id of the title they belong to. */
 export function Listen({ page, song, described }: Props & { described: string }) {
-  const { player } = page;
-  const track = page.apple?.track(song.id);
+  const { listening, player } = page;
+  if (listening?.open) return <div class="listen"><Later listening={listening} row={song.row} described={described} /></div>;
+  const track = trackOf(page, song);
   if (!CLIPS) return null;
   const on = player?.song === song.id;
   return (

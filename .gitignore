@@ -24,3 +24,5 @@ app/src/selfcheck/examples.json
 *.mobileprovision
 /permissions/
 /songs/
+# The list of videos. YouTube lets us keep it for 30 days only. "npm run videos" makes a new one.
+/site/public/data/videos.json

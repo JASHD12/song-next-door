@@ -5,11 +5,12 @@ import { Apple } from "./apple.ts";
 import { type Kind, send } from "./events.ts";
 import { Files } from "./files.ts";
 import type { Library } from "./library.ts";
+import { Listening } from "./listening.ts";
 import { listOf, type More, moreOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { Player } from "./player.ts";
-import { type Card, NEWEST } from "./rank.ts";
-import { CLIPS, EXAMPLES } from "./settings.ts";
+import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
+import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
 import { Paint } from "./wall.ts";
 import { buttonLanguages, type Facts, factsOf, reasonText } from "./words.ts";
 
@@ -44,6 +45,8 @@ export interface Ready { version: string; view: View; cards: Dealt[] }
 /** What the browser remembers with each step of its history: where the visitor left the start view or a list. A song gets five new cards on the way back, so it begins at the top */
 interface Step { height?: number; songs?: number }
 
+/** So many picks are asked for to find a few with a video. Asking only for a few runs dry within an hour (tried with 200 made-up visitors) */
+const FAR = 60;
 /** How long an unknown number waits for the chart songs of our own server */
 const PATIENCE = 3000;
 /** So many songs of a list at a time */
@@ -64,6 +67,8 @@ export class Page {
   /** Covers, clips and badges. null when they are switched off, because then the page never talks to Apple, and while the build draws */
   readonly apple: Apple | null = null;
   readonly player: Player | null = null;
+  /** Full songs in the dock. null when they are switched off, because then the page never talks to YouTube, and while the build draws */
+  readonly listening: Listening | null = null;
   /** Where to look after a change that the visitor asked for: at a height, or at the new cards. count goes up each time */
   look: { at: number | "cards"; count: number } = { at: 0, count: 0 };
 
@@ -85,9 +90,19 @@ export class Page {
     this.view = ready.view;
     this.cards = ready.cards;
     this.early = ready.cards.length > 0;
-    if (CLIPS && typeof document === "object") {
+    if (typeof document !== "object") return;
+    if (CLIPS) {
       this.apple = new Apple(() => this.changed());
       this.player = new Player(() => this.changed());
+    }
+    if (FULL) {
+      this.listening = new Listening({
+        tell: () => this.changed(),
+        after: (row, without, most) => this.after(row, without, most),
+        heard: (row) => { this.memory = choose(this.memory, row); },
+        // Not a song that the visitor had chosen or liked before: that they go on early does not make it a wrong one.
+        passed: (row) => { if (!this.memory.visit.includes(row)) this.memory = skip(this.memory, row); },
+      });
     }
   }
 
@@ -121,7 +136,9 @@ export class Page {
       this.charted = true;
       this.changed();
     });
+    const videos = this.listening && this.files.videos(this.lib);
     await this.follow();
+    if (videos) this.listening?.know(await videos);
   }
 
   /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. */
@@ -129,6 +146,7 @@ export class Page {
     const { lib } = this;
     if (!lib) return;
     this.panel = null; // on some phones Back leaves the page's panel open
+    if (this.listening) this.listening.listed = false;
     const turn = ++this.turn;
     const what = asked(location);
     if (!what) return this.start("");
@@ -243,10 +261,51 @@ export class Page {
     if (card) send({ kind, from: view.song.id, to: song.id, card: at + 1, src: card.src, version });
   }
 
+  /** "Full song": here in the dock if we know its video, otherwise in another app. */
+  full(song: Shown): void {
+    if (!this.listening?.videoOf(song.row)) return this.open(song);
+    // While the dock is open, nothing from Apple is on the page, because the dock belongs to YouTube.
+    this.player?.stop();
+    this.apple?.want([]);
+    this.panel = null;
+    this.listening.play(song.row);
+  }
+
+  /** Our picks after a full song: the best ones that have a video. */
+  private async after(row: number, without: number[], most: number): Promise<Pick[]> {
+    const { lib, listening } = this;
+    if (!lib || !listening) return [];
+    const { visit } = choose(this.memory, row);
+    await this.files.next(lib, visit.slice(-NEWEST)).catch(() => { /* then popular songs follow */ });
+    return picks(lib.shop, visit, this.memory.skipped, without, FAR).filter((p) => listening.videoOf(p.row)).slice(0, most);
+  }
+
+  /** The song in the dock, in the colour that its house had last. */
+  get playing(): Shown | undefined {
+    const row = this.listening?.row ?? null;
+    return this.lib && row !== null ? this.shown(this.lib, [row])[0] : undefined;
+  }
+
+  /** Opens or closes the list "Up next". */
+  upNext(open: boolean): void {
+    if (!this.listening) return;
+    this.panel = null;
+    this.listening.listed = open;
+    this.changed();
+  }
+
+  /** Closes the dock. The covers and clips come back. */
+  closeDock(): void {
+    this.panel = null; // it has links to other apps, and Apple's covers may not stand beside those
+    this.listening?.close();
+    this.askApple();
+  }
+
   /** Opens the panel of other apps, which stops a clip. null closes it. */
   open(song: Shown | null): void {
     this.player?.stop();
     this.panel = song;
+    if (song && this.listening) this.listening.listed = false;
     this.changed();
   }
 
@@ -322,9 +381,9 @@ export class Page {
     this.changed();
   }
 
-  /** One call to Apple for the song on screen and its cards */
+  /** One call to Apple for the song on screen and its cards. None while the dock is open. */
   private askApple(): void {
-    if (this.view.at === "song") this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
+    if (this.view.at === "song" && !this.listening?.open) this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
   }
 }
 
