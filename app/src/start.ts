@@ -10,6 +10,7 @@ import { PLAYER, SITE, SONGS } from "./settings.ts";
 import { shareSong } from "./share.ts";
 import { PhoneDisk } from "./songs/disk.ts";
 import { PhoneSongs } from "./songs/songs.ts";
+import { tidy } from "./store/file.ts";
 import { openStore } from "./store/store.ts";
 import { PhoneVisit } from "./visit.ts";
 
@@ -19,6 +20,7 @@ export async function makeApp(): Promise<App> {
   const rest = () => new Promise<void>((done) => setTimeout(done, 0));
   const disk = new PhoneDisk();
   const store = await openStore();
+  tidy(); // Android's share window leaves the saved library behind
   const songs = new PhoneSongs({ store, disk, site: SITE, fetch, now, rest });
   const visit = new PhoneVisit({ songs, store, now, random: Math.random, uuid: randomUUID });
   const switches = new PhoneSwitches({ site: SITE, fetch, now });

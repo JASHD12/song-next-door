@@ -1,9 +1,9 @@
 // Everything that is tapped to do something. Each state can be seen without its colour: a pressed button gets a thick frame, a chosen one a
-// tick or its own icon and changes sides (light on dark), one that is switched off has a broken line around it and no ground.
+// tick or its own icon and changes sides (light on dark), one that is one that is switched off has a thin broken line around it and no ground.
 import { ActivityIndicator, type GestureResponderEvent, Pressable, type StyleProp, Text, View, type ViewStyle } from "react-native";
 import type { Theme } from "../contracts.ts";
 import { Icon, type IconName } from "./icon.tsx";
-import { GROW, PAD, ROUND, TARGET, useTheme } from "./theme.ts";
+import { GROW, mix, PAD, ROUND, TARGET, useGrow, useTheme } from "./theme.ts";
 
 interface Tapped {
   /** What stands on it. The screen reader says it too */
@@ -16,7 +16,7 @@ interface Tapped {
   hint?: string | undefined;
   /** What a screen reader reads in place of the label, where the label alone does not name the song: "Like Tum Hi Ho" */
   says?: string | undefined;
-  /** Its place on the page: margins, flex, width */
+  /** Its place on the page: margins, width. In a row that wraps: flexGrow and flexBasis, never flex: 1, which breaks words when the letters are large */
   style?: StyleProp<ViewStyle>;
 }
 
@@ -28,10 +28,14 @@ export interface ButtonProps extends Tapped {
   kind?: "yellow" | "plain" | "wall" | "clip" | "quiet" | undefined;
   /** The wall that it stands on, 0 to 5. For "wall" and "clip", and for "quiet" on a wall */
   wall?: number | undefined;
-  icon?: IconName | undefined;
+  /** Without one, a chosen button gets a tick. null: none at all, where its words say already that it was chosen */
+  icon?: IconName | null | undefined;
   /** Something is on its way: a ring stands in place of the icon, and the screen reader hears it */
   busy?: boolean | undefined;
 }
+
+/** The thin broken line around what is switched off: faint, because its words say enough. behind: what it stands on */
+const faint = (front: string, behind: string) => mix(front, behind, 0.5);
 
 /** Ground, and words with their frame. For a chosen one the other way round */
 function colours(theme: Theme, kind: ButtonProps["kind"], wall: number | undefined, selected: boolean): [ground: string, words: string] {
@@ -44,26 +48,28 @@ function colours(theme: Theme, kind: ButtonProps["kind"], wall: number | undefin
 
 export function Button({ label, onPress, kind = "plain", wall, disabled = false, selected = false, busy = false, hint, says, icon, style }: ButtonProps) {
   const theme = useTheme();
+  const grow = useGrow();
   const [ground, words] = colours(theme, kind, wall, selected);
   const off = disabled && !selected; // a chosen one that is switched off goes on showing that it was chosen
-  const front = off && wall === undefined ? theme.quiet : words;
-  const sign = icon ?? (selected ? "check" : undefined);
+  const front = !off ? words : wall === undefined ? theme.quiet : theme.onWall;
+  const sign = icon === undefined && selected ? "check" : icon;
+  const frame = off ? faint(front, wall === undefined ? theme.page : theme.wall(wall)) : kind === "plain" ? theme.text : ground;
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={says ?? label} accessibilityHint={hint} accessibilityState={{ disabled, selected, busy }} disabled={disabled} onPress={onPress}
       style={({ pressed }) => {
-        const line = pressed ? 4 : 2;
+        const line = pressed ? 4 : off ? 1 : 2;
         return [
           {
-            minHeight: kind === "yellow" ? 54 : TARGET, minWidth: TARGET, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
+            minHeight: kind === "yellow" ? 54 : TARGET, minWidth: TARGET, maxWidth: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
             paddingVertical: 8 - line, paddingHorizontal: (kind === "wall" ? 8 : PAD) - line, borderRadius: kind === "wall" ? 0 : ROUND, borderWidth: line,
-            borderStyle: off ? "dashed" : "solid", borderColor: pressed || off || kind === "plain" ? front : ground, backgroundColor: off ? "transparent" : ground,
+            borderStyle: off ? "dashed" : "solid", borderColor: pressed ? front : frame, backgroundColor: off ? "transparent" : ground,
           },
           style,
         ];
       }}
     >
-      {busy ? <ActivityIndicator size={20} color={front} /> : sign && <Icon name={sign} size={20} colour={front} />}
+      {busy ? <ActivityIndicator size={20 * grow} color={front} /> : sign && <Icon name={sign} size={20 * grow} colour={front} />}
       <Text
         maxFontSizeMultiplier={GROW}
         style={[
@@ -79,9 +85,13 @@ export function Button({ label, onPress, kind = "plain", wall, disabled = false,
   );
 }
 
+/** An icon alone grows with the text too, as far as its 48 by 48 have room for it */
+const LARGEST = 1.5;
+
 /** An icon alone, such as the heart in a row. The label is for the screen reader. selected: a line stands under it */
 export function IconButton({ icon, label, onPress, colour, size = 24, disabled = false, selected = false, hint, says, style }: Tapped & { icon: IconName; colour?: string | undefined; size?: number | undefined }) {
   const theme = useTheme();
+  const grow = Math.min(useGrow(), LARGEST);
   const front = colour ?? theme.text;
   const off = disabled && !selected;
   return (
@@ -90,12 +100,12 @@ export function IconButton({ icon, label, onPress, colour, size = 24, disabled =
       style={({ pressed }) => [
         {
           minWidth: TARGET, minHeight: TARGET, alignItems: "center", justifyContent: "center", gap: 3, borderRadius: ROUND, borderWidth: off ? 1 : 3,
-          borderStyle: off ? "dashed" : "solid", borderColor: pressed || off ? front : "transparent",
+          borderStyle: off ? "dashed" : "solid", borderColor: pressed ? front : off ? theme.quiet : "transparent",
         },
         style,
       ]}
     >
-      <Icon name={icon} size={size} colour={front} />
+      <Icon name={icon} size={size * grow} colour={front} />
       {selected && <View style={{ position: "absolute", bottom: 3, width: 16, height: 3, borderRadius: 2, backgroundColor: front }} />}
     </Pressable>
   );
