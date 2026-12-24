@@ -1,6 +1,7 @@
 // Keys for people with a keyboard, the panel that explains them, and the way to that panel at the end of the page.
 // Keys that work without Ctrl need a switch (WCAG 2.1.4): people who speak to their computer, or whose hand slips, set them off by mistake.
 import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
+import { saved } from "./mine.ts";
 import type { Page } from "./page.ts";
 import { FULL } from "./settings.ts";
 import { Sheet } from "./sheet.tsx";
@@ -46,9 +47,10 @@ const KEYS: Key[] = [
   },
   {
     keys: ["l"], says: "Like the song on screen, or undo that", behind: true, now: ({ own, view }) => Boolean(own) && view.at === "song",
-    does(page) {
-      if (page.view.at === "song") page.keyed = page.view.song.id;
-      page.likeHere();
+    does({ own, view }) {
+      if (!own || view.at !== "song") return;
+      if (own.liked(view.song.id)) own.unlike(view.song.id);
+      else own.like(saved(view.song));
     },
   },
   {
@@ -192,14 +194,6 @@ function Help({ page }: { page: Page }) {
  * so the first page is the same everywhere. Whoever has switched the keys off always sees it, because there is no other way back.
  */
 export function KeysLink({ page }: { page: Page }) {
-  const { keyed, own, songs, view } = page;
-  const off = songs === "open" && own?.mine.keys === false;
-  // Whoever cannot see the button "Like" change hears it: the reading position may be anywhere.
-  const said = view.at === "song" && view.song.id === keyed ? (page.likes(keyed) ? "Liked" : "Not liked any more") : "";
-  return (
-    <>
-      <button type="button" class={off ? "to-keys off" : "to-keys"} aria-haspopup="dialog" onClick={() => page.help(true)}>Keyboard</button>
-      <span class="unseen" role="status">{said}</span>
-    </>
-  );
+  const off = page.songs === "open" && page.own?.mine.keys === false;
+  return <button type="button" class={off ? "to-keys off" : "to-keys"} aria-haspopup="dialog" onClick={() => page.help(true)}>Keyboard</button>;
 }
