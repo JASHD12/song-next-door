@@ -1,6 +1,6 @@
 # Smarter picks with ML, free for India: plan for the next agent
 
-Written on 24 December 2026 from research and from tests on the shipped data. The code for steps 1, 2, 4 and 6 is begun, but nothing has been measured on real plays yet, and the website is unchanged. **The owner has paused this work. Go on only when they say so.** Where it stands: `docs/NOTES.md`, "better picks, paused".
+Written on 24 December 2026 from research and from tests on the shipped data. Steps 1, 2 and 6 and the test of step 4 were done the same day on rebuilt listening data. **What came out is in the table below and in `RESULTS.md`, "Better picks". The gains are much smaller than this plan had hoped**, because its first tests asked if picks agree with our own lists, not what listeners play next.
 
 **Owner, copy this for the next agent:**
 
@@ -8,12 +8,12 @@ Written on 24 December 2026 from research and from tests on the shipped data. Th
 
 | Step | What it brings | State |
 |---|---|---|
-| 1. Data and a fair ruler | Trustworthy numbers for everything below | Open, begun. `ruler.py`, `check_splits` and the report by engine are written. Missing: `data/`, the numbers, the learning curve |
-| 2. Learned clues | Better picks for new and little-played songs | Open, begun. `learned.py` and `ways.py` run on made-up plays only. Missing: open years, chart songs in the browser, card 4, the gate |
-| 3. Languages and devotional songs | New songs in 14 languages, more songs in thin ones | Open. The lists were tried once |
-| 4. Taste on the phone | "Ten for today" | Open. The test before building is written (`own.py`), not run |
+| 1. Data and a fair ruler | Trustworthy numbers for everything below | **Done**, 24 December 2026, on rebuilt data. More listeners help slowly: 75% → 100% of them gives +0.38 points |
+| 2. Learned clues | Better picks for new and little-played songs | **Done for chart songs**, 24 December 2026: +0.28 points (0.05 to 0.54), 3.9 percentage points fewer picks in another language. **Dropped** for songs with plays: −0.11 (−0.34 to +0.13). Open: card 4 |
+| 3. Languages and devotional songs | New songs in 14 languages, more songs in thin ones | **Partly done**, 24 December 2026: 634 more songs. Open: the charts by language, devotional songs, a native speaker for Bhojpuri and Gujarati, which have songs but no button (`NOT_JUDGED` in `words.ts`) |
+| 4. Taste on the phone | "Ten for today" | Re-ranking **dropped**: about +0.3 points on top of learned clues, the gate asks for +0.5. Open: "Ten for today" |
 | 5. Wish box | "Sad Punjabi from the 90s, no remix" | Open. Needs the owner's key |
-| 6. Better next-song model | A little better everywhere | Open, begun. `sessions.py` is not reviewed |
+| 6. Better next-song model | A little better everywhere | **Dropped**, 24 December 2026: no model beat today's engine on the tuning months |
 | 7. Learn from real taps | The truth about likes and discovery | Open. Needs the site online |
 
 When a step ends, write "Done" or "Dropped", the date and the measured result into its line.
@@ -69,7 +69,7 @@ Measured on the shipped data, version `bd153cd3b3`.
 - It does not just push famous songs. The strict way shows 1,499 different songs instead of 1,171, and picks in another language fall from 15% to 6%.
 - **Release years carry about half of the gain**, and many of ours come from Apple. Section 3 says why those may not train a model. With years from Wikidata's films alone the strict way still gains +6.3 (5.2 to 7.4) and finds 42.2%. They date 3,961 of the 12,000 songs. So more open years bring more gain.
 - "Strict" means: borrow only from songs that people did not often play together with the hidden song. Without that rule the result is 53.0%, which is too good: a really new song has no plays at all.
-- All this measures agreement with our own lists, not with listeners. Step 2 has to repeat it on `data/`.
+- All this measures agreement with our own lists, not with listeners. **Repeated on real listening, nearly all of the gain is gone** (`RESULTS.md`, "Better picks").
 
 ---
 
@@ -181,8 +181,8 @@ About 20 listeners rate five songs from us and five from their own app, without 
 - **At the very end:** one final test on the reserved 20% of listeners, then 900 live ratings (`npm run report`).
 
 ## 8. Not checked
-- All gains above were measured on shipped lists, without `data/`.
-- How many of the missing years MusicBrainz can supply, and how much the languages that come from Apple add to the gain.
+- The gains in section 2 were measured on shipped lists. The table at the top has the ones measured on listeners.
+- How much the languages that come from Apple would add. MusicBrainz and Wikidata together date 10,087 of the 12,000 best-known songs.
 - Whether Apple's lists by language answer calls from Cloudflare, and how steady small lists are.
 - Whether Apple's ban on AI training covers its open lookup and chart lists. That needs a lawyer.
 - The costs for labels and visitors are estimates. No labelling model was tried.

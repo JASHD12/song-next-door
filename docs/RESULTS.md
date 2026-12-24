@@ -81,6 +81,40 @@ No neural network was tried. Two studies found that simple methods mostly match 
 
 Chromium on the build machine, processor slowed four times: opening the song list takes 0.7 seconds, in pieces of at most 53 milliseconds. Each typed letter takes at most 15 milliseconds. Not measured on a real phone.
 
+## Better picks (24 December 2026)
+
+The steps of `ML-PLAN.md`, measured on **rebuilt data**: 217,523 songs, 2,382 listeners with new numbers. So these figures cannot be compared with the ones above, only with each other, and they are not in `results.json`. Five picks each, the average of all listeners, 95% ranges in brackets. "Tuning" is May to July 2026, where settings were chosen. "Check" is August to December, looked at once.
+
+**On the site now**
+
+| What | Months | Before | After | Difference | Picks in another language |
+|---|---|---|---|---|---|
+| Songs nobody had played before: factors for language and years apart | tuning and the nine months before | | 6.92% | +0.15 (+0.01 to +0.28) | −4.2 points |
+| The same | **check**, 624 listeners | 4.91% | 5.19% | **+0.28 (+0.05 to +0.54)** | −3.9 points (−4.4 to −3.5) |
+| More songs for thin languages, effect on all other picks | tuning | 13.80% | 13.79% | −0.01 (−0.03 to 0.00) | +0.12 points |
+| The same | **check** | 12.76% | 12.77% | 0.00 (0.00 to +0.01) | +0.15 points (+0.09 to +0.23) |
+
+- Six sets of facts were tried for chart songs. The simplest was the steadiest and was taken. All facts together: +0.25 (−0.07 to +0.57).
+- The gate's numbers can be repeated with `python -m nextsong chart --check`. That is no new look: nothing may be changed because of it.
+
+**Tried and left out.** Tuning months only, on a first version of the data. The first line that fails is the end: the check months were not looked at.
+
+| What | Difference |
+|---|---|
+| Learned clues inside the engine, for songs with plays | −0.11 (−0.34 to +0.13) |
+| SLIST alone, and with a share of 20% | −3.30; +0.01 (−0.33 to +0.35) |
+| V-STAN alone, and with a share of 20%, from single songs | −4.50; −1.06 |
+| Learned blend of all signals of a pair | −1.08 (−1.54 to −0.66) |
+| Learned from real moments, facts and signals of the engine | +0.40 (+0.06 to +0.76) * |
+| The same, only with what the lists can hold | from −0.27 to +0.12, all ranges include 0 * |
+| Boosted trees on the same moments | +0.25 (−0.15 to +0.68) * |
+| A listener's own taste alone: singer, years, language | +0.34 (+0.07 to +0.63) |
+| Own taste on top of learned moments | +0.69 (+0.30 to +1.10) against +0.40 without it, so about +0.3 * |
+
+\* The facts here included years and languages from Apple, and the best of about 20 variants stands here. The true gain is probably smaller. Before anything of this is used, repeat it with open facts.
+
+**More listeners** (tuning, the same songs each time): 25% of the listeners 11.6%, 50% 12.9%, 75% 13.2%, all 13.6%. The public data has up to 3,747 listeners instead of 2,438 if the limits in `choose.py` are lowered, but only 4% more plays.
+
 ## What these numbers do not show
 
 - **If people like the picks.** A song that somebody did not play next may still have been a good pick. That needs `TASTE-TEST.md` and, later, live ratings.
