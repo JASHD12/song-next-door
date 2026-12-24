@@ -3,6 +3,7 @@
 import { loadMine, NOTICE, saveMine } from "./mine.ts";
 import * as Q from "./queue.ts";
 import type { Pick } from "./rank.ts";
+import { Timer } from "./timer.ts";
 import { type News, Video } from "./video.ts";
 
 /** What the page does for the dock. */
@@ -36,9 +37,9 @@ export class Listening {
   queue = Q.EMPTY;
   /**
    * The last word about the song in the dock, "" for none yet. passing: its video failed, and the next song comes in a moment.
-   * stopped: too many failed. over: nothing is left to play. Everything else comes from the player.
+   * stopped: too many failed. over: nothing is left to play. asleep: the sleep timer has ended. Everything else comes from the player.
    */
-  news: News | "passing" | "stopped" | "over" | "" = "";
+  news: News | "passing" | "stopped" | "over" | "asleep" | "" = "";
   /** The song has ended while nobody looked at the page. The next one begins when they are back: YouTube allows no player in the background */
   waits = false;
   /** Our picks are being fetched */
@@ -56,7 +57,7 @@ export class Listening {
 
   constructor(private readonly host: Host) {
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden || !this.waits) return;
+      if (document.hidden || this.timer.look() || !this.waits) return;
       this.waits = false;
       void this.on(false);
     });
@@ -143,7 +144,8 @@ export class Listening {
 
   /** Pauses the song, or goes on with it where it was. Not when it failed, or when nothing is left to play: then a pause would mean nothing. */
   toggle(): void {
-    if (this.open && !this.asks && TOGGLES.has(this.news)) this.video?.toggle();
+    if (this.news === "asleep") this.wake();
+    else if (this.open && !this.asks && TOGGLES.has(this.news)) this.video?.toggle();
   }
 
   /** "Keep playing": our picks go on when the visitor's own songs are over. */
@@ -179,6 +181,7 @@ export class Listening {
   close(): void {
     this.turn++;
     clearTimeout(this.pause);
+    this.timer.set(null);
     this.queue = Q.EMPTY;
     this.news = "";
     this.waits = this.looking = this.listed = false;
@@ -209,7 +212,27 @@ export class Listening {
   // </wradio>
 
   // <wsleep>
+  /** The sleep timer. It lasts as long as the dock */
+  readonly timer = new Timer(() => this.host.tell(), () => this.sleep());
 
+  /** The timer has ended: the song pauses, and from now on only the visitor goes on. */
+  private sleep(): void {
+    clearTimeout(this.pause);
+    this.waits = false;
+    this.news = "asleep";
+    this.video?.rest();
+    this.host.tell();
+  }
+
+  /** "Go on" after the timer: the song from where it stopped, or the next one if it was over. */
+  wake(): void {
+    if (this.news !== "asleep") return;
+    this.fails = 0;
+    this.news = "";
+    this.host.tell();
+    if (this.video?.over) void this.on(this.queue.repeat !== "one");
+    else this.video?.resume();
+  }
   // </wsleep>
 
   // <wkeys>
@@ -255,16 +278,18 @@ export class Listening {
   private hear(news: News): void {
     const { row } = this;
     if (row === null) return;
+    if (news === "ended") this.host.heard(row);
+    if (this.news === "asleep" && news !== "playing") return; // the visitor may go on with the player's own button, and nothing else does
     this.news = news;
     if (news === "playing") this.fails = 0;
     if (news === "ended") {
-      this.host.heard(row);
+      if (this.timer.over()) return;
       if (document.hidden) this.waits = true;
       else void this.on(false);
     }
     if (news === "failed") {
       if (++this.fails >= FAILS) this.news = "stopped";
-      else if (this.goesOn) {
+      else if (this.goesOn && this.timer.until !== "song") {
         this.news = "passing";
         this.pause = setTimeout(() => {
           if (document.hidden) this.waits = true;
@@ -283,14 +308,15 @@ export class Listening {
   /** The next song. asked: the visitor wants one, so one of our picks comes even if they do not go on by themselves. */
   private async on(asked: boolean): Promise<void> {
     const { row } = this;
-    if (row === null) return;
+    if (row === null || (!asked && this.timer.look())) return;
+    if (asked && this.news === "asleep") this.news = "";
     if (!asked && this.queue.repeat === "one") {
       this.news = "playing";
       this.video?.again();
       return this.host.tell();
     }
     if (!Q.forth(this.queue) && (asked || this.mine.keep)) await this.find(row, this.mine.keep ? LINED : 1, ++this.turn);
-    if (row !== this.row) return; // the visitor was quicker
+    if (row !== this.row || this.news === "asleep") return; // the visitor was quicker, or the timer has ended in the meantime
     const queue = asked || this.goesOn ? Q.forth(this.queue) : null;
     if (queue) return this.go(queue);
     this.news = "over";

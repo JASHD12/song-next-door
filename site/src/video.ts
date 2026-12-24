@@ -26,6 +26,12 @@ export type News = "playing" | "ended" | "blocked" | "slow" | "away" | "failed";
 const SCRIPT = "https://www.youtube.com/iframe_api";
 const HOST = "https://www.youtube-nocookie.com"; // the same player, which keeps less about people who only visit
 const PATIENCE = 15_000;
+/**
+ * A song that begins within this time after the end of the sleep timer was not started by the visitor. begun: the browser of a phone goes on
+ * with a song that it had paused together with the page, as soon as the page is back. coming: the video was still on its way, perhaps behind
+ * adverts, which we never touch.
+ */
+const QUIET = { begun: 3000, coming: 300_000 };
 
 let loading: Promise<Api> | undefined;
 
@@ -53,6 +59,11 @@ export class Video {
   private video = "";
   /** Has the newest video begun? Before that, "ended" is a late word about the one before */
   private begun = false;
+  /** It has played to its end */
+  over = false;
+  private broken = false;
+  /** Until this time on the clock a video that begins is paused again, once */
+  private quiet = 0;
   private closed = false;
   private patience: ReturnType<typeof setTimeout> | undefined;
 
@@ -61,9 +72,8 @@ export class Video {
   /** Plays a video from its beginning, in place of the one before. */
   play(video: string): void {
     this.video = video;
-    this.begun = false;
-    clearTimeout(this.patience);
-    this.patience = setTimeout(() => this.say("slow"), PATIENCE);
+    this.begun = this.over = this.broken = false;
+    this.wait();
     if (this.ready) this.player?.loadVideoById(video);
     else if (!this.player) void this.open();
   }
@@ -71,20 +81,35 @@ export class Video {
   /** The same video from its beginning. */
   again(): void {
     if (!this.begun) return this.play(this.video);
+    this.quiet = 0;
     this.player?.seekTo(0, true);
     this.player?.playVideo(); // seekTo alone leaves a paused song paused
   }
 
-  /** The video stays where it is, until somebody goes on: toggle() below, or the player's own button. */
+  /** The video stays where it is, until somebody goes on: resume() or toggle() below, or the player's own button. */
   pause(): void {
     if (this.ready) this.player?.pauseVideo();
+  }
+
+  /** The end of the sleep timer: a pause that lasts, also if the song would begin or go on by itself a moment later. */
+  rest(): void {
+    clearTimeout(this.patience);
+    this.quiet = Date.now() + (this.begun ? QUIET.begun : QUIET.coming);
+    this.pause();
+  }
+
+  /** Goes on with the video where it was. One that failed, or whose player has not come, begins anew. */
+  resume(): void {
+    if (!this.ready || this.broken) return this.play(this.video);
+    this.wait();
+    this.player?.playVideo();
   }
 
   /** Pauses the video, or goes on with it where it was. Not after its end: that would be the same song again. */
   toggle(): void {
     const state = this.ready ? this.player?.getPlayerState() : undefined;
     if (state === 1 || state === 3) this.pause();
-    else if (state) this.player?.playVideo();
+    else if (state) this.resume();
   }
 
   /** How far the song is, in seconds. */
@@ -97,6 +122,13 @@ export class Video {
     clearTimeout(this.patience);
     this.player?.destroy();
     this.room.replaceChildren();
+  }
+
+  /** The visitor wants to hear it: if nothing happens for a while, we say so. */
+  private wait(): void {
+    this.quiet = 0;
+    clearTimeout(this.patience);
+    this.patience = setTimeout(() => this.say("slow"), PATIENCE);
   }
 
   private say(news: News): void {
@@ -126,12 +158,21 @@ export class Video {
         onStateChange: ({ data }: { data: number }) => {
           if (data === 1) {
             this.begun = true;
-            this.say("playing");
-          } else if (data === 0 && this.begun) this.say("ended");
-          else if (data === 3) clearTimeout(this.patience); // it loads: YouTube's player shows that itself
+            this.over = false;
+            if (Date.now() < this.quiet) {
+              this.quiet = 0;
+              this.pause();
+            } else this.say("playing");
+          } else if (data === 0 && this.begun) {
+            this.over = true;
+            this.say("ended");
+          } else if (data === 3) clearTimeout(this.patience); // it loads: YouTube's player shows that itself
         },
         onAutoplayBlocked: () => this.say("blocked"),
-        onError: () => this.say("failed"),
+        onError: () => {
+          this.broken = true;
+          this.say("failed");
+        },
       },
     });
   }
