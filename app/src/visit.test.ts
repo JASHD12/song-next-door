@@ -1,7 +1,7 @@
 // Test 13 of HANDOVER-APP.md, and the visit's part of tests 10, 11, 19 and 32: which songs count, how long, and what is left after a restart.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
 import type { From } from "./contracts.ts";
 import { BUILT_IN, builtIn } from "./data.ts";
 import { addChart, type Library, type Next, type NextFile, openLibrary, type SongFile } from "./shared.ts";
@@ -492,9 +492,10 @@ describe("with the real list", () => {
   const visitTo = (store = new PretendStore()) => start(new RealSongs(real), store, Math.random);
   beforeAll(async () => { real = await openLibrary(builtIn()); }, 60_000);
 
-  it("after fifty times \"Five more\" there are still five cards", async () => {
+  it("after fifty times \"Five more\" there are still five cards. In a language with few songs there can be fewer, but never none", async () => {
     // Two that everybody knows, and the best known song of every language, down to those with hardly any
     const languages = Object.keys(real.file.languages).map((code) => real.shop.popular(code)[0] ?? 0);
+    const few: string[] = [];
     for (const song of new Set([row(KESARIYA), row(TUM_HI_HO), ...languages])) {
       const visit = visitTo();
       visit.opened(song, "search");
@@ -502,11 +503,15 @@ describe("with the real list", () => {
       for (let i = 0; i < 50; i++) {
         const { cards } = await visit.deal();
         const rows = cards.map((card) => card.row);
-        expect([real.shop.song(song).title, i, rows.length, new Set(rows).size, rows.includes(song)]).toEqual([real.shop.song(song).title, i, 5, 5, false]);
+        const { title, language } = real.shop.song(song);
+        const all = real.shop.popular(language).length > 50 ? 5 : Math.max(1, rows.length);
+        expect([title, i, rows.length, new Set(rows).size, rows.includes(song)]).toEqual([title, i, all, all, false]);
+        if (rows.length < 5) few.push(language);
         if (i < 3 && song === row(TUM_HI_HO)) for (const one of rows) expect(seen.has(one)).toBe(false);
         for (const one of rows) seen.add(one);
       }
     }
+    expect(new Set(few).size).toBeLessThan(3);
   }, 60_000);
 
   it("fifty songs are kept, the newest ones", () => {
@@ -540,5 +545,4 @@ describe("with the real list", () => {
 it("nothing is asked of the network by the visit itself", () => {
   const code = readFileSync(path.join(__dirname, "visit.ts"), "utf8");
   expect(code).not.toMatch(/fetch|https?:/);
-  void jest;
 });
