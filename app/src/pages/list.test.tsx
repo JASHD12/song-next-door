@@ -11,12 +11,16 @@ import { ListPage } from "./list.tsx";
 
 const open = async (address: string, app?: PretendApp) => show(<ListPage />, address, app);
 const appWith = async (lib: Library | null) => pretendApp({ songs: new PretendSongs(lib) } as Partial<App>);
-const heads = () => screen.getAllByRole("header").map((head) => head.props["children"] as string);
-/** The titles of the songs that are drawn, from top to bottom. Above them stand the decades of a language: find/decades.test.tsx */
-const DECADE = /^All .+ songs$| songs of the \d{4}s$/;
+/** The titles of the page: of the whole list, until "Singers next door", which has houses with titles of their own. See find/related.test.tsx */
+const heads = () => {
+  const all = screen.getAllByRole("header").map((head) => head.props["children"] as string);
+  const end = all.findIndex((head) => / next door$/.test(head));
+  return end < 0 ? all : all.slice(0, end);
+};
+/** The titles of the songs that are drawn, from top to bottom. Every song has a menu, and what stands above and below them has none: decades, singers next door */
 const titles = () => screen.getAllByRole("button").flatMap(({ props }) => {
-  const label = String(props["accessibilityLabel"]);
-  return label === WORDS.back || label.startsWith("More for") || DECADE.test(label) ? [] : [label.split(", ")[0]];
+  const [, title] = /^More for (.+)$/s.exec(String(props["accessibilityLabel"])) ?? [];
+  return title ? [title.split(", ")[0]] : [];
 });
 
 /** Lets the page wait for a song of the chart until we answer */

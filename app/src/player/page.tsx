@@ -26,7 +26,7 @@ const HEAD = 56;
 /** What stands under the title, down to the foot of the house, takes about so much. It is measured as soon as it is drawn */
 const BELOW = 296;
 /** So much of the queue looks in from below: it shows that the page goes on */
-const PEEK = 54;
+const PEEK = 50;
 /** A step of the screen reader in the bar, in seconds */
 const STEP = 10;
 
@@ -75,9 +75,11 @@ function House({ now }: { now: Playing }) {
   const by = [now.artist, artists.of(now.key)?.explicit && WORDS.explicit].filter(Boolean).join(" · ");
   /** On a tablet the wall is as wide as the screen, but not what stands on it */
   const middle = { width: "100%", maxWidth: WIDEST, alignSelf: "center", paddingHorizontal: PAD } as const;
+  /** Height of the wall, so that the queue looks in from below, above the bar of the phone */
+  const first = high - PEEK - edges.bottom;
   /** Room for the cover and the title: across, and down */
   const across = Math.min(width, WIDEST) - 2 * PAD;
-  const down = high - PEEK - below;
+  const down = first - below;
   return (
     <View onAccessibilityEscape={close} style={{ flex: 1, backgroundColor: theme.wall(wall), paddingTop: edges.top }}>
       <StatusBar style={theme.dark ? "light" : "dark"} />
@@ -92,7 +94,7 @@ function House({ now }: { now: Playing }) {
         onLayout={({ nativeEvent }) => setHigh(nativeEvent.layout.height)} bounces={false} overScrollMode="never"
         ListHeaderComponent={
           <>
-            <View style={{ minHeight: high - PEEK }}>
+            <View style={{ minHeight: first }}>
               <View style={[middle, { flexGrow: 1, justifyContent: "center", gap: 14, paddingBottom: 4 }]}>
                 {now.cover !== "" && <Picture title={now.title} cover={now.cover} wall={wall} size={Math.max(150, Math.min(across, down - 0.2 * across))} style={{ alignSelf: "center" }} />}
                 <Sign title={now.title} width={across} room={now.cover ? ROOM.song : Math.max(0.4, Math.min(1, down / across))} colour={theme.onWall} />

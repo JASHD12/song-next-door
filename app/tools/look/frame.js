@@ -1,5 +1,6 @@
-// The phone around the app: the room for its own bars, and the clock in the colour that the page asks for. Takes the place of expo-status-bar and of
-// the part of expo-router that measures this room, which says "none" in every browser.
+// The phone around the app: the room for its own bars, and the clock in the colour that the page asks for. Takes the place of expo-status-bar, of
+// the part of expo-router that measures this room, which says "none" in every browser, and of expo-constants, which does not know a phone's build there.
+import Constants from "expo-constants";
 import { createElement, useEffect, useId } from "react";
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { useColorScheme, useWindowDimensions, View } from "react-native-web";
@@ -11,6 +12,8 @@ export function SafeAreaProvider({ children, style }) {
   const inside = createElement(SafeAreaInsetsContext.Provider, { value: EDGES }, children);
   return createElement(View, { style: [{ flex: 1 }, style] }, createElement(SafeAreaFrameContext.Provider, { value: { x: 0, y: 0, width, height } }, inside));
 }
+
+export default { ...Constants, expoConfig: { ...Constants.expoConfig, android: { versionCode: 1 }, ios: { buildNumber: "1" } } };
 
 /** As on a phone the last one on the page decides, and the one before it as soon as that one is gone */
 const styles = new Map();

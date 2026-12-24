@@ -183,6 +183,8 @@ export interface SavedSongsProps {
   extra?: Extra | undefined;
   /** Rows of another kind, for a mode in which the list is changed: without search, "Play" and "Shuffle" */
   row?: ((song: Kept, place: number) => ReactElement) | undefined;
+  /** What stands below the songs, but not while they are searched or changed. near: the listener comes to their end */
+  foot?: ((near: boolean) => ReactElement) | undefined;
   /** Buttons at the foot of the wall: <Button kind="wall" style={FOOT} … /> */
   children?: ReactNode;
 }
@@ -191,12 +193,13 @@ export interface SavedSongsProps {
 export const FOOT = { flexGrow: 1 } as const;
 
 /** A list of stored songs. However long it is, only the rows near the screen are there */
-export function SavedSongs({ title, wall, songs, from, order, empty, play = false, extra, row, children }: SavedSongsProps) {
+export function SavedSongs({ title, wall, songs, from, order, empty, play = false, extra, row, foot, children }: SavedSongsProps) {
   const theme = useTheme();
   const edges = useEdges();
   const { artists, player } = useApp();
   useWatch(artists);
   const [text, setText] = useState("");
+  const [near, setNear] = useState(false);
 
   const all = songs ?? NONE;
   const searching = !row && text.trim() !== "";
@@ -229,10 +232,10 @@ export function SavedSongs({ title, wall, songs, from, order, empty, play = fals
         </View>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}>
           {play && !row && sounding.length > 0 && (
-            <>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP, width: "100%" }}>
               <Button kind="wall" wall={wall} icon="play" label={WORDS.play} onPress={() => start(false)} style={FOOT} />
               <Button kind="wall" wall={wall} icon="shuffle" label={LIBRARY.shuffle} onPress={() => start(true)} style={FOOT} />
-            </>
+            </View>
           )}
           {children}
         </View>
@@ -248,6 +251,8 @@ export function SavedSongs({ title, wall, songs, from, order, empty, play = fals
       renderItem={draw}
       ListHeaderComponent={head}
       ListEmptyComponent={!songs ? undefined : searching ? <Nothing text={LIBRARY.notFound} way={LIBRARY.everywhere} /> : <Nothing text={empty} />}
+      ListFooterComponent={foot && songs && !row && !searching ? foot(near || all.length < LONG) : undefined}
+      onEndReached={() => setNear(true)} onEndReachedThreshold={1}
       initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9}
       keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
       contentContainerStyle={{ paddingBottom: edges.bottom + PAD }}
@@ -264,7 +269,7 @@ function SearchBox({ list, text, onChange }: { list: string; text: string; onCha
       <TextInput
         ref={input} accessibilityLabel={LIBRARY.searchIn(list)} placeholder={LIBRARY.hint} placeholderTextColor={theme.quiet} value={text} onChangeText={onChange}
         autoCapitalize="none" autoCorrect={false} returnKeyType="search" maxFontSizeMultiplier={GROW}
-        style={{ flex: 1, minHeight: TARGET, paddingVertical: 0, color: theme.text, fontSize: 16 }}
+        style={{ flex: 1, minWidth: 0, minHeight: TARGET, paddingVertical: 0, color: theme.text, fontSize: 16 }}
       />
       {text !== "" && <IconButton icon="close" label={LIBRARY.clear} onPress={() => { onChange(""); input.current?.focus(); }} />}
     </View>

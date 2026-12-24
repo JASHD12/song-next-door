@@ -14,7 +14,8 @@ export const Image = Object.assign(forwardRef((props, ref) => createElement(Web.
 export const AccessibilityInfo = { ...Web.AccessibilityInfo, sendAccessibilityEvent: nothing, announceForAccessibilityWithOptions: nothing, isBoldTextEnabled: async () => false };
 export const BackHandler = { addEventListener: () => ({ remove: nothing }), exitApp: nothing };
 
-export const Platform = { ...Web.Platform, OS: "android", Version: 36, select: (of) => ("android" in of ? of.android : "native" in of ? of.native : of.default) };
+/** Platform of the app's own files */
+export const Phone = { ...Web.Platform, OS: "android", Version: 36, select: (of) => ("android" in of ? of.android : "native" in of ? of.native : of.default) };
 
 /** The style with the phone's text size in it. inside: this text stands in another one, and has its size unless it names its own */
 function grown(style, most, still, inside) {
@@ -28,8 +29,9 @@ export const Text = forwardRef(({ style, maxFontSizeMultiplier, allowFontScaling
   const inside = useContext(Inside);
   return createElement(Web.Text, { ...props, ref, style: grown(style, maxFontSizeMultiplier, allowFontScaling, inside) }, createElement(Inside.Provider, { value: true }, children));
 });
+/** minWidth: a browser's field does not become narrower than twenty letters by itself */
 export const TextInput = forwardRef(({ style, maxFontSizeMultiplier, allowFontScaling, ...props }, ref) => (
-  createElement(Web.TextInput, { ...props, ref, style: [grown(style, maxFontSizeMultiplier, allowFontScaling, false), { outlineStyle: "none" }] })
+  createElement(Web.TextInput, { ...props, ref, style: [grown(style, maxFontSizeMultiplier, allowFontScaling, false), { outlineStyle: "none", minWidth: 0 }] })
 ));
 
 export const PixelRatio = Object.assign(Object.create(Web.PixelRatio), { get: Web.PixelRatio.get, getFontScale: () => look.text, roundToNearestPixel: Web.PixelRatio.roundToNearestPixel, getPixelSizeForLayoutSize: Web.PixelRatio.getPixelSizeForLayoutSize });
@@ -37,7 +39,10 @@ export const useWindowDimensions = () => ({ ...Web.useWindowDimensions(), fontSc
 
 const dark = window.matchMedia("(prefers-color-scheme: dark)");
 const scheme = () => ((look.dark ?? dark.matches) ? "dark" : "light");
-const watch = (tell) => { dark.addEventListener("change", tell); return () => dark.removeEventListener("change", tell); };
+/** One listener for all, as on a phone. With one for each, a long list is drawn again once for each of its parts */
+const tells = new Set();
+dark.addEventListener("change", () => { for (const tell of [...tells]) tell(); });
+const watch = (tell) => { tells.add(tell); return () => tells.delete(tell); };
 export const useColorScheme = () => useSyncExternalStore(watch, scheme);
 export const Appearance = { ...Web.Appearance, getColorScheme: scheme };
 
