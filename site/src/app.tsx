@@ -3,19 +3,21 @@
 import { Fragment } from "preact";
 import { useLayoutEffect, useReducer } from "preact/hooks";
 import { Cards } from "./cards.tsx";
+import { Dock } from "./dock.tsx";
 import { SongList } from "./list.tsx";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
-import { LINE, NAME } from "./settings.ts";
+import { FULL, LINE, NAME } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
 import { Start } from "./start.tsx";
+import { UpNext } from "./up-next.tsx";
 
 export function App({ page }: { page: Page }) {
   const [, draw] = useReducer((n: number) => n + 1, 0);
   useLayoutEffect(() => page.watch(() => draw(undefined)), [page]);
 
-  const { songs, view } = page;
+  const { lib, listening, playing, songs, view } = page;
   const title = view.at === "song" ? view.song.facts.title : view.at === "list" ? view.title : "";
   useLayoutEffect(() => { document.title = title ? `${title} | ${NAME}` : NAME; }, [title]);
 
@@ -50,8 +52,10 @@ export function App({ page }: { page: Page }) {
           <Start page={page} view={view} />
         ) : songs !== "failed" && <p class="notice" role="status">{view.chart ? "Looking for this song…" : "Loading songs…"}</p>}
       </main>
-      <Foot />
-      {page.panel && <Panel page={page} song={page.panel} />}
+      <Foot apart={listening?.open} />
+      {page.panel && <Panel key={page.panel.row} page={page} song={page.panel} />}
+      {lib && listening?.listed && <UpNext page={page} lib={lib} listening={listening} />}
+      {listening && playing && <Dock page={page} listening={listening} song={playing} />}
     </>
   );
 }
@@ -74,12 +78,16 @@ export const Brand = () => (
   </>
 );
 
-export const Foot = () => (
-  <footer class="foot">
-    <nav aria-label="Pages of this site"><a href="/about">About</a> <a href="/privacy">Privacy</a></nav>
-    <p>Free. No login, no adverts.</p>
-  </footer>
-);
+/** apart: a song plays in the dock, and it would end if this page went. So our other pages open in a tab of their own. */
+export const Foot = ({ apart = false }: { apart?: boolean | undefined }) => {
+  const target = apart ? "_blank" : undefined;
+  return (
+    <footer class="foot">
+      <nav aria-label="Pages of this site"><a href="/about" target={target}>About</a> <a href="/privacy" target={target}>Privacy</a> <a href="/terms" target={target}>Terms</a></nav>
+      <p>{FULL ? "Free. No login, no adverts of our own." : "Free. No login, no adverts."}</p>
+    </footer>
+  );
+};
 
 /** Each sentence on lines of its own. */
 const Sentences = ({ text }: { text: string }) => <>{text.match(/[^.]+\.?/g)?.map((s, i) => <Fragment key={s}>{i > 0 && " "}<span>{s.trim()}</span></Fragment>)}</>;

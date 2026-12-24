@@ -2,6 +2,19 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, bringing the branches together: the app's rule about full songs became rule 14 of `HANDOVER.md`, because 12 and 13 were taken by YouTube's player. The website plays full songs only in that player, the app only songs whose owners agreed in writing.
+- 2026-12-24, full songs in the new look: one button, "Full song", on every kind of site. A tap on it before the list of videos has come opens the other apps, also for a song that has a video. Assumed to be better than a button whose words change a moment later.
+- 2026-12-24, full songs in the new look: ⋯ ("More") stands only on sites with full songs. There "Full song" plays on the page, so without ⋯ nobody could open such a song in another app.
+- 2026-12-24, full songs in the new look: while the dock is open "Play next" and "Add to queue" stand in the room of Apple's clip and badge. Before, they were in "More" and that room stayed empty. A build without clips has no such room, so there the page moves when the dock opens or closes.
+- 2026-12-24, full songs in the new look: the pages that the build draws now get the same switches as the browser's script. Before, `npm run deploy-without-clips` left empty rooms for covers and clips in all song pages, because the part of Vite that draws them reads no `.env` file. Browser test 15 now compares both.
+- 2026-12-24, full songs in the new look: the browser tests for full songs have new numbers: 22 to 30b became 26 to 34b. Steps 12 and 13 get 35 to 39.
+- 2026-12-24, full songs in the new look: open: Cloudflare builds the site from GitHub, where the list of videos is not. That build has no full songs. Step 11 in `HANDOVER.md` must settle it.
+- 2026-12-24, full songs in the new look: not checked: the real YouTube (it was only tried with the old look), real phones, an iPhone, playing from India, Safari, Firefox, a screen reader. Everything ran in Chromium with a pretend YouTube.
+- 2026-12-24, server: a test of the limits failed by chance when a new minute began in the middle, because the limits begin anew with every minute of the clock. Now both tests of the limits wait for the next minute if less than 8 seconds are left.
+- 2026-12-24, server: the test "says later when the database fails, and logs no part of the event" failed once, and not again in later runs. The reason is not known.
+- 2026-12-24, new look: browser test 21 failed by chance, about one run in six: with 10 of the 50 songs that the random card can be, the page of "Deewani Mastani" was 1,901 pixels long. Now the test always draws one of those, and the foot of every page is 8 pixels shorter. Measured after that with all 50 cards for the two longest pages of the test: 1,893 at most. Not measured: all 50 cards for other songs, so a longer page may exist.
+- 2026-12-24, bringing four branches together: the owner had approved two plans that differ on full songs: "no own player" in the ML plan, YouTube's player on the page in the other one. Assumed: both hold. YouTube's own player may stand on the website, behind a switch that stays off without the owner's Google key, and we never stream songs ourselves. The owner has not confirmed this reading.
+- 2026-12-24, bringing four branches together: two plans wanted to keep likes on the phone, one at once and one only after a yes. Taken: the careful one, for both.
 - 2026-12-24, app handover: nothing ran on a phone or emulator, no installable app was made, and no sound was played. This machine has no Android tools and no Mac.
 - 2026-12-24, app handover: the commands, settings and files of sections 4.4, 4.5 and 16 in `HANDOVER-APP.md` were taken out of the file and run in a fresh copy of the repo: installation, types, tests, the code for both phones (`expo export`) and the native projects (`expo prebuild`). Without `react-dom` in the list, the installation stops.
 - 2026-12-24, app handover: a reader who knew only this repo went through the plan and named what they would have to guess. Those points are now decided in it. Many of these decisions are ours, not the owner's: the clips' answer counts for one hour, step 5 brings the catalogue, painted titles do not grow, and the shape of `register.json`.
@@ -24,6 +37,24 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-24, new look: measured: 83 KB for the start page and 87 KB for a song page, without the songs (429 KB). The limit is 200 KB.
 - 2026-12-24, new look: faults that the new tests found and that are repaired: a tap on the line with film and singer did nothing; results on the start page could not be read in the dark; covers were not square on laptops; names were squeezed at 1,024 pixels; whoever typed the name of a chart song before the chart had come did not get it.
 - 2026-12-24, new look: whoever lands on a song page causes two calls to Apple instead of one, because its first two covers do not wait for the list of songs. The limit of 15 a minute counts both.
+- 2026-12-24, ML plan: measured once with a script that is not kept: the test of `studies/new_songs.py` with release years only from Wikidata, and only where a single film has that name. Right: 42.2% (gain 6.3, range 5.2 to 7.4), against 46.5% with all years and 40.9% with none. Not checked: release dates from MusicBrainz' core database (7 GB), and languages without Apple's part.
+- 2026-12-24, ML plan: `data/` was not on this machine. So `make -C engine check` could not run, only its first half, `make -C engine test`. `npm run check` ran in full.
+- 2026-12-24, ML plan: every gain in the plan was measured on the shipped lists. The right answers were the engine's own lists, not what listeners played next. Step 2 must repeat the test on `data/`.
+- 2026-12-24, ML plan: a mistake found and fixed in `studies/new_songs.py`: the model was told which songs lend their lists. In the strict test such a song is never a right answer, so the result looked 2 points too good (48.7% instead of 46.5%). The plan has the lower number.
+- 2026-12-24, ML plan: some years and languages in `songs.json` come from Apple. The test used them to measure, but nothing it learned goes into the site.
+- 2026-12-24, ML plan: not checked: if Apple's ban on training AI covers its open lookup and chart lists. The plan stays on the safe side. A lawyer should say.
+- 2026-12-24, ML plan: not checked: if Apple's lists by language answer calls from Cloudflare, and how steady the small lists are. They were read twice, from one machine.
+- 2026-12-24, ML plan: the costs for labels and for many visitors are estimates. No labelling model was tried.
+- 2026-12-24, ML plan: the owner chose the direction (section 3 of `HANDOVER.md`). The order of the steps and the gates are the agent's own choice.
+- 2026-12-24, step 8: the build decides by itself if full songs are in: only with a list of videos that is less than 30 days old (`listed` in `vite.config.ts`). So the plain pages never promise what the site cannot do, whichever deploy command the owner uses. The browser tests make their own builds, with and without full songs.
+- 2026-12-24, step 8: YouTube wants playing to be "clearly and unequivocally identifiable as a YouTube action", Apple forbids advertising others next to its covers. Decided: the button on a card says only "Full song"; the dock, where nothing of Apple's stands, says YouTube.
+- 2026-12-24, step 10: assumed: 30 seconds for a skip, 5 seconds for Back, 5 picks at a time. Spotify and YouTube Music do something similar, but nobody has measured what fits here.
+- 2026-12-24, step 10: a full song that is heard or passed over changes our picks, but is not sent to our server. The Privacy page need not name it, and `npm run report` does not show it.
+- 2026-12-24, step 9: tried by hand with the real YouTube in Chromium at 360 and 1280 pixels: the player comes after the notice, plays, changes to a second song without a new player, and a video that does not exist is told. Not tried: a real phone, an iPhone, playing from India.
+- 2026-12-24, step 9: a video that does not exist gives error 150 ("the owner does not allow it"), not 100. So all errors have one text.
+- 2026-12-24, step 9: `site/public/_headers` allows YouTube's script and frame even in a build without full songs. Test 26 proves that such a build never calls them.
+- 2026-12-24, step 9: while the dock is open the room of Apple's clip and badge stays, so that nothing on the page moves when the dock opens or closes.
+- 2026-12-24, step 8: not checked: if a lawyer finds the Privacy and Terms pages complete. They hold what section III.A of YouTube's policies asks for, and a unit test keeps that.
 - 2026-12-23, end: `npm audit` names 6 weak spots (2 high) in packages that only the build uses, below `@preact/preset-vite`. They need hostile HTML as input, and the build reads only our own pages. Nothing of them reaches the visitor or the server: `npm audit --omit=dev` finds none.
 - 2026-12-23, end: tried once with the real Apple, in Chromium on a computer: six covers, six badges with links and a playing 30-second clip after one call. The daily job read the real chart too. Not tried: phones, other browsers, and calls from Cloudflare's machines.
 - 2026-12-23, step 6: test 19 measured 47 KB for the first view, and the songs 429 KB more. Test 20: 7 ms for a typical letter, 24 ms for the slowest, with the processor slowed 4 times.
@@ -43,6 +74,14 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-23, step 1: this machine must not call anything but npm and PyPI, so the local Cloudflare tools ran with `CLOUDFLARE_CF_FETCH_ENABLED=false`, `WRANGLER_SEND_METRICS=false` and `WRANGLER_SEND_ERROR_REPORTS=false`.
 
 ## Reports to the owner
+
+**Plan for better picks with ML (24 December 2026).** Works: the plan with seven steps in `docs/ML-PLAN.md`, and three small tests in `engine/studies/` that repeat its numbers. In the best test, 46.5% of the picks for a new song were right, against 35.9% today. With release years from Wikidata only it was 42.2%. Not checked: all of it with real listeners. Next: the taste test and the launch by the owner; step 1 of the plan by the next agent, with the zip that has `data/`.
+
+**Step 10, the queue.** Works: after a song the next one comes by itself, first the visitor's own, then our picks with their reasons. "Up next" shows them. Back, Next, Repeat and Shuffle work. Tried with a pretend YouTube; the real one comes at the end of step 13. Not checked: real phones. Next: step 11, the list of videos.
+
+**Step 9, the player.** Works: "Full song" opens YouTube's player at the bottom of the window. It stays in sight, nothing lies over it, and nothing from Apple is beside it. Tried with the real YouTube in a computer's browser. Not checked: real phones and India. Next: step 10, the queue.
+
+**Step 8, rules for full songs.** Works: the rules and the plan for full songs are in `HANDOVER.md`, the research in `docs/WHOLE-SONGS.md`. The site has a Terms page, and a switch for everything from YouTube. Not checked: the legal wording. Next: step 9, the player. Until there is a list of videos the site looks as before.
 
 **Handover for the phone app.** Works: `HANDOVER-APP.md` has rules, screens, data, tested settings, eight steps, 52 tests and the files that already work. A trial app outside this repo gave the right answers with the website's own files. No code of the website was changed. Not checked: anything on a real phone, Apple's view on clips in an Android app, and if artists may give us their words and tunes without IPRS. Next: step 1 of `HANDOVER-APP.md`, and the lawyer's answer before step 5.
 
