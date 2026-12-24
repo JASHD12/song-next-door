@@ -1,16 +1,13 @@
 // Which songs come next. The same rules as engine/nextsong/rank.py; check/next.json keeps both equal.
 // Everything uses whole numbers or a fixed order of adding, so that both agree to the last digit.
 import { fold } from "./fold.ts";
-import type { Factors, Reason } from "./types.ts";
+import type { Reason } from "./types.ts";
 
 const FADE = [1, 0.7, 0.49, 0.343, 0.2401]; // newest song of the visit first
 export const NEWEST = FADE.length; // so many songs of the visit count
 const SKIP = 0.5; // a skipped song halves everything by its main singer or from its film
 const MOST = 2; // songs of one film, and of one main singer, in one set of picks
 const KEEP = 100;
-const UNIT = 1_000_000;
-const FACTOR = 1000; // a learned factor of 1 is written as 1000
-const FLOOR = 200; // so that a learned clue can lift a song that is little known
 
 export const PLAYED = 0, FILM = 1, SINGER = 2, FANS = 3, POPULAR = 4, GUESS = 5;
 
@@ -45,7 +42,7 @@ export class Shop {
   private readonly byLanguage = new Map<string, number[]>();
 
   /** next: row -> its best next songs. It may be filled later, file by file. */
-  constructor(readonly songs: Song[], readonly next: Map<number, Next[]>, readonly clues?: Factors) {
+  constructor(readonly songs: Song[], readonly next: Map<number, Next[]>) {
     this.shipped = songs.length;
     songs.forEach((s, row) => this.rowOf.set(s.id, row));
   }
@@ -84,14 +81,7 @@ export class Shop {
   }
 }
 
-/** What the learned clues say about playing b after a. */
-function factor(a: Song, b: Song, f: Factors): number {
-  let out = (a.language === b.language ? f.language : FACTOR) / FACTOR;
-  if (a.year > 0) out *= (b.year > 0 ? (f.years[Math.min(Math.abs(a.year - b.year), f.years.length - 1)] ?? FACTOR) : f.no_year) / FACTOR;
-  return out;
-}
-
-/** Each clue shares its weight among its songs by popularity, taken here as 1 / (row + 20). Then the learned factors change the points. */
+/** Each clue shares its weight among its songs by popularity, taken here as 1 / (row + 20). */
 export function fromClues(shop: Shop, song: Song): Next[] {
   const film: number[] = [];
   const singer: number[] = [];
@@ -110,15 +100,6 @@ export function fromClues(shop: Shop, song: Song): Next[] {
       score.set(r, (score.get(r) ?? 0) + Math.floor(share / (r + 20) / total + 0.5));
       if (!why.has(r)) why.set(r, reason);
     }
-  }
-  if (shop.clues) {
-    let total = 0;
-    for (const r of [...score.keys()].sort((a, b) => a - b)) {
-      const up = ((score.get(r) ?? 0) + FLOOR) * factor(song, shop.song(r), shop.clues);
-      score.set(r, up);
-      total += up;
-    }
-    for (const [r, up] of score) score.set(r, Math.floor((up / total) * UNIT + 0.5));
   }
   return [...score]
     .sort((a, b) => b[1] - a[1] || a[0] - b[0])

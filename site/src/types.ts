@@ -3,16 +3,6 @@
 /** [Apple song number, title, film (place in films, or -1), singers (places in singers, main one first), year (0: unknown), language, explicit] */
 export type SongRow = [id: number, title: string, film: number, singers: number[], year: number, language: string, explicit: 0 | 1];
 
-/** What the learned clues multiply the points of a chart song's next songs with, in thousandths */
-export interface Factors {
-  /** Both songs have the same language */
-  language: number;
-  /** By years apart. More years than places count like the last place. */
-  years: number[];
-  /** The year of the next song is not known */
-  no_year: number;
-}
-
 /** songs.json */
 export interface SongFile {
   version: string;
@@ -25,9 +15,7 @@ export interface SongFile {
   singers: string[];
   /** Places in `singers` of people who mainly compose. They are named after the singers. */
   music: number[];
-  /** Learned clues for chart songs. Older files have none. */
-  clues?: Factors;
-  /** Best known first, then more songs of languages that have few. A song's place in this list is its row number everywhere else. */
+  /** Best known first. A song's place in this list is its row number everywhere else. */
   songs: SongRow[];
 }
 

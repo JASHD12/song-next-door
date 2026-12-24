@@ -13,7 +13,6 @@ from . import display
 from . import language as lang
 from .engine import Clues, Engine
 from .rank import FANS, FILM, GUESS, KEEP, PLAYED, POPULAR, SINGER, UNIT, Shop, Song
-from .regional import LEAST, more_songs
 from .score import Plays
 from .titles import roles
 
@@ -53,20 +52,16 @@ class Site:
     """Everything the website ships, before it is written to disk.
 
     engine and count come from the plays the site may learn from; facts need an Apple number to be shown.
-    full: a regional language with fewer songs than this also gets its less known songs, after all others.
     """
 
-    def __init__(self, engine: Engine, facts: list[dict], language: np.ndarray, count: sparse.csr_array, most: int = 8000, least: int = 10, full: int = 0):
+    def __init__(self, engine: Engine, facts: list[dict], language: np.ndarray, count: sparse.csr_array, most: int = 8000, least: int = 10):
         self.engine, self.language = engine, language
-        known = [i for i, f in enumerate(facts) if "apple" in f and engine.reach[i] >= min(least, LEAST if full else least)]
-        known.sort(key=lambda i: (-engine.pop[i], i))
-        best = [i for i in known if engine.reach[i] >= least][:most]
-        self.at = np.array([*best, *more_songs(known, set(best), language, full)])
+        known = [i for i, f in enumerate(facts) if "apple" in f and engine.reach[i] >= least]
+        self.at = np.array(sorted(known, key=lambda i: (-engine.pop[i], i))[:most])
         crew = roles()
         names = [[n for n in facts[i]["singers"] if crew.get(n) != "words"][:5] or facts[i]["singers"][:1] for i in self.at]
         self.singers = [n for n, _ in Counter(n for some in names for n in some).most_common()]
         place = {n: k for k, n in enumerate(self.singers)}
-        self.music = frozenset(k for n, k in place.items() if crew.get(n) == "music")
         # Films: only those that two site songs share need a number, but every song shows its own.
         group = engine.film[self.at]
         self.films: list[tuple[str, int]] = []
@@ -154,17 +149,16 @@ class Site:
             return len(text.encode())
 
         used = [code for code, _ in Counter(s.language for s in self.rows).most_common() if code]
+        crew = roles()
         body = {
             "version": version,
             "made": made,
             "languages": {code: lang.NAMES[code] for code in dict.fromkeys([*used, *lang.CODES])},
             "films": [[written["films"].get(n) or display.person(n, {}), sure] for n, sure in self.films],
             "singers": [display.person(n, written["people"]) for n in self.singers],
-            "music": sorted(self.music),
+            "music": [k for k, n in enumerate(self.singers) if crew.get(n) == "music"],
             "songs": [[s.id, s.title, s.film, list(s.singers), s.year, s.language, int(s.explicit)] for s in self.rows],
         }
-        if shop.clues:
-            body["clues"] = vars(shop.clues)
         sizes = {"songs.json": dump(folder / "songs.json", body)}
         shelves: dict[int, dict[str, list]] = defaultdict(dict)
         for row, found in shop.next.items():

@@ -23,7 +23,7 @@ export async function openLibrary(file: SongFile, next: Map<number, Next[]> = ne
   }
   index.finish();
   await rest?.();
-  return { shop: new Shop(songs, next, file.clues), index, places: new Places(films, [...file.singers], file.music), file };
+  return { shop: new Shop(songs, next), index, places: new Places(films, [...file.singers], file.music), file };
 }
 
 /** Adds the songs of GET /api/new to search and picks, once. Returns the rows of those that the site did not have yet. */

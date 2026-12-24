@@ -30,18 +30,6 @@ def without_number(facts: list[dict], language: np.ndarray, full: int = FULL, le
     return np.flatnonzero(heard & ~number & np.isin(code, thin)).tolist()
 
 
-def more_songs(known: list[int], there: set[int], language: np.ndarray, full: int = FULL) -> list[int]:
-    """Songs that lift each regional language to `full` songs, as far as there are any. known: best known first."""
-    count = Counter(lang.CODES[language[i]] for i in there)
-    out = []
-    for i in known:
-        code = lang.CODES[language[i]]
-        if i not in there and code not in NOT_THESE and count[code] < full:
-            count[code] += 1
-            out.append(i)
-    return out
-
-
 def their_singers(facts: list[dict], songs: Iterable[int], tracks: Iterable[dict], same: dict[str, str], known: dict[str, list[int]]) -> list[int]:
     """Apple numbers of the singers of these songs, those with the most songs first.
 

@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fold } from "../src/fold.ts";
 import { type Facts, answer, buttonLanguages, factsOf, nextFacts, nothingFound, shortFacts } from "../src/words.ts";
-import { openLibrary } from "../src/library.ts";
-import { FILE, ROW, small } from "./small.ts";
+import { ROW, small } from "./small.ts";
 
 describe("what the page says about a song", async () => {
   const lib = await small();
@@ -39,12 +38,6 @@ describe("what the page says about a song", async () => {
     expect(buttonLanguages(lib, 1)).toEqual([["hi", "Hindi"], ["ta", "Tamil"]]);
     expect(buttonLanguages(lib, 2)).toEqual([["hi", "Hindi"]]);
     expect(buttonLanguages(lib)).toEqual([]);
-  });
-  it("has no button for a language that nobody has judged", async () => {
-    const gujarati = structuredClone(FILE);
-    gujarati.languages["gu"] = "Gujarati";
-    for (const s of gujarati.songs) if (s[5] === "ta") s[5] = "gu";
-    expect(buttonLanguages(await openLibrary(gujarati), 1)).toEqual([["hi", "Hindi"]]);
   });
   it("has no button for a language without a single song", () => {
     lib.file.languages["or"] = "Odia";

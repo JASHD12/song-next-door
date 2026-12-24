@@ -7,7 +7,7 @@ import random
 from pathlib import Path
 
 from .incoming import Incoming, Places, add_all
-from .rank import Factors, Shop, Song, five, picks
+from .rank import Shop, Song, five, picks
 from .search import Entry, Index, fold
 from .site import SHELVES
 from .titles import HERE
@@ -35,7 +35,7 @@ def load(folder: Path) -> tuple[Shop, Index, Places]:
             lists[row_of[int(song)]] = [tuple(x) for x in found]
     films, singers = [f[0] for f in body["films"]], body["singers"]
     index = Index([Entry(s.title, films[s.film] if s.film >= 0 else "", tuple(singers[k] for k in s.singers)) for s in songs])
-    return Shop(songs, lists, clues=Factors(**body["clues"]) if "clues" in body else None), index, Places(list(films), list(singers), set(body["music"]))
+    return Shop(songs, lists), index, Places(list(films), list(singers), set(body["music"]))
 
 
 def typed() -> list[tuple[str, str]]:

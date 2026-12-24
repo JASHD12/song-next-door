@@ -184,6 +184,8 @@ h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
 .hint { margin: .4rem var(--pad) 0; color: var(--quiet); text-align: center; font-size: .9rem; }
 
 /* The start view: six houses with doors, on one street */
+/* While a page is on its way, its foot stays out of sight, so that it does not jump */
+main:empty, main:has(> .notice[role="status"]:only-child), .shared:not(:has(> ol, > .notice)) { min-height: 100vh; }
 main > section > h2 { padding-block: .9rem .5rem; }
 .houses { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .houses li { display: grid; }
@@ -243,7 +245,6 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem var(--pad) 0; }
 .panel ul .button { width: 100%; min-height: 3.5rem; padding-inline: .5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-.panel .close[aria-disabled="true"] { text-decoration: none; cursor: default; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
 .panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - 3.5rem); border-top: 3px solid var(--ink); } /* the page's top row stays free, for a tap beside it */
@@ -326,7 +327,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 @media (prefers-reduced-motion: reduce) { .waiting .mark { animation: none; } }
 @media (hover: hover) {
   .dock :is(.tools, .choices) > :not(.source):hover { background: var(--on-wall); color: var(--wall); }
-  .card .front:hover .sign a { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .12em; }
+  .card .front:hover .sign a { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .06em; } /* so high that the line below stays free */
   .wall .choices > :not([aria-disabled]):hover { background: var(--on-wall); color: var(--wall); }
 }
 
@@ -406,7 +407,6 @@ main > section > h2 { padding-block: .9rem .5rem; }
 
 /* ---- From here on each part of the site has a block of its own, between the two lines with its name ---- */
 
-/* <wmine> */
 /* "Liked", for the song on screen and on a card whose song was liked before: it looks as after a tap on the card's Like */
 .wall .choices > .had { background: var(--on-wall); color: var(--wall); }
 /* "Keep this on your phone?" It is the site that speaks, so it is yellow. Above the dock, and never over it */
@@ -424,9 +424,7 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 @media (min-width: 44rem) {
   .keep { inset: auto 1rem max(1rem, calc(var(--dock) + .5rem)) auto; width: calc(480px + 6px); max-height: calc(100dvh - var(--dock) - 1.5rem); padding: 1rem 1.25rem 1.25rem; border: 3px solid var(--ink); box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .35); }
 }
-/* </wmine> */
 
-/* <wyour> */
 /* The row of the last likes on the start view */
 .number:not(.wall) { background: var(--soft); }
 .home .door { grid-area: auto; width: 1.35rem; margin: 0; align-self: end; justify-self: center; fill: var(--yellow); }
@@ -484,9 +482,7 @@ main > .copies > h2 { padding: 0; }
   .pair .facts { align-self: end; padding-bottom: 1rem; }
 }
 @media (min-width: 44rem) { .houses.pair { grid-template-columns: 1fr 1fr; } }
-/* </wyour> */
 
-/* <wlists> */
 /* The visitor's lists in the panel behind ⋯. Five and a half are in sight, so that it is plain when there are more */
 .into { padding-top: 1rem; }
 .into h3 { padding-inline: var(--pad); font-weight: 700; }
@@ -529,9 +525,7 @@ main > .copies > h2 { padding: 0; }
   .own > .wall .choices { justify-content: flex-end; gap: 0; background: var(--foot); }
   .own > .wall .choices > button { flex: 0 0 13rem; border-inline-start: var(--gap) solid var(--wall); }
 }
-/* </wlists> */
 
-/* <wshare> */
 /* What "Share this list" has to say, on a line of its own below the buttons */
 .beneath { flex-basis: 100%; padding: .4rem var(--pad) .5rem; }
 .beneath input { display: block; width: 100%; height: 2.75rem; margin-top: .3rem; padding: 0 .6rem; background: var(--card); color: var(--ink); border: 2px solid currentcolor; border-radius: .25rem; }
@@ -548,9 +542,7 @@ main > .copies > h2 { padding: 0; }
   .shared .choices { justify-content: flex-end; gap: 0; background: var(--foot); }
   .shared .choices > :is(button, a) { flex: 0 0 auto; min-width: 13rem; border-inline-start: var(--gap) solid var(--wall); }
 }
-/* </wshare> */
 
-/* <wdecades> */
 /* "Or go back in time": a house for each language, with a painted door for each of its decades, all on one street */
 .times { display: grid; gap: var(--gap); }
 .times > li { container-type: normal; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding: .55rem var(--pad) 0; }
@@ -587,9 +579,7 @@ main > .copies > h2 { padding: 0; }
   .times ul > li { flex: 1 1 2.9rem; max-width: 5rem; }
   .times a > span { height: 4.5rem; }
 }
-/* </wdecades> */
 
-/* <wplay> */
 /* "Play all" and "Shuffle" stand at the foot of a list's yellow head, as the buttons of a house stand at its foot */
 .play-all { background: var(--yellow); color: var(--on-yellow); }
 .play-all :focus-visible { outline-color: var(--on-yellow); outline-offset: -3px; }
@@ -599,10 +589,16 @@ main > .copies > h2 { padding: 0; }
 /* It has as much room before we know which songs have a video */
 .play-all.early { display: flex; flex-direction: column; justify-content: flex-end; min-height: 4.9rem; }
 @media (min-width: 44rem) {
-  .play-all, .play-all.early { display: flex; flex-direction: row-reverse; align-items: center; min-height: 3rem; background: #f0ab00; }
+  .play-all, .play-all.early { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; min-height: 3rem; background: #f0ab00; }
   .play-all p { height: auto; padding: 0 1rem; }
   .play-all button { flex: 0 0 11rem; border-inline-end: var(--gap) solid var(--yellow); }
 }
+/* Below a house of another colour the free room stands under the buttons, on the plain ground, and not as a yellow stripe above them */
+@media (max-width: 43.99rem) {
+  .wall + .play-all { display: flex; flex-direction: column-reverse; background: none; }
+  .wall + .play-all p { padding-top: .4rem; color: var(--ink); }
+}
+
 /* The song that plays, in a list */
 .number.now { background: var(--on-wall); color: var(--wall); font-size: .8rem; line-height: .95; font-stretch: 75%; text-align: center; }
 
@@ -616,28 +612,22 @@ main > .copies > h2 { padding: 0; }
   .play-all button:hover { background: var(--on-yellow); color: var(--yellow); }
   .queue li button[aria-label]:hover { background: var(--soft); }
 }
-/* </wplay> */
 
-/* <wmixes> */
 .mixes { margin-top: 1.5rem; }
 .mixes .houses { margin-top: .6rem; }
 .mix .front p { padding-block: .5rem .75rem; line-height: 1.4; }
 .mix .choices .full { flex-basis: 100%; padding: .75rem var(--pad); background: var(--foot); }
 .mix .wait { min-height: 100vh; } /* so that the foot of the page is not in sight before the songs are */
-.few { padding: .5rem var(--pad) 0; }
+.few { padding: .5rem var(--pad); }
 @media (min-width: 72rem) { .mixes .houses { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } .mix .front { grid-column: 1 / -1; } .mix .front p { font-size: 1.1rem; } }
-/* </wmixes> */
 
-/* <wradio> */
 /* In the sheet behind ⋯: the button, and beside it what it does */
 .radio { display: flex; align-items: center; gap: .75rem; padding: 1rem var(--pad) 0; }
 .radio .button { flex: none; gap: .55rem; min-height: 3.5rem; }
 .radio p { color: var(--quiet); font-size: .95rem; line-height: 1.3; }
 /* In "Up next", in the place and as high as the switch that a radio does not need */
 .on-air { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
-/* </wradio> */
 
-/* <wsuggest> */
 /* "Songs that fit this list". Its room is there before the songs are, and each line is equally high, whatever stands in it */
 .fits { --high: 5.75rem; }
 .fits h2 { padding-block: 1.5rem .5rem; scroll-margin-top: 3.5rem; }
@@ -654,9 +644,7 @@ main > .copies > h2 { padding: 0; }
   .fits { --high: 4.75rem; }
   .fits .room { max-width: 56rem; }
 }
-/* </wsuggest> */
 
-/* <wnumbers> */
 /* "Your songs in numbers": every house tells one thing */
 .tell { display: flex; flex-wrap: wrap; gap: var(--gap); margin-top: var(--gap); }
 .tell > li { flex: 1 1 100%; display: flex; flex-direction: column; }
@@ -667,6 +655,8 @@ main > .copies > h2 { padding: 0; }
 .says p { grid-area: under; padding-block: .5rem .75rem; }
 .names { display: grid; gap: var(--gap); }
 .names li > :is(a, span) { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: .35rem var(--pad); background: var(--foot); text-decoration: none; font-weight: 600; }
+.names .name, .names .facts { display: block; }
+.names .facts { font-size: .9rem; font-weight: 400; line-height: 1.35; }
 .names b, .tongues .bar b, .decades b { font: 800 1.25rem/1 var(--poster); }
 .tongues { display: grid; grid-template-columns: max-content 1fr; gap: .5rem .75rem; padding: 0 var(--pad) 1rem; }
 .tongues li { display: contents; }
@@ -682,9 +672,7 @@ main > .copies > h2 { padding: 0; }
 .share-picture { margin-top: 1.5rem; }
 @media (min-width: 44rem) { .tell > li { flex-basis: 40%; } }
 @media (min-width: 72rem) { .tell > li { flex-basis: 30%; } }
-/* </wnumbers> */
 
-/* <wsleep> */
 .moon { flex: none; fill: currentcolor; }
 .sleep .choices { margin: .1rem 0 .5rem; }
 .sleep .choices [aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
@@ -692,9 +680,7 @@ main > .copies > h2 { padding: 0; }
 [aria-expanded="true"] > .fold { transform: scaleY(-1); }
 .check .moon { width: 1.6rem; height: 1.6rem; padding: .1rem; }
 .facts .moon { width: .95em; height: .95em; margin-inline-end: .3em; vertical-align: -.12em; }
-/* </wsleep> */
 
-/* <wsearch> */
 /* Films and singers under the songs, songs that came late under both, and what the visitor found before */
 :is(.found, .before) ul + ul { border-top: 2px solid var(--ink); }
 .found .name:has(b) { font-weight: 500; }
@@ -704,9 +690,7 @@ main > .copies > h2 { padding: 0; }
 .before p { font: 800 1.1rem/1.1 var(--poster); }
 .before .head button { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0 var(--pad); border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
 .before ul + p { padding: .8rem var(--pad) .3rem; border-top: 2px solid var(--ink); }
-/* </wsearch> */
 
-/* <wkeys> */
 /* The panel with the keys */
 .keys > div { padding: .5rem var(--pad) .75rem; }
 .keys .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -728,9 +712,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 }
 /* So wide that the dock stands beside the page and covers nothing of it: then the page needs no room below its end */
 @media (min-width: 154rem) { html { scroll-padding-bottom: 0; } #app { padding-bottom: 0; } }
-/* </wkeys> */
 
-/* <wrelated> */
 /* "Singers next door": eight houses, whose room is there before their names are. Those do not grow beyond what fits on a wall of 14rem */
 .nearby h2 { padding-block: 1.5rem .5rem; }
 .nearby .houses { grid-template: repeat(4, minmax(10.5rem, auto)) / 1fr 1fr; }
@@ -742,9 +724,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 .nearby .door { width: 1.75rem; margin: 0; }
 @media (min-width: 44rem) { .nearby .houses { grid-template: repeat(2, minmax(10.5rem, auto)) / repeat(4, 1fr); } }
 @media (min-width: 72rem) { .nearby .houses { grid-template-rows: repeat(2, minmax(12rem, auto)); } .nearby :is(.why, .many) { font-size: .95rem; } .nearby .door { width: 2.25rem; } }
-/* </wrelated> */
 
-/* <wtaste> */
 /* The quiet line below the languages */
 .or { padding-inline: var(--pad); }
 .or a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
@@ -786,7 +766,6 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
 .liking li > button { flex: none; min-width: 4.25rem; min-height: 2.75rem; margin-inline-end: var(--pad); padding: 0 .5rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
 .liking [aria-pressed="true"] { background: var(--ink); color: var(--page); }
 /* Below a wall, and not below a yellow head, these words stand in the middle of their line */
-@media (max-width: 43.99rem) { .mix .play-all p { padding-top: .3rem; } }
 @media (min-width: 72rem) {
   .taste .choose { grid-template-columns: repeat(6, 1fr); }
   .taste .choose button { min-height: 7rem; }
@@ -794,9 +773,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
   .taste .house { grid-template-columns: minmax(0, 1fr); }
   .onward { gap: .75rem; }
 }
-/* </wtaste> */
 
-/* <wresume> */
 /* "Where you stopped" on the start view: the song, and what to do with it beside it, or below it on a phone */
 .going > div { display: flex; flex-wrap: wrap; align-items: center; }
 .going .line { flex: 1 1 18rem; width: auto; min-width: 0; }
@@ -806,9 +783,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
 .going .early { visibility: hidden; }
 .going [aria-disabled] { border-color: var(--line); background: var(--soft); color: var(--quiet); }
 @media (min-width: 44rem) { .going p { flex-grow: 0; } }
-/* </wresume> */
 
-/* <wimport> */
 /* A list from another app: what the visitor pastes, and what we have found */
 .paste { max-width: 44rem; padding: 1rem var(--pad); }
 .paste h2 { padding: 0; font-size: 1.6rem; }
@@ -838,8 +813,3 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
 @media (min-width: 44rem) { .which { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 72rem) { .which { grid-template-columns: repeat(3, 1fr); } .missing { columns: 2; } }
 
-/* </wimport> */
-
-/* <wspeed> */
-
-/* </wspeed> */
