@@ -14,12 +14,15 @@ export class Told {
 /** Is the app on the screen? React Native's AppState, or a pretend one in tests */
 export interface OnScreen { readonly currentState: unknown; addEventListener(event: "change", tell: (now: string) => void): unknown }
 
+/** Expo's fetch by itself sends and keeps cookies, and writes every answer that it may into a store of files */
+export const QUIET = { credentials: "omit", headers: { "cache-control": "no-store" } } as const;
+
 /**
- * A request that leaves nothing behind on the phone, and gives up after a while. Expo's fetch by itself sends and keeps cookies, writes every
- * answer that it may into a store of files, takes no notice of `cache`, and waits for ever.
+ * A request that leaves nothing behind on the phone, and gives up after a while. Expo's fetch by itself takes
+ * no notice of `cache`, and waits for ever.
  */
 export function call(fetch: typeof globalThis.fetch, address: string, init: RequestInit = {}, patience = 20_000): Promise<Response> {
   const stop = new AbortController();
   setTimeout(() => stop.abort(), patience);
-  return fetch(address, { ...init, credentials: "omit", headers: { ...init.headers, "cache-control": "no-store" }, signal: stop.signal });
+  return fetch(address, { ...init, ...QUIET, headers: { ...init.headers, ...QUIET.headers }, signal: stop.signal });
 }

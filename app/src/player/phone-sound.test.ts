@@ -285,7 +285,7 @@ describe("a song that cannot be played, on Android", () => {
       await plays("android");
       server.mockResolvedValue({ status });
       expect(await fail(2004)).toBe(error);
-      expect(server).toHaveBeenLastCalledWith("https://songs.example/Two.m4a", { method: "HEAD" });
+      expect(server).toHaveBeenLastCalledWith("https://songs.example/Two.m4a", { method: "HEAD", credentials: "omit", headers: { "cache-control": "no-store" } });
       expect(last()).toMatchObject({ index: 1, playing: false, waiting: false, at: 1 });
       const { length } = said;
       list().event();
@@ -312,7 +312,7 @@ describe("a song that cannot be played, on Android", () => {
     list().runs(177);
     server.mockResolvedValue({ status: 404 });
     expect(await fail(2004)).toBe("gone");
-    expect(server).toHaveBeenLastCalledWith("https://songs.example/Three.m4a", { method: "HEAD" });
+    expect(server).toHaveBeenLastCalledWith("https://songs.example/Three.m4a", { method: "HEAD", credentials: "omit", headers: { "cache-control": "no-store" } });
     expect(last()).toMatchObject({ index: 2, at: 0 });
   });
 

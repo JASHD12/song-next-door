@@ -1,5 +1,6 @@
 // All artist songs: the catalogue of section 9.1 of HANDOVER-APP.md. Read once per start, checked, and kept in the cache folder.
 // A song with anything wrong in its entry is dropped: without a proof in order, nobody may hear it.
+import { QUIET } from "../apple/tools.ts";
 import type { Artists, ArtistSong, Disk, Kept, Key } from "../contracts.ts";
 import { PLAYER } from "../settings.ts";
 import { fold } from "../shared.ts";
@@ -93,7 +94,8 @@ export class PhoneArtists implements Artists {
   private async renew(kept: string | null): Promise<void> {
     const { disk, fetch } = this.needs;
     try {
-      const reply = await fetch(this.file(FILE));
+      // Without cookies, and past the phone's own store of answers: a song that was taken back must not stay for a day more
+      const reply = await fetch(this.file(FILE), QUIET);
       const text = reply.ok ? await reply.text() : "";
       const songs = readCatalogue(text);
       if (!songs || text === kept) return;
