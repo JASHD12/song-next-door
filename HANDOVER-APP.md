@@ -12,7 +12,7 @@ Prepared 24 December 2026, for Android first and iPhone second. Read `HANDOVER.m
 
 Build a free app for people who like Indian songs. It feels like a full music app: search, playlists, likes, a player, picks for you. Two kinds of songs are in it, and they are never mixed up:
 
-- **Listed songs:** the 12,634 film and pop songs of the website, plus Apple's chart songs. The app plays Apple's 30-second clip after a tap. The full song opens in the music app that the listener already uses.
+- **Listed songs:** the 14,634 songs of the website, 2,000 of them international, plus Apple's chart songs. The app plays Apple's 30-second clip after a tap. The full song opens in the music app that the listener already uses.
 - **Artist songs:** full songs from artists who gave us written permission. Only these play in full inside the app, with the screen off too.
 
 No login, no adverts, no payment.
@@ -204,7 +204,7 @@ src/app/(tabs)/(library)/…                          library, liked, history, n
 
 | Trap | What to do |
 |---|---|
-| Opening the real 12,634 songs in Jest takes seconds and can pass its limit of five | Open them once for each test file, with a limit of 60 seconds. Tests that need no real song take the nine made-up ones of `site/test/small.ts` |
+| Opening the real 14,634 songs in Jest takes seconds and can pass its limit of five | Open them once for each test file, with a limit of 60 seconds. Tests that need no real song take the nine made-up ones of `site/test/small.ts` |
 | Node cannot load `rank.ts` by itself ("parameter property is not supported") | Tools read the data files, and tests compare the result with the website's functions |
 | `site/src/settings.ts` cannot be imported outside Vite | Read it as text, as `src/rules.test.ts` does |
 | A normal build must not hold test code | Write `process.env.EXPO_PUBLIC_TEST` out in full. `tools/look.mjs` checks the result |
@@ -643,7 +643,7 @@ The folder, the icons, the scripts and the checks are made. What still counts:
 | Job | What it does |
 |---|---|
 | Website, Browser tests | The website's checks. The browser tests run in four parts |
-| App | Types, the test of `release-check`, the self-check with its 1,109 examples, the code for both phones as a normal and as a test build |
+| App | Types, the test of `release-check`, the self-check with its 1,110 examples, the code for both phones as a normal and as a test build |
 | App tests | All Jest tests, in three parts |
 | Engine | The recommender's own tests |
 
@@ -694,7 +694,7 @@ Tests without a number: mixes, numbers, decades, ideas and next door (`mixes/`, 
 2. J: `BUILT_IN` equals `version.json`, and `LANGUAGES` what `buttonLanguages` gives. Name, line, contact, address and examples in the app equal those in `site/src/settings.ts`.
 3. J and E: `npx expo config --type introspect --json` asks for no permission outside section 4.4. The finished APK shows the whole list (`aapt2 dump permissions`), because packages add their own. `package.json` holds only packages from a list in the test, so that nobody adds one unseen.
 4. J: `assets/apple-music-badge.svg` is byte for byte the website's file. In `src/`, only `shared.ts`, `data.ts` and tests read files outside `app/`.
-5. E: the app starts on Android and iPhone, and the self-check page ends with "0 wrong of 1109". J: the same code gives 0 wrong.
+5. E: the app starts on Android and iPhone, and the self-check page ends with "0 wrong of 1110". J: the same code gives 0 wrong.
 6. H: the numbers of a cheap phone.
 
 **Step 2**

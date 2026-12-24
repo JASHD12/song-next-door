@@ -11,7 +11,7 @@ import { Decades } from "../find/decades.tsx";
 import { openList, openSong } from "../go.ts";
 import { IconButton } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
-import { OWN_NAMES } from "../parts/languages.tsx";
+import { ALONE, OWN_NAMES } from "../parts/languages.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { inRow, SongRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
@@ -233,7 +233,7 @@ function LanguageStreet() {
         const paint = { color: theme.onWall };
         return (
           <Pressable key={code} accessibilityRole="button" accessibilityLabel={name} onPress={() => openList({ language: name })} style={({ pressed }) => [styles.house, { flexBasis: least, backgroundColor: theme.wall(i % COLOURS), opacity: pressed ? 0.8 : 1 }]}>
-            <Text maxFontSizeMultiplier={GROW} style={[styles.ownName, paint]}>{own ?? name}</Text>
+            <Text maxFontSizeMultiplier={GROW} {...(own ? {} : ALONE)} style={[styles.ownName, !own && styles.alone, paint]}>{own ?? name}</Text>
             {own && <Text maxFontSizeMultiplier={GROW} style={[styles.theirName, paint]}>{name}</Text>}
           </Pressable>
         );
@@ -261,4 +261,5 @@ const styles = StyleSheet.create({
   house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingLeft: 12, paddingRight: 6, paddingVertical: 10 },
   ownName: { fontSize: 20, lineHeight: 30, fontWeight: "700", overflow: "visible" },
   theirName: { fontSize: 14, lineHeight: 19 },
+  alone: { fontSize: 14 },
 });

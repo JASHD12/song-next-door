@@ -143,10 +143,10 @@ hindi,tamil,telugu,punjabi,malayalam,kannada,bengali,bollywood,film,playlist,sim
 | Unrestricted web access | No | Links open outside, in the browser or another app. |
 | User-generated content, social media, messages and chat | No | Listeners cannot reach each other in the app. Sharing opens the phone's own window. |
 | Shared location, advertising, dating | No | None of it exists. |
-| Profanity or crude humour | **Infrequent** | "Explicit" stands beside 1,150 of 14,634 songs, and about 40 titles have a rough word. |
-| Alcohol, tobacco, drugs | **Infrequent** | About 83 titles name them (0.7%). |
-| Mature or suggestive themes | **Infrequent** | About 45 titles (0.4%). |
-| Guns or other weapons | **Infrequent** | About 35 titles name one or a fight (0.3%). |
+| Profanity or crude humour | **Infrequent** | "Explicit" stands beside 1,150 of 14,634 songs, and about 50 titles have a rough word. |
+| Alcohol, tobacco, drugs | **Infrequent** | About 95 titles name them (0.6%). |
+| Mature or suggestive themes | **Infrequent** | About 55 titles (0.4%). |
+| Guns or other weapons | **Infrequent** | About 50 titles name one, a fight or a killing (0.3%). |
 | Fear, sex, nudity, cartoon or real violence | None | No pictures, no stories. |
 | Medical or wellness | None | |
 | Gambling, simulated gambling, contests, loot boxes | None | |
