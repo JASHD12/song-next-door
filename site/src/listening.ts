@@ -187,6 +187,28 @@ export class Listening {
     this.host.tell();
   }
 
+  // Each part of the site adds its methods and fields between the two lines with its own name.
+
+  // <wmine>
+
+  // </wmine>
+
+  // <wplay>
+
+  // </wplay>
+
+  // <wradio>
+
+  // </wradio>
+
+  // <wsleep>
+
+  // </wsleep>
+
+  // <wkeys>
+
+  // </wkeys>
+
   /** Plays the song at which this queue stands. */
   private go(queue: Q.Queue): void {
     clearTimeout(this.pause);
