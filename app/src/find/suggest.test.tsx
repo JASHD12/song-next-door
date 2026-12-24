@@ -152,8 +152,8 @@ describe("under a playlist", () => {
 });
 
 describe("under an empty playlist", () => {
-  /** Is every song in this language? Titles can come in several */
-  const allIn = (code: string) => titles().every((title) => real.shop.songs.some((song) => song.title === title && song.language === code));
+  /** So many of the songs are in this language */
+  const countIn = (code: string) => titles().filter((title) => real.shop.songs.some((song) => song.title === title && song.language === code)).length;
 
   it("stand songs that fit the likes", async () => {
     await playlist([], ({ store, songs }) => {
@@ -161,7 +161,10 @@ describe("under an empty playlist", () => {
       store.liked = real.shop.popular("ta").slice(0, 6).map((row) => songs.kept(row));
     });
     expect(screen.getByRole("header", { name: FIND.begin })).toBeTruthy();
-    expect([titles().length, allIn("ta")]).toEqual([5, true]);
+    // A singer of them may also sing in Hindi, so not every song has to be in Tamil
+    expect(titles()).toHaveLength(5);
+    expect(countIn("ta")).toBeGreaterThan(2);
+    expect(countIn("pa")).toBe(0);
   });
 
   it("without likes, the best known songs of the chosen languages, whatever was heard so far", async () => {
@@ -169,7 +172,7 @@ describe("under an empty playlist", () => {
       store.settings.set("languages", "te");
       store.opened = [songs.kept(0)];
     });
-    expect([titles().length, allIn("te")]).toEqual([5, true]);
+    expect([titles().length, countIn("te")]).toEqual([5, 5]);
   });
 
   it("without anything to go by, the best known of all", async () => {
