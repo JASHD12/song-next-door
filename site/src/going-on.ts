@@ -149,8 +149,8 @@ interface Stand { queue: Queue; visit: readonly number[] }
 /** Keeps where the visitor is now, if they have said yes. Rarely: a moment after a change, and when the page goes out of sight. */
 export class Keeping {
   private now: Stand;
-  /** What the record holds, or need not hold */
-  private kept: Stand;
+  /** What the record holds, or need not hold. queue: null while it may still hold the one of an earlier visit, though another has begun */
+  private kept: { queue: Queue | null; visit: readonly number[] };
   /** The queue as it was written last */
   private text = "";
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -165,6 +165,8 @@ export class Keeping {
   /** After every change of the page. */
   look(queue: Queue, visit: readonly number[]): void {
     this.now = { queue, visit: visit.slice(-NEWEST) };
+    // Even if this queue is closed again before we write: the one of before is over.
+    if (queue !== EMPTY && this.kept.queue === EMPTY) this.kept = { ...this.kept, queue: null };
     if (this.timer === undefined && this.may && this.changed.length) this.timer = setTimeout(() => this.write(), PAUSE);
   }
 

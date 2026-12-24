@@ -233,6 +233,16 @@ describe("keeping", () => {
     expect(going()).toMatchObject({ queue: { place: 1 }, visit: { songs: [song(9)] } });
   });
 
+  it("a queue that is closed before it was ever written also takes the queue of before away", () => {
+    const { own, keeping } = open("yes");
+    own.leave({ queue: keepQueue(two, song), visit: { at: NOW, songs: [song(4)], quiet: false } });
+    keeping.look(two, []);
+    vi.advanceTimersByTime(500);
+    keeping.look(Q.EMPTY, []);
+    vi.advanceTimersByTime(2000);
+    expect(going().queue).toBe(null);
+  });
+
   it("does not touch what is there before something has changed, nor for our picks alone", () => {
     const { own, keeping } = open("yes", [4]);
     own.leave({ queue: keepQueue(two, song), visit: { at: NOW, songs: [song(4)], quiet: true } });
