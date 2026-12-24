@@ -433,7 +433,9 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* </wlists> */
 
 /* <wshare> */
-
+/* What "Share this list" has to say, on a line of its own below the buttons */
+.beneath { flex-basis: 100%; padding: .4rem var(--pad) .5rem; }
+.beneath input { display: block; width: 100%; height: 2.75rem; margin-top: .3rem; padding: 0 .6rem; background: var(--card); color: var(--ink); border: 2px solid currentcolor; border-radius: .25rem; }
 /* </wshare> */
 
 /* <wdecades> */
