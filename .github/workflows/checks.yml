@@ -70,6 +70,12 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # The pages use the phone's own font. This machine's is wider than any phone's, and test 21 measures how long a page is on a phone: so it gets Android's.
+      - run: |
+          sudo apt-get install --yes --no-install-recommends fonts-roboto-unhinted
+          mkdir -p ~/.config/fontconfig
+          cp .github/fonts.conf ~/.config/fontconfig/fonts.conf
+          fc-match system-ui | grep Roboto
       - run: node .github/browser-tests.mjs "$PART"
         env:
           PART: ${{ matrix.part }}
