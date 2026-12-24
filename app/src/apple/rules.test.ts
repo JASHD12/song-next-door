@@ -4,10 +4,10 @@ import path from "node:path";
 import { expect, it } from "@jest/globals";
 
 const SRC = path.join(__dirname, "..");
-/** The code of the app, without tests and without comments */
+/** The code of the app, without comments, and without tests and what is only there for them: test/ and the pretend phone in whole/ */
 const CODE = (readdirSync(SRC, { recursive: true }) as string[])
   .map((name) => name.replaceAll(path.sep, "/"))
-  .filter((name) => /\.tsx?$/.test(name) && !/\.test\.tsx?$|^test\//.test(name))
+  .filter((name) => /\.tsx?$/.test(name) && !/\.test\.tsx?$|^(test|whole)\//.test(name))
   .map((name): [name: string, code: string] => [name, readFileSync(path.join(SRC, name), "utf8").replace(/\/\*.*?\*\//gs, "").replace(/(^|\s)\/\/.*$/gm, "")]);
 
 /** The files that match */
@@ -19,6 +19,8 @@ it("the scan sees the code, and no comments", () => {
   expect(having(/expo-image/)).toContain("apple/listen.tsx");
   expect(having(/Apple's own file as it is/)).toEqual([]);
   expect(CODE.length).toBeGreaterThan(30);
+  // What the scan leaves out is really no part of the app
+  expect(having(/["'][./]+\/(test|whole)\//)).toEqual([]);
 });
 
 it("24: cover, clip and badge are drawn on the song page and its cards alone, and only the song page asks Apple", () => {
