@@ -489,7 +489,7 @@ main > .copies > h2 { padding: 0; }
 .into h3 { padding-inline: var(--pad); font-weight: 700; }
 .into .check { width: 100%; padding-inline: var(--pad); gap: .75rem; text-align: start; }
 .into .check:focus-visible { outline-offset: -3px; }
-.into .check:not([role]) > .box { place-items: center; line-height: 1; } /* the plus. A tick would shrink to nothing */
+.into .check > .box { place-items: center; line-height: 1; }
 .into .all { max-height: 15.25rem; overflow-y: auto; }
 .into .count { flex: none; margin-inline-start: auto; color: var(--quiet); font-weight: 400; font-size: .9rem; }
 .into .naming { padding: .5rem var(--pad); }
@@ -697,6 +697,32 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 /* </wresume> */
 
 /* <wimport> */
+/* A list from another app: what the visitor pastes, and what we have found */
+.paste { max-width: 44rem; padding: 1rem var(--pad); }
+.paste h2 { padding: 0; font-size: 1.6rem; }
+.paste > label { font-weight: 600; }
+.paste p:empty { display: none; }
+.paste > * + * { margin-top: .75rem; }
+.paste [role="alert"] { font-weight: 600; }
+.paste textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .75rem; resize: vertical; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; }
+.paste ::placeholder { color: var(--quiet); opacity: 1; }
+.small-print { color: var(--quiet); font-size: .9rem; }
+.bring section > h2 { padding-block: .9rem .5rem; }
+.every { margin: 0 var(--pad) .75rem; }
+.which { display: grid; gap: var(--gap); }
+.which li { min-width: 0; padding: .75rem var(--pad) .5rem; background: var(--soft); }
+.which h3 { font-weight: 700; }
+.which .check { width: 100%; min-height: 3.25rem; gap: .75rem; font-weight: 400; text-align: start; }
+.which .name { display: block; font-weight: 600; line-height: 1.25; }
+.which .facts { display: block; font-size: .9rem; line-height: 1.35; }
+.missing { padding: 0 var(--pad) 1rem; }
+.missing li { padding-block: .3rem; }
+/* The way out of a list, quietly below its songs */
+.along { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1rem var(--pad); }
+.along > :is(h2, label, textarea) { flex-basis: 100%; padding: 0; }
+.along textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; }
+@media (min-width: 44rem) { .which { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 72rem) { .which { grid-template-columns: repeat(3, 1fr); } .missing { columns: 2; } }
 
 /* </wimport> */
 
