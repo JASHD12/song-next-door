@@ -81,8 +81,16 @@ describe("with the 12,000 songs, as the app opens them", () => {
   it("aashiqui: the film says that it is one, and leads to its songs", async () => {
     const { at } = await start();
     await search("aashiqui 2");
-    await fireEvent.press(screen.getByRole("button", { name: "Aashiqui 2, Film" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Aashiqui 2, Film, 2013" }));
     expect(plain(at())).toMatch(/^\/list\?film=Aashiqui 2&of=\d+$/);
+  });
+
+  it("don: films of one name are told apart by their years", async () => {
+    await start();
+    await search("don");
+    const films = screen.getAllByRole("button", { name: /^Don, (Film|Album), \d{4}$/ }).map(({ props }) => props["accessibilityLabel"] as string);
+    expect(films.length).toBeGreaterThan(1);
+    expect(new Set(films).size).toBe(films.length);
   });
 
   it("letters typed while the songs open give results as soon as they are there", async () => {
@@ -417,7 +425,7 @@ describe("for a screen reader", () => {
     await search("music");
     expect(screen.getByRole("button", { name: `Music Man, ${SEARCH.composer}` })).toBeTruthy();
     await search("small");
-    expect(screen.getByRole("button", { name: "Small Album, Album" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Small Album, Album, 2005" })).toBeTruthy();
   });
 });
 

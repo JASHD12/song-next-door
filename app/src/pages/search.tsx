@@ -11,7 +11,7 @@ import { IconButton } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { OWN_NAMES } from "../parts/languages.tsx";
 import { wallsOf } from "../parts/paint.ts";
-import { SongRow } from "../parts/row.tsx";
+import { inRow, SongRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
 import { GAP, GROW, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
 import { Tile } from "../parts/tile.tsx";
@@ -167,28 +167,30 @@ function Line({ hit, typed, onPress }: { hit: Hit; typed: string; onPress: () =>
   if (!lib) return null;
   if ("singer" in hit) {
     const composes = lib.file.music.includes(lib.places.singers.indexOf(hit.singer));
-    return <Name name={hit.singer} what={composes ? SEARCH.composer : SEARCH.singer} typed={typed} onPress={onPress} />;
+    return <Name name={hit.singer} facts={[composes ? SEARCH.composer : SEARCH.singer]} typed={typed} onPress={onPress} />;
   }
   const own = "song" in hit && artists.of(hit.song);
   if (own) return <SongRow song={artists.kept(own)} facts={[own.artists.join(", "), own.year ? String(own.year) : ""].filter(Boolean)} wall={wallsOf([hit.song], lib)[0] ?? 0} onPress={onPress} />;
   const row = songs.rowOf("song" in hit ? hit.song : `a:${hit.of}`);
   if (row === undefined) return null;
   if ("song" in hit) return <ListedSong lib={lib} row={row} onPress={onPress} />;
-  return <Name name={hit.film} what={factsOf(lib, row).filmKind} wall={wallsOf([row], lib)[0] ?? 0} typed={typed} onPress={onPress} />;
+  // The year too: films of one name, such as Don, are lines of their own
+  const { year } = lib.shop.song(row);
+  return <Name name={hit.film} facts={[factsOf(lib, row).filmKind, ...(year ? [String(year)] : [])]} wall={wallsOf([row], lib)[0] ?? 0} typed={typed} onPress={onPress} />;
 }
 
 /** A film, on the wall of its songs, or a singer, whose sign is round and has none. The letters that were typed stand out */
-function Name({ name, what, wall, typed, onPress }: { name: string; what: string; wall?: number; typed: string; onPress: () => void }) {
+function Name({ name, facts, wall, typed, onPress }: { name: string; facts: string[]; wall?: number; typed: string; onPress: () => void }) {
   const theme = useTheme();
   const [start, end] = matchIn(name, typed);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${name}, ${what}`} onPress={onPress} style={({ pressed }) => [styles.line, { borderColor: theme.line }, pressed && { backgroundColor: theme.soft }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={[name, ...facts].join(", ")} onPress={onPress} style={({ pressed }) => [styles.line, { borderColor: theme.line }, pressed && { backgroundColor: theme.soft }]}>
       {wall === undefined
         ? <View style={[styles.round, { backgroundColor: theme.soft }]}><Text allowFontScaling={false} style={[styles.letter, { color: theme.text }]}>{[...name][0]}</Text></View>
         : <Tile title={name} wall={wall} size={TILE} />}
       <View style={styles.name}>
         <Body>{name.slice(0, start)}<Text style={styles.match}>{name.slice(start, end)}</Text>{name.slice(end)}</Body>
-        <Quiet>{what}</Quiet>
+        <Quiet>{inRow(facts)}</Quiet>
       </View>
       <Icon name="go" colour={theme.quiet} />
     </Pressable>
