@@ -160,6 +160,7 @@ export class PretendVisit extends Told implements Visit {
   }
   async home(): Promise<Card[]> { return (await this.cards())?.cards ?? []; }
   tap() { this.taps++; }
+  forget() { this.memory = NOTHING; this.tell(); }
   private async cards() {
     await this.songs.next(this.rows.slice(-5));
     return this.songs.lib && deal(this.songs.lib.shop, this.memory, () => 0);
