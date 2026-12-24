@@ -5,6 +5,7 @@ import type { ArtistSong } from "../contracts.ts";
 import { Icon } from "../parts/icon.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { Sign } from "../parts/sign.tsx";
+import { useOnce } from "../parts/taps.ts";
 import { GAP, PAD, useTheme } from "../parts/theme.ts";
 import { Body, Heading } from "../parts/words.tsx";
 import { PLAYER, WORDS } from "../texts.ts";
@@ -33,6 +34,7 @@ const Between = () => <View style={{ width: GAP }} />;
 function House({ song }: { song: ArtistSong }) {
   const { artists, player, songs } = useApp();
   const theme = useTheme();
+  const once = useOnce();
   const { title } = song;
   const key = keyOf(song);
   const cover = artists.cover(song);
@@ -46,7 +48,7 @@ function House({ song }: { song: ArtistSong }) {
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={here === "plays" ? PLAYER.pauseThis(name) : PLAYER.playThis(name)} accessibilityState={{ selected: here !== "", busy: waiting }}
-      onPress={() => tapSong(player, artists.songs.map(keyOf), key)}
+      onPress={() => once(key, () => tapSong(player, artists.songs.map(keyOf), key))}
       style={({ pressed }) => ({ width: WIDE, flexGrow: 1, backgroundColor: pressed ? theme.foot(wall) : theme.wall(wall) })}
     >
       {cover ? <Picture title={title} cover={cover} wall={wall} size={WIDE} style={{ borderRadius: 0 }} /> : <View style={{ height: WIDE, padding: 12 }}><Sign title={title} width={WIDE - 24} room={1} colour={theme.onWall} /></View>}

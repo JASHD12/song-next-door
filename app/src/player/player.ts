@@ -27,6 +27,8 @@ const GONE_IN_A_ROW = 3;
 const KEEP = 10_000;
 /** So long an event about the song before may still come after a jump */
 const LATE = 2_000;
+/** A call that nobody takes rings no longer than this */
+const RINGS = 120_000;
 
 const alike = (some: readonly Entry[], others: readonly Entry[]) => some.length === others.length && some.every((entry, i) => entry === others[i]);
 /** A write that fails, on a full phone, must not stop the music */
@@ -256,6 +258,13 @@ export class PhonePlayer implements Player {
     if (state.error) return this.failed(state.error);
     if (state.ended) return this.over();
     const played = this.playing;
+    // The lock screen, a headset or the end of a call has started it, past `start`
+    if (state.playing && !played) {
+      const { clips, now } = this.needs;
+      if (clips.playing) clips.stop();
+      // The sleep timer ran out long ago, during the pause: somebody is awake. Just now, perhaps the phone only rang, and they sleep
+      if (this.until !== null && now() >= this.until + RINGS) this.until = null;
+    }
     this.at = state.at;
     this.length = state.length;
     this.playing = state.playing;
@@ -315,7 +324,13 @@ export class PhonePlayer implements Player {
   private failed(error: string): void {
     this.ready = false; // after an error the phone's list is silent for good
     const next = error === GONE && ++this.gone < GONE_IN_A_ROW ? following(this.line, this.repeat === "all") : null;
-    if (next !== null && next !== this.line.at) return this.go(next);
+    if (next !== null && next !== this.line.at) {
+      if (this.playing) return this.go(next);
+      // Paused since, perhaps for a clip: the next one is on, but it waits for a tap
+      this.line = { ...this.line, at: next };
+      this.at = this.length = 0;
+      return this.stopped();
+    }
     this.gone = 0;
     this.error = PLAYER.failed;
     this.sound?.pause();

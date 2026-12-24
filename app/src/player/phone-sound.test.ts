@@ -233,6 +233,18 @@ for (const os of ["android", "ios"] as const) describe(os, () => {
     expect(list().did).toContain("play Five");
   });
 
+  it("sets the audio mode again when the lock screen starts it after a pause: a clip may have changed it", async () => {
+    await plays(os);
+    sound.pause();
+    list().event();
+    mockAsked.mockClear();
+    list().playing = true;
+    list().event();
+    list().runs(1);
+    expect(mockAsked.mock.calls).toEqual([[{ playsInSilentMode: true, interruptionMode: "doNotMixPersistent", shouldPlayInBackground: true }]]);
+    expect(last()).toMatchObject({ playing: true, waiting: false });
+  });
+
   it("close lets go of everything", async () => {
     await plays(os);
     sound.close();
@@ -323,6 +335,21 @@ describe("a song that cannot be played, on Android", () => {
     expect(server).not.toHaveBeenCalled();
   });
 
+  it("a jump to another song while the server is asked makes a new list, and that one plays", async () => {
+    await plays("android");
+    server.mockReturnValue(new Promise(() => {}));
+    await fail(2001);
+    sound.insert(song("New"), 2);
+    sound.skipTo(2);
+    sound.play();
+    await rest();
+    expect([MockPlaylist.all.length, list().did.at(-1)]).toEqual([2, "play New"]);
+    jest.advanceTimersByTime(8_000);
+    await rest();
+    list().loads();
+    expect(last()).toMatchObject({ index: 2, playing: true, waiting: false, error: "" });
+  });
+
   it("nothing is said about a song that was left in the meantime", async () => {
     await plays("android");
     list().event({ error: { message: null, code: 2004 } });
@@ -364,6 +391,49 @@ describe("a song that cannot be played, on an iPhone, which says nothing", () =>
     jest.advanceTimersByTime(30_000);
     await rest();
     expect([server.mock.calls.length, last()?.error]).toEqual([0, ""]);
+  });
+});
+
+describe("an iPhone remembers a playlist that it has paused itself, and would let it go on later", () => {
+  const phonePauses = () => { list().playing = false; list().event(); };
+
+  it("so after a pause of ours there is a new one, silent, at the same place and on the lock screen", async () => {
+    await plays("ios");
+    list().runs(41);
+    const old = list();
+    phonePauses();
+    expect(old.did.at(-1)).toBe("play Two");
+    sound.pause();
+    expect(old.did.slice(-2)).toEqual(["destroy", "release"]);
+    list().loads();
+    await rest();
+    expect(list().did).toEqual(["loop none", "skip 1", 'lock true {"title":"Two","artist":"Farah","artworkUrl":"https://songs.example/two.jpg"} true,true,false,false', "seek 42"]);
+    expect(last()).toMatchObject({ index: 1, playing: false, waiting: false, at: 42 });
+    sound.pause();
+    expect(MockPlaylist.all.length).toBe(2);
+    sound.play();
+    await rest();
+    expect(list().did.at(-1)).toBe("play Two");
+  });
+
+  it("and after a new list the old one is gone at once, not only when the new one is heard", async () => {
+    await plays("ios");
+    const old = list();
+    phonePauses();
+    sound.load([song("Five")], 0, 0);
+    expect(old.did.slice(-2)).toEqual(["destroy", "release"]);
+  });
+
+  it("a pause of the listener, and Android, keep theirs", async () => {
+    await plays("ios");
+    sound.pause();
+    list().event();
+    sound.pause();
+    expect(MockPlaylist.all.length).toBe(1);
+    await plays("android");
+    phonePauses();
+    sound.pause();
+    expect(MockPlaylist.all.length).toBe(2);
   });
 });
 

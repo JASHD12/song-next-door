@@ -13,6 +13,7 @@ import { wallsOf } from "../parts/paint.ts";
 import { Panel } from "../parts/panel.tsx";
 import { useEdges } from "../parts/screen.tsx";
 import { ROOM, Sign } from "../parts/sign.tsx";
+import { useOnce } from "../parts/taps.ts";
 import { GAP, GROW, PAD, ROUND, TARGET, useGrow, useTheme } from "../parts/theme.ts";
 import { Tile } from "../parts/tile.tsx";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
@@ -60,6 +61,8 @@ function House({ now }: { now: Playing }) {
   /** The panel that is open, and the song for which it was opened: by now another one may play */
   const [open, setOpen] = useState<{ panel: "menu" | "add" | "sleep"; song: Kept } | null>(null);
   const { queue } = player;
+  /** One for the whole queue: after a tap the songs move up, and the second half of a double tap would hit another one */
+  const once = useOnce();
   const [wall = 0] = wallsOf([now.key], songs.lib);
   const show = (panel: "menu" | "add" | "sleep") => () => setOpen({ panel, song: kept });
   const shut = () => setOpen(null);
@@ -90,7 +93,7 @@ function House({ now }: { now: Playing }) {
       </View>
       <FlatList
         data={queue} keyExtractor={({ id }, place) => names[place] ?? id}
-        renderItem={({ item, index }) => <Next song={item} place={index} last={index === queue.length - 1} />}
+        renderItem={({ item, index }) => <Next song={item} place={index} last={index === queue.length - 1} once={once} />}
         onLayout={({ nativeEvent }) => setHigh(nativeEvent.layout.height)} bounces={false} overScrollMode="never"
         ListHeaderComponent={
           <>
@@ -235,7 +238,7 @@ function Sleep({ wall, onClose }: { wall: number; onClose: () => void }) {
 }
 
 /** A song in the queue. A tap plays it now, and those after it stay in line */
-function Next({ song, place, last }: { song: ArtistSong; place: number; last: boolean }) {
+function Next({ song, place, last, once }: { song: ArtistSong; place: number; last: boolean; once: ReturnType<typeof useOnce> }) {
   const { artists, player, songs } = useApp();
   const theme = useTheme();
   const { title } = song;
@@ -244,12 +247,12 @@ function Next({ song, place, last }: { song: ArtistSong; place: number; last: bo
   const [wall = 0] = wallsOf([keyOf(song)], songs.lib);
   /** Large letters need the room of the picture */
   const small = useGrow() < 1.4;
-  const move = (to: number) => () => { player.move(place, to); say(PLAYER.moved(title, to + 1)); };
+  const move = (to: number) => () => once(to < place ? "up" : "down", () => { player.move(place, to); say(PLAYER.moved(title, to + 1)); });
   const nothing = <View style={{ width: TARGET }} />; // keeps the buttons of all rows in line
   return (
     <View style={{ flexDirection: "row", alignItems: "center", paddingRight: 4, borderTopWidth: 1, borderColor: theme.line, backgroundColor: theme.page }}>
       <Pressable
-        accessibilityRole="button" accessibilityLabel={PLAYER.playThis(PLAYER.by(title, artist))} onPress={() => player.jump(place)}
+        accessibilityRole="button" accessibilityLabel={PLAYER.playThis(PLAYER.by(title, artist))} onPress={() => once("play", () => player.jump(place))}
         style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingLeft: 12, paddingVertical: 7, backgroundColor: pressed ? theme.soft : "transparent" })}
       >
         {small && (cover ? <Picture title={title} cover={cover} wall={wall} size={TARGET} /> : <Tile title={title} wall={wall} />)}
@@ -260,7 +263,7 @@ function Next({ song, place, last }: { song: ArtistSong; place: number; last: bo
       </Pressable>
       {place > 0 ? <IconButton icon="up" label={PLAYER.up(title)} size={22} colour={theme.quiet} onPress={move(place - 1)} /> : nothing}
       {last ? nothing : <IconButton icon="down" label={PLAYER.down(title)} size={22} colour={theme.quiet} onPress={move(place + 1)} />}
-      <IconButton icon="close" label={PLAYER.remove(title)} size={22} colour={theme.quiet} onPress={() => { player.takeOut(place); say(PLAYER.removed(title)); }} />
+      <IconButton icon="close" label={PLAYER.remove(title)} size={22} colour={theme.quiet} onPress={() => once("remove", () => { player.takeOut(place); say(PLAYER.removed(title)); })} />
     </View>
   );
 }
