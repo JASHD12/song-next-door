@@ -688,9 +688,8 @@ main > .copies > h2 { padding: 0; }
 
 /* Films and singers under the songs, songs that came late under both, and what the visitor found before */
 :is(.found, .before) ul + ul { border-top: 2px solid var(--ink); }
-/* Only the two weights that the page has in use already: for each new one the first list would wait while the browser opens a font */
-.found .name:has(b) { font-weight: 400; }
-.found .name b { font-weight: 700; text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .15em; }
+.found .name:has(b) { font-weight: 500; }
+.found .name b { font-weight: 800; text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .15em; }
 .found .all { font-weight: 700; }
 .before .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-inline-start: var(--pad); }
 .before p { font: 800 1.1rem/1.1 var(--poster); }

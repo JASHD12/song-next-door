@@ -58,6 +58,7 @@ module.exports = async (kit) => {
       }
       if (count === 30) {
         const strange = lines(page).nth(8);
+        await strange.getByText("Not in our list any more").waitFor(); // it shows once the songs of the chart are there
         assert.match(await strange.innerText(), /<b>Gone<\/b> Song\s+Nobody Known\s+Not in our list any more/);
         assert.equal(await strange.locator("a").count(), 0);
         await fine(v, `${what}, light`);

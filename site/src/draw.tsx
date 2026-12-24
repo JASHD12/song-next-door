@@ -1,7 +1,7 @@
 // Draws whole pages while the site is built, so that visitors, and WhatsApp, see something before any script runs: the start
-// page, and one page for every song with the song and the first of its next songs. Never part of the script in the browser.
+// page, one page for every song with the song and the first of its next songs, and one for lists that somebody shares. Never part of the script in the browser.
 import { renderToString } from "preact-render-to-string";
-import { myPage } from "./address.ts";
+import { myPage, SHARED } from "./address.ts";
 import { App, Brand, Foot, Yours } from "./app.tsx";
 import type { Library } from "./library.ts";
 import { dealt, Page, type Ready, songView, startView } from "./page.ts";
@@ -21,6 +21,30 @@ function whole(shell: string, ready: Ready, head = ""): string {
 }
 
 export const drawStart = (shell: string, lib: Library): string => whole(shell, { version: lib.file.version, view: startView(lib, new Paint()), cards: [] });
+
+/** What stands in the head of a page of its own: its name in the window, and what WhatsApp shows. address: the full one, "" to say none */
+const headOf = (name: string, about: { title: string; text: string }, address: string) => renderToString(
+  <>
+    <title>{`${name} | ${NAME}`}</title>
+    <meta name="description" content={about.text} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={NAME} />
+    <meta property="og:title" content={about.title} />
+    <meta property="og:description" content={about.text} />
+    {address && <meta property="og:url" content={address} />}
+    {/* Not for search engines yet: see section 10 of HANDOVER.md */}
+    <meta name="robots" content="noindex" />
+  </>,
+);
+
+/**
+ * The one page for all lists that somebody shares. The list stands behind the #, so neither this page nor a preview can name it. And it
+ * tells no address of its own: that would be one without the list, and some apps pass on that one in place of the link.
+ */
+export function drawShared(shell: string, lib: Library): { address: string; html: string } {
+  const head = headOf("A shared list", { title: "A list of songs for you", text: "Somebody shared a list of songs with you. Open the link to see them." }, "");
+  return { address: SHARED, html: whole(shell, { version: lib.file.version, view: { at: "waiting", chart: false }, cards: [] }, head) };
+}
 
 /** About, Privacy, Terms and "not found" have no script. They only get what every page has, and drawings of doors. */
 export const drawText = (html: string): string =>
@@ -43,18 +67,6 @@ export function drawSong(shell: string, lib: Library, row: number, site: string)
     title: singers[0] ? `${title} by ${singers[0]}` : title,
     text: `Songs next door: ${next.join(", ")}`,
   };
-  const head = renderToString(
-    <>
-      <title>{`${title} | ${NAME}`}</title>
-      <meta name="description" content={about.text} />
-      <meta property="og:type" content="website" />
-      <meta property="og:site_name" content={NAME} />
-      <meta property="og:title" content={about.title} />
-      <meta property="og:description" content={about.text} />
-      {site && <meta property="og:url" content={site + view.song.page} />}
-      {/* Not for search engines yet: see section 10 of HANDOVER.md */}
-      <meta name="robots" content="noindex" />
-    </>,
-  );
+  const head = headOf(title, about, site && site + view.song.page);
   return { address: view.song.page, html: whole(shell, { version: lib.file.version, view, cards: cards.slice(0, 1) }, head) };
 }
