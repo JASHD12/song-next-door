@@ -14,6 +14,8 @@ export interface SongRowProps {
   song: Kept;
   /** shortFacts() of the website's words.ts */
   facts: string[];
+  /** Why it stands in this list, on a line of its own: "Often played with Tum Hi Ho" */
+  why?: string | undefined;
   wall: number;
   onPress: () => void;
   /** More lines for its menu, such as "Remove from playlist" */
@@ -26,7 +28,7 @@ export interface SongRowProps {
 export const inRow = (facts: string[]): string => facts.join("\u00a0· ");
 
 /** Tile, title, facts, a heart when it is liked, and its menu */
-export function SongRow({ song, facts, wall, onPress, extra, right }: SongRowProps) {
+export function SongRow({ song, facts, why = "", wall, onPress, extra, right }: SongRowProps) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const { liked, explicit } = useSong(song.key);
@@ -35,10 +37,10 @@ export function SongRow({ song, facts, wall, onPress, extra, right }: SongRowPro
   return (
     <View style={[styles.row, { borderColor: theme.line }]}>
       <Pressable
-        accessibilityRole="button" accessibilityLabel={[song.title, ...all, liked && WORDS.liked].filter(Boolean).join(", ")} onPress={onPress} onLongPress={menu}
+        accessibilityRole="button" accessibilityLabel={[song.title, ...all, why, liked && WORDS.liked].filter(Boolean).join(", ")} onPress={onPress} onLongPress={menu}
         style={({ pressed }) => [styles.front, pressed && { backgroundColor: theme.soft }]}
       >
-        <Front title={song.title} facts={inRow(all)} wall={wall} liked={liked} />
+        <Front title={song.title} facts={inRow(all)} why={why} wall={wall} liked={liked} />
       </Pressable>
       {right ?? <IconButton icon="menu" label={PANELS.moreFor(song.title)} size={20} onPress={menu} />}
       {open && <SongMenu song={song} wall={wall} extra={extra} onClose={() => setOpen(false)} />}
@@ -46,7 +48,7 @@ export function SongRow({ song, facts, wall, onPress, extra, right }: SongRowPro
   );
 }
 
-const Front = memo(function Front({ title, facts, wall, liked }: { title: string; facts: string; wall: number; liked: boolean }) {
+const Front = memo(function Front({ title, facts, why, wall, liked }: { title: string; facts: string; why: string; wall: number; liked: boolean }) {
   const theme = useTheme();
   return (
     <>
@@ -54,6 +56,7 @@ const Front = memo(function Front({ title, facts, wall, liked }: { title: string
       <View style={styles.words}>
         <Text maxFontSizeMultiplier={GROW} style={[styles.title, { color: theme.text }]}>{title}</Text>
         {facts !== "" && <Text maxFontSizeMultiplier={GROW} style={[styles.facts, { color: theme.quiet }]}>{facts}</Text>}
+        {why !== "" && <Text maxFontSizeMultiplier={GROW} style={[styles.facts, styles.why, { color: theme.quiet }]}>{why}</Text>}
       </View>
       {liked && <Icon name="heart-full" size={18} />}
     </>
@@ -86,4 +89,5 @@ const styles = StyleSheet.create({
   words: { flex: 1 },
   title: { fontSize: 16, lineHeight: 20, fontWeight: "700" },
   facts: { fontSize: 14.5, lineHeight: 19 },
+  why: { fontWeight: "600" },
 });

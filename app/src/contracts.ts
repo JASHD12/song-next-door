@@ -285,8 +285,9 @@ export interface Player extends Watched {
 //                  title "" without back and right: the head has only what is `under`, such as the box of Search
 //                  title "" with head="wall": a page whose title is painted on a wall that goes on below the head. scroll={false}: the page brings its own list
 //   panel.tsx      <Panel title={string} onClose={() => void} wall={number}>                covers the whole screen, has a button "Close", and Android's Back closes it. wall: that of the song it is about
-//   row.tsx        <SongRow song={Kept} facts={string[]} wall={number} onPress={() => void} extra={{ label, onPress }[]} right={node} />         tile, title, facts, "Explicit", heart when liked, and its menu with the lines of extra
+//   row.tsx        <SongRow song={Kept} facts={string[]} why={string} wall={number} onPress={() => void} extra={{ label, onPress }[]} right={node} />         tile, title, facts, "Explicit", heart when liked, and its menu with the lines of extra
 //                  right: a button of its own in place of the one for the menu, such as "Add" for a song that would fit a playlist. A screen reader finds it beside the row, not in it
+//                  why: why it stands in this list, on a line of its own, such as "Often played with Tum Hi Ho"
 //   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress, icon }[]} wall={number} />   Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue". A tap on a line of extra closes the menu first
 //   card.tsx       <SongCard row={number} from={number} card={Card} place={number} wall={number} real={boolean} />      a whole card of the song page, votes included
 //   add.tsx        <AddToPlaylist song={Kept} onClose={() => void} />                       the panel with the playlists and "New playlist"
