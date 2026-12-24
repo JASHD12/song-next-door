@@ -1,4 +1,4 @@
-// Browser tests 59 and 59 with a letter behind it: songs that had a wrong Apple number until it was corrected. songs.json tells which: "moved".
+// Browser tests 60 and 60 with a letter behind it: songs that had a wrong Apple number until it was corrected. songs.json tells which: "moved".
 // Nothing that knows a song by its old number may lose it. kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
 
@@ -11,7 +11,7 @@ module.exports = async (kit) => {
   const { listLink } = await import("../../site/src/list-link.ts");
   const kept = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), KEY);
 
-  await test(59, "every old address of a song leads to it, and nobody is asked about the old number", async ({ page, calls, base }) => {
+  await test(60, "every old address of a song leads to it, and nobody is asked about the old number", async ({ page, calls, base }) => {
     assert.ok(file.moved.some(([old, now]) => old === OLD && now === NOW));
     // The page that was always there, a link with another title, and the short one
     for (const address of [`/song/mahiya-${OLD}`, `/song/another-title-${OLD}`, `/?song=${OLD}`]) {
@@ -30,7 +30,7 @@ module.exports = async (kit) => {
     assert.ok((await fetch(base + songPages.get(NOW))).ok);
   }, all);
 
-  await test("59b", "likes and lists with an old number keep their song, and the device gets the new one with the next change", async ({ page, tap, base }) => {
+  await test("60b", "likes and lists with an old number keep their song, and the device gets the new one with the next change", async ({ page, tap, base }) => {
     const song = { id: OLD, title: "Mahiya", singer: "Pritam", at: 1_750_000_000_000 };
     await page.addInitScript(([key, text]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, text); }, [KEY, JSON.stringify({ may: "yes", likes: [song], lists: [{ id: 1, name: "Rain", made: 1, songs: [song] }] })]);
     for (const what of ["songs", "list-1"]) {
@@ -47,7 +47,7 @@ module.exports = async (kit) => {
     assert.deepEqual([likes.map(({ id }) => id), lists[0].songs.map(({ id }) => id)], [[NOW], [NOW]]);
   }, all);
 
-  await test("59c", "a shared list with an old number opens with its song", async ({ page, base }) => {
+  await test("60c", "a shared list with an old number opens with its song", async ({ page, base }) => {
     await page.goto(base + listLink({ name: "Rain", songs: [{ id: OLD }, { id: kit.TUM_HI_HO }] }));
     const names = page.locator(".lines .name");
     await names.nth(1).waitFor();

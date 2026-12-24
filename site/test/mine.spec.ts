@@ -1,5 +1,6 @@
 // What stays on the visitor's device: when it is written, what several tabs do to each other, and that nothing strange gets in.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fileOf, restore } from "../src/copy.ts";
 import { type Mine, MOST, Own, readMine, rowsOf, type Saved, saved, tidy } from "../src/mine.ts";
 import { renumber } from "../src/moved.ts";
 import { factsOf } from "../src/words.ts";
@@ -74,7 +75,7 @@ const record = () => (kept.has(KEY) ? JSON.parse(kept.get(KEY)!) : null);
 
 describe("the question", () => {
   it("comes with the first thing worth keeping. Until the answer nothing is written, and everything works", () => {
-    for (const thing of [(own: Own) => own.like(song(1)), (own: Own) => own.make("Party"), (own: Own) => own.setKeys(false), (own: Own) => own.restore(JSON.stringify({ [KEY]: 1, likes: [song(3)] }))]) {
+    for (const thing of [(own: Own) => own.like(song(1)), (own: Own) => own.make("Party"), (own: Own) => own.setKeys(false), (own: Own) => restore(own, JSON.stringify({ [KEY]: 1, likes: [song(3)] }))]) {
       const tab = open();
       expect([tab.own.asks, tab.own.stored, tab.own.mine]).toEqual([false, false, FIRST]);
       on(tab, thing);
@@ -354,7 +355,7 @@ describe("likes and songs lately played", () => {
     const { own } = open();
     for (const s of songs(1, MOST.lately + 3)) own.heard(s);
     expect([own.mine.lately.length, own.mine.lately[0]!.id, own.mine.lately.at(-1)!.id]).toEqual([200, 203, 4]);
-    own.restore(JSON.stringify({ [KEY]: 1, likes: songs(1, MOST.likes) }));
+    restore(own, JSON.stringify({ [KEY]: 1, likes: songs(1, MOST.likes) }));
     own.like(song(5000));
     expect([own.mine.likes.length, own.mine.likes[0]!.id, own.liked(1), own.liked(2)]).toEqual([2000, 5000, false, true]);
   });
@@ -473,13 +474,13 @@ describe("the file for a new phone", () => {
 
   it("brings everything to a new phone, but not the settings", () => {
     const own = full();
-    const text = own.file();
+    const text = fileOf(own);
     const { likes, lately, lists } = own.mine;
     expect(JSON.parse(text)).toMatchObject({ [KEY]: 1, likes, lately, lists });
     for (const word of ["agreed", "keep", "small", "may", "keys"]) expect(text).not.toContain(`"${word}"`);
     kept.clear();
     const tab = open();
-    expect(tab.own.restore(text)).toEqual({ songs: 10, lists: 2 });
+    expect(restore(tab.own, text)).toEqual({ songs: 10, lists: 2 });
     expect(tab.own.mine).toEqual({ ...FIRST, likes, lately, lists });
     expect([tab.own.asks, kept.size]).toEqual([true, 0]);
     tab.own.answer(true);
@@ -487,14 +488,14 @@ describe("the file for a new phone", () => {
   });
 
   it("only adds: nothing that is there goes, and the second time there is nothing new", () => {
-    const text = full().file();
+    const text = fileOf(full());
     kept.clear();
     const tab = open();
     const { own } = tab;
     own.like(song(2, 99));
     own.like(song(30));
     const mine = own.make("Mine", [song(1)]);
-    expect(own.restore(text)).toEqual({ songs: 9, lists: 2 }); // of the ten in the file song 2 is liked here already, and in no other place of it
+    expect(restore(own, text)).toEqual({ songs: 9, lists: 2 }); // of the ten in the file song 2 is liked here already, and in no other place of it
     expect(ids(own.mine.likes)).toEqual([2, 30, 4, 3, 1]);
     expect(own.mine.likes[0]).toEqual(song(2, 99));
     expect(own.mine.lists.map(({ name }) => name)).toEqual(["Mine", "Party", "<img src=x onerror=alert(1)>"]);
@@ -504,25 +505,25 @@ describe("the file for a new phone", () => {
     own.addTo(party, song(40));
     own.rename(party, "Dance");
     const told = tab.told;
-    expect(own.restore(text)).toEqual({ songs: 1, lists: 0 });
+    expect(restore(own, text)).toEqual({ songs: 1, lists: 0 });
     expect([own.mine.lists[1]!.name, ids(own.mine.lists[1]!.songs)]).toEqual(["Dance", [10, 12, 40, 11]]);
     expect(tab.told).toBe(told + 1);
     const before = own.mine;
-    expect(own.restore(text)).toEqual({ songs: 0, lists: 0 });
+    expect(restore(own, text)).toEqual({ songs: 0, lists: 0 });
     expect([own.mine === before, tab.told, own.mine.lists[0]!.id]).toEqual([true, told + 1, mine]);
   });
 
   it("a file without anything new does not bring the question", () => {
     const { own } = open();
-    expect(own.restore(open().own.file())).toEqual({ songs: 0, lists: 0 });
+    expect(restore(own, fileOf(open().own))).toEqual({ songs: 0, lists: 0 });
     expect(own.asks).toBe(false);
   });
 
   it("adds no more than there is room for", () => {
     const { own } = open();
-    own.restore(JSON.stringify({ [KEY]: 1, likes: songs(1, 1999), lately: songs(1, 199), lists: Array.from({ length: 99 }, (_, i) => ({ id: i + 1, name: "L", made: 1, songs: i ? [] : songs(1, 499) })) }));
+    restore(own, JSON.stringify({ [KEY]: 1, likes: songs(1, 1999), lately: songs(1, 199), lists: Array.from({ length: 99 }, (_, i) => ({ id: i + 1, name: "L", made: 1, songs: i ? [] : songs(1, 499) })) }));
     const more = songs(5001, 5010);
-    expect(own.restore(JSON.stringify({ [KEY]: 1, likes: more, lately: more, lists: [{ id: 1, songs: more }, { id: 500, songs: [] }, { id: 501, songs: [] }] }))).toEqual({ songs: 1, lists: 1 });
+    expect(restore(own, JSON.stringify({ [KEY]: 1, likes: more, lately: more, lists: [{ id: 1, songs: more }, { id: 500, songs: [] }, { id: 501, songs: [] }] }))).toEqual({ songs: 1, lists: 1 });
     const { likes, lately, lists } = own.mine;
     expect([likes.length, lately.length, lists.length, lists[0]!.songs.length]).toEqual([2000, 200, 100, 500]);
     expect([own.liked(1), own.liked(5001), own.liked(5002), lately.at(-1)!.id, lists.at(-1)!.id]).toEqual([true, true, false, 1, 500]);
@@ -532,7 +533,7 @@ describe("the file for a new phone", () => {
     const own = full();
     const before = own.mine;
     const picture = String.fromCharCode(...Array.from({ length: 500 }, (_, i) => (i * 7919) % 256));
-    const ours = own.file();
+    const ours = fileOf(own);
     const strange = ["", " ", "{", "null", "true", "7", '"song-next-door"', "[]", "{}", "[1,2,3]", "a,b\n1,2", "<!doctype html><p>Song Next Door</p>", picture, ours.slice(0, -5), `${ours}x`,
       '{"likes":[{"id":1,"title":"A"}]}', // no name of ours in it
       '{"song-next-door":2,"likes":[{"id":77,"title":"A"}]}', // from a later version of this site
@@ -540,15 +541,15 @@ describe("the file for a new phone", () => {
       JSON.stringify(own.mine), // the record itself is not a file
       `{"song-next-door":1,"likes":[{"id":77,"title":"A"}],"x":"${"x".repeat(MOST.file)}"}`, // far too large
       "[".repeat(100_000)];
-    for (const text of strange) expect(own.restore(text), text.slice(0, 60)).toBeNull();
+    for (const text of strange) expect(restore(own, text), text.slice(0, 60)).toBeNull();
     expect(own.mine).toBe(before);
   });
 
   it("one of ours that somebody has changed brings only what makes sense", () => {
     const { own } = open();
-    for (const text of ['{"song-next-door":1}', '{"song-next-door":1,"likes":7,"lately":{},"lists":"x"}', '{"song-next-door":1,"likes":[null,{"id":"x"}],"lists":[7,{"name":"No number"}]}']) expect(own.restore(text), text).toEqual({ songs: 0, lists: 0 });
+    for (const text of ['{"song-next-door":1}', '{"song-next-door":1,"likes":7,"lately":{},"lists":"x"}', '{"song-next-door":1,"likes":[null,{"id":"x"}],"lists":[7,{"name":"No number"}]}']) expect(restore(own, text), text).toEqual({ songs: 0, lists: 0 });
     const file = { [KEY]: 1, agreed: 1, may: "yes", keys: false, keep: true, likes: [{ id: 5, title: `A${"x".repeat(5000)}\u202e`, singer: ["B"], at: "now", page: "https://bad.example" }], lists: [{ id: 6, name: "\u0000", songs: [{ id: 7, title: "C" }, 8] }] };
-    expect(own.restore(JSON.stringify(file))).toEqual({ songs: 2, lists: 1 });
+    expect(restore(own, JSON.stringify(file))).toEqual({ songs: 2, lists: 1 });
     expect(own.mine).toEqual({ ...FIRST, likes: [{ id: 5, title: `A${"x".repeat(199)}`, singer: "", at: 0 }], lists: [{ id: 6, name: "My list", made: 0, songs: [{ id: 7, title: "C", singer: "", at: 0 }] }] });
   });
 });
@@ -622,20 +623,20 @@ describe("the usual app for full songs", () => {
   it("comes along in the file, but never takes the place of a choice that is there", () => {
     const old = open();
     on(old, (own) => { own.like(song(1)); own.setUsual("Spotify"); });
-    const text = old.own.file();
-    expect(open().own.file()).not.toContain("usual");
+    const text = fileOf(old.own);
+    expect(fileOf(open().own)).not.toContain("usual");
     const { own } = open();
-    expect(own.restore(text)).toEqual({ songs: 1, lists: 0, usual: "Spotify" });
+    expect(restore(own, text)).toEqual({ songs: 1, lists: 0, usual: "Spotify" });
     expect(own.mine.usual).toBe("Spotify");
     own.setUsual("JioSaavn");
-    expect(own.restore(text)).toEqual({ songs: 0, lists: 0 });
+    expect(restore(own, text)).toEqual({ songs: 0, lists: 0 });
     expect(own.mine.usual).toBe("JioSaavn");
   });
 
   it("anything strange in the record or the file is no choice, or a short plain text", () => {
     for (const usual of [7, null, {}, ["Spotify"], "", " \n "]) {
       expect(readMine(JSON.stringify({ may: "yes", usual }))).toEqual({ ...FIRST, may: "yes" });
-      expect(open().own.restore(JSON.stringify({ [KEY]: 1, usual }))).toEqual({ songs: 0, lists: 0 });
+      expect(restore(open().own, JSON.stringify({ [KEY]: 1, usual }))).toEqual({ songs: 0, lists: 0 });
     }
     expect(readMine(JSON.stringify({ may: "yes", usual: `Spot\u202e${"x".repeat(500)}` })).usual).toHaveLength(MOST.name);
     expect(readMine(JSON.stringify({ usual: "Spotify" }))).toEqual(FIRST); // without a yes nobody has written this
@@ -694,7 +695,7 @@ describe("a song that had a wrong number", () => {
     tab.own.know(renumber(MOVED));
     on(old, (own) => own.like(song(11, 50))); // a page that was opened before the change
     expect(ids(tab.own.mine.likes)).toEqual([1, 3]);
-    expect(tab.own.restore(JSON.stringify({ [KEY]: 1, likes: [song(11), song(12)] }))).toEqual({ songs: 1, lists: 0 });
+    expect(restore(tab.own, JSON.stringify({ [KEY]: 1, likes: [song(11), song(12)] }))).toEqual({ songs: 1, lists: 0 });
     expect(ids(tab.own.mine.likes)).toEqual([1, 2, 3]);
   });
 
