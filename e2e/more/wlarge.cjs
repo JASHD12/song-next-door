@@ -28,13 +28,15 @@ module.exports = async (kit) => {
   const PHONES = [{ width: 320, height: 640 }, { width: 360, height: 740 }, { width: 412, height: 780 }];
 
   /** What can be tapped but is not whole in the width of the window or of its box, and names of songs that are cut off or too narrow to read */
-  const faults = (page) => page.evaluate(() => {
+  const faults = (page) => page.evaluate((wide) => {
     const seen = (e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest(".unseen");
     const says = (e) => `${e.tagName} "${(e.ariaLabel || e.textContent || e.placeholder || "").trim().slice(0, 30)}"`;
     const out = [];
+    // A phone makes its window wider when something on the page is, so innerWidth would not tell
+    if (document.documentElement.scrollWidth > wide) out.push(`the page is ${document.documentElement.scrollWidth} wide`);
     for (const e of [...document.querySelectorAll("a, button, input, textarea")].filter(seen)) {
       const { left, right } = e.getBoundingClientRect();
-      if (left < -1 || right > innerWidth + 1) out.push(`${says(e)} from ${Math.round(left)} to ${Math.round(right)}`);
+      if (left < -1 || right > wide + 1) out.push(`${says(e)} from ${Math.round(left)} to ${Math.round(right)}`);
     }
     for (const e of [...document.querySelectorAll("li .line .name")].filter(seen)) {
       const width = e.parentElement.getBoundingClientRect().width;
@@ -48,7 +50,7 @@ module.exports = async (kit) => {
     }
     for (const e of [...document.querySelectorAll(".house .facts")].filter(seen)) if (e.clientWidth < 100) out.push(`${says(e)} has ${e.clientWidth}`);
     return out.slice(0, 6);
-  });
+  }, page.viewportSize().width);
 
   await test(57, "with letters twice as large everything on a phone can be reached, and every name of a song read", async ({ page, base, tap }) => {
     await letters(page, 200);
@@ -62,6 +64,10 @@ module.exports = async (kit) => {
         await tap(button(page, "Edit"));
         assert.deepEqual(await faults(page), [], `${address}, while sorting`);
       }
+    }
+    for (const address of ["/about", "/privacy", "/terms"]) {
+      await page.goto(base + address);
+      assert.deepEqual(await faults(page), [], address);
     }
     await visit(page, base, visitor(), "/?my=likes");
     await tap(button(page, "Play all"));

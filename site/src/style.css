@@ -851,7 +851,9 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
   .top:not(.start) { flex-wrap: wrap; }
   .top:not(.start) .search { order: 1; flex-basis: 100%; }
   .houses, .nearby .houses, .panel ul { grid-template: none / minmax(0, 1fr); }
-  .foot { flex-wrap: wrap; }
+  .foot, .hear { flex-wrap: wrap; }
+  .foot nav { flex: 0 1 auto; }
+  .doors { grid-template-columns: repeat(5, 1.6rem); }
   .play-all p { height: auto; }
   /* Songs with buttons beside them */
   :is(.mine, .fits, .liking, .queue) li { flex-wrap: wrap; justify-content: flex-end; height: auto; padding-bottom: .5rem; }
@@ -862,6 +864,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
   .fresh { flex-wrap: wrap; }
   .fresh label { flex-basis: 100%; }
   .moves { flex: 1 1 100%; flex-wrap: wrap; padding-inline: var(--pad); }
+  .tongues { grid-template-columns: minmax(0, 1fr); }
   .onward { position: static; flex-wrap: wrap; }
   .onward p { flex-basis: 100%; }
   /* The dock: its buttons in as many rows as they need */
