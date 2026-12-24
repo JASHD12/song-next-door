@@ -188,7 +188,10 @@ module.exports = async (kit) => {
     await tap(names(page).filter({ hasText: "Arijit Singh" }));
     await shows(page, "Songs by Arijit Singh");
     assert.equal(await before(page).count(), 0);
-    await page.locator(".nearby a").first().waitFor(); // the names of the singers next door come a little later than the songs
+    // The names of the singers next door come when they are near the window. Here they come first, so that only the box can move something.
+    await page.locator(".nearby").evaluate((street) => street.scrollIntoView({ behavior: "instant" }));
+    await page.locator(".nearby a").first().waitFor();
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     const still = await places(page);
     await tap(search(page));
     await before(page).waitFor();
