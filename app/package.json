@@ -8,13 +8,14 @@
     "node": ">=22.19"
   },
   "scripts": {
-    "data": "node tools/data.mjs",
     "check": "npm run data && npm run typecheck && npm test && npm run export",
+    "data": "node tools/data.mjs",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "export": "expo export --platform android --platform ios",
-    "android": "npm run data && expo run:android",
-    "ios": "npm run data && expo run:ios"
+    "export": "npm run expo -- export --platform android --platform ios && node tools/look.mjs",
+    "android": "npm run data && npm run expo -- run:android",
+    "ios": "npm run data && npm run expo -- run:ios",
+    "expo": "node --env-file=expo.env node_modules/expo/bin/cli"
   },
   "dependencies": {
     "expo": "~58.1.5",
