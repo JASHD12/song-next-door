@@ -40,9 +40,10 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
           ))}
         </ul>
       </section>
-      {/* not on the visitor's own pages, which have a way there themselves */}
+      {/* <wtaste> not on the visitor's own pages, which have a way there themselves */}
       {page.view.at === "start" && <p class="or"><a {...page.link(myPage("taste"))}>Or start with singers you like</a></p>}
-      {/* below what is there: the best of ten years, and the chart */}
+      {/* </wtaste> */}
+      {/* <wdecades> below what is there: the best of ten years, and the chart */}
       {view.times.length > 0 && (
         <section aria-labelledby="times">
           <h2 id="times">Or go back in time</h2>
@@ -51,9 +52,12 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
       )}
       {/* Its room is there from the start: the songs of the chart come late, and then nothing may move */}
       <p class="chart">{page.onChart.length > 0 && <a {...page.link(chartList)}>{CHART}<Arrow /></a>}</p>
+      {/* </wdecades> */}
       {/* Below that, and only once the songs are open: what depends on this device */}
       {page.lib && page.own && <GoingOn page={page} lib={page.lib} own={page.own} />}
+      {/* <wyour> */}
       {page.view.at === "start" && page.lib && page.own && <YourRow page={page} lib={page.lib} own={page.own} />}
+      {/* </wyour> */}
     </>
   );
 }

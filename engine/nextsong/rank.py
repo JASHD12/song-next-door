@@ -16,6 +16,11 @@ MOST_FILM = MOST_SINGER = 2  # in one set of picks
 UNIT = 1_000_000  # scores are stored as whole numbers
 KEEP = 100  # next songs kept for each song
 
+# Learned clues for chart songs, see chart.py
+FACTOR = 1000  # a factor of 1 is written as 1000
+FLOOR = 200  # added to the points of the fixed rule, so that a fact can lift a song that is little known
+YEARS = 61  # so many places has the list of years apart; more years count like the last place
+
 # Why a song was picked. The first five are also the reason codes in next/*.json.
 PLAYED, FILM, SINGER, FANS, POPULAR, GUESS = range(6)
 # What a card is, for the comparison after launch.
@@ -33,6 +38,15 @@ class Song:
     year: int
     language: str
     explicit: bool = False
+
+
+@dataclass(frozen=True)
+class Factors:
+    """What each fact of a pair of songs multiplies the points with, in thousandths. "clues" in songs.json."""
+
+    language: int  # same language
+    years: list[int]  # by years apart
+    no_year: int  # the year of the next song is not known
 
 
 def base_title(title: str) -> str:
@@ -65,6 +79,7 @@ class Shop:
     shipped: int = -1  # rows from here on are new songs from the chart
     row_of: dict[int, int] = field(default_factory=dict)
     bases: dict[int, str] = field(default_factory=dict)
+    clues: Factors | None = None  # learned clues for chart songs
 
     def __post_init__(self) -> None:
         self.shipped = len(self.songs) if self.shipped < 0 else self.shipped
@@ -89,8 +104,16 @@ class Shop:
         return row
 
 
-def from_clues(shop: Shop, song: Song) -> list[tuple[int, int, int]]:
-    """Each clue shares its weight among its songs by popularity, taken here as 1 / (row + 20)."""
+def factor(a: Song, b: Song, f: Factors) -> float:
+    """What the learned clues say about playing b after a."""
+    out = (f.language if a.language == b.language else FACTOR) / FACTOR
+    if a.year > 0:
+        out *= (f.years[min(abs(a.year - b.year), len(f.years) - 1)] if b.year > 0 else f.no_year) / FACTOR
+    return out
+
+
+def clue_points(shop: Shop, song: Song) -> tuple[dict[int, int], dict[int, int]]:
+    """Points and reasons by fixed parts: each clue shares its weight among its songs by popularity, taken as 1 / (row + 20)."""
     rows = range(shop.shipped)
     film = [r for r in rows if song.film >= 0 and shop.songs[r].film == song.film]
     singer = [r for r in rows if any(x in song.singers for x in shop.songs[r].singers)]
@@ -104,6 +127,18 @@ def from_clues(shop: Shop, song: Song) -> list[tuple[int, int, int]]:
         for row in some:
             score[row] = score.get(row, 0) + floor(share / (row + 20) / total + 0.5)
             why.setdefault(row, reason)
+    return score, why
+
+
+def from_clues(shop: Shop, song: Song) -> list[tuple[int, int, int]]:
+    """The next songs of a song from the chart. The learned factors change the points; all points still add up to about a million."""
+    score, why = clue_points(shop, song)
+    if shop.clues:
+        up = {row: (points + FLOOR) * factor(song, shop.songs[row], shop.clues) for row, points in score.items()}
+        total = 0.0
+        for row in sorted(up):
+            total += up[row]
+        score = {row: floor(up[row] / total * UNIT + 0.5) for row in up}
     order = sorted(score, key=lambda r: (-score[r], r))[:KEEP]
     return [(row, score[row], why[row]) for row in order if score[row] > 0]
 
