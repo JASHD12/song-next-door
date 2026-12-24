@@ -120,7 +120,7 @@ it("a new phone: ten songs to go", async () => {
 });
 
 it("films that share the first place stand together, and with one language and one year there is nothing to compare", async () => {
-  const { at } = await open({ likes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], file: TWO_FILMS });
+  await open({ likes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], file: TWO_FILMS });
   expect(street()).toEqual([
     "On your street stand: 10 songs. liked, opened or put in a playlist",
     // Four singers and the composer have two songs each: too many for a first place, and all of them are named
@@ -130,7 +130,7 @@ it("films that share the first place stand together, and with one language and o
     "Your songs come from: the 2000s. all of them",
   ]);
   await fireEvent.press(screen.getByRole("button", { name: "Late Film, 5 songs" }));
-  expect(at()).toBe("/list?film=Late%20Film&of=2");
+  expect((screen as unknown as { getSearchParams: () => object }).getSearchParams()).toEqual({ film: "Late Film", of: "2" });
 });
 
 it("songs without a year and songs that left our list count, but not where we do not know enough", async () => {
