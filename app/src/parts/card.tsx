@@ -11,7 +11,7 @@ import { PANELS, WORDS } from "../texts.ts";
 import { Button } from "./button.tsx";
 import { inRow } from "./row.tsx";
 import { painted, ROOM, Sign } from "./sign.tsx";
-import { GAP, GROW, mix, PAD, ROUND, useTheme } from "./theme.ts";
+import { GAP, GROW, mix, PAD, ROUND, useGrow, useTheme } from "./theme.ts";
 import { firstLetter } from "./tile.tsx";
 
 export interface SongCardProps {
@@ -52,7 +52,8 @@ function Wall({ from, card, place, wall, real }: SongCardProps) {
   const { clips, songs, switches, visit, votes } = useApp();
   useWatch(clips, switches);
   const theme = useTheme();
-  const { fontScale, width } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const grow = useGrow();
   const words = useMemo(() => wordsOf(songs, card, from), [card]);
   const [mark, setMark] = useState<"liked" | "skipped" | null>(null);
   /** A second tap may come before the first one is drawn */
@@ -86,9 +87,9 @@ function Wall({ from, card, place, wall, real }: SongCardProps) {
     AccessibilityInfo.announceForAccessibility(`${WORDS[as]}. ${words[as]}`);
   };
   /** So wide that nothing moves when "Like" becomes "Liked". With large letters, what does not fit goes below */
-  const wide = (points: number) => ({ flexGrow: 1, flexBasis: points * Math.min(Math.max(fontScale, 1), GROW) });
+  const wide = (points: number) => ({ flexGrow: 1, flexBasis: points * grow });
 
-  const cover = room.current && (clips.track(id) ? <View style={faded && styles.half}><Cover id={id} title={title} size={size.cover} /></View> : (
+  const cover = room.current && (clips.track(id) ? <Cover id={id} title={title} size={size.cover} /> : (
     <View aria-hidden style={[styles.cover, { width: size.cover, height: size.cover, backgroundColor: theme.foot(wall) }]}>
       <Text allowFontScaling={false} style={[styles.letter, painted(firstLetter(title)), { fontSize: size.cover * 0.55, color: theme.wall(wall) }]}>{firstLetter(title)}</Text>
     </View>
@@ -119,11 +120,11 @@ function Wall({ from, card, place, wall, real }: SongCardProps) {
       <View style={styles.foot}>
         <Button
           kind="wall" wall={wall} icon={mark === "liked" ? "heart-full" : "heart"} label={mark === "liked" ? WORDS.liked : WORDS.like} says={mark === "liked" ? PANELS.likedOf(title) : PANELS.likeOf(title)}
-          selected={mark === "liked"} disabled={mark !== null} style={wide(88)} onPress={() => vote("liked")}
+          selected={mark === "liked"} disabled={mark !== null} style={wide(87)} onPress={() => vote("liked")}
         />
         <Button
-          kind="wall" wall={wall} label={mark === "skipped" ? WORDS.skipped : WORDS.skip} says={mark === "skipped" ? PANELS.skippedOf(title) : PANELS.skipOf(title)}
-          selected={mark === "skipped"} disabled={mark !== null} style={wide(104)} onPress={() => vote("skipped")}
+          kind="wall" wall={wall} icon={null} label={mark === "skipped" ? WORDS.skipped : WORDS.skip} says={mark === "skipped" ? PANELS.skippedOf(title) : PANELS.skipOf(title)}
+          selected={mark === "skipped"} disabled={mark !== null} style={wide(90)} onPress={() => vote("skipped")}
         />
         <OpenFull song={song} wall={wall} onOpen={() => send("open")} />
       </View>
@@ -152,7 +153,6 @@ const styles = StyleSheet.create({
   unseen: { opacity: 0 },
   /** After a skip */
   paler: { opacity: 0.75 },
-  half: { opacity: 0.5 },
   cover: { borderRadius: ROUND, alignItems: "center", justifyContent: "center" },
   letter: { includeFontPadding: false },
   hear: { flexDirection: "row", alignItems: "center", gap: BESIDE, paddingHorizontal: PAD, paddingBottom: 10 },
