@@ -29,10 +29,19 @@ const VERSIONS = folded(`remix mix reprise unplugged acoustic live karaoke instr
   status short shorts reel reels tutorial reaction dj ringtone flute piano guitar violin sax saxophone tribute performance award awards concert tour rehearsal session sessions
   orchestral orchestra chillout chill ambient qawwali male female duet solo kids child bit part pt nonstop mixtape sneak peek preview announcement launch event
   interview speech review explained meaning translation parody spoof fan fanmade edit edm techno rock jazz folk electronic afro afrobeat drill bass boosted revisited reimagined
-  refix redux rendition refreshed studio unwind chapter climax freestyle bonus verse vocals vocal`);
+  refix redux rendition refreshed studio unwind chapter climax freestyle bonus verse vocals vocal
+  jhankar revival revived reprised reverbed loop looped remake remade rework reworked nightcore stripped acapella acappella poster
+  sitar veena santoor sarangi shehnai tabla dholak harmonium mandolin ukulele cello trumpet clarinet nadaswaram`);
+// Written in two words. "First Look" is a video that is not the song.
+const IN_TWO = { "lo fi": "lofi", "non stop": "nonstop", "mash up": "mashup", "re mix": "remix", "un plugged": "unplugged", "a cappella": "acapella", "first look": "look" };
+const TWO = new Map(Object.entries(IN_TWO).map(([two, one]) => [two.split(" ").map((word) => fold(word)).join(" "), fold(one)]));
+// Two spellings of the same recording
+const SAME = new Map(Object.entries({ reprised: "reprise", revived: "revival", looped: "loop", reverbed: "reverb", slow: "slowed", acappella: "acapella" }).map(([a, b]) => [fold(a), fold(b)]));
+const VERSION = fold("version"), SLOW = fold("slow"), LOOP = fold("loop"), HOURS = folded("hour hours hr hrs"), JHANKAR = fold("jhankar");
 const MOODS = folded("happy sad"), SONGS = folded("song songs"); // "Hindi Sad Song" is an advert, "Tum Hi Ho (Sad)" is another recording
 const ALONE = folded("male female");
-const FINE_VERSION = folded("film original full official video audio lyrical album movie single main studio"); // "Film Version" is the song itself
+// "Film Version" is the song itself. Whatever else stands before "Version" is another recording: "Rain Version", "Wedding Version", "New Version".
+const FINE_VERSION = folded("film original orignal full complete official video audio lyrical lyric song album movie single main studio theatrical soundtrack ost digital remastered restored hd hdr uhd hq 2k 4k 8k");
 const LANGUAGES: Record<string, string> = {
   hindi: "hi", tamil: "ta", telugu: "te", kannada: "kn", malayalam: "ml", punjabi: "pa", bengali: "bn", bangla: "bn", marathi: "mr", urdu: "ur", bhojpuri: "bh", gujarati: "gu",
   haryanvi: "hr", english: "en", odia: "or", assamese: "as",
@@ -134,16 +143,29 @@ function filmNames(film: string): string[] {
 
 interface Known extends Song { base: string; rough: string; films: string[]; names: { full: string; lean: string; words: number }[]; versions: Set<string>; /** words of its film and singers */ own: Set<string>; /** singers with a name like an ordinary word: "Aur" */ brief: Set<string> }
 
-const versionsIn = (title: Word[], leave: (i: number) => boolean) => {
+/** What makes it another recording. `own`: words that only say which song it is, such as its singers: "Palak Muchhal Version" */
+const versionsIn = (title: Word[], leave: (i: number) => boolean, own: Set<string>) => {
   const out = new Set<string>();
+  const add = (word: string) => out.add(SAME.get(word) ?? word);
   title.forEach((w, i) => {
-    if (leave(i) || !VERSIONS.has(w.folded)) return;
-    if (MOODS.has(w.folded) && SONGS.has(title[i + 1]?.folded ?? "")) return;
-    if (w.folded === fold("version") && i > 0 && FINE_VERSION.has(title[i - 1]!.folded)) return;
-    if (w.folded === STUDIO) return;
-    out.add(w.folded);
+    if (leave(i)) return;
+    const next = title[i + 1], two = next && !leave(i + 1) && !next.after ? TWO.get(`${w.folded} ${next.folded}`) : undefined;
+    if (two) add(two);
+    if (HOURS.has(w.folded) && /^\d+$/.test(title[i - 1]?.folded ?? "")) add(LOOP); // "1 Hour"
+    if (w.folded === SLOW && w.after && (!next || next.after)) add(SLOW); // "Slow Romantic Song" is an advert
+    if (w.folded === VERSION) {
+      // "Version 2", also "Version, 02". The first one is the song itself.
+      if (Number(next?.folded) > 1) add(`version${Number(next!.folded)}`);
+      let k = i;
+      while (!title[k]!.after && k > 0 && FINE_VERSION.has(title[k - 1]!.folded)) k--;
+      const kind = title[k]!.after ? undefined : title[k - 1];
+      if (kind && !leave(k - 1) && !own.has(kind.folded) && !LANGUAGE_OF.has(kind.folded)) add(kind.folded);
+      return;
+    }
+    if (!VERSIONS.has(w.folded) || w.folded === STUDIO) return;
+    if (MOODS.has(w.folded) && SONGS.has(next?.folded ?? "")) return;
+    add(w.folded);
   });
-  out.delete(fold("version")); // "Female Version" and "Female" are the same
   return out;
 };
 
@@ -205,7 +227,7 @@ export class Matcher {
       }).filter((name) => name.full);
       const own = new Set([...read(song.film), ...song.singers.flatMap((name) => read(name))].map((w) => w.folded));
       for (const name of [...films, ...names.map((x) => x.full)]) own.add(name);
-      const known: Known = { ...song, base, rough: rough(base), films, names, versions: versionsIn(title, (i) => i >= at[0] && i <= at[1]), own, brief: new Set(names.filter((name) => name.words < 2 && name.full.length < 5).map((name) => name.full)) };
+      const known: Known = { ...song, base, rough: rough(base), films, names, versions: versionsIn(title, (i) => i >= at[0] && i <= at[1], own), own, brief: new Set(names.filter((name) => name.words < 2 && name.full.length < 5).map((name) => name.full)) };
       put(this.byTitle, base, known);
       if (whole !== base) put(this.byTitle, whole, { ...known, base: whole, versions: new Set() }); // "Jhol - Acoustic", all of it
       put(this.byRough, known.rough, known);
@@ -262,6 +284,9 @@ export class Matcher {
     const plain = (w: Word) => NOISE.has(w.folded) || SEVERAL.has(w.folded) || isNumber(w.folded) || song.own.has(w.folded);
     const others = [...title.slice(0, first), ...title.slice(last + 1).map((w, i) => (i === 0 ? { ...w, after: true } : w))];
 
+    // "Pyar (Rain Version)" looks like "Pyar" with another ending
+    if (loose && title.some((w, i) => i > first && i <= last && w.after && !read(song.title).some((x) => x.folded === w.folded) && (VERSIONS.has(w.folded) || (title[i + 1]?.folded === VERSION && !title[i + 1]!.after)))) return null;
+
     // Who sings?
     /** Does a text name it? Short names only count where nothing else stands beside them: "Dil" is a film, and also a word. */
     const names = (text: Word[], name: string, long: number) => findAll(name, text).some((at) => {
@@ -291,7 +316,9 @@ export class Matcher {
     const coke = (text: Word[]) => find(COKE + STUDIO, text) !== null, onCoke = coke(title) || lines.some(coke);
     // Is it the title? Everything before it, and beside it, must be explained: film, singers, "Full Video Song"
     const [start, end] = part(title, run);
-    const said = (i: number) => inRun(i) || plain(title[i]!) || VERSIONS.has(title[i]!.folded) || (onCoke && (isPart(title, i) || title[i]!.folded === COKE));
+    /** "Pardes Slow Version": the word before "Version" is explained. If it fits is asked below. */
+    const newVersion = (i: number) => title[i + 1]?.folded === VERSION && !title[i + 1]!.after;
+    const said = (i: number) => inRun(i) || plain(title[i]!) || VERSIONS.has(title[i]!.folded) || newVersion(i) || (onCoke && (isPart(title, i) || title[i]!.folded === COKE));
     for (let i = 0; i < start; i++) if (!said(i)) return null;
     const strange = [];
     for (let i = start; i <= end; i++) if (!said(i) || (!inRun(i) && song.brief.has(title[i]!.folded))) strange.push(i);
@@ -315,7 +342,8 @@ export class Matcher {
     // Is it the same recording?
     const nameRuns = song.names.flatMap(({ full }) => findAll(full, title));
     const covered = (i: number) => inRun(i) || [...filmRuns, ...nameRuns].some(([a, b]) => i >= a && i <= b);
-    const versions = versionsIn(title, covered);
+    const versions = versionsIn(title, covered, song.own);
+    if (lines.some((line) => line.some((w) => w.folded === JHANKAR)) && !song.versions.has(JHANKAR) && !song.own.has(JHANKAR)) return null; // a whole album with new drums
     if ([...versions].some((v) => !song.versions.has(v))) return null;
     const missing = [...song.versions].filter((v) => !versions.has(v));
     if (missing.length && !(singer && missing.every((v) => ALONE.has(v)))) return null; // "(Male)", and the video names the man
