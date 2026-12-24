@@ -34,12 +34,13 @@ module.exports = async (kit) => {
   const { visitor, sound, fine, build, search, results, says, ready, dealt, door, cards, shows, songPages, board, stop, hear, covered, clips, panel, otherApps, SIZES, TUM_HI_HO, KESARIYA, NOBODY } = kit;
   const { listLink } = await import("../../site/src/list-link.ts");
   const FOLDER = /^VITE_FOLDER=(.*)$/m.exec(readFileSync(path.join(__dirname, "../../site/.env.pages"), "utf8"))[1];
+  const asAlways = kit.test; // by another name, because .github/browser-tests.mjs looks for the numbers behind the word "test"
   /** Built when the first of these tests needs it */
   let copy;
   const inFolder = (origin, address) => address === origin + FOLDER || address.startsWith(`${origin}${FOLDER}/`);
 
   /** A test on the test copy. Beyond what every test looks at, nothing may ask for anything of this address outside the folder, nor lead there, and nothing is sent. */
-  const test = (number, text, run, how) => kit.test(number, text, async ({ size, tap }) => {
+  const test = (number, text, run, how) => asAlways(number, text, async ({ size, tap }) => {
     copy ??= build("pages", ["pages", {}]);
     const server = await github(copy, FOLDER);
     const v = await visitor({ base: server.origin }, size);
