@@ -342,6 +342,13 @@ The text to search for is the title, a space and the main singer, encoded with `
 
 Gaana is missing because it refused our test machine, so nobody could see if its link finds the song.
 
+**One usual app** (`usual.tsx`). Below the links the panel asks "Which app do you use?". Whoever chooses one gets a real link in the place of every "Full song": one tap opens that app's search in a new tab, without the panel. `usualLink` in `apps.ts` makes the address. ⋯ still opens the panel with all apps, and there the choice can be changed or taken back. "Your songs" shows it once there is one, with a button to take it back.
+- On a site with full songs the choice wins over YouTube's player, also for songs with a video. The panel says so.
+- The link still says only "Full song", and to a screen reader also "(opens in a new tab)". Apple's cover stands beside it, so no name, sign or colour of the chosen app may come there (rule 2).
+- A tap on it stops a clip and counts as opening the song in another app (8.1), as before.
+- Apple Music can be chosen only where the panel names it. A kept name that the panel does not have counts as no choice.
+- It is kept in `mine.ts` as `usual`, only after a yes, and nobody is asked because of it. It comes along in the copy for a new phone and goes with "Delete everything". A copy that is brought back never replaces a choice that is there.
+
 Plain names, no logos. The panel never shows a cover or a clip, and while clips are on it does not mention Apple. It locks the page, and the area behind it is filled completely, so that no other service stands next to Apple's covers. While the dock is open nothing from Apple is on the page. Then the panel stands above the dock, in low and wide windows left of it, and never over the player. The rest of the page stays in use. Escape, a tap beside the panel, or the phone's own Back closes it.
 
 ### 7.7 How it looks
@@ -372,7 +379,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 - We have no accounts and set no cookies.
 - When you like, skip, play a clip or open a song from a card, we store: that tap, the two song numbers, the card's place, why the song was there, the version of the song list, the time, and a random number made for this page view. We cannot tell who you are. We delete it after 180 days, and what you told us about a video after 30.
 - With full songs only: this site uses YouTube API Services. What YouTube sees and may store, that it may show adverts, what it tells the page, and a link to Google's Privacy Policy. (YouTube asks for all of this.)
-- What stays on the visitor's own device, only after a yes, and how to delete it. What a shared list's link holds. On every site.
+- What stays on the visitor's own device, only after a yes, and how to delete it. The usual music app is in that list. What a shared list's link holds. On every site.
 - Your browser asks Apple for covers and clips, so Apple sees your internet address, as with any website.
 - Cloudflare runs the site. It uses your internet address to deliver the page and to stop abuse. We do not store it.
 - When you open a song in another app, that app's own rules apply.
@@ -382,7 +389,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 
 ### 7.9 The dock: full songs
 - **The switch `FULL`** (`settings.ts`). `vite.config.ts` decides it when the site is built: on if there is a fresh list of videos (section 5), otherwise off. `VITE_FULL=on` or `VITE_FULL=off` overrules that. Off, the page has nothing from YouTube but the search link of 7.6: no dock, no call to YouTube, no word about its player on the plain pages. The pages that the build draws get both switches through `define` in `tools/song-pages.ts`, because the part of Vite that draws them reads no `.env` file. If they differed, the page would jump when its script begins (browser tests 3d and 15).
-- **"Full song"** stands on the song on screen and on every card, and always looks the same. If the song has a video, it plays in the dock. If not, the other apps open (7.6). The list of videos comes after the page, so a tap before that opens the other apps too. ⋯ ("More") beside it opens them for every song.
+- **"Full song"** stands on the song on screen and on every card, and always looks the same. If the visitor has chosen a usual app, it opens that one (7.6). Otherwise, if the song has a video, it plays in the dock. If not, the other apps open (7.6). The list of videos comes after the page, so a tap before that opens the other apps too. ⋯ ("More") beside it opens them for every song.
 - **The dock** is a region at the bottom of the window, outside `<main>`, in the colour of its song. It has the song (a tap puts it on screen), Close, the player, Back, Next, "Up next", "More", and YouTube's icon on a plain ground, which links to the video. Phones: the player is as wide as the window, 480 pixels at most. "Smaller" makes it 240 by 200 pixels (200 by 200 on the smallest), and the song, "Larger", Close, Next and YouTube's icon stand beside it. From 44rem on: a box of 480 by 270 at the bottom right. In windows up to 500 pixels high always the small form.
 - **The notice** comes in the dock before the first song. It says what YouTube sees and links to what the visitor accepts. Its answers are "Play, and keep going" (our picks follow), "Play only this song" (or "these songs", or for a radio only "Play the radio") and "Not now". They take no tap in the first 0.4 seconds, so that nobody agrees with a double tap. The first two are kept in `mine.ts`, so whoever has agreed is not asked again. If its text gets a new meaning, count `NOTICE` up: then everybody is asked again.
 - **While the dock is open** (from the notice on) letters stand in the place of covers, there is no clip and no badge, and Apple is asked nothing. After the notice "Play next" and "Add to queue" stand in the room of clip and badge, for every song that has a video. The song that plays says "Playing now" there. So nothing moves when the dock opens or closes. (With `CLIPS` off there is no such room, so there it comes and goes with the dock.) Closing the dock closes the panel too and brings Apple's parts back.
@@ -425,7 +432,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 
 ### 7.12 Your songs
 - **The question** (`keep.tsx`): "Keep this on your phone?" with "Yes, keep it" and "No, only for now". It comes once, with the first like, list or restored copy, stands above the dock and never over the player, and waits while a panel is open. After a no everything works until the page is closed. If the browser does not let us keep anything, the page says so once.
-- **`/?my=songs`** leads to liked songs, songs lately played ("Lately opened" on a site without full songs), own lists, mixes, numbers, and the import. Below: "Save a copy", "Bring back a copy", and "Delete everything on this device". That also closes the dock and forgets the visit and the answers of "Start with singers you like". What YouTube stored can only be deleted in the browser's settings, and the page says so.
+- **`/?my=songs`** leads to liked songs, songs lately played ("Lately opened" on a site without full songs), own lists, mixes, numbers, and the import. Below: the usual music app, if one is chosen (7.6), "Save a copy", "Bring back a copy", and "Delete everything on this device". That also closes the dock and forgets the visit and the answers of "Start with singers you like". What YouTube stored can only be deleted in the browser's settings, and the page says so.
 - **An own list:** rename, delete, sort (Up, Down, Remove), play, share, copy as text or as a table for other apps. Below it "Songs that fit this list": five with a reason and "Add", and "Five others" (`suggest.ts`).
 - **"Where you stopped"** on the start view, with "Go on with" the last song, a button that plays it and the visitor's own songs after it, and "Not now". A visit goes on by itself for 12 hours, and is offered for 14 days.
 - **A shared list** shows the sender's name for it as text, never as page code (rule 7), and how many of its songs we do not have. "Keep this list" copies it, "Mix it with my likes" puts own likes between them. The build draws one empty page for all of them, with `noindex` and without the list's name.
@@ -644,6 +651,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 56 | All parts together on small phones. There is no 55 |
 | 57 to 57e | Letters twice as large, and the reading position |
 | 58 to 58e | The test copy for GitHub Pages, from a file server that answers as GitHub does: a walk through it (58), all kinds of addresses (58b), a shared list (58c), what the plain pages say (58d), all its files (58e, once). They fail if anything leaves the folder or is sent |
+| 59 to 59e | One usual app for "Full song": chosen, changed and taken back (59), kept or not (59b), keyboard, middle click and large letters (59c), with full songs (59d), without clips (59e). No test opens the real app: the link leads to a page of ours at the last moment |
 
 With a letter: 2b lists of languages and Back, 2c lists of films and singers, 2d "Your songs" in the head of every page, 3b a song page before the songs are loaded, 3c the same when loading fails, 3d what the build drew equals what the script begins with, 4b "Share", 11b nothing moves when Apple answers, 11c covers when Apple drops the sharper ones, 16b an address without https, 17b our own server down, 17c a search before the chart songs have come, 17d the chart of the language on screen, 17e a kept song from such a chart, 18b About, Privacy and Terms.
 
