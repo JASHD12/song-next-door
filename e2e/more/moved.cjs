@@ -33,14 +33,14 @@ module.exports = async (kit) => {
   await test("60b", "likes and lists with an old number keep their song, and the device gets the new one with the next change", async ({ page, tap, base }) => {
     const song = { id: OLD, title: "Mahiya", singer: "Pritam", at: 1_750_000_000_000 };
     await page.addInitScript(([key, text]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, text); }, [KEY, JSON.stringify({ may: "yes", likes: [song], lists: [{ id: 1, name: "Rain", made: 1, songs: [song] }] })]);
-    for (const what of ["songs", "list-1"]) {
+    for (const what of ["likes", "list-1"]) {
       await page.goto(`${base}/?my=${what}`);
-      const line = page.getByRole("link", { name: "Mahiya", exact: true });
-      await line.first().waitFor();
-      assert.equal(await line.first().getAttribute("href"), songPages.get(NOW));
+      const line = page.locator("ol.lines a.line");
+      await line.getByText("Awarapan").waitFor(); // our own facts, so it is the song of our list
+      assert.equal(await line.getAttribute("href"), songPages.get(NOW));
     }
     assert.equal((await kept(page)).likes[0].id, OLD, "looking alone changes nothing on the device");
-    await tap(page.getByRole("link", { name: "Mahiya", exact: true }).first());
+    await tap(page.locator("ol.lines a.line"));
     await shows(page, "Mahiya");
     await page.waitForFunction(([key, now]) => JSON.parse(localStorage.getItem(key)).likes[0].id === now, [KEY, NOW]);
     const { likes, lists } = await kept(page);
