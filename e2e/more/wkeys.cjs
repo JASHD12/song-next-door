@@ -277,10 +277,11 @@ module.exports = async (kit) => {
     await keyboard.press("?");
     await help(page).waitFor();
 
-    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ may: "yes" })), KEPT);
-    await page.reload();
-    await dealt(page);
+    await keyboard.press("?");
+    await gone(page, "keys");
     await off();
+    // The question comes when the help has gone.
+    await tap(page.getByRole("button", { name: "Yes, keep it" }));
     await dead();
     assert.equal((await kept(page)).keys, false);
     await page.reload();
