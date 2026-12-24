@@ -103,6 +103,13 @@ class PhoneStore implements Store {
     });
   }
 
+  times(): Promise<{ liked: ReadonlyMap<Key, number>; heard: ReadonlyMap<Key, number> }> {
+    return this.inLine(async () => {
+      const of = async (table: "likes" | "history") => new Map((await this.db.getAllAsync<{ key: Key; at: number }>(`SELECT key, at FROM ${table}`)).map(({ key, at }) => [key, at]));
+      return { liked: await of("likes"), heard: await of("history") };
+    });
+  }
+
   playlists(): Promise<Playlist[]> {
     return this.inLine(() => this.db.getAllAsync<Playlist>(`${PLAYLISTS} ORDER BY made DESC, id DESC`));
   }
@@ -166,7 +173,7 @@ class PhoneStore implements Store {
 
   restore(text: string): Promise<boolean> {
     return this.inLine(async () => {
-      if (!(await readLibrary(this.db, text))) return false;
+      if (!(await readLibrary(this.db, text, this.now()))) return false;
       await this.refresh();
       this.tellAll();
       return true;
