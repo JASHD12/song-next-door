@@ -80,16 +80,45 @@ export const WELCOME = {
 // ===== search: src/pages/search.tsx =====
 
 export const SEARCH = {
+  box: "Search for a song, film or singer",
+  hint: "Song, film or singer",
+  clear: "Clear",
+  /** For the screen reader */
+  found: (count: number) => (count === 1 ? "1 result" : `${count} results`),
+  singer: "Singer",
+  composer: "Composer",
+  artistSongs: "Full songs by artists",
+  /** Songs of Apple's chart that came after the last letter */
+  late: "More songs",
+  last: "Your last finds",
+  languages: "Choose a language",
 } as const;
 
 // ===== list: src/pages/list.tsx =====
 
 export const LIST = {
+  /** Until the songs are open, and for a list that we do not have */
+  title: "Songs",
+  count: (count: number) => (count === 1 ? "1 song" : `${count.toLocaleString("en-IN")} songs, best known first`),
+  none: "We don't have songs for this.",
+  search: "Search for something else",
 } as const;
 
 // ===== song: src/pages/song.tsx, src/parts/card.tsx =====
 
 export const SONG = {
+  // the page
+  next: "Next songs",
+  loadingNext: "Loading the next songs…",
+  looking: "Looking for this song…",
+  fiveMore: "Five more",
+  change: "Your likes and skips change the next five.",
+  none: "That is all we know after these songs. Search for another one.",
+  left: "This song is no longer in our list.",
+  another: "Search for another song",
+  songsBy: (singer: string) => `Songs by ${singer}`,
+  songsFrom: (film: string) => `Songs from ${film}`,
+  songsIn: (language: string) => `${language} songs`,
 } as const;
 
 // ===== library: src/pages/library.tsx, liked.tsx, history.tsx =====
@@ -132,11 +161,34 @@ export const CLIPS = {
 // ===== player: src/player/ =====
 
 export const PLAYER = {
+  failed: "Could not play this song. Check your connection.",
 } as const;
 
 // ===== panels: src/parts/, the menu of a song, rows and panels =====
 
 export const PANELS = {
+  // Rows, cards and menus. A sentence with the title is for the screen reader, where the button alone does not name its song
+  moreFor: (title: string) => `More for ${title}`,
+  likeOf: (title: string) => `Like ${title}`,
+  likedOf: (title: string) => `Liked ${title}`,
+  skipOf: (title: string) => `Skip ${title}`,
+  skippedOf: (title: string) => `Skipped ${title}`,
+  addOf: (title: string) => `Add to playlist: ${title}`,
+  shareOf: (title: string) => `Share ${title}`,
+  opens: "Opens the song",
+  playNext: "Play next",
+  playsNext: "Plays next",
+  addToQueue: "Add to queue",
+  inQueue: "Added to the queue",
+  // "Add to playlist"
+  newPlaylist: "New playlist",
+  nameOfNew: "Name of the new playlist",
+  example: "Songs for the road",
+  make: "Save",
+  twice: "You already have a playlist with this name.",
+  added: (playlist: string) => `Added to ${playlist}`,
+  takenOut: (playlist: string) => `Taken out of ${playlist}`,
+  failed: "That did not work. Perhaps the phone is full.",
 } as const;
 
 // ===== store: src/store/trouble.tsx, at the top of Home. Nearly nobody ever sees them =====
@@ -145,4 +197,30 @@ export const STORE = {
   broken: "Your library was damaged, so we began a new one. We kept the old file. If you have saved your library before, you can restore it in Settings.",
   newer: "A newer version of this app has changed your library. Please update the app. Until then, nothing new is kept.",
   closed: "We could not open your library. Your phone may be full. Close the app and open it again. Until then, nothing new is kept.",
+} as const;
+
+// ===== sharing: src/share.ts, src/share-list.tsx, src/pages/shared.tsx =====
+
+export const SHARE = {
+  /** An artist song. The website has no page for it */
+  by: (title: string, artists: string) => (artists ? `${title} by ${artists}` : title),
+  /** What stands in the chat above the link of a list */
+  message: (name: string, songs: number, address: string) => `${name}: ${WORDS.songs(songs)}\n${address}`,
+  /** For the screen reader */
+  says: (name: string) => `Share ${name}`,
+  artists: (count: number) => (count === 1 ? "The full song by an artist is not in the link." : `The ${count} full songs by artists are not in the link.`),
+  most: (count: number) => `The link takes only the first ${count} songs.`,
+
+  // The page of a friend's list
+  nameless: "A shared playlist",
+  from: "A playlist that somebody shared with you",
+  some: (songs: string, missing: number) => `${songs}, and ${missing} that we do not have`,
+  keep: "Keep this playlist",
+  kept: "This playlist is in your library now.",
+  toKept: "Kept. Open my copy",
+  failed: "That did not work. Perhaps the phone is full.",
+  none: "None of these songs is in the app now. Start with another one.",
+  broken: "This link does not work",
+  askAgain: "A playlist stands in its link, and a part of this one is missing or not as it was. Ask for the whole link once more, or start with a song of your own.",
+  find: "Find a song",
 } as const;

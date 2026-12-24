@@ -26,8 +26,8 @@ it("24: cover, clip and badge are drawn on the song page and its cards alone, an
   for (const name of having(/\bclips\s*\.\s*want\s*\(/)) expect(name).toMatch(SONG_PAGE);
   expect(having(/\bclips\s*\.\s*start\s*\(/)).toEqual(["apple/listen.tsx"]);
   expect(having(/apple-music-badge/)).toEqual(["apple/listen.tsx"]);
-  // Not even an address of Apple's pictures or sounds is written elsewhere
-  for (const name of having(/mzstatic|artworkUrl|previewUrl|audio-ssl/)) expect(name).toMatch(/^apple\//);
+  // Not even an address of Apple's pictures or sounds is written elsewhere. artworkUrl without a number is no name of Apple's: expo-audio calls the picture on the lock screen so
+  for (const name of having(/mzstatic|artworkUrl\d|previewUrl|audio-ssl/)) expect(name).toMatch(/^apple\//);
 });
 
 it("26: every file with a cover also has clip, badge and courtesy line, for the same songs", () => {

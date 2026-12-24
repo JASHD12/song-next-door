@@ -1,8 +1,8 @@
 // The frame of a page: a head with its title, room for the phone's own bars, and what stands below it. The keyboard never covers a field.
 import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { type ReactNode, useContext } from "react";
-import { KeyboardAvoidingView, ScrollView, View } from "react-native";
+import { type ReactNode, type Ref, useContext } from "react";
+import { KeyboardAvoidingView, ScrollView, type TextInstance, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { WORDS } from "../texts.ts";
 import { IconButton } from "./button.tsx";
@@ -10,7 +10,7 @@ import { PAD, useTheme } from "./theme.ts";
 import { Heading } from "./words.tsx";
 
 export interface ScreenProps {
-  /** "" for a page whose title stands on a wall of its own */
+  /** "" for a page whose title stands on a wall of its own. Without back and right, the head then begins with `under`: the box of Search */
   title: string;
   /** Shows a button that leads back */
   back?: boolean | undefined;
@@ -22,6 +22,8 @@ export interface ScreenProps {
   scroll?: boolean | undefined;
   /** At the right end of the head, such as the wheel of the Library */
   right?: ReactNode;
+  /** The title, for whoever leads the screen reader to it */
+  heading?: Ref<TextInstance> | undefined;
   /** In the head, below the title: a search box, or how many songs there are */
   under?: ReactNode;
   children?: ReactNode;
@@ -37,23 +39,25 @@ function useInSight(): boolean {
 
 const goBack = () => { if (router.canGoBack()) router.back(); else router.replace("/"); };
 
-export function Screen({ title, back = false, head = "plain", wall = 0, scroll = true, right, under, children }: ScreenProps) {
+export function Screen({ title, back = false, head = "plain", wall = 0, scroll = true, right, heading, under, children }: ScreenProps) {
   const theme = useTheme();
   const edges = useEdges();
   const inSight = useInSight();
+  const top = title !== "" || back || !!right;
   const [ground, words] = head === "yellow" ? [theme.yellow, theme.onYellow] : head === "wall" ? [theme.wall(wall), theme.onWall] : [theme.page, theme.text];
   return (
     <View style={{ flex: 1, backgroundColor: theme.page }}>
       {inSight && <StatusBar style={head === "yellow" || !theme.dark ? "dark" : "light"} />}
       <View style={{ paddingTop: edges.top, backgroundColor: ground }}>
-        <View style={{ flexDirection: "row", alignItems: "flex-start", paddingLeft: back ? 4 : PAD, paddingRight: right ? 4 : PAD }}>
+        {top && <View style={{ flexDirection: "row", alignItems: "flex-start", paddingLeft: back ? 4 : PAD, paddingRight: right ? 4 : PAD }}>
           {back && <IconButton icon="back" label={WORDS.back} colour={words} onPress={goBack} style={{ marginTop: 4 }} />}
-          <View style={{ flex: 1, minHeight: 56, justifyContent: "center", paddingVertical: 10, paddingLeft: back ? 4 : 0 }}>
-            {title !== "" && <Heading style={{ color: words }}>{title}</Heading>}
+          <View style={{ flex: 1, minHeight: 56, justifyContent: "center", paddingVertical: 9, paddingLeft: back ? 4 : 0 }}>
+            {/* ref goes on to the Text of the heading, which is all that a heading is */}
+            {title !== "" && <Heading style={{ color: words }} {...(heading && { ref: heading })}>{title}</Heading>}
           </View>
           {right && <View style={{ marginTop: 4 }}>{right}</View>}
-        </View>
-        {under && <View style={{ paddingHorizontal: PAD, paddingBottom: PAD }}>{under}</View>}
+        </View>}
+        {under && <View style={{ paddingHorizontal: PAD, paddingTop: top ? 0 : 8, paddingBottom: PAD }}>{under}</View>}
       </View>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         {scroll ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: edges.bottom + PAD }}>{children}</ScrollView> : children}
