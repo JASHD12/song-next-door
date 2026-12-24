@@ -235,6 +235,7 @@ export class PretendPlayer extends Told implements Player {
   pause() { this.change({ playing: false }); }
   next() { this.start(this.queue); }
   previous() { this.change({ at: 0 }); }
+  jump(place: number) { if (this.queue[place]) this.start(this.queue.slice(place)); }
   seek(seconds: number) { this.change({ at: seconds }); }
   retry() { this.change({ error: "", playing: true }); }
   playNext(key: Key) { const song = this.artists.of(key); if (song) this.queue = [song, ...this.queue]; this.tell(); }
@@ -281,7 +282,7 @@ export async function pretendApp(changes: Partial<App> = {}): Promise<PretendApp
   return { ...made, ...changes } as PretendApp; // a part that a test brings along is of its own kind, and the test knows which
 }
 
-const PAGES = ["index", "search", "library", "liked", "history", "settings", "playlist/[id]", "song/[id]", "artist-song/[id]", "list", "player", "welcome"];
+const PAGES = ["index", "search", "library", "liked", "history", "settings", "about", "app-privacy", "licences", "playlist/[id]", "song/[id]", "artist-song/[id]", "list", "player", "welcome"];
 const Empty = () => null;
 
 /**

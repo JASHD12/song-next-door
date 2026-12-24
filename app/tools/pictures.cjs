@@ -21,13 +21,18 @@ const pictures = {
   "icon-front.png": front(),
   // For Android's themed icons, which paint it themselves: only the dark lines of the door, and nothing between them
   "icon-one-colour.png": `<mask id="lines">${front(door.replace(/#\w{6}/g, (colour) => (colour === INK ? "#fff" : "#000")))}</mask><rect width="${SIZE}" height="${SIZE}" mask="url(#lines)"/>`,
+  // At the head of Home: the door alone, three times as large as in icon.svg
+  "sign.png": `<g transform="scale(3) translate(-10 -8)">${door}</g>`,
 };
+const sizes = { "sign.png": { width: 135, height: 162 } };
 
 (async () => {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-  const page = await browser.newPage({ viewport: { width: SIZE, height: SIZE } });
+  const page = await browser.newPage();
   for (const [file, shapes] of Object.entries(pictures)) {
-    await page.setContent(`<style>body { margin: 0; } svg { display: block; }</style><svg width="${SIZE}" height="${SIZE}">${shapes}</svg>`);
+    const { width, height } = sizes[file] ?? { width: SIZE, height: SIZE };
+    await page.setViewportSize({ width, height });
+    await page.setContent(`<style>body { margin: 0; } svg { display: block; }</style><svg width="${width}" height="${height}">${shapes}</svg>`);
     await page.screenshot({ path: path.join(__dirname, "../assets", file), omitBackground: true });
   }
   await browser.close();
