@@ -64,6 +64,7 @@ Read at the source on 24 December 2026, for `docs/ML-PLAN.md`.
 | Data | May we? | Source |
 |---|---|---|
 | ListenBrainz plays, MusicBrainz core data | Yes, CC0. Companies are asked to support MetaBrainz | [MetaBrainz datasets](https://metabrainz.org/datasets/postgres-dumps) |
+| MusicBrainz' canonical file: one line for each recording, with title, artists and album. 2.4 GB, no release dates | Yes, CC0 | [Derived datasets](https://metabrainz.org/datasets/derived-dumps) |
 | MusicBrainz tags and other "supplementary data" | No. Non-commercial use only (CC BY-NC-SA 3.0) | [Data licence](https://musicbrainz.org/doc/About/Data_License) |
 | MLHD+ listening histories | No. "Non-commercial use only" | [Derived datasets](https://metabrainz.org/datasets/derived-dumps) |
 | #nowplaying: 126 million plays from Twitter, 2019 | Yes, with credit (CC BY 4.0). The share of Indian songs is unknown | [Zenodo](https://zenodo.org/records/2594483) |

@@ -2,6 +2,7 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, ML plan: measured once with a script that is not kept: the test of `studies/new_songs.py` with release years only from Wikidata, and only where a single film has that name. Right: 42.2% (gain 6.3, range 5.2 to 7.4), against 46.5% with all years and 40.9% with none. Not checked: release dates from MusicBrainz' core database (7 GB), and languages without Apple's part.
 - 2026-12-24, ML plan: `data/` was not on this machine. So `make -C engine check` could not run, only its first half, `make -C engine test`. `npm run check` ran in full.
 - 2026-12-24, ML plan: every gain in the plan was measured on the shipped lists. The right answers were the engine's own lists, not what listeners played next. Step 2 must repeat the test on `data/`.
 - 2026-12-24, ML plan: a mistake found and fixed in `studies/new_songs.py`: the model was told which songs lend their lists. In the strict test such a song is never a right answer, so the result looked 2 points too good (48.7% instead of 46.5%). The plan has the lower number.
@@ -30,7 +31,7 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 
 ## Reports to the owner
 
-**Plan for better picks with ML (24 December 2026).** Works: the plan with seven steps in `docs/ML-PLAN.md`, and three small tests in `engine/studies/` that repeat its numbers. The best idea finds the right songs for a new song in 46.5% of cases instead of 35.9%. Not checked: all of it with real listeners. Next: the taste test and the launch by the owner; step 1 of the plan by the next agent, with the zip that has `data/`.
+**Plan for better picks with ML (24 December 2026).** Works: the plan with seven steps in `docs/ML-PLAN.md`, and three small tests in `engine/studies/` that repeat its numbers. In the best test, 46.5% of the picks for a new song were right, against 35.9% today. With release years from Wikidata only it was 42.2%. Not checked: all of it with real listeners. Next: the taste test and the launch by the owner; step 1 of the plan by the next agent, with the zip that has `data/`.
 
 **Steps 5 to 7, server, launch checks and report.** Works: votes reach the database once, chart songs can be searched and picked, old votes are deleted, About, Privacy, icon, sharing picture, README, the launch check and the report. Not checked: anything on Cloudflare itself. Next: the owner's steps in `docs/OWNER.md`.
 

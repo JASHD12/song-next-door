@@ -67,7 +67,7 @@ Measured on the shipped data, version `bd153cd3b3`.
 | Plus lists of 5 similar songs, strict test | 46.5% | +10.6 (9.3 to 11.9) | +5.0 (4.0 to 6.1) |
 
 - It does not just push famous songs. The strict way shows 1,499 different songs instead of 1,171, and picks in another language fall from 15% to 6%.
-- **Release years carry about half of the gain.** Section 3 says which years may be used.
+- **Release years carry about half of the gain**, and many of ours come from Apple. Section 3 says why those may not train a model. With years from Wikidata's films alone the strict way still gains +6.3 (5.2 to 7.4) and finds 42.2%. They date 3,961 of the 12,000 songs. So more open years bring more gain.
 - "Strict" means: borrow only from songs that people did not often play together with the hidden song. Without that rule the result is 53.0%, which is too good: a really new song has no plays at all.
 - All this measures agreement with our own lists, not with listeners. Step 2 has to repeat it on `data/`.
 
@@ -91,7 +91,7 @@ Measured on the shipped data, version `bd153cd3b3`.
 ## 4. The steps
 
 ### Step 1: data and a fair ruler
-- Get `data/` from the owner's zip and run `make -C engine check`. Without the zip, rebuild with the steps in `engine/nextsong/__main__.py` (2 hours, 12 GB; a cloud container with 4 cores and 15 GB should just do). Then leave `results.json` alone and use `test --rehearse`.
+- Get `data/` from the owner's zip and run `make -C engine check`. Without the zip, rebuild with the steps in `engine/nextsong/__main__.py` (2 hours, 12 GB of downloads, 16 GB of memory; not tried in a cloud container with 15 GB). Then leave `results.json` alone and use `test --rehearse`.
 - `evaluate.py`: add `check_splits` next to `tuning_splits`. Same 80% of people, learn before August 2026, guess August to December. These months were never used for this group. One look per step.
 - The reserved 20% are used once more, at the very end, with months from January 2027 (needs a newer dump, about May 2027). 262 strangers show only gains of a point or more; the 80% show smaller ones.
 - New numbers beside "right": new songs (`Shipped.as_new`), songs 4,001+ and 8,001+, each language, when the album changes, share of picks in another language, number of different songs.
@@ -102,7 +102,10 @@ Measured on the shipped data, version `bd153cd3b3`.
 The largest gain, so the first change to the picks.
 - New `engine/nextsong/learned.py`: similar songs by singer, language and year; the facts about each pair; logistic regression with Newton steps in numpy (no random numbers). Start from `engine/studies/new_songs.py`.
 - Avoid leaks: helper lists from one half of the listeners, targets from the other half. Never tell the model which songs lend their lists.
-- Take years from Wikidata (`wikidata.Released`) and MusicBrainz release dates, and languages from `language.guess` and the hand-made lists. Today `match.py` takes some of both from Apple.
+- Take languages from `language.guess` and the hand-made lists, and years from open data. Today `match.py` takes some of both from Apple.
+  - Films first, from Wikidata (`wikidata.Released`). It knows 5,488 of our 6,561 songs with a sure film. About three in ten of them have a film name that several films share. `Released.year` then picks the film nearest to a year you give it, so do not give it Apple's.
+  - Then MusicBrainz, for shared film names and for the 5,439 songs without a sure film. Its core database, [`mbdump.tar.bz2`](https://musicbrainz.org/doc/MusicBrainz_Database/Download) (7 GB), should have the release dates. Nobody has opened it yet. The smaller canonical file (2.4 GB) has none, and the web service answered 503 (too busy) when tried.
+  - No open year: leave it out. Never fill the gap with Apple's.
 - a) In `Engine.score` (`engine.py`), a learned `guess` matrix (rows add up to 1) replaces the film, singer and language shelves: `clues * (v @ guess)`. Real plays still take over by themselves. Tune `clues` again. No browser change.
 - b) `from_clues` / `fromClues`: learned weights with facts only, for chart songs.
 - c) Card 4: `new_song` / `newSong` takes the first chart song that shares a singer, else simply the first in the language. Choose the one with the best learned score instead. This is our main tool for discovery.
@@ -115,7 +118,7 @@ The largest gain, so the first change to the picks.
 - These lists rank **store sales, not plays**: good for finding songs, not for judging how popular they are.
 - New migration `0002_charts_and_arms.sql`: column `chart` in `new_songs`, column `arm` in `events` (step 7). Never edit `0001`.
 - `/api/new?chart=…`: at most 60 songs, loaded only for the language on screen. All lists at once would block a cheap phone.
-- New `engine/nextsong/regional.py`: grow Kannada, Marathi, Bengali, Bhojpuri, Haryanvi and devotional to about 300 songs each. Take titles from open lists (MusicBrainz recordings, Wikidata films, Wikipedia's film pages), then look up the Apple number as `match.py` does. Add them as rows after the 12,000, with lists from step 2. Open lists are thin for Bhojpuri, Haryanvi and devotional; there the daily charts have to do.
+- New `engine/nextsong/regional.py`: grow Kannada, Marathi, Bengali, Bhojpuri, Haryanvi and devotional to about 300 songs each. Take titles from open lists (MusicBrainz' [canonical file](https://metabrainz.org/datasets/derived-dumps), Wikidata films, Wikipedia's film pages), then look up the Apple number as `match.py` does. Add them as rows after the 12,000, with lists from step 2. Open lists are thin for Bhojpuri, Haryanvi and devotional; there the daily charts have to do.
 - **Gate:** `songs.json` stays under 450 KB compressed (now 358). A language gets its button only after a native speaker passes it with the method of `TASTE-TEST.md`.
 
 ### Step 4: taste on the phone
@@ -178,6 +181,7 @@ About 20 listeners rate five songs from us and five from their own app, without 
 
 ## 8. Not checked
 - All gains above were measured on shipped lists, without `data/`.
+- How many of the missing years MusicBrainz can supply, and how much the languages that come from Apple add to the gain.
 - Whether Apple's lists by language answer calls from Cloudflare, and how steady small lists are.
 - Whether Apple's ban on AI training covers its open lookup and chart lists. That needs a lawyer.
 - The costs for labels and visitors are estimates. No labelling model was tried.
