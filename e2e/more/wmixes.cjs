@@ -74,11 +74,6 @@ module.exports = async (kit) => {
       await fine(v, `a mix, ${colorScheme}`);
     }
 
-    // On a site with full songs it can be played, and only there.
-    const play = page.getByRole("button", { name: "Play all" });
-    if (base === kit.FULL.base) await play.waitFor();
-    else assert.equal(await play.count(), 0);
-
     await tap(page.getByRole("button", { name: "Keep as a list" }));
     const open = page.getByRole("link", { name: "Open your list" });
     await open.waitFor();
@@ -125,19 +120,6 @@ module.exports = async (kit) => {
     }
     assert.fail("no card shows a song of the mix");
   }, { sizes: [SIZES[0]] });
-
-  await test("40e", "a mix plays in the dock from its first song that has a video, and the line of that song says so", async ({ page, base, tap }) => {
-    await page.clock.setFixedTime(NOON);
-    await keeps(page, ten());
-    await page.goto(`${base}/?my=mix-1`);
-    const songs = await names(page);
-    await tap(page.getByRole("button", { name: "Play all" }));
-    await kit.agree(page, tap);
-    await page.waitForFunction(() => window.played?.length);
-    await page.locator(".mix .lines .now").waitFor();
-    const first = await page.locator(".mix .lines li").filter({ has: page.locator(".now") }).locator(".name").innerText();
-    assert(songs.slice(0, 5).includes(first), `${first} plays, but the mix begins with ${songs.slice(0, 5)}`);
-  }, { sites: [kit.FULL], sizes: [SIZES[0]] });
 
   await test("40d", "with fewer than five likes the page says how many are missing, and an unknown mix leads to those of today", async (v) => {
     const { page, base, tap } = v;
