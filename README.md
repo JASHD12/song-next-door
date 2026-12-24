@@ -2,16 +2,7 @@
 
 **Pick a song you love. Get the next one.** A free website for people who like Indian songs. Choose a song, see one that people often play next and four more, each with its reason. Hear a short clip, then open the full song in the app you already use. No login, no adverts.
 
-**Where it stands:** website and phone app are built and tested on a computer, with a pretend Apple and a pretend YouTube. Neither is online or in a store yet, and nobody has tried them on a real phone.
-
-**What the website can do**
-- Find songs, films and singers, also in another spelling or in Hindi letters.
-- Show the next five songs, each with its reason. Lists by language, decade, singer and film, and the songs lately on Apple's India chart.
-- Keep likes and your own lists **on your own device**, after you say yes. Mixes from your likes, songs that fit a list, your songs in numbers. Your lists and liked songs never reach us.
-- Share a song or a whole list by link, bring lists from other apps, and take yours along as a file.
-- Full songs in YouTube's own player, with a queue, a radio and a sleep timer. This part is switched off until there is a list of videos. [docs/WHOLE-SONGS.md](docs/WHOLE-SONGS.md) says why it is done this way.
-
-**The phone app** (`app/`, Android and iPhone) searches and picks without a connection too, and has likes, playlists and mixes. Full songs open in the music app that you use.
+**Being built:** full songs in YouTube's player on the page, a queue, and playlists that stay on your own device. [docs/WHOLE-SONGS.md](docs/WHOLE-SONGS.md) says why it is done this way.
 
 ![The page of the song Tum Hi Ho on a laptop: the next song, Sunn Raha Hai, stands on a wall of the same colour, because both are from one film](docs/shots/song-laptop.png)
 
@@ -31,7 +22,7 @@ Apple's India chart → new songs → added to search and picks
 
 - **Engine** (`engine/`): two songs are close when many different people play them within five songs of each other. For songs with few listeners, the same film, singers and language help. It learned from 6.6 million plays by 2,382 members of [ListenBrainz](https://listenbrainz.org).
 - **Page** (`site/`): Preact and TypeScript. The build draws a page for each of the 12,634 songs, so that a shared link shows its title and next songs, and something is there before the script. Search forgives spelling and reads Hindi letters. Search and ranking run in the browser and give the same answers as the engine on 1,112 fixed examples (`check/`).
-- **Server** (`worker/`): one small Cloudflare Worker with a database. It stores taps on the five cards, such as Like and Skip, without knowing who sent them, and reads the chart once a day. Without it, search and picks still work.
+- **Server** (`worker/`): one small Cloudflare Worker with a database. It stores likes and skips without knowing who sent them, and reads the chart once a day. Without it, search and picks still work.
 
 ## Does it work?
 
@@ -69,7 +60,7 @@ npm run check
 
 The cleaned listening data (`data/`) is not in this repo. To make it again, follow the steps at the top of `engine/nextsong/__main__.py`: about two hours, 12 GB of downloads and 16 GB of memory. The website runs without it.
 
-[docs/OWNER.md](docs/OWNER.md) says how to put the site online, [HANDOVER.md](HANDOVER.md) explains every part of it, and [app/README.md](app/README.md) says how to run the app.
+[docs/OWNER.md](docs/OWNER.md) says how to put the site online, and [HANDOVER.md](HANDOVER.md) explains every part.
 
 Found a wrong song, a strange pick or a fault? Please [open an issue](https://github.com/JASHD12/song-next-door/issues).
 

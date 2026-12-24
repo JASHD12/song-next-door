@@ -1,4 +1,4 @@
-// Browser tests 50 to 50e: "Start with singers you like", at /?my=taste.
+// Browser tests 50 to 50d: "Start with singers you like", at /?my=taste.
 const assert = require("node:assert/strict");
 
 module.exports = async (kit) => {
@@ -271,22 +271,4 @@ module.exports = async (kit) => {
     await shows(page, TWO);
     assert.equal(await page.locator(".onward").evaluate((e) => getComputedStyle(e).position), "static");
   }, { sites: [FULL] });
-
-  await test("50e", "Delete everything also takes back the languages and singers that were chosen", async ({ page, tap, base }) => {
-    await page.goto(base);
-    await page.evaluate(() => localStorage.setItem("song-next-door", JSON.stringify({ may: "yes" })));
-    await page.goto(`${base}/?my=taste`);
-    await answer(page, tap);
-    await tap(page.locator('header a[href="/?my=songs"]'));
-    await tap(button(page, "Delete everything on this device"));
-    await tap(button(page, "Delete everything"));
-    await page.getByText("deleted from this device").waitFor();
-    await tap(page.locator('header a[href="/"]').first());
-    await tap(page.getByRole("link", { name: "Or start with singers you like" }));
-    await shows(page, ONE);
-    assert.deepEqual(await chosen(page), []);
-    await tap(button(page, "Skip"));
-    await shows(page, TWO);
-    assert.deepEqual(await chosen(page), []);
-  }, { sizes: [SIZES[0]] });
 };

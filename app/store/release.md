@@ -64,8 +64,8 @@ Give it this message:
 > Read AGENTS.md, HANDOVER.md and HANDOVER-APP.md, then `app/store/release.md`. Do part 3 of it, step by step. Publish nothing and spend no money. Tell me at the end what is done and what I have to do.
 
 1. **The address.** Put the website's address into `ADDRESS` in `site/src/settings.ts` and `app/src/settings.ts`, both the same. Until then the app has no chart songs, no newer lists and no Share.
-2. **Links to songs and shared lists open the app.** Nothing to do: `app/app.config.ts` makes them from `ADDRESS` of step 1, for both kinds of phone.
-3. **Clips.** Nothing to do: they are a part of the build (`clips` in `app/app.config.ts`), and off in version 1. See row 2 of part 1 in `android.md`.
+2. **Links to songs open the app.** `intentFilters` in `app/app.config.ts` for paths beginning `/song/`, as section 11 of `HANDOVER-APP.md` says.
+3. **Clips as a part of the build,** switched off in version 1: row 2 of part 1 in `android.md`.
 4. **Size of the code.** Measure the files `classes*.dex` in the release build. Above 10 MB together, switch on R8 with `expo-build-properties`, and try every page of the app afterwards [4].
 5. **The website** shows `/app-privacy` with the same words as the app, and has the project's mailbox on a page.
 6. **Checks:** `npm run check` in the main folder and in `app/`. Tests 6, 18, 33 and 34 of `HANDOVER-APP.md` are done on real phones.
@@ -206,7 +206,7 @@ Only when Android listeners stay (`HANDOVER-APP.md`, section 12, step 8). **Read
 4. **Pricing and Availability**: India only, price 0, and take the two ticks out for Macs and Vision Pro.
 5. **Build:** `eas build --platform ios --profile production`, in `app/`. It asks **you** to sign in with your Apple account, and makes the keys by itself. No Mac is needed [10].
 6. **Upload:** `eas submit --platform ios`. After 10 to 15 minutes the build is in App Store Connect. Row in `app/RELEASES.md`.
-7. **Links:** the agent puts your Team ID (ten letters and digits, on `https://developer.apple.com/account` under Membership details, not secret) into `APP_TEAM` in `site/src/settings.ts` and publishes the website. The app has its half already.
+7. **Links:** the agent puts your Team ID (ten letters and digits, on `https://developer.apple.com/account` under Membership details, not secret) into `APP_TEAM` in `site/src/settings.ts`, adds `associatedDomains` to `app/app.config.ts`, and publishes the website.
 8. **TestFlight** [19]: first **Internal Testing** with yourself, then **External Testing** with friends, by email or a public link. Under **Test Information** stand a short description and the mailbox. The first build for friends is reviewed by Apple. No number of testers or days is required: two weeks with ten people are wise. A build works for 90 days.
 9. **App Information**, **App Privacy**, age rating, pictures, texts: `ios.md`, `pictures.md`.
 10. The version page: **Build**, plus sign, choose it. Notes: `review-notes.md`. Release: **Manually release this version**. Then **Add for Review**, **Submit for Review** [20].

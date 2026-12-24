@@ -13,6 +13,8 @@ import { factsOf, nothingFound } from "./words.ts";
 const SONGS = 5;
 /** So many lines of each kind before the visitor types: what they found in this visit, and songs that they played lately */
 const BEFORE = 3;
+/** The search that nobody sees. Many songs and names begin like this, so it goes through everything */
+const FIRST = "sa";
 
 /** Something that the visitor found and went to. at: where it is. row: only for a song */
 interface Find { at: string; name: string; facts: string[]; row?: number }
@@ -54,10 +56,11 @@ export function Search({ page }: { page: Page }) {
     };
   }, []);
 
-  // Films and singers are read in small pieces, so that the page can answer taps in between.
+  // Films and singers are read in small pieces, so that the page can answer taps in between. Then one search that nobody sees: the
+  // first one takes twice as long as all others, because the browser gets its code ready. So the first letters do not wait for that.
   useEffect(() => {
     if (!lib) return;
-    let timer = setTimeout(function next() { if (!learnNames(lib, 500)) timer = setTimeout(next); });
+    let timer = setTimeout(function next() { timer = learnNames(lib, 500) ? setTimeout(() => findNames(lib, FIRST, lib.index.find(FIRST, SONGS))) : setTimeout(next); });
     return () => clearTimeout(timer);
   }, [lib, charted]);
 

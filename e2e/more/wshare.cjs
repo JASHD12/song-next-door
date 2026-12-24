@@ -68,14 +68,14 @@ module.exports = async (kit) => {
       await shows(page, list[2].name);
       await page.goBack();
       await shows(page, NAME);
-      assert.equal(await here(page), "/list");
+      assert.equal(await here(page), "/?shared=list");
       await tap(button(page, "Keep this list"));
       await page.getByRole("link", { name: "Kept. Open my copy" }).waitFor();
       await friend.page.reload();
       await says(page, "8 songs");
       const [, text] = link.split("#");
       const secret = [text, text.slice(0, 40), text.slice(-40), encodeURIComponent(NAME), "Rain", "☔", ...list.slice(3).map(({ id }) => String(id))];
-      assert(server.heard.length > 5 && server.heard.some((line) => line.startsWith("GET /list ")), "the page did not come through the server that listens");
+      assert(server.heard.length > 5 && server.heard.some((line) => line.startsWith("GET /?shared=list ")), "the page did not come through the server that listens");
       assert.deepEqual(server.heard.filter((line) => secret.some((part) => line.includes(part))), [], "the server heard of the list");
       await sound(friend, size);
     } finally {
@@ -94,48 +94,6 @@ module.exports = async (kit) => {
     await says(first, "200 songs");
     await first.waitForFunction(() => { const { top, bottom } = [...document.querySelectorAll(".lines a")].at(-1).getBoundingClientRect(); return top > 0 && bottom <= innerHeight; });
   }, all);
-
-  await test("37g", "the page of shared lists is drawn by the build, with and without a slash at its end, and its preview names no list", async ({ page, base }) => {
-    await kit.asBuilt(page, `${base}/list`);
-    const [reply, start] = await Promise.all(["/list", "/"].map((address) => fetch(base + address)));
-    const [html, first] = [await reply.text(), await start.text()];
-    assert.equal(reply.status, 200);
-    assert.equal(reply.headers.get("referrer-policy"), "strict-origin");
-    assert.equal(reply.headers.get("content-security-policy"), start.headers.get("content-security-policy"));
-    const files = (text) => [...text.matchAll(/(?:src|href)="(\/(?:assets|fonts)\/[^"]+)"/g)].map(([, name]) => name);
-    assert(files(html).length > 2);
-    assert.deepEqual(files(html), files(first), "it loads other files than the start page");
-    assert.match(html, /<title>A shared list \| Song Next Door<\/title>/);
-    assert.match(html, /<meta name="robots" content="noindex"/);
-    assert.match(html, /<meta property="og:title" content="A list of songs for you"/);
-    assert.doesNotMatch(html, /og:url/);
-    // A slash at the end: the server leads to the page without one, and the browser takes the list along.
-    const link = linkOf(NAME, [KESARIYA, TUM_HI_HO]);
-    await page.goto(base + link.replace("#", "/#"));
-    await says(page, "2 songs");
-    assert.equal(await page.evaluate(() => location.href), base + link);
-    // The start page is no list any more, whatever stands behind it.
-    await page.goto(`${base}/${link.slice(link.indexOf("#"))}`);
-    await ready(page);
-    assert.equal(await page.title(), "Song Next Door");
-  }, { ...all, sizes: [SIZES[0]] });
-
-  await test("37h", "a link whose # a program has written as %23 still opens the list, and Back does not lead to a page that is not there", async ({ page, base }) => {
-    const link = linkOf(NAME, [KESARIYA, TUM_HI_HO]);
-    await page.goto(base);
-    await ready(page);
-    for (const sign of ["%23", "/%23"]) {
-      await page.goto(base + link.replace("#", sign));
-      await shows(page, NAME);
-      await says(page, "2 songs");
-      assert.equal(await page.evaluate(() => location.href), base + link);
-      await page.goBack();
-      await ready(page);
-      assert.equal(await here(page), "/");
-    }
-    await page.goto(`${base}/list%23`);
-    await shows(page, "Page not found");
-  }, { ...all, sizes: [SIZES[0]] });
 
   await test("37b", "Keep this list stores nothing before a yes, and leads to the visitor's own copy", async ({ page, base, tap }) => {
     const list = songs();
@@ -203,7 +161,7 @@ module.exports = async (kit) => {
   await test("37d", "a link that is not whole says so, another list at the same address comes at once, and songs that we do not have are counted", async ({ page, base, size, tap }) => {
     const [one, two] = [linkOf("One", [TUM_HI_HO, KESARIYA]), linkOf("", [KESARIYA])];
     const broken = "This link does not work";
-    for (const link of [one.slice(0, -3), one.replace(/.$/, (c) => (c === "a" ? "b" : "a")), "/list", "/list#hello", "/list#%3Cscript%3E"]) {
+    for (const link of [one.slice(0, -3), one.replace(/.$/, (c) => (c === "a" ? "b" : "a")), "/?shared=list", "/?shared=list#hello", "/?shared=list#%3Cscript%3E"]) {
       await page.goto("about:blank");
       await page.goto(base + link);
       await shows(page, broken);

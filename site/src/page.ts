@@ -61,8 +61,6 @@ interface Step { height?: number; songs?: number }
 const FAR = 60;
 /** How long an unknown number waits for the chart songs of our own server */
 const PATIENCE = 3000;
-/** "Start with singers you like" before the first answer */
-const UNASKED: Answers = { languages: [], singers: [], more: 0, list: 0 };
 /** So many songs of a list at a time */
 const SOME = 24;
 
@@ -426,7 +424,6 @@ export class Page {
   forget(): void {
     if (this.listening?.open) this.closeDock(); // it would go on with songs that were picked for this visitor
     this.memory = NOTHING;
-    this.taste = UNASKED;
     this.forgotten++;
     this.own?.forget();
   }
@@ -504,7 +501,7 @@ export class Page {
   }
 
   /** The answers under "Start with singers you like". Only in memory: a reload asks anew. */
-  taste = UNASKED;
+  taste: Answers = { languages: [], singers: [], more: 0, list: 0 };
 
   /** The visitor answers there. */
   answer(change: Partial<Answers>): void {

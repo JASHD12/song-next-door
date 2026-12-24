@@ -275,22 +275,6 @@ describe("keeping", () => {
     expect(kept.size).toBe(0);
   });
 
-  it("after \"Delete everything\" and a new yes the same queue and the same visit are kept again", () => {
-    const { own, keeping } = open("yes");
-    keeping.look(two, [1]);
-    vi.advanceTimersByTime(2000);
-    const before = going();
-    expect(before).toMatchObject({ queue: { songs: [song(1), song(2)] }, visit: { songs: [song(1)] } });
-    own.forget();
-    keeping.look(Q.EMPTY, []);
-    vi.advanceTimersByTime(5000);
-    expect(kept.size).toBe(0);
-    own.answer(true);
-    keeping.look(Q.playAll(Q.EMPTY, [1, 2]), [1]);
-    vi.advanceTimersByTime(2000);
-    expect(going()).toMatchObject({ queue: { songs: before!.queue!.songs }, visit: { songs: before!.visit!.songs } });
-  });
-
   it("when there is no room it tries once and leaves it at that", () => {
     const { own, keeping } = open("yes");
     full = true;

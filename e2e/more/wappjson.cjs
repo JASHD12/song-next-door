@@ -36,7 +36,7 @@ module.exports = async (kit) => {
       assert.deepEqual(await (await get(`${base}/app.json`)).json(), { clips: { android: true, ios: false }, oldest: { android: 3, ios: 2 } });
       for (const [address, content] of [
         [ASSETS, [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "com.example.app", sha256_cert_fingerprints: PRINTS } }]],
-        [APPLE_FILE, { applinks: { details: [{ appIDs: ["ABCDE12345.com.example.app"], components: [{ "/": "/song/*" }, { "/": "/list" }, { "/": "/list/" }] }] } }],
+        [APPLE_FILE, { applinks: { details: [{ appIDs: ["ABCDE12345.com.example.app"], components: [{ "/": "/song/*" }] }] } }],
       ]) {
         const reply = await get(base + address);
         assert.deepEqual([reply.status, reply.headers.get("content-type")], [200, "application/json"], address);

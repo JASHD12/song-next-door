@@ -27,7 +27,6 @@ export const PRIVACY: Part[] = [
       "If your phone makes backups, they may hold a copy of what the app keeps.",
       "“Save my library” puts your liked songs, playlists and history into a file. You alone decide where it goes.",
       "When you share something, the link itself holds what you share. It goes only where you send it.",
-      "The link of a list opens in the app or in a browser. As long as the link has its normal form, the browser does not send the list to us. A few programs change links on the way. Then it can reach our website, and we do not store it.",
     ],
   },
   {

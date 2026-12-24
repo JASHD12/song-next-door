@@ -45,11 +45,9 @@ it("a list means the same in the app as on the website, whatever its name is", (
   for (const name of FILMS) {
     for (const address of [singerList(name), filmList(name, 1001)]) {
       const page = new URL(pageFor(SITE + address), SITE);
-      // The app's own page has the same name as the website's page for shared lists, so only what follows the ? is compared
-      expect([page.pathname, asked({ pathname: "/", search: page.search })]).toEqual(["/list", asked(new URL(address, SITE))]);
+      expect([page.pathname, asked(page)]).toEqual(["/list", asked(new URL(address, SITE))]);
     }
   }
-  expect(to(`${SITE}/?find=tum+hi`)).toBe("/"); // only the website has a page of all finds
   // What somebody has put behind the address does not come along, and nobody needs a name of a million letters
   expect(pageFor("/?singer=Asha&utm_source=chat&from=x")).toBe("/list?singer=Asha");
   expect(pageFor(`/?singer=${"a".repeat(1e6)}`).length).toBeLessThan(400);
@@ -59,11 +57,7 @@ it("only the letters and digits of a shared list come along", () => {
   const address = listLink({ name: "Night drive", songs: [{ id: 1001 }] });
   const [, hash] = address.split("#");
   for (const behind of ["", ".", "*", ")", "%20and more", "?utm=1"]) expect(to(SITE + address + behind)).toBe(`/shared?list=${hash}`);
-  expect([to(`${SITE}/list`), to(`${SITE}/list#<b>`)]).toEqual(["/shared?list=", "/shared?list="]);
-  expect([to(`${SITE}/list/#${hash}`), to(`${SITE}/list?utm_source=chat#${hash}`)]).toEqual([`/shared?list=${hash}`, `/shared?list=${hash}`]);
-  expect(to(`${SITE}/#${hash}`)).toBe("/"); // the start page is no list
-  for (const sent of ["/list%23", "/list/%23"]) expect(to(SITE + sent + hash)).toBe(`/shared?list=${hash}`); // some programs write the # like this
-  expect(browser).not.toHaveBeenCalled();
+  expect([to(`${SITE}/?shared=list`), to(`${SITE}/?shared=list#<b>`)]).toEqual(["/shared?list=", "/shared?list="]);
   expect(pageFor(`${address}${"a".repeat(1e6)}`).length).toBeLessThan(2100);
 });
 
@@ -78,9 +72,8 @@ describe("what only the website has", () => {
   });
 
   it("nothing goes round in circles between the app and the browser", () => {
-    // Every address below /song/ and the page of shared lists belong to the app, so none of them may be sent away
+    // Every address below /song/ belongs to the app, so none of them may be sent away
     for (const page of ["/song/", "/song/x", "/song/x/y", "/song/about"]) expect(to(SITE + page, false)).toBe("/");
-    for (const page of ["/list", "/list/", "/list?x=1", "/list/#x-y"]) expect(to(SITE + page, false)).toMatch(/^\/shared\?list=/);
     expect(browser).not.toHaveBeenCalled();
     // On this phone the app has every page of the website, against our wish
     for (let round = 0; round < 10; round++) { to(`${SITE}/about`, false); time += 300; }
