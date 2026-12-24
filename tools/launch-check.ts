@@ -9,12 +9,23 @@ import { appConfig, check, checkApp, databaseId, setting } from "./ready.ts";
 const root = path.join(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 const settings = read("site/src/settings.ts");
-let tracked: string[] = [];
-try {
-  tracked = execFileSync("git", ["ls-files", "data", "raw"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).split("\n").filter(Boolean);
-} catch { /* no git here, so nothing is tracked */ }
+/** Files that git names. None if there is no git here, or if it finds nothing. */
+const git = (...words: string[]): string[] => {
+  try {
+    return execFileSync("git", words, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).split("\n").filter(Boolean);
+  } catch {
+    return [];
+  }
+};
+const videos = () => {
+  try { return JSON.parse(read("site/public/data/videos.json")); } catch { return null; }
+};
 
-const site = check({ contact: setting(settings, "CONTACT"), address: setting(settings, "ADDRESS"), databaseId: databaseId(read("wrangler.jsonc")), tracked });
+const site = check({
+  contact: setting(settings, "CONTACT"), address: setting(settings, "ADDRESS"), databaseId: databaseId(read("wrangler.jsonc")),
+  tracked: git("ls-files", "data", "raw", "site/public/data/videos.json"), keys: git("grep", "-lE", "AIza[0-9A-Za-z_-]{35}"),
+  videos: videos(), version: JSON.parse(read("site/public/data/version.json")).version, now: Date.now(),
+});
 const app = checkApp({
   app: appChoices((name) => setting(settings, name)),
   config: existsSync(path.join(root, "app/app.config.ts")) ? appConfig(read("app/app.config.ts")) : null,
