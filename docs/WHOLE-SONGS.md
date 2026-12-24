@@ -7,7 +7,8 @@ Checked on 24 December 2026, unless a line says otherwise. "Reported" means that
 On 24 December 2026 the owner asked for features like Spotify's, free for listeners in India, perhaps with a subscription later. This is the way the owner approved:
 
 - **Full songs** play in YouTube's official player, in sight on our page.
-- **Queue, likes, playlists and mixes** are our own. They stay on the listener's device. No login.
+- **Queue, likes, playlists and mixes** are our own, and built. They stay on the listener's device. No login.
+- **Still missing:** the list of videos, which needs the owner's Google key. Until then the site has no player.
 - **Nothing is sold.** The end of this file says what could be sold later.
 
 ## Where full songs could come from
@@ -45,15 +46,15 @@ From the [Developer Policies](https://developers.google.com/youtube/terms/develo
 |---|---|
 | "at least 200px by 200px" (M). No "overlays, frames, or other visual elements in front of any part" (M) | The dock is always in sight. Search results and panels end above it |
 | No "background player, meaning a player that is not displayed in the page, tab, or screen that the user is viewing" (P, III.I) | No new song starts while the page is hidden. The song that plays is left to YouTube's player |
-| No automatic start "until the player is visible and more than half of the player is visible". Not more than one player at a time (M) | One player, in sight before it starts |
+| No automatic start "until the player is visible and more than half of the player is visible". Not more than one player at a time (M) | One player, in sight before it starts. It pauses our player in other tabs. No player is made while the page is hidden |
 | Never "modify, build upon, or block any portion or functionality of a YouTube player". Never touch adverts or links (P, III.I) | Its own buttons, adverts, links and suggestions stay |
 | "You must not use undocumented APIs without express permission" (P, III.D) | Only the [documented script](https://developers.google.com/youtube/iframe_api_reference) |
 | Playing must be "clearly and unequivocally identifiable as a YouTube action" and "clearly initiated by the user" (P, III.C). YouTube must be named as the source (P, III.F) | The dock says "YouTube", before the first song and while one plays. The button on a card does not, because it stands next to Apple's cover, which may not advertise others |
-| "you must not automate or trigger views … without the user's prior specific and express consent" (P, III.I) | "Keep playing" is the listener's choice, and can be switched off |
-| Users must "agree to a privacy policy" that names YouTube API Services and links to Google's. The terms must bind them to YouTube's (P, III.A). "a user consent flow with a link to Google's Privacy Policy is acceptable" (G) | The notice before the first song. Nothing from YouTube loads before it is answered |
+| "you must not automate or trigger views … without the user's prior specific and express consent" (P, III.I) | "Keep playing", "Play all" and the radio are the listener's choice, and can be switched off |
+| Users must "agree to a privacy policy" that names YouTube API Services and links to Google's. The terms must bind them to YouTube's (P, III.A). "a user consent flow with a link to Google's Privacy Policy is acceptable" (G) | The notice before the first song. Nothing from YouTube loads before it is answered. Its script reads the page's address when the player is made, so the page shows it only `/` at that moment. Then YouTube does not learn which song, list or search is open |
 | "API Clients must not charge users to watch content in an embedded YouTube player", nor ask for anything else first (P, III.F) | Playing is free for everybody |
 | "API Clients must look up the Made For Kids status of each YouTube video that it embeds" (P, III.E) | `npm run videos` asks, and leaves out videos made for children |
-| Data from YouTube is stored "not longer than 30 calendar days" (P, III.E) | The list of videos carries its day. After 30 days the page and the build ignore it |
+| Data from YouTube is stored "not longer than 30 calendar days" (P, III.E) | The list of videos carries its day. After 30 days the page and the build ignore it, and our server gives it to nobody. The file itself lies at Cloudflare until the next deploy, so the owner deploys every month. On the owner's computer the tools delete what is 30 days old, and visitors' reports of wrong videos leave our database after 30 days |
 | No service that is "a substitute for, or substantially similar service to, any YouTube Applications", unless it adds "significant independent value" (P, III.I) | Our own picks, reasons, lists and search. All of it works without YouTube. No YouTube search, charts, comments or numbers |
 | Never "YouTube" or "YT" in the name of the site ([branding](https://developers.google.com/youtube/terms/branding-guidelines)) | |
 
@@ -96,14 +97,14 @@ What made matching hard: other channels copy a label's title word for word, so o
 
 - `localStorage` holds 5 MB for each site. 10,000 liked songs need about 240 KB (estimate).
 - Safari deletes it after seven days of use without a tap on the site. Sites on the home screen are exempt ([WebKit](https://webkit.org/tracking-prevention/)).
-- What stands behind `#` in a link [never reaches a server](https://www.rfc-editor.org/rfc/rfc3986#section-3.5). That is why a shared list sits there.
+- What stands behind `#` in a link [never reaches a server](https://www.rfc-editor.org/rfc/rfc3986#section-3.5). That is why a shared list sits there: `/list#…`.
 - India's data law (DPDP) applies in full from [13 May 2027](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2336151). Whatever a server holds about people must then be kept for at least a year and carries many duties ([Rules](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf)). Data that never leaves the device is probably outside (our reading; no text decides it).
 
 ## A subscription later
 
 Nothing of this is built.
 
-- **Can probably be sold:** our own extras, such as a listening history with a look back at the year, export of lists, a membership for supporters.
+- **Can probably be sold:** our own extras, such as a look back at the year, or a membership for supporters. "Your songs in numbers" and taking lists along are free already.
 - **Doubtful:** likes and lists on several phones. YouTube also says: "You also cannot charge people a fee for services that are offered free of charge on YouTube" (G). Ask in the audit.
 - **Never:** playing, fewer adverts, playing with the screen off, Apple's clips and covers, the data of MetaBrainz itself.
 - **Prices today:** Spotify [₹139](https://www.spotify.com/in-en/premium/), JioSaavn [₹99](https://apps.apple.com/in/app/jiosaavn-music-podcasts/id441813332) a month. 61% of listeners would pay if everything cost money, on average less than ₹100 a month (EY-IMI, 2026).

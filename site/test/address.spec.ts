@@ -39,9 +39,10 @@ describe("addresses", () => {
     expect([numberOf("mix-2"), numberOf("list-17"), numberOf("likes")]).toEqual([2, 17, NaN]);
   });
   it("a shared list, whose songs stand behind the # and are no part of what the server gets", () => {
-    expect(SHARED).toBe("/?shared=list");
+    expect(SHARED).toBe("/list");
     expect(at(`${SHARED}#anything`)).toEqual({ shared: true });
-    expect(at("/?shared=song")).toBeNull();
+    for (const address of ["/list/", "/list?utm_source=chat", "/list?singer=Asha"]) expect(at(address), address).toEqual({ shared: true });
+    for (const address of ["/", "/lists", "/list/x", "/List", "/?shared=list"]) expect(at(address), address).toBeNull();
   });
 });
 

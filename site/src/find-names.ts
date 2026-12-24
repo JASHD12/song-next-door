@@ -140,9 +140,7 @@ export function findNames(lib: Library, text: string, songs: number[] = []): Nam
   // A single is named after its only song, which stands among the songs already. A film of that name has a list of its own, even with one song.
   const sure = (name: Name) => file.films[name.place]?.[1] === 1;
   const says = (name: Name) => name.rows.length > 1 || sure(name) || shop.base(name.rows[0] ?? 0) !== name.whole;
-  const films: Name[] = [];
-  // Only as many as are shown: a short text begins the names of many films, and most of them would have to be folded for the first time.
-  for (const name of shelves.films.begin(asked)) if (films.length < MOST && says(name)) films.push(name);
+  const films = shelves.films.begin(asked).filter(says);
   const singers = shelves.singers.begin(asked);
   if (!songs.some((row) => shop.base(row).startsWith(asked))) {
     const least = /\p{Script=Devanagari}/u.test(text) ? ALIKE.hindi : ALIKE.latin;
@@ -152,8 +150,7 @@ export function findNames(lib: Library, text: string, songs: number[] = []): Nam
     if (!films.length && !singers.length) films.push(...shelves.films.near(asked, least, false).filter(says));
   }
   // Some singers are in our list twice, "Arijit Singh" and "Arijeet Singh". The one with most songs is enough.
-  const once: Name[] = [];
-  for (const name of singers) if (once.length < MOST && !once.some(({ whole }) => whole === name.whole)) once.push(name);
+  const once = singers.filter((name, i) => singers.findIndex(({ whole }) => whole === name.whole) === i);
   const shown = films.slice(0, MOST);
   return {
     films: shown.map((film) => {
@@ -161,7 +158,7 @@ export function findNames(lib: Library, text: string, songs: number[] = []): Nam
       const twin = shown.some((other) => other !== film && other.whole === film.whole);
       return { kind: sure(film) ? "Film" : "Album", name: film.name, of: id, songs: film.rows.length, year: yearOf(lib, film.rows), language: twin ? languageName(lib, language) : "" };
     }),
-    singers: once.map(({ name, place, rows }) => ({ kind: file.music.includes(place) ? "Composer" : "Singer", name, songs: rows.length })),
+    singers: once.slice(0, MOST).map(({ name, place, rows }) => ({ kind: file.music.includes(place) ? "Composer" : "Singer", name, songs: rows.length })),
   };
 }
 
@@ -177,27 +174,18 @@ export const nameFacts = (n: FilmName | SingerName): string[] => [n.kind, ..."of
 /** Where the songs of a name are */
 export const nameList = (n: FilmName | SingerName): string => ("of" in n ? filmList(n.name, n.of) : singerList(n.name));
 
-/**
- * Where a word begins, without the quotation marks and dashes before it, and what belongs to a word. Nearly all names have only
- * English letters. For them the short patterns say the same, and the first letter typed need not wait for the long ones: a cheap
- * phone needs 10 milliseconds to make them ready.
- */
-const PLAIN = /^[\0-\x7f]*$/;
-const patterns = (name: string) => (PLAIN.test(name) ? { begins: /(?<=^|[^a-z\d])[a-z\d]/gi, inside: /[a-z\d]/i } : { begins: /(?<=^|[^\p{L}\p{N}\p{M}])[\p{L}\p{N}]/gu, inside: /[\p{L}\p{N}\p{M}]/u });
-
 /** A name in three pieces: before what was typed, what was typed, and the rest. All of it before, if it is only spelled in a similar way. */
 export function typedPart(name: string, text: string): [before: string, typed: string, after: string] {
   const asked = fold(text);
   let [from, to] = [0, Infinity];
-  const { begins, inside } = patterns(name);
-  // From every word on. "rahman" is "R. Rahman" too, so the shortest piece counts.
-  if (asked) for (const { index } of name.matchAll(begins)) {
+  // From every word on, without the quotation marks and dashes before it. "rahman" is "R. Rahman" too, so the shortest piece counts.
+  if (asked) for (const { index } of name.matchAll(/(?<=^|[^\p{L}\p{N}\p{M}])[\p{L}\p{N}]/gu)) {
     if (!fold(name.slice(index)).startsWith(asked)) continue;
     // Where the letters are enough, and on to where one more would count: "Sh" of "Shaan" for "s", all of "Preeti" for "priti"
     let end = index + 1;
     while (end < name.length && !fold(name.slice(index, end)).startsWith(asked)) end++;
     const enough = fold(name.slice(index, end));
-    while (end < name.length && inside.test(name.charAt(end)) && fold(name.slice(index, end + 1)) === enough) end++;
+    while (end < name.length && /[\p{L}\p{N}\p{M}]/u.test(name.charAt(end)) && fold(name.slice(index, end + 1)) === enough) end++;
     if (end - index < to - from) [from, to] = [index, end];
   }
   return to === Infinity ? [name, "", ""] : [name.slice(0, from), name.slice(from, to), name.slice(to)];

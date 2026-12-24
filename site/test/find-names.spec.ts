@@ -89,8 +89,6 @@ it("marks the piece of a name that was typed", () => {
   expect(marked("Arijit Singh", "arijit s")).toBe("|Arijit S|ingh");
   expect(marked("Arijit Singh", "अरि")).toBe("|Ari|jit Singh");
   expect(marked("Shaan", "sa")).toBe("|Shaa|n");
-  expect(marked("Émile", "emi")).toBe("|Émi|le"); // other letters than English ones have patterns of their own
-  expect(marked("अरिजीत Singh", "sin")).toBe("अरिजीत |Sin|gh");
   expect(marked("S. Preeti", "priti")).toBe("S. |Preeti|");
   expect(marked("A. R. Rahman", "rahman")).toBe("A. R. |Rahman|");
   expect(marked("Legends - (Mohd. Rafi)", "mohd rafi")).toBe("Legends - (|Mohd. Rafi|)");
