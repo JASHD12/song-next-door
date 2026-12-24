@@ -119,7 +119,7 @@ The steps of `ML-PLAN.md`, measured on **rebuilt data**: 217,523 songs, 2,382 li
 
 Songs by artists from outside South Asia, that the same 2,382 listeners play. **Rebuilt data once more**, so these figures compare only with each other. Strangers as above: five turns, the engine learns from the other listeners and only from earlier months. "Tuning" is May to July 2026, "check" August to December, looked at once, after everything was settled. Five picks, the average of all listeners, 95% ranges in brackets.
 
-**How many are there?** 40.4 million plays of 2 million foreign songs, five times as many as of Indian songs.
+**How many are there?** 40.4 million plays of 2 million foreign songs, five times as many as of Indian songs. The engine learns from 15,856,671 of them: those of the 15,890 songs with 40 listeners or more.
 
 | Different listeners at least | 10 | 20 | 30 | 40 | 60 | 80 | 100 | 150 | 200 |
 |---|---|---|---|---|---|---|---|---|---|

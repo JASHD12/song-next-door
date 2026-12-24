@@ -57,3 +57,15 @@ def test_files_can_be_read_again(tmp_path):
     extend.write(body, shelves, "v2", "2026-12-24", tmp_path)
     again, lists = extend.read(tmp_path / "v2")
     assert again == body | {"version": "v2", "made": "2026-12-24"} and lists == shelves
+
+
+def test_foreign_songs_come_alone_and_stand_last_among_the_languages():
+    body, shelves = shipped()
+    before = copy.deepcopy((body, shelves))
+    made, shop = newest()
+    shop.songs[5] = Song(23, "English", -1, (2,), 2024, extend.WORLD)
+    shop.next[5] = [(0, 900, PLAYED), (3, 800, PLAYED)]  # Marathi one does not come in, so it cannot stand in the list
+    assert extend.add(body, shelves, made, shop, WRITTEN, CLUES, foreign=True) == 1
+    assert body["songs"][:3] == before[0]["songs"] and body["songs"][3][0] == 23 and shelves[10]["10"] == before[1][10]["10"]
+    assert shelves[23 % SHELVES]["23"] == [[0, 900, PLAYED]]
+    assert list(body["languages"])[:2] == ["hi", extend.WORLD] and body["languages"][extend.WORLD] == "International"

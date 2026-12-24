@@ -91,3 +91,34 @@ def test_only_some_songs_may_be_the_hidden_one():
     plays = Plays(n([0] * 6), n([0] * 6), n([0, 1, 2, 3, 4, 5]), n([5] * 6), n([-1] * 6), 6)
     g = make_guesses(plays, 0, 9, least=1, fits=n([True, False, True, False, False, True]))
     assert g.answer.tolist() == [2, 5] and g.visits == [[0, 1], [0, 1, 2, 3, 4]]
+
+
+def fact(title, singer, film="", **more):
+    return {"title": title, "singers": [singer], "film": film, "films": [film] if film else [], "foreign": True, "listeners": 100, **more}
+
+
+def track(number, title, credit, album, year=2020):
+    return {"id": number, "title": title, "credit": credit, "album": album, "year": year, "genre": "Pop", "singer": 7, "explicit": False}
+
+
+def test_titles_are_mended_and_noises_stay_out():
+    facts = [fact("アイドル", "yoasobi"), fact("Rain Sounds for Sleep", "x"), fact("Hello", "adele"), fact("Rain Sounds for Sleep", "x", foreign=False)]
+    world.titled(facts)
+    assert [(f["title"], f.get("out")) for f in facts] == [("Idol", False), ("Rain Sounds for Sleep", True), ("Hello", False), ("Rain Sounds for Sleep", None)]
+
+
+def test_apple_gives_number_year_and_album_but_never_the_same_number_twice():
+    facts = [fact("Hello", "adele", "25"), fact("Hello", "adele", "Live"), fact("Skyfall", "adele"), fact("Forever", "hugel")]
+    tracks = [track(1, "Hello", "Adele", "25", 2015), track(2, "Skyfall", "Adele", "Skyfall - Single", 2012), track(3, "Forever", "HUGEL & Diplo", "Forever - Single", 2023)]
+    assert world.match(facts, [0, 1, 2, 3], tracks, there={2}) == [0, 3]  # 1 is taken, and 2 is on the site already
+    assert (facts[0]["apple"], facts[0]["shown_year"], facts[0]["shown_film"]) == (1, 2015, "25")
+    # Enough songs, but this one was asked for
+    assert world.match(facts, [0, 3], tracks, set(), most=1) == [0, 3]
+    assert world.match([fact("Hello", "somebody else")], [0], tracks, set()) == []
+
+
+def test_artist_numbers_come_from_musicbrainz_and_missing_names_are_told(tmp_path):
+    raw(tmp_path)
+    (tmp_path / "artist_details.jsonl").write_text(json.dumps({"id": "f2", "apple": [5, 6, 7]}) + "\n" + json.dumps({"id": "f3", "apple": []}) + "\n")
+    facts = [fact("Loca", "shakira"), fact("Zed", "lana"), fact("Loba", "shakira")]
+    assert world.artist_numbers(tmp_path, facts, [0, 1, 2]) == ([5, 6], ["lana"])
