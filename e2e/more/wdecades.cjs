@@ -197,7 +197,7 @@ module.exports = async (kit) => {
     // A film whose songs are all from one year and in one language, and one with fewer songs, which say it themselves
     const songs = new Map();
     for (const [id, , film, , year, language] of file.songs) if (film >= 0) songs.set(film, [...(songs.get(film) ?? []), { id, year, language }]);
-    const film = (fits) => { const [found, all] = [...songs].find(([, all]) => fits(all)); return { name: file.films[found], ...all[0] }; };
+    const film = (fits) => { const [found, all] = [...songs].find(([, all]) => fits(all)); return { name: file.films[found][0], ...all[0] }; };
     const same = film((all) => all.length > 5 && all.every(({ year, language }) => year && year === all[0].year && language === "hi"));
     const open = ({ name, id }) => page.goto(`${base}/?${new URLSearchParams({ film: name, of: String(id) })}`);
     await open(same);
