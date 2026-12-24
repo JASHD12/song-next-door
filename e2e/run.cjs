@@ -939,6 +939,27 @@ async function lookTests() {
     }
   }, { sizes: SMALL_PHONE });
 
+  await test("21b", "on tablets and laptops the song on screen stays low too, and no text leaves its house", async ({ page, size }) => {
+    for (const name of MANY) {
+      const [id] = file.songs.find(([, title]) => title === name);
+      await page.goto(base + songPages.get(id));
+      await dealt(page);
+      await covered(page);
+      const { wall, length, out } = await page.evaluate(() => {
+        const out = [...document.querySelectorAll(".sign, .clip, .badge, .courtesy, .choices > *")].filter((e) => {
+          const [text, house] = [document.createRange(), e.closest(".wall").getBoundingClientRect()];
+          text.selectNodeContents(e);
+          const { left, right } = text.getBoundingClientRect();
+          return left < house.left - 1 || right > house.right + 1;
+        });
+        return { wall: document.querySelector(".board").offsetHeight, length: document.documentElement.scrollHeight, out: out.map((e) => e.textContent || e.className) };
+      });
+      assert(wall <= 420, `${name}: the wall of the song on screen is ${wall} pixels high`);
+      assert(length < 1900, `${name}: the page is ${length} pixels long`);
+      assert.deepEqual(out, [], `${name} at ${size.width}`);
+    }
+  }, { sizes: [768, 1024, 1152, 1440].map((width) => ({ width, height: 800 })) });
+
   await test(22, "songs from one film share a colour, songs from two films never do, and a house keeps its colour when it is entered", async ({ page }) => {
     const colour = (e) => /c\d/.exec(e.className)[0];
     for (const name of MANY) {

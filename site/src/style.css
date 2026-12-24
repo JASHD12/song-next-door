@@ -118,7 +118,7 @@ button { cursor: pointer; }
 .listen { flex: 1; display: grid; grid-template: "clip clip" 3rem "badge courtesy" 2.125rem / auto 1fr; gap: .4rem .5rem; align-content: start; }
 .clip {
   grid-area: clip; position: relative; display: flex; align-items: center; justify-content: center; gap: .55rem; padding: 0 .75rem; border: 0; border-radius: .25rem; overflow: hidden;
-  background: var(--on-wall); color: var(--wall); font-weight: 700; font-size: 1.05rem;
+  background: var(--on-wall); color: var(--wall); font-weight: 700; font-size: 1.05rem; white-space: nowrap;
 }
 @media (prefers-color-scheme: dark) { .clip { background: var(--yellow); color: var(--on-yellow); } }
 .mark { width: .85em; height: .85em; background: currentcolor; clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
@@ -176,8 +176,8 @@ main > section > h2 { padding-block: .9rem .5rem; }
 
 .languages { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: var(--gap); }
 .languages a { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 4rem; padding: .4rem .75rem; background: var(--soft); text-decoration: none; line-height: 1.35; white-space: nowrap; }
-.languages [lang] { font-weight: 700; font-size: 1.1rem; }
-.languages [lang] + span { color: var(--quiet); font-size: .88rem; }
+.languages a > :first-child { font-weight: 700; font-size: 1.1rem; }
+.languages a > :nth-child(2) { color: var(--quiet); font-size: .88rem; }
 
 /* A list of songs */
 .board:not(.song) { padding: 1rem var(--pad); background: var(--yellow); color: var(--on-yellow); }
@@ -246,7 +246,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 }
 
 /* Laptops: the next house beside the four smaller ones */
-@media (min-width: 64rem) {
+@media (min-width: 72rem) {
   :root { --pad: 1.25rem; }
   .top { padding-block: .75rem; justify-content: space-between; }
   .brand { font-size: 1.75rem; font-stretch: 100%; gap: .7rem; }
@@ -259,8 +259,8 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .wall .choices > :is(button, a) { min-height: 3rem; }
   .hear { gap: 1rem; padding-bottom: 1.1rem; }
   /* A low wall across the window: title, facts, and what there is to hear */
-  .song { display: grid; grid-template-columns: 1fr 26rem; --beside: calc(100cqi - 30rem); }
-  .song .front { display: grid; grid-template-columns: 30rem 1fr; gap: 2rem; align-items: center; padding-block: 1rem; }
+  .song { display: grid; grid-template-columns: 1fr 26rem; --title: min(30rem, 100cqi - 2 * var(--pad) - 45rem); --beside: calc(100cqi - var(--title)); }
+  .song .front { display: grid; grid-template-columns: var(--title) 1fr; gap: 2rem; align-items: center; padding-block: 1rem; } /* at least 17rem are left for the facts */
   .song .facts { margin-top: 0; font-size: 1.1rem; line-height: 1.6; }
   .song .hear { padding-block: 1rem; }
   .song .cover { width: 8rem; }
@@ -280,7 +280,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .large .hear { flex: 1; }
   .card.empty { min-height: 16.25rem; }
   .large .reason, .large .facts { font-size: 1.1rem; }
-  .large .cover { width: 16rem; }
+  .large .cover { width: min(16rem, 100cqi - 2 * var(--pad) - 12rem); } /* room for the badge beside it */
   .foot { font-size: .95rem; }
   .foot a { font-size: 1rem; margin-inline-end: 1rem; }
 }
