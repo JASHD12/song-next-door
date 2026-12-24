@@ -407,6 +407,26 @@ export class Page {
 
   // </wkeys>
 
+  // <wrelated>
+
+  // </wrelated>
+
+  // <wtaste>
+
+  // </wtaste>
+
+  // <wresume>
+
+  // </wresume>
+
+  // <wimport>
+
+  // </wimport>
+
+  // <wspeed>
+
+  // </wspeed>
+
   private lookAt(at: number | "cards"): void {
     this.look = { at, count: this.look.count + 1 };
   }
