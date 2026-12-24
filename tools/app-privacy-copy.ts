@@ -1,5 +1,6 @@
-// What we say about privacy in the app, in one place: src/pages/app-privacy.tsx shows it, and the website can make its page /app-privacy from it.
-// Plain data without React and without imports, so that the website's build can read this file too.
+// What we say about privacy in the app. src/pages/app-privacy.tsx shows it. The website shows the same words at /app-privacy, from an exact copy
+// of this file. After every change, in the main folder: cp app/src/privacy-text.ts tools/app-privacy-copy.ts. A test of the website compares both.
+// So this is plain data, without React and without imports.
 // Every sentence must be true for the code. src/pages/app-privacy.test.tsx compares what can be compared: change both together, and the day below.
 
 /** One heading, and under it texts and lists of points, in this order. No markup: whoever draws it treats it as text */
@@ -24,6 +25,7 @@ export const PRIVACY: Part[] = [
       "What you type into the search box is not kept and not sent.",
       "If your phone makes backups, they may hold a copy of what the app keeps.",
       "“Save my library” puts your liked songs, playlists and history into a file. You alone decide where it goes.",
+      "When you share something, the link itself holds what you share. It goes only where you send it.",
     ],
   },
   {
