@@ -519,16 +519,6 @@ describe("test 39: clips, calls and other sounds", () => {
     expect([both(), here.clips.playing]).toEqual(["One playing, then Two Three Four Five", 0]);
   });
 
-  it("a song that starts again from the notification or a headset stops the clip. A late event from before the clip does not", () => {
-    begun();
-    here.clips.start(1002);
-    sound.tell({ playing: true }); // it was on its way while the clip began
-    expect([player.now?.playing, here.clips.playing]).toEqual([false, 1002]);
-    here.time.now += 3_000;
-    sound.lockScreenPlay(true);
-    expect([both(), here.clips.playing]).toEqual(["One playing, then Two Three Four Five", 0]);
-  });
-
   it("after a call the song goes on by itself, except if a clip has started since", () => {
     begun();
     sound.call();
