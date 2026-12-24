@@ -2,7 +2,7 @@
 
 **Pick a song you love. Get the next one.** A free website for people who like Indian songs. Choose a song, see one that people often play next and four more, each with its reason. Hear a short clip, then open the full song in the app you already use. No login, no adverts.
 
-**Where it stands:** website and phone app are built and tested on a computer, with a pretend Apple and a pretend YouTube. Neither is online or in a store yet, and nobody has tried them on a real phone.
+**Where it stands:** website and phone app are built and tested on a computer, with a pretend Apple and a pretend YouTube. The app has also run in two Android emulators. Neither is online or in a store yet, and nobody has tried them on a real phone.
 
 **What the website can do**
 - Find songs, films and singers, also in another spelling or in Hindi letters.

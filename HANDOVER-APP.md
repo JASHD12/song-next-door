@@ -2,7 +2,7 @@
 
 Prepared 24 December 2026, for Android first and iPhone second. Read `HANDOVER.md` before this file. It has the rules, the data shapes and the recommender, and this file does not repeat them. About the app, this file decides. About the website, `HANDOVER.md` decides.
 
-**Status.** The app is built: steps 1 to 5 of section 12, step 6 up to the reading of the catalogue, and the parts of step 7 that need no account. About 770 tests run on a pretend phone, in Node. **It has never run on a real phone, an emulator or a simulator, and nobody has built an installable app yet.** Nothing is in a store. In builds for the stores, clips and the player are off. **Next: a test build on a cheap Android phone** (tests 6, 18, 33, 34, 43 in section 13), then the owner's list in `app/store/release.md`. Step 6 waits for a lawyer.
+**Status.** The app is built: steps 1 to 5 of section 12, step 6 up to the reading of the catalogue, and the parts of step 7 that need no account. About 770 tests run on a pretend phone, in Node. On 24 December 2026 an installable file for Android was built and driven through all pages in two emulators, Android 7 and Android 16 (`docs/NOTES.md`). **It has never run on a real phone, nor on anything of Apple's.** Nothing is in a store. In builds for the stores, clips and the player are off. **Next: this file on a cheap Android phone** (`app/README.md` says how it is made) (tests 6, 18, 33, 34, 43 in section 13), then the owner's list in `app/store/release.md`. Step 6 waits for a lawyer.
 
 **Start here:** read `HANDOVER.md`, `AGENTS.md`, `app/AGENTS.md` and this file. Then do the first open step that you were given (section 12).
 
@@ -138,7 +138,7 @@ A trial outside this repo came first. Its files are now in `app/`, and the tests
 | Opening 12,000 songs on that old Hermes, on a server | 0.6 seconds. The browser's engine needed 0.2 on the same machine |
 | Search there | 7 ms for a typical text, 32 ms for the slowest |
 
-**Not proved:** anything on a phone or emulator, an installable app, real sound, the speed on a cheap phone.
+**Not proved by it:** anything on a phone, real sound, the speed on a cheap phone. What emulators showed later: section 12, step 1.
 
 ### 4.4 Settings that worked
 
@@ -146,6 +146,7 @@ The files themselves say why each line is there: `app/app.config.ts`, `app/metro
 
 - **Versions that work together:** expo 58.1.5, react-native 0.88.2, react 19.3.0, typescript 6.0.3 (Expo's choice; the website's own version stays), jest 30.5.2, @testing-library/react-native 14.1.1. Node 22.19 or newer. The app runs on Android 7 and iOS 16.4 or newer, and building for iPhone takes Xcode 26.4 or newer.
 - **A new package:** `npm run expo -- install <name>`, so that Expo picks the version. It also goes into the list of `src/rules.test.ts`. `react-dom` is only there because `expo-router` asks for it.
+- **Left out of the Android and iPhone build:** `react-native-gesture-handler`, `react-native-reanimated` and `react-native-worklets`, by `expo.autolinking.exclude` in `package.json`. `expo-router` names them as optional and npm installs them, but our code uses none. The newest worklets broke the build. Whoever wants one of them takes it off that list and installs it with `expo install`.
 - **Usage statistics:** always start Expo's tools with `npm run expo -- …`. It reads `expo.env`, which switches them off.
 - **Metro** must be told to look into `site/src`, `check` and `site/public/data`. **Jest** needs `modulePaths`, or it cannot find `@babel/runtime`.
 - **`src/data.ts`** is written by `tools/data.mjs`. The song list is read only when asked for, so the first screen does not wait for it.
@@ -163,7 +164,7 @@ The files themselves say why each line is there: `app/app.config.ts`, `app/metro
 | `site/src/settings.ts` | `APP_CLIPS`, `APP_OLDEST` | empty, `1,1` | Section 7.4 |
 | | `APP_ID`, `APP_FINGERPRINTS`, `APP_TEAM` | id set, others empty | The website's half of app links (section 11) |
 
-**Permissions.** INTERNET and MODIFY_AUDIO_SETTINGS remain. The finished app may also show ACCESS_NETWORK_STATE and `com.songnextdoor.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which Android's own libraries add. With background sound come FOREGROUND_SERVICE and FOREGROUND_SERVICE_MEDIA_PLAYBACK. Tests 3 and 49 keep this list.
+**Permissions.** INTERNET and MODIFY_AUDIO_SETTINGS remain. The finished app may also show ACCESS_NETWORK_STATE and `com.songnextdoor.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which Android's own libraries add. With background sound come FOREGROUND_SERVICE and FOREGROUND_SERVICE_MEDIA_PLAYBACK. Tests 3 and 49 keep this list. `expo-audio` brings WAKE_LOCK along through Android's player library. `app.config.ts` blocks it, and the library then only writes a warning. **Before step 6 decide this again:** it may be what keeps a song from the web going with the screen off.
 
 **Calls to the web** go through `call()` or `QUIET` in `src/apple/tools.ts`: no cookies, nothing kept by the phone. React Native keeps no cache on Android. On an iPhone the plugin `plugins/no-url-cache.ts` gives the app a cache without any room.
 
@@ -215,6 +216,10 @@ src/app/(tabs)/(library)/…                          library, liked, history, n
 | `expo-audio`: a playlist does not store songs on the phone, and on Android it ignores `headers` | Section 8.3 |
 | Without `setActiveForLockScreen`, Android stops background sound after about three minutes | It is switched on with the first play |
 | `expo-audio` says its media controls need the notification permission. Android's own guide says that media controls are free of it | Do not ask for it. Check the controls in test 43 |
+| Android cuts a text at its line box: the tail of a "g" in a painted title, the top of Hindi letters in large type. A browser does not show it | `overflow: "visible"` in the style of the text |
+| A box with only some of its sides drawn, and round corners, is a few dots on Android 7 | Draw icons from short lines (`HEART` in `parts/icon.tsx`) |
+| When the phone's letter size changes, Android makes the app anew, and it opens on Home | Normal. Nothing is lost |
+| An emulator on an ordinary computer cannot start our ARM file unless the libraries are packed (`expo.useLegacyPackaging`) | Build for `x86_64` there. We did not find out more |
 | Android's own backup is on and stops above 25 MB | Only the database lies outside the cache folder (section 5) |
 | A file `.easignore` replaces every `.gitignore` | Never add one: `data/` and `permissions/` would be uploaded |
 | `android/` and `ios/` stay from the last build, also its switches | Delete the folder before you build with other settings |
@@ -232,7 +237,7 @@ node app/tools/look/look.mjs /library "/song/1073359419>Share"
 
 `all` takes every page, `serve` opens them at `http://localhost:8099`. `WIDTH`, `TEXT=2`, `DARK`, `CLIPS=off`, `LIBRARY=new|empty|few` and `OFFLINE=1` change the phone; the head of the file has the whole list. It needs Chromium, and the internet for the first time. **It is not a phone:** letters, sound, speed and the badge can look different there. A folder that `app.config.ts` needs must also be named in its `copyApp()`.
 
-**On a phone or emulator.** The commands stand in the head of `.github/workflows/checks.yml`. Nobody has run them yet:
+**On a phone or emulator.** The commands stand in the head of `.github/workflows/checks.yml`. We built with Gradle directly (`app/README.md`), and nobody has run this one yet:
 
 ```bash
 rm -rf android && EXPO_PUBLIC_TEST=1 npm run android -- --variant release
@@ -613,8 +618,8 @@ One step at a time. After each: run the checks of section 13, commit, and write 
 
 | Step | State | What is left, and who can do it |
 |---|---|---|
-| **1. Start and proof** | Built. Tests 1 to 4 pass, 5 in part | Test 5 in an emulator and test 6 on a cheap Android phone. Needs a computer with Android Studio: the owner, or an agent on it |
-| **2. Find songs** | Built. Its J tests pass | Test 16 in an emulator. Test 18 by hand |
+| **1. Start and proof** | Built. Tests 1 to 4 pass, test 5 on Android too | Test 5 on an iPhone, and test 6 on a cheap Android phone: the owner |
+| **2. Find songs** | Built. Its J tests pass | Test 16 in a build with `EXPO_PUBLIC_SITE`; without a site it passed. Test 18 by hand |
 | **3. Library** | Built. Tests 19 to 23 pass | Nothing. A saved file should once go from one real phone to another |
 | **4. Clips and other apps** | Built, and off in builds for the stores | Tests 33 and 34 by hand. Apple's written yes: the owner. Only then `clips = true` in a new version |
 | **5. Player** | Built with test sounds, and off in builds for the stores | Test 42 in an emulator, test 43 by hand |
@@ -642,7 +647,7 @@ The folder, the icons, the scripts and the checks are made. What still counts:
 | App tests | All Jest tests, in three parts |
 | Engine | The recommender's own tests |
 
-**No job builds or starts the app on a phone,** and there are no Maestro flows. So the tests marked *E* are open. Whoever has Android Studio, or a Mac with Xcode, uses the commands in the head of `checks.yml`, and can open `songnextdoor:///selfcheck`.
+**No job builds or starts the app on a phone,** and there are no Maestro flows. It was done once, on 24 December 2026, by a workflow on another branch that is not kept: GitHub's Linux machines can run Android emulators. The self-check gave "0 wrong of 1109" on Android 7 and Android 16. Whoever has Android Studio, or a Mac with Xcode, uses the commands in the head of `checks.yml`, and can open `songnextdoor:///selfcheck`.
 
 **Goals on a cheap phone** (my choice, not measured): the first screen within 2 seconds, the songs open within 5, results within 100 ms after a pause in typing. If opening takes longer, prepare the search index in advance while the app is built, and load it ready-made. The website's files stay unchanged, and the examples of `check/` prove the new way too. Do this only if the numbers demand it.
 
@@ -650,7 +655,7 @@ The folder, the icons, the scripts and the checks are made. What still counts:
 
 ## 13. Tests
 
-**Four kinds.** *J*: Jest, on any computer. *E*: emulator or simulator; nothing of this kind exists yet. *W*: the website's own checks. *H*: by hand on a real phone, with date, phone and result in `docs/NOTES.md`.
+**Four kinds.** *J*: Jest, on any computer. *E*: emulator or simulator, by hand or by a script of your own; the repo holds none. *W*: the website's own checks. *H*: by hand on a real phone, with date, phone and result in `docs/NOTES.md`.
 
 `npm run check` in the repo and in `app/` before every commit. **No automatic test calls the real Apple or another music service:** use pretend answers (section 4.7). Never weaken a test to make something pass.
 
@@ -659,14 +664,14 @@ The folder, the icons, the scripts and the checks are made. What still counts:
 | Test | Proven by | Open |
 |---|---|---|
 | 1 | `check.test.ts`, `selfcheck/run.test.ts` | |
-| 2, 3, 4 | `rules.test.ts` | 3: the list of a finished build |
-| 5 | `selfcheck/run.test.ts` | the E half |
+| 2, 3, 4 | `rules.test.ts`, `config.test.ts` | 3: seen in a finished Android build on 24 December 2026 |
+| 5 | `selfcheck/run.test.ts` | E: Android done on 24 December 2026, iPhone open |
 | 7, 8 | `songs/real.test.ts`, `songs/songs.test.ts`, `pages/search.test.tsx` | |
 | 9, 10, 11 | `songs/songs.test.ts`, `pages/song/next.test.tsx`, `whole/newer.test.ts`, `whole/offline.test.ts` | |
 | 12, 17 | `links.test.tsx`, `share.test.ts`, `whole/links.test.ts`, `songs/songs.test.ts` | |
 | 13 | `visit.test.ts` | |
 | 14, 15 | `parts/card.test.tsx`, `parts/paint.test.ts`, `parts/theme.test.ts`, `parts/sign.test.tsx` | |
-| 16 | `songs/songs.test.ts`, `whole/offline.test.ts`, both only J | E |
+| 16 | `songs/songs.test.ts`, `whole/offline.test.ts`, both only J | E: done without `EXPO_PUBLIC_SITE`, and not from the very first start |
 | 19, 20, 23 | `store/store.test.ts`, `pages/playlist.test.tsx`, `whole/library.test.ts`, `whole/newer.test.ts` | |
 | 21, 22 | `store/save.test.ts`, `store/file.test.ts`, `store/released.test.ts` | |
 | 24, 26, 27 | `apple/rules.test.ts`, `apple/listen.test.tsx`, `whole/clips.test.ts` | |
@@ -675,7 +680,7 @@ The folder, the icons, the scripts and the checks are made. What still counts:
 | 31, 32 | `apple/apps.test.ts`, `apple/full.test.tsx`, `apple/votes.test.ts`, `whole/votes.test.ts` | |
 | 35 to 41 | the tests in `player/`, `whole/player.test.ts` | |
 | 44, 46 | `player/artists.test.ts`, `player/player.test.ts` | 46: the tool and the cache folder |
-| 49 | `tools/release-check.mjs`, with its own test | on a real build |
+| 49 | `tools/release-check.mjs`, with its own test | It found nothing in our own APK. Open: the build for the store |
 | 50 | `config.test.ts` for the settings only | H |
 | 52 | `pages/home.test.tsx`, `apple/switches.test.ts`, `whole/votes.test.ts` | |
 | 6, 18, 33, 34, 43, 51 | nothing yet | H, a real phone |
@@ -799,13 +804,13 @@ All sources are in `docs/SOURCES.md`.
 ## 15. What nobody has checked yet
 
 - **Real phones:** speed, sound, the badge, links into other apps, Bluetooth, screen readers, memory. Do test 6 as early as you can, because everything rests on it.
-- **An installable app:** no build with Android Studio, Xcode or Expo's build service has been made, also none with files outside `app/`.
+- **An installable app:** for Android it is there, made with Gradle. No build with Xcode or Expo's build service has been made. There it is open whether the files outside `app/` come along.
 - **Apple's view** of an app on Android that plays its clips. Their text does not name platforms. The owner asks before clips go out.
 - **Google's and Apple's reviewers:** they may find the app too thin without full songs. Library, offline search, mixes and our own picks are the answer to that.
 - **The name in the two stores.** The owner looks for it before the first upload.
 - **`expo-audio` with a list of songs over hours,** and swapping a web address for a file while the song before it plays. We only read its code. If it fails, replace it behind `Sound`.
 - **R2 on Jio and Airtel:** how fast a song starts.
-- **Painted titles:** the cut fonts have the right widths, but nobody has seen them on a phone. If a phone breaks a line differently, `Sign` can take a slightly smaller size.
+- **Painted titles:** the cut fonts look right in two emulators, but nobody has seen them on a real phone. If a phone breaks a line differently, `Sign` can take a slightly smaller size.
 - **App links** on a `workers.dev` address, and if Cloudflare serves the folder `/.well-known/`.
 - **A computer that stands in for the site** (section 4.7).
 - **Words and tune of artist songs** (section 10). It decides if step 6 can happen at all, and at what price.

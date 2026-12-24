@@ -1,6 +1,6 @@
 # Song Next Door: the phone app
 
-The app for Android and iPhone. It uses the website's search and picks unchanged. It is built and tested on a pretend phone. It has not run on a real one yet, and it is in no store.
+The app for Android and iPhone. It uses the website's search and picks unchanged. It has run in two emulators, Android 7 and Android 16. It has not run on a real phone yet, and it is in no store.
 
 You need Node 22.19 or newer.
 
@@ -21,6 +21,16 @@ Start a test build on an Android phone or emulator. You need Android Studio:
 ```bash
 rm -rf android && EXPO_PUBLIC_TEST=1 npm run android -- --variant release
 ```
+
+Make a file that others can put on their Android phone (an APK). You need JDK 21 and Android's command line tools, no account:
+
+```bash
+npm run data && rm -rf android && npm run expo -- prebuild --platform android --no-install
+cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a -Pexpo.useLegacyPackaging=true
+node ../tools/release-check.mjs app/build/outputs/apk/release/app-release.apk
+```
+
+It has 24 MB and runs on Android 7 or newer. The second setting packs the libraries; without it the file has 47 MB. Only for `arm64-v8a` it would be about 17 MB, but cheap phones often have 32 bits. The file is signed with Expo's public test key: good for trying, not for a store. A version from the store cannot be installed over it.
 
 | Read | For |
 |---|---|
