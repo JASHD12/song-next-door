@@ -110,7 +110,7 @@ describe("finding the songs", () => {
 
   it("asks when a word begins with another letter: that is another word and no slip", async () => {
     const titled = (title: string, by: string) => file.songs.filter(([, name, , singers]) => name === title && singers.some((k) => file.singers[k] === by));
-    for (const [asked, by, ours] of [["Raatein", "Mitraz", "Baatein"], ["Lagaan", "Rawal", "Magan"], ["Kisi Ki Muskurahaton Pe", "Mukesh", "Kisi Ki Muskurahaton Se"], ["Billionaire", "Yo Yo Honey Singh", "Millionaire"]] as const) {
+    for (const [asked, by, ours] of [["Raatein", "Mitraz", "Baatein"], ["Lagaan", "Rawal", "Magan"], ["Kisi Ki Muskurahaton Pe", "Mukesh", "Kisi Ki Muskurahaton Se"], ["Billionaire", "Yo Yo Honey Singh", "Millionaire"], ["Ale Ale", "A. R. Rahman", "Nallai Allai"]] as const) {
       const [song] = titled(ours, by);
       const few = await openLibrary({ ...file, songs: titled(ours, by) });
       const [found] = await match(few, readSongs(`${asked} - ${by}`));

@@ -183,10 +183,16 @@ const swapped = (a: string, b: string): boolean => {
   const at = Array.from(a).findIndex((_, i) => a.charAt(i) !== b.charAt(i));
   return at >= 0 && a.slice(0, at) + a.charAt(at + 1) + a.charAt(at) + a.slice(at + 2) === b;
 };
-/** "Raatein" and "Baatein" are one letter apart, and still two words: a slip seldom hits the first letter. Word by word if both titles have as many, otherwise only their beginning */
+/** The one is the other with one more consonant in front: "Ale", "Nale". Not h, w and y, which come and go in spelling: "En", "Yen" */
+const oneInFront = (a: string, b: string): boolean => [[a, b], [b, a]].some(([long = "", short]) => /^[^aeiouhwy]/.test(long) && long.slice(1) === short);
+/**
+ * "Raatein" and "Baatein" are one letter apart, and still two words: a slip seldom hits the first letter, and least of all the first of the title.
+ * Word by word if both titles have as many, otherwise only their beginning.
+ */
 const otherWord = (a: string[], b: string[]): boolean => {
   const [mine, theirs] = [a.join(" "), b.join(" ")];
   if (swapped(mine, theirs)) return false;
+  if (oneInFront(fold(a[0] ?? ""), fold(b[0] ?? ""))) return true;
   return a.length === b.length ? a.some((word, i) => startsElse(fold(word), fold(b[i] ?? ""))) : startsElse(fold(mine), fold(theirs));
 };
 
@@ -256,7 +262,8 @@ function compare(lib: Library, row: number, { title, others, at }: Way): Fit | n
   const language = `in ${(lib.file.languages[song.language] ?? "").toLowerCase()}`;
   // Our own song may be the version in another language: then its film says so, and somebody who does not ask for it means the original.
   // What both titles say already needs no film. "Batla House" and "Dance Dance" are only names.
-  const album = versionOf(wordsOf(place).filter((word) => !/^(house|dance|club)$/.test(word)));
+  // Nor does an album say more than our title when it only repeats a word of it: "Ishq De Fanniyar - Radio Edit" is no remix of itself.
+  const album = versionOf(only(wordsOf(place), ours).filter((word) => !/^(house|dance|club)$/.test(word)));
   if (!film) for (const version of album) if (/^in |^(remix|cover|live|unplugged|lofi)$/.test(version) && (asks.has(version) || !versionOf(said).has(version))) has.add(version);
   const other = [...asks].some((version) => version !== language && !has.has(version)) || [...has].some((version) => !asks.has(version));
   // Words behind the title that nobody can explain: "Rang (Holi Special)"
