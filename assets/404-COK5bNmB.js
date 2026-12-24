@@ -1,0 +1,1 @@
+import{i as e,l as t,n,p as r,r as i,t as a}from"./folder-Vw49vLBr.js";/* empty css              */var o=e(n()),s=t(n().pathname);o&&`song`in o?location.replace(a(r(o.song))):s?location.replace(a(s)):o&&`shared`in o&&location.pathname.endsWith(`/`)&&location.replace(a(i)+location.hash);
