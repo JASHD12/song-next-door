@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import { Question, UsualApp } from "../apple/parts.tsx";
-import type { Store } from "../contracts.ts";
+import type { Kept, Key, Store } from "../contracts.ts";
 import { Button } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { chosenLanguages, keepLanguages, Languages } from "../parts/languages.tsx";
@@ -91,11 +91,14 @@ function SaveData({ on, onChange }: { on: boolean; onChange: (on: boolean) => vo
 /** song-next-door-2026-12-24.json, with the day on this phone */
 const fileName = (day: Date): string => `song-next-door-${[day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, "0")).join("-")}.json`;
 
-/** How much is in the library, to say afterwards what has come from a file. songs: those in playlists */
-async function amounts(store: Store) {
+/** What is in the library, to say afterwards what has come from a file. songs: how many are in playlists */
+async function look(store: Store) {
+  const keys = (songs: Kept[]) => new Set(songs.map(({ key }) => key));
   const playlists = await store.playlists();
-  return { likes: (await store.likes()).length, playlists: playlists.length, songs: playlists.reduce((sum, { count }) => sum + count, 0), history: (await store.history()).length };
+  return { likes: keys(await store.likes()), history: keys(await store.history()), playlists: playlists.length, songs: playlists.reduce((sum, { count }) => sum + count, 0) };
 }
+/** How many are new. The history has room for 200, so new songs can take the place of old ones and its length stays the same */
+const fresh = (now: Set<Key>, before: Set<Key>): number => [...now].filter((key) => !before.has(key)).length;
 
 type Act = "save" | "restore" | "clear";
 
@@ -126,10 +129,10 @@ function YourLibrary() {
   async function restore(): Promise<string> {
     const text = await pickFile();
     if (text === null) return "";
-    const before = await amounts(store);
+    const before = await look(store);
     if (!(await store.restore(text))) return `${SETTINGS.noLibrary} ${SETTINGS.unchanged}`;
-    const after = await amounts(store);
-    return SETTINGS.added({ likes: after.likes - before.likes, playlists: after.playlists - before.playlists, songs: after.songs - before.songs, history: after.history - before.history });
+    const after = await look(store);
+    return SETTINGS.added({ likes: fresh(after.likes, before.likes), playlists: after.playlists - before.playlists, songs: after.songs - before.songs, history: fresh(after.history, before.history) });
   }
 
   async function clear(): Promise<string> {

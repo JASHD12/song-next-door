@@ -8,7 +8,7 @@ import { Linking } from "react-native";
 import PrivacyRoute from "../app/(tabs)/(library)/app-privacy.tsx";
 import { AppProvider } from "../app-context.tsx";
 import { CHANGED, LEAD, PRIVACY, TITLE } from "../privacy-text.ts";
-import { CONTACT, NAME } from "../settings.ts";
+import { CONTACT, NAME, SONGS } from "../settings.ts";
 import { pretendApp } from "../test/pretend.tsx";
 import { AppPrivacyPage } from "./app-privacy.tsx";
 
@@ -26,7 +26,7 @@ it("every word of it is on the page, with headings for the screen reader and the
   for (const text of all) expect(screen.getByText(text)).toBeTruthy();
   expect(screen.getByText(`Last changed on ${CHANGED}`)).toBeTruthy();
 
-  const opened = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+  const opened = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
   await fireEvent.press(screen.getByRole("button", { name: "Contact" }));
   expect(opened.mock.calls).toEqual([[CONTACT]]);
   opened.mockRestore();
@@ -77,4 +77,18 @@ it("our server keeps no log of calls, and no internet address", () => {
   expect(uses.length).toBeGreaterThan(0);
   expect(read("worker/src/event.ts").match(/\baddress\b(?=[ })])/g)?.length).toBeLessThanOrEqual(3);
   expect(said).toContain("We do not store it.");
+});
+
+it("knows every place in the app that calls somebody", () => {
+  const app = path.join(website, "app/src");
+  const files = readdirSync(app, { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file) && !/\.test\.|^test\/|^whole\/|^licences\.ts$/.test(file));
+  const code = (file: string) => read("app/src", file).replace(/\/\*[^]*?\*\/|(^|\s)\/\/.*$/gm, "");
+  // start.ts hands the phone's fetch to the parts, and tools.ts has the way they call: without cookies, and nothing of it kept
+  const ours = ["apple/switches.ts", "apple/votes.ts", "songs/songs.ts"];
+  const apples = ["apple/clips.ts"];
+  const artists = ["player/artists.ts", "player/phone-sound.ts"];
+  expect(files.filter((file) => /\bfetch\b|XMLHttpRequest|WebSocket|sendBeacon/.test(code(file))).sort()).toEqual([...ours, ...apples, ...artists, "apple/tools.ts", "start.ts"].sort());
+  expect(said).toContain("For this app, these are two:");
+  // Artist songs come from an address of their own. Before it is set in step 6, this text must name it, and what is sent about plays
+  expect(SONGS).toBe("");
 });

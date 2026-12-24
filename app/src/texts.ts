@@ -105,7 +105,7 @@ export const SETTINGS = {
   // What came of a restored file. The first sentence is the one of section 5 of HANDOVER-APP.md
   noLibrary: "This file is not a saved library.",
   unchanged: "Nothing has changed.",
-  nothingNew: "Everything in this file is here already.",
+  nothingNew: "There is nothing new in this file.",
   // The phone could not do it. The file may be a good one, so do not blame it
   failed: "That did not work. Perhaps your phone is full, or the file is out of reach. Please try again.",
   /** How much has come in. songs: into playlists */

@@ -25,6 +25,7 @@ export const PRIVACY: Part[] = [
       "What you type into the search box is not kept and not sent.",
       "If your phone makes backups, they may hold a copy of what the app keeps.",
       "“Save my library” puts your liked songs, playlists and history into a file. You alone decide where it goes.",
+      "When you share something, the link itself holds what you share. It goes only where you send it.",
     ],
   },
   {
