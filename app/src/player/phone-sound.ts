@@ -8,6 +8,7 @@
 // iPhone: says nothing at all about a song that cannot be loaded. So somebody has to lose patience. To jump in a song that is not loaded yet can end the app.
 //   A playlist that the phone has paused itself, for a call or without the headphones, it may let go on later, and our pause() does not undo that.
 //   To insert a song starts the one that is on from its beginning, only to add at the end does not.
+import { QUIET } from "../apple/tools.ts";
 import { type AudioMetadata, type AudioPlaylist, type AudioPlaylistStatus, createAudioPlaylist, setAudioModeAsync } from "expo-audio";
 import { Platform } from "react-native";
 import { GONE, type Playable, type Sound, type SoundState } from "./sound.ts";
@@ -227,7 +228,7 @@ export class PhoneSound implements Sound {
     if (!isWeb(address)) return code === NO_FILE;
     let late: ReturnType<typeof setTimeout> | undefined;
     const nothing = new Promise<null>((done) => { late = setTimeout(() => done(null), ANSWER); });
-    const reply = await Promise.race([fetch(address, { method: "HEAD" }).catch(() => null), nothing]);
+    const reply = await Promise.race([fetch(address, { method: "HEAD", ...QUIET }).catch(() => null), nothing]);
     clearTimeout(late);
     return reply?.status === 404 || reply?.status === 410;
   }
