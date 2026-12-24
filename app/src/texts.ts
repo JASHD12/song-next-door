@@ -80,6 +80,23 @@ export const SETTINGS = {
 // ===== clips: src/apple/parts.tsx, the clip button, the badge, "Open the full song", the question =====
 
 export const CLIPS = {
+  hear: "Hear a clip",
+  hearOf: (title: string) => `Hear a clip of ${title}`,
+  stop: "Stop",
+  stopOf: (title: string) => `Stop the clip of ${title}`,
+  /** Apple's own words for its badge, and the ones it wants beside every clip and cover. Do not change them */
+  badge: "Listen on Apple Music",
+  courtesy: "provided courtesy of iTunes",
+  openFullOf: (title: string) => `Open the full song: ${title}`,
+  searches: "Each app opens with a search for this song.",
+  remember: "Remember my choice",
+  change: "You can change it in Settings.",
+  askEachTime: "Ask me each time",
+  // Section 7.5 of HANDOVER-APP.md, word for word. A test compares them
+  question: "May the app tell us which picks you like?",
+  why: "If you say yes, it sends us the song when you like or skip a pick, play its clip or open it. We learn if our picks are good. We cannot tell who you are, and we delete it after 180 days.",
+  yes: "Yes, send it",
+  no: "No, keep it on my phone",
 } as const;
 
 // ===== player: src/player/ =====
@@ -90,4 +107,12 @@ export const PLAYER = {
 // ===== panels: src/parts/, the menu of a song, rows and panels =====
 
 export const PANELS = {
+} as const;
+
+// ===== store: src/store/trouble.tsx, at the top of Home. Nearly nobody ever sees them =====
+
+export const STORE = {
+  broken: "Your library was damaged, so we began a new one. We kept the old file. If you have saved your library before, you can restore it in Settings.",
+  newer: "A newer version of this app has changed your library. Please update the app. Until then, nothing new is kept.",
+  closed: "We could not open your library. Your phone may be full. Close the app and open it again. Until then, nothing new is kept.",
 } as const;
