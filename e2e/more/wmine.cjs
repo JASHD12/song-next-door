@@ -223,6 +223,23 @@ module.exports = async (kit) => {
     assert.deepEqual(await stored(page), { "song-next-door": { agreed: 1, keep: true, small: false } });
   }, { sites: [FULL] });
 
+  await test("35h", "a song that plays to its end goes into the songs lately played, and one that only begins does not", async ({ page, tap, base }) => {
+    await openSong({ page, base });
+    const [song] = await songsHere(page);
+    await tap(like(board(page)));
+    await tap(yes(page));
+    await gone(question(page));
+    await tap(full(board(page)));
+    await agree(page, tap);
+    await plays(page, song);
+    // The settings of the player and the songs stand in one record, and neither takes the other away.
+    const begun = await record(page, "mine.agreed === 1");
+    assert.deepEqual([begun.may, numbers(begun.likes), begun.lately], ["yes", [TUM_HI_HO], []]);
+    await page.evaluate(() => window.tube.end());
+    const heard = await record(page, "mine.lately.length > 0");
+    assert.deepEqual([numbers(heard.lately), numbers(heard.likes), heard.keep], [[TUM_HI_HO], [TUM_HI_HO], true]);
+  }, { sites: [FULL] });
+
   async function openPage(page, base) {
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     await dealt(page);
