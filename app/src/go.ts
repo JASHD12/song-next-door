@@ -14,6 +14,10 @@ const OVER = ["/player", "/welcome"];
 /** Where the listener is: the page of the tabs, and whether something lies over it */
 let page = "";
 let over = false;
+/** The page that was asked for last, and when. "" as soon as it is drawn: then `page` knows it */
+let coming = { name: "", at: 0 };
+/** Milliseconds in which a second tap on the same thing means nothing new */
+const TWICE = 400;
 
 /** Only the outermost layout calls it, so that the ways below know where the listener is */
 export function useHere(): void {
@@ -21,14 +25,21 @@ export function useHere(): void {
   const name = nameOf(path, useGlobalSearchParams() as ListOf);
   useEffect(() => {
     over = OVER.includes(path);
-    if (!over) page = name;
+    if (over) return;
+    page = name;
+    if (name === coming.name) coming = { name: "", at: 0 };
   }, [path, name]);
 }
 
-/** Two quick taps on a slow phone open one page, not two of the same */
+/** Two quick taps on a slow phone open one page, not two of the same, also when both land before the page is drawn */
 function open(pathname: "/song/[id]" | "/artist-song/[id]" | "/list", params: ListOf & { id?: string; from?: From }): void {
   if (over) router.back();
-  if (page !== nameOf(pathname.replace("[id]", params.id ?? ""), params)) router.push({ pathname, params });
+  over = false; // known at once, or a second tap would go back once more
+  const name = nameOf(pathname.replace("[id]", params.id ?? ""), params);
+  const at = Date.now();
+  if (name === page || (name === coming.name && at - coming.at < TWICE)) return;
+  coming = { name, at };
+  router.push({ pathname, params });
 }
 
 /** The page of a song. `from` tells the visit where it was opened: see From in contracts.ts */

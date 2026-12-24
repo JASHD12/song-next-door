@@ -152,3 +152,29 @@ it("two quick taps open one page", async () => {
 it("an address that no page has leads to Home", async () => {
   expect((await start("/nothing/here"))()).toBe("(home) /");
 });
+
+it("two taps that both land before the new page is drawn open one page", async () => {
+  const at = await start();
+  const twice = (way: () => void, ms = 0) => go(() => { way(); jest.setSystemTime(Date.now() + ms); way(); });
+  await twice(() => openSong("a:1001", "home"));
+  await twice(() => openList({ singer: "Asha" }), 399);
+  expect(at()).toBe("(home) /list?singer=Asha");
+  await testRouter.back();
+  expect(at()).toBe("(home) /song/1001?from=home");
+  await go(() => openList({ singer: "Asha" })); // Back, and the same page once more: that is no second tap
+  expect(at()).toBe("(home) /list?singer=Asha");
+  await testRouter.back();
+  await testRouter.back();
+  expect(at()).toBe("(home) /");
+  // The player goes only once
+  await go(() => openSong("a:1001", "home"));
+  await go(() => router.push("/player"));
+  await twice(() => openSong("a:1002", "list"));
+  expect([at(), pile()]).toEqual(["(home) /song/1002?from=list", ["(tabs)"]]);
+  await testRouter.back();
+  expect(at()).toBe("(home) /song/1001?from=home");
+  // Whoever taps again later means it: perhaps nothing came of the first tap
+  await twice(() => openSong("a:1003", "card"), 400);
+  await testRouter.back();
+  expect(at()).toBe("(home) /song/1003?from=card");
+});
