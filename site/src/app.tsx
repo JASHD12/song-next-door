@@ -7,8 +7,8 @@ import { Cards } from "./cards.tsx";
 import { Dock } from "./dock.tsx";
 import { Keep } from "./keep.tsx";
 import { KeysHelp, KeysLink, useKeys } from "./keys.tsx";
-import { OwnPages } from "./later.tsx";
 import { SongList } from "./list.tsx";
+import { OwnPages } from "./own-pages.tsx";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
@@ -24,7 +24,7 @@ export function App({ page }: { page: Page }) {
   const { lib, listening, own, playing, songs, view } = page;
   // The visitor's own pages change their heading by themselves, so the window takes its title from there.
   useLayoutEffect(() => {
-    const title = view.at === "song" ? view.song.facts.title : view.at === "list" ? view.title : view.at === "my" || view.at === "shared" ? document.querySelector("h1")?.textContent : "";
+    const title = view.at === "song" ? view.song.facts.title : view.at === "list" ? view.title : view.at === "my" || view.at === "shared" ? document.getElementById("title")?.textContent : "";
     document.title = title ? `${title} | ${NAME}` : NAME;
   });
   useKeys(page);
