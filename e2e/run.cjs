@@ -179,8 +179,12 @@ const board = (page) => page.locator(".board");
 const APPLE = 'img[src*="mzstatic"], .badge, .clip, .courtesy';
 /** The parts of the page that are there before Apple answers */
 const LASTING = ".board, .board h1, .board .facts, .board .choices button, .card, .card h3, .card .cover, .card .facts, .card .reason, .card .choices button, .more, .foot";
-/** Waits until Apple's answer for the song on screen and all cards is on the page. */
-const covered = (page, songs = 6) => page.waitForFunction((n) => { const all = [...document.querySelectorAll(".board, .card:not(.empty)")]; return all.length >= n && all.every((c) => c.querySelector(".badge")); }, songs);
+/** Waits until Apple's answer for the song on screen and all cards is on the page. A song with a number of our own (900001 to 999999) never gets one: the random card may be such a song. */
+const covered = (page, songs = 6) => page.waitForFunction((n) => {
+  const all = [...document.querySelectorAll(".board, .card:not(.empty)")];
+  const ours = (c) => /-9\d{5}$/.test(c.matches(".board") ? location.pathname : c.querySelector(".sign a, a.sign, h3 a").pathname);
+  return all.length >= n && all.every((c) => c.querySelector(".badge") || ours(c));
+}, songs);
 const full = (part) => part.getByRole("button", { name: "Full song" });
 const otherApps = full; // on a site without full songs
 const panel = (page) => page.getByRole("dialog");
