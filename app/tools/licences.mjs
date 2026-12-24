@@ -15,7 +15,7 @@ const OUTSIDE = new RegExp(`^(${[
   "@babel/(?!runtime$).*", "@expo/(cli|config|config-plugins|config-types|devtools|env|fingerprint|image-utils|local-build-cache-provider|metro|metro-config|plist|require-utils|schema-utils)",
   "@jridgewell/.*", "@react-native/(codegen|community-cli-plugin|gradle-plugin|metro-config)", "@types/.*", "babel-preset-expo", "client-only", "convert-source-map", "debug",
   "expo-build-properties", "expo-modules-(autolinking|cli|macros)", "expo-server", "flow-parser", "hermes-compiler", "loose-envify", "metro(-.*)?", "pretty-format", "react-devtools-core",
-  "react-dom", "react-refresh", "semver", "server-only", "sf-symbols-typescript", "tinyglobby", "type-fest", "ws", "yargs",
+  "react-dom", "react-refresh", "semver", "server-only", "sf-symbols-typescript", "tinyglobby", "type-fest", "ws", "xml2js", "yargs",
 ].join("|")})$`);
 // Two of these packages leave a little code in the app that no other one asks for
 const INSIDE = ["node_modules/@react-native/js-polyfills", "node_modules/expo/node_modules/@expo/cli"];
