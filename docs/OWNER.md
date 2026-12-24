@@ -25,6 +25,8 @@ npm ci
 npm run dev
 ```
 
+On Windows, if PowerShell answers that running scripts is disabled, type this once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
 Then open http://localhost:8787. Covers and clips come from the real Apple. Like a song, make a list, and press the key ? to see all keys.
 
 If you want changes, give an agent the whole folder and this message:
@@ -75,8 +77,14 @@ Then select **Save and Deploy**. The site is at the address from step 4.
 6. **With full songs,** or if Cloudflare refuses to build (it does that with some new accounts): on your computer, in the project folder, with the newest code. If you did step 5 before, first open the Worker, **Settings**, **Build**, and disconnect the repo. Then, once:
 
 ```bash
-npm ci && npx playwright install chromium
+npm ci
 ```
+
+```bash
+npx playwright install chromium
+```
+
+The second line fetches the browser for the tests. Type it again when a test says that Chromium is missing: a new version of the test tools may need a newer one.
 
 ```bash
 npx wrangler login
@@ -202,7 +210,7 @@ Ask for somebody who works with music rights in India. Bring `HANDOVER-APP.md`, 
 ### What the app costs
 | | Cost |
 |---|---|
-| Listed songs, clips, search, library | ₹0 a month. Our server answers 100,000 calls a day for free. On a day with more, chart songs and likes are missing, and the rest goes on. Its database takes about 33,000 taps a day (worked out from Cloudflare's published limit, not tried) |
+| Listed songs, clips, search, library | ₹0 a month. Our server answers 100,000 calls a day for free. A visit takes about two of them, and each tap on a card one more. On a day with more, chart songs, likes and full songs are missing, and the rest goes on. Its database takes about 33,000 taps a day (worked out from Cloudflare's published limit, not tried) |
 | Storing artist songs | Free up to 10 GB, about 1,700 songs. Cloudflare asks for a payment card even then |
 | Playing them | My estimate: ₹0 a month for 1,000 listeners, up to ₹500 for 10,000, about ₹1,700 for 100,000 |
 | **IPRS, only if the lawyer says it is needed** | At least 1.5 paisa a play, plus a yearly minimum that I do not know. For a similar kind of service it is ₹15 lakh |
@@ -240,7 +248,11 @@ If it says "Not done yet", run it again the next day. It goes on where it stoppe
 
 **Then put it online** from your computer, never from GitHub: section 4, step 6. Do both every month: a new list, then `npm run deploy`.
 
-After 30 days without a new list, full songs switch themselves off. The old list still lies on the server then, and YouTube allows that for 30 days only. So if you stop making lists, run `npm run deploy-without-full-songs` once. `npm run report` shows which videos your visitors called wrong.
+After 30 days without a new list, full songs switch themselves off, and our server gives the old list to nobody. The file itself lies at Cloudflare until you put the site online again. So if you stop making lists, run `npm run deploy-without-full-songs` once.
+
+**If you waited longer than 30 days,** the tool has to look for many songs again, 100 a day, and says how many are still open. So a run every three or four weeks saves you days. It also deletes old files in `raw/youtube` by itself.
+
+`npm run report` shows which videos were called wrong in the past 30 days, so look at it once a month too. "2 visitors" there means that the page was opened twice: it can be one person who loaded it again, because we cannot tell people apart. Always listen before you believe it.
 
 **Before you promote the site widely,** ask YouTube for its [compliance audit](https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits), its official check of whether a site is allowed.
 
@@ -251,18 +263,17 @@ Tell an agent your answers. Until then everything stays as it is.
 1. **Likes that reach us.** You approved that likes stay on the listener's phone. The list of likes does. But each tap on Like or Skip on a card is also sent to us without a name, and so are a clip that is started and a song that is opened there. The Privacy page says so, and the report in section 6 needs it. Keep it and make the rule say so, or stop sending and give up the report?
 2. **The player.** You approved "no own player" in one plan and YouTube's player on the page in another. We read it as: YouTube's player is allowed, and we stream no songs ourselves. Is that right?
 3. **False votes.** Somebody with a script could send many. Lower the limit, which can hit phones that share one internet address, or let the report warn when many page loads have only one vote? We propose the warning.
-4. **The list of videos after 30 days:** will you deploy every month, or shall an agent build a way that takes an old list off the server by itself?
-5. **A song that waits in another tab.** If a song ended while its tab was hidden, the next one begins when you look at that tab, and stops what plays elsewhere. Is that what you want?
-6. **A web address of your own:** when? Search engines stay out until then.
-7. **Who can judge** Bhojpuri, Gujarati, the 634 songs added for thin languages, and the choice of singers on "Start with singers you like"?
+4. **A song that waits in another tab.** If a song ended while its tab was hidden, the next one begins when you look at that tab, and stops what plays elsewhere. Is that what you want?
+5. **A web address of your own:** when? Search engines stay out until then.
+6. **Who can judge** Bhojpuri, Gujarati, the 634 songs added for thin languages, and the choice of singers on "Start with singers you like"?
 
 **Phone app**
 
-8. **Skips** are deleted after 30 days. If a phone's clock is wrong once, all go at once. We propose to keep them for a year and leave them out of use after 30 days.
-9. **The sleep timer.** For two minutes after it ran out, the end of a call does not start the music again. Is that the right time? Say so after trying it.
-10. **The age** in Google's form: we propose "18 and over". Ask the lawyer too.
-11. **Clips, if Apple never answers:** leave them out, or not?
-12. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
+7. **Skips** are deleted after 30 days. If a phone's clock is wrong once, all go at once. We propose to keep them for a year and leave them out of use after 30 days.
+8. **The sleep timer.** For two minutes after it ran out, the end of a call does not start the music again. Is that the right time? Say so after trying it.
+9. **The age** in Google's form: we propose "18 and over". Ask the lawyer too.
+10. **Clips, if Apple never answers:** leave them out, or not?
+11. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
 
 ## Money
 Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional: a `.com` costs about $11 a year.

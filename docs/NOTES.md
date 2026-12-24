@@ -2,6 +2,10 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-24, list of videos, measured with made-up titles in the way labels write (the real YouTube was not asked): of our 12,634 songs the matching finds as many by their own title as before (12,408, 12,617, 12,406, 12,408 and 12,628 in five ways of writing). Of 658 Hindi film songs from 1985 to 2005, "(Jhankar)" and eight other remade versions were taken for 621 before, now for none. 17 songs that are a version themselves, such as "Pardes - Slow Version", no longer accept the video of the plain song.
+- 2026-12-24, list of videos, assumed: "Version 1" is the song itself, "Version 2" is not. "New Version", "Trending Version" and "Long Version" are other recordings. After a new number in `RULES`, a song that a search did not find waits its 90 days all the same.
+- 2026-12-24, list of videos, not checked: that Cloudflare online sends `/data/videos.json` through the Worker as its local copy does (test 48b), and what visitors get on a day with more than 100,000 calls. The file itself cannot be deleted at Cloudflare without a deploy.
+- 2026-12-24, going online, not checked: `npm run deploy` on a real Windows or Mac computer. Only the way in which the test servers end there was tried, with a pretend `taskkill`. `.gitattributes` keeps the line endings the same everywhere.
 - 2026-12-24, known, not repaired: the start page can flash for a moment when an address with `?` is opened directly.
 - 2026-12-24, known, not repaired: one title in `songs.json` ends in letters that no font has ("Tumhara Mera Milna Likha Toh Hoga Kahi"). Repair it with the next export.
 - 2026-12-24, known, not repaired: some songs carry the year of an older film of the same name. The cause is in `engine/nextsong/wikidata.py`, and a repair needs `data/`. The decades leave out what they can recognise.
