@@ -158,7 +158,7 @@ export interface Switches extends Watched {
   readonly clips: boolean;
   /** This build is older than `oldest`: Home says "Please update the app" */
   readonly old: boolean;
-  /** At every start, and when a song page opens. Asks only if the last answer is more than an hour old */
+  /** At every start, when a song page opens or the app comes back to it, and when the hour ends on an open one. Asks only if the last answer is more than an hour old */
   ask(): Promise<void>;
 }
 
@@ -223,6 +223,8 @@ export interface ArtistSong {
 /** All artist songs. Empty while the player is switched off (`extra.player` in app.config.ts) or there is no catalogue */
 export interface Artists extends Watched {
   readonly songs: ArtistSong[];
+  /** A catalogue was read, perhaps one without songs. Before that, nobody knows if a song was taken back */
+  readonly read: boolean;
   open(): Promise<void>;
   find(text: string): ArtistSong[];
   of(key: Key): ArtistSong | undefined;

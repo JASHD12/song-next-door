@@ -11,13 +11,13 @@ Apple's own rules are at the end, each with its address and the day we read it. 
 | | What | What to do |
 |---|---|---|
 | 1 | **Clips and covers.** Apple's guidelines say that previews "may not be used for their entertainment value" (5.2.5), and that Apple may ask for the permission of whoever owns the sound (5.2.2, 5.2.3) [1]. The terms of the Search API speak of websites only, not of apps [5]. | **Version 1 goes out without them.** They need Apple's written yes first: the letter is in `docs/OWNER.md`, section 8. |
-| 2 | **The switch on our website** (`/app.json`). Since 16 October 2026, Apple may remove an app **and close the account** for features "that weren't included in the version of the app that was submitted to App Review" (2.5.19) [2]. | Switching clips **off** is fine at any time. Clips come **on** only in a new version, which the reviewers see with clips on (part 7). **To settle before the first upload:** as the app is built now, one line on the website would switch clips on in every build that is out, also in those that were reviewed without them. An agent should make clips a part of the build, as the player is (`extra` in `app/app.config.ts`). Then version 1 cannot show them at all, and the switch only takes away. |
+| 2 | **The switch on our website** (`/app.json`). Since 16 October 2026, Apple may remove an app **and close the account** for features "that weren't included in the version of the app that was submitted to App Review" (2.5.19) [2]. | Switching clips **off** is fine at any time. Clips come **on** only in a new version, which the reviewers see with clips on (part 7). Clips are a part of the build (`clips` in `app/app.config.ts`), so version 1 cannot show them, whatever the website says. |
 | 3 | **Too thin, or "a collection of links"** (4.2.2) [1]. Full songs open in another app, so a reviewer could say this. | The notes show what the app does by itself: search, picks, playlists, all without a connection. If Apple refuses all the same, answer in App Store Connect and ask for a talk. |
 | 4 | **You need an Apple device of your own.** People in India can join only through the Apple Developer app, on an iPhone, iPad or newer Mac, and with the same device from beginning to end [6]. | A borrowed one has to stay with you until Apple has confirmed the account. |
 | 5 | **An address where people can write to you.** The support page must lead "to actual contact information" [7]. Our contact is a public page on GitHub. | Owner: make the mailbox, and an agent puts it on the website. Without it this field is not honest. |
 | 6 | **The name.** Every name exists only once in the App Store. Nobody has looked. | Owner: search the store for "Song Next Door" (`docs/OWNER.md`, section 3). |
 | 7 | **From April 2027** new versions need Xcode 27, and pictures for the folding iPhone Duo [3] [4]. | Expo's machines already have Xcode 27. The pictures are in `pictures.md`. |
-| 8 | **No word about other phones.** Apple wants no names of "other mobile platforms" in the app or its texts (2.3.10) [1]. | No text below names one. **The app itself does,** if its privacy page says "for Android and iPhone": see `LEAD` in `app/src/privacy-text.ts`. |
+| 8 | **No word about other phones.** Apple wants no names of "other mobile platforms" in the app or its texts (2.3.10) [1]. | No text below names one, and the app names none either. Keep it so in new texts. |
 
 ---
 
@@ -67,8 +67,12 @@ WHAT YOU CAN DO
 • See five next songs for every song, and five more whenever you like.
 • Tap Like or Skip. The next songs follow what you tap.
 • Browse the best known songs of a film, a singer or a language.
+• Go back in time: the best known songs of a language, decade by decade. At the end of a list, find singers or films next door.
 • See songs that were lately on an India chart.
 • Keep the songs you like, make your own playlists, and find the songs you opened before.
+• Get ideas for songs that fit your playlist, each with its reason.
+• Like five songs, and find mixes made from them on Home, with new ones each day.
+• See your songs in numbers, from ten songs on: singers, films, languages and decades. All of this is worked out on your phone.
 • Save your library as a file, and bring it back on another phone.
 • Share a song or a whole playlist as a link.
 • Use the app without a connection. Search and your library work as always, and the next songs then go by film, singer and language.
@@ -199,7 +203,7 @@ hindi,tamil,telugu,punjabi,malayalam,kannada,bengali,bollywood,film,playlist,sim
 
 **Only when Apple's written yes is there.** Then in this order:
 
-1. An agent makes a new version that has clips built in, with a higher build number.
+1. An agent sets `const clips = true` in `app/app.config.ts`, with a higher build number, and makes the new version.
 2. Add this line to the description under "What you can do", in both stores:
 
    ```
@@ -210,7 +214,7 @@ hindi,tamil,telugu,punjabi,malayalam,kannada,bengali,bollywood,film,playlist,sim
 3. Do the age rating again.
 4. App Privacy stays as it is. While the page of a song is open, the phone asks Apple for its clip. That is Apple's own service, and nothing of it comes to us.
 5. Change the notes: `review-notes.md` has the text with clips. Attach Apple's answer.
-6. Put `ios` into `APP_CLIPS` in `site/src/settings.ts` and publish the website **before** you send the version, so that the reviewers see what listeners will see. This is safe only if older builds do not know clips: row 2 of part 1.
+6. Put `ios` into `APP_CLIPS` in `site/src/settings.ts` and publish the website **before** you send the version, so that the reviewers see what listeners will see. Older builds do not change by that: they have no clips in them.
 
 ## 8. Later: with full songs by artists
 

@@ -88,6 +88,11 @@ it("an artist song that was taken back says so, but not before the artist songs 
   expect(factsFor(mine, app)).toEqual(["Farah", "2026"]);
   app.artists.songs = ARTIST_SONGS;
   expect([factsFor(mine, app), factsFor(taken, app)]).toEqual([["Farah", "2026"], ["No longer available"]]);
+  // The last one was taken back
+  app.artists.songs = [];
+  expect(factsFor(mine, app)).toEqual(["Farah", "2026"]);
+  app.artists.read = true;
+  expect(factsFor(mine, app)).toEqual(["No longer available"]);
 });
 
 describe("following the store", () => {
