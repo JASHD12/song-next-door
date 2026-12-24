@@ -3,6 +3,9 @@
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 
+/** Browsers that have it tell a panel here of the phone's Back: https://developer.mozilla.org/en-US/docs/Web/API/CloseWatcher */
+declare const CloseWatcher: (new () => { onclose: (() => void) | null; destroy(): void }) | undefined;
+
 interface Props { /** Is the dock open? */ beside: boolean; class?: string; labelledby: string; describedby?: string; gone: () => void; children: (close: () => void) => ComponentChildren }
 
 export function Sheet({ beside, class: more = "", labelledby, describedby, gone, children }: Props) {
@@ -15,8 +18,11 @@ export function Sheet({ beside, class: more = "", labelledby, describedby, gone,
     gone();
   };
   // The browser gives the reading position back to the button that opened the panel, if the dialog is closed before it goes.
+  // That button may be gone by then: the small form of the dock has fewer of them.
+  const from = useRef(document.activeElement);
   const close = () => {
     dialog.current?.close();
+    if (!from.current?.isConnected) (document.querySelector<HTMLElement>(".dock .line") ?? document.getElementById("title"))?.focus({ preventScroll: true });
     end();
   };
 
@@ -30,9 +36,13 @@ export function Sheet({ beside, class: more = "", labelledby, describedby, gone,
     const tap = (e: Event) => { if (![dialog.current, document.querySelector(".dock")].some((part) => part?.contains(e.target as Node))) close(); };
     document.addEventListener("keydown", key);
     document.addEventListener("pointerdown", tap);
+    // Without it, Back would leave the page behind the panel, and perhaps end the song and its queue.
+    const back = typeof CloseWatcher === "function" ? new CloseWatcher() : undefined;
+    if (back) back.onclose = close;
     return () => {
       document.removeEventListener("keydown", key);
       document.removeEventListener("pointerdown", tap);
+      back?.destroy();
     };
   }, []);
 

@@ -408,6 +408,7 @@ It is not known if Apple answers calls that come from Cloudflare's machines. If 
 
 `npm run report` reads the votes from the live database (`wrangler d1 execute DB --remote --json`) and compares the engine with popular songs.
 
+- **Each engine alone.** Votes carry the data version. `tools/engines.ts` says which engine made which version, and every engine gets its own comparison and its own count of 900. After an export, add the new version there; a test fails until you do.
 - **Counted:** `like` and `skip` on cards 2 to 5 whose `src` is `engine` or `popular`. If one `sid` has both a like and a skip for one song, leave out both.
 - **Fewer than 900 counted ratings:** print only "Not enough yet: N of 900 ratings." No shares, no preview.
 - **900 or more:** print the share of likes for each side, the difference, and its 95% range. The range comes from drawing page loads (`sid`) again 2,000 times with a fixed start number.

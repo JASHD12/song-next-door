@@ -59,11 +59,14 @@ export function answer(mark: "liked" | "skipped", f: Facts): string {
   return less ? `Less of ${less} next.` : "It will not come again.";
 }
 
+/** Languages whose picks no native speaker has judged yet (docs/ML-PLAN.md, step 3). Search finds their songs, but they have no button. */
+const NOT_JUDGED = new Set(["gu"]);
+
 /** Languages with enough songs for a button of their own. songs.json has them in order: most songs first. */
 export const buttonLanguages = (lib: Library, least = 20): [code: string, name: string][] =>
   Object.entries(lib.file.languages).filter(([code]) => {
     const rows = lib.shop.popular(code); // of all languages, if this one has no song
-    return code && rows.length >= least && rows.every((row) => lib.shop.song(row).language === code);
+    return code && !NOT_JUDGED.has(code) && rows.length >= least && rows.every((row) => lib.shop.song(row).language === code);
   });
 
 /** Why a song is on a card: exactly the reason that the ranking gave, in the words of section 7.4 of HANDOVER.md. */
