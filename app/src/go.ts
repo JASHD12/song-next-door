@@ -13,3 +13,8 @@ export function openSong(key: Key, from: From): void {
 export function openList(asked: Exclude<Asked, { song: number } | null>): void {
   router.push({ pathname: "/list", params: "of" in asked ? { film: asked.film, of: String(asked.of) } : asked });
 }
+
+/** The search box of Home: the tab Search, with an empty box and the keyboard open. Whatever lay over that page goes, so Back leads Home again */
+export function openSearch(): void {
+  router.dismissTo({ pathname: "/search", params: { type: "1" } });
+}
