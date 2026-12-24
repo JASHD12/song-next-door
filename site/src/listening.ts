@@ -109,6 +109,10 @@ export class Listening {
     this.change(Q.up(this.queue, at));
   }
 
+  down(at: number): void {
+    this.change(Q.down(this.queue, at));
+  }
+
   jump(at: number): void {
     this.fails = 0;
     this.go(Q.jump(this.queue, at));
@@ -194,7 +198,39 @@ export class Listening {
   // </wmine>
 
   // <wplay>
+  /** Those of these songs that can play here, in the same order. */
+  able(rows: readonly number[]): number[] {
+    return rows.filter((row) => this.videoOf(row));
+  }
 
+  /**
+   * The visitor wants to hear a whole list now, in its order or mixed. name: what "Up next" calls it.
+   * known: the list begins with its best-known songs, so if it is too long the mix is made of those. Otherwise it takes from the whole list.
+   */
+  playAll(rows: readonly number[], shuffled: boolean, name = "", known = false): void {
+    const able = this.able(rows);
+    const songs = (shuffled ? Q.mixed(known ? able.slice(0, Q.MOST) : able) : able).slice(0, Q.MOST);
+    if (!songs.length) return;
+    if (!this.open) this.from = document.activeElement;
+    this.fails = 0;
+    this.go(Q.playAll(this.queue, songs, name));
+  }
+
+  /** Takes the visitor's own songs to come out of the queue. Returns them for putBack(). */
+  clear(): Q.Entry[] {
+    const own = Q.coming(this.queue).filter((e) => e.own);
+    this.change(Q.clear(this.queue));
+    return own;
+  }
+
+  putBack(songs: readonly Q.Entry[]): void {
+    this.change(Q.putBack(this.queue, songs));
+  }
+
+  /** The song that is heard right now, null for none. */
+  get now(): number | null {
+    return this.news === "playing" ? this.row : null;
+  }
   // </wplay>
 
   // <wradio>

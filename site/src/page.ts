@@ -368,8 +368,15 @@ export class Page {
   // </wdecades>
 
   // <wplay>
-  /** Plays these songs in the dock, one after the other. A stand-in until the real one comes. */
-  playAll(_rows: number[], _shuffled: boolean): void {}
+  /** "Play all" and "Shuffle" above a list: those of its songs that have a video play in the dock, one after the other. from: what "Up next" calls the list */
+  playAll(rows: number[], shuffled: boolean, from = ""): void {
+    if (!this.listening?.able(rows).length) return;
+    // As with full(): nothing from Apple while the dock is open.
+    this.player?.stop();
+    this.apple?.want([]);
+    this.panel = null;
+    this.listening.playAll(rows, shuffled, from, this.view.at === "list"); // lists of ours begin with the best-known songs
+  }
   // </wplay>
 
   // <wmixes>

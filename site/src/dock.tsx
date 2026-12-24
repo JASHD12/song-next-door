@@ -157,7 +157,7 @@ function Notice({ listening, close }: { listening: Listening; close: () => void 
       </ul>
       <div class="answers">
         <button type="button" class="button strong" onClick={() => listening.agree(true)}>Play, and keep going</button>
-        <button type="button" class="button" onClick={() => listening.agree(false)}>Play only this song</button>
+        <button type="button" class="button" onClick={() => listening.agree(false)}>{coming(listening.queue).length ? "Play only these songs" : "Play only this song"}</button>
         <button type="button" class="button" onClick={close}>Not now</button>
       </div>
     </div>
