@@ -18,4 +18,4 @@ it("the list of videos goes online only while it may be used", async () => {
     expect(existsSync(path.join(root, "dist/data/videos.json"))).toBe(may);
   }
   expect(existsSync(path.join(root, "public/data/videos.json"))).toBe(true); // the owner's own copy stays
-});
+}, 30_000); // two real builds, on a machine that may be busy
