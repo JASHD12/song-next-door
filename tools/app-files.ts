@@ -1,6 +1,6 @@
 // What the phone app needs from the website. The build makes these files from the lines about the app in site/src/settings.ts:
 //   /app.json                                 may the app show Apple's clips, and which of its builds are too old. Section 7.4 of HANDOVER-APP.md
-//   /.well-known/assetlinks.json              lets links to songs open the app on Android. Section 11 there
+//   /.well-known/assetlinks.json              lets links to songs and shared lists open the app on Android. Section 11 there
 //   /.well-known/apple-app-site-association   the same on an iPhone
 // No network here, and no other files.
 import type { Plugin } from "vite";
@@ -48,13 +48,13 @@ export function filesFor(app: AppChoices, clips: boolean): Record<string, string
   const may = (phone: string) => clips && list(app.clips).includes(phone);
   const files: Record<string, unknown> = { "app.json": { clips: { android: may("android"), ios: may("ios") }, oldest: builds(app.oldest) } };
   const fingerprints = prints(app.fingerprints);
-  // On Android the app itself says which addresses it opens. An iPhone reads it here: only songs, every other page stays in the browser.
+  // On Android the app itself says which addresses it opens. An iPhone reads it here: only songs and shared lists, every other page stays in the browser.
   if (app.id && fingerprints.length) files[".well-known/assetlinks.json"] = [{
     relation: ["delegate_permission/common.handle_all_urls"],
     target: { namespace: "android_app", package_name: app.id, sha256_cert_fingerprints: fingerprints },
   }];
   if (app.id && app.team) files[".well-known/apple-app-site-association"] = {
-    applinks: { details: [{ appIDs: [`${app.team}.${app.id}`], components: [{ "/": "/song/*" }] }] },
+    applinks: { details: [{ appIDs: [`${app.team}.${app.id}`], components: [{ "/": "/song/*" }, { "/": "/list" }, { "/": "/list/" }] }] },
   };
   return Object.fromEntries(Object.entries(files).map(([place, content]) => [place, JSON.stringify(content)]));
 }
