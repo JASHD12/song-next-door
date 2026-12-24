@@ -83,6 +83,24 @@ describe("test 35: the queue", () => {
     expect(both()).toBe("Five playing, then ");
   });
 
+  it("a tap on a song in the queue goes on from there. The songs before it stay, and mixed songs stay in their order", () => {
+    begun();
+    player.jump(2);
+    sound.runs(1);
+    expect([both(), sound.loads]).toEqual(["Four playing, then Five", 1]);
+    player.previous();
+    sound.runs(1);
+    expect(both()).toBe("Three playing, then Four Five");
+    for (const nowhere of [2, -1, -2, 0.5, NaN]) player.jump(nowhere);
+    expect(both()).toBe("Three playing, then Four Five");
+    begun();
+    player.shuffle(true);
+    const mixed = titles();
+    player.jump(1);
+    sound.runs(1);
+    expect(both()).toBe(`${mixed.split(" ")[1]} playing, then ${mixed.split(" ").slice(2).join(" ")}`);
+  });
+
   it("before the first sound it waits, and shows the length of the catalogue", () => {
     player.play(ALL);
     expect(player.now).toMatchObject({ title: "One", cover: "https://songs.example/one.jpg", playing: true, waiting: true, at: 0, length: 181 });

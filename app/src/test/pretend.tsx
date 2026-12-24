@@ -235,6 +235,7 @@ export class PretendPlayer extends Told implements Player {
   pause() { this.change({ playing: false }); }
   next() { this.start(this.queue); }
   previous() { this.change({ at: 0 }); }
+  jump(place: number) { if (this.queue[place]) this.start(this.queue.slice(place)); }
   seek(seconds: number) { this.change({ at: seconds }); }
   retry() { this.change({ error: "", playing: true }); }
   playNext(key: Key) { const song = this.artists.of(key); if (song) this.queue = [song, ...this.queue]; this.tell(); }
