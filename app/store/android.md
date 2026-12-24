@@ -11,7 +11,7 @@ Google's own rules are at the end, each with its address and the day we read it.
 | | What | What to do |
 |---|---|---|
 | 1 | **Clips and covers.** Google names "Cover art for music albums" and apps "that play audio clips from copyrighted content" as examples of what is not allowed without permission [1]. | **Version 1 goes out without them.** They need two papers first: Apple's written yes, and Google's form for proof, sent before the upload [2]. |
-| 2 | **The switch on our website** (`/app.json`). Google forbids features "that are designed to be activated remotely" if they are not documented [3]. | Switching clips **off** is fine at any time. Switch them **on** only together with a new version, whose texts and answers name them (part 7). This is stricter than section 7.4 of `HANDOVER-APP.md`. |
+| 2 | **The switch on our website** (`/app.json`). Google forbids features "that are designed to be activated remotely" if they are not documented [3]. | Switching clips **off** is fine at any time. Clips come **on** only in a new version, whose texts and answers name them (part 7). **To settle before the first upload:** as the app is built now, one line on the website would switch clips on in every build that is out, also in those that were reviewed without them. An agent should make clips a part of the build, as the player is (`extra` in `app/app.config.ts`). Then version 1 cannot show them at all, and the switch only takes away. |
 | 3 | **The test group.** Without 12 people who stay in the test for 14 days in a row, there is no launch [4]. | Ask 15 to 20 people. See `release.md`. |
 | 4 | **The age.** India's privacy law calls everybody under 18 a child. No rule of Google's says which age fits an app like ours. | We take the careful answer, "18 and over". The owner decides, best with the lawyer. |
 | 5 | **Rough words.** 752 of our 12,000 songs carry Apple's mark "Explicit", and some titles speak of drink. The app shows only names, no words of songs. | Say so in the rating form (part 5). Never pick such a song for a picture. |
@@ -43,12 +43,14 @@ Grow users > Store presence > **Store listings**.
 
 ### Name
 
+<!-- at most 30 characters -->
 ```
 Song Next Door
 ```
 
-### Short description (74 of 80 characters)
+### Short description
 
+<!-- at most 80 characters -->
 ```
 Pick an Indian song you love. Get five to play next, each with its reason.
 ```
@@ -57,7 +59,7 @@ Pick an Indian song you love. Get five to play next, each with its reason.
 
 Limit: 4,000 characters. Use it exactly like this for version 1, which has no clips.
 
-<!-- android full -->
+<!-- at most 4000 characters: the description for Android -->
 ```
 Pick a song you love. Get the next one.
 
@@ -71,6 +73,7 @@ What you can do
 • See songs that were lately on an India chart.
 • Keep the songs you like, make your own playlists, and find the songs you opened before.
 • Save your library as a file, and bring it back on another phone.
+• Share a song or a whole playlist as a link.
 • Use the app without a connection. Search and your library work as always, and the next songs then go by film, singer and language.
 
 How it picks
@@ -89,7 +92,6 @@ Private
 
 Song Next Door is an independent project. It is not connected with any music service, label, film or artist.
 ```
-<!-- end -->
 
 **Every promise, and what proves it**
 
@@ -101,6 +103,7 @@ Song Next Door is an independent project. It is not connected with any music ser
 | Lists of films, singers, languages | Section 7.1, test 12. The eleven languages are `LANGUAGES` in `app/src/data.ts` |
 | Songs of an India chart | Section 6.5, test 17. **Only once the website is online** and its address stands in `app/src/settings.ts` |
 | Likes, playlists, history, save and restore | Sections 5 and 7.1, tests 19 to 23 |
+| Share a song or a playlist as a link | `app/src/share.ts`, `app/src/share-list.tsx`. The list travels in the link itself, not over our server. **Only once the website is online** |
 | Works without a connection | Section 6.4, tests 11 and 16 |
 | 6.6 million plays, 2,382 people | `docs/results.json`: `plays` 6,617,510 and `listeners` 2,382 |
 | How it picks, strong and weaker languages | The website's About page, `site/about.html` |
@@ -118,7 +121,6 @@ Parts of the second group of 24 December 2026. **Add a line only if you have see
 |---|---|
 | Mixes on Home | `• Open mixes made from the songs you like. They are worked out on your phone.` |
 | Decades | `• Browse songs by decade.` |
-| Sharing a playlist | `• Share a playlist as a link. The list travels in the link itself, not over our server.` |
 | Your numbers | `• See which singers and films you open most. Only you can see it.` |
 | Ideas for playlists | `• Get ideas for more songs in a playlist, and find singers who go together.` |
 
@@ -247,7 +249,7 @@ Taken out on purpose: microphone, storage, vibration, windows over other apps. N
 
 **Do this only when both papers are there:** Apple's written yes for this app, and Google's answer to the form for proof [2]. Then, in this order:
 
-1. An agent makes a new version with clips and raises the build number.
+1. An agent makes a new version that has clips built in, with a higher build number.
 2. Send Google the proof through the form, with the text for Google in `review-notes.md`.
 3. Change the store listing. Add this line under "What you can do":
 
