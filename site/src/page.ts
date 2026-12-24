@@ -154,9 +154,8 @@ export class Page {
       this.charted = true;
       this.changed();
     });
-    const videos = this.listening && this.files.videos(this.lib);
-    await this.follow(cameFromUs());
-    if (videos) this.listening?.know(await videos);
+    if (this.listening) void this.files.videos(this.lib).then((videos) => this.listening?.know(videos));
+    await this.follow(cameFromUs()); // may take a while, if the address names a song that is perhaps in the chart
   }
 
   /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. tapped: the visitor chose it on our page */
