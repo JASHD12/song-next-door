@@ -283,7 +283,7 @@ export async function pretendApp(changes: Partial<App> = {}): Promise<PretendApp
   return { ...made, ...changes } as PretendApp; // a part that a test brings along is of its own kind, and the test knows which
 }
 
-const PAGES = ["index", "search", "library", "liked", "history", "settings", "about", "app-privacy", "licences", "playlist/[id]", "song/[id]", "artist-song/[id]", "list", "player", "welcome"];
+const PAGES = ["index", "search", "library", "liked", "history", "settings", "about", "app-privacy", "licences", "playlist/[id]", "song/[id]", "artist-song/[id]", "list", "mix", "numbers", "player", "welcome"];
 const Empty = () => null;
 
 /**

@@ -215,6 +215,70 @@ export const PLAYLIST = {
   failed: "That did not work. Perhaps the phone is full.",
 } as const;
 
+// ===== mixes: src/mixes/ =====
+// The names of the mixes, and from which songs they come, are said by the website's mixes.ts
+
+export const MIXES = {
+  title: "Mixes for you",
+  others: "Your other mixes",
+  // On a house: what is behind its door
+  from: (likes: number) => `From ${likes.toLocaleString("en-IN")} songs that you liked`,
+  fresh: "Singers that you have not liked yet",
+
+  mixing: "Mixing songs…",
+  /** Below the title */
+  count: (songs: number) => `${songs} ${songs === 1 ? "song" : "songs"} for today`,
+  keep: "Keep as a playlist",
+  kept: "Kept as a playlist",
+  toKept: "Open your playlist",
+  failed: "The playlist could not be kept. Your phone may be full.",
+  /** The name of the playlist: "Around Arijit Singh, 24 December" */
+  named: (title: string, day: string) => `${title}, ${day}`,
+  tomorrow: "Tomorrow there are other songs here.",
+
+  // An address that leads to no mix
+  none: "No such mix today",
+  noneMore: "A new day brings new mixes.",
+  soon: (likes: number) => `They are made from songs that you like. ${likes === 1 ? "One more like" : likes < 5 ? `${likes} more likes` : "Like five songs"}, and they are here.`,
+  find: "Find a song",
+} as const;
+
+// ===== numbers: src/pages/numbers.tsx =====
+// What stands on the houses comes from the website's numbers.ts. Here is only what the app says in another way: it has playlists and a history
+
+export const NUMBERS = {
+  title: "Your songs in numbers",
+  /** Below the number of all songs */
+  all: "liked, opened or put in a playlist",
+  inPlaylists: (playlists: number, songs: number) => `In ${playlists} of your playlists ${songs === 1 ? "stands" : "stand"}`,
+
+  // Where a tap leads, for the screen reader
+  opensList: "Opens the list",
+  opensSong: "Opens the song",
+  opensDecade: (language: string, decade: string) => `Opens the best known ${language} songs of the ${decade}`,
+
+  // Fewer than ten songs
+  soon: "Your street is still being built",
+  toGo: (songs: number) => `${songs} ${songs === 1 ? "song" : "songs"} to go`,
+  why: "With ten songs, this page shows which singers, films and years you come back to.",
+  have: (songs: number) => (songs ? `You have ${songs} so far.` : "You have none so far."),
+  how: "Like a song, open it or put it in a playlist. Each one counts once.",
+  find: "Find a song",
+
+  // What a friend reads: "Of my 248 songs, 38 are by Arijit Singh, 7 are from Aashiqui 2 and 120 are from the 2010s. And yours?"
+  share: "Share your numbers",
+  by: (songs: number, singer: string) => `${songs.toLocaleString("en-IN")} ${songs === 1 ? "is" : "are"} by ${singer}`,
+  from: (songs: number, film: string) => `${songs.toLocaleString("en-IN")} ${songs === 1 ? "is" : "are"} from ${film}`,
+  in: (songs: number, language: string) => `${songs.toLocaleString("en-IN")} ${songs === 1 ? "is" : "are"} in ${language}`,
+  oldest: (year: number) => `the oldest is from ${year}`,
+  friend: (songs: number, told: string[]) => (told.length ? `Of my ${songs.toLocaleString("en-IN")} songs, ${[told.slice(0, -1).join(", "), told.at(-1)].filter(Boolean).join(" and ")}. And yours?` : `${songs.toLocaleString("en-IN")} songs stand on my street. And on yours?`),
+
+  /** The way to it from the Library */
+  door: "The singers, films and years that you come back to",
+
+  here: "All of this was worked out on your phone. Nothing is sent.",
+} as const;
+
 // ===== settings: src/pages/settings.tsx, about.tsx, app-privacy.tsx, licences.tsx. What the page Privacy says is in src/privacy-text.ts =====
 
 /** "3 liked songs". one: the words for a single one */

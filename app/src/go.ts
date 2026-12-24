@@ -5,9 +5,10 @@ import type { From, Key } from "./contracts.ts";
 import type { Asked } from "./shared.ts";
 
 /** What a list shows, as the address of the page has it */
-type ListOf = { singer?: string; film?: string; of?: string; language?: string; best?: string; chart?: string };
+type ListOf = { singer?: string; film?: string; of?: string; language?: string; best?: string; chart?: string; /** Of a mix */ number?: string };
 
-const nameOf = (path: string, { singer, film, of, language, best, chart }: ListOf) => (path === "/list" ? JSON.stringify([singer, film, of, language, best, chart]) : path);
+const nameOf = (path: string, { singer, film, of, language, best, chart, number }: ListOf) =>
+  (path === "/list" ? JSON.stringify([singer, film, of, language, best, chart]) : path === "/mix" ? `mix ${number}` : path);
 
 /** These lie over the tabs. A page that opened from there would bring a second set of tabs with it, so they close first */
 const OVER = ["/player", "/welcome"];
@@ -35,7 +36,7 @@ export function useHere(): void {
 }
 
 /** Two quick taps on a slow phone open one page, not two of the same, also when both land before the page is drawn */
-function open(pathname: "/song/[id]" | "/artist-song/[id]" | "/list", params: ListOf & { id?: string; from?: From }): void {
+function open(pathname: "/song/[id]" | "/artist-song/[id]" | "/list" | "/mix", params: ListOf & { id?: string; from?: From }): void {
   if (over) router.back();
   over = false; // known at once, or a second tap would go back once more
   const name = nameOf(pathname.replace("[id]", params.id ?? ""), params);
@@ -61,6 +62,11 @@ export function openList(asked: Extract<Asked, { singer: string } | { film: stri
   if ("of" in asked) open("/list", { film: asked.film, of: String(asked.of) });
   else if ("best" in asked) open("/list", { best: bestOf(asked.best.language, asked.best.decade) });
   else open("/list", "chart" in asked ? { chart: "india" } : asked);
+}
+
+/** One of the mixes of today, from 1 */
+export function openMix(number: number): void {
+  open("/mix", { number: String(number) });
 }
 
 /** The search box of Home: the tab Search, with an empty box and the keyboard open. Whatever lay over that page goes, so Back leads Home again */
