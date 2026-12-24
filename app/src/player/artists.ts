@@ -11,5 +11,6 @@ export class PhoneArtists implements Artists {
   of(_key: Key): ArtistSong | undefined { return undefined; }
   kept(song: ArtistSong): Kept { return { key: `o:${song.id}`, title: song.title, singers: song.artists, film: "", year: song.year, language: song.language }; }
   cover(_song: ArtistSong): string { return ""; }
+  sound(_song: ArtistSong, _small: boolean): string { return ""; }
   watch(_tell: () => void): () => void { return () => {}; }
 }
