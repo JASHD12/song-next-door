@@ -41,7 +41,10 @@ export function PlayerPage() {
 
 /** Nothing was started yet, or the song that was on has left the catalogue */
 function Nothing() {
-  useEffect(close, []);
+  useEffect(() => {
+    const ready = setTimeout(close, 0); // a link can lead here before the router knows where Back goes
+    return () => clearTimeout(ready);
+  }, []);
   return null;
 }
 
@@ -100,8 +103,8 @@ function House({ now }: { now: Playing }) {
                     <Text maxFontSizeMultiplier={GROW} style={{ color: theme.onWall, fontSize: 18, lineHeight: 24, textDecorationLine: "underline" }}>{by}</Text>
                   </Pressable>
                   {now.error !== "" && (
-                    <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ gap: 10, marginBottom: 4, padding: 12, borderRadius: ROUND, backgroundColor: theme.card }}>
-                      <Body>{now.error}</Body>
+                    <View style={{ gap: 10, marginBottom: 4, padding: 12, borderRadius: ROUND, backgroundColor: theme.card }}>
+                      <Body accessibilityRole="alert" accessibilityLiveRegion="polite">{now.error}</Body>
                       <Button label={WORDS.tryAgain} onPress={() => player.retry()} />
                     </View>
                   )}
