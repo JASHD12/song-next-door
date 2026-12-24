@@ -70,7 +70,7 @@ export function Suggestions({ page, lib, own, list }: { page: Page; lib: Library
         {state === "failed" ? (
           <div class="notice" role="alert">
             <p>Could not load songs that fit.</p>
-            <button type="button" class="button strong" onClick={load}>Try again</button>
+            <button type="button" class="button strong" onClick={() => { place.current = { at: "fits" }; load(); }}>Try again</button>
           </div>
         ) : state !== "open" ? <p class="notice" role="status">Looking for songs that fit…</p> : !shown.length ? <p class="notice">That is all we know for this list.</p> : (
           <ul>

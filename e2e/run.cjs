@@ -1373,15 +1373,17 @@ async function fullSongTests() {
     const inList = (name, nth) => upNext(page).locator("li").nth(nth).getByRole("button", { name });
     const step = (name) => tap(dock(page).getByRole("button", { name, exact: true }));
     const focus = () => page.evaluate(() => document.activeElement.textContent);
+    /** The button that has the reading position, and its song */
+    const button = () => page.evaluate(() => [document.activeElement.ariaLabel, document.activeElement.closest("li")?.querySelector(".name").textContent]);
     await step("Up next");
     assert.equal(await focus(), "Up next");
     await list([c, a, b]);
     await tap(inList("Up", 1));
     await list([a, c, b]);
-    assert((await focus()).startsWith(a.name), "the reading position did not stay with the song");
+    assert.deepEqual(await button(), ["Up", a.name], "the reading position did not stay with the song and its button");
     await tap(inList("Remove", 1));
     await list([a, b]);
-    assert((await focus()).startsWith(b.name));
+    assert.deepEqual(await button(), ["Remove", b.name]);
 
     await step("Next");
     await plays(page, a);
@@ -1892,7 +1894,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong"];
+const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, build, otherBuild, asBuilt, sleep,

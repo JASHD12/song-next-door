@@ -240,11 +240,6 @@ export class Listening {
 
   // Each part of the site adds its methods and fields between the two lines with its own name.
 
-  // <wmine>
-
-  // </wmine>
-
-  // <wplay>
   /** Those of these songs that can play here, in the same order. */
   able(rows: readonly number[]): number[] {
     return rows.filter((row) => this.videoOf(row));
@@ -280,9 +275,7 @@ export class Listening {
   get now(): number | null {
     return this.news === "playing" ? this.row : null;
   }
-  // </wplay>
 
-  // <wradio>
   /** The radio that is on. Our picks come from it, until the visitor plays something else or closes the dock */
   radio: OnAir | null = null;
 
@@ -319,9 +312,7 @@ export class Listening {
   private get keeps(): boolean {
     return this.radio !== null || this.mine.keep;
   }
-  // </wradio>
 
-  // <wsleep>
   /** The sleep timer. It lasts as long as the dock */
   readonly timer = new Timer(() => this.host.tell(), () => this.sleep());
 
@@ -342,17 +333,13 @@ export class Listening {
     if (this.video?.over) void this.on(this.queue.repeat !== "one");
     else this.video?.resume();
   }
-  // </wsleep>
 
-  // <wkeys>
   /** Pauses the song, or goes on with it where it was. Not when it failed, or when nothing is left to play: then a pause would mean nothing. */
   toggle(): void {
     if (this.news === "asleep") this.wake();
     else if (this.open && !this.asks && TOGGLES.has(this.news)) this.video?.toggle();
   }
-  // </wkeys>
 
-  // <wresume>
   /** The queue of an earlier visit goes on, with the song at which it stood. */
   goOn(queue: Q.Queue): void {
     if (!this.open) this.from = document.activeElement;
@@ -360,7 +347,6 @@ export class Listening {
     this.radio = null;
     this.go(queue);
   }
-  // </wresume>
 
   /** Plays the song at which this queue stands. */
   private go(queue: Q.Queue): void {

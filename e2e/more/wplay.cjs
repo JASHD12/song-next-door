@@ -24,6 +24,8 @@ module.exports = async (kit) => {
   /** The songs in the list that say "Playing now" */
   const marked = (page) => page.locator(".lines li").filter({ hasText: "Playing now" }).locator(".name").allInnerTexts();
   const focus = (page) => page.evaluate(() => document.activeElement.textContent);
+  /** The button in "Up next" that has the reading position, and its song */
+  const stands = (page) => page.evaluate(() => [document.activeElement.ariaLabel, document.activeElement.closest("li")?.querySelector(".name").textContent]);
 
   await test(39, "a whole list plays in its order after the notice, without the songs that have no video, says which song plays, and nothing moves", async ({ page, calls, tubes, tap, base }) => {
     let come;
@@ -176,10 +178,10 @@ module.exports = async (kit) => {
 
     // The last song that is drawn moves down: it stays in sight, and the reading position with it.
     await tap(lines.nth(59).getByRole("button", { name: "Down" }));
-    assert((await focus(page)).startsWith(songs[60].name));
+    assert.deepEqual(await stands(page), ["Down", songs[60].name]);
     assert.deepEqual((await queued(page)).slice(58), names([songs[59], songs[61], songs[60]]));
     await tap(lines.first().getByRole("button", { name: "Down" }));
-    assert((await focus(page)).startsWith(songs[1].name));
+    assert.deepEqual(await stands(page), ["Down", songs[1].name]);
     assert.deepEqual((await queued(page)).slice(0, 3), names([songs[2], songs[1], songs[3]]));
 
     const before = await queued(page);

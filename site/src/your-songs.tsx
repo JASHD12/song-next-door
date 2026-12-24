@@ -12,6 +12,7 @@ import { NAME_OF, songs } from "./saved-songs.tsx";
 import { sign } from "./sign.ts";
 import { ROOM } from "./song.tsx";
 import { Door, Start } from "./start.tsx";
+import { useStay } from "./stay.ts";
 import { COLOURS } from "./wall.ts";
 
 /** The other pages about the visitor's songs. The first one needs songs */
@@ -25,6 +26,7 @@ export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: O
   usePlace(page);
   /** What a tap has done, when the page is another one afterwards */
   const [says, say] = useState("");
+  const place = useStay();
   const { likes, lately, lists } = own.mine;
   const filled = likes.length + lately.length + lists.length > 0;
   const beginning = useMemo(() => (filled ? null : page.beginning()), [filled]);
@@ -39,8 +41,9 @@ export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: O
         <div class="board">
           <h1 id="title" tabIndex={-1}>{NAME_OF.songs}</h1>
           <p class="told" role="status">{says}</p>
-          <p>{!filled ? "Your house is ready, but still empty. Like a song, and it moves in." : own.stored ? "Only on this device. Nobody else sees them." : own.refused ? "Your browser does not let us keep them. They go when you close this page." : "They go when you close this page."}</p>
-          {filled && !own.stored && !own.refused && <button type="button" class="button" onClick={() => own.answer(true)}>Keep them on this device</button>}
+          {/* It gets the reading position after "Keep them", and so it is read aloud */}
+          <p id="where" tabIndex={-1}>{!filled ? "Your house is ready, but still empty. Like a song, and it moves in." : own.stored ? "Only on this device. Nobody else sees them." : own.refused ? "Your browser does not let us keep them. They go when you close this page." : "They go when you close this page."}</p>
+          {filled && !own.stored && !own.refused && <button type="button" class="button" onClick={() => { place.current = { at: "where" }; own.answer(true); }}>Keep them on this device</button>}
         </div>
         {filled ? (
           <ul class="houses pair">
