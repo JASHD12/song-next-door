@@ -155,6 +155,33 @@ const agree = (page, tap) => tap(dock(page).getByRole("button", { name: "Play, a
 /** Waits until this song plays in the dock. */
 const plays = (page, { id }) => page.waitForFunction((video) => window.played?.at(-1) === video && window.tube.video === video, videoOf(id));
 /** YouTube's rules: at least 200 by 200 pixels, all of it in the window, and nothing in front of it. */
+/** The pretend list: every fifth song has no video, except those that the tests play */
+const hasVideo = (row) => row % 5 !== 4 || [KESARIYA, TUM_HI_HO].includes(file.songs[row][0]);
+const upNext = (page) => page.getByRole("dialog", { name: "Up next" });
+/** The titles in "Up next" and the reasons of those that are our picks. */
+const coming = (page) => upNext(page).locator("li").evaluateAll((all) => all.map((li) => ({ name: li.querySelector(".name").textContent, why: li.querySelector(".why")?.textContent ?? "" })));
+/** The next `count` cards whose song has a video are added to the queue. Returns the songs. */
+async function lineUp(page, tap, count) {
+  const songs = [];
+  while (songs.length < count) {
+    const seen = await dealt(page);
+    for (const id of seen.slice(0, 5)) {
+      const card = cards(page).filter({ has: page.locator(`[id="${id}"]`) });
+      if (songs.length === count || !(await full(card).count())) continue;
+      await otherApps(card).dispatchEvent("click");
+      await tap(panel(page).getByRole("button", { name: "Add to the queue" }));
+      await panel(page).getByRole("status").filter({ hasText: /./ }).waitFor();
+      await page.keyboard.press("Escape");
+      await panel(page).waitFor({ state: "detached" });
+      songs.push(songAt(Number(id.replace("song-", ""))));
+    }
+    if (songs.length < count) {
+      await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
+      await dealt(page, seen);
+    }
+  }
+  return songs;
+}
 const inSight = async (page, what) => {
   const { box, high, over } = await page.evaluate(() => {
     const frame = document.querySelector(".dock iframe");
@@ -767,7 +794,20 @@ async function fullSongTests() {
       await results(page).nth(4).waitFor();
       await inSight(page, `${what}, results`);
       await search(page).fill("");
-      for (const part of [board(page), dock(page)]) {
+      const small = (await dock(page).getAttribute("class")).includes("small");
+      const buttons = await dock(page).locator(".choices .button").allInnerTexts();
+      assert.deepEqual(buttons, small ? ["Next"] : ["Back", "Next", "Up next", "More"]);
+      if (!small) {
+        const button = dock(page).getByRole("button", { name: "Up next" });
+        await tap(button);
+        await upNext(page).locator("li").nth(4).waitFor();
+        await inSight(page, `${what}, Up next`);
+        const [above, under] = await Promise.all([upNext(page).boundingBox(), dock(page).boundingBox()]);
+        assert(above.y >= 0 && above.y + above.height <= under.y, `${what}: "Up next" does not end above the dock`);
+        await tap(button); // the same button closes it
+        await upNext(page).waitFor({ state: "detached" });
+      }
+      for (const part of small ? [board(page)] : [board(page), dock(page)]) {
         await tap(otherApps(part));
         await panel(page).waitFor();
         assert.equal(await panel(page).evaluate((d) => d.contains(document.activeElement)), true, "the reading position is not in the panel");
@@ -941,6 +981,184 @@ async function fullSongTests() {
     await panel(page).getByRole("link", { name: "Spotify" }).waitFor();
     assert.deepEqual(tubes, []);
   });
+
+  await test(28, "five songs of the visitor play in order, then our picks, each with its reason, none twice, and the page does not move", async ({ page, tap }) => {
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await dealt(page);
+    const [first] = await songsHere(page);
+    await tap(full(board(page)));
+    await agree(page, tap);
+    await plays(page, first);
+    const own = [first, ...await lineUp(page, tap, 4)];
+    await tap(dock(page).getByRole("button", { name: "Up next" }));
+    await upNext(page).waitFor();
+    assert.deepEqual(await coming(page), own.slice(1).map(({ name }) => ({ name, why: "" })).concat((await coming(page)).slice(4)));
+    const before = await places(page, LASTING);
+    const names = own.map(({ name }) => name);
+    for (const song of own.slice(1)) {
+      await page.evaluate(() => window.tube.end());
+      await plays(page, song);
+    }
+    // From here on it is our turn.
+    for (let i = 0; i < 12; i++) {
+      await upNext(page).locator("li").first().waitFor();
+      const [next] = await coming(page);
+      assert.match(next.why, REASON);
+      const because = /^Often played with (.+)$/.exec(next.why)?.[1];
+      if (because) assert(names.includes(because), `"${next.why}": that song was not heard`);
+      const count = await page.evaluate(() => { window.tube.end(); return window.played.length; });
+      await page.waitForFunction((n) => window.played.length > n, count);
+      assert.equal(await dock(page).locator(".line .name").innerText(), next.name);
+      names.push(next.name);
+    }
+    const played = await page.evaluate(() => window.played);
+    assert.deepEqual([played.length, new Set(played).size], [17, 17]);
+    const songs = played.map((video) => file.songs.findIndex(([id]) => videoOf(id) === video));
+    assert(songs.every((row) => hasVideo(row)), "a song without a video was chosen");
+    assert.deepEqual(songs.map((row) => file.songs[row][1]), names);
+    unmoved(before, await places(page, LASTING));
+    assert.equal(await songOf(page), String(TUM_HI_HO));
+    assert.equal(await page.evaluate(() => window.tubes), 1);
+  });
+
+  await test(29, "Back, Next, Up, Remove, Play next, Shuffle, Repeat, and a tap on a song in the list", async ({ page, tap }) => {
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await dealt(page);
+    const [first] = await songsHere(page);
+    await tap(full(board(page)));
+    await tap(dock(page).getByRole("button", { name: "Play only this song" }));
+    await plays(page, first);
+    const [a, b, c] = await lineUp(page, tap, 3);
+    // The last one again, with "Play next": it moves to the front, and stands there only once.
+    await otherApps(cards(page).filter({ has: page.getByRole("heading", { name: c.name, exact: true }) })).dispatchEvent("click");
+    await tap(panel(page).getByRole("button", { name: "Play next" }));
+    await panel(page).getByRole("status").filter({ hasText: "It plays after this song." }).waitFor();
+    await page.keyboard.press("Escape");
+    await panel(page).waitFor({ state: "detached" });
+    const list = async (songs) => assert.deepEqual((await coming(page)).map(({ name }) => name), songs.map(({ name }) => name));
+    const inList = (name, nth) => upNext(page).locator("li").nth(nth).getByRole("button", { name });
+    const step = (name) => tap(dock(page).getByRole("button", { name, exact: true }));
+    const focus = () => page.evaluate(() => document.activeElement.textContent);
+    await step("Up next");
+    assert.equal(await focus(), "Up next");
+    await list([c, a, b]);
+    await tap(inList("Up", 1));
+    await list([a, c, b]);
+    assert((await focus()).startsWith(a.name), "the reading position did not stay with the song");
+    await tap(inList("Remove", 1));
+    await list([a, b]);
+    assert((await focus()).startsWith(b.name));
+
+    await step("Next");
+    await plays(page, a);
+    await list([b]);
+    await step("Back");
+    await plays(page, first);
+    await list([a, b]);
+    // Later in a song Back begins it again.
+    await step("Next");
+    await plays(page, a);
+    const count = await page.evaluate(() => { window.tube.at = 40; return window.played.length; });
+    await step("Back");
+    await page.waitForFunction((n) => window.tube.at === 0 && window.played.length === n + 1, count);
+    await plays(page, a);
+
+    // Repeat: all songs, then this song, then off.
+    await tap(upNext(page).getByRole("button", { name: "Repeat: off" }));
+    await page.evaluate(() => window.tube.end());
+    await plays(page, b);
+    await page.evaluate(() => window.tube.end());
+    await plays(page, first);
+    await tap(upNext(page).getByRole("button", { name: "Repeat: all songs" }));
+    await page.evaluate(() => { window.tube.at = 200; window.tube.end(); });
+    await page.waitForFunction(() => window.tube.at === 0);
+    await plays(page, first);
+    await tap(upNext(page).getByRole("button", { name: "Repeat: this song" }));
+    await upNext(page).getByRole("button", { name: "Repeat: off" }).waitFor();
+
+    // A tap on a song plays it, and the others stay.
+    await tap(upNext(page).locator("li .line").nth(1));
+    await plays(page, b);
+    await list([a]);
+    // Shuffle: the same songs. There is none with fewer than two.
+    assert.equal(await upNext(page).getByRole("button", { name: "Shuffle" }).count(), 0);
+    await page.keyboard.press("Escape");
+    await upNext(page).waitFor({ state: "detached" });
+    assert.equal(await dock(page).getByRole("button", { name: "Up next" }).evaluate((e) => e === document.activeElement), true, "the reading position was lost");
+    await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
+    await dealt(page);
+    await lineUp(page, tap, 2);
+    await step("Up next");
+    const names = (await coming(page)).map(({ name }) => name).sort();
+    await tap(upNext(page).getByRole("button", { name: "Shuffle" }));
+    assert.deepEqual((await coming(page)).map(({ name }) => name).sort(), names);
+    // The visitor said "only this song": after their own songs it is over, until they want more.
+    for (const _ of names) {
+      const n = await page.evaluate(() => { window.tube.end(); return window.played.length; });
+      await page.waitForFunction((x) => window.played.length > x, n);
+    }
+    assert.deepEqual(await coming(page), []);
+    const n = await page.evaluate(() => { window.tube.end(); return window.played.length; });
+    await dock(page).getByRole("alert").filter({ hasText: "That was the last song." }).waitFor();
+    await inSight(page, "after the last song");
+    await tap(dock(page).getByRole("button", { name: "Keep playing" }));
+    await page.waitForFunction((x) => window.played.length > x, n);
+    assert.equal(await upNext(page).getByRole("switch", { name: "Keep playing similar songs" }).getAttribute("aria-checked"), "true");
+    await upNext(page).locator("li").nth(3).waitFor();
+    await tap(upNext(page).getByRole("switch"));
+    assert.deepEqual(await coming(page), []);
+  });
+
+  await test(30, "while nobody looks at the page the next song waits, and begins when they are back", async ({ page, tap }) => {
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await dealt(page);
+    await tap(full(board(page)));
+    await agree(page, tap);
+    await page.waitForFunction(() => window.played?.length === 1);
+    const look = (hidden) => page.evaluate((h) => {
+      Object.defineProperty(document, "hidden", { configurable: true, value: h });
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: h ? "hidden" : "visible" });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+    await look(true);
+    await page.evaluate(() => window.tube.end());
+    await sleep(400);
+    assert.equal(await page.evaluate(() => window.played.length), 1, "a song began while the page was hidden");
+    await look(false);
+    await page.waitForFunction(() => window.played.length === 2);
+    await look(true);
+    await look(false);
+    await sleep(200);
+    assert.equal(await page.evaluate(() => window.played.length), 2, "coming back must not skip a song");
+  });
+
+  await test("30b", "a song that cannot play is passed over, and after three in a row we stop", async ({ page, tap }) => {
+    await page.clock.install();
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await dealt(page);
+    await tap(full(board(page)));
+    await agree(page, tap);
+    await page.waitForFunction(() => window.played?.length === 1);
+    const word = (text) => dock(page).getByRole("alert").filter({ hasText: text }).waitFor();
+    const name = () => dock(page).locator(".line .name").innerText();
+    await page.evaluate(() => { window.fail = 150; window.tube.end(); });
+    const names = [];
+    for (const text of ["The next song comes in a moment.", "The next song comes in a moment.", "YouTube could not play three songs in a row."]) {
+      await page.clock.runFor(100);
+      await word(text);
+      await inSight(page, text);
+      names.push(await name());
+      await page.clock.runFor(4000);
+    }
+    assert.equal(new Set(names).size, 3);
+    assert.equal(await name(), names[2], "it must stop after three");
+    // The visitor can go on. A song that plays makes an end of the counting.
+    await page.evaluate(() => { window.fail = 0; });
+    await tap(dock(page).getByRole("button", { name: "Next", exact: true }));
+    await page.clock.runFor(100);
+    await page.waitForFunction(() => window.played.length === 2);
+    assert.equal(await dock(page).getByRole("alert").count(), 0);
+  });
 }
 
 /** Runs SQL in the local database and returns the rows. */
@@ -1079,6 +1297,9 @@ async function wholeSiteTests() {
       await fine(`dock, ${colorScheme}`);
       await tap(otherApps(dock(page)));
       await fine(`panel above the dock, ${colorScheme}`);
+      await tap(dock(page).getByRole("button", { name: "Up next" }));
+      await upNext(page).locator("li").nth(4).waitFor();
+      await fine(`Up next, ${colorScheme}`);
       for (const [address, heading] of PAGES) {
         await page.goto(base + address);
         assert.equal(await title(page).innerText(), heading);
@@ -1161,7 +1382,7 @@ async function main() {
   const { version } = JSON.parse(readFileSync(path.join(dist, "data/version.json"), "utf8"));
   file = JSON.parse(readFileSync(path.join(dist, "data", String(version), "songs.json"), "utf8"));
   // A pretend list, whatever the owner's own one is: every fifth song has no video, except those that the tests play
-  const list = { version, made: new Date().toISOString().slice(0, 10), videos: file.songs.map(([id], row) => (row % 5 === 4 && id !== KESARIYA && id !== TUM_HI_HO ? "" : videoOf(id))) };
+  const list = { version, made: new Date().toISOString().slice(0, 10), videos: file.songs.map(([id], row) => (hasVideo(row) ? videoOf(id) : "")) };
   writeFileSync(path.join(dist, "data/videos.json"), JSON.stringify(list));
   execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", store], { cwd: root, env, stdio: "pipe" });
   server = spawn(process.execPath, [...wrangler, "dev", "--assets", dist, "--persist-to", store, "--port", port, "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", detached: true });

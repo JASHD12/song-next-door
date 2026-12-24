@@ -167,7 +167,23 @@ li + li > .line { border-top: 1px solid var(--line); }
 .panel ul { display: grid; gap: .5rem; margin-top: 1rem; }
 .panel li .button { display: flex; align-items: center; justify-content: center; min-height: 3.25rem; background: var(--strong); color: var(--on-strong); border-color: var(--on-strong); font-size: 1.1rem; text-decoration: none; }
 .panel .hint { margin-block: .75rem 1rem; }
-.panel div > .button { width: 100%; }
+.panel .wide { width: 100%; }
+.panel .choices { margin-top: 1rem; }
+.panel .choices .button { flex: auto; }
+/* Up next */
+.queue .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.queue h2 { font-size: 1.6rem; }
+.queue .choices { margin-top: .25rem; }
+.queue .hint { margin-block: 1rem 0; }
+.queue ol { list-style: none; margin: .75rem -.6rem 0; padding: 0; }
+.queue li { display: flex; align-items: center; gap: .4rem; border-top: 1px solid var(--line); }
+.queue .line { flex: 1; min-width: 0; padding-inline: .6rem .2rem; border: 0; overflow-wrap: anywhere; }
+.queue li .button { flex: none; min-height: 2.75rem; padding-inline: .6rem; background: var(--card); color: var(--ink); border-color: var(--edge); font-size: .95rem; }
+.why { display: block; margin-top: .15rem; font-size: .92rem; font-weight: 600; }
+.check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 600; cursor: pointer; }
+.box { display: grid; width: 1.6rem; height: 1.6rem; border: 2px solid currentcolor; border-radius: .3rem; }
+[aria-checked="true"] .box { background: var(--strong); color: var(--on-strong); }
+[aria-checked="true"] .box::after { content: ""; background: currentcolor; clip-path: polygon(17% 48%, 40% 68%, 80% 20%, 92% 31%, 41% 90%, 6% 60%); }
 
 /* While YouTube's player is open, the panel stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
 .panel.beside { position: fixed; z-index: 3; inset: auto 0 calc(var(--dock) + .5rem); max-height: calc(100dvh - var(--dock) - 1rem); overflow-y: auto; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25); }
@@ -196,9 +212,18 @@ li + li > .line { border-top: 1px solid var(--line); }
 .small .tools, .small .choices { flex-wrap: nowrap; gap: .35rem; padding: 0 .35rem .35rem; }
 .small .line { padding: .35rem .35rem 0; align-self: start; }
 .small .line .name { white-space: normal; }
-.small .button { flex: 1; padding-inline: .2rem; font-size: .85rem; }
+.small .tools .button, .dock.small .choices .button { flex: 1; padding-inline: .2rem; font-size: .85rem; }
 .small .source { flex: 1; justify-content: center; margin: 0; }
 .small .source span { position: absolute; clip-path: inset(50%); } /* there is only room for the picture; screen readers still read the word */
+@media (max-width: 25.99rem) {
+  .dock .choices .button { padding-inline: .5rem; }
+  .source span { position: absolute; clip-path: inset(50%); }
+}
+@media (max-width: 22rem) {
+  .dock .choices { gap: .35rem; }
+  .dock.small { grid-template-columns: 200px minmax(0, 1fr); }
+  .small .screen { width: 200px; }
+}
 /* What the visitor reads before the first song */
 .ask { grid-column: 1 / -1; max-height: calc(100dvh - 3px); overflow-y: auto; padding: 1rem .75rem .75rem; }
 .ask h2 { margin: 0 0 .5rem; font-size: 1.4rem; }
@@ -221,8 +246,8 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 /* Room for the player beside the page */
 @media (min-width: 44rem) {
   .dock { inset: auto 1rem 1rem auto; width: calc(480px + 6px); border: 3px solid var(--edge); border-radius: .5rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25); }
-  .dock.small { width: calc(240px + 11rem); }
-  .panel.beside { right: 0; }
+  .dock.small { width: calc(240px + 23rem); }
+  .panel.beside { left: auto; right: 1rem; margin: 0; width: calc(480px + 6px); }
 }
 
 /* Very small phones: clip button and badge still stand side by side, in the room that is kept for them */

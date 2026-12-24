@@ -4,6 +4,8 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 
 - 2026-12-24, step 8: the build decides by itself if full songs are in: only with a list of videos that is less than 30 days old (`listed` in `vite.config.ts`). So the plain pages never promise what the site cannot do, whichever deploy command the owner uses. The browser tests make their own build with `VITE_FULL=on`.
 - 2026-12-24, step 8: YouTube wants playing to be "clearly and unequivocally identifiable as a YouTube action", Apple forbids advertising others next to its covers. Decided: the button on a card says only "Play full song"; the dock, where nothing of Apple's stands, says YouTube.
+- 2026-12-24, step 10: assumed: 30 seconds for a skip, 5 seconds for Back, 5 picks at a time. Spotify and YouTube Music do something similar, but nobody has measured what fits here.
+- 2026-12-24, step 10: a full song that is heard or passed over changes our picks, but is not sent to our server. The Privacy page need not name it, and `npm run report` does not show it.
 - 2026-12-24, step 9: tried by hand with the real YouTube in Chromium at 360 and 1280 pixels: the player comes after the notice, plays, changes to a second song without a new player, and a video that does not exist is told. Not tried: a real phone, an iPhone, playing from India.
 - 2026-12-24, step 9: a video that does not exist gives error 150 ("the owner does not allow it"), not 100. So all errors have one text.
 - 2026-12-24, step 9: `site/public/_headers` allows YouTube's script and frame even in a build without full songs. Test 22 proves that such a build never calls them.
@@ -28,6 +30,8 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-23, step 1: this machine must not call anything but npm and PyPI, so the local Cloudflare tools ran with `CLOUDFLARE_CF_FETCH_ENABLED=false`, `WRANGLER_SEND_METRICS=false` and `WRANGLER_SEND_ERROR_REPORTS=false`.
 
 ## Reports to the owner
+
+**Step 10, the queue.** Works: after a song the next one comes by itself, first the visitor's own, then our picks with their reasons. "Up next" shows them. Back, Next, Repeat and Shuffle work. Tried with a pretend YouTube; the real one comes at the end of step 13. Not checked: real phones. Next: step 11, the list of videos.
 
 **Step 9, the player.** Works: "Play full song" opens YouTube's player at the bottom of the window. It stays in sight, nothing lies over it, and nothing from Apple is beside it. Tried with the real YouTube in a computer's browser. Not checked: real phones and India. Next: step 10, the queue.
 

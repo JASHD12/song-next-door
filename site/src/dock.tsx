@@ -4,7 +4,6 @@ import type { Library } from "./library.ts";
 import type { Listening } from "./listening.ts";
 import type { Page } from "./page.ts";
 import { SongLine } from "./song.tsx";
-import type { News } from "./video.ts";
 import { factsOf } from "./words.ts";
 
 interface Button { page: Page; row: number; /** The id of the title it belongs to */ described: string }
@@ -25,11 +24,14 @@ export const More = ({ page, row, described }: Button) => (
 );
 
 /** What to say when no song plays. */
-const TROUBLE: Partial<Record<News, string>> = {
+const TROUBLE: Partial<Record<Listening["news"], string>> = {
   blocked: "Tap the play button in the video.",
   slow: "The song has not started yet. Tap the play button in the video, or try again.",
   away: "YouTube cannot be reached.",
   failed: "YouTube cannot play this video here.",
+  passing: "YouTube cannot play this video here. The next song comes in a moment.",
+  stopped: "YouTube could not play three songs in a row. Please choose another one.",
+  over: "That was the last song.",
 };
 
 /** Follows a media query. */
@@ -80,14 +82,17 @@ export function Dock({ page, lib, listening, row }: Props) {
   // Low windows: a phone on its side, or with its keyboard open
   const low = useMedia("(max-height: 31.25rem)");
   const narrow = useMedia("(max-width: 43.99rem)");
-  const trouble = TROUBLE[news as News];
+  const small = low || (narrow && mine.small);
+  const few = small && narrow; // room for the most important buttons only
+  const trouble = TROUBLE[news];
   if (asks) return <section class="dock" aria-label="Full songs" ref={box}><Notice listening={listening} close={() => page.closeDock()} /></section>;
   return (
-    <section class={`dock ${low || (narrow && mine.small) ? "small" : ""}`} aria-label="Full songs" ref={box}>
+    <section class={`dock ${small ? "small" : ""}`} aria-label="Full songs" ref={box}>
       {trouble && (
         <div class="word">
           <p role="alert">{trouble}</p>
           {(news === "slow" || news === "away") && <button type="button" class="button" onClick={() => { if (room.current) listening.show(room.current); }}>Try again</button>}
+          {news === "over" && !mine.keep && <button type="button" class="button" onClick={() => listening.keep(true)}>Keep playing</button>}
         </div>
       )}
       <button type="button" class="line" ref={name} onClick={() => page.pick(row)}><SongLine lib={lib} row={row} /></button>
@@ -100,7 +105,10 @@ export function Dock({ page, lib, listening, row }: Props) {
         <div class="video" ref={room} />
       </div>
       <div class="choices">
-        <button type="button" class="button" aria-haspopup="dialog" onClick={() => page.open(row)}>More</button>
+        {!few && <button type="button" class="button" onClick={() => listening.back()}>Back</button>}
+        <button type="button" class="button" onClick={() => listening.next()}>Next</button>
+        {!few && <button type="button" class="button" aria-expanded={listening.listed} onClick={() => page.upNext(!listening.listed)}>Up next</button>}
+        {!few && <button type="button" class="button" aria-haspopup="dialog" onClick={() => page.open(page.panel === row ? null : row)}>More</button>}
         <a class="source" href={`https://www.youtube.com/watch?v=${listening.videoOf(row)}`} target="_blank" rel="noopener"><img src="/youtube-icon.svg" width={29} height={20} alt="" /> <span>YouTube</span></a>
       </div>
       <p class="unseen" role="status">{news === "playing" ? `Now playing: ${factsOf(lib, row).title}` : ""}</p>

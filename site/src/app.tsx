@@ -9,6 +9,7 @@ import { Search } from "./search-box.tsx";
 import { FULL, LINE, NAME } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
 import { Start } from "./start.tsx";
+import { UpNext } from "./up-next.tsx";
 import { factsOf } from "./words.ts";
 
 export function App({ page }: { page: Page }) {
@@ -55,6 +56,7 @@ export function App({ page }: { page: Page }) {
         <p>{FULL ? "Free. No login, no adverts of our own." : "Free. No login, no adverts."}</p>
       </footer>
       {lib && page.panel !== null && <Panel key={page.panel} page={page} lib={lib} row={page.panel} />}
+      {lib && listening?.listed && <UpNext page={page} lib={lib} listening={listening} />}
       {lib && listening && listening.row !== null && <Dock page={page} lib={lib} listening={listening} row={listening.row} />}
     </>
   );

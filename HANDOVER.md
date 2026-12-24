@@ -105,7 +105,8 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/src/apple.ts`, `player.ts`, `apps.ts`, `share.ts` | Calls to Apple and their limits; the one clip player; links to other apps; sharing | Built |
 | `site/src/search-box.tsx`, `start.tsx`, `song.tsx`, `cards.tsx`, `apple-parts.tsx`, `panel.tsx`, `words.ts`, `style.css` | How it looks and what it says | Built |
 | `site/src/videos.ts` | Which YouTube video belongs to which song, and until when we may use that | Built |
-| `site/src/video.ts`, `listening.ts`, `dock.tsx` | YouTube's player through its documented script; which song is in the dock; how the dock looks | Built |
+| `site/src/video.ts`, `queue.ts`, `listening.ts` | YouTube's player through its documented script; the queue as plain functions; what happens when a song ends or fails | Built |
+| `site/src/dock.tsx`, `up-next.tsx`, `sheet.tsx` | How the dock and the list "Up next" look; the panel that both "More" and "Up next" use | Built |
 | `site/src/mine.ts` | The one record that stays on the visitor's device | Built |
 | `site/public/youtube-icon.svg` | YouTube's own icon file for small use | Never change or redraw it |
 | `site/about.html`, `privacy.html`, `terms.html`, `404.html`, `tools/pages.ts` | The plain pages. The build puts in contact and address, and the parts about clips and full songs only when these are switched on | Built |
@@ -288,13 +289,26 @@ Three plain pages, `/about`, `/privacy` and `/terms`, with the same header and f
 
 ### 7.9 The dock: full songs
 - **"Play full song"** stands on the song on screen and on every card. Its room is there from the start, because the list of videos comes after the first cards. A song without a video has "Other apps" in its place, which opens the panel.
-- **The dock** is a region at the bottom of the window, outside `<main>`: the song (a tap puts it on screen), Close, the player, More, and the link "YouTube" to the video. Phones: full width, or on request 240 by 200 pixels with the buttons beside it. From 44rem on: a box of 480 by 270 at the bottom right. In windows lower than 500 pixels always the small form.
+- **The dock** is a region at the bottom of the window, outside `<main>`: the song (a tap puts it on screen), Close, the player, Back, Next, Up next, More, and YouTube's icon, which links to the video. Phones: full width, or on request 240 by 200 pixels (200 by 200 on the smallest) with the most important buttons beside it. From 44rem on: a box of 480 by 270 at the bottom right. In windows lower than 500 pixels always the small form.
 - **The notice** comes in the dock before the first song. It says what YouTube sees and links to what the visitor accepts. The answer is kept in `mine.ts`. If its text gets a new meaning, count `NOTICE` up: then everybody is asked again.
 - **While the dock is open** (from the notice on) letters stand in the place of covers, there is no clip and no badge, and Apple is asked nothing. Closing the dock closes the panel too and brings Apple's parts back.
 - **`--dock`** is the height that the dock takes. Search results, the panel and the end of the page stay clear of it.
 - **One player for all songs.** It lives in an element that Preact leaves alone. Never move or draw it anew: the song would begin again.
 - **When no song plays** the dock says why: "Tap the play button in the video." when the phone wants a tap on the player itself (iPhone), "The song has not started yet." after 15 seconds of silence, "YouTube cannot be reached.", or "YouTube cannot play this video here." for every error number. YouTube also reports "the owner does not allow it" for videos that do not exist, so the numbers do not say why.
 - Links to our own pages open in a new tab while the dock is open, because the song would end.
+- `sheet.tsx` is the panel for "More" and "Up next". Beside the player it stands above the dock and leaves the page in use. Without the player it locks the page and fills it.
+
+### 7.10 The queue
+- **`queue.ts`** has plain functions, each of which returns a new queue. **`listening.ts`** connects them with the player and with our picks.
+- The songs heard since the dock opened stay in the queue, for Back and "Repeat: all songs". Closing the dock empties it.
+- **The visitor's own songs come first, our picks after them.** "Play full song" plays at once: own songs to come stay, our picks go, and new ones follow the new song. In "More" of a song while the dock is open: "Play next" and "Add to the queue". A pick of ours that the visitor moves up, or asks for in "More", is from then on their own.
+- **Our picks** are fetched when the last song of the queue begins, five at a time: `picks(shop, visit, skipped, songs of the queue, 60)`, and of these the first five that have a video. Asking only for five runs dry within an hour. They come only with "Keep playing similar songs" on (the first notice asks for that) and with Repeat off.
+- With "Keep playing" off, the visitor's own songs play on. Then: "That was the last song.", with a button to keep playing. Next always brings a song.
+- **What counts:** a song heard to its end is chosen (`choose`), Next within 30 seconds is a skip (`skip`), unless the visitor had chosen or liked that song in this visit. Nothing of this goes to our server.
+- Back begins the song again after 5 seconds, before that it goes to the song before.
+- **A video that fails** is told for 4 seconds, then the next song comes. After three in a row we stop. A song that is to be repeated alone is not passed over.
+- **While the page is hidden no new song begins.** It begins when the visitor is back. YouTube forbids players that go on in the background.
+- "Up next" stands above the dock and changes with every song. The page itself never moves when a song changes.
 
 ## 8. The server
 
@@ -359,7 +373,7 @@ Put the sums in one function without network or files, and test it with made-up 
 
 ## 9. Steps
 
-**Steps 1 to 7 were built on 23 December 2026, steps 8 and 9 on 24 December.** Steps 10 to 13 come next, in this order. The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
+**Steps 1 to 7 were built on 23 December 2026, steps 8 to 10 on 24 December.** Steps 11 to 13 come next, in this order. The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
 
 One step at a time. After each: run `npm run check`, commit locally, and write the owner three lines: what works now, what you did not check, what comes next. If nobody reads along, collect them in `docs/NOTES.md`.
 
@@ -385,17 +399,13 @@ One step at a time. After each: run `npm run check`, commit locally, and write t
 - Never run these three yourself. `docs/OWNER.md` tells the owner how.
 - **README:** what it is, a picture, how it works, how to run it, the measured results with their limits, credits, licence. It says that `data/` is not included and how to make it.
 
-### Steps 10 to 13 in detail
+### Steps 11 to 13 in detail
 
 What is built is described in section 7. Until then, this is the plan that the owner approved.
 
 **9. The player.** Built: section 7.9.
 
-**10. The queue.** `site/src/queue.ts`, plain functions: play, play next, add, remove, move, next, back, repeat (off, this song, all), shuffle.
-- When the visitor's own songs are over: `picks(shop, visit, skipped, heard, 60)`, and of these the first five that have a video. Asking for only five runs dry.
-- A song heard to the end counts as chosen, "Next" within 30 seconds as skipped.
-- "Up next" shows the queue above the dock, with the reason of every pick and the switch "Keep playing". The page itself does not move.
-- A video that fails: say so and go on. After three in a row, stop.
+**10. The queue.** Built: section 7.10.
 
 **11. The list of videos.** `npm run videos` = `tools/videos.ts` (asks YouTube) and `tools/match.ts` (plain functions).
 - First the upload lists of the official channels in `tools/channels.tsv`. Then at most 100 searches a day for the best-known songs still without a video. Only channels of labels and artists and YouTube's own "Topic" channels count: other channels copy a label's title word for word.
@@ -444,8 +454,8 @@ They are in `e2e/run.cjs`, which makes its own build with full songs switched on
 26. Every error of the player is told and does not stop the next song. (26b: so is a start that the phone blocks.)
 27. YouTube does not answer: the page says so, and everything else works. (27b: a list of videos that is too old or belongs to other songs is not used, and nothing moves when the list comes.)
 28. Five songs of the visitor play in order, then our picks, each with its reason, none twice.
-29. Next, Back and Repeat. "Next" within 30 seconds counts as a skip, a song heard to the end as chosen.
-30. While the page is hidden no new song starts. It starts when the page is back.
+29. Back, Next, Up, Remove, "Play next", Shuffle, Repeat, and a tap on a song in "Up next". (`listening.spec.ts` tests that "Next" within 30 seconds counts as a skip and a song heard to the end as chosen.)
+30. While the page is hidden no new song starts. It starts when the page is back. (30b: a song that cannot play is passed over, and after three in a row we stop.)
 31. Likes and lists survive a reload. Nothing is stored before the first like, list or answer (this changes the end of test 10). "Delete everything" does.
 32. A shared list opens for another visitor in the same order. Its name is shown as text, never as page code, and is not in any call to our server.
 33. Where nothing can be stored, everything works until the page is closed.

@@ -1,0 +1,43 @@
+// A panel. While YouTube's player is open it stands above the dock, never over the player, and the rest of the page stays in use.
+// Otherwise it locks the page, and the area behind it is filled completely: no cover of Apple's may show beside another service.
+import type { ComponentChildren } from "preact";
+import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
+
+interface Props { /** Is the dock open? */ beside: boolean; class?: string; labelledby: string; describedby?: string; gone: () => void; children: (close: () => void) => ComponentChildren }
+
+export function Sheet({ beside, class: more = "", labelledby, describedby, gone, children }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => (beside ? dialog.current?.show() : dialog.current?.showModal()), []);
+  // The browser tells us a moment later that the dialog has closed. By then the visitor may have opened the next one: so end once, at once.
+  const ended = useRef(false);
+  const end = () => {
+    if (ended.current) return;
+    ended.current = true;
+    gone();
+  };
+  // The browser gives the reading position back to the button that opened the panel, if the dialog is closed before it goes.
+  const close = () => {
+    dialog.current?.close();
+    end();
+  };
+
+  // What the browser does by itself for a panel that locks the page: Escape and a tap beside it close it.
+  useEffect(() => {
+    if (!beside) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    // The buttons of the dock look after the panel themselves.
+    const tap = (e: Event) => { if (![dialog.current, document.querySelector(".dock")].some((part) => part?.contains(e.target as Node))) close(); };
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", tap);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerdown", tap);
+    };
+  }, []);
+
+  return (
+    <dialog class={`panel ${beside ? "beside" : ""} ${more}`} aria-labelledby={labelledby} aria-describedby={describedby} ref={dialog} onClose={end} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div>{children(close)}</div>
+    </dialog>
+  );
+}

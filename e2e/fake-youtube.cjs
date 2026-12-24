@@ -44,7 +44,8 @@ function script(how) {
       window.played.push(this.video);
     }
     loadVideoById(video) { void this.begin(typeof video === "string" ? video : video.videoId); }
-    seekTo(seconds) { this.at = seconds; this.say(1); }
+    seekTo(seconds) { this.at = seconds; }
+    playVideo() { this.start(); }
     getCurrentTime() { return this.at; }
     destroy() { this.gone = true; this.frame.remove(); }
     // For tests only

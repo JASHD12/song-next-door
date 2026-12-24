@@ -3,6 +3,9 @@
 
 interface Player {
   loadVideoById(video: string): void;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
+  playVideo(): void;
+  getCurrentTime(): number;
   destroy(): void;
 }
 interface Api { Player: new (place: HTMLElement, options: object) => Player }
@@ -60,6 +63,18 @@ export class Video {
     this.patience = setTimeout(() => this.say("slow"), PATIENCE);
     if (this.ready) this.player?.loadVideoById(video);
     else if (!this.player) void this.open();
+  }
+
+  /** The same video from its beginning. */
+  again(): void {
+    if (!this.begun) return this.play(this.video);
+    this.player?.seekTo(0, true);
+    this.player?.playVideo(); // seekTo alone leaves a paused song paused
+  }
+
+  /** How far the song is, in seconds. */
+  get seconds(): number {
+    return this.begun ? (this.player?.getCurrentTime() ?? 0) : 0;
   }
 
   close(): void {

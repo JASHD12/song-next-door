@@ -7,7 +7,7 @@ import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { Player } from "./player.ts";
-import { type Card, NEWEST } from "./rank.ts";
+import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
 import { CLIPS, FULL } from "./settings.ts";
 
 export type View =
@@ -19,6 +19,8 @@ export type View =
 
 export interface Dealt { card: Card; mark: "" | "liked" | "skipped" }
 
+/** So many picks are asked for to find a few with a video. Asking only for a few runs dry within an hour (tried with 200 made-up visitors) */
+const MANY = 60;
 /** How long an unknown number waits for the chart songs of our own server */
 const PATIENCE = 3000;
 
@@ -38,7 +40,13 @@ export class Page {
   readonly apple = CLIPS ? new Apple(() => this.changed()) : null;
   readonly player = CLIPS ? new Player(() => this.changed()) : null;
   /** Full songs in the dock. null when they are switched off: then the page never talks to YouTube */
-  readonly listening = FULL ? new Listening(() => this.changed()) : null;
+  readonly listening = FULL ? new Listening({
+    tell: () => this.changed(),
+    after: (row, without, most) => this.after(row, without, most),
+    heard: (row) => { this.memory = choose(this.memory, row); },
+    // Not a song that the visitor had chosen or liked before: that they go on early does not make it a wrong one.
+    passed: (row) => { if (!this.memory.visit.includes(row)) this.memory = skip(this.memory, row); },
+  }) : null;
   /** Where to look after a change that the visitor asked for. count goes up each time */
   look: { at: "top" | "cards" | "list"; count: number } = { at: "top", count: 0 };
 
@@ -148,6 +156,23 @@ export class Page {
     this.listening.play(row);
   }
 
+  /** Our picks after a full song: the best ones that have a video. */
+  private async after(row: number, without: number[], most: number): Promise<Pick[]> {
+    const { lib, listening } = this;
+    if (!lib || !listening) return [];
+    const { visit } = choose(this.memory, row);
+    await this.files.next(lib, visit.slice(-NEWEST)).catch(() => { /* then popular songs follow */ });
+    return picks(lib.shop, visit, this.memory.skipped, without, MANY).filter((p) => listening.videoOf(p.row)).slice(0, most);
+  }
+
+  /** Opens or closes the list "Up next". */
+  upNext(open: boolean): void {
+    if (!this.listening) return;
+    this.panel = null;
+    this.listening.listed = open;
+    this.changed();
+  }
+
   /** Closes the dock. The covers and clips come back. */
   closeDock(): void {
     this.panel = null; // it has links to other apps, and Apple's covers may not stand beside those
@@ -173,6 +198,7 @@ export class Page {
   open(row: number | null): void {
     this.player?.stop();
     this.panel = row;
+    if (row !== null && this.listening) this.listening.listed = false;
     this.changed();
   }
 
