@@ -12,6 +12,8 @@ module.exports = async (kit) => {
     const { page, base, tap } = v;
     await page.goto(base);
     await ready(page);
+    const cut = await page.locator(".languages a > :only-child").evaluateAll((all) => all.filter((e) => e.getBoundingClientRect().right > e.closest("a").getBoundingClientRect().right - 4).map((e) => e.textContent));
+    assert.deepEqual(cut, [], "a name does not fit on its wall");
     await tap(page.locator(".languages").getByRole("link", { name: "International" }));
     await shows(page, "International songs");
     const songs = await cards(page);
@@ -28,7 +30,7 @@ module.exports = async (kit) => {
     await tap(page.locator(".found button").first());
     await page.waitForURL((url) => url.pathname.endsWith(`-${FOREVER}`));
     await page.waitForFunction(() => document.querySelectorAll('main a[href^="/song/"]').length >= 5);
-    const next = (await cards(page)).filter((id) => id !== FOREVER);
+    const next = [...new Set(await cards(page))].filter((id) => id !== FOREVER);
     assert(next.filter((id) => byId.get(id)[5] === "wo").length >= next.length - 1, next.map((id) => byId.get(id)[1]).join());
   });
 };

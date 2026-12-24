@@ -171,10 +171,10 @@ App content > **Content rating** > Start [14]. It asks for an email address: use
 
 | Subject | Fact | Answer that fits |
 |---|---|---|
-| Bad language | The word "Explicit" stands beside 754 songs (6.0%). About 40 titles have a rough word in them. | Yes, but rare and mild: only in titles |
-| Alcohol, tobacco, drugs | About 83 titles (0.7%) name a drink, smoking or a drug, such as "3 Peg". | Yes, named only. Nothing is shown, sold or praised |
-| Sex | About 45 titles (0.4%) are suggestive. No pictures. | Suggestive words only, rare |
-| Violence, weapons | About 35 titles (0.3%) name a weapon or a fight. One is called "Bin Laden". | Named only, rare |
+| Bad language | The word "Explicit" stands beside 1,150 songs (7.9%). About 50 titles have a rough word in them. | Yes, but rare and mild: only in titles |
+| Alcohol, tobacco, drugs | About 95 titles (0.6%) name a drink, smoking or a drug, such as "3 Peg". | Yes, named only. Nothing is shown, sold or praised |
+| Sex | About 55 titles (0.4%) are suggestive. No pictures. | Suggestive words only, rare |
+| Violence, weapons | About 50 titles (0.3%) name a weapon, a fight or a killing, such as "Kill Bill". One is called "Bin Laden". | Named only, rare |
 | Fear | None. | No |
 | Gambling, also with play money | None. | No |
 | Do users meet, chat or share content with each other? | No. Sharing opens the phone's own share window. | No |
@@ -184,7 +184,7 @@ App content > **Content rating** > Start [14]. It asks for an email address: use
 | Is there content that is not in the package, but loaded later? | Yes: newer song lists and chart songs, again names only. With clips on, also clips and covers. | Yes |
 | Is it news or education? | No. | No |
 
-We could not see the exact questions. The counts come from a search for words in the first 12,000 titles, and from reading the 634 titles that came later. They have a few wrong hits, so say "about". Be honest rather than hopeful: a wrong answer can remove the app, a higher rating cannot. **Do the form again** if clips are switched on or artist songs come.
+We could not see the exact questions. The counts come from a search for words in the first 12,000 titles, from reading the 634 titles that came later, and from a search in the 2,000 international titles. They have a few wrong hits, so say "about". Be honest rather than hopeful: a wrong answer can remove the app, a higher rating cannot. **Do the form again** if clips are switched on or artist songs come.
 
 ---
 

@@ -313,7 +313,7 @@ async function pageTests() {
     await ready(page);
     assert.equal(await houses(page).count(), 6);
     assert.equal(await page.getByRole("link", { name: "Other" }).count(), 0);
-    assert.deepEqual(await page.locator(".languages a > :last-child").allInnerTexts(), ["Hindi", "Tamil", "Punjabi", "Telugu", "Malayalam", "Urdu", "Bengali", "Kannada", "Haryanvi", "Marathi", "English"]);
+    assert.deepEqual(await page.locator(".languages a > :last-child").allInnerTexts(), ["Hindi", "Tamil", "Punjabi", "Telugu", "Malayalam", "Urdu", "Bengali", "Kannada", "Haryanvi", "Marathi", "English", "International"]);
     const tamil = page.getByRole("link", { name: "தமிழ் Tamil", exact: true });
     await tamil.scrollIntoViewIfNeeded();
     const below = await page.evaluate(() => scrollY);

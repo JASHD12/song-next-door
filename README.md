@@ -30,7 +30,7 @@ Apple's charts for India → new songs → added to search and picks
 ```
 
 - **Engine** (`engine/`): two songs are close when many different people play them within five songs of each other. For songs with few listeners, the same film, singers and language help. It learned from 6.6 million plays of Indian songs and 15.9 million of international ones, by 2,382 members of [ListenBrainz](https://listenbrainz.org).
-- **Page** (`site/`): Preact and TypeScript. The build draws a page for each of the 14,634 songs, so that a shared link shows its title and next songs, and something is there before the script. Search forgives spelling and reads Hindi letters. Search and ranking run in the browser and give the same answers as the engine on 1,112 fixed examples (`check/`).
+- **Page** (`site/`): Preact and TypeScript. The build draws a page for each of the 14,634 songs, so that a shared link shows its title and next songs, and something is there before the script. Search forgives spelling and reads Hindi letters. Search and ranking run in the browser and give the same answers as the engine on 1,110 fixed examples (`check/`).
 - **Server** (`worker/`): one small Cloudflare Worker with a database. It stores taps on the five cards, such as Like and Skip, without knowing who sent them, and reads the chart once a day. Without it, search and picks still work.
 
 ## Does it work?
