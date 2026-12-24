@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { asked } from "../src/address.ts";
-import { listLink, readLink, SHARES } from "../src/list-link.ts";
+import { inTurns, listLink, readLink, SHARES } from "../src/list-link.ts";
 import type { SongFile } from "../src/types.ts";
 
 const data = new URL("../public/data/", import.meta.url);
@@ -169,5 +169,32 @@ describe("a link that was not ours, or is not whole", () => {
   it("what somebody wrote behind the link, such as a full stop, does no harm", () => {
     for (const after of [".", ")", ", look!", "\"", "&utm_source=chat", "%20", "…", " 🎉"]) expect(readLink(short + after)?.name, after).toBe("Rain");
     expect(readLink(short.slice(1))?.name).toBe("Rain");
+  });
+});
+
+describe("a shared list and the visitor's own songs in turns", () => {
+  it("begins with what both have, in the friend's order, and goes on in turns", () => {
+    expect(inTurns([1, 2, 3, 4], [9, 3, 8, 1, 7])).toEqual({ both: [1, 3], all: [1, 3, 2, 9, 4, 8, 7] });
+    expect(inTurns([1, 2, 3], [9])).toEqual({ both: [], all: [1, 9, 2, 3] });
+  });
+
+  it("loses no song of the friend, has each song once, and takes no more of the second list than the first one has", () => {
+    for (let i = 0; i < 200; i++) {
+      const [theirs, mine] = [draw(ALL.slice(0, 60), 1 + random(30)), draw(ALL.slice(0, 60), random(50))];
+      const { both, all } = inTurns(theirs, mine);
+      expect(new Set(all).size).toBe(all.length);
+      expect(theirs.every((id) => all.includes(id))).toBe(true);
+      expect(all.slice(0, both.length)).toEqual(theirs.filter((id) => mine.includes(id)));
+      expect(all.length).toBeLessThanOrEqual(2 * theirs.length);
+      // Each side keeps its own order.
+      const rest = all.slice(both.length);
+      expect(rest.filter((id) => theirs.includes(id))).toEqual(theirs.filter((id) => !mine.includes(id)));
+      expect(rest.filter((id) => !theirs.includes(id))).toEqual(mine.filter((id) => !theirs.includes(id)).slice(0, theirs.length));
+    }
+  });
+
+  it("is the list itself when the visitor likes all of it, or nothing", () => {
+    expect(inTurns([1, 2], [])).toEqual({ both: [], all: [1, 2] });
+    expect(inTurns([1, 2], [2, 1])).toEqual({ both: [1, 2], all: [1, 2] });
   });
 });

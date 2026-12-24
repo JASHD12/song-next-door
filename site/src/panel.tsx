@@ -1,4 +1,5 @@
 // The sheet with other apps for a full song. It never shows a cover or a clip: Apple's may not promote another service.
+import { useState } from "preact/hooks";
 import { appLinks } from "./apps.ts";
 import { AddToList } from "./own-list.tsx";
 import type { Page, Shown } from "./page.ts";
@@ -9,6 +10,9 @@ import { ROOM } from "./song.tsx";
 
 export function Panel({ page, song }: { page: Page; song: Shown }) {
   const { title, singers } = song.facts;
+  // "Full song" opens this too if it cannot play here. Then the other apps are what the visitor wants, and stand first.
+  const [here] = useState(() => Boolean(page.listening?.videoOf(song.row)));
+  const lists = page.own && <AddToList page={page} own={page.own} song={song} />;
   return (
     <Sheet beside={page.listening?.open ?? false} class={`c${song.colour}`} labelledby="panel" describedby="searches" gone={() => page.open(null)}>
       {(close) => (
@@ -20,12 +24,13 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
             </div>
           </div>
           {/* Each part that belongs behind ⋯ stands here, above the other apps */}
-          {page.own && <AddToList page={page} own={page.own} song={song} />}
+          {here && lists}
           <Radio page={page} seed={{ song: song.id }} close={close} />
           <ul>
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>
           <p id="searches" class="hint">Each app opens with a search for this song.</p>
+          {!here && lists}
           <button type="button" class="close" onClick={close}>Close</button>
         </>
       )}

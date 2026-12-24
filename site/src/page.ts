@@ -155,7 +155,7 @@ export class Page {
       this.changed();
     });
     const videos = this.listening && this.files.videos(this.lib);
-    await this.follow();
+    await this.follow(cameFromUs());
     if (videos) this.listening?.know(await videos);
   }
 
@@ -259,6 +259,7 @@ export class Page {
     dealt.mark = mark;
     if (!this.early) this.remember(dealt.song.row, mark); // else when the songs are there
     if (mark === "liked") this.own?.like(saved(dealt.song));
+    else this.listening?.drop(dealt.song.row);
     this.tell(mark === "liked" ? "like" : "skip", dealt.song);
     this.changed();
   }
@@ -356,7 +357,29 @@ export class Page {
   // Each part of the site adds its methods between the two lines with its own name, and nothing anywhere else in this file.
 
   // <wmine>
+  /** The visitor has tapped Like for the song on screen */
+  private liking = false;
 
+  /**
+   * Does the page show this song as liked? What is kept on this device shows once the songs are open, because until then the page is the one
+   * that the build has drawn. A tap on the button shows at once.
+   */
+  likes(id: number): boolean {
+    return (this.songs === "open" || this.liking) && Boolean(this.own?.liked(id));
+  }
+
+  /** Likes the song on screen, or takes that back. Our server is not told: it only hears of taps on cards. */
+  likeHere(): void {
+    const { own, view } = this;
+    if (!own || view.at !== "song") return;
+    const { song } = view;
+    // What the visitor sees decides, not what stands in the record: before the songs are open they differ.
+    const on = this.likes(song.id);
+    this.liking = true;
+    if (on) own.unlike(song.id);
+    else own.like(saved(song));
+    this.changed();
+  }
   // </wmine>
 
   // <wyour>
@@ -364,7 +387,11 @@ export class Page {
   // </wyour>
 
   // <wlists>
-
+  /** Goes to another page in the place of this one, which is gone. So the browser's Back does not lead here, but to the page before. */
+  instead(address: string): void {
+    history.replaceState(null, "", address);
+    this.step();
+  }
   // </wlists>
 
   // <wshare>
@@ -556,6 +583,10 @@ export class Page {
     if (this.view.at === "song" && !this.listening?.open) this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
   }
 }
+
+/** Has a link on a page of ours led here? Then it was a tap too: until the songs are loaded, and for a new tab, the browser follows links by itself. */
+const cameFromUs = (): boolean =>
+  document.referrer.startsWith(`${location.origin}/`) && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "navigate";
 
 const pageOf = (lib: Library, row: number): string => {
   const { id, title } = lib.shop.song(row);
