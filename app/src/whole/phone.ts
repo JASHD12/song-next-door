@@ -378,7 +378,7 @@ export class Phone {
   private mock(): void {
     const actual = jest.requireActual;
     const settings = join(HERE, "settings.ts");
-    jest.doMock(settings, () => ({ ...actual<object>(settings), SITE: this.kind.site ?? SITE, PLAYER: this.kind.player === true, SONGS: this.kind.player ? SONGS : "" }));
+    jest.doMock(settings, () => ({ ...actual<object>(settings), SITE: this.kind.site ?? SITE, CLIPS: true /* Site.app decides */, PLAYER: this.kind.player === true, SONGS: this.kind.player ? SONGS : "" }));
     jest.doMock(inside("expo-sqlite", "build/ExpoSQLite.js"), () => ({ __esModule: true, default: this.sqlite?.module }));
     jest.doMock(inside("expo-sqlite", "build/SQLiteDevToolsClient.js"), () => ({ registerDatabaseForDevToolsAsync: async () => {}, unregisterDatabaseForDevToolsAsync: async () => {} }));
     jest.doMock(inside("expo-audio", "build/AudioModule.js"), () => ({ __esModule: true, default: this.speaker.module() }));

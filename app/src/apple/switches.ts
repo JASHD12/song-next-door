@@ -1,8 +1,9 @@
 // The off switch: the website's /app.json says if the app may show Apple's clips, and which of its builds are too old. Section 7.4 of HANDOVER-APP.md.
-// Built in is "off", and nothing of the answer is ever stored.
+// Built in is "off", and nothing of the answer is ever stored. The website only takes away: a build that was made without clips never shows them,
+// because the stores do not allow a server to switch on what their reviewers have not seen.
 import { AppState, Platform } from "react-native";
 import type { Switches } from "../contracts.ts";
-import { BUILD } from "../settings.ts";
+import { BUILD, CLIPS } from "../settings.ts";
 import { call, type OnScreen, Told } from "./tools.ts";
 
 export interface SwitchesNeeds {
@@ -10,6 +11,8 @@ export interface SwitchesNeeds {
   site: string;
   fetch: typeof fetch;
   now: () => number;
+  /** CLIPS of settings.ts: was this build made with clips? */
+  clips?: boolean;
   /** These three are the phone's own. Tests bring others */
   os?: string;
   build?: number;
@@ -35,7 +38,7 @@ export class PhoneSwitches extends Told implements Switches {
     (needs.screen ?? AppState).addEventListener("change", (now) => { if (now === "active") this.look(); });
   }
 
-  get clips(): boolean { return this.yes && this.fresh; }
+  get clips(): boolean { return (this.needs.clips ?? CLIPS) && this.yes && this.fresh; }
 
   /** Less than an hour old. If the clock was set back, nobody knows how old the answer is, and it does not count */
   private get fresh(): boolean {
