@@ -5,6 +5,7 @@ import { myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { inTurns, readLink } from "./list-link.ts";
 import { MOST, type Own, rowsOf, saved } from "./mine.ts";
+import { listName } from "./own-list.tsx";
 import type { Page } from "./page.ts";
 import { PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
@@ -71,7 +72,7 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
   const link = useRef<HTMLAnchorElement>(null);
   const tapped = useRef(false);
   const keep = () => {
-    tapped.current = own.make(mixed ? `${name} and my likes` : name, songs.map(saved)) > 0;
+    tapped.current = own.make(listName(mixed ? `${name} and my likes` : name, lists.map((l) => l.name)), songs.map(saved)) > 0;
     setFull(!tapped.current);
   };
   // The button that was tapped is a link now. The reading position goes there.

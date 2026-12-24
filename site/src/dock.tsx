@@ -1,14 +1,10 @@
 // The dock: YouTube's player at the bottom of the window, always in sight, with nothing in front of it. Rule 12 and section 7.9 of HANDOVER.md.
 // Also the buttons of a song that belong to it.
-import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Listening } from "./listening.ts";
 import type { Page, Shown } from "./page.ts";
-import { coming, type Queue } from "./queue.ts";
-import { leftOf, Moon } from "./sleep.tsx";
-import { Row } from "./song.tsx";
-import { useKept } from "./kept.ts";
-import { shortFacts } from "./words.ts";
+import { coming } from "./queue.ts";
+import { SongLine } from "./song.tsx";
 
 interface Button { page: Page; song: Shown; /** The id of the title it belongs to */ described?: string }
 
@@ -31,18 +27,15 @@ export const More = ({ page, song, described }: Button) => (
 /** While the dock is open: puts the song into the queue. In the room of clip and badge, which are gone then. */
 export function Later({ listening, row, described }: { listening: Listening; row: number; described: string }) {
   const [said, say] = useState("");
-  const box = useRef<HTMLDivElement>(null);
-  // The buttons go when the song begins, and the words when it is over.
-  useKept(box, () => box.current?.querySelector<HTMLElement>("button, p")?.focus());
   if (listening.asks || !listening.videoOf(row)) return null;
-  if (row === listening.row) return <div class="now" ref={box}><p tabIndex={-1}>{TROUBLE[listening.news] ? "In the player" : "Playing now"}</p></div>;
+  if (row === listening.row) return TROUBLE[listening.news] ? null : <p class="now">Playing now</p>;
   const at = coming(listening.queue).filter((e) => e.own).findIndex((e) => e.row === row);
   // Off, but still in reach: a button that vanished would take the reading position with it.
   const button = (done: boolean, before: string, after: string, words: string, tap: () => void) => (
     <button type="button" aria-disabled={done ? "true" : undefined} aria-describedby={described} onClick={() => { if (!done) { tap(); say(words); } }}>{done ? after : before}</button>
   );
   return (
-    <div class="later" ref={box}>
+    <div class="later">
       {button(at === 0, "Play next", "Plays next", "It plays after this song.", () => listening.playNext(row))}
       {button(at >= 0, "Add to queue", "In the queue", "It is the last of your songs now.", () => listening.add(row))}
       <span class="unseen" role="status">{said}</span>
@@ -59,15 +52,7 @@ const TROUBLE: Partial<Record<Listening["news"], string>> = {
   passing: "YouTube cannot play this video here. The next song comes in a moment.",
   stopped: "YouTube could not play three songs in a row. Please choose another one.",
   over: "That was the last song.",
-  asleep: "Good night. The timer has ended.",
 };
-
-/** "3 of 12": where the song stands in the list that plays. "" if it came alone. */
-function placeOf({ songs, at }: Queue): string {
-  const list = songs[at]?.from;
-  const places = list ? songs.flatMap((e, i) => (e.from === list ? [i] : [])) : [];
-  return places.length > 1 ? `${places.indexOf(at) + 1} of ${places.length}` : "";
-}
 
 /** Follows a media query. */
 function useMedia(query: string): boolean {
@@ -120,29 +105,23 @@ export function Dock({ page, listening, song }: { page: Page; listening: Listeni
   const small = low || (narrow && mine.small);
   const few = small && narrow; // room for the most important buttons only
   const trouble = TROUBLE[news];
-  /** What a button of the sentence does. The button goes with the sentence, so the reading position goes to the song. */
-  const go = (text: string, tap: () => void) => <button type="button" onClick={() => { tap(); name.current?.focus(); }}>{text}</button>;
-  // The timer and the place in the list stand before the facts, in the same line: nothing moves when they come, change or go.
-  const [left, place] = [leftOf(listening.timer), placeOf(listening.queue)];
-  const line: ComponentChildren[] = [left && <><Moon /><span class="unseen">Sleep timer: </span>{left}</>, place, ...shortFacts(facts)].filter(Boolean);
   if (asks) return <section class="dock" aria-label="Full songs" ref={box}><Notice listening={listening} close={() => page.closeDock()} /></section>;
   return (
     <section class={`dock c${song.colour} ${small ? "small" : ""}`} aria-label="Full songs" ref={box}>
       {trouble && (
         <div class="word">
-          <p role={news === "asleep" ? "status" : "alert"}>{trouble}</p>{/* whoever has fallen asleep is not to be woken up */}
-          {(news === "slow" || news === "away") && go("Try again", () => { if (room.current) listening.show(room.current); })}
-          {news === "over" && !mine.keep && go("Keep playing", () => listening.keep(true))}
-          {news === "asleep" && go("Go on", () => listening.wake())}
+          <p role="alert">{trouble}</p>
+          {(news === "slow" || news === "away") && <button type="button" onClick={() => { if (room.current) listening.show(room.current); }}>Try again</button>}
+          {news === "over" && !mine.keep && <button type="button" onClick={() => listening.keep(true)}>Keep playing</button>}
         </div>
       )}
-      <a class="line" ref={name} {...page.link(song.page)}><span><span class="name">{facts.title}</span> <span class="facts"><Row facts={line} explicit={facts.explicit} /></span></span></a>
+      <a class="line" ref={name} {...page.link(song.page)}><SongLine facts={facts} /></a>
       <div class="tools">
         {narrow && !low && <button type="button" onClick={() => listening.resize(!mine.small)}>{mine.small ? "Larger" : "Smaller"}</button>}
         <button type="button" onClick={() => page.closeDock()}>Close</button>
       </div>
       <div class="screen">
-        <p>{news === "" && "Loading YouTube's player…"}</p>
+        <p>{news === "away" ? "" : "Loading YouTube's player…"}</p>
         <div class="video" ref={room} />
       </div>
       <div class="choices">
@@ -164,10 +143,7 @@ const ACCEPT: [address: string, text: string][] = [
   ["http://www.google.com/policies/privacy", "Google's Privacy Policy"],
 ];
 
-/**
- * What YouTube wants the visitor to know and to accept before its player comes. Nothing from YouTube is loaded before the answer.
- * The style sheet keeps the answers from taking a tap for a moment: the second one of a double tap on "Full song" may land there.
- */
+/** What YouTube wants the visitor to know and to accept before its player comes. Nothing from YouTube is loaded before the answer. */
 function Notice({ listening, close }: { listening: Listening; close: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => heading.current?.focus(), []);
