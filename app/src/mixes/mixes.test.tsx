@@ -4,11 +4,12 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, StyleSheet } from "react-native";
 import type { Kept, Key } from "../contracts.ts";
 import { builtIn } from "../data.ts";
+import { HomePage } from "../pages/home.tsx";
 import { type Library, MIX_SONGS, type Mix, openLibrary } from "../shared.ts";
 import { PhoneSongs } from "../songs/songs.ts";
 import { PretendDisk } from "../test/disk.ts";
 import { FILE, pretendApp, type PretendApp, PretendSongs, PretendStore, show } from "../test/pretend.tsx";
-import { MIXES, WORDS } from "../texts.ts";
+import { HOME, MIXES, WORDS } from "../texts.ts";
 import { MixPage } from "./page.tsx";
 import { MixShelf } from "./shelf.tsx";
 import { mixesOf } from "./today.ts";
@@ -72,6 +73,19 @@ it("ten likes make at least two mixes, each with a name that says what is in it,
   for (const mix of mixes) expect(StyleSheet.flatten(house(mix).props["style"]).minHeight).toBeGreaterThanOrEqual(48);
   await fireEvent.press(house(mixes[1]!));
   expect(at()).toBe("/mix?number=2");
+});
+
+it("stands on Home right after the next songs", async () => {
+  const { app, store } = await start();
+  store.likedBefore(tenLikes(app));
+  const [song] = known(app, "hi", 1);
+  app.visit.opened(app.songs.rowOf(song!.key)!, "search");
+  await show(<HomePage />, "/", app);
+  await draw();
+  const headers = screen.getAllByRole("header").map((one) => String(one.props["accessibilityLabel"] ?? one.props["children"]));
+  const at = headers.indexOf(MIXES.title);
+  expect(at).toBeGreaterThan(headers.indexOf(HOME.nextAfter(song!.title)));
+  expect(headers.slice(headers.indexOf(HOME.nextAfter(song!.title)) + 1, at)).toHaveLength(5); // the five titles on their walls
 });
 
 it("with fewer than five likes there is no shelf, and with the fifth it comes", async () => {

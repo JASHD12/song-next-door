@@ -7,7 +7,8 @@ import { builtIn } from "../data.ts";
 import { type Fact, facts, numbers, openLibrary, type SongFile } from "../shared.ts";
 import { pretendApp, PretendSongs, PretendStore, show } from "../test/pretend.tsx";
 import { NUMBERS, WORDS } from "../texts.ts";
-import { NumbersHouse, NumbersPage } from "./numbers.tsx";
+import { LibraryPage } from "./library.tsx";
+import { NumbersPage } from "./numbers.tsx";
 
 const FILE: SongFile = {
   version: "0123456789",
@@ -164,7 +165,7 @@ it("Share opens the phone's window with the best three facts and the website's a
 });
 
 it("the wall in the Library leads here", async () => {
-  const { at } = await show(<NumbersHouse />, "/library");
-  await fireEvent.press(screen.getByRole("button", { name: `${NUMBERS.title}, ${NUMBERS.door}` }));
+  const { at } = await show(<LibraryPage />, "/library");
+  await fireEvent.press(await screen.findByRole("button", { name: `${NUMBERS.title}, ${NUMBERS.door}` }));
   expect(at()).toBe("/numbers");
 });
