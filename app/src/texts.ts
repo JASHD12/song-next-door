@@ -58,6 +58,23 @@ export const HOME = {
 // ===== welcome: src/pages/welcome.tsx =====
 
 export const WELCOME = {
+  title: {
+    languages: "Which languages do you listen to?",
+    app: "Where do you listen to full songs?",
+    question: "One last thing",
+  },
+  /** Below the title */
+  more: {
+    languages: "Welcome! Home starts with songs in these languages. Choose as many as you like.",
+    app: "“Open the full song” will lead there. You can change it in Settings.",
+    question: "",
+  },
+  next: "Next",
+  count: (at: number, of: number) => `${at} of ${of}`,
+  // For a screen reader
+  step: (at: number, of: number) => `Question ${at} of ${of}`,
+  before: "Back to the question before",
+  skip: "Skip this question",
 } as const;
 
 // ===== search: src/pages/search.tsx =====

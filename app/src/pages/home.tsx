@@ -3,24 +3,25 @@
 import { router, useIsFocused, useScrollToTop } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Image, type ListRenderItemInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, type ListRenderItemInfo, Pressable, StyleSheet, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import type { Songs, Store } from "../contracts.ts";
 import { LANGUAGES } from "../data.ts";
 import { openList, openSearch, openSong } from "../go.ts";
 import { Button } from "../parts/button.tsx";
-import { Door } from "../parts/door.tsx";
+import { Door, Nameplate } from "../parts/door.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { chosenLanguages } from "../parts/languages.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { useEdges } from "../parts/screen.tsx";
 import { Sign } from "../parts/sign.tsx";
 import { type House, HouseFront, Loading, Street, useStreet } from "../parts/street.tsx";
-import { GAP, GROW, LIGHT, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
+import { GAP, LIGHT, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { ArtistShelf } from "../player/shelf.tsx";
-import { EXAMPLES, LINE, NAME, TEST } from "../settings.ts";
+import { EXAMPLES, LINE, TEST } from "../settings.ts";
 import { type Card, factsOf, type Library, reasonText, shortFacts } from "../shared.ts";
+import { StoreTrouble } from "../store/trouble.tsx";
 import { HOME, WORDS } from "../texts.ts";
 
 /** So many songs of a language, before "All" */
@@ -42,7 +43,7 @@ export function HomePage() {
       {inSight && <StatusBar style="dark" />}
       <Bar />
       {/* Of all streets, only those near the screen are drawn */}
-      <FlatList ref={list} data={parts} keyExtractor={(part) => part} renderItem={draw} ListHeaderComponent={News} initialNumToRender={3} maxToRenderPerBatch={2} windowSize={5} contentContainerStyle={styles.end} />
+      <FlatList testID="home" ref={list} data={parts} keyExtractor={(part) => part} renderItem={draw} ListHeaderComponent={News} initialNumToRender={3} maxToRenderPerBatch={2} windowSize={5} contentContainerStyle={styles.end} />
     </View>
   );
 }
@@ -70,9 +71,7 @@ function Bar() {
   return (
     <View style={{ paddingTop: useEdges().top, backgroundColor: yellow }}>
       <View style={styles.bar}>
-        <Image source={require("../../assets/sign.png")} accessible={false} style={styles.sign} />
-        {/* With large text the search box needs the room, and the name grows no more */}
-        <Text accessibilityRole="header" accessibilityLabel={NAME} allowFontScaling={false} style={[styles.name, { color: onYellow }]}>{NAME.replace(" ", "\n")}</Text>
+        <Nameplate />
         <Pressable accessibilityRole="button" accessibilityLabel={HOME.search} onPress={openSearch} style={({ pressed }) => [styles.box, { backgroundColor: pressed ? LIGHT.soft : LIGHT.card, borderColor: onYellow }]}>
           {scale < 1.5 && <Icon name="search" size={20} colour={onYellow} />}
           <Quiet style={[styles.words, { color: LIGHT.quiet }]}>{HOME.box}</Quiet>
@@ -84,16 +83,19 @@ function Bar() {
 
 /** What the app has to say in its own matter, under the search box */
 function News() {
-  const { switches } = useApp();
+  const { store, switches } = useApp();
   useWatch(switches);
   const { yellow } = useTheme();
-  if (!switches.old) return null;
+  if (!switches.old && !store.trouble) return null;
   return (
-    <View style={{ backgroundColor: yellow }}>
-      <View accessible style={styles.news}>
-        <Body style={styles.newsTitle}>{HOME.old}</Body>
-        <Quiet style={{ color: LIGHT.quiet }}>{HOME.oldMore}</Quiet>
-      </View>
+    <View style={[styles.news, { backgroundColor: yellow }]}>
+      <StoreTrouble />
+      {switches.old && (
+        <View accessible style={styles.notice}>
+          <Body style={styles.noticeTitle}>{HOME.old}</Body>
+          <Quiet style={{ color: LIGHT.quiet }}>{HOME.oldMore}</Quiet>
+        </View>
+      )}
     </View>
   );
 }
@@ -115,7 +117,9 @@ function First() {
 /** Apple's number of the newest song in the stored visit: section 5 of HANDOVER-APP.md. Until the songs are open, nothing else knows of the visit */
 function newestStored(store: Store): number | undefined {
   try {
-    return (JSON.parse(store.setting("visit") ?? "{}") as { songs?: number[] }).songs?.at(-1);
+    const { songs } = JSON.parse(store.setting("visit") ?? "") as { songs?: unknown };
+    const newest: unknown = Array.isArray(songs) ? songs.at(-1) : undefined;
+    return typeof newest === "number" ? newest : undefined;
   } catch {
     return undefined;
   }
@@ -271,12 +275,11 @@ const styles = StyleSheet.create({
   end: { paddingBottom: PAD },
   check: { alignSelf: "flex-start", marginTop: PAD },
   bar: { flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: PAD, paddingRight: PAD, paddingVertical: 8 },
-  sign: { width: 33, height: 40 },
-  name: { fontFamily: "Anek-75", fontSize: 18, lineHeight: 17, includeFontPadding: false },
   box: { flex: 1, minHeight: TARGET, flexDirection: "row", alignItems: "center", gap: 8, marginLeft: 4, paddingHorizontal: 10, borderWidth: 2, borderRadius: ROUND },
   words: { flexShrink: 1, fontSize: 16, lineHeight: 21 },
-  news: { marginHorizontal: PAD, marginBottom: 12, padding: 12, borderRadius: ROUND, borderWidth: 2, borderColor: LIGHT.text, backgroundColor: LIGHT.card },
-  newsTitle: { color: LIGHT.text, fontWeight: "700" },
+  news: { paddingHorizontal: PAD, paddingBottom: 12, gap: 8 },
+  notice: { padding: 12, borderRadius: ROUND, borderWidth: 2, borderColor: LIGHT.text, backgroundColor: LIGHT.card },
+  noticeTitle: { color: LIGHT.text, fontWeight: "700" },
   voice: { paddingHorizontal: PAD, paddingTop: 6, paddingBottom: 14 },
   title: { minHeight: TARGET, flexDirection: "row", alignItems: "center", paddingLeft: PAD, marginTop: 8 },
   titleWords: { flex: 1 },

@@ -2,4 +2,4 @@
 import { Text } from "react-native";
 
 /** A painted title. room: how high it may be, as a part of the width that it has */
-export function Sign({ title, colour }: { title: string; room: number; colour: string }) { return <Text accessibilityRole="header" style={{ color: colour, fontSize: 28 }}>{title}</Text>; }
+export function Sign({ title, colour }: { title: string; room: number; colour: string; width?: number | undefined }) { return <Text accessibilityRole="header" style={{ color: colour, fontSize: 28 }}>{title}</Text>; }
