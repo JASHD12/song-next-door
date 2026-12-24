@@ -26,7 +26,7 @@ Every few months, on a laptop               On every visit, in the visitor's own
 public listening file → engine (Python) →   small data files → search and ranking (TypeScript)
                                               └ covers and clips: asked from Apple live, never stored
 Every day, on Cloudflare
-Apple's India chart → new songs → added to search and picks
+Apple's charts for India → new songs → added to search and picks
 ```
 
 - **Engine** (`engine/`): two songs are close when many different people play them within five songs of each other. For songs with few listeners, the same film, singers and language help. It learned from 6.6 million plays by 2,382 members of [ListenBrainz](https://listenbrainz.org).

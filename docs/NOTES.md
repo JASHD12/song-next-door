@@ -2,12 +2,20 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-24, charts by language, after the merge: a list that somebody shares holds only the numbers of its songs. One that is only on the chart of a language counts there as "that we do not have", unless the page has loaded that chart already. A repair needs the language in the link, which the app reads too.
+- 2026-12-24, charts by language, after the merge: assumed: a kept song from such a chart stays a link in "Your songs" and own lists, but plays, shows in "Your songs" of the start view and counts for picks only once the page has loaded its chart. We do not load charts because of what somebody keeps: likes never reach us (rule 6).
+- 2026-12-24, charts by language, after the merge: assumed, not measured at Cloudflare: 15 short runs a day with two calls to Apple each, and one more call of `/api/new` for each visitor and language, are inside the free plan.
+- 2026-12-24, one title mended: "Tumhara Mera Milna Likha Toh Hoga Kahi (One Side Love)" ended in a garbled emoji. `tidy` in `display.py` now takes such letters away, and the site's data has the new title, version `cd06084581`. Nothing else in it changed. `make -C engine check` was not run, for the reason below.
+- 2026-12-24, charts by language: tried once with the real Apple from this machine: all 14 lists answered, with 36 to 60 songs, and every song had details and a genre that gives its language. The Kannada job saved 60 songs. Not checked: calls from Cloudflare's machines, how the lists change from day to day.
+- 2026-12-24, charts by language: the lists hold old songs too, for example Kannada songs of the 1980s. "Lately on Apple's chart" is still true, because it says when the song was on the chart, not when it came out.
+- 2026-12-24, charts by language: decided by the agent: a list with fewer than 20 usable songs counts as broken; one language in each of 14 hours, so a list that fails is a day older; the first five cards of a visit do not wait for the chart.
+- 2026-12-24, charts by language: known: if two charts arrive while the same letters stand in the search box, songs of the second may come between those of the first. Songs of `songs.json` do not move.
+- 2026-12-24, charts by language: the privacy page did not need a change. The server is asked for a language and keeps nothing about the question. The phone app does not use the new address yet. (Checked once more after the merge with the newest site: true.)
 - 2026-12-24, list of videos, measured with made-up titles in the way labels write (the real YouTube was not asked): of our 12,634 songs the matching finds as many by their own title as before (12,408, 12,617, 12,406, 12,408 and 12,628 in five ways of writing). Of 658 Hindi film songs from 1985 to 2005, "(Jhankar)" and eight other remade versions were taken for 621 before, now for none. 17 songs that are a version themselves, such as "Pardes - Slow Version", no longer accept the video of the plain song.
 - 2026-12-24, list of videos, assumed: "Version 1" is the song itself, "Version 2" is not. "New Version", "Trending Version" and "Long Version" are other recordings. After a new number in `RULES`, a song that a search did not find waits its 90 days all the same.
 - 2026-12-24, list of videos, not checked: that Cloudflare online sends `/data/videos.json` through the Worker as its local copy does (test 48b), and what visitors get on a day with more than 100,000 calls. The file itself cannot be deleted at Cloudflare without a deploy.
 - 2026-12-24, going online, not checked: `npm run deploy` on a real Windows or Mac computer. Only the way in which the test servers end there was tried, with a pretend `taskkill`. `.gitattributes` keeps the line endings the same everywhere.
 - 2026-12-24, known, not repaired: the start page can flash for a moment when an address with `?` is opened directly.
-- 2026-12-24, known, not repaired: one title in `songs.json` ends in letters that no font has ("Tumhara Mera Milna Likha Toh Hoga Kahi"). Repair it with the next export.
 - 2026-12-24, known, not repaired: some songs carry the year of an older film of the same name. The cause is in `engine/nextsong/wikidata.py`, and a repair needs `data/`. The decades leave out what they can recognise.
 - 2026-12-24, known, not repaired: browser test 37 failed now and then on GitHub, at 360 pixels. Test 20 once took 52 ms for "tu", with a limit of 50. No cause was found for either.
 - 2026-12-24, known, not repaired: votes can be forged by a script, within 600 a minute for one internet address. The owner decides (`docs/OWNER.md`, section 10).
@@ -122,5 +130,7 @@ Newest first. One line each: the date, the part, what you assumed, measured or c
 - 2026-12-23, step 2: "search box, always there" is read as: it stays in sight while the page scrolls. The name of the site scrolls away on a phone.
 
 ## Report to the owner
+
+**New songs in 14 languages (24 December 2026).** Works: once a day our server reads Apple's chart of each language, and with a song on screen the page gets the new songs in that language, for search and for one of the next five cards. Each card names the chart. Not checked: if Apple answers Cloudflare's machines. Next: the launch by the owner.
 
 **Website and app in one line (24 December 2026).** Works: all 13 steps of the website, and beyond the plan a radio, a sleep timer, singers next door, an import and your songs in numbers. The app is built without songs by artists. All of it with a pretend Apple and a pretend YouTube, on a computer. Not checked: real phones, the real YouTube with the new parts, anything on Cloudflare, and if people like the picks. Next: `docs/OWNER.md`, from the top.

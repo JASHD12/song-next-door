@@ -331,6 +331,8 @@ If a list cannot be loaded within five seconds, the app works out a stand-in for
 ### 6.5 Chart songs
 The app asks `/api/new` in the background, once per start and again after six hours. After no answer, the next search or song page asks again, but not before five minutes have passed. It keeps the last answer and uses it for 30 days when there is no connection. `addChart` adds the songs, 20 at a time, with a rest in between. A link to an unknown song waits for them, three seconds at most.
 
+The website also gets the charts of 14 languages (`/api/new?chart=kn`, sections 7.1 and 8.2 of `HANDOVER.md`). The app does not yet: section 15.
+
 ### 6.6 The visit
 - As on the website, the visit is the songs that the listener opened, or liked on a card, newest last, and the last five count. Unlike there, **it is saved** and survives a restart. Only listed songs are in it: the engine does not know artist songs.
 - **A new visit starts** when a song is opened from Search, a list, a playlist or a link, and the last tap in the app is more than four hours ago. The tap that ends the pause does not count. A song from a card or from "Next after …" on Home always continues the old visit.
@@ -805,6 +807,7 @@ All sources are in `docs/SOURCES.md`.
 - **App links** on a `workers.dev` address, and if Cloudflare serves the folder `/.well-known/`.
 - **A computer that stands in for the site** (section 4.7).
 - **Words and tune of artist songs** (section 10). It decides if step 6 can happen at all, and at what price.
+- **Open: the charts by language in the app.** The server and the shared code (`charts.ts`, `addChart` with a language) are ready. Still to build in `songs.ts`: ask once for the language of the song page, keep the answer for days without a connection as with `/api/new`, and wait for that chart when a link names it (`/?song=<number>&chart=kn`; until then `links.ts` reads only the number, and the app says that it does not have the song). `share.ts` must then name the chart too. The privacy text of the app must name these charts before it ships.
 - **The law in general.** This is research, not legal advice. No lawyer has read the privacy text.
 
 **Open questions, where the code and a rule do not fully meet**

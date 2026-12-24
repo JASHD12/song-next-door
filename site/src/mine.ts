@@ -2,6 +2,7 @@
 // Songs and lists are written only after a yes to the question in keep.tsx. Until then, and after a no, they last until the page is closed.
 // The settings of YouTube's player are written as soon as the visitor has chosen them: the notice in the dock is the question for those.
 // The phone app reads this file too. So it takes nothing from page.ts, not even a type, and touches the browser only inside Own.
+import { CHARTS } from "./charts.ts";
 import { type Going, readGoing } from "./going-on.ts";
 import type { Library } from "./library.ts";
 import type { Facts } from "./words.ts";
@@ -25,6 +26,8 @@ export interface Saved {
   singer: string;
   /** Milliseconds */
   at: number;
+  /** The language whose chart it is from. Then only a link that names the chart finds it: see songLink() */
+  chart?: string;
 }
 export interface OwnList {
   /** At most nine digits: it stands in the address of the list */
@@ -71,8 +74,8 @@ const whole = (x: unknown, most: number): number => (Number.isInteger(x) && (x a
 const END = 8.64e15;
 
 function songFrom(x: unknown): Saved | null {
-  const { id, title, singer, at } = Object(x);
-  const song = { id: whole(id, 999_999_999_999), title: tidy(title, MOST.title), singer: tidy(singer, MOST.title), at: whole(at, END) };
+  const { id, title, singer, at, chart } = Object(x);
+  const song = { id: whole(id, 999_999_999_999), title: tidy(title, MOST.title), singer: tidy(singer, MOST.title), at: whole(at, END), ...(CHARTS.has(chart) && { chart: chart as string }) };
   return song.id && song.title ? song : null;
 }
 
@@ -368,7 +371,8 @@ export class Own {
 }
 
 /** The song as it is now, to be kept. */
-export const saved = ({ id, facts }: { id: number; facts: Pick<Facts, "title" | "singers"> }): Saved => ({ id, title: facts.title, singer: facts.singers[0] ?? "", at: Date.now() });
+export const saved = ({ id, facts, chart }: { id: number; facts: Pick<Facts, "title" | "singers">; chart?: string }): Saved =>
+  ({ id, title: facts.title, singer: facts.singers[0] ?? "", at: Date.now(), ...(chart && { chart }) });
 
 /** Rows of the songs that we (still) have, in order. */
 export const rowsOf = (lib: Library, songs: readonly Pick<Saved, "id">[]): number[] => songs.map(({ id }) => lib.shop.rowOf.get(id)).filter((row) => row !== undefined);

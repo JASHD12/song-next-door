@@ -247,16 +247,18 @@ module.exports = async (kit) => {
     assert.equal(await page.evaluate(() => window.played.length), 1);
   }, { sites: [FULL] });
 
-  await test("57e", "Explicit is never cut off beside a button, also when film and singer have long names", async ({ page, base }) => {
+  await test("57e", "beside a button neither Explicit nor film, singer and year are cut off: they take a second line", async ({ page, base }) => {
     const rows = file.songs.flatMap(([, name], row) => (/^Dhurandhar - Title Track/.test(name) ? [row] : [])).slice(0, 1);
     assert.equal(rows.length, 1);
     const likes = keptOf(rows);
     await visit(page, base, { ...visitor(), likes, lately: likes }, "/?my=likes");
     for (const address of ["likes", "lately"]) {
       if (address === "lately") await visit(page, base, { ...visitor(), likes, lately: likes }, "/?my=lately");
-      const [label, box, height] = await page.locator(".mine .explicit").evaluate((e) => [e.getBoundingClientRect().right, e.closest(".facts").getBoundingClientRect().right, e.closest(".facts").clientHeight]);
+      const [label, box, cut, height] = await page.locator(".mine .explicit").evaluate((e) => [e.getBoundingClientRect().right, e.closest(".facts").getBoundingClientRect().right,
+        [...e.closest(".facts").children].filter((part) => part.scrollWidth > part.clientWidth + 1).map((part) => part.textContent), e.closest(".facts").clientHeight]);
       assert(label <= box + 0.5, `${address}: the label ends at ${label}, its box at ${box}`);
-      assert(height < 25, "the facts are not one line any more");
+      assert.deepEqual(cut, [], `${address}: cut off`);
+      assert(height < 65, `${address}: the facts are ${height} pixels high, more than three lines`);
     }
   }, { sites: [FULL], sizes: PHONES });
 };

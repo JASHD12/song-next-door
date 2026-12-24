@@ -1,6 +1,7 @@
 // The songs that the visitor liked, or that they opened or played lately: newest first, each with a way to take it out.
 // What the page has once shown stays where it is until the visitor leaves: a song that is taken out waits there to be put back.
 import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { songLink } from "./address.ts";
 import { fold } from "./fold.ts";
 import type { Library } from "./library.ts";
 import { type Own, rowsOf, type Saved } from "./mine.ts";
@@ -124,11 +125,13 @@ export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library;
             <li key={song.id} id={markOf(song.id)} data-line class={here ? "" : "gone"}>
               {known ? (
                 <a class="line" {...page.link(known.page)}>{page.listening?.now === known.row ? <Plate page={page} song={known} n={0} /> : <Letter title={title} colour={known.colour} />}<SongLine facts={known.facts} /></a>
+              ) : song.chart ? (
+                <a class="line" {...page.link(songLink(song.id, song.chart))}><Letter title={title} /><span><span class="name">{title}</span> <span class="facts"><span>{song.singer}</span></span></span></a>
               ) : (
                 <span class="line">
                   <Letter title={title} />
                   {/* The songs of the chart come a little later than the others. Until then we do not know if it is one of them */}
-                  <span><span class="name">{title}</span> <span class="facts"><span>{song.singer}</span> <span class={page.charted ? "" : "early"}>Not in our list any more</span></span></span>
+                  <span><span class="name">{title}</span> <span class="facts"><span>{song.singer}</span> <span class={page.indian ? "" : "early"}>Not in our list any more</span></span></span>
                 </span>
               )}
               <button type="button" aria-label={`${here ? "Remove" : "Put back"} ${title}`} onClick={() => toggle(song)}>{here ? "Remove" : "Put back"}</button>

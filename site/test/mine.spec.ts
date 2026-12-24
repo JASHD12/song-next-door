@@ -591,3 +591,13 @@ it("a song is kept with its title and main singer, and found again as long as we
   expect([duet, lonely]).toEqual([{ id: 1004, title: "Duet", singer: "Bela", at: 1234 }, { id: 1006, title: "Lonely Song", singer: "", at: 1234 }]);
   expect(rowsOf(lib, [lonely!, song(424242), duet!])).toEqual([ROW.lonely, ROW.duet]);
 });
+
+it("a song from the chart of a language keeps that language, and no other word is taken for one", async () => {
+  const lib = await small();
+  const facts = factsOf(lib, ROW.first);
+  expect(saved({ id: 7, facts, chart: "kn" }).chart).toBe("kn");
+  expect("chart" in saved({ id: 7, facts })).toBe(false);
+  const read = (chart: unknown) => readMine(JSON.stringify({ may: "yes", likes: [{ ...song(7), chart }] })).likes[0];
+  expect(read("kn")).toEqual({ ...song(7), chart: "kn" });
+  for (const chart of ["xx", "", 5, null, ["kn"], "kn&song=1"]) expect(read(chart)).toEqual(song(7));
+});
