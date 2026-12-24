@@ -9,6 +9,7 @@ With the data in the pack, no network needed:
   taste   writes docs/TASTE-TEST.md, a sheet for people who know the songs
   tune    tries other settings on the tuning months (about 5 minutes)
   extra   the other numbers in docs/RESULTS.md: other methods, typed spellings, how many ratings are needed (about 5 minutes)
+  label   moods and occasions for songs, by a language model: the first lines of nextsong/label.py say how, and what it costs
 
 With the network, but without the pack:
   check-apple   asks Apple about every song on the site, 200 in a call, and prints those whose title, singers, film or year do not fit
@@ -30,6 +31,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import sys
 import time
@@ -314,7 +316,60 @@ def taste() -> None:
     log("written to docs/TASTE-TEST.md")
 
 
-_ALL = (fetch, clean, apple, match, regional, years, test, tune, extra, chart, site, add, correct, check_apple, look, taste)
+def label(*words: str) -> None:
+    from . import extend, label_sheet
+    from . import label as lb
+
+    folder = Path(os.environ.get("SONG_LABELS") or HOME.parent / "song-labels").resolve()
+    if folder.is_relative_to(HOME):
+        sys.exit("answers and costs must lie outside the repo")
+    folder.mkdir(parents=True, exist_ok=True)
+    what, rest = (words[0], words[1:]) if words else ("", ())
+    if what == "result" and rest:
+        texts = [Path(w).read_text(encoding="utf8") for w in rest]
+        sheet = label_sheet.of_text(folder, texts[0])
+        print(label_sheet.report(sheet, [label_sheet.read_result(t, sheet) for t in texts]))
+        return
+    body, _ = extend.read(SITE / json.loads((SITE / "version.json").read_text())["version"])
+    if what == "facts" and len(rest) == 2:
+        rows = lb.open_facts(body, list(json_lines(Path(rest[0]))), Path(rest[1]))
+        (folder / "facts.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf8")
+        log(f"{len(rows):,} songs, " + ", ".join(f"{sum(k in r for r in rows):,} with {k}" for k in ("singers", "film", "year", "language")))
+        return
+    models = [m for m in lb.MODELS if not rest or m.short in rest]
+    if what not in ("cost", "trial", "page") or len(models) < len(rest):
+        sys.exit(f"{lb.__doc__}\nModels: {', '.join(m.short for m in lb.MODELS)}")
+    facts = list(json_lines(folder / "facts.jsonl"))
+    if [f["id"] for f in facts] != [s[0] for s in body["songs"]]:
+        sys.exit("facts.jsonl belongs to other songs: run the step 'label facts' again")
+    rows, tags = lb.sample(body["songs"]), lb.tags()
+    songs = [facts[r] for r in rows]
+    if what == "cost":
+        for m in models:
+            for name, some in ((f"{len(songs)} songs", songs), (f"all {len(facts):,}", facts)):
+                asks = [lb.request(m, some[i : i + lb.EACH], tags) for i in range(0, len(some), lb.EACH)]
+                top = sum(lb.most_tokens(a) for a in asks)
+                print(f"{m.name:40s} {name:12s} at most {m.cost(top, len(asks) * lb.ANSWER):7.4f} dollars, {len(asks):,} calls, each at its longest")
+        return
+    if what == "trial":
+        purse = lb.Purse(folder / "spent.jsonl", lb.TRIAL_MONEY)
+        try:
+            lb.check_prices(models, lb.prices())
+            for m in models:
+                lb.ask(m, songs, tags, folder, purse, log=log)
+        except lb.Stop as why:
+            log(f"stopped: {why}")
+        log("used so far: {:,} tokens, {:.4f} dollars at most".format(*purse.spent))
+        return
+    said = {}
+    for m in models:
+        got = lb.Answers(folder, m).got
+        said[m.name] = {s["id"]: got[k] for s in songs if (k := lb.about(m, s, tags)) in got}
+        log(f"{m.name}: {len(said[m.name])} of {len(songs)} songs answered")
+    log(f"the page: {label_sheet.save(folder, label_sheet.items(body, rows, {m: g for m, g in said.items() if g}, tags))}")
+
+
+_ALL = (fetch, clean, apple, match, regional, years, test, tune, extra, chart, site, add, correct, check_apple, look, taste, label)
 STEPS = {f.__name__.replace("_", "-"): f for f in _ALL}
 
 if __name__ == "__main__":
