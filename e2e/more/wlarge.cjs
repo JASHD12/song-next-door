@@ -112,6 +112,7 @@ module.exports = async (kit) => {
         await visit(page, base, null, "/song/tum-hi-ho-1073359419");
         if (playing) {
           await playable(page);
+          await board(page).locator("button:not([aria-haspopup])", { hasText: "Full song" }).waitFor(); // until the list of videos is here, it leads to the other apps
           await full(board(page)).click();
           await agree(page, (one) => one.click());
         }
