@@ -23,13 +23,19 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
   const [cleared, setCleared] = useState<Entry[]>([]);
   useLayoutEffect(() => heading.current?.focus(), []);
 
+  /** For the screen reader: what a tap has done to a song */
+  const [said, say] = useState("");
+
   // A button that goes away with its song would take the reading position with it: then it moves to the song that is now in this place.
+  // After "Up", "Down" and "Remove" it goes to the same button, never to the song itself: there a second press would play it.
   const lost = useRef(-1);
+  const tapped = useRef("");
   useLayoutEffect(() => {
     if (lost.current < 0) return;
-    const songs = list.current?.querySelectorAll<HTMLElement>(".line");
+    const songs = list.current?.querySelectorAll<HTMLElement>(tapped.current ? `[aria-label="${tapped.current}"]` : ".line");
     (songs?.[Math.min(lost.current, songs.length - 1)] ?? heading.current)?.focus();
     lost.current = -1;
+    tapped.current = "";
   });
   // The same when the next song begins by itself: it goes from the list, and then perhaps "Shuffle" goes too.
   const choices = useRef<HTMLDivElement>(null);
@@ -49,6 +55,16 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
   /** The list that plays. Whatever is not from there says so itself */
   const from = coming.find((e) => e.from?.name)?.from;
   const why = (e: Entry) => (e.pick ? reasonText(lib, { ...e.pick, src: "engine" }) : !from || e.from === from ? "" : e.from?.name ? `From: ${e.from.name}` : "Added by you");
+  /** at: the place of the song now. to: its new one. off: at the ends of the list. Such a button stays in reach, as in the visitor's own lists */
+  const button = (word: "Up" | "Down" | "Remove", path: string, at: number, to: number, off: boolean, change: () => void) => (
+    <button type="button" aria-label={word} aria-describedby={`coming-${at}`} aria-disabled={off || undefined} onClick={() => {
+      if (off) return;
+      [lost.current, tapped.current] = [to, word];
+      const { title } = factsOf(lib, coming[at]!.row);
+      say(word === "Remove" ? `${title} is out of the queue.` : `${title} is number ${to + 1} now.`);
+      change();
+    }}><Icon path={path} /></button>
+  );
   const [says, then] = REPEAT[queue.repeat];
   return (
     <Sheet beside class="queue" labelledby="queue" gone={() => page.upNext(false)}>
@@ -67,9 +83,9 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
             <button type="button" onClick={() => listening.repeat(then)}>{says}</button>
             {own > 1 && <button type="button" onClick={() => listening.shuffle()}>Shuffle</button>}
             {/* One button that changes, so the reading position stays */}
-            {own > 1 ? <button type="button" onClick={() => setCleared(listening.clear())}>Clear</button>
+            {own > 1 ? <button type="button" onClick={() => { say(""); setCleared(listening.clear()); }}>Clear</button>
               : cleared.length > 0 && <button type="button" onClick={() => { listening.putBack(cleared); setCleared([]); }}>Undo</button>}
-            <span class="unseen" role="status">{cleared.length > 0 && own < 2 ? "Your songs are out of the queue." : ""}</span>
+            <span class="unseen" role="status">{cleared.length > 0 && own < 2 ? "Your songs are out of the queue." : said}</span>
           </div>
           {coming.length > 0 ? (
             <>
@@ -78,9 +94,9 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
                 {coming.slice(0, most).map((e, i) => (
                   <li key={keyOf(e.row)}>
                     <button type="button" class="line" onClick={() => { lost.current = i; listening.jump(first + i); }}><span><span id={`coming-${i}`}><SongLine facts={factsOf(lib, e.row)} /></span>{why(e) && <span class="why">{why(e)}</span>}</span></button>
-                    {i > 0 && <button type="button" aria-label="Up" aria-describedby={`coming-${i}`} onClick={() => { lost.current = i - 1; listening.up(first + i); }}><Icon path="M12 20V5M5 12l7-7 7 7" /></button>}
-                    {i < coming.length - 1 && <button type="button" aria-label="Down" aria-describedby={`coming-${i}`} onClick={() => { lost.current = i + 1; setMost(Math.max(most, i + 2)); listening.down(first + i); }}><Icon path="M12 4v15M5 12l7 7 7-7" /></button>}
-                    <button type="button" aria-label="Remove" aria-describedby={`coming-${i}`} onClick={() => { lost.current = i; listening.remove(first + i); }}><Icon path="M6 6l12 12M18 6 6 18" /></button>
+                    {button("Up", "M12 20V5M5 12l7-7 7 7", i, i - 1, i === 0, () => listening.up(first + i))}
+                    {button("Down", "M12 4v15M5 12l7 7 7-7", i, i + 1, i === coming.length - 1, () => { setMost(Math.max(most, i + 2)); listening.down(first + i); })}
+                    {button("Remove", "M6 6l12 12M18 6 6 18", i, i, false, () => listening.remove(first + i))}
                   </li>
                 ))}
               </ol>
