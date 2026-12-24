@@ -40,9 +40,6 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
           ))}
         </ul>
       </section>
-      {/* <wtaste> not on the visitor's own pages, which have a way there themselves */}
-      {page.view.at === "start" && <p class="or"><a {...page.link(myPage("taste"))}>Or start with singers you like</a></p>}
-      {/* </wtaste> */}
       {/* <wdecades> below what is there: the best of ten years, and the chart */}
       {view.times.length > 0 && (
         <section aria-labelledby="times">
