@@ -2,6 +2,16 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, app handover: nothing ran on a phone or emulator, no installable app was made, and no sound was played. This machine has no Android tools and no Mac.
+- 2026-12-24, app handover: the commands and settings of section 4.4 and 4.5 in `HANDOVER-APP.md` were taken out of the file and run in a fresh copy of the repo: installation, types, 6 tests, the code for both phones (`expo export`) and the native projects (`expo prebuild`). Without `react-dom` in the list, the installation stops.
+- 2026-12-24, app handover: all 1,112 examples of `check/` were also run on Hermes 0.12 from 2022, on a server. The newest Hermes only compiled the same code. Its speed on a cheap phone is unknown.
+- 2026-12-24, app handover: read in the code of `expo-audio`, not tried: that its playlist loads the next song early, that nothing is stored on the phone, that reading `loop` on Android can fail, and swapping an address for a file while the song before it plays.
+- 2026-12-24, app handover: assumed: a usual music app that opens with one tap keeps rule 2, because no service is named beside Apple's things. The owner asks Apple. `ONE_TAP = false` takes it back.
+- 2026-12-24, app handover: assumed: clips are off until the website's `/app.json` says yes, so that nothing of Apple's shows in an app before the owner wants it.
+- 2026-12-24, app handover: the plan that the owner approved said "slow rollout" for the launch and a free Expo account for step 8. Both stores allow a slow rollout only for updates. The Expo account is now asked for at step 7, because it also keeps Android's signing key.
+- 2026-12-24, app handover: found while checking the sources: the ruling on songwriters' licences is broader than the approved plan said, and IPRS asks a yearly minimum. Step 6 now waits for the lawyer's answer on both.
+- 2026-12-24, app handover: not searched: the name in the two app stores and in the trademark register. The owner does it.
+- 2026-12-24, app handover: `make -C engine check` could not run, because `data/` is not in the public repo. Nothing in `engine/` was changed.
 - 2026-12-23, end: `npm audit` names 6 weak spots (2 high) in packages that only the build uses, below `@preact/preset-vite`. They need hostile HTML as input, and the build reads only our own pages. Nothing of them reaches the visitor or the server: `npm audit --omit=dev` finds none.
 - 2026-12-23, end: tried once with the real Apple, in Chromium on a computer: six covers, six badges with links and a playing 30-second clip after one call. The daily job read the real chart too. Not tried: phones, other browsers, and calls from Cloudflare's machines.
 - 2026-12-23, step 6: test 19 measured 47 KB for the first view, and the songs 429 KB more. Test 20: 7 ms for a typical letter, 24 ms for the slowest, with the processor slowed 4 times.
@@ -21,6 +31,8 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-23, step 1: this machine must not call anything but npm and PyPI, so the local Cloudflare tools ran with `CLOUDFLARE_CF_FETCH_ENABLED=false`, `WRANGLER_SEND_METRICS=false` and `WRANGLER_SEND_ERROR_REPORTS=false`.
 
 ## Reports to the owner
+
+**Handover for the phone app.** Works: `HANDOVER-APP.md` has rules, screens, data, tested settings, eight steps and 52 tests. A trial app outside this repo gave the right answers with the website's own files. No code of the website was changed. Not checked: anything on a real phone, Apple's view on clips in an Android app, and if artists may give us their words and tunes without IPRS. Next: step 1 of `HANDOVER-APP.md`, and the lawyer's answer before step 5.
 
 **Steps 5 to 7, server, launch checks and report.** Works: votes reach the database once, chart songs can be searched and picked, old votes are deleted, About, Privacy, icon, sharing picture, README, the launch check and the report. Not checked: anything on Cloudflare itself. Next: the owner's steps in `docs/OWNER.md`.
 

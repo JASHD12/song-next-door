@@ -4,6 +4,8 @@ Prepared 23 December 2026. This file is complete on its own. If anything you wer
 
 **Status.** Everything is built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip. The website is not online: there is no Cloudflare account or web address yet. **Next, the owner follows `docs/OWNER.md`.** An agent is needed only for changes, for fresh data, or if something goes wrong at launch.
 
+**The phone app** for Android and iPhone is planned, and nothing of it is built. Everything about it is in `HANDOVER-APP.md`. This file is about the website, and its sections 2, 5 and 6 hold for the app too.
+
 **Start here:** read this file and `AGENTS.md`, then run the two commands in section 4.
 
 ---
@@ -51,6 +53,7 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 9. **No secrets in chat, code, commits or logs.** This project needs none except the owner's own Cloudflare login.
 10. **Never weaken a test or a fixed example to make something pass.**
 11. **Say what you did not check.**
+12. **No full song without written proof.** Full songs may play only in the phone app, and only if every owner of the song has agreed in writing (`HANDOVER-APP.md`, sections 9 and 10). The website plays clips only.
 
 ---
 
@@ -64,7 +67,9 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 | Apple for clips and covers | Order of work inside a step | Any new outside service or library that runs in the visitor's browser |
 | No login, no cookies | | Changing anything in section 2 |
 
-**Do not build:** accounts, playlists, full-song playback, a player that runs on by itself, a phone app, an admin page, comments, chat, or anything with AI-written text.
+**Do not build on the website:** accounts, playlists, full-song playback, a player that runs on by itself, an admin page, comments, chat, or anything with AI-written text.
+
+**The phone app may have** playlists, and full songs with a player that runs on, but only for songs under rule 12. Its own list of what not to build is in section 3 of `HANDOVER-APP.md`.
 
 If this file is silent or contradicts itself, take the cautious reading, write your assumption in `docs/NOTES.md`, and go on. Ask the owner only about the right-hand column.
 
@@ -109,6 +114,8 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add `0002_….sql` |
 | `e2e/run.cjs`, `fake-apple.cjs` | Browser tests with a pretend Apple | Built. Add a test for every new behaviour |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is made up |
+| `HANDOVER-APP.md` | The plan for the phone app, step by step | Keep it correct |
+| `app/` | The phone app | Not there yet. Step 1 of `HANDOVER-APP.md` makes it |
 | `docs/RESULTS.md`, `results.json` | Measured numbers and how to repeat them | Final |
 | `docs/SOURCES.md` | Every outside fact, with its link | Add to it |
 | `docs/OWNER.md` | What only the owner does | Keep it correct |
