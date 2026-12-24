@@ -2,17 +2,18 @@
 // Before the first letter: what the listener has just opened from here, and the languages.
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, Keyboard, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, TextInput, type TextInputInstance, useWindowDimensions, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import type { App, Key, Songs } from "../contracts.ts";
 import { LANGUAGES } from "../data.ts";
 import { openList, openSong } from "../go.ts";
+import { IconButton } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { OWN_NAMES } from "../parts/languages.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { SongRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
-import { useTheme } from "../parts/theme.ts";
+import { GAP, GROW, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
 import { Tile } from "../parts/tile.tsx";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { COLOURS, factsOf, fold, nothingFound } from "../shared.ts";
@@ -37,7 +38,8 @@ function look(songs: Songs, text: string): Hit[] {
   const found = songs.find(text);
   return [...found.songs.map((row) => ({ song: songs.keyOf(row) })), ...found.films.map(({ name, of }) => ({ film: name, of })), ...found.singers.map((singer) => ({ singer }))];
 }
-const lookOwn = ({ artists }: App, text: string): Hit[] => artists.find(text).slice(0, OWN).map(({ id }) => ({ song: `o:${id}` as const }));
+/** Artist songs. None while the others are still opening, or these would be pushed down by them */
+const lookOwn = ({ songs, artists }: App, text: string): Hit[] => (songs.lib ? artists.find(text).slice(0, OWN).map(({ id }) => ({ song: `o:${id}` as const })) : []);
 
 /** What we have for a text: songs, films and singers, then artist songs, then songs of the chart that came after the text was typed */
 function useHits(app: App, text: string): { hits: Hit[]; own: Hit[]; late: Hit[] } {
@@ -46,7 +48,7 @@ function useHits(app: App, text: string): { hits: Hit[]; own: Hit[]; late: Hit[]
   const count = lib?.shop.songs.length ?? 0;
   const first = useMemo(() => ({ count, hits: look(songs, text) }), [songs, lib, text]);
   const now = useMemo(() => (count === first.count ? first.hits : look(songs, text)), [first, count]);
-  const own = useMemo(() => lookOwn(app, text), [app, artists.songs, text]);
+  const own = useMemo(() => lookOwn(app, text), [app, lib, artists.songs, text]);
   // The late ones stand below everything else, so that nothing moves under a finger
   const late = useMemo(() => {
     const before = new Set(first.hits.map(nameOf));
@@ -62,8 +64,8 @@ export function SearchPage() {
   const theme = useTheme();
   const navigation = useNavigation();
   const { type } = useLocalSearchParams<{ type?: string }>();
-  const box = useRef<TextInput>(null);
-  const list = useRef<ScrollView>(null);
+  const box = useRef<TextInputInstance>(null);
+  const list = useRef<ScrollViewInstance>(null);
   const [text, setText] = useState("");
   /** The text at the last pause in typing. The list shows what we have for it */
   const [asked, setAsked] = useState("");
@@ -112,42 +114,39 @@ export function SearchPage() {
   // Read while drawing, not watched: a song that is opened again only goes to the top when nobody looks
   const last = opened.get(app) ?? [];
 
+  const field = (
+    <View accessibilityRole="search" style={[styles.box, { backgroundColor: theme.card, borderColor: theme.text }]}>
+      <Icon name="search" colour={theme.quiet} />
+      <TextInput
+        ref={box} value={text} onChangeText={change} onSubmitEditing={openFirst} autoFocus={!!type}
+        accessibilityLabel={SEARCH.box} placeholder={SEARCH.hint} placeholderTextColor={theme.quiet} maxFontSizeMultiplier={GROW}
+        returnKeyType="search" autoCapitalize="none" autoComplete="off" autoCorrect={false} spellCheck={false}
+        style={[styles.text, { color: theme.text }]}
+      />
+      {text !== "" && <IconButton icon="close" label={SEARCH.clear} onPress={() => { change(""); box.current?.focus(); }} />}
+    </View>
+  );
+  // No title, so that there is room for the five songs above the keyboard
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.page}>
-      <Screen title={WORDS.search} scroll={false}>
-        <View accessibilityRole="search" style={[styles.box, { backgroundColor: theme.card, borderColor: theme.text }]}>
-          <Icon name="search" colour={theme.quiet} />
-          <TextInput
-            ref={box} value={text} onChangeText={change} onSubmitEditing={openFirst} autoFocus={!!type}
-            accessibilityLabel={SEARCH.box} placeholder={SEARCH.hint} placeholderTextColor={theme.quiet} maxFontSizeMultiplier={2}
-            returnKeyType="search" autoCapitalize="none" autoComplete="off" autoCorrect={false} spellCheck={false}
-            style={[styles.text, { color: theme.text }]}
-          />
-          {text !== "" && (
-            <Pressable accessibilityRole="button" accessibilityLabel={SEARCH.clear} onPress={() => { change(""); box.current?.focus(); }} style={styles.clear}>
-              <Icon name="close" colour={theme.text} />
-            </Pressable>
-          )}
-        </View>
-        <Said sentence={sentence} count={all.length} />
-        {/* "handled": the first tap on a line counts, also while the keyboard is open */}
-        <ScrollView ref={list} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.list}>
-          {lines(hits)}
-          {own.length > 0 && <Heading level={2} style={styles.heading}>{SEARCH.artistSongs}</Heading>}
-          {lines(own)}
-          {late.length > 0 && <Heading level={2} style={styles.heading}>{SEARCH.late}</Heading>}
-          {lines(late)}
-          {all.length === 0 && (
-            <>
-              {!sentence && last.length > 0 && <Heading level={2} style={styles.heading}>{SEARCH.last}</Heading>}
-              {!sentence && lines(last, "")}
-              <Heading level={2} style={styles.heading}>{SEARCH.languages}</Heading>
-              <LanguageStreet />
-            </>
-          )}
-        </ScrollView>
-      </Screen>
-    </KeyboardAvoidingView>
+    <Screen title="" under={field} scroll={false}>
+      <Said sentence={sentence} count={all.length} />
+      {/* "handled": the first tap on a line counts, also while the keyboard is open */}
+      <ScrollView ref={list} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.list}>
+        {lines(hits)}
+        {own.length > 0 && <Heading level={2} style={styles.heading}>{SEARCH.artistSongs}</Heading>}
+        {lines(own)}
+        {late.length > 0 && <Heading level={2} style={styles.heading}>{SEARCH.late}</Heading>}
+        {lines(late)}
+        {all.length === 0 && (
+          <>
+            {!sentence && last.length > 0 && <Heading level={2} style={styles.heading}>{SEARCH.last}</Heading>}
+            {!sentence && lines(last, "")}
+            <Heading level={2} style={styles.heading}>{SEARCH.languages}</Heading>
+            <LanguageStreet />
+          </>
+        )}
+      </ScrollView>
+    </Screen>
   );
 }
 
@@ -169,7 +168,7 @@ function Line({ hit, typed, onPress }: { hit: Hit; typed: string; onPress: () =>
     return <Name name={hit.singer} what={composes ? SEARCH.composer : SEARCH.singer} typed={typed} onPress={onPress} />;
   }
   const own = "song" in hit && artists.of(hit.song);
-  if (own) return <SongRow song={artists.kept(own)} facts={[own.artists.join(", "), own.year ? String(own.year) : "", own.explicit ? WORDS.explicit : ""].filter(Boolean)} wall={wallsOf([hit.song], lib)[0] ?? 0} onPress={onPress} />;
+  if (own) return <SongRow song={artists.kept(own)} facts={[own.artists.join(", "), own.year ? String(own.year) : ""].filter(Boolean)} wall={wallsOf([hit.song], lib)[0] ?? 0} onPress={onPress} />;
   const row = songs.rowOf("song" in hit ? hit.song : `a:${hit.of}`);
   if (row === undefined) return null;
   if ("song" in hit) return <ListedSong lib={lib} row={row} onPress={onPress} />;
@@ -224,7 +223,7 @@ export function matchIn(name: string, typed: string): [start: number, end: numbe
 function LanguageStreet() {
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
-  const least = 104 * Math.min(Math.max(fontScale, 1), 2);
+  const least = 104 * Math.min(Math.max(fontScale, 1), GROW);
   return (
     <View style={styles.street}>
       {LANGUAGES.map(([code, name], i) => {
@@ -232,8 +231,8 @@ function LanguageStreet() {
         const paint = { color: theme.onWall };
         return (
           <Pressable key={code} accessibilityRole="button" accessibilityLabel={name} onPress={() => openList({ language: name })} style={({ pressed }) => [styles.house, { flexBasis: least, backgroundColor: theme.wall(i % COLOURS), opacity: pressed ? 0.8 : 1 }]}>
-            <Text maxFontSizeMultiplier={2} style={[styles.ownName, paint]}>{own ?? name}</Text>
-            {own && <Text maxFontSizeMultiplier={2} style={[styles.theirName, paint]}>{name}</Text>}
+            <Text maxFontSizeMultiplier={GROW} style={[styles.ownName, paint]}>{own ?? name}</Text>
+            {own && <Text maxFontSizeMultiplier={GROW} style={[styles.theirName, paint]}>{name}</Text>}
           </Pressable>
         );
       })}
@@ -241,22 +240,20 @@ function LanguageStreet() {
   );
 }
 
-const TILE = 44;
+const TILE = 48;
 const styles = StyleSheet.create({
-  page: { flex: 1 },
-  box: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, marginHorizontal: 12, marginBottom: 8, paddingLeft: 12, borderWidth: 2, borderRadius: 4 },
-  text: { flex: 1, minHeight: 48, paddingVertical: 8, paddingHorizontal: 0, fontSize: 16 },
-  clear: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
-  sentence: { paddingHorizontal: 12, paddingVertical: 14 },
+  box: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: TARGET + 4, paddingLeft: 12, borderWidth: 2, borderRadius: ROUND },
+  text: { flex: 1, minHeight: TARGET, paddingVertical: 8, paddingHorizontal: 0, fontSize: 16 },
+  sentence: { paddingHorizontal: PAD, paddingBottom: 8 },
   unseen: { position: "absolute", width: 1, height: 1, overflow: "hidden", color: "transparent" },
-  list: { paddingBottom: 24 },
-  heading: { paddingHorizontal: 12, paddingTop: 16, paddingBottom: 8 },
-  line: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingHorizontal: 12, paddingVertical: 6 },
+  list: { paddingBottom: PAD },
+  heading: { paddingHorizontal: PAD, paddingTop: 16, paddingBottom: 8 },
+  line: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: PAD, paddingVertical: 6 },
   round: { width: TILE, height: TILE, borderRadius: TILE / 2, alignItems: "center", justifyContent: "center" },
   letter: { fontSize: 20, fontWeight: "700" },
   name: { flex: 1 },
   match: { fontWeight: "800" },
-  street: { flexDirection: "row", flexWrap: "wrap", gap: 3 },
+  street: { flexDirection: "row", flexWrap: "wrap", gap: GAP },
   house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingHorizontal: 12, paddingVertical: 10 },
   ownName: { fontSize: 20, lineHeight: 30, fontWeight: "700" },
   theirName: { fontSize: 14, lineHeight: 19 },

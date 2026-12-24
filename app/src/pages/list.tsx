@@ -8,7 +8,7 @@ import { Button } from "../parts/button.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { SongRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
-import { useTheme } from "../parts/theme.ts";
+import { PAD, useTheme } from "../parts/theme.ts";
 import { Body } from "../parts/words.tsx";
 import { factsOf, type Library, listOf, shortFacts } from "../shared.ts";
 import { LIST, WORDS } from "../texts.ts";
@@ -54,12 +54,8 @@ export function ListPage() {
   }
   const { title, rows } = list;
   return (
-    <Screen title={title} back head="yellow" scroll={false}>
-      <FlatList
-        data={rows} renderItem={draw} keyExtractor={String} contentContainerStyle={styles.list}
-        ListHeaderComponent={<Body style={[styles.count, { backgroundColor: theme.yellow, color: theme.onYellow }]}>{LIST.count(rows.length)}</Body>}
-        initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11}
-      />
+    <Screen title={title} back head="yellow" under={<Body style={{ color: theme.onYellow }}>{LIST.count(rows.length)}</Body>} scroll={false}>
+      <FlatList data={rows} renderItem={draw} keyExtractor={String} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11} contentContainerStyle={styles.list} />
     </Screen>
   );
 }
@@ -73,12 +69,10 @@ const Line = memo(function Line({ lib, row }: { lib: Library; row: number }) {
 /** A song of our list, with the same facts as in the website's lists. For Search too */
 export function ListedSong({ lib, row, onPress }: { lib: Library; row: number; onPress: () => void }) {
   const { songs } = useApp();
-  const facts = factsOf(lib, row);
-  return <SongRow song={songs.kept(row)} facts={[...shortFacts(facts), ...(facts.explicit ? [WORDS.explicit] : [])]} wall={wallsOf([row], lib)[0] ?? 0} onPress={onPress} />;
+  return <SongRow song={songs.kept(row)} facts={shortFacts(factsOf(lib, row))} wall={wallsOf([row], lib)[0] ?? 0} onPress={onPress} />;
 }
 
 const styles = StyleSheet.create({
-  list: { paddingBottom: 24 },
-  count: { paddingHorizontal: 12, paddingBottom: 12 },
-  sentence: { alignItems: "flex-start", gap: 12, padding: 12 },
+  list: { paddingBottom: PAD },
+  sentence: { alignItems: "flex-start", gap: PAD, padding: PAD },
 });
