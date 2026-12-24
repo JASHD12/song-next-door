@@ -596,3 +596,48 @@ it("5,000 likes and a playlist of 1,000 songs: nobody has to wait", async () => 
   // On a free machine all of them stay under 50 ms. The limit leaves room for a busy one
   for (const [what, ms] of Object.entries(took)) expect([what, ms < 500]).toEqual([what, true]);
 }, 60_000);
+
+describe("songs that had a wrong number", () => {
+  // 1001 is 1 now, 1002 is 2, and 1003 is 3
+  const MOVED = new Map([[1001, 1], [1002, 2], [1003, 3]]);
+  const keys = (songs: Kept[]) => songs.map(({ key }) => key);
+
+  it("their likes, skips, history and places in playlists go to the right number, and stay there", async () => {
+    const file = newFile();
+    const store = await open(file);
+    for (const n of [5, 1001, 6]) { time += 1000; await store.like(song(n)); }
+    await store.skip(song(1002));
+    for (const n of [1003, 7]) { time += 1000; await store.heard(song(n)); }
+    const list = await store.makePlaylist("Party", [song(5), song(1001), song(1002), song(6)]);
+    const told = jest.fn();
+    store.watch(told);
+    await store.renumber(MOVED);
+    for (const now of [store, await open(file)]) {
+      expect([keys(await now.likes()), await now.skips(), keys(await now.history()), await keysIn(now, list)]).toEqual([["a:6", "a:1", "a:5"], ["a:2"], ["a:7", "a:3"], ["a:5", "a:1", "a:2", "a:6"]]);
+      expect([now.isLiked("a:1"), now.isLiked("a:1001"), (await now.find("a:1"))?.title, await now.find("a:1001")]).toEqual([true, false, song(1001).title, null]);
+    }
+    expect(told).toHaveBeenCalledTimes(1);
+    await store.renumber(MOVED);
+    expect(told).toHaveBeenCalledTimes(1); // nothing left to do
+    await store.takeOut(list, "a:1");
+    expect(look(file, "SELECT place FROM playlist_songs ORDER BY place")).toEqual([0, 1, 2].map((place) => ({ place })));
+  });
+
+  it("with both numbers in a list, the song stays once, where the right one was, and the places have no holes", async () => {
+    const file = newFile();
+    const store = await open(file);
+    for (const n of [1, 5, 1001]) { time += 1000; await store.like(song(n)); }
+    const list = await store.makePlaylist("Party", [1001, 5, 1002, 2, 1, 6].map((n) => song(n)));
+    await store.renumber(MOVED);
+    expect([keys(await store.likes()), await keysIn(store, list)]).toEqual([["a:5", "a:1"], ["a:5", "a:2", "a:1", "a:6"]]);
+    expect(look(file, "SELECT place FROM playlist_songs ORDER BY place")).toEqual([0, 1, 2, 3].map((place) => ({ place })));
+    expect(look(file, "PRAGMA foreign_key_check")).toEqual([]);
+  });
+
+  it("a saved library from before brings them under the right number", async () => {
+    const store = await open();
+    await store.renumber(MOVED);
+    expect(await store.restore("a:1003")).toBe(true);
+    expect([keys(await store.likes()), store.isLiked("a:3")]).toEqual([["a:3"], true]);
+  });
+});

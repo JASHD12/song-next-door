@@ -601,3 +601,47 @@ it("a song from the chart of a language keeps that language, and no other word i
   expect(read("kn")).toEqual({ ...song(7), chart: "kn" });
   for (const chart of ["xx", "", 5, null, ["kn"], "kn&song=1"]) expect(read(chart)).toEqual(song(7));
 });
+
+describe("a song that had a wrong number", () => {
+  // 11 is 1 now, and 12 is 2
+  const MOVED = new Map([[11, 1], [12, 2]]);
+  const left = { queue: { at: Date.now(), place: 1, repeat: "off", lists: [], songs: [{ ...song(4), list: -1 }, { ...song(11), list: -1 }] }, visit: { at: Date.now(), quiet: false, songs: [song(12), song(3)] } };
+
+  it("keeps its likes, its places in lists and in the queue, and the device gets the new number with the next change", () => {
+    kept.set(KEY, JSON.stringify({ may: "yes", likes: [song(11, 9), song(3, 2)], lately: [song(12, 5)], lists: [{ id: 5, name: "Party", made: 1, songs: [song(3), song(11), song(4)] }], going: left }));
+    const tab = open();
+    tab.own.know(MOVED);
+    const { likes, lately, lists, going } = tab.own.mine;
+    expect([ids(likes), ids(lately), ids(lists[0]!.songs), tab.own.liked(1), tab.own.liked(11)]).toEqual([[1, 3], [2], [3, 1, 4], true, false]);
+    expect([going?.queue?.songs.map(({ id }) => id), going?.queue?.place, going?.visit?.songs.map(({ id }) => id)]).toEqual([[4, 1], 1, [2, 3]]);
+    expect(ids(record().likes)).toEqual([11, 3]); // reading alone writes nothing
+    on(tab, (own) => own.like(song(7, 20)));
+    expect([ids(record().likes), ids(record().lists[0].songs)]).toEqual([[7, 1, 3], [3, 1, 4]]);
+    on(tab, (own) => own.unlike(1));
+    expect(ids(open().own.mine.likes)).toEqual([7, 3]);
+  });
+
+  it("stands once if both numbers were there, at the first of its places", () => {
+    kept.set(KEY, JSON.stringify({ may: "yes", likes: [song(1, 9), song(3, 5), song(11, 2)], lists: [{ id: 5, name: "Party", made: 1, songs: [song(11), song(3), song(1)] }] }));
+    const { own } = open();
+    own.know(MOVED);
+    expect([ids(own.mine.likes), own.mine.likes[0]!.at, ids(own.mine.lists[0]!.songs)]).toEqual([[1, 3], 9, [1, 3]]);
+  });
+
+  it("is found again when another tab writes the old number, and in a file from before", () => {
+    const [tab, old] = [open(), open()];
+    on(tab, (own) => own.like(song(3)));
+    on(tab, (own) => own.answer(true));
+    tab.own.know(MOVED);
+    on(old, (own) => own.like(song(11, 50))); // a page that was opened before the change
+    expect(ids(tab.own.mine.likes)).toEqual([1, 3]);
+    expect(tab.own.restore(JSON.stringify({ [KEY]: 1, likes: [song(11), song(12)] }))).toEqual({ songs: 1, lists: 0 });
+    expect(ids(tab.own.mine.likes)).toEqual([1, 2, 3]);
+  });
+
+  it("nothing is written before a yes", () => {
+    const { own } = open();
+    own.know(MOVED);
+    expect([kept.size, own.asks]).toEqual([0, false]);
+  });
+});

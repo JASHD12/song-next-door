@@ -35,7 +35,10 @@ def load(folder: Path) -> tuple[Shop, Index, Places]:
             lists[row_of[int(song)]] = [tuple(x) for x in found]
     films, singers = [f[0] for f in body["films"]], body["singers"]
     index = Index([Entry(s.title, films[s.film] if s.film >= 0 else "", tuple(singers[k] for k in s.singers)) for s in songs])
-    return Shop(songs, lists, clues=Factors(**body["clues"]) if "clues" in body else None), index, Places(list(films), list(singers), set(body["music"]))
+    shop = Shop(songs, lists, clues=Factors(**body["clues"]) if "clues" in body else None)
+    for old, now, *_ in body.get("moved", ()):  # an old wrong number leads to its song, as on the page
+        shop.row_of[old] = row_of[now]
+    return shop, index, Places(list(films), list(singers), set(body["music"]))
 
 
 def typed() -> list[tuple[str, str]]:

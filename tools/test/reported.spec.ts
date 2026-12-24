@@ -16,3 +16,8 @@ it("lists what several visitors called wrong, most voices first, with a line to 
 it("leaves out what the owner has dealt with", () => {
   expect(reported([{ song_id: 11, video: "aaaaaaaaaaa", voices: 9 }], file, new Set(["11 aaaaaaaaaaa"]))).toEqual(["No video was called wrong by several visitors."]);
 });
+
+it("a song whose wrong number was corrected is named by the right one", () => {
+  const said = reported([{ song_id: 7, video: "aaaaaaaaaaa", voices: 2 }], { ...file, moved: [[7, 11]] }, new Set());
+  expect(said.at(-1)).toBe("11\taaaaaaaaaaa\tTum Hi Ho");
+});

@@ -57,7 +57,11 @@ export class PhoneVisit implements Visit {
     this.sid = uuid();
     this.told = this.rows;
     // The songs have opened, chart songs have come, or a newer list has taken over
-    songs.watch(() => { if (this.rows !== this.told) this.tell(); });
+    songs.watch(() => {
+      const moved = songs.lib?.shop.moved;
+      if (moved?.size) this.memory = { ...this.memory, visit: this.memory.visit.map((id) => moved.get(id) ?? id) }; // the saved visit can be from before
+      if (this.rows !== this.told) this.tell();
+    });
   }
 
   /** The same list as long as nothing in it changes, so that a page can go by that */

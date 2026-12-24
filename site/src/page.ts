@@ -533,6 +533,7 @@ export class Page {
   private takeUp(lib: Library): void {
     const { listening, own } = this;
     if (!own) return;
+    own.know(lib.shop.moved);
     this.stopped = own.mine.going ?? null;
     const visit = this.stopped?.visit;
     if (visit && goesOn(visit)) this.resume(visit);

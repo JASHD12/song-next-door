@@ -1,7 +1,7 @@
 # Taste test
 
 Do the picks fit? Only people who know the songs can say. The songs below were drawn at random from the best-known ones, so that
-nobody could choose the ones that look good. Made from data version cd06084581.
+nobody could choose the ones that look good. Made from data version 17e7869f99.
 
 **How to do it, about 30 minutes for the Hindi part**
 1. Skip a song that you do not know and take a spare one from the end of its list.
@@ -59,7 +59,7 @@ language off the start view until it is better.
 
 **6. Teri Deewani** (Kailash Kher, Paresh Kamath, Naresh Kamath · Kailasa · 2006): `_ _ _ _ _`
 
-- Saiyyan (Kailash Kher, Paresh Kamath, Naresh Kamath · Jhoomo Re · 2023)
+- Saiyyan (Kailash Kher, Paresh Kamath, Naresh Kamath · Jhoomo Re · 2007)
 - Maula Mere Maula (Roop Kumar Rathod · Anwar · 2006)
 - Chand Sifarish (Kailash Kher, Shaan · Fanaa · 2006)
 - Mann Mera (Gajendra Verma · Table No. 21 · 2013)
@@ -135,7 +135,7 @@ language off the start view until it is better.
 - Jane Woh Kaise Log The (Hemant Kumar · Pyaasa · 1957)
 - Abhi Na Jao Chhod Kar (Asha Bhosle, Mohammed Rafi · Hum Dono · 1961)
 - Main Pal Do Pal Ka Shair Hoon (Mukesh · Kabhi Kabhie · 1976)
-- Kisi Ki Muskurahaton Pe (Mukesh · 2023)
+- Kisi Ki Muskurahaton Pe (Mukesh · Anari · 1959)
 
 **16. Piya O Re Piya** (Atif Aslam, Shreya Ghoshal · Tere Naal Love Ho Gaya · 2012): `_ _ _ _ _`
 
@@ -239,9 +239,9 @@ language off the start view until it is better.
 - LAAVAN (Jasmine Sandlas · 2024)
 - Aadat (Yo Yo Honey Singh, AP Dhillon · 51 Glorious Days · 2025)
 
-**2. Tere Bin** (Rabbi Shergill · Rabbi · 2012): `_ _ _ _ _`
+**2. Tere Bin** (Rabbi Shergill · Rabbi · 2004): `_ _ _ _ _`
 
-- Bulla Ki Jana (Rabbi Shergill · Rabbi · 2012)
+- Bulla Ki Jana (Rabbi Shergill · Rabbi · 2004)
 - Challa (Rabbi Shergill, Rabbi · Jab Tak Hai Jaan · 2012)
 - Tera Hone Laga Hoon (Atif Aslam, Alisha Chinai · Ajab Prem Ki Ghazab Kahani · 2009)
 - Malang Sajna (Sachet Tandon, Parampara Tandon · 2022)
@@ -318,7 +318,7 @@ language off the start view until it is better.
 
 - Jaguar (Sukh-E Muzical Doctorz, Muzical Doctorz Sukh-e · 2015)
 - Backbone (Harrdy Sandhu, Jaani · 2017)
-- Amplifier (Imran Khan · 2023)
+- Amplifier (Imran Khan · 2009)
 - Love Dose (Yo Yo Honey Singh · Desi Kalakaar · 2014)
 - Brown Rang (Yo Yo Honey Singh · International Villager · 2011)
 
@@ -391,7 +391,7 @@ language off the start view until it is better.
 
 **7. Hukum – Thalaivar Alappara** (Anirudh Ravichander · Jailer · 2023): `_ _ _ _ _`
 
-- Jailer Drill Them (instrumental) (Anirudh Ravichander · Jailer · 2023)
+- Jailer Drill Theme (instrumental) (Anirudh Ravichander · Jailer · 2023)
 - Kaavaalaa (Shilpa Rao, Sindhuja Srinivasan, Sri Sai Kiran · Jailer · 2023)
 - Badass (Anirudh Ravichander · Leo · 2023)
 - Naa Ready (Thalapathy Vijay, Asal Kolaar, Vijay · Leo · 2023)
@@ -489,7 +489,7 @@ language off the start view until it is better.
 - Koothu over Coffee (Agam · A Dream to Remember · 2018)
 - Kanne (Thaikkudam Bridge · Namah · 2019)
 - Fish Rock (Thaikkudam Bridge · 2013)
-- Mann (Keethan, Pavitra Krishnan, Anurag Mishra · 2014)
+- Mann (Keethan, Pavitra Krishnan, Anurag Mishra · 2024)
 
 **6. Mallika Gandha** (Sid Sriram · Telusu Kada · 2025): `_ _ _ _ _`
 

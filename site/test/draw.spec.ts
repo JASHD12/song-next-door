@@ -1,7 +1,7 @@
 // The pages that are drawn while the site is built. Section 7.3 of HANDOVER.md.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { drawShared, drawSong, drawStart, drawText } from "../src/draw.tsx";
+import { drawShared, drawSong, drawStart, drawText, oldPages } from "../src/draw.tsx";
 import { openLibrary } from "../src/library.ts";
 import type { Ready } from "../src/page.ts";
 import type { Next } from "../src/rank.ts";
@@ -101,4 +101,13 @@ it("About, Privacy, Terms and \"not found\" get the same head and foot as the re
     expect(html, name).toContain('<footer class="foot">');
     expect(html, name).not.toMatch(/<!--(top|foot|door|\d+ doors)-->/);
   }
+});
+
+describe("the old address of a song whose number was wrong", async () => {
+  const lib = await openLibrary({ ...structuredClone(FILE), moved: [[5001, 1001], [5005, 1005, "Wrong Name"], [5009, 4444]] }, NEXT);
+  it("has the page of the song, which tells the new address. A song that we do not have any more has none", () => {
+    expect(oldPages(lib)).toEqual([{ address: "/song/first-song-5001", row: ROW.first }, { address: "/song/wrong-name-5005", row: ROW.otherSinger }]);
+    expect(says(drawSong(shell, lib, oldPages(lib)[0]!.row, "https://x.test").html, "og:url")).toBe("https://x.test/song/first-song-1001");
+    expect(oldPages({ ...lib, file: FILE })).toEqual([]);
+  });
 });

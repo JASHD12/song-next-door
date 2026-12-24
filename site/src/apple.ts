@@ -14,6 +14,9 @@ const MOST = 15; // calls in any minute. Apple allows about 20
 const MINUTE = 60_000;
 const SONGS = 6; // the song on screen and five cards
 
+/** Songs that Apple does not have, or only as another recording, have a number of our own: engine/nextsong/corrections.py. They stand there without cover, clip and badge. */
+export const ownNumber = (id: number): boolean => id > 900_000 && id < 1_000_000;
+
 /** The address, if it is https and its host is one that we expect. "" otherwise: treated as missing. */
 function checked(address: unknown, host: RegExp): string {
   try {
@@ -55,7 +58,7 @@ export class Apple {
   want(ids: number[]): void {
     clearTimeout(this.waiting);
     const now = performance.now();
-    const fresh = ids.filter((id) => !this.asked.has(id)).slice(0, SONGS);
+    const fresh = ids.filter((id) => !this.asked.has(id) && !ownNumber(id)).slice(0, SONGS);
     if (!fresh.length || now < this.quietUntil) return;
     const oldest = this.calls.length < MOST ? undefined : this.calls[0];
     if (oldest !== undefined && now <= oldest + MINUTE) this.waiting = setTimeout(() => this.want(ids), oldest + MINUTE + 50 - now);

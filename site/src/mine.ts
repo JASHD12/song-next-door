@@ -111,6 +111,17 @@ export function readMine(text: string | null): Mine {
   return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }) };
 }
 
+/** The same things under the numbers that the songs have now. If both numbers of a song were there, it stays once, at its first place. */
+function renumbered<T extends Pick<Mine, "likes" | "lately" | "lists"> & { going?: Going }>(things: T, moved: ReadonlyMap<number, number>): T {
+  if (!moved.size) return things;
+  const now = <S extends { id: number }>(song: S): S => ({ ...song, id: moved.get(song.id) ?? song.id });
+  const once = (songs: Saved[]): Saved[] => each(songs.map(now), (song) => song as Saved, songs.length);
+  const { likes, lately, lists, going } = things;
+  const out = { ...things, likes: once(likes), lately: once(lately), lists: lists.map((list) => ({ ...list, songs: once(list.songs) })) };
+  if (going) out.going = { queue: going.queue && { ...going.queue, songs: going.queue.songs.map(now) }, visit: going.visit && { ...going.visit, songs: going.visit.songs.map(now) } };
+  return out;
+}
+
 const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);
 const without = (songs: Saved[], id: number) => songs.filter((song) => song.id !== id);
 /** Puts a song where its time belongs, newest first. If there are too many, the oldest goes. */
@@ -139,6 +150,8 @@ export class Own {
   private text: string | null | undefined;
   /** It has a yes in it */
   private held = false;
+  /** Numbers that songs had by mistake, and their numbers now: from songs.json */
+  private moved: ReadonlyMap<number, number> = new Map();
 
   /** tell: something has changed, so draw. */
   constructor(private readonly tell: () => void) {
@@ -150,6 +163,12 @@ export class Own {
     };
     addEventListener("storage", follow); // another tab has written
     addEventListener("pageshow", follow); // the browser shows a page again that it had put aside, and nobody told that page what happened meanwhile
+  }
+
+  /** The songs are here, and we know which of them had another number before. The device gets the new ones with the next change. */
+  know(moved: ReadonlyMap<number, number>): void {
+    this.moved = moved;
+    this.now = renumbered(this.now, moved);
   }
 
   /** Never change it from outside. Each change makes a new one */
@@ -262,7 +281,7 @@ export class Own {
       if (text.length <= MOST.file) x = Object(JSON.parse(text));
     } catch { /* no file of ours */ }
     if (x[KEY] !== FILE) return null;
-    const { likes, lately, lists } = thingsFrom(x);
+    const { likes, lately, lists } = renumbered(thingsFrom(x), this.moved);
     this.look();
     const before = this.now;
     this.change((mine) => {
@@ -327,7 +346,7 @@ export class Own {
     }
     if (text === this.text) return false;
     this.text = text;
-    const kept = readMine(text);
+    const kept = renumbered(readMine(text), this.moved);
     const gone = this.held && !kept.may;
     this.held = kept.may === "yes";
     if (this.held && this.now.may !== "no") {

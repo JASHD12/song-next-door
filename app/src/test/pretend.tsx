@@ -92,6 +92,7 @@ export class PretendStore extends Told implements Store {
     this.tell();
   }
 
+  async renumber() {}
   async save() { return JSON.stringify({ app: "song-next-door", format: 1, likes: this.liked }); }
   async restore(text: string) {
     try {

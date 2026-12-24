@@ -2,7 +2,7 @@
 // Which songs Apple is asked about and how often, and which of its addresses count, decides the website's class Apple.
 import { AppState } from "react-native";
 import type { Clips, Switches } from "../contracts.ts";
-import { Apple, type Track } from "../shared.ts";
+import { Apple, ownNumber, type Track } from "../shared.ts";
 import { PhoneSound, type Sound } from "./sound.ts";
 import { call, type OnScreen, Told } from "./tools.ts";
 
@@ -93,9 +93,9 @@ export class PhoneClips extends Told implements Clips {
 
   private ask(): void {
     this.apple.want(this.here && this.switches.clips ? this.wanted : []);
-    if (performance.now() >= this.apple["quietUntil"]) return;
-    // In the minute after an error nobody is asked. So nothing will come, and the page needs no room for it
-    const lost = this.wanted.filter((id) => !this.apple["asked"].has(id) && !this.settled.has(id));
+    // In the minute after an error nobody is asked, and about a number of our own nobody ever is. So nothing will come, and the page needs no room for it
+    const quiet = performance.now() < this.apple["quietUntil"];
+    const lost = this.wanted.filter((id) => !this.settled.has(id) && (ownNumber(id) || (quiet && !this.apple["asked"].has(id))));
     for (const id of lost) this.settled.add(id);
     if (lost.length) this.tell();
   }

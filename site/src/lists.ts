@@ -121,7 +121,8 @@ export function listOf(lib: Library, asked: Exclude<Asked, { song: number } | { 
  * Many others we had before, some of them under another number of Apple's. Then the whole title must be the same: that a remix is on the
  * chart says nothing about the song itself.
  */
-export function chartRows({ shop, places }: Library, chart: ChartSong[]): number[] {
+export function chartRows({ shop, places }: Library, all: ChartSong[]): number[] {
+  const chart = all.filter(({ id }) => !shop.moved.has(id)); // it says nothing about our song that once had this number by mistake
   const others = chart.filter(({ id }) => !shop.rowOf.has(id)).map((song) => places.read(song));
   const titled = new Map(others.map(({ title }): [string, number[]] => [baseTitle(title), []]));
   if (others.length) shop.songs.forEach((_, row) => titled.get(shop.base(row))?.push(row));
