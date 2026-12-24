@@ -35,6 +35,11 @@ it("version 1 goes to the stores without clips and without the player. Test buil
   expect(build({ test: true }).extra).toEqual({ player: true, clips: true });
 });
 
+it("3: what a library would add to the permissions of section 4.4 is taken out again", () => {
+  // The library that plays sound wants to keep the phone awake. It plays without that too: it looks first if it may
+  for (const test of [false, true]) expect(build({ test }).android?.blockedPermissions).toContain("android.permission.WAKE_LOCK");
+});
+
 it("50: links to songs and shared lists open the app, and the start page does not, on the website's own address and nowhere else", () => {
   expect(links(build({ address: "https://songs.example" }))).toEqual(linksTo("songs.example"));
   expect(links(build())).toEqual(ADDRESS ? linksTo(new URL(ADDRESS).hostname) : [undefined, undefined]);

@@ -27,7 +27,7 @@ const config: ExpoConfig = {
     package: "com.songnextdoor.app", // the owner may change it before the first upload, never after
     versionCode: 1,                  // one higher with every upload
     adaptiveIcon: { foregroundImage: "./assets/icon-front.png", monochromeImage: "./assets/icon-one-colour.png", backgroundColor: "#ffc31f" },
-    blockedPermissions: ["SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "VIBRATE", "RECORD_AUDIO"].map((name) => `android.permission.${name}`),
+    blockedPermissions: ["SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "VIBRATE", "RECORD_AUDIO", "WAKE_LOCK"].map((name) => `android.permission.${name}`),
     // Android asks the website if it agrees (autoVerify). Only then does a link open the app without a question. Every other page stays in the browser
     // The names of these paths are in the website's address.ts, and in its file for iPhones: tools/app-files.ts
     ...(host && { intentFilters: [{ action: "VIEW", autoVerify: true, data: [{ pathPrefix: "/song/" }, { path: "/list" }, { path: "/list/" }].map((page) => ({ scheme: "https", host, ...page })), category: ["BROWSABLE", "DEFAULT"] }] }),
