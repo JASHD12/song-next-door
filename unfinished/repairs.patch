@@ -1,0 +1,227 @@
+--- a/site/src/dock.tsx
++++ b/site/src/dock.tsx
+@@ -28,7 +28,8 @@
+ /** While the dock is open: puts the song into the queue. In the room of clip and badge, which are gone then. */
+ export function Later({ listening, row, described }: { listening: Listening; row: number; described: string }) {
+   const [said, say] = useState("");
+-  if (listening.asks || row === listening.row || !listening.videoOf(row)) return null;
++  if (listening.asks || !listening.videoOf(row)) return null;
++  const now = row === listening.row;
+   const at = coming(listening.queue).filter((e) => e.own).findIndex((e) => e.row === row);
+   // Off, but still in reach: a button that vanished would take the reading position with it.
+   const button = (done: boolean, before: string, after: string, words: string, tap: () => void) => (
+@@ -36,8 +37,8 @@
+   );
+   return (
+     <div class="later">
+-      {button(at === 0, "Play next", "Plays next", "It plays after this song.", () => listening.playNext(row))}
+-      {button(at >= 0, "Add to queue", "In the queue", "It is the last of your songs now.", () => listening.add(row))}
++      {button(now || at === 0, "Play next", now ? "Plays now" : "Plays next", "It plays after this song.", () => listening.playNext(row))}
++      {button(now || at >= 0, "Add to queue", "In the queue", "It is the last of your songs now.", () => listening.add(row))}
+       <span class="unseen" role="status">{said}</span>
+     </div>
+   );
+@@ -111,8 +112,8 @@
+       {trouble && (
+         <div class="word">
+           <p role="alert">{trouble}</p>
+-          {(news === "slow" || news === "away") && <button type="button" onClick={() => { if (room.current) listening.show(room.current); }}>Try again</button>}
+-          {news === "over" && !mine.keep && <button type="button" onClick={() => listening.keep(true)}>Keep playing</button>}
++          {(news === "slow" || news === "away") && <button type="button" onClick={() => { if (room.current) listening.show(room.current); name.current?.focus(); }}>Try again</button>}
++          {news === "over" && !mine.keep && <button type="button" onClick={() => { listening.keep(true); name.current?.focus(); }}>Keep playing</button>}
+         </div>
+       )}
+       <a class="line" ref={name} {...page.link(song.page)}><SongLine facts={facts} /></a>
+@@ -121,7 +122,7 @@
+         <button type="button" onClick={() => page.closeDock()}>Close</button>
+       </div>
+       <div class="screen">
+-        <p>{news === "away" ? "" : "Loading YouTube's player…"}</p>
++        <p>{news === "" ? "Loading YouTube's player…" : ""}</p>
+         <div class="video" ref={room} />
+       </div>
+       <div class="choices">
+--- /dev/null
++++ b/site/src/in-sight.ts
+@@ -0,0 +1,2 @@
++/** No new song begins while the page is hidden. */
++export const inSight = () => new Promise<void>((done) => { if (document.hidden) document.addEventListener("visibilitychange", () => done(), { once: true }); else done(); });
+--- a/site/src/listening.ts
++++ b/site/src/listening.ts
+@@ -1,5 +1,6 @@
+ // Full songs: the queue, YouTube's player, and what happens when a song ends or fails. Sections 7.9 and 7.10 of HANDOVER.md.
+ // Nothing here draws: dock.tsx does.
++import { inSight } from "./in-sight.ts";
+ import { loadMine, NOTICE, saveMine } from "./mine.ts";
+ import * as Q from "./queue.ts";
+ import type { Pick } from "./rank.ts";
+@@ -46,6 +47,7 @@
+   readonly mine = loadMine();
+   private video: Video | undefined;
+   private fails = 0;
++  private gone: number[] = [];
+   private pause: ReturnType<typeof setTimeout> | undefined;
+   /** Goes up with every song and every change of the queue, so that late picks for an earlier one are dropped */
+   private turn = 0;
+@@ -94,14 +96,29 @@
+   }
+ 
+   playNext(row: number): void {
+-    this.change(Q.playNext(this.queue, row));
++    this.line(Q.playNext(this.queue, row));
+   }
+ 
+   add(row: number): void {
+-    this.change(Q.add(this.queue, row));
++    this.line(Q.add(this.queue, row));
++  }
++
++  private line(queue: Q.Queue): void {
++    const next = this.news === "over" || this.news === "stopped" ? Q.forth(queue) : null;
++    if (!next) return this.change(queue);
++    this.fails = 0;
++    this.go(next);
++  }
++
++  /** The visitor has skipped this song on its card. */
++  drop(row: number): void {
++    const at = this.queue.songs.findIndex((e, i) => i > this.queue.at && !e.own && e.row === row);
++    if (at > 0) this.remove(at);
+   }
+ 
+   remove(at: number): void {
++    const row = this.queue.songs[at]?.row;
++    if (row !== undefined) this.gone.push(row);
+     this.change(Q.remove(this.queue, at));
+   }
+ 
+@@ -136,6 +153,7 @@
+     const before = Q.back(this.queue);
+     this.fails = 0;
+     if (before && (this.video?.seconds ?? 0) < BEGUN) this.go(before);
++    else if (this.news === "passing") this.go(this.queue); // it failed: try it again, and stay with it
+     else this.video?.again();
+   }
+ 
+@@ -173,6 +191,7 @@
+     this.turn++;
+     clearTimeout(this.pause);
+     this.queue = Q.EMPTY;
++    this.gone = [];
+     this.news = "";
+     this.waits = this.looking = this.listed = false;
+     this.host.tell();
+@@ -215,7 +234,7 @@
+   private async find(row: number, most: number, turn: number): Promise<void> {
+     this.looking = true;
+     this.host.tell();
+-    const picks = await this.host.after(row, this.queue.songs.map((e) => e.row), most);
++    const picks = await this.host.after(row, [...this.queue.songs.map((e) => e.row), ...this.gone], most);
+     if (turn !== this.turn) return;
+     this.looking = false;
+     this.queue = Q.lineUp(this.queue, picks);
+@@ -226,6 +245,7 @@
+   private hear(news: News): void {
+     const { row } = this;
+     if (row === null) return;
++    clearTimeout(this.pause);
+     this.news = news;
+     if (news === "playing") this.fails = 0;
+     if (news === "ended") {
+@@ -253,15 +273,18 @@
+ 
+   /** The next song. asked: the visitor wants one, so one of our picks comes even if they do not go on by themselves. */
+   private async on(asked: boolean): Promise<void> {
+-    const { row } = this;
++    const { row, video } = this;
+     if (row === null) return;
+     if (!asked && this.queue.repeat === "one") {
+       this.news = "playing";
+       this.video?.again();
+       return this.host.tell();
+     }
+-    if (!Q.forth(this.queue) && (asked || this.mine.keep)) await this.find(row, this.mine.keep ? LINED : 1, ++this.turn);
+-    if (row !== this.row) return; // the visitor was quicker
++    if (!Q.forth(this.queue) && (asked || this.mine.keep)) {
++      await this.find(row, this.mine.keep ? LINED : 1, ++this.turn);
++      await inSight();
++    }
++    if (row !== this.row || video !== this.video) return; // the visitor was quicker
+     const queue = asked || this.goesOn ? Q.forth(this.queue) : null;
+     if (queue) return this.go(queue);
+     this.news = "over";
+--- a/site/src/page.ts
++++ b/site/src/page.ts
+@@ -136,9 +136,8 @@
+       this.charted = true;
+       this.changed();
+     });
+-    const videos = this.listening && this.files.videos(this.lib);
++    if (this.listening) void this.files.videos(this.lib).then((videos) => this.listening?.know(videos));
+     await this.follow();
+-    if (videos) this.listening?.know(await videos);
+   }
+ 
+   /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. */
+@@ -227,6 +226,7 @@
+     if (dealt.mark) return;
+     dealt.mark = mark;
+     if (!this.early) this.remember(dealt.song.row, mark); // else when the songs are there
++    if (mark === "skipped") this.listening?.drop(dealt.song.row);
+     this.tell(mark === "liked" ? "like" : "skip", dealt.song);
+     this.changed();
+   }
+--- a/site/src/up-next.tsx
++++ b/site/src/up-next.tsx
+@@ -18,7 +18,9 @@
+ 
+   // A button that goes away with its song would take the reading position with it: then it moves to the song that is now in this place.
+   const lost = useRef(-1);
++  const inside = Boolean(list.current?.contains(document.activeElement)); // before this drawing
+   useLayoutEffect(() => {
++    if (lost.current < 0 && inside && document.activeElement === document.body) lost.current = 0; // its song plays now
+     if (lost.current < 0) return;
+     const songs = list.current?.querySelectorAll<HTMLElement>(".line");
+     (songs?.[Math.min(lost.current, songs.length - 1)] ?? heading.current)?.focus();
+--- a/site/src/video.ts
++++ b/site/src/video.ts
+@@ -1,6 +1,8 @@
+ // YouTube's player, steered only through its documented script: https://developers.google.com/youtube/iframe_api_reference
+ // Nothing here runs before the visitor has agreed. Rule 12 of HANDOVER.md says what we may never do with it.
+ 
++import { inSight } from "./in-sight.ts";
++
+ interface Player {
+   loadVideoById(video: string): void;
+   seekTo(seconds: number, allowSeekAhead: boolean): void;
+@@ -10,7 +12,7 @@
+ }
+ interface Api { Player: new (place: HTMLElement, options: object) => Player }
+ declare global {
+-  interface Window { YT?: Api; onYouTubeIframeAPIReady?: () => void }
++  interface Window { YT?: Api | undefined; onYouTubeIframeAPIReady?: () => void }
+ }
+ 
+ /**
+@@ -26,11 +28,12 @@
+ 
+ let loading: Promise<Api> | undefined;
+ 
++
+ /** YouTube's script. It calls a function of ours when it is ready. After a failure the next song tries again. */
+ function script(): Promise<Api> {
+   if (!loading) {
+     loading = new Promise<Api>((done, fail) => {
+-      delete window.YT; // what a failed try has left: the script would think that it is already loading
++      window.YT = undefined; // what a failed try has left: the script would think that it is already loading
+       window.onYouTubeIframeAPIReady = () => { if (window.YT) done(window.YT); };
+       const tag = document.createElement("script");
+       tag.src = SCRIPT;
+@@ -96,6 +99,7 @@
+     } catch {
+       return this.say("away");
+     }
++    await inSight();
+     if (this.closed || this.player) return;
+     const first = this.video;
+     const place = document.createElement("div"); // the script puts its frame in the place of this element
