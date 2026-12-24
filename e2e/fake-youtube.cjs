@@ -26,7 +26,11 @@ function script(how) {
         this.begin(videoId);
       }, { once: true });
     }
-    say(data) { if (!this.gone) this.events.onStateChange?.({ target: this, data }); }
+    say(data) {
+      if (this.gone) return;
+      this.state = data;
+      this.events.onStateChange?.({ target: this, data });
+    }
     async begin(video) {
       this.video = video;
       this.at = 0;
@@ -45,7 +49,12 @@ function script(how) {
     }
     loadVideoById(video) { void this.begin(typeof video === "string" ? video : video.videoId); }
     seekTo(seconds) { this.at = seconds; }
-    playVideo() { this.start(); }
+    playVideo() {
+      if (this.state === 2 && this.at) this.say(1); // it goes on where it was, which is no new beginning
+      else this.start();
+    }
+    pauseVideo() { if (this.state === 1 || this.state === 3) this.say(2); }
+    getPlayerState() { return this.state ?? -1; }
     getCurrentTime() { return this.at; }
     destroy() { this.gone = true; this.frame.remove(); }
     // For tests only
