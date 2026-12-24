@@ -16,7 +16,7 @@ import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { TITLE } from "../privacy-text.ts";
 import { BUILD, CONTACT, ONE_TAP } from "../settings.ts";
 import { pickFile, saveToPhone } from "../store/file.ts";
-import { SETTINGS, WORDS } from "../texts.ts";
+import { SETTINGS, STORE, WORDS } from "../texts.ts";
 import { findsOf } from "./finds.ts";
 import { Line, openAddress } from "./reading.tsx";
 
@@ -114,6 +114,8 @@ function YourLibrary() {
   /** One thing at a time: the phone has only one window for sharing or choosing a file. work ends with what there is to say, "" for nothing */
   async function run(of: Act, work: () => Promise<string>) {
     if (running.current) return;
+    // The store is only in memory then: a file of it would be empty, and what is added or cleared would be as before at the next start
+    if (store.trouble === "newer" || store.trouble === "closed") return setSaid({ of, text: `${SETTINGS.notNow[of]} ${STORE[store.trouble]}` });
     running.current = true;
     setDoing(of);
     setSaid(null);

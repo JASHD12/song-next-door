@@ -65,9 +65,15 @@ export class PretendStore extends Told implements Store {
     const list = this.lists.find(({ playlist }) => playlist.id === id);
     return list ? { playlist: { ...list.playlist, count: list.songs.length }, songs: list.songs } : null;
   }
-  async makePlaylist(name: string) {
+  async makePlaylist(name: string, songs: Kept[] = []) {
     const id = Math.max(0, ...this.lists.map(({ playlist }) => playlist.id)) + 1;
     this.lists = [{ playlist: { id, name, made: id, count: 0 }, songs: [] }, ...this.lists];
+    try {
+      for (const song of songs) await this.addTo(id, song);
+    } catch (e) {
+      await this.deletePlaylist(id);
+      throw e;
+    }
     this.tell();
     return id;
   }

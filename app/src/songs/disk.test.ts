@@ -1,10 +1,11 @@
 // The real cache folder on the pretend files of expo-file-system, and the pretend one of our tests: both do the same.
-import { beforeEach, expect, it } from "@jest/globals";
-import { Directory, Paths } from "expo-file-system";
+import { afterEach, beforeEach, expect, it, jest } from "@jest/globals";
+import { Directory, File, Paths } from "expo-file-system";
 import { PretendDisk } from "../test/disk.ts";
 import { PhoneDisk } from "./disk.ts";
 
 beforeEach(() => { for (const thing of new Directory(Paths.cache).list()) thing.delete(); });
+afterEach(() => { jest.restoreAllMocks(); });
 
 it.each([["real", () => new PhoneDisk()], ["pretend", () => new PretendDisk()]])("the %s one writes, reads, moves, lists and removes", async (_, make) => {
   const disk = make();
@@ -31,4 +32,17 @@ it("nothing leads out of the cache folder, or removes all of it", async () => {
   await disk.remove("..");
   await disk.remove("");
   expect(await disk.read("a/b.json")).toBe("b");
+});
+
+it("write ends when the text is in the file, and fails when the phone is full: a real phone takes a moment, the pretend files do not", async () => {
+  const disk = new PhoneDisk();
+  const write = jest.spyOn(File.prototype, "write").mockImplementation(async function (this: File, content) {
+    await new Promise((done) => { setTimeout(done, 20); });
+    this.writeSync(content);
+  });
+  await disk.write("catalog.json.new", "{}");
+  await disk.move("catalog.json.new", "catalog.json");
+  expect([await disk.read("catalog.json"), await disk.read("catalog.json.new")]).toEqual(["{}", null]);
+  write.mockImplementation(async () => { throw new Error("ENOSPC"); });
+  await expect(disk.write("catalog.json", "[]")).rejects.toThrow("ENOSPC");
 });

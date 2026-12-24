@@ -7,6 +7,7 @@ import { afterAll, describe, expect, it, jest } from "@jest/globals";
 import type { Kept, Key, Store } from "../contracts.ts";
 import { openLibrary, type SongFile } from "../shared.ts";
 import { FILE } from "../test/small.ts";
+import { keepList } from "../share-list.tsx";
 import { openStore } from "./store.ts";
 
 /** As on a phone: every answer takes a moment, and meanwhile other calls reach the same connection */
@@ -192,6 +193,17 @@ describe("history, test 23", () => {
     await store.heard(song(3));
     expect(keys(await store.history())).toEqual(["a:2", "a:3", "a:1"]);
   });
+
+  it("songs that were heard while the clock was a day ahead do not keep the new ones out", async () => {
+    time = START + DAY;
+    const store = await open();
+    for (const n of numbers(1, 200)) { await store.heard(song(n)); time += 1000; }
+    time = START; // the clock is right again
+    await store.heard(song(201));
+    time += 1000;
+    await store.heard(song(202));
+    expect(keys(await store.history())).toEqual(numbers(3, 200).reverse().map((n) => `a:${n}`));
+  });
 });
 
 it("knows when each song was liked and last heard, and nothing of the others", async () => {
@@ -227,6 +239,26 @@ describe("playlists", () => {
     ]);
     expect(await store.playlist(night)).toEqual({ playlist: { id: night, name: "Night", made: START, count: 2 }, songs: [song(1), own] });
     expect(await store.playlist(99)).toBeNull();
+  });
+
+  it("a new one with songs is there with all of them or not at all, also when the phone ends the app in the middle", async () => {
+    const file = newFile();
+    const store = await open(file);
+    const { db } = store as unknown as { db: { runAsync(sql: string, ...values: unknown[]): Promise<unknown> } };
+    const run = db.runAsync;
+    let room = 100;
+    db.runAsync = async (...all) => { if (room-- <= 0) throw new Error("full"); return run(...all); };
+    const songs = [...numbers(1, 200).map((n) => song(n)), song(7)];
+    await expect(keepList(store, "Night", songs)).rejects.toThrow("full");
+    // Nothing can be cleaned up afterwards, as when the app is gone
+    expect([look(file, "SELECT * FROM playlists"), look(file, "SELECT * FROM playlist_songs"), look(file, "SELECT * FROM songs")]).toEqual([[], [], []]);
+    db.runAsync = run;
+    const told = jest.fn();
+    store.watch(told);
+    const id = await keepList(store, "Night", songs);
+    expect([await keysIn(store, id), told.mock.calls.length]).toEqual([keys(songs.slice(0, 200)), 1]);
+    await store.addTo(id, song(201));
+    expect((await keysIn(store, id)).at(-1)).toBe("a:201");
   });
 
   it("deleting one keeps its songs in other lists, test 23", async () => {

@@ -19,7 +19,7 @@ export class PhoneDisk implements Disk {
   async write(path: string, text: string): Promise<void> {
     const file = fileAt(path);
     wayTo(file);
-    file.write(text);
+    await file.write(text);
   }
 
   async move(from: string, to: string): Promise<void> {

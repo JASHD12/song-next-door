@@ -17,7 +17,7 @@ import * as settings from "../settings.ts";
 import { MOST } from "../store/save.ts";
 import { openStore } from "../store/store.ts";
 import { type PretendApp, pretendApp, show } from "../test/pretend.tsx";
-import { CLIPS, SETTINGS } from "../texts.ts";
+import { CLIPS, SETTINGS, STORE } from "../texts.ts";
 import { SettingsPage } from "./settings.tsx";
 
 jest.mock("expo-sqlite", () => require("../test/sqlite.ts"));
@@ -216,6 +216,22 @@ describe("21: the library as a file", () => {
     await press(SETTINGS.restore);
     expect(await screen.findByText("This file is not a saved library. Nothing has changed.")).toBeTruthy();
     expect(await inside(store)).toEqual(before);
+  });
+
+  it.each(["newer", "closed"] as const)("while the library is \"%s\", nothing is saved, added or cleared, and the page says why", async (trouble) => {
+    const { store } = await library();
+    await fill(store);
+    const before = await inside(store);
+    const good = await store.save();
+    await open(Object.assign(store, { trouble }));
+    const pick = jest.fn(async () => ({ uri: choose(good).uri }));
+    phone.pickFileAsync = pick;
+    for (const of of ["save", "restore", "clear"] as const) {
+      await press(SETTINGS[of]);
+      if (of === "clear") await press(SETTINGS.clearYes);
+      expect(await screen.findByText(`${SETTINGS.notNow[of]} ${STORE[trouble]}`)).toBeTruthy();
+    }
+    expect([share.mock.calls.length, pick.mock.calls.length, await inside(store)]).toEqual([0, 0, before]);
   });
 
   it("who gives up in the middle sees the page as before", async () => {

@@ -44,12 +44,5 @@ export async function keepList(store: Store, name: string, songs: Kept[]): Promi
   const names = new Set((await store.playlists()).map((list) => list.name.toLowerCase()));
   let free = name;
   for (let n = 2; names.has(free.toLowerCase()); n++) free = `${name} ${n}`;
-  const id = await store.makePlaylist(free);
-  try {
-    for (const song of songs) await store.addTo(id, song);
-    return id;
-  } catch (e) {
-    await store.deletePlaylist(id).catch(() => {}); // the phone is full. Half a playlist would look like a whole one
-    throw e;
-  }
+  return store.makePlaylist(free, songs);
 }

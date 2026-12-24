@@ -316,6 +316,8 @@ export const SETTINGS = {
   nothingNew: "There is nothing new in this file.",
   // The phone could not do it. The file may be a good one, so do not blame it
   failed: "That did not work. Perhaps your phone is full, or the file is out of reach. Please try again.",
+  /** While the library is not open. The reason follows, from STORE */
+  notNow: { save: "Nothing was saved. The file would be empty.", restore: "Nothing was added.", clear: "Nothing was cleared." },
   /** How much has come in. songs: into playlists */
   added: ({ likes, playlists, songs, history }: { likes: number; playlists: number; songs: number; history: number }): string => {
     const parts = [

@@ -7,6 +7,8 @@ import { Newer, prepare } from "./tables.ts";
 
 const HISTORY = 200; // songs
 const SKIPS = 30 * 24 * 60 * 60 * 1000; // 30 days
+/** A phone sets its clock back by a few seconds now and then. More than this, and the clock was wrong */
+const AHEAD = 60 * 1000;
 /** The watchers do not hear of these. The place in the queue is kept every ten seconds while a song plays, only the player reads it, and each time every list would be drawn again */
 const QUIET: Setting[] = ["player"];
 
@@ -105,6 +107,8 @@ class PhoneStore implements Store {
   heard(song: Kept): Promise<void> {
     return this.change(async (at) => {
       await this.keep(song);
+      // Heard while the clock was ahead: such songs would stay the newest, and a full history would drop this one at once
+      await this.run("UPDATE history SET at = ? WHERE at > ?", at, at + AHEAD);
       await this.run("INSERT OR REPLACE INTO history VALUES (?, ?)", song.key, at);
       await this.tidy(at);
     });
@@ -139,9 +143,12 @@ class PhoneStore implements Store {
     });
   }
 
-  async makePlaylist(name: string): Promise<number> {
+  async makePlaylist(name: string, songs: Kept[] = []): Promise<number> {
     let id = 0;
-    await this.change(async (at) => { id = (await this.db.runAsync("INSERT INTO playlists (name, made) VALUES (?, ?)", name, at)).lastInsertRowId; });
+    await this.change(async (at) => {
+      id = (await this.db.runAsync("INSERT INTO playlists (name, made) VALUES (?, ?)", name, at)).lastInsertRowId;
+      for (const song of songs) await this.putIn(id, song);
+    });
     return id;
   }
 
@@ -160,8 +167,7 @@ class PhoneStore implements Store {
   addTo(id: number, song: Kept): Promise<void> {
     return this.change(async () => {
       if (!(await this.db.getFirstAsync("SELECT 1 FROM playlists WHERE id = ?", id))) return; // deleted meanwhile
-      await this.keep(song);
-      await this.run("INSERT OR IGNORE INTO playlist_songs SELECT ?, ?, coalesce(max(place) + 1, 0) FROM playlist_songs WHERE playlist = ?", id, song.key, id);
+      await this.putIn(id, song);
     });
   }
 
@@ -230,6 +236,12 @@ class PhoneStore implements Store {
   private keep({ key, title, singers, film, year, language }: Kept): Promise<void> {
     const renew = ["title", "singers", "film", "year", "language"].map((fact) => `${fact} = excluded.${fact}`).join(", ");
     return this.run(`INSERT INTO songs VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET ${renew}`, key, title, JSON.stringify(singers), film, year, language);
+  }
+
+  /** At the end of a playlist, if it is not in it */
+  private async putIn(id: number, song: Kept): Promise<void> {
+    await this.keep(song);
+    await this.run("INSERT OR IGNORE INTO playlist_songs SELECT ?, ?, coalesce(max(place) + 1, 0) FROM playlist_songs WHERE playlist = ?", id, song.key, id);
   }
 
   private async placeOf(id: number, key: Key): Promise<number | undefined> {

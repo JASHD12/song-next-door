@@ -46,7 +46,7 @@ function TheList({ name, ids }: { name: string; ids: number[] }) {
   const edges = useEdges();
   const wall = (ids[0] ?? 0) % COLOURS;
 
-  // A song that we do not know may be one of the chart, and those come a moment after the others. Whatever comes later than that stays
+  // Songs that we do not know may be of the chart, and those come a moment after the others, in pieces. Whatever comes later than that stays
   // out: nothing moves in a list that somebody reads
   const [known, setKnown] = useState<number[]>();
   const open = lib !== null;
@@ -54,8 +54,8 @@ function TheList({ name, ids }: { name: string; ids: number[] }) {
     if (!open) return;
     let gone = false;
     const there = (id: number) => songs.rowOf(`a:${id}`) !== undefined;
-    const late = ids.find((id) => !there(id));
-    void Promise.resolve(late && songs.wait(late).catch(() => undefined)).then(() => { if (!gone) setKnown(ids.filter(there)); });
+    const late = ids.filter((id) => !there(id));
+    void Promise.all(late.map((id) => songs.wait(id).catch(() => undefined))).then(() => { if (!gone) setKnown(ids.filter(there)); });
     return () => { gone = true; };
   }, [ids.join(), open, songs]);
 

@@ -116,18 +116,34 @@ describe("the page of the friend", () => {
   });
 
   it("a song of the chart comes late and gets its place. Songs that we do not have are counted, and not kept", async () => {
-    let arrive = () => {};
+    const waiting: (() => void)[] = []; // one for each song that is not there
     const { songs } = mockApp;
-    songs.wait = async (id) => { await new Promise<void>((done) => { arrive = done; }); return songs.rowOf(`a:${id}`); };
+    songs.wait = async (id) => { await new Promise<void>((done) => { waiting.push(done); }); return songs.rowOf(`a:${id}`); };
     await openApp(linkTo("Night drive", [1004, 999, CHART_SONG.id, 1001, 998]));
     await settle();
     expect([screen.queryByText("Loading songs…") !== null, titles()]).toEqual([true, []]);
-    await act(async () => { addChart(songs.lib as Library, [CHART_SONG]); songs.tell(); arrive(); });
+    await act(async () => { addChart(songs.lib as Library, [CHART_SONG]); songs.tell(); for (const done of waiting) done(); });
     await settle();
     expect([titles(), screen.queryByText("3 songs, and 2 that we do not have") !== null]).toEqual([["Duet", "Chart Song", "First Song"], true]);
     await fireEvent.press(screen.getByLabelText(SHARE.keep));
     await settle();
     expect(mockApp.store.lists[0]?.songs.map(({ key }) => key)).toEqual(["a:1004", "a:2001", "a:1001"]);
+  });
+
+  it("waits for every song of the chart, not only for the first: they come in pieces", async () => {
+    const arrive = new Map<number, () => void>();
+    const { songs } = mockApp;
+    const second = { ...CHART_SONG, id: 2002, title: "Second Song" };
+    songs.wait = async (id) => { await new Promise<void>((done) => { arrive.set(id, done); }); return songs.rowOf(`a:${id}`); };
+    const piece = (song: typeof CHART_SONG) => act(async () => { addChart(songs.lib as Library, [song]); songs.tell(); arrive.get(song.id)?.(); });
+    await openApp(linkTo("Night drive", [CHART_SONG.id, 1004, second.id]));
+    await settle();
+    await piece(CHART_SONG);
+    await settle();
+    expect([screen.queryByText("Loading songs…") !== null, screen.queryByLabelText(SHARE.keep)]).toEqual([true, null]);
+    await piece(second);
+    await settle();
+    expect([titles(), screen.queryByText("3 songs") !== null]).toEqual([["Chart Song", "Duet", "Second Song"], true]);
   });
 
   it("without a single song that we have, it leads to the search", async () => {

@@ -67,7 +67,8 @@ export interface Store extends Watched {
   /** Newest first */
   playlists(): Promise<Playlist[]>;
   playlist(id: number): Promise<{ playlist: Playlist; songs: Kept[] } | null>;
-  makePlaylist(name: string): Promise<number>;
+  /** With these songs, in their order. All or nothing: half a playlist would look like a whole one */
+  makePlaylist(name: string, songs?: Kept[]): Promise<number>;
   renamePlaylist(id: number, name: string): Promise<void>;
   deletePlaylist(id: number): Promise<void>;
   /** At the end. Nothing happens if the song is already in it */
