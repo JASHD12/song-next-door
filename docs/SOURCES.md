@@ -20,6 +20,7 @@ ListenBrainz members chose to publish their listening history. Even so, `data/` 
 | About 20 calls a minute. Clips and covers only near a store badge that links to the song, with "provided courtesy of iTunes", streamed only, not saved or cached, not for entertainment apart from promotion, not to promote other goods or services. They must go at once if Apple asks | [Search API, with the legal text at the end](https://performance-partners.apple.com/search-api) |
 | The badge file, unchanged | [Apple's marketing tools](https://toolbox.marketingtools.apple.com/api/v2/badges/listen-on-apple-music/badge/en-us) |
 | At least 30 pixels high, with empty space around it | [Apple Music identity guidelines](https://marketing.services.apple/apple-music-identity-guidelines) |
+| India charts by language, for example Kannada, no key needed | [Chart file](https://itunes.apple.com/in/rss/topsongs/limit=60/genre=100036/json) |
 | India chart, 100 songs, no key needed | [Chart file](https://rss.marketingtools.apple.com/api/v2/in/music/most-played/100/songs.json) |
 | Song details by number. Browsers may ask directly (`access-control-allow-origin: *`) | [Example](https://itunes.apple.com/lookup?id=1635014240&country=IN) |
 

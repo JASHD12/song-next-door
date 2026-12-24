@@ -12,6 +12,6 @@
     // Many Indian phones share one address, so this limit is wide.
     { "name": "PER_ADDRESS", "namespace_id": "1002", "simple": { "limit": 600, "period": 60 } }
   ],
-  "triggers": { "crons": ["23 21 * * *"] }, // 2:53 at night in India
+  "triggers": { "crons": ["23 0-13,21 * * *"] }, // one language an hour, and the Top 100 at 2:53 at night in India
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

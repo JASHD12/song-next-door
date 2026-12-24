@@ -69,13 +69,17 @@ export const buttonLanguages = (lib: Library, least = 20): [code: string, name: 
     return code && !NOT_JUDGED.has(code) && rows.length >= least && rows.every((row) => lib.shop.song(row).language === code);
   });
 
+/** Apple's chart that a new song is from. Its chart for Hindi is of Bollywood songs only. */
+const latelyOn = (lib: Library, chart?: string) =>
+  chart ? `Lately on Apple's chart of ${chart === "hi" ? "Bollywood" : languageName(lib, chart)} songs` : "Lately on Apple's India chart";
+
 /** Why a song is on a card: exactly the reason that the ranking gave, in the words of section 7.4 of HANDOVER.md. */
 export function reasonText(lib: Library, card: Card): string {
   const here = lib.shop.song(card.row);
   const because = card.because < 0 ? null : lib.shop.song(card.because);
   const singer = (k: number | undefined) => (k === undefined ? "" : (lib.places.singers[k] ?? ""));
   const shared = singer(because?.singers.find((k) => here.singers.includes(k)));
-  if (card.src === "new") return "Lately on Apple's India chart" + (card.reason === SINGER && shared ? `, also by ${shared}` : "");
+  if (card.src === "new") return latelyOn(lib, lib.charts.get(card.row)) + (card.reason === SINGER && shared ? `, also by ${shared}` : "");
   if (because) {
     if (card.reason === PLAYED) return `Often played with ${because.title}`;
     const facts = factsOf(lib, card.row);

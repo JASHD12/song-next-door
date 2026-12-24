@@ -2,6 +2,11 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, charts by language: tried once with the real Apple from this machine: all 14 lists answered, with 36 to 60 songs, and every song had details and a genre that gives its language. The Kannada job saved 60 songs. Not checked: calls from Cloudflare's machines, how the lists change from day to day.
+- 2026-12-24, charts by language: the lists hold old songs too, for example Kannada songs of the 1980s. "Lately on Apple's chart" is still true, because it says when the song was on the chart, not when it came out.
+- 2026-12-24, charts by language: decided by the agent: a list with fewer than 20 usable songs counts as broken; one language in each of 14 hours, so a list that fails is a day older; the first five cards of a visit do not wait for the chart.
+- 2026-12-24, charts by language: known: if two charts arrive while the same letters stand in the search box, songs of the second may come between those of the first. Songs of `songs.json` do not move.
+- 2026-12-24, charts by language: the privacy page did not need a change. The server is asked for a language and keeps nothing about the question. The phone app does not use the new address yet.
 - 2026-12-24, better picks, ended: chart clues and 634 songs are in the site's files, version `3895d7bb42`. Numbers: `RESULTS.md`, "Better picks". `docs/results.json` is unchanged: it holds the final test of engine 1, whose 12,000 lists are still the same. `make -C engine check` was not run: it compares with the original `data/`, which is not on this machine.
 - 2026-12-24, better picks, not checked: if the languages of the 634 songs are right. I read the list by singer and corrected 12 songs in `labels.tsv`, but I am no native speaker. Unsure: "Bairan" (Shakir Khan), "Vaa Poruluya" (Mime Ramdas), "Andhaala nadhive" (Haricharan), "Manase" (Amrit Ramnath). Also not checked: if their clips play the right recording.
 - 2026-12-24, better picks, assumed: Kannada, Marathi, Bengali and Haryanvi keep the buttons they had before, although they have many more songs now. Bhojpuri and Gujarati would have got new ones, so they wait for a native speaker (`words.ts`, `NOT_JUDGED`).
@@ -53,6 +58,8 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-23, step 1: this machine must not call anything but npm and PyPI, so the local Cloudflare tools ran with `CLOUDFLARE_CF_FETCH_ENABLED=false`, `WRANGLER_SEND_METRICS=false` and `WRANGLER_SEND_ERROR_REPORTS=false`.
 
 ## Reports to the owner
+
+**New songs in 14 languages (24 December 2026).** Works: once a day our server reads Apple's chart of each language, and with a song on screen the page gets the new songs in that language, for search and for one of the next five cards. Each card names the chart. Not checked: if Apple answers Cloudflare's machines. Next: the launch by the owner.
 
 **Better picks (24 December 2026).** Works: better picks for new chart songs, 5.19% right instead of 4.91%, and far fewer in another language; 634 more songs in Haryanvi, Kannada, Marathi, Bengali, Bhojpuri, Gujarati, Assamese and Rajasthani. Tried without success: two other models, a learned blend, and a listener's own taste. Not checked: the languages of the new songs by native speakers. Next: the taste test and the launch by the owner. Real taps will teach more than another model.
 

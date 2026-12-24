@@ -72,8 +72,8 @@ export class Page {
   /** Where to look after a change that the visitor asked for: at a height, or at the new cards. count goes up each time */
   look: { at: number | "cards"; count: number } = { at: 0, count: 0 };
 
-  /** The songs of Apple's chart have come, so a search may find more than before */
-  charted = false;
+  /** Goes up when songs of one of Apple's charts have come, because a search may then find more than before */
+  charted = 0;
 
   private version: string;
   /** The first card came with the page, before the songs did */
@@ -133,7 +133,7 @@ export class Page {
     this.version = this.lib.file.version;
     if (again && !this.early) this.lookAt(0); // the button that was tapped is gone
     this.chart = this.files.chart(this.lib).then(() => {
-      this.charted = true;
+      this.charted++;
       this.changed();
     });
     const videos = this.listening && this.files.videos(this.lib);
@@ -161,7 +161,7 @@ export class Page {
       this.leave();
       this.view = { at: "waiting", chart: true };
       this.changed();
-      await Promise.race([this.chart, new Promise((done) => setTimeout(done, PATIENCE))]);
+      await Promise.race([what.chart ? this.language(lib, what.chart, what.song) : this.chart, new Promise((done) => setTimeout(done, PATIENCE))]);
       if (turn !== this.turn) return;
     }
     const row = lib.shop.rowOf.get(what.song);
@@ -342,7 +342,15 @@ export class Page {
     if (location.pathname + location.search !== this.view.song.page) history.replaceState(history.state, "", this.view.song.page);
     this.memory = choose(this.memory, row);
     if (!this.early) this.player?.stop();
-    void this.fill(lib, row);
+    // After the cards: whoever goes on in this language gets its new songs too.
+    void this.fill(lib, row).then(() => this.language(lib, lib.shop.song(row).language));
+  }
+
+  /** Adds the songs of Apple's chart of one language to search and picks. The cards on the page stay as they are. */
+  private async language(lib: Library, code: string, song?: number): Promise<void> {
+    if (!await this.files.language(lib, code, song)) return;
+    this.charted++;
+    this.changed();
   }
 
   /** "Five new": new cards under the song on screen, for the visit as it is now. */
@@ -389,7 +397,7 @@ export class Page {
 
 const pageOf = (lib: Library, row: number): string => {
   const { id, title } = lib.shop.song(row);
-  return row < lib.shop.shipped ? songPage(title, id) : songLink(id);
+  return row < lib.shop.shipped ? songPage(title, id) : songLink(id, lib.charts.get(row));
 };
 
 /** Songs of one page, each with its facts and the colour of its wall. */

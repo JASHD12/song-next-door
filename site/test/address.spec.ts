@@ -12,6 +12,12 @@ describe("addresses", () => {
     expect(songPage("आओ", 7)).toBe("/song/song-7");
     for (const address of ["/song/tum-hi-ho-7", "/song/an-old-name-7", "/song/7", songPage("99 Luftballons", 7), songLink(7)]) expect(at(address), address).toEqual({ song: 7 });
   });
+  it("the link to a song of one language's chart names that language, and no other word is taken for one", () => {
+    expect(songLink(7, "kn")).toBe("/?song=7&chart=kn");
+    expect(at(songLink(7, "kn"))).toEqual({ song: 7, chart: "kn" });
+    for (const address of ["/?song=7&chart=xx", "/?song=7&chart="]) expect(at(address), address).toEqual({ song: 7 });
+    expect(at("/?chart=kn")).toBeNull();
+  });
   it("nothing else is a song", () => {
     for (const address of ["/", "/song/", "/song/tum-hi-ho", "/song/7/8", "/about", "/?q=7"]) expect(at(address), address).toBeNull();
     expect(at("/?song=seven")).toEqual({ song: NaN });

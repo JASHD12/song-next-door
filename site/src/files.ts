@@ -1,4 +1,5 @@
 // Everything the page loads from its own address. Sections 5 and 7.1 of HANDOVER.md.
+import { CHARTS } from "./charts.ts";
 import { addChart, type Library, openLibrary } from "./library.ts";
 import type { ChartSong, NextFile, SongFile } from "./types.ts";
 import { fresh, type VideoFile } from "./videos.ts";
@@ -17,6 +18,7 @@ async function read<T>(address: string, init?: RequestInit): Promise<T> {
 export class Files {
   private folder = "";
   private readonly shelves = new Map<number, Promise<void>>();
+  private readonly languages = new Set<string>();
 
   /** songs.json, ready for search and picks. again: do not trust the version number that the browser has kept. */
   async library(again: boolean): Promise<Library> {
@@ -56,16 +58,35 @@ export class Files {
   }
 
   /**
+   * The songs of Apple's chart of one language, once, unless loading failed. False if nothing was loaded now.
+   * song: what a link asks for. It may have left the chart since.
+   */
+  async language(lib: Library, code: string, song?: number): Promise<boolean> {
+    if (!CHARTS.has(code) || this.languages.has(code)) return false;
+    this.languages.add(code);
+    const came = await this.add(lib, `/api/new?chart=${code}${song ? `&song=${song}` : ""}`, code);
+    if (!came) this.languages.delete(code);
+    return came;
+  }
+
+  /**
    * Adds the songs of Apple's chart that our own server knows. They are an extra: if this fails, the page carries on without a word.
    * In small pieces, because each song takes a phone several milliseconds.
    */
   async chart(lib: Library): Promise<void> {
+    await this.add(lib, "/api/new", "");
+  }
+
+  private async add(lib: Library, address: string, from: string): Promise<boolean> {
     try {
-      const { songs } = await read<{ songs: ChartSong[] }>("/api/new");
+      const { songs } = await read<{ songs: ChartSong[] }>(address);
       for (let i = 0; i < songs.length; i += 20) {
-        addChart(lib, songs.slice(i, i + 20));
+        addChart(lib, songs.slice(i, i + 20), from);
         await rest();
       }
-    } catch { /* the site works without them */ }
+      return true;
+    } catch {
+      return false; // the site works without them
+    }
   }
 }

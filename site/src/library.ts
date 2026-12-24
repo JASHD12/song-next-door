@@ -4,7 +4,14 @@ import { type Next, Shop, type Song } from "./rank.ts";
 import { type Entry, Index } from "./search.ts";
 import type { ChartSong, SongFile } from "./types.ts";
 
-export interface Library { shop: Shop; index: Index; places: Places; file: SongFile }
+export interface Library {
+  shop: Shop;
+  index: Index;
+  places: Places;
+  file: SongFile;
+  /** Rows that came from the chart of one language, with the code of that language. Other new rows came from the Top 100. */
+  charts: Map<number, string>;
+}
 
 const entry = (s: Song, films: string[], singers: string[]): Entry => ({ title: s.title, film: films[s.film] ?? "", singers: s.singers.map((k) => singers[k] ?? "") });
 
@@ -23,13 +30,16 @@ export async function openLibrary(file: SongFile, next: Map<number, Next[]> = ne
   }
   index.finish();
   await rest?.();
-  return { shop: new Shop(songs, next, file.clues), index, places: new Places(films, [...file.singers], file.music), file };
+  return { shop: new Shop(songs, next, file.clues), index, places: new Places(films, [...file.singers], file.music), file, charts: new Map() };
 }
 
-/** Adds the songs of GET /api/new to search and picks, once. Returns the rows of those that the site did not have yet. */
-export function addChart(lib: Library, chart: ChartSong[]): number[] {
+/** Adds the songs of GET /api/new to search and picks, once. from: the language whose chart they are from, "" for the Top 100. Returns the rows of those that the site did not have yet. */
+export function addChart(lib: Library, chart: ChartSong[], from = ""): number[] {
   const rows = addAll(lib.shop, lib.places, chart);
-  for (const row of rows) lib.index.add(entry(lib.shop.song(row), lib.places.films, lib.places.singers));
+  for (const row of rows) {
+    lib.index.add(entry(lib.shop.song(row), lib.places.films, lib.places.singers));
+    if (from) lib.charts.set(row, from);
+  }
   lib.index.finish();
   return rows;
 }

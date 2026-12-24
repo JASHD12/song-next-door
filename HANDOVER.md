@@ -4,7 +4,7 @@ Prepared 23 December 2026, changed on 24 December 2026: new look, a page for eve
 
 **Status.** Everything is built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip. The website is not online: there is no Cloudflare account or web address yet. **Next, the owner follows `docs/OWNER.md`.** An agent is needed only for changes, for fresh data, or if something goes wrong at launch.
 
-**New on 24 December 2026.** The owner wants better picks with the help of ML, still free. The plan, with its open steps, is `docs/ML-PLAN.md`. Built so far: learned clues for chart songs and 634 more songs for thin languages. The gain is small, and most other ideas did not help (`docs/RESULTS.md`). The launch does not wait for the rest.
+**New on 24 December 2026.** The owner wants better picks with the help of ML, still free. The plan, with its open steps, is `docs/ML-PLAN.md`. Built so far: learned clues for chart songs, 634 more songs for thin languages, and new songs from Apple's charts of 14 languages. The gain is small, and most other ideas did not help (`docs/RESULTS.md`). The launch does not wait for the rest.
 
 **Start here:** read this file and `AGENTS.md`, then run the two commands in section 4.
 
@@ -38,7 +38,7 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 - *Visit*: the songs this visitor chose or liked since the page was opened, newest last.
 - *Card*: one of the five suggested songs. Card 1 is the large one.
 - *Wall*: the coloured area on which a song stands. Songs from one film have the same colour (section 7.7).
-- *Chart song*: a song from Apple's India chart that `songs.json` does not know yet.
+- *Chart song*: a song from one of Apple's charts for India, the Top 100 or that of a language, that `songs.json` does not know yet.
 
 ---
 
@@ -118,7 +118,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/public/apple-music-badge.svg` | Apple's own badge file | Never change or redraw it |
 | `site/public/fonts/` | Anek Latin at one weight, from narrow to wide letters, for titles. `sign.ts` knows the width of each letter, so a new font file needs new numbers there | Final |
 | `worker/src/body.ts`, `env.ts` | Safe reading of a request body; the names of the server's tools | Final |
-| `worker/src/index.ts`, `event.ts`, `chart.ts`, `reply.ts` | The server: its addresses, votes, chart songs and the daily job | Built |
+| `worker/src/index.ts`, `event.ts`, `chart.ts`, `reply.ts` | The server: its addresses, votes, chart songs and the jobs that read the charts | Built |
 | `tools/compare.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
 | `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add `0002_….sql` |
 | `e2e/run.cjs`, `fake-apple.cjs` | Browser tests with a pretend Apple | Built. Add a test for every new behaviour |
@@ -188,7 +188,7 @@ five(lib.shop, visit, skipped, shown, Math.random()); // the five cards
 ### 7.1 Loading
 1. Every page is complete before any script runs: the start page, and for each song its page with the song and card 1. What a page was drawn from stands in it as JSON (`id="ready"`), and the script goes on from there. Until the songs are loaded, links work as plain links, and whoever types reads "Loading songs…". Clip, "Full song", Like and Skip on card 1 already work; a vote is sent at once and counts for the visit when the songs are there.
 2. Load `version.json`, then `songs.json`, then open the library as in section 6. Then run the search for whatever was typed meanwhile.
-3. Ask `/api/new` in the background. If it answers, call `addChart`. If not, carry on without a word. A search that is open then gets the new songs below those already listed.
+3. Ask `/api/new` in the background. If it answers, call `addChart`. If not, carry on without a word. A search that is open then gets the new songs below those already listed. When a song is on screen and its five cards are there, ask for the chart of its language too (`/api/new?chart=kn`), once for each language. The cards on the page stay; the next five can have a song from it.
 4. If the songs cannot be loaded: "Could not load the songs. Check your connection." and a "Try again" button.
 5. While a `next` file loads: empty cards for those that will come, and "Loading the next songs…". If it cannot be loaded, in place of the cards: "Could not load the next songs." and "Try again".
 
@@ -225,6 +225,7 @@ The page keeps four things in memory only: the song on screen, `visit`, `skipped
 - Nothing on the page moves by itself. Only a tap on "Five more", which stands below the cards, takes the page up to the first new card.
 - **Taps on the song on screen itself** (clip, badge, other apps, share) are never sent to the server.
 - **Addresses:** a song is at `/song/<its title>-<Apple song number>`, for example `/song/tum-hi-ho-1073359419`. Only the number counts: an old title in the address leads to the right page (`lost.ts` on the "not found" page). Links of the first kind, `/?song=<number>`, keep working and turn into the new address. Chart songs have no page of their own and keep that kind. Lists are at `/?language=Tamil`, `/?singer=<name>` and `/?film=<name>&of=<number of one of its songs>`, because 275 film names belong to more than one film. Picking a song or a list adds a step to the browser's history. Back and Forward do not.
+- **A song from the chart of a language** has the link `/?song=<number>&chart=kn`. Then wait for that chart instead of `/api/new`.
 - **A number that `songs.json` does not have** may be a chart song: wait for `/api/new`, three seconds at most. If it is still unknown, show the start view with "We don't have this song any more." The address stays, so that a reload can still find a chart song later.
 - **"Share"** uses the phone's own share window (`navigator.share`). Without one, it copies the link and says "Link copied".
 - **The page title** is "<song title> | Song Next Door". Lists put their own title there. A shared link of a song shows "<song title> by <main singer>" and "Songs next door:" with the three best picks; other pages show the site's name and line. The picture is always the same one, made for the site, never a song cover. That picture needs the site's full address, `ADDRESS` in `settings.ts`. The owner knows it only after the first deploy. While it is empty, leave the picture out.
@@ -242,7 +243,7 @@ The page keeps four things in memory only: the song on screen, `visit`, `skipped
 | 4 | Popular in *language of the song on this card* — or only "Popular" when it has none |
 | 5 | You might like this |
 
-When `src` is `new`, the text is instead "Lately on Apple's India chart". If the reason is 2, add ", also by *singer*".
+When `src` is `new`, the text is instead "Lately on Apple's India chart", or for a song from the chart of a language "Lately on Apple's chart of Kannada songs" (Hindi: "Bollywood songs", because that is what Apple's chart holds). If the reason is 2, add ", also by *singer*".
 
 ### 7.5 Apple: covers, clips and badge
 - One call per set of cards, straight from the browser. (Whoever lands on the page of a song makes two: one for the song and card 1 at once, one for the other four.) The address: `https://itunes.apple.com/lookup?id=<numbers, separated by commas>&country=IN`. Ask only for songs you have not asked about yet: the song on screen and the five cards, six at most.
@@ -332,7 +333,12 @@ Then `INSERT OR IGNORE` and answer 204, also when the same vote was already ther
 
 Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in the past 60 days, newest `last_seen` first, then by `place`, 200 at most. Header `cache-control: public, max-age=3600`. If the database fails: 503. The browser drops the songs it already has (`addChart` does that).
 
-### 8.3 The daily job (`scheduled`)
+**`GET /api/new?chart=kn`:** the songs of Apple's chart of one language, in the same form: seen in the past 60 days, today's chart first, 60 at most. With `&song=<Apple number>` that song comes first, if this chart ever had it in those 60 days: a shared link must open after the song has left the chart. A language without a chart: 400 `{"error":"chart"}`. The languages are in `site/src/charts.ts`; a test compares them with the server's.
+
+### 8.3 The jobs (`scheduled`)
+
+At 21:23 UTC, the Top 100 and the cleaning:
+
 
 1. Read the chart: `https://rss.marketingtools.apple.com/api/v2/in/music/most-played/100/songs.json`. The numbers are in `feed.results[].id`, as text, best first.
 2. Read the details of all of them in one call: `https://itunes.apple.com/lookup?id=<numbers>&country=IN`. Keep results with `kind` = `song`. Both calls send `User-Agent: song-next-door/1.0`: without one the chart answers 400, and Cloudflare sends none by itself.
@@ -341,6 +347,14 @@ Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in th
 5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago and events older than 180 days.
 
 Try it locally: start `npx wrangler dev --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+21+*+*+*"`. That makes two real calls to Apple. (`/__scheduled` does not work here, because everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead.
+
+**The charts by language.** The same job runs at minute 23 of the hours 0 to 13 UTC and then reads the chart of one language: the hour is its place in `GENRES` (`chart.ts`), so hour 4 is Kannada. Each language is new once a day.
+1. Read `https://itunes.apple.com/in/rss/topsongs/limit=60/genre=<number>/json`. The numbers of the songs are in `feed.entry[].id.attributes["im:id"]`.
+2. Read the details as above and save them the same way, in the table `chart_songs`, which also has the language. The list itself does not say which songs are explicit.
+3. Fewer than 20 usable songs, or a failed call: keep yesterday's songs and write one line to the log.
+4. The daily job deletes songs last seen more than 60 days ago.
+
+Try one locally with `&time=<milliseconds since 1970, in the hour of that language>` after the address above. These charts rank sales in Apple's store, not plays: use them to find songs, not to judge how popular they are, and never to train anything.
 
 It is not known if Apple answers calls that come from Cloudflare's machines. If it refuses, the site works without chart songs. Tell the owner; do not look for a way around it.
 
