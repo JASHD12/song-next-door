@@ -106,6 +106,8 @@ def match() -> None:
     same = songs.other_names(RAW, set(wanted["ids"]))
     plays, facts = join(plays, facts, read_tracks(RAW / "apple.jsonl"), same, Released.read(RAW / "films.tsv"), log)
     songs.save_slim(plays, facts, DATA)
+    lines = ({"film": f["own_film"][0], "film_sure": f["own_film"][1], "mbids": f["mbids"]} for f in facts)
+    (RAW / "clean/own.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines), encoding="utf8")
     shutil.copy(RAW / "clean/written.json", DATA / "written.json")
 
 
