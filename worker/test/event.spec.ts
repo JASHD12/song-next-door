@@ -15,6 +15,11 @@ function send(body: unknown, headers: Record<string, string> = {}, with_ = env a
   const length = String(new TextEncoder().encode(text).length);
   return call("/api/event", { method: "POST", body: text, headers: { "content-length": length, "cf-connecting-ip": address, ...headers } }, with_);
 }
+/** The limits begin anew with every minute of the clock. A test that counts waits for the next minute if this one is nearly over. */
+async function freshMinute(): Promise<void> {
+  const left = 60_000 - (Date.now() % 60_000);
+  if (left < 8000) await new Promise((done) => setTimeout(done, left + 50));
+}
 const answer = async (reply: Response) => [reply.status, reply.status === 204 ? "" : (await reply.json<{ error: string }>()).error];
 
 it("saves a good event with all its fields and the time, and nothing else", async () => {
@@ -39,7 +44,8 @@ describe("refuses", () => {
     for (const origin of ["https://evil.test", "http://x.test", "null", ""]) expect(await answer(await send("{", { origin }))).toEqual([403, "origin"]);
   });
 
-  it("an address over its limit, before it reads the body", async () => {
+  it("an address over its limit, before it reads the body", { timeout: 20_000 }, async () => {
+    await freshMinute();
     const replies = await Promise.all(Array.from({ length: 640 }, () => send("{").then((r) => r.status)));
     expect(new Set(replies)).toEqual(new Set([400, 429]));
     expect(replies.filter((s) => s === 400).length).toBe(600);
@@ -72,7 +78,8 @@ describe("refuses", () => {
     for (const body of ["", "{", "[]", "null", "1", '"x"']) expect(await answer(await send(body)), body).toEqual([400, "bad_event"]);
   });
 
-  it("a page load over its limit", async () => {
+  it("a page load over its limit", { timeout: 20_000 }, async () => {
+    await freshMinute();
     const replies = await Promise.all(Array.from({ length: 70 }, (_, i) => send({ ...good, sid: sid(), to: i + 1 }).then((r) => r.status)));
     expect(replies.filter((s) => s === 204).length).toBe(60);
     expect(replies.filter((s) => s === 429).length).toBe(10);

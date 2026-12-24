@@ -26,10 +26,20 @@ export interface Watched { watch(tell: () => void): () => void }
 
 export interface Playlist { id: number; name: string; /** Milliseconds */ made: number; /** How many songs */ count: number }
 
-/** The names in the table `settings`. "welcome": "done" after the first start. "question": the time of the last "No answer" to section 7.5 */
+/**
+ * The names in the table `settings`. "welcome": "done" after the first start. "question": the time of the last "No answer" to section 7.5.
+ * "languages": codes with commas between them, the first choice first, "hi,ta". Read and write them with chosenLanguages(store) and keepLanguages(store, codes) of src/parts/languages.tsx
+ */
 export type Setting = "welcome" | "languages" | "usual_app" | "visit" | "list" | "chart" | "send" | "send_plays" | "question" | "save_data" | "player";
 
 export interface Store extends Watched {
+  /**
+   * Only when the library could not be opened as it was. Home says so at its top, with <StoreTrouble /> of src/store/trouble.tsx.
+   * "broken": the file was damaged. It is kept under another name, and an empty library has begun.
+   * "newer": a newer version of the app wrote it. "closed": the phone did not let us open it, perhaps it is full.
+   * In these two cases the file is as it was, and nothing that happens in this run is kept
+   */
+  readonly trouble?: "broken" | "newer" | "closed" | undefined;
   /** These two answer at once, from memory: rows and cards are drawn with them */
   isLiked(key: Key): boolean;
   setting(name: Setting): string | undefined;
@@ -128,6 +138,8 @@ export interface Visit extends Watched {
   home(): Promise<Card[]>;
   /** Any tap in the app keeps the visit alive */
   tap(): void;
+  /** For "Clear history": the visit ends, and its songs are forgotten, also the stored ones. Home has no "Next after …" until the next song */
+  forget(): void;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -163,6 +175,11 @@ export interface Votes {
   /** Sends nothing without a yes to the question of section 7.5, nor for cards dealt with a stand-in list */
   send(vote: Vote): void;
 }
+
+// src/apple/apps.ts, section 7.6 of HANDOVER-APP.md. The names are also what the setting `usual_app` holds. "" there: "Ask me each time"
+//   APPS: readonly string[]                                              the six names of Welcome, in its order
+//   appLinks(song: Kept, clips: boolean): [name: string, address: string][]    for the panel. While clips are on, without Apple Music
+//   usualLink(app: string, song: Kept, badge?: string): string           where one tap leads. Apple Music: the badge's link, without one its search. "": there is no such app
 
 // Components of src/apple/parts.tsx. Without a good badge link, or with clips off, Cover and Listen draw nothing at all:
 //   <Cover id={number} title={string} size={number} />
@@ -200,6 +217,8 @@ export interface Artists extends Watched {
   kept(song: ArtistSong): Kept;
   /** Full address of its cover, "" for none */
   cover(song: ArtistSong): string;
+  /** Full address of its sound file, for Playable.address. small: the file of "Save data". In a test build it may be a file inside the app, without "https" */
+  sound(song: ArtistSong, small: boolean): string;
 }
 
 export interface Playing { key: Key; title: string; artist: string; cover: string; playing: boolean; waiting: boolean; /** Seconds */ at: number; length: number; /** "" or what to say */ error: string }
@@ -237,19 +256,26 @@ export interface Player extends Watched {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Components of src/parts/. Section 7.7 of HANDOVER-APP.md. All sizes in dp, everything that can be tapped at least 48 by 48.
-//   theme.ts       useTheme(): Theme
+//   theme.ts       useTheme(): Theme. GAP 3: between two walls. PAD 16: from the edge of the screen or of a wall. TARGET 48. ROUND 4: corners. GROW 2: maxFontSizeMultiplier of every other Text. mix(a, b, part): a colour between two
 //   paint.ts       wallsOf(songs: (number | Key | Kept)[], lib: Library | null): number[]   one Paint for the whole run of the app. Artist songs: the sum of the letters of their id, modulo 6
 //   words.tsx      <Heading level={1 | 2 | 3}>, <Body>, <Quiet>                             props of Text
-//   button.tsx     <Button label={string} onPress kind="yellow" | "plain" | "wall" | "quiet" wall={number} disabled selected hint={string} icon={IconName} />
-//   icon.tsx       <Icon name={IconName} size colour />                                     drawn by us with views, or text signs of the phone's own font
-//   sign.tsx       <Sign title={string} room={number} colour />                             a painted title
-//   tile.tsx       <Tile title={string} wall={number} size={number} />
-//   screen.tsx     <Screen title={string} back={boolean} head="yellow" | "plain" scroll={boolean}>    the frame of a page, with the safe areas of the phone
-//   panel.tsx      <Panel title={string} onClose={() => void}>                              covers the whole screen, Android's Back closes it
-//   row.tsx        <SongRow song={Kept} facts={string[]} wall={number} onPress={() => void} />         tile, title, facts, heart when liked, and its menu
+//   button.tsx     <Button label={string} onPress kind="yellow" | "plain" | "wall" | "quiet" | "clip" wall={number} disabled selected busy hint={string} says={string} icon={IconName} />
+//                  "clip": the strongest button on a wall, for "Hear a clip". Text in the wall's colour on onWall; in the dark onYellow on yellow. busy: a ring in place of the icon, and the screen reader hears it
+//                  says: what a screen reader reads in place of the label, where the label alone does not name the song: "Like Tum Hi Ho"
+//                  style: only its place, such as margins, or flex: 1 for its share of a row. "plain" and "quiet" on a wall take wall={number} too
+//                  <IconButton icon={IconName} label={string} onPress colour size={number} disabled selected hint says style />     an icon alone, 48 by 48. The label is for the screen reader
+//   icon.tsx       <Icon name={IconName} size colour />                                     drawn by us with views. All names are in icon.tsx: tell its owner if one is missing
+//   sign.tsx       <Sign title={string} room={number} colour width={number} />              a painted title. width: only if you know its room, it measures that by itself. ROOM.song, .next and .small: the rooms of the website
+//   tile.tsx       <Tile title={string} wall={number} size={number} />                      size: 48 if there is none. A screen reader passes over it
+//   screen.tsx     <Screen title={string} back={boolean} head="yellow" | "plain" | "wall" wall={number} scroll={boolean} right={node} under={node}>    the frame of a page, with the safe areas of the phone
+//                  It has no edges of its own: rows and walls reach the sides, words take PAD. right: a button at the end of the head. under: in the head, below the title, such as a search box or "24 songs"
+//                  title "" with head="wall": a page whose title is painted on a wall that goes on below the head. scroll={false}: the page brings its own list
+//   panel.tsx      <Panel title={string} onClose={() => void} wall={number}>                covers the whole screen, has a button "Close", and Android's Back closes it. wall: that of the song it is about
+//   row.tsx        <SongRow song={Kept} facts={string[]} wall={number} onPress={() => void} extra={{ label, onPress }[]} />         tile, title, facts, "Explicit", heart when liked, and its menu with the lines of extra
 //   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress }[]} />          Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue"
 //   card.tsx       <SongCard row={number} from={number} card={Card} place={number} wall={number} real={boolean} />      a whole card of the song page, votes included
 //   add.tsx        <AddToPlaylist song={Kept} onClose={() => void} />                       the panel with the playlists and "New playlist"
+//   languages.tsx  <Languages value={string[]} onChange={(codes) => void} />                the choice of Welcome and Settings, several at once. OWN_NAMES[code]: "हिन्दी"
 
 export interface Theme {
   dark: boolean;
