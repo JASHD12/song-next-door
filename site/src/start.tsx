@@ -27,6 +27,10 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
           ))}
         </ul>
       </section>
+      {/* <wdecades> below what is there: the best of ten years, and the chart */}
+      {/* </wdecades> */}
+      {/* <wyour> below that, and only once the songs are open: what depends on this device */}
+      {/* </wyour> */}
     </>
   );
 }

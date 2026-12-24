@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asked, filmList, languageList, singerList, songLink, songPage } from "../src/address.ts";
+import { asked, bestList, chartList, filmList, languageList, type My, myPage, numberOf, SHARED, singerList, songLink, songPage } from "../src/address.ts";
 import { listOf, moreOf } from "../src/lists.ts";
 import { ROW, small } from "./small.ts";
 
@@ -22,6 +22,26 @@ describe("addresses", () => {
       expect(at(singerList(name))).toEqual({ singer: name });
       expect(at(filmList(name, 7))).toEqual({ film: name, of: 7 });
     }
+  });
+  it("the best songs of ten years, and the chart", () => {
+    expect(bestList("hi", 1990)).toBe("/?best=hi-1990");
+    expect(at("/?best=hi-1990")).toEqual({ best: { language: "hi", decade: 1990 } });
+    for (const address of ["/?best=1990", "/?best=hi", "/?best=hi-90", "/?best=hi-1990-2", "/?best=HI-1990"]) expect(at(address), address).toEqual({ best: { language: "", decade: NaN } }); // which no list has
+    expect(chartList).toBe("/?chart=india");
+    expect(at(chartList)).toEqual({ chart: true });
+    expect(at("/?chart=france")).toBeNull();
+  });
+  it("the visitor's own pages, and the overview for every word that we do not know", () => {
+    const pages: My[] = ["songs", "likes", "lately", "numbers", "mix-2", "list-17"];
+    for (const what of pages) expect(at(myPage(what)), what).toEqual({ my: what });
+    expect(myPage("songs")).toBe("/?my=songs");
+    for (const word of ["other", "mix", "list-", "list-1x", "mix--1", "list-1234567890", "Likes"]) expect(at(`/?my=${word}`), word).toEqual({ my: "songs" });
+    expect([numberOf("mix-2"), numberOf("list-17"), numberOf("likes")]).toEqual([2, 17, NaN]);
+  });
+  it("a shared list, whose songs stand behind the # and are no part of what the server gets", () => {
+    expect(SHARED).toBe("/?shared=list");
+    expect(at(`${SHARED}#anything`)).toEqual({ shared: true });
+    expect(at("/?shared=song")).toBeNull();
   });
 });
 

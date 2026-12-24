@@ -1,21 +1,30 @@
 // Songs that belong together: in one language, by one singer, from one film. Best known first, as in the library.
-import { type Asked, filmList, singerList } from "./address.ts";
+import { type Asked, filmList, type My, singerList } from "./address.ts";
 import type { Library } from "./library.ts";
 
-export interface List { title: string; rows: number[] }
+/** order: what the list says about its order, if it is not "best known first" */
+export interface List { title: string; rows: number[]; order?: string }
 
 const rowsWith = (lib: Library, fits: (row: number) => boolean) => lib.shop.songs.map((_, row) => row).filter(fits);
 const by = (lib: Library, singer: number) => rowsWith(lib, (row) => lib.shop.song(row).singers.includes(singer));
 const from = (lib: Library, film: number) => rowsWith(lib, (row) => lib.shop.song(row).film === film);
 
 /** The list that an address asks for. null: there is none. */
-export function listOf(lib: Library, asked: Exclude<Asked, { song: number } | null>): List | null {
+export function listOf(lib: Library, asked: Exclude<Asked, { song: number } | { my: My } | { shared: true } | null>): List | null {
   let list: List;
   if ("language" in asked) {
     const [code] = Object.entries(lib.file.languages).find(([code, name]) => code && name === asked.language) ?? [""];
     list = { title: `${asked.language} songs`, rows: rowsWith(lib, (row) => code !== "" && lib.shop.song(row).language === code) };
   } else if ("singer" in asked) {
     list = { title: `Songs by ${asked.singer}`, rows: by(lib, lib.places.singers.indexOf(asked.singer)) };
+  // <wdecades> stand-ins until the real ones come
+  } else if ("best" in asked) {
+    const { language, decade } = asked.best;
+    const name = language && lib.file.languages[language];
+    list = { title: `${name} songs of the ${decade}s`, rows: rowsWith(lib, (row) => { const s = lib.shop.song(row); return Boolean(name) && s.language === language && s.year >= decade && s.year < decade + 10; }) };
+  } else if ("chart" in asked) {
+    list = { title: "Lately on Apple's India chart", rows: rowsWith(lib, (row) => row >= lib.shop.shipped), order: "newest first" };
+  // </wdecades>
   } else {
     const row = lib.shop.rowOf.get(asked.of);
     const film = row === undefined ? -1 : lib.shop.song(row).film;

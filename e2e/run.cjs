@@ -107,7 +107,7 @@ async function test(number, text, run, { sizes = SIZES, mode = "ok", how = {}, s
         await sound(v, size);
         if (site === PLAIN) assert.deepEqual(v.tubes, [], "a site without full songs called YouTube");
       } catch (e) {
-        const lines = [...new Set([...e.stack.matchAll(/run\.cjs:(\d+)/g)].map(([, line]) => line))];
+        const lines = [...new Set([...e.stack.matchAll(/(?:run|(\bmore\/\w+))\.cjs:(\d+)/g)].map(([, name, line]) => (name ? `${line} of ${name}` : line)))];
         e.message = `test ${number} at ${size.width} pixels, ${site.name} site, line ${lines.join(" < ")}: ${e.message}`;
         throw e;
       }
@@ -1834,6 +1834,23 @@ async function wholeSiteTests() {
   }, { sizes: [SIZES[0]] });
 }
 
+/**
+ * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
+ * Each part of the site has its own file, so that they can be written side by side.
+ */
+const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson"];
+/** What the tests above use, for those files */
+const kit = {
+  test, visitor, sound, fine, open, build, otherBuild, asBuilt, sleep,
+  SIZES, SMALL_PHONE, PLAIN, FULL, BOTH, PAGES, TUM_HI_HO, KESARIYA, NOBODY, APPLE, LASTING, REASON,
+  search, results, title, says, ready, houses, cards, dealt, places, unmoved, here, door, shows, songAt, songsHere,
+  lookups, clips, hear, stop, board, covered, full, otherApps, panel, links, searches,
+  more, dock, upNext, cardOf, playable, openSong, agree, plays, inSight, coming, lineUp, hasVideo, videoOf, videoList,
+  /** songs.json, and the address of each song's page by Apple's number */
+  get file() { return file; },
+  get songPages() { return songPages; },
+};
+
 async function main() {
   await open(PLAIN);
   const { version } = JSON.parse(readFileSync(path.join(PLAIN.folder, "data/version.json"), "utf8"));
@@ -1862,6 +1879,7 @@ async function main() {
   await lookTests();
   await fullSongTests();
   await wholeSiteTests();
+  for (const name of MORE) await require(`./more/${name}.cjs`)(kit);
   await serverTests(); // last: the chart song that it adds would turn up in the other tests
 }
 
