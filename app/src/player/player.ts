@@ -290,7 +290,6 @@ export class PhonePlayer implements Player {
     this.line = { ...line, at: index > place ? line.at + index - place : index };
     this.place = index;
     this.at = this.length = 0;
-    this.error = "";
     this.align();
     this.keep();
     return true;
