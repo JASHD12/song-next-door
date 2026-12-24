@@ -1,8 +1,46 @@
 // The dock: YouTube's player at the bottom of the window, always in sight, with nothing in front of it. Rule 12 and section 7.9 of HANDOVER.md.
+// Also the buttons of a song that belong to it.
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Listening } from "./listening.ts";
 import type { Page, Shown } from "./page.ts";
+import { coming } from "./queue.ts";
 import { SongLine } from "./song.tsx";
+
+interface Button { page: Page; song: Shown; /** The id of the title it belongs to */ described?: string }
+
+/**
+ * "Full song": plays here if the song has a video, and otherwise opens the other apps. It always looks the same, because the list of
+ * videos comes after the page. It does not name YouTube, because Apple's cover may stand beside it: the dock does.
+ */
+export function FullSong({ page, song, described }: Button) {
+  const here = Boolean(page.listening?.videoOf(song.row));
+  return <button type="button" aria-haspopup={here ? undefined : "dialog"} aria-describedby={described} onClick={() => page.full(song)}>Full song</button>;
+}
+
+/** What else there is to do with a song: the visitor's own lists, and the other apps, for songs whose "Full song" plays here */
+export const More = ({ page, song, described }: Button) => (
+  <button type="button" class="dots" aria-haspopup="dialog" aria-label="More" aria-describedby={described} onClick={() => page.open(song)}>
+    <svg viewBox="0 0 24 24" width={26} height={26} aria-hidden="true"><circle cx="5" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="19" cy="12" r="2.2" /></svg>
+  </button>
+);
+
+/** While the dock is open: puts the song into the queue. In the room of clip and badge, which are gone then. */
+export function Later({ listening, row, described }: { listening: Listening; row: number; described: string }) {
+  const [said, say] = useState("");
+  if (listening.asks || row === listening.row || !listening.videoOf(row)) return null;
+  const at = coming(listening.queue).filter((e) => e.own).findIndex((e) => e.row === row);
+  // Off, but still in reach: a button that vanished would take the reading position with it.
+  const button = (done: boolean, before: string, after: string, words: string, tap: () => void) => (
+    <button type="button" aria-disabled={done ? "true" : undefined} aria-describedby={described} onClick={() => { if (!done) { tap(); say(words); } }}>{done ? after : before}</button>
+  );
+  return (
+    <div class="later">
+      {button(at === 0, "Play next", "Plays next", "It plays after this song.", () => listening.playNext(row))}
+      {button(at >= 0, "Add to queue", "In the queue", "It is the last of your songs now.", () => listening.add(row))}
+      <span class="unseen" role="status">{said}</span>
+    </div>
+  );
+}
 
 /** What to say when no song plays. */
 const TROUBLE: Partial<Record<Listening["news"], string>> = {
@@ -27,10 +65,10 @@ function useMedia(query: string): boolean {
   return fits;
 }
 
-interface Props { page: Page; listening: Listening; /** The one that plays */ song: Shown }
-
-export function Dock({ page, listening, song }: Props) {
+/** song: the one that plays */
+export function Dock({ page, listening, song }: { page: Page; listening: Listening; song: Shown }) {
   const { asks, mine, news } = listening;
+  const { facts, row } = song;
   const box = useRef<HTMLElement>(null);
   const name = useRef<HTMLAnchorElement>(null);
   const room = useRef<HTMLDivElement>(null);
@@ -68,15 +106,15 @@ export function Dock({ page, listening, song }: Props) {
   const trouble = TROUBLE[news];
   if (asks) return <section class="dock" aria-label="Full songs" ref={box}><Notice listening={listening} close={() => page.closeDock()} /></section>;
   return (
-    <section class={`dock wall c${song.colour} ${small ? "small" : ""}`} aria-label="Full songs" ref={box}>
+    <section class={`dock c${song.colour} ${small ? "small" : ""}`} aria-label="Full songs" ref={box}>
       {trouble && (
         <div class="word">
           <p role="alert">{trouble}</p>
-          {(news === "slow" || news === "away") && <button type="button" class="button" onClick={() => { if (room.current) listening.show(room.current); }}>Try again</button>}
-          {news === "over" && !mine.keep && <button type="button" class="button" onClick={() => listening.keep(true)}>Keep playing</button>}
+          {(news === "slow" || news === "away") && <button type="button" onClick={() => { if (room.current) listening.show(room.current); }}>Try again</button>}
+          {news === "over" && !mine.keep && <button type="button" onClick={() => listening.keep(true)}>Keep playing</button>}
         </div>
       )}
-      <a class="line" ref={name} {...page.link(song.page)}><SongLine facts={song.facts} /></a>
+      <a class="line" ref={name} {...page.link(song.page)}><SongLine facts={facts} /></a>
       <div class="tools">
         {narrow && !low && <button type="button" onClick={() => listening.resize(!mine.small)}>{mine.small ? "Larger" : "Smaller"}</button>}
         <button type="button" onClick={() => page.closeDock()}>Close</button>
@@ -89,10 +127,10 @@ export function Dock({ page, listening, song }: Props) {
         {!few && <button type="button" onClick={() => listening.back()}>Back</button>}
         <button type="button" onClick={() => listening.next()}>Next</button>
         {!few && <button type="button" aria-expanded={listening.listed} onClick={() => page.upNext(!listening.listed)}>Up next</button>}
-        {!few && <button type="button" aria-haspopup="dialog" onClick={() => page.open(page.panel?.row === song.row ? null : song)}>More</button>}
-        <a class="source" href={`https://www.youtube.com/watch?v=${listening.videoOf(song.row)}`} target="_blank" rel="noopener"><img src="/youtube-icon.svg" width={29} height={20} alt="" /> <span>YouTube</span></a>
+        {!few && <button type="button" aria-haspopup="dialog" onClick={() => page.open(page.panel?.row === row ? null : song)}>More</button>}
+        <a class="source" href={`https://www.youtube.com/watch?v=${listening.videoOf(row)}`} target="_blank" rel="noopener"><img src="/youtube-icon.svg" width={29} height={20} alt="" /> <span>YouTube</span></a>
       </div>
-      <p class="unseen" role="status">{news === "playing" ? `Now playing: ${song.facts.title}` : ""}</p>
+      <p class="unseen" role="status">{news === "playing" ? `Now playing: ${facts.title}` : ""}</p>
     </section>
   );
 }
@@ -116,7 +154,7 @@ function Notice({ listening, close }: { listening: Listening; close: () => void 
       <ul>
         {ACCEPT.map(([address, text]) => <li key={address}><a href={address} target="_blank" rel="noopener">{text}</a></li>)}
       </ul>
-      <div class="row">
+      <div class="answers">
         <button type="button" class="button strong" onClick={() => listening.agree(true)}>Play, and keep going</button>
         <button type="button" class="button" onClick={() => listening.agree(false)}>Play only this song</button>
         <button type="button" class="button" onClick={close}>Not now</button>

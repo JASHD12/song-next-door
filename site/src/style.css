@@ -61,24 +61,34 @@ button { cursor: pointer; }
 .brand .room { fill: var(--yellow); }
 .brand .leaf { fill: #ff8fab; }
 .brand .play { fill: var(--on-yellow); }
+/* Quietly at the end of the row: what the visitor keeps on this device. In two lines on phones, like the name */
+.yours { flex: none; margin-inline-start: auto; display: grid; align-content: center; justify-items: end; min-width: 2.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; font: 800 1.1rem/.95 var(--poster); font-stretch: 75%; white-space: nowrap; }
+.yours[aria-current] { text-decoration: underline; text-decoration-thickness: .15em; text-underline-offset: .15em; }
 .search { position: relative; flex: 1; }
 .search input {
   display: block; width: 100%; height: 2.75rem; margin: 0; padding: 0 .75rem; appearance: none;
   background: var(--card); border: 2px solid var(--ink); border-radius: .25rem;
 }
 .search input::placeholder { color: var(--quiet); opacity: 1; }
+.search input:placeholder-shown { text-overflow: ellipsis; }
 .found {
   position: absolute; inset: calc(100% + .3rem) 0 auto; max-height: calc(100dvh - 5rem - var(--dock)); overflow-y: auto; overscroll-behavior: contain;
   background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: .25rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25);
 }
 .found p { padding: .9rem; }
+/* On phones the box is narrow, so its results are as wide as the row */
+@media (max-width: 43.99rem) {
+  .top:not(.start) .search { position: static; }
+  .top:not(.start) .found { inset-inline: var(--pad); }
+}
 
 /* On the start view the site speaks, in yellow, and the search is a part of what it says */
-.start { position: relative; flex-flow: column; align-items: stretch; gap: .5rem; padding-bottom: 1rem; background: var(--yellow); color: var(--on-yellow); }
+.start { position: relative; display: grid; grid-template: "brand yours" auto "says says" auto "search search" auto / 1fr auto; align-items: stretch; gap: .5rem; padding-bottom: 1rem; background: var(--yellow); color: var(--on-yellow); }
+.start .brand { grid-area: brand; } .start .yours { grid-area: yours; } .start h1 { grid-area: says; }
 .start .room { fill: #fff6e6; }
 .start h1, .board > h1:not(.sign) { font: 800 clamp(2rem, 11vw, 4.75rem)/.94 var(--poster); font-stretch: 75%; text-wrap: balance; }
 .start h1 span { display: block; }
-.start .search { flex: none; margin-top: .25rem; }
+.start .search { grid-area: search; margin-top: .25rem; }
 .start .search input { height: 3.25rem; background: #fff; border-color: var(--on-yellow); color: var(--on-yellow); }
 .start .search input::placeholder { color: #4a5270; }
 .start :focus-visible { outline-color: var(--on-yellow); }
@@ -97,6 +107,8 @@ button { cursor: pointer; }
 .wall .choices > :focus-visible { outline-offset: -3px; }
 .wall .choices > .go { flex: 0 0 3.75rem; }
 .go svg { fill: none; stroke: currentcolor; stroke-width: 3; }
+.wall .choices > .dots, .wall .choices > .dots + .go { flex: 0 0 3rem; }
+.dots svg { fill: currentcolor; }
 .said { flex-basis: 100%; }
 
 /* Facts in a row. Each dot stands in front of its fact, in a margin that is cut off, so no line begins or ends with one */
@@ -130,6 +142,10 @@ button { cursor: pointer; }
 .badge { grid-area: badge; display: block; width: fit-content; height: 2.75rem; margin-top: -.3rem; padding-top: .3rem; border-radius: .3rem; }
 .badge img { display: block; width: auto; height: 34px; aspect-ratio: 140.62 / 41; } /* its exact shape, also before the file is there */
 .courtesy { grid-area: courtesy; align-self: center; font-size: .75rem; line-height: 1rem; pointer-events: none; }
+/* While the dock is open nothing from Apple is there. In the room of the clip the song goes into the queue */
+.later { grid-row: clip; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.later button { padding: 0 .25rem; border: 2px solid var(--on-wall); border-radius: .25rem; background: none; font-weight: 600; }
+.later [aria-disabled] { border-color: transparent; cursor: default; }
 
 /* The next songs */
 h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
@@ -154,12 +170,6 @@ h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
 .card:not(.large):has(.cover) { --beside: calc(2 * var(--pad) + 6.25rem); }
 .card:not(.large) .front:has(.cover) { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; align-items: start; }
 .card:not(.large) .listen { grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: .15rem .75rem; }
-/* In the room of the clip while a full song plays: the buttons for the queue */
-.card .lineup, .lineup { column-gap: 0; }
-.lineup > div { grid-area: clip; display: flex; gap: var(--gap); }
-.lineup button { flex: 1 1 0; min-width: 0; padding: 0 .4rem; border: 0; border-radius: .25rem; background: var(--on-wall); color: var(--wall); font-weight: 700; line-height: 1.1; }
-.lineup [aria-disabled] { background: var(--foot); color: inherit; cursor: default; }
-
 .vote[aria-disabled] { cursor: default; }
 .liked .vote:first-child, .skipped .vote + .vote { background: var(--on-wall) !important; color: var(--wall) !important; }
 .liked .vote + .vote, .skipped .vote:first-child { color: color-mix(in srgb, var(--on-wall) 45%, var(--wall)) !important; }
@@ -230,65 +240,60 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem var(--pad) 0; }
 .panel ul .button { width: 100%; min-height: 3.5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+.panel .ends { display: flex; }
 .panel .close[aria-disabled="true"] { text-decoration: none; cursor: default; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
-
-/* While YouTube's player is open, a sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
-.panel.beside { position: fixed; z-index: 3; inset: auto 0 calc(var(--dock) + var(--gap)); max-height: calc(100dvh - var(--dock) - 1rem); box-shadow: 0 0 1.6rem rgb(0 0 0 / .4); }
+/* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
+.panel.beside { position: fixed; z-index: 3; inset: auto 0 calc(var(--dock) + .5rem); max-height: calc(100dvh - var(--dock) - 1rem); border-radius: .75rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .35); }
 
 /* Up next */
-.row { display: flex; flex-wrap: wrap; gap: .5rem; }
-.queue .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding: .6rem var(--pad) .75rem; background: var(--yellow); color: var(--on-yellow); }
-.queue h2 { font-size: 2rem; font-stretch: 75%; }
-.queue .button { min-height: 2.75rem; padding-inline: .8rem; }
-.queue .head :focus-visible { outline-color: var(--on-yellow); }
-.queue .head .button { background: transparent; border-color: currentcolor; }
-.check { flex-basis: 100%; display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 600; text-align: start; }
+.queue > div { padding: .5rem var(--pad) .75rem; }
+.queue .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.queue h2 { font-size: 1.6rem; }
+.queue button:not(.line, .check), .dock .word button { min-height: 2.75rem; padding: 0 .75rem; border: 2px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+.queue .choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+.queue .hint { margin: 1rem 0 0; }
+.queue ol { margin: .75rem calc(-1 * var(--pad)) 0; }
+.queue li { display: flex; align-items: center; gap: .4rem; padding-inline-end: var(--pad); border-top: 1px solid var(--line); }
+.queue .line { flex: 1; min-width: 0; padding-inline-end: .2rem; }
+.queue li button:not(.line) { flex: none; padding-inline: .5rem; border-width: 1px; font-size: .95rem; }
+.why { display: block; margin-top: .15rem; font-size: .9rem; font-weight: 600; }
+.check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 600; }
 .box { flex: none; display: grid; width: 1.6rem; height: 1.6rem; border: 2px solid currentcolor; border-radius: .25rem; }
-[aria-checked="true"] .box { background: var(--on-yellow); color: var(--yellow); }
+[aria-checked="true"] .box { background: var(--yellow); color: var(--on-yellow); }
 [aria-checked="true"] .box::after { content: ""; background: currentcolor; clip-path: polygon(17% 48%, 40% 68%, 80% 20%, 92% 31%, 41% 90%, 6% 60%); }
-.queue li { display: flex; align-items: center; gap: .35rem; padding-inline-end: var(--pad); }
-.queue li + li { border-top: 1px solid var(--line); }
-.queue .line { flex: 1; min-width: 0; padding-inline: calc(var(--pad) + .5rem) .2rem; box-shadow: inset .5rem 0 var(--wall); } /* the colour of its house */
-.queue li .button { flex: none; padding-inline: .6rem; border: 0; background: var(--soft); }
-.why { display: block; font-size: .9rem; font-weight: 600; line-height: 1.35; }
-.queue .hint { margin-block: 1.25rem; }
 
-/* The dock: YouTube's player at the bottom of the window, in the colour of its song. Always at least 200 by 200 pixels, and nothing lies higher */
+/* The dock: YouTube's player at the bottom of the window, in the house of the song that plays. Always at least 200 by 200 pixels, and nothing lies higher */
 .dock {
-  position: fixed; z-index: 4; inset: auto 0 0; max-height: 100dvh; border-top: var(--gap) solid var(--page); box-shadow: 0 0 1.6rem rgb(0 0 0 / .4);
+  position: fixed; z-index: 4; inset: auto 0 0; max-height: 100dvh; background: var(--wall, var(--card)); border-top: 3px solid var(--ink);
   display: grid; grid-template: "word word" auto "name tools" auto "screen screen" auto "choices choices" auto / minmax(0, 1fr) auto;
 }
-.dock:not(.wall) { background: var(--card); }
-.dock .line { grid-area: name; }
+.dock .line { grid-area: name; padding-inline-end: 0; }
 .dock .line > span { min-width: 0; }
-.dock .name { font: 800 1.3rem/1.15 var(--poster); }
-.dock .facts { margin: 0; clip-path: none; color: inherit; }
-.dock .facts > span, .dock .facts i { display: inline; margin: 0; padding: 0; }
-.dock :is(.name, .facts) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dock .choices { grid-area: choices; flex-wrap: nowrap; }
-.dock.wall .choices > * { flex: 1 1 auto; padding-inline: .5rem; }
+.dock .line .name, .dock .line .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock .line .facts { color: inherit; }
+.dock .line .facts > span { display: inline; }
+.dock :is(.tools, .choices) > * { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border: 0; background: var(--foot); color: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.dock .tools { grid-area: tools; display: flex; align-items: center; gap: var(--gap); padding-inline: .5rem var(--pad); }
+.dock .tools > * { padding-inline: .7rem; border-radius: .25rem; font-size: .95rem; }
+.dock .choices { grid-area: choices; display: flex; gap: var(--gap); }
+.dock .choices > * { flex: 1 1 auto; padding-inline: .35rem; }
+.dock .choices > :focus-visible { outline-offset: -3px; }
 .dock .choices > [aria-expanded="true"] { background: var(--on-wall); color: var(--wall); }
-.dock .choices > .source { gap: .5rem; background: var(--card); color: var(--ink); font-weight: 400; text-decoration: none; }
-.source img { flex: none; }
-.tools { grid-area: tools; display: flex; gap: var(--gap); }
-.tools > button { min-height: 2.75rem; padding: 0 .85rem; border: 0; background: var(--foot); color: inherit; font-weight: 600; }
-.tools > :focus-visible { outline-offset: -3px; }
+.dock .choices > .source { gap: .5rem; background: var(--card); color: var(--ink); } /* YouTube's icon wants a plain ground */
 .word { grid-area: word; display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem var(--pad); background: var(--yellow); color: var(--on-yellow); font-weight: 600; }
-.word .button { flex: none; min-height: 2.75rem; padding-inline: .8rem; border-color: currentcolor; background: transparent; }
-.word :focus-visible { outline-color: var(--on-yellow); }
+.word button { flex: none; }
 .screen { grid-area: screen; position: relative; width: min(100%, 480px); min-height: 200px; aspect-ratio: 16 / 9; margin-inline: auto; background: #000; color: #fff; }
 .screen > * { position: absolute; inset: 0; }
 .screen p { display: grid; place-items: center; }
 .video iframe { display: block; width: 100%; height: 100%; border: 0; }
 /* The small form: the player on the left, the rest beside it */
-.dock.small { grid-template: "word word" auto "screen name" 1fr "screen choices" auto "screen tools" auto / 240px minmax(0, 1fr); gap: 0; }
+.dock.small { grid-template: "word word" auto "screen name" 1fr "screen choices" auto "screen tools" auto / 240px minmax(0, 1fr); }
 .small .screen { width: 240px; height: 200px; min-height: 0; aspect-ratio: auto; }
-.small .line { align-self: start; padding: .35rem .5rem 0; }
-.small .name { white-space: normal; }
-.small .tools { margin-top: var(--gap); }
-.small .tools > button { flex: 1; padding: 0; font-size: .9rem; }
-.dock.small .choices > .source { flex: 1; }
+.dock.small .line { align-self: start; padding: .35rem .35rem 0; }
+.dock.small .line .name { white-space: normal; }
+.dock.small :is(.tools, .choices) { gap: var(--gap); padding: 0 .35rem .35rem; }
+.dock.small :is(.tools, .choices) > * { flex: 1; padding-inline: .2rem; border-radius: .25rem; font-size: .9rem; }
 .small .source span { position: absolute; clip-path: inset(50%); } /* there is only room for the picture; screen readers still read the word */
 @media (max-width: 25.99rem) { .source span { position: absolute; clip-path: inset(50%); } }
 @media (max-width: 22rem) {
@@ -296,17 +301,23 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .small .screen { width: 200px; }
 }
 /* What the visitor reads before the first song */
-.ask { grid-column: 1 / -1; max-height: calc(100dvh - var(--gap)); overflow-y: auto; padding: 1rem var(--pad); }
-.ask h2 { padding: 0; font-size: 1.6rem; }
-.ask p { margin-top: .5rem; }
+.ask { grid-column: 1 / -1; max-height: calc(100dvh - 3px); overflow-y: auto; padding: 1rem var(--pad) .75rem; }
+.ask h2 { margin-bottom: .5rem; padding: 0; font-size: 1.5rem; }
+.ask p + p { margin-top: .5rem; }
 .ask ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-bottom: .5rem; }
-.ask a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.ask a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
+.answers { display: flex; flex-wrap: wrap; gap: .5rem; }
+.answers .button { padding-inline: .9rem; }
 
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding: 0 var(--pad); color: var(--quiet); font-size: .85rem; }
+/* As high as its links: the sentence beside them breaks into two lines where the window is narrow */
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 var(--pad); color: var(--quiet); font-size: .85rem; line-height: 1.25; }
+.foot nav { flex: none; }
+.foot p { text-align: end; text-wrap: balance; }
 .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-inline-end: .6rem; color: var(--ink); font-size: .95rem; }
 
 @media (prefers-reduced-motion: reduce) { .waiting .mark { animation: none; } }
 @media (hover: hover) {
+  .dock :is(.tools, .choices) > :not(.source):hover { background: var(--on-wall); color: var(--wall); }
   .card .front:hover .sign a { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .12em; }
   .wall .choices > :not([aria-disabled]):hover { background: var(--on-wall); color: var(--wall); }
 }
@@ -318,9 +329,9 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .houses { grid-template-columns: repeat(3, 1fr); }
   .panel { max-width: 32rem; margin: auto; border-radius: .75rem; }
   /* Room for the player beside the page */
-  .dock { inset: auto 1rem 1rem auto; width: 480px; border: 0; border-radius: .5rem; overflow: hidden; }
-  .dock.small { width: calc(240px + 23rem); border-radius: 0; } /* or the corners of the player would be cut off */
-  .panel.beside { inset-inline: auto 1rem; width: 480px; margin: 0; }
+  .dock { inset: auto 1rem 1rem auto; width: calc(480px + 6px); border: 3px solid var(--ink); }
+  .dock.small { width: calc(240px + 23rem); }
+  .panel.beside { left: auto; right: 1rem; margin: 0; width: calc(480px + 6px); }
   .lines { display: grid; grid-template-columns: 1fr 1fr; }
   .lines li { border-bottom: 1px solid var(--line); }
   .lines li + li { border-top: 0; }
@@ -333,8 +344,8 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .brand { font-size: 1.75rem; font-stretch: 100%; gap: .7rem; }
   .brand span span { display: inline; }
   .search { flex: 0 1 40rem; }
-  .start { display: grid; grid-template: "brand brand" "title search" / auto minmax(24rem, 34rem); align-items: end; gap: .75rem 2rem; padding-bottom: 1.75rem; }
-  .start .brand { grid-area: brand; }
+  .yours { display: block; padding-block: .6rem; font-size: 1.3rem; line-height: 1.2; font-stretch: 100%; }
+  .start { grid-template: "brand yours" auto "says search" auto / auto minmax(24rem, 34rem); align-items: end; gap: .75rem 2rem; padding-bottom: 1.75rem; }
   .start .search input { height: 4rem; font-size: 1.2rem; }
   .front { padding-top: 1.1rem; }
   .wall .choices > :is(button, a) { min-height: 3rem; }
@@ -347,6 +358,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .song .cover { width: 8rem; }
   .song .choices { grid-column: 1 / -1; justify-content: flex-end; gap: 0; background: var(--foot); }
   .song .choices > button { flex: 0 0 13rem; border-inline-start: var(--gap) solid var(--wall); }
+  .wall.song .choices > .dots { flex-basis: 4.5rem; }
   /* Six houses side by side, their doors on the street */
   .houses { grid-template-columns: repeat(6, 1fr); }
   .house { grid-template: "sign" auto "facts" 1fr "door" auto / 1fr; gap: .6rem; padding-top: 1rem; }
@@ -365,3 +377,79 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .foot { font-size: .95rem; }
   .foot a { font-size: 1rem; margin-inline-end: 1rem; }
 }
+
+/* ---- From here on each part of the site has a block of its own, between the two lines with its name ---- */
+
+/* <wmine> */
+
+/* </wmine> */
+
+/* <wyour> */
+
+/* </wyour> */
+
+/* <wlists> */
+
+/* </wlists> */
+
+/* <wshare> */
+/* What "Share this list" has to say, on a line of its own below the buttons */
+.beneath { flex-basis: 100%; padding: .4rem var(--pad) .5rem; }
+.beneath input { display: block; width: 100%; height: 2.75rem; margin-top: .3rem; padding: 0 .6rem; background: var(--card); color: var(--ink); border: 2px solid currentcolor; border-radius: .25rem; }
+/* </wshare> */
+
+/* <wdecades> */
+
+/* </wdecades> */
+
+/* <wplay> */
+
+/* </wplay> */
+
+/* <wmixes> */
+
+/* </wmixes> */
+
+/* <wradio> */
+
+/* </wradio> */
+
+/* <wsuggest> */
+
+/* </wsuggest> */
+
+/* <wnumbers> */
+
+/* </wnumbers> */
+
+/* <wsleep> */
+
+/* </wsleep> */
+
+/* <wsearch> */
+
+/* </wsearch> */
+
+/* <wkeys> */
+
+/* </wkeys> */
+
+/* <wrelated> */
+
+/* </wrelated> */
+
+/* <wtaste> */
+
+/* </wtaste> */
+
+/* <wresume> */
+
+/* </wresume> */
+
+/* <wimport> */
+
+/* </wimport> */
+
+/* <wspeed> */
+
+/* </wspeed> */

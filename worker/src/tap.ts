@@ -1,4 +1,4 @@
-// What every tap that the page sends has to pass. The order of the checks is part of the contract: sections 8.1 and 8.4 of HANDOVER.md.
+// What every tap that the page sends has to pass. The order of the checks is part of the contract: sections 8.1 and 8.5 of HANDOVER.md.
 import { readBody } from "./body.ts";
 import type { Env } from "./env.ts";
 import { empty, json } from "./reply.ts";

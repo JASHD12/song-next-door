@@ -2,24 +2,23 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { type Plugin, runnerImport } from "vite";
+import type { Choices } from "./pages.ts";
 
 /** root: the folder "site". address: where the site is online, "" if that is not known yet. */
-export function songPages(root: string, address: string): Plugin {
+export function songPages(root: string, { address, clips, full }: Choices): Plugin {
   let out = "";
-  let mode = "";
-  let define: Record<string, string> = {};
+  // The switches as the browser's script has them. runnerImport reads no .env file, so they are named here.
+  const define = { "import.meta.env.VITE_CLIPS": JSON.stringify(clips ? "on" : "off"), "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off") };
   return {
     name: "song pages",
     apply: "build",
     configResolved(config) {
       out = config.build.outDir;
-      mode = config.mode;
-      define = config.define ?? {};
     },
     async closeBundle() {
       const from = performance.now();
-      // The pages are drawn by the same code as in the browser, with the same switches.
-      const load = async (file: string) => (await runnerImport<any>(path.join(root, "src", file), { configFile: false, root, mode, define, logLevel: "error" })).module;
+      // The pages are drawn by the same code as in the browser.
+      const load = async (file: string) => (await runnerImport<any>(path.join(root, "src", file), { configFile: false, root, define, logLevel: "error" })).module;
       const { drawStart, drawSong, drawText, openLibrary } = await load("draw.tsx");
       const read = (file: string) => JSON.parse(readFileSync(path.join(out, "data", file), "utf8"));
       const { version } = read("version.json");

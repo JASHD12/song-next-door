@@ -1,15 +1,14 @@
 // What comes from Apple: cover, clip and badge. They always stand together in one card, as Apple's rules want it.
 // The room for them is there from the start, so that nothing moves when Apple answers, and it stays empty if Apple does not.
-// While the dock is open nothing from Apple is on the page, because nothing may stand beside YouTube's player. Then our own
-// buttons for the queue stand in the room of the clip.
+// While the dock is open they are gone, because nothing from Apple may stand beside YouTube's player. The queue uses their room then.
 import { useState } from "preact/hooks";
-import type { Listening } from "./listening.ts";
+import { Later } from "./dock.tsx";
 import type { Page, Shown } from "./page.ts";
 import { CLIPS } from "./settings.ts";
 
 interface Props { page: Page; song: Shown }
 
-const trackOf = ({ apple, listening }: Page, song: Shown) => (listening?.open ? undefined : apple?.track(song.id));
+const trackOf = ({ apple, listening }: Page, { id }: Shown) => (listening?.open ? undefined : apple?.track(id));
 
 /** The cover, or in its place the first letter of the title. */
 export function Cover({ page, song }: Props) {
@@ -29,7 +28,7 @@ export function Cover({ page, song }: Props) {
 /** Clip and badge, with the words that Apple wants next to them. described: the id of the title they belong to. */
 export function Listen({ page, song, described }: Props & { described: string }) {
   const { listening, player } = page;
-  if (listening?.takes(song.row)) return <LineUp listening={listening} row={song.row} described={described} />;
+  if (listening?.open) return <div class="listen"><Later listening={listening} row={song.row} described={described} /></div>;
   const track = trackOf(page, song);
   if (!CLIPS) return null;
   const on = player?.song === song.id;
@@ -46,23 +45,6 @@ export function Listen({ page, song, described }: Props & { described: string })
           <p class="courtesy">provided courtesy of iTunes</p>
         </>
       )}
-    </div>
-  );
-}
-
-/** While a full song plays: this one next, or after the visitor's other songs. */
-function LineUp({ listening, row, described }: { listening: Listening; row: number; described: string }) {
-  const place = listening.placeOf(row);
-  const button = (says: string, done: boolean, tap: () => void) => (
-    <button type="button" aria-disabled={done ? "true" : undefined} aria-describedby={described} onClick={() => { if (!done) tap(); }}>{says}</button>
-  );
-  return (
-    <div class="listen lineup">
-      <div>
-        {button(place === 1 ? "Plays next" : "Play next", place === 1, () => listening.playNext(row))}
-        {button(place ? "In your queue" : "Add to queue", place > 0, () => listening.add(row))}
-      </div>
-      <span class="unseen" role="status">{place === 1 ? "It plays after this song." : place ? "It is in your queue." : ""}</span>
     </div>
   );
 }

@@ -38,6 +38,6 @@ export default defineConfig(({ mode }) => {
       transformIndexHtml: (html: string) => fill(html, choices),
       // Without full songs the list of videos stays at home, whatever its age.
       writeBundle: ({ dir }) => { if (!full && dir) rmSync(path.join(dir, "data/videos.json"), { force: true }); },
-    }, songPages(site, choices.address)],
+    }, songPages(site, choices)],
   };
 });

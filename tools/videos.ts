@@ -33,7 +33,7 @@ const ask: Ask = async (method, params) => {
 };
 
 async function main() {
-  if (!key) throw new Error("There is no Google key in YOUTUBE_KEY. Section 8 of docs/OWNER.md says how to get one, and where it goes.");
+  if (!key) throw new Error("There is no Google key in YOUTUBE_KEY. Section 9 of docs/OWNER.md says how to get one, and where it goes.");
   const { version } = JSON.parse(read(path.join(data, "version.json"))) as { version: string };
   const file = JSON.parse(read(path.join(data, version, "songs.json"))) as SongFile;
   const channels: Channel[] = table("channels.tsv").map(([id, name, language]) => ({ id: id!, name: name!, ...(language ? { language } : {}) }));

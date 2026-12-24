@@ -30,9 +30,6 @@ it("without full songs no page speaks of YouTube's player", () => {
     expect(words(page, true)).toContain("YouTube");
     expect(words(page, false)).not.toMatch(/YouTube|Google's|full song|adverts of our own/i);
   }
-  // YouTube may show adverts, so with its player we can only speak for ourselves.
-  expect(words("site/about.html", true)).toContain("without login or adverts of our own.");
-  expect(words("site/about.html", false)).toContain("without login or adverts.");
 });
 
 it("Privacy and Terms say what YouTube asks of every site with its player", () => {

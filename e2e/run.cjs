@@ -1,9 +1,9 @@
-// Browser tests against a build of the site and a local copy of the server. "npm run check" runs them after everything else.
-// The build is their own, with full songs switched on: whether "npm run build" has them depends on the list of videos on your machine.
+// Browser tests against the site and a local copy of the server. "npm run check" runs them after everything else.
+// They build the site themselves, once without and once with full songs: "npm run build" has them only with a fresh list of videos.
 // Needs Chromium once: npx playwright install chromium. A machine that already has one: CHROMIUM_PATH=/path/to/chromium
 const assert = require("node:assert/strict");
 const { execFileSync, spawn } = require("node:child_process");
-const { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
+const { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const path = require("node:path");
 const { AxeBuilder } = require("@axe-core/playwright");
@@ -13,23 +13,15 @@ const { fakeYouTube, videoOf } = require("./fake-youtube.cjs");
 
 const root = path.join(__dirname, "..");
 const store = mkdtempSync(path.join(tmpdir(), "song-e2e-"));
-const port = process.env.E2E_PORT ?? "8790";
+const port = Number(process.env.E2E_PORT ?? 8790); // and the one after it
 const base = `http://localhost:${port}`;
+/** The site as it is without a list of videos, built as the owner's emergency switch does it */
+const PLAIN = { name: "plain", base, port, switches: ["without-full-songs"] };
+/** The site with full songs, and with a pretend list of videos */
+const FULL = { name: "full", base: `http://localhost:${port + 1}`, port: port + 1, switches: ["production", { VITE_FULL: "on" }] };
 const wrangler = [path.join(root, "node_modules/wrangler/bin/wrangler.js")];
-const env = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
-/** The files that the server hands out. E2E_SITE: a folder with a build of these files, made with VITE_FULL=on, for runs side by side */
-const dist = process.env.E2E_SITE ?? path.join(store, "site");
-/** Builds the site into a folder of its own, with these switches. Vite allows one build of a project at a time: if another one runs, this one waits. */
-async function build(folder, switches) {
-  for (let i = 0; ; i++) {
-    try {
-      return execFileSync(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", folder], { cwd: root, env: { ...env, VITE_CLIPS: "on", ...switches }, stdio: "pipe" });
-    } catch (e) {
-      if (i === 240 || !/another Vite build/.test(String(e.stderr))) throw e;
-      await sleep(250);
-    }
-  }
-}
+const { VITE_CLIPS, VITE_FULL, ...rest } = process.env; // each build says for itself what it has
+const env = { ...rest, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const step = (text) => console.log(`ok  ${text}`);
 const SIZES = [{ width: 360, height: 740 }, { width: 1280, height: 800 }];
 
@@ -38,25 +30,50 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // The songs that the tests use
 const TUM_HI_HO = 1073359419;
 const KESARIYA = 1635014240;
-const SUNN_RAHA_HAI = 1073359420;
 const NOBODY = 999999999999; // no song has this number
 
+/** The songs as the page gets them */
+let file;
 /** The address of each song's page, by Apple's number: the files that the build has written */
-const songPages = new Map();
-
-let server;
+let songPages;
 let browser;
 
+/** Builds the site into a folder of its own, so several builds may run at a time. mode: names the file site/.env.<mode> with switches. */
+function build(name, [mode, switches]) {
+  const folder = path.join(store, name);
+  execFileSync(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "build", "--mode", mode, "--outDir", folder, "--bypass-lock"], { cwd: root, env: { ...env, ...switches }, stdio: "pipe" });
+  return folder;
+}
+/** The pretend list: every fifth song has no video, except those that the tests play */
+const hasVideo = (row) => row % 5 !== 4 || [KESARIYA, TUM_HI_HO].includes(file.songs[row][0]);
+const videoList = () => ({ version: String(file.version), made: new Date().toISOString().slice(0, 10), videos: file.songs.map(([id], row) => (hasVideo(row) ? videoOf(id) : "")) });
+
+/** Builds one of the two sites and starts a server for it, when the first test needs it. */
+async function open(site) {
+  if (site.server) return;
+  assert(await fetch(site.base).then(() => false, () => true), `port ${site.port} is in use. Stop that server or set E2E_PORT, or this would test the wrong copy`);
+  site.folder = build(site.name, site.switches);
+  site.data = path.join(store, `${site.name}-data`);
+  if (site === FULL) writeFileSync(path.join(site.folder, "data/videos.json"), JSON.stringify(videoList()));
+  execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", site.data], { cwd: root, env, stdio: "pipe" });
+  site.server = spawn(process.execPath, [...wrangler, "dev", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", detached: true });
+  for (let i = 0; ; i++) {
+    if (await fetch(`${site.base}/api/health`).then((r) => r.ok, () => false)) break;
+    assert(i < 120, "the local server did not start");
+    await sleep(250);
+  }
+}
+
 /** A fresh visitor. `errors`, `calls` (to Apple, or to an unknown address) and `tubes` (to YouTube) fill up while the page is used. */
-async function visitor(size, mode, how, scheme = "light") {
-  const context = await browser.newContext({ viewport: size, isMobile: size.width < 600, hasTouch: size.width < 600, colorScheme: scheme });
-  const calls = await fakeApple(context, base, mode);
+async function visitor(site, size, mode, how) {
+  const context = await browser.newContext({ viewport: size, isMobile: size.width < 600, hasTouch: size.width < 600, colorScheme: "light" });
+  const calls = await fakeApple(context, site.base, mode);
   const tubes = await fakeYouTube(context, how); // after Apple's, which takes every address that nobody else wants
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  return { context, page, errors, calls, tubes };
+  return { context, page, errors, calls, tubes, base: site.base };
 }
 
 /** What must be true of the page at any moment. */
@@ -73,28 +90,35 @@ async function sound({ page, errors, calls }, size) {
 }
 
 const only = process.env.E2E_ONLY?.split(","); // E2E_ONLY=3,4b node e2e/run.cjs runs only these
+/** A file of your own that gets the same kit as those in more/, for example to take pictures: E2E_ONLY=look E2E_FILE=/tmp/look.cjs */
+const extra = process.env.E2E_FILE;
 
 /**
  * One of the numbered browser tests of HANDOVER.md, section 9, or one of ours with a letter: a fresh visitor at each size, side by side.
- * how: what goes wrong at YouTube. list: false for a site without a list of videos, where "Full song" always leads to other apps.
+ * sites: a test for both sites takes `base` from what it is given. mode: how Apple answers. how: how YouTube does.
  */
-async function test(number, text, run, { sizes = SIZES, mode = "ok", how = {}, list = true } = {}) {
+async function test(number, text, run, { sizes = SIZES, mode = "ok", how = {}, sites = [PLAIN] } = {}) {
   if (only && !only.includes(String(number))) return;
-  await Promise.all(sizes.map(async (size) => {
-    const v = await visitor(size, mode, { ...how });
-    if (!list) await v.page.route("**/data/videos.json", (route) => route.fulfill({ status: 404 }));
-    const tap = (locator) => (size.width < 600 ? locator.tap() : locator.click());
-    try {
-      await run({ ...v, size, tap });
-      await sound(v, size);
-    } catch (e) {
-      e.message = `test ${number} at ${size.width} pixels: ${e.message}`;
-      throw e;
-    }
-    await v.context.close();
-  }));
-  step(`${number}. ${text}`);
+  for (const site of sites) {
+    await open(site);
+    await Promise.all(sizes.map(async (size) => {
+      const v = await visitor(site, size, mode, { ...how });
+      const tap = (locator) => (size.width < 600 ? locator.tap() : locator.click());
+      try {
+        await run({ ...v, size, tap });
+        await sound(v, size);
+        if (site === PLAIN) assert.deepEqual(v.tubes, [], "a site without full songs called YouTube");
+      } catch (e) {
+        const lines = [...new Set([...e.stack.matchAll(/(?:run|(\bmore\/\w+))\.cjs:(\d+)/g)].map(([, name, line]) => (name ? `${line} of ${name}` : line)))];
+        e.message = `test ${number} at ${size.width} pixels, ${site.name} site, line ${lines.join(" < ")}: ${e.message}`;
+        throw e;
+      }
+      await v.context.close();
+    }));
+  }
+  step(`${number}. ${text}${sites.length > 1 ? " (both sites)" : ""}`);
 }
+const BOTH = [PLAIN, FULL];
 
 const search = (page) => page.getByRole("searchbox");
 const results = (page) => page.locator(".found button");
@@ -133,11 +157,10 @@ const shows = (page, name) => page.waitForFunction((t) => document.querySelector
   throw e;
 });
 
-/** The songs as the page gets them: Apple's number, title and main singer of the song in this row. */
-let file;
+/** The song in this row: Apple's number, title and main singer. */
 const songAt = (row) => {
   const [id, name, , singers] = file.songs[row];
-  return { id, name, singer: file.singers[singers[0]] };
+  return { row, id, name, singer: file.singers[singers[0]] };
 };
 /** The song of every card on the page, the song on screen first. */
 const songsHere = async (page) => {
@@ -153,12 +176,12 @@ const stop = (part) => part.getByRole("button", { name: "Stop" });
 const board = (page) => page.locator(".board");
 /** Everything on the page that comes from Apple or belongs to it */
 const APPLE = 'img[src*="mzstatic"], .badge, .clip, .courtesy';
-/** The parts of the page that are there before Apple answers, and before the list of videos comes */
+/** The parts of the page that are there before Apple answers */
 const LASTING = ".board, .board h1, .board .facts, .board .choices button, .card, .card h3, .card .cover, .card .facts, .card .reason, .card .choices button, .more, .foot";
 /** Waits until Apple's answer for the song on screen and all cards is on the page. */
 const covered = (page, songs = 6) => page.waitForFunction((n) => { const all = [...document.querySelectorAll(".board, .card:not(.empty)")]; return all.length >= n && all.every((c) => c.querySelector(".badge")); }, songs);
-/** "Full song" of a song without a video: it leads to other apps. While the list of videos is not there, that is every song */
-const otherApps = (part) => part.getByRole("button", { name: "Full song" });
+const full = (part) => part.getByRole("button", { name: "Full song" });
+const otherApps = full; // on a site without full songs
 const panel = (page) => page.getByRole("dialog");
 const links = (page) => panel(page).locator("a").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
 /** The addresses of section 7.6 */
@@ -173,43 +196,23 @@ const searches = ({ name, singer }) => {
   ];
 };
 
-/** "Full song" of a song with a video: it plays in the dock. Playwright waits for it until the list of videos is there. */
-const full = (part) => part.locator("button:not([aria-haspopup])", { hasText: "Full song" });
-/** The first card whose song has a video, or has none */
-const cardWith = (page) => cards(page).filter({ has: full(page) }).first();
-const cardWithout = (page) => cards(page).filter({ has: page.locator("button[aria-haspopup]", { hasText: "Full song" }) }).first();
+/** The button that leads to the other apps on a site with full songs */
+const more = (part) => part.getByRole("button", { name: "More", exact: true });
 const dock = (page) => page.locator(".dock");
-/** The other apps for the song in the dock */
-const more = (page) => dock(page).getByRole("button", { name: "More" });
+const upNext = (page) => page.getByRole("dialog", { name: "Up next" });
+const cardOf = (page, row) => cards(page).filter({ has: page.locator(`#song-${row}`) });
+/** The rows of the songs on the cards that have a video. */
+const playable = async (page) => (await dealt(page)).map((id) => Number(id.replace("song-", ""))).filter(hasVideo);
+/** Opens Tum Hi Ho and waits for its cards and for the list of videos. Only then its "Full song" no longer leads to the other apps. */
+async function openSong({ page, base }) {
+  await page.goto(`${base}/?song=${TUM_HI_HO}`);
+  await dealt(page);
+  await board(page).locator("button:not([aria-haspopup])", { hasText: "Full song" }).waitFor();
+}
 /** Agrees to the notice about YouTube's player. */
 const agree = (page, tap) => tap(dock(page).getByRole("button", { name: "Play, and keep going" }));
 /** Waits until this song plays in the dock. */
 const plays = (page, { id }) => page.waitForFunction((video) => window.played?.at(-1) === video && window.tube.video === video, videoOf(id));
-/** The pretend list: every fifth song has no video, nor has the best song after Tum Hi Ho. Those that the tests play have one */
-const hasVideo = (row) => (row % 5 !== 4 && file.songs[row][0] !== SUNN_RAHA_HAI) || [KESARIYA, TUM_HI_HO].includes(file.songs[row][0]);
-const upNext = (page) => page.getByRole("dialog", { name: "Up next" });
-/** The titles in "Up next" and the reasons of those that are our picks. */
-const coming = (page) => upNext(page).locator("li").evaluateAll((all) => all.map((li) => ({ name: li.querySelector(".name").textContent, why: li.querySelector(".why")?.textContent ?? "" })));
-/** The next `count` cards whose song has a video are added to the queue. Returns the songs. */
-async function lineUp(page, tap, count) {
-  const songs = [];
-  while (songs.length < count) {
-    const seen = await dealt(page);
-    for (const id of seen.slice(0, 5)) {
-      const row = Number(id.replace("song-", ""));
-      if (songs.length === count || !hasVideo(row)) continue;
-      const card = cards(page).filter({ has: page.locator(`[id="${id}"]`) });
-      await tap(card.getByRole("button", { name: "Add to queue" }));
-      await card.getByRole("button", { name: "In your queue" }).waitFor();
-      songs.push(songAt(row));
-    }
-    if (songs.length < count) {
-      await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
-      await dealt(page, seen);
-    }
-  }
-  return songs;
-}
 /** YouTube's rules: at least 200 by 200 pixels, all of it in the window, and nothing in front of it. */
 const inSight = async (page, what) => {
   const { box, high, over } = await page.evaluate(() => {
@@ -225,28 +228,47 @@ const inSight = async (page, what) => {
   assert(box.width >= 200 && box.height >= 200, `${what}: the player is only ${box.width} by ${box.height} pixels`);
   assert.deepEqual(over, [], `${what}: something lies over the player (window ${high} pixels high)`);
 };
+/** The titles in "Up next" and the reasons of those that are our picks. */
+const coming = (page) => upNext(page).locator("li").evaluateAll((all) => all.map((li) => ({ name: li.querySelector(".name").textContent, why: li.querySelector(".why")?.textContent ?? "" })));
+/** Adds the next `count` songs that have a video to the queue. Returns them. */
+async function lineUp(page, tap, count) {
+  const songs = [];
+  while (songs.length < count) {
+    const seen = await dealt(page);
+    for (const row of (await playable(page)).slice(0, count - songs.length)) {
+      await cardOf(page, row).getByRole("button", { name: "Add to queue" }).dispatchEvent("click");
+      await cardOf(page, row).getByRole("button", { name: "In the queue" }).waitFor();
+      songs.push(songAt(row));
+    }
+    if (songs.length < count) {
+      await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
+      await dealt(page, seen);
+    }
+  }
+  return songs;
+}
 
 /** Hands out another build of the site to this visitor: its pages and scripts come from there, the songs still from the server. */
-async function otherBuild(page, name, switches) {
-  const folder = path.join(store, name);
-  await build(folder, switches);
-  await page.route(({ origin, pathname }) => origin === base && /^\/([\w-]*$|assets\/|song\/)/.test(pathname), (route) => {
+async function otherBuild(page, folder) {
+  await page.route(({ origin, pathname }) => origin === base && /^\/($|assets\/|song\/|data\/videos\.json)/.test(pathname), (route) => {
     const { pathname } = new URL(route.request().url());
-    const [file] = [pathname, `${pathname}.html`, "404.html"].map((name) => path.join(folder, pathname === "/" ? "index.html" : name)).filter((name) => /\.\w+$/.test(name) && existsSync(name));
-    return route.fulfill({ path: file });
+    return route.fulfill({ path: path.join(folder, pathname === "/" ? "index.html" : pathname.startsWith("/song/") ? `${pathname}.html` : pathname) });
   });
 }
 
-/** What the script draws first must be exactly what the build has drawn. The page cannot be used afterwards. */
-const asBuilt = async (page) => {
+/** The pages that the build has drawn are exactly those that the script begins with, or something would jump. */
+async function asBuilt(page, address) {
+  await page.route("**/songs.json", () => {});
+  await page.goto(address);
   // Only the script gives the search box its keys. Until Apple has answered, nothing else is new.
   const [now, built] = await page.evaluate(async () => {
     const file = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html");
     const parts = (d) => { const app = d.getElementById("app"); app.querySelectorAll(".listen, .cover").forEach((e) => { e.innerHTML = ""; }); return app.innerHTML; };
     return [parts(document), parts(file)];
   });
-  assert.equal(now, built);
-};
+  assert.equal(now, built, address);
+  await page.unroute("**/songs.json");
+}
 
 async function pageTests() {
   await test(1, "search finds Tum Hi Ho by three spellings, and a tap puts it on screen and into the address", async ({ page, tap }) => {
@@ -339,6 +361,34 @@ async function pageTests() {
     assert.equal((await dealt(page)).length, 5);
     assert.match(await board(page).innerText(), /Arijit Singh/);
   });
+
+  await test("2d", "every page leads to Your songs from the first moment on, and name, search and link fit side by side on the smallest phone", async ({ page, size, tap, base }) => {
+    const yours = page.locator(".top").getByRole("link", { name: "Your songs", exact: true });
+    for (const address of ["/", songPages.get(TUM_HI_HO), ...PAGES.map(([address]) => address)]) {
+      await page.goto(base + address);
+      const parts = await page.locator(".top > :not(h1)").evaluateAll((all) => all.map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom, name: e.className }; }));
+      assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand", "yours"] : ["brand", "search", "yours"], address);
+      for (const a of parts) {
+        assert(a.left >= 0 && a.right <= size.width, `${address}: "${a.name}" goes from ${a.left} to ${a.right}`);
+        for (const b of parts) assert(a === b || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${address}: "${a.name}" and "${b.name}" lie on each other`);
+      }
+      const search = parts.find(({ name }) => name === "search");
+      assert(!search || search.right - search.left >= 100, `${address}: the search box is only ${search?.right - search?.left} pixels wide`);
+      await tap(yours);
+      await shows(page, "Your songs");
+      assert.equal(await here(page), "/?my=songs");
+      assert.equal(await page.title(), "Your songs | Song Next Door");
+      assert.equal(await yours.getAttribute("aria-current"), "page");
+      await page.goBack();
+      await page.waitForFunction((there) => location.pathname === there, address);
+    }
+    // An address that nobody knows is the overview. Until the songs are there, the link works by itself.
+    await page.goto(`${base}/?my=whatever`);
+    await shows(page, "Your songs");
+    await page.route("**/songs.json", () => {});
+    await page.goto(base);
+    assert.deepEqual([await yours.getAttribute("href"), await yours.getAttribute("aria-current")], ["/?my=songs", null]);
+  }, { sizes: [{ width: 320, height: 568 }, ...SIZES], sites: BOTH });
 
   await test(3, "letters typed while things load are not lost, and Try again works", async ({ page }) => {
     // The script comes late: the box is there without it.
@@ -455,13 +505,9 @@ async function pageTests() {
     assert.equal(await page.getByRole("alert").count(), 0);
   });
 
-  await test("3d", "the pages that the build has drawn are exactly those that the script begins with", async ({ page }) => {
-    await page.route("**/songs.json", () => {});
-    for (const address of ["/", songPages.get(TUM_HI_HO), songPages.get(KESARIYA)]) {
-      await page.goto(base + address);
-      await asBuilt(page);
-    }
-  });
+  await test("3d", "the pages that the build has drawn are exactly those that the script begins with", async ({ page, base }) => {
+    for (const address of ["/", songPages.get(TUM_HI_HO), songPages.get(KESARIYA)]) await asBuilt(page, base + address);
+  }, { sites: BOTH });
 
   await test(4, "links open their song, unknown numbers say so, Back returns to the song before", async ({ page, tap }) => {
     const gone = "We don't have this song any more.";
@@ -588,7 +634,7 @@ async function pageTests() {
     }
   });
 
-  await test(7, "Like and Skip mark their own card and move nothing; Five more brings songs that were not there before", async ({ page, tap }) => {
+  await test(7, "Like and Skip mark their own card and move nothing; Five more brings songs that were not there before", async ({ page, tap, base }) => {
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     const seen = await dealt(page);
     await covered(page); // what Apple's answer may move is a matter for test 11b
@@ -614,7 +660,7 @@ async function pageTests() {
     assert.equal(new Set(seen).size, 25);
     assert.equal(await page.locator(".liked, .skipped").count(), 0);
     assert.equal(await title(page).innerText(), "Tum Hi Ho");
-  });
+  }, { sites: BOTH });
 
   await test(8, "a tap anywhere on the front of a house, or on its arrow, puts that song on screen, with new cards, and Back returns", async ({ page, tap }) => {
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
@@ -767,7 +813,7 @@ async function pageTests() {
     assert.equal(await board(page).locator(".cover").innerText(), "T");
   });
 
-  await test("11b", "nothing moves when Apple answers, and what Apple leaves out is missing without a word", async ({ page }) => {
+  await test("11b", "nothing moves when Apple answers, and what Apple leaves out is missing without a word", async ({ page, base }) => {
     let answer;
     const wait = new Promise((r) => { answer = r; });
     await page.route("https://itunes.apple.com/lookup*", async (route) => {
@@ -792,7 +838,7 @@ async function pageTests() {
     await page.locator(".badge").first().waitFor();
     assert.deepEqual(await has(), ["1111", "0000", "1011", "0000", "0111", "1011"]);
     unmoved(before, await places(page, LASTING));
-  });
+  }, { sites: BOTH });
 
   await test(12, "the panel for other apps has five right links and nothing of Apple's, and opening it stops a clip", async ({ page, calls, tap }) => {
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
@@ -829,7 +875,7 @@ async function pageTests() {
     await page.goBack();
     await ready(page);
     assert.equal(await panel(page).count(), 0);
-  }, { list: false });
+  });
 
   for (const [mode, what] of [["down", "Apple does not answer"], ["busy", "Apple answers 403"]]) {
     await test(13, `${what}: cards, reasons and other apps still work, and there is no second call within 60 seconds`, async ({ page, calls, tap }) => {
@@ -863,7 +909,7 @@ async function pageTests() {
       await still();
       assert.equal(lookups(calls).length, 2);
       assert.equal(lookups(calls)[1][0], TUM_HI_HO, "the song on screen has no cover yet");
-    }, { mode, list: false });
+    }, { mode });
   }
 
   await test(14, "moving quickly through many songs makes at most 15 calls to Apple in 60 seconds", async ({ page, calls }) => {
@@ -886,65 +932,77 @@ async function pageTests() {
     assert.deepEqual(lookups(calls)[15].slice(-last.length), last);
   });
 
-  await test(15, "a build with VITE_CLIPS=off makes no call to Apple", async ({ page, calls, tap }) => {
-    await otherBuild(page, "clips-off", { VITE_CLIPS: "off", VITE_FULL: "on" });
+  // As the owner's emergency switch builds it. The site must stay useful, with and without full songs.
+  for (const [folderName, withFull] of [["without-clips", false], ["without-clips-but-full-songs", true]]) {
+    await test(15, `a build without clips makes no call to Apple, ${withFull ? "with" : "without"} full songs`, async ({ page, calls, tubes, tap }) => {
+      const folder = build(folderName, ["without-clips", { VITE_FULL: withFull ? "on" : "off" }]);
+      if (withFull) writeFileSync(path.join(folder, "data/videos.json"), JSON.stringify(videoList()));
+      await otherBuild(page, folder);
+      for (const address of ["/", songPages.get(TUM_HI_HO)]) await asBuilt(page, base + address);
+      await page.goto(base);
+      await ready(page);
+      await page.goto(base + songPages.get(TUM_HI_HO));
+      const seen = await dealt(page);
+      const songs = await songsHere(page);
+      await tap((withFull ? more : otherApps)(cards(page).nth(0)));
+      const { name, singer } = songs[1];
+      assert.deepEqual(await links(page), [...searches(songs[1]), ["Apple Music", `https://music.apple.com/in/search?term=${encodeURIComponent(`${name} ${singer}`)}`, "_blank"]]);
+      await tap(panel(page).getByRole("button", { name: "Close" }));
+      await tap(page.getByRole("button", { name: "Five more" }));
+      assert.equal((await dealt(page, seen)).length, 5);
+      await tap(door(cards(page).nth(1)));
+      await dealt(page);
+      await sleep(300);
+      const none = async () => {
+        assert.equal(await page.locator(`${APPLE}, .cover, .listen, audio`).count(), 0);
+        assert.doesNotMatch(await page.locator("body").innerText(), /apple|itunes|clip/i);
+        assert.deepEqual(calls, []);
+      };
+      await none();
+      if (!withFull) return assert.deepEqual(tubes, []);
+      // The dock works too. The buttons for the queue come with it.
+      await openSong({ page, base });
+      await tap(full(board(page)));
+      await agree(page, tap);
+      await plays(page, songAt(file.songs.findIndex(([id]) => id === TUM_HI_HO)));
+      await lineUp(page, tap, 1);
+      await tap(dock(page).getByRole("button", { name: "Close" }));
+      await none();
+      tubes.length = 0; // this build may call YouTube, only its songs come from the server of the site that may not
+    }, { sizes: [SIZES[0]] });
+  }
+
+  await test(26, "a site without full songs never calls YouTube and does not speak of its player", async ({ page, calls, tubes, tap }) => {
     await page.goto(base);
     await ready(page);
     await page.goto(base + songPages.get(TUM_HI_HO));
-    const seen = await dealt(page);
-    const songs = await songsHere(page);
-    await tap(otherApps(cards(page).nth(0)));
-    const { name, singer } = songs[1];
-    assert.deepEqual(await links(page), [...searches(songs[1]), ["Apple Music", `https://music.apple.com/in/search?term=${encodeURIComponent(`${name} ${singer}`)}`, "_blank"]]);
-    await tap(panel(page).getByRole("button", { name: "Close" }));
-    await tap(page.getByRole("button", { name: "Five more" }));
-    assert.equal((await dealt(page, seen)).length, 5);
-    await tap(door(cards(page).nth(1)));
-    await dealt(page);
-    await sleep(300);
-    assert.equal(await page.locator(`${APPLE}, .cover, .listen, audio`).count(), 0);
-    assert.doesNotMatch(await page.locator("body").innerText(), /apple|itunes|clip/i);
-    assert.deepEqual(calls, []);
-  }, { sizes: [SIZES[0]], list: false });
-}
-
-async function fullSongTests() {
-  await test(26, "a build with VITE_FULL=off never calls YouTube and does not speak of its player", async ({ page, calls, tubes, tap }) => {
-    await otherBuild(page, "full-off", { VITE_FULL: "off" });
-    let go;
-    const hold = new Promise((done) => { go = done; });
-    await page.route("**/songs.json", async (route) => { await hold; await route.continue(); });
-    for (const address of ["/", songPages.get(TUM_HI_HO)]) {
-      await page.goto(base + address);
-      await asBuilt(page);
-    }
-    go();
-    await page.reload();
-    const seen = await dealt(page);
     await covered(page);
-    assert.doesNotMatch(await page.locator("body").innerText(), /youtube/i);
-    const songs = await songsHere(page);
-    for (const [part, song] of [[board(page), songs[0]], [cards(page).nth(1), songs[2]]]) {
-      await tap(otherApps(part));
-      assert.deepEqual(await links(page), searches(song));
-      await tap(panel(page).getByRole("button", { name: "Close" }));
-    }
+    // Behind ⋯ stand the visitor's own lists and the other apps, on every site.
+    assert.deepEqual([await full(page).count(), await more(page).count(), await page.locator(".dock, .later").count()], [6, 6, 0]);
+    await tap(more(board(page)));
+    assert.deepEqual(await links(page), searches(songAt(file.songs.findIndex(([id]) => id === TUM_HI_HO))));
+    assert.equal(await page.locator(`dialog :is(${APPLE})`).count(), 0);
+    await tap(panel(page).getByRole("button", { name: "Close" }));
     await tap(cards(page).nth(1).getByRole("button", { name: "Like" }));
     await tap(page.getByRole("button", { name: "Five more" }));
-    await dealt(page, seen);
+    assert.doesNotMatch(await page.locator("body").innerText(), /youtube/i);
     for (const [address, heading] of PAGES) {
       await page.goto(base + address);
       assert.equal(await title(page).innerText(), heading);
-      const text = (await page.locator("body").innerText()).replace("Song Next Door is not connected with Apple, YouTube, Spotify, Amazon or JioSaavn.", "");
-      assert.doesNotMatch(text, /youtube|adverts of our own/i);
+      assert.equal(await page.locator(".foot p").innerText(), "Free. No login, no adverts.");
+      assert.doesNotMatch((await page.locator("body").innerText()).replace(/Song Next Door is not connected with .*?\./, ""), /youtube/i);
     }
     assert.deepEqual(tubes, []);
     assert.deepEqual(calls.filter(({ known }) => !known), []);
   }, { sizes: [SIZES[0]] });
+}
 
-  await test(27, "nothing from YouTube loads before the notice is answered, nor before a tap on a later visit, and the notice is asked once", async ({ page, tubes, tap }) => {
+async function fullSongTests() {
+  const on = { sites: [FULL] };
+
+  await test(27, "nothing from YouTube loads before the notice is answered, nor before a tap on a later visit, and the notice is asked once", async ({ page, tubes, tap, base }) => {
     const stored = () => page.evaluate(() => Object.entries(localStorage).map(([key, value]) => [key, JSON.parse(value)]));
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await openSong({ page, base });
     await covered(page);
     const [song] = await songsHere(page);
     await tap(full(board(page)));
@@ -972,25 +1030,21 @@ async function fullSongTests() {
 
     // The next visit: no notice, and still nothing before a tap.
     tubes.length = 0;
-    await page.reload();
-    await covered(page);
-    await full(board(page)).waitFor(); // the list is there
+    await openSong({ page, base });
     await sleep(300);
     assert.deepEqual(tubes, []);
     await tap(full(board(page)));
     await plays(page, song);
     assert.equal(await page.getByRole("heading", { name: "Full songs play in YouTube's player" }).count(), 0);
     // Another song: the same player, and no second one.
-    const other = cardWith(page);
-    const id = await other.locator("h3").getAttribute("id");
-    await tap(full(other));
-    await plays(page, songAt(Number(id.replace("song-", ""))));
+    const [row] = await playable(page);
+    await tap(full(cardOf(page, row)));
+    await plays(page, songAt(row));
     assert.deepEqual([await page.evaluate(() => window.tubes), await page.locator("iframe").count()], [1, 1]);
-  });
+  }, on);
 
-  await test(28, "the player is large enough and nothing lies over it, with search results and More open, in both sizes", async ({ page, size, tap }) => {
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
-    await dealt(page);
+  await test(28, "the player is large enough and nothing lies over it, with search results, Up next and More open, in both sizes", async ({ page, size, tap, base }) => {
+    await openSong({ page, base });
     await tap(full(board(page)));
     await agree(page, tap);
     await page.waitForFunction(() => window.played?.length);
@@ -1015,9 +1069,8 @@ async function fullSongTests() {
         await tap(button); // the same button closes it
         await upNext(page).waitFor({ state: "detached" });
       }
-      // The sheet with other apps: for a song without a video, and for the one in the dock
-      for (const button of [otherApps(cardWithout(page)), ...(small ? [] : [more(page)])]) {
-        await tap(button);
+      for (const part of small ? [board(page)] : [board(page), dock(page)]) {
+        await tap(more(part));
         await panel(page).waitFor();
         assert.equal(await panel(page).evaluate((d) => d.contains(document.activeElement)), true, "the reading position is not in the panel");
         await inSight(page, `${what}, More`);
@@ -1025,20 +1078,30 @@ async function fullSongTests() {
         assert(above.y >= 0 && above.y + above.height <= under.y, `${what}: the panel does not end above the dock`);
         await page.keyboard.press("Escape");
         await panel(page).waitFor({ state: "detached" });
-        assert.equal(await button.evaluate((b) => b === document.activeElement), true, "the reading position was lost");
+        assert.equal(await more(part).evaluate((b) => b === document.activeElement), true, "the reading position was lost");
       }
       // The end of the page can be scrolled free of the dock.
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       await inSight(page, `${what}, at the end of the page`);
-      const [foot, under] = await Promise.all([page.locator(".foot p").boundingBox(), dock(page).boundingBox()]);
-      assert(foot.y + foot.height <= under.y, `${what}: the end of the page is under the dock`);
+      const [foot, under] = await Promise.all([page.locator(".foot").boundingBox(), dock(page).boundingBox()]);
+      assert(foot.y + foot.height <= under.y + 1, `${what}: the end of the page is under the dock`);
     };
     await all("large");
-    // A tap beside the panel closes it.
-    await tap(more(page));
+    // A tap beside the panel closes it. So do a tap and Escape that come before the browser has drawn it.
+    await tap(more(dock(page)));
     await panel(page).waitFor();
     await (size.width < 600 ? page.touchscreen.tap(4, 4) : page.mouse.click(4, 4));
     await panel(page).waitFor({ state: "detached" });
+    for (const quick of ["pointerdown", "keydown"]) {
+      assert.equal(await more(dock(page)).evaluate(async (button, kind) => {
+        button.click();
+        for (let i = 0; i < 20 && !document.querySelector("dialog[open]"); i++) await null;
+        const there = Boolean(document.querySelector("dialog[open]"));
+        document.body.dispatchEvent(kind === "keydown" ? new KeyboardEvent(kind, { key: "Escape", bubbles: true }) : new PointerEvent(kind, { bubbles: true }));
+        return there;
+      }, quick), true, "the panel did not open at once");
+      await panel(page).waitFor({ state: "detached", timeout: 3000 });
+    }
     if (size.width < 600) {
       await tap(dock(page).getByRole("button", { name: "Smaller" }));
       await all("small");
@@ -1052,12 +1115,13 @@ async function fullSongTests() {
     }
     await page.setViewportSize(size);
     assert.equal(await page.evaluate(() => window.tubes), 1, "another size must not start the song again");
-  });
+  }, on);
 
-  await test(29, "while the dock is open nothing from Apple is on the page, and closing the dock brings it back", async ({ page, calls, tap }) => {
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+  await test(29, "while the dock is open nothing from Apple is on the page, and closing the dock brings it back", async ({ page, calls, tap, base }) => {
+    await openSong({ page, base });
     await covered(page);
     const [song] = await songsHere(page);
+    await page.evaluate(() => document.fonts.ready);
     const before = await places(page, LASTING);
     await tap(hear(cards(page).nth(1)));
     await stop(cards(page).nth(1)).waitFor();
@@ -1070,15 +1134,19 @@ async function fullSongTests() {
       assert.doesNotMatch(await page.locator("body").innerText(), /apple(?!'s India chart)|itunes/i);
     };
     await none();
+    assert.equal(await page.locator(".later").count(), 0, "nothing can be queued before the notice is answered");
     unmoved(before, await places(page, LASTING));
     await agree(page, tap);
     await plays(page, song);
     await none();
+    // In the room of the clip: the buttons for the queue, for every song that has a video and does not play already.
+    assert.equal(await page.locator(".later").count(), (await playable(page)).length);
+    unmoved(before, await places(page, LASTING));
     const asked = calls.length;
     const seen = await dealt(page);
     await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
     const now = await dealt(page, seen);
-    await tap(more(page));
+    await tap(more(dock(page)));
     await panel(page).waitFor();
     await sleep(300);
     await none();
@@ -1089,16 +1157,55 @@ async function fullSongTests() {
     assert.deepEqual([await panel(page).count(), await dock(page).count(), await page.locator("iframe").count()], [0, 0, 0]);
     assert.deepEqual(lookups(calls).at(-1).slice(-now.length), now.map((id) => songAt(Number(id.replace("song-", ""))).id));
     assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--dock")), "");
-  });
+  }, on);
+
+  await test("29b", "the song goes on while the visitor walks through the site, and our other pages open in a tab of their own", async ({ page, tap, base, context }) => {
+    await openSong({ page, base });
+    const [song] = await songsHere(page);
+    await tap(full(board(page)));
+    await agree(page, tap);
+    await plays(page, song);
+    const colour = (part) => part.evaluate((e) => /\bc\d\b/.exec(e.className)[0]);
+    assert.equal(await colour(dock(page)), await colour(board(page)), "the dock is not in the colour of its song");
+    const still = async (what) => {
+      assert.deepEqual(await page.evaluate(() => [window.tubes, window.played, document.querySelectorAll("iframe").length]), [1, [videoOf(TUM_HI_HO)], 1], what);
+      assert.equal(await page.locator(APPLE).count(), 0, what);
+      await inSight(page, what);
+    };
+    const name = await door(cards(page).first()).innerText();
+    await door(cards(page).first()).dispatchEvent("click");
+    await shows(page, name);
+    await dealt(page);
+    await still("another song");
+    await page.goBack();
+    await shows(page, "Tum Hi Ho");
+    await still("Back");
+    await tap(page.locator(".brand"));
+    await ready(page);
+    await still("the start view");
+    await tap(page.getByRole("link", { name: "தமிழ் Tamil", exact: true }));
+    await shows(page, "Tamil songs");
+    await still("a list");
+    const [other] = await Promise.all([context.waitForEvent("page"), tap(page.locator(".foot").getByRole("link", { name: "About" }))]);
+    await other.waitForURL(`${base}/about`);
+    await other.close();
+    await still("About");
+    // The name in the dock leads back to the song.
+    await tap(dock(page).locator(".line"));
+    await shows(page, "Tum Hi Ho");
+    await dealt(page);
+    await still("the song itself");
+    await tap(dock(page).getByRole("button", { name: "Close" }));
+    await covered(page);
+    assert.equal(await page.locator('.foot a[target="_blank"]').count(), 0);
+  }, on);
 
   const errors = [2, 5, 100, 101, 150, 153];
-  await test(30, "every error of the player is told, leads to the other apps, and does not stop the next song", async ({ page, tap }) => {
+  await test(30, "every error of the player is told, leads to the other apps, and does not stop the next song", async ({ page, tap, base }) => {
     const word = dock(page).getByRole("alert").filter({ hasText: "YouTube cannot play this video here." });
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
-    await dealt(page);
+    await openSong({ page, base });
     const [song] = await songsHere(page);
-    const other = cardWith(page);
-    const next = songAt(Number((await other.locator("h3").getAttribute("id")).replace("song-", "")));
+    const [row] = await playable(page);
     for (const code of errors) {
       await page.evaluate((c) => { window.fail = c; }, code);
       await tap(full(board(page)));
@@ -1106,19 +1213,19 @@ async function fullSongTests() {
       await word.waitFor();
       await inSight(page, `error ${code}`);
       await page.evaluate(() => { window.fail = 0; });
-      await tap(full(other));
-      await plays(page, next);
+      await tap(full(cardOf(page, row)));
+      await plays(page, songAt(row));
       assert.equal(await word.count(), 0, `the word about error ${code} is still there`);
     }
     await page.evaluate(() => { window.fail = 150; });
     await tap(full(board(page)));
     await word.waitFor();
-    await tap(more(page));
+    await tap(more(dock(page)));
     assert.deepEqual(await links(page), searches(song));
-  });
+  }, on);
 
-  await test("30b", "a phone that wants a tap on the player itself: the dock says so, and the word goes when the song plays", async ({ page, tap }) => {
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+  await test("30b", "a phone that wants a tap on the player itself: the dock says so, and the word goes when the song plays", async ({ page, tap, base }) => {
+    await openSong({ page, base });
     await tap(full(board(page)));
     await agree(page, tap);
     const word = dock(page).getByRole("alert");
@@ -1127,11 +1234,11 @@ async function fullSongTests() {
     await page.evaluate(() => window.tube.tap());
     await word.waitFor({ state: "detached" });
     assert.deepEqual(await dock(page).locator("iframe").boundingBox(), before, "the player moved");
-  }, { how: { blocked: true } });
+  }, { ...on, how: { blocked: true } });
 
-  await test(31, "YouTube cannot be reached or does not answer: the page says so, and everything else works", async ({ page, tap, context }) => {
+  await test(31, "YouTube cannot be reached or does not answer: the page says so, and everything else works", async ({ page, tap, context, base }) => {
     await page.route("https://www.youtube.com/iframe_api", (route) => route.abort());
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await openSong({ page, base });
     const seen = await dealt(page);
     await tap(full(board(page)));
     await agree(page, tap);
@@ -1139,7 +1246,7 @@ async function fullSongTests() {
     await word.filter({ hasText: "YouTube cannot be reached." }).waitFor();
     await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
     const now = await dealt(page, seen);
-    await tap(more(page));
+    await tap(more(dock(page)));
     await panel(page).getByRole("link", { name: "Spotify" }).waitFor();
     await page.keyboard.press("Escape");
     // It is back: "Try again" plays the song.
@@ -1154,7 +1261,7 @@ async function fullSongTests() {
     const other = await context.newPage();
     await other.clock.install();
     await other.route("https://www.youtube-nocookie.com/**", () => {});
-    await other.goto(`${base}/?song=${TUM_HI_HO}`);
+    await openSong({ page: other, base });
     await full(board(other)).click();
     await dock(other).locator("iframe").waitFor();
     await other.clock.fastForward(14_000);
@@ -1162,9 +1269,9 @@ async function fullSongTests() {
     await other.clock.fastForward(2_000);
     await dock(other).getByRole("alert").filter({ hasText: "The song has not started yet." }).waitFor();
     await other.close();
-  });
+  }, on);
 
-  await test("31b", "a list of videos that is too old or belongs to other songs is not used, and nothing moves when the list comes", async ({ page, tubes, tap }) => {
+  await test("31b", "a list of videos that is too old or belongs to other songs is not used, and nothing moves when the list comes", async ({ page, tubes, tap, base }) => {
     let list;
     let come;
     await page.route("**/data/videos.json", async (route) => {
@@ -1173,30 +1280,31 @@ async function fullSongTests() {
       await route.fulfill({ json: { ...good, ...list } });
     });
     const day = (back) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+    const button = full(board(page));
     for (const [change, works] of [[{ made: day(29) }, true], [{ made: day(31) }, false], [{ version: "0000000000" }, false], [{ made: "" }, false]]) {
       list = change;
+      come = undefined;
       await page.goto(`${base}/?song=${TUM_HI_HO}`);
       await covered(page);
       await page.evaluate(() => document.fonts.ready);
       const before = await places(page, LASTING);
-      assert.equal(await full(page).count(), 0);
-      const there = page.waitForResponse("**/data/videos.json");
+      assert.equal(await button.getAttribute("aria-haspopup"), "dialog");
+      while (!come) await sleep(20);
+      const came = page.waitForResponse("**/data/videos.json").then((reply) => reply.finished());
       come();
-      await (await there).finished();
-      if (works) await full(board(page)).waitFor();
-      else await sleep(200);
+      await came;
+      await sleep(200);
       unmoved(before, await places(page, LASTING));
-      assert.equal(await full(board(page)).count(), works ? 1 : 0, JSON.stringify(change));
+      assert.equal(await button.getAttribute("aria-haspopup"), works ? null : "dialog", JSON.stringify(change));
     }
     // A song without a video leads to the other apps.
-    await tap(otherApps(board(page)));
+    await tap(button);
     await panel(page).getByRole("link", { name: "Spotify" }).waitFor();
-    assert.deepEqual(tubes, []);
-  });
+    assert.deepEqual([tubes, await dock(page).count()], [[], 0]);
+  }, on);
 
-  await test(32, "five songs of the visitor play in order, then our picks, each with its reason, none twice, and the page does not move", async ({ page, tap }) => {
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
-    await dealt(page);
+  await test(32, "five songs of the visitor play in order, then our picks, each with its reason, none twice, and the page does not move", async ({ page, tap, base }) => {
+    await openSong({ page, base });
     const [first] = await songsHere(page);
     await tap(full(board(page)));
     await agree(page, tap);
@@ -1231,21 +1339,19 @@ async function fullSongTests() {
     unmoved(before, await places(page, LASTING));
     assert.equal(await here(page), songPages.get(TUM_HI_HO));
     assert.equal(await page.evaluate(() => window.tubes), 1);
-  });
+  }, on);
 
-  await test(33, "Back, Next, Up, Remove, Play next, Shuffle, Repeat, and a tap on a song in the list", async ({ page, tap }) => {
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
-    await dealt(page);
+  await test(33, "Back, Next, Up, Remove, Play next, Shuffle, Repeat, and a tap on a song in the list", async ({ page, tap, base }) => {
+    await openSong({ page, base });
     const [first] = await songsHere(page);
     await tap(full(board(page)));
     await tap(dock(page).getByRole("button", { name: "Play only this song" }));
     await plays(page, first);
     const [a, b, c] = await lineUp(page, tap, 3);
     // The last one again, with "Play next": it moves to the front, and stands there only once.
-    const last = cards(page).filter({ has: page.getByRole("heading", { name: c.name, exact: true }) });
-    await tap(last.getByRole("button", { name: "Play next" }));
-    await last.getByRole("status").filter({ hasText: "It plays after this song." }).waitFor();
-    assert.equal(await last.getByRole("button", { name: "Plays next" }).getAttribute("aria-disabled"), "true");
+    await tap(cardOf(page, c.row).getByRole("button", { name: "Play next" }));
+    await cardOf(page, c.row).getByRole("status").filter({ hasText: "It plays after this song." }).waitFor();
+    assert.deepEqual(await cardOf(page, c.row).locator(".later button").evaluateAll((all) => all.map((e) => e.textContent + (e.ariaDisabled ? " off" : ""))), ["Plays next off", "In the queue off"]);
     const list = async (songs) => assert.deepEqual((await coming(page)).map(({ name }) => name), songs.map(({ name }) => name));
     const inList = (name, nth) => upNext(page).locator("li").nth(nth).getByRole("button", { name });
     const step = (name) => tap(dock(page).getByRole("button", { name, exact: true }));
@@ -1296,8 +1402,9 @@ async function fullSongTests() {
     await page.keyboard.press("Escape");
     await upNext(page).waitFor({ state: "detached" });
     assert.equal(await dock(page).getByRole("button", { name: "Up next" }).evaluate((e) => e === document.activeElement), true, "the reading position was lost");
+    const seen = await dealt(page);
     await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
-    await dealt(page);
+    await dealt(page, seen);
     await lineUp(page, tap, 2);
     await step("Up next");
     const names = (await coming(page)).map(({ name }) => name).sort();
@@ -1318,11 +1425,10 @@ async function fullSongTests() {
     await upNext(page).locator("li").nth(3).waitFor();
     await tap(upNext(page).getByRole("switch"));
     assert.deepEqual(await coming(page), []);
-  });
+  }, on);
 
-  await test(34, "while nobody looks at the page the next song waits, and begins when they are back", async ({ page, tap }) => {
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
-    await dealt(page);
+  await test(34, "while nobody looks at the page the next song waits, and begins when they are back", async ({ page, tap, base }) => {
+    await openSong({ page, base });
     await tap(full(board(page)));
     await agree(page, tap);
     await page.waitForFunction(() => window.played?.length === 1);
@@ -1341,12 +1447,11 @@ async function fullSongTests() {
     await look(false);
     await sleep(200);
     assert.equal(await page.evaluate(() => window.played.length), 2, "coming back must not skip a song");
-  });
+  }, on);
 
-  await test("34b", "a song that cannot play is passed over, and after three in a row we stop", async ({ page, tap }) => {
+  await test("34b", "a song that cannot play is passed over, and after three in a row we stop", async ({ page, tap, base }) => {
     await page.clock.install();
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
-    await dealt(page);
+    await openSong({ page, base });
     await tap(full(board(page)));
     await agree(page, tap);
     await page.waitForFunction(() => window.played?.length === 1);
@@ -1369,11 +1474,11 @@ async function fullSongTests() {
     await page.clock.runFor(100);
     await page.waitForFunction(() => window.played.length === 2);
     assert.equal(await dock(page).getByRole("alert").count(), 0);
-  });
+  }, on);
 }
 
 /** Runs SQL in the local database and returns the rows. */
-const sql = (command) => JSON.parse(execFileSync(process.execPath, [...wrangler, "d1", "execute", "DB", "--local", "--persist-to", store, "--json", "--command", command], { cwd: root, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }))[0].results;
+const sql = (command, site = PLAIN) => JSON.parse(execFileSync(process.execPath, [...wrangler, "d1", "execute", "DB", "--local", "--persist-to", site.data, "--json", "--command", command], { cwd: root, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }))[0].results;
 const PAGES = [["/about", "About"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/nothing-here", "Page not found"]];
 /** A song that is only on the chart. Made up, by a singer whom the site knows */
 const CHART_SONG = 1999999999;
@@ -1422,7 +1527,7 @@ async function serverTests() {
     assert.match(sid, /^[0-9a-f-]{36}$/);
     assert(sent.every((e) => e.sid === sid));
     assert.deepEqual(sql(`SELECT kind, from_id, to_id, card, src, version FROM events WHERE sid = '${sid}' ORDER BY id`), want);
-  }, { list: false });
+  });
 
   sql(`INSERT INTO new_songs VALUES (${CHART_SONG}, 'Dakiya Chaand Ka', 'Arijit Singh & Shreya Ghoshal', 'Dakiya Chaand Ka - Single', 2026, 'Bollywood', 0, 3, ${Date.now()}, ${Date.now()})`);
   await test(17, "a song of Apple's chart is found by search, opens from its link and gets five cards", async ({ page, tap }) => {
@@ -1495,7 +1600,7 @@ const SMALL_PHONE = [{ width: 360, height: 650 }];
 const MANY = ["Tum Hi Ho", "Kesariya", "Deewani Mastani", "Husn", "Kashmir Main Tu Kanyakumari", "Vaathi Coming", "Teri Baaton Mein Aisa Uljha Jiya Title Song", "Softly", "Naatu Naatu", "Lag Ja Gale Se Phir"];
 
 async function lookTests() {
-  await test(21, "on a small phone the next song's clip button is in sight, and the page is not long", async ({ page }) => {
+  await test(21, "on a small phone the next song's clip button is in sight, and the page is not long", async ({ page, base }) => {
     // One of the five cards is drawn at random from 50 songs. This draw gives a Hindi song a tall one, so the longest page is measured every time, not by chance.
     await page.addInitScript(() => { Math.random = () => 0.14; });
     for (const name of MANY) {
@@ -1507,9 +1612,9 @@ async function lookTests() {
       assert(clip <= 650, `${name}: the clip button of the next song ends at ${clip} pixels`);
       assert(length < 1900, `${name}: the page is ${length} pixels long`);
     }
-  }, { sizes: SMALL_PHONE });
+  }, { sizes: SMALL_PHONE, sites: BOTH });
 
-  await test("21b", "on tablets and laptops the song on screen stays low too, and no text leaves its house", async ({ page, size }) => {
+  await test("21b", "on tablets and laptops the song on screen stays low too, and no text leaves its house", async ({ page, size, base }) => {
     for (const name of MANY) {
       const [id] = file.songs.find(([, title]) => title === name);
       await page.goto(base + songPages.get(id));
@@ -1528,7 +1633,7 @@ async function lookTests() {
       assert(length < 1900, `${name}: the page is ${length} pixels long`);
       assert.deepEqual(out, [], `${name} at ${size.width}`);
     }
-  }, { sizes: [768, 1024, 1152, 1440].map((width) => ({ width, height: 800 })) });
+  }, { sizes: [768, 1024, 1152, 1440].map((width) => ({ width, height: 800 })), sites: BOTH });
 
   await test(22, "songs from one film share a colour, songs from two films never do, and a house keeps its colour when it is entered", async ({ page }) => {
     const colour = (e) => /c\d/.exec(e.className)[0];
@@ -1549,7 +1654,7 @@ async function lookTests() {
     }
   }, { sizes: SMALL_PHONE });
 
-  await test(23, "nothing lies over a button or a link: each can be tapped up to its edges", async ({ page }) => {
+  await test(23, "nothing lies over a button or a link: each can be tapped up to its edges", async ({ page, base }) => {
     const covering = () => page.evaluate(() => {
       const bad = [];
       for (const e of document.querySelectorAll("main :is(a, button), .foot a, .top :is(a, input)")) {
@@ -1585,7 +1690,7 @@ async function lookTests() {
       if (address.length < 3 || address.includes("?")) await page.locator('[data-songs="open"]').waitFor();
       assert.deepEqual(await covering(), [], address);
     }
-  });
+  }, { sites: BOTH });
 
   await test(24, "nothing moves by itself, and nothing turns for people who ask for less movement", async ({ page, tap }) => {
     const moving = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
@@ -1612,7 +1717,7 @@ async function lookTests() {
     // All others, from the files
     const plain = (text) => text.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, "&");
     const wrong = file.songs.filter(([id, title, , singers]) => {
-      const head = readFileSync(path.join(dist, `${songPages.get(id)}.html`), "utf8").slice(0, 3000);
+      const head = readFileSync(path.join(PLAIN.folder, `${songPages.get(id)}.html`), "utf8").slice(0, 3000);
       const name = [title, file.singers[singers[0]]].filter(Boolean).join(" by ");
       return plain(meta(head, "og:title") ?? "") !== name || !plain(head).includes(`<title>${title} | Song Next Door</title>`) || meta(head, "robots") !== "noindex";
     });
@@ -1620,57 +1725,82 @@ async function lookTests() {
   }, { sizes: SMALL_PHONE });
 }
 
+/** No serious accessibility fault, and nothing wider than the window. */
+async function fine({ page, size }, what) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  assert.deepEqual(bad.map((v) => `${v.id}: ${v.nodes[0].target} ${v.nodes[0].failureSummary}`), [], what);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert(wide <= 0, `${what} is ${wide} pixels too wide at ${size.width}`);
+}
+
 async function wholeSiteTests() {
-  // Two tests, so that they can run side by side
-  for (const [number, colorScheme] of [[18, "light"], ["18c", "dark"]]) await test(number, `no serious accessibility fault on any page, ${colorScheme}`, async ({ page, tap, size }) => {
-    const fine = async (what) => {
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      assert.deepEqual(bad.map((v) => `${v.id}: ${v.nodes[0].target} ${v.nodes[0].failureSummary}`), [], what);
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      assert(wide <= 0, `${what} is ${wide} pixels too wide at ${size.width}`);
-    };
-    await page.emulateMedia({ colorScheme });
-    await page.route("**/data/videos.json", (route) => route.fulfill({ status: 404 })); // first the site as it is without the list
-    await page.goto(base);
-    await ready(page);
-    await fine(`start, ${colorScheme}`);
-    await search(page).fill("tum");
-    await results(page).first().waitFor();
-    await fine(`search, ${colorScheme}`);
-    await page.keyboard.press("Escape");
-    await tap(page.getByRole("link", { name: "Marathi" }));
-    await shows(page, "Marathi songs");
-    await fine(`list, ${colorScheme}`);
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
-    await dealt(page);
-    await covered(page);
-    await tap(cards(page).nth(1).getByRole("button", { name: "Like" }));
-    await tap(cards(page).nth(2).getByRole("button", { name: "Skip" }));
-    await fine(`song, ${colorScheme}`);
-    await tap(otherApps(cards(page).nth(0)));
-    await fine(`panel, ${colorScheme}`);
-    await page.unroute("**/data/videos.json");
-    await page.reload();
-    await tap(full(board(page)));
-    await page.getByRole("heading", { name: "Full songs play in YouTube's player" }).waitFor();
-    await fine(`notice, ${colorScheme}`);
-    await agree(page, tap);
-    await page.waitForFunction(() => window.played?.length);
-    await fine(`dock, ${colorScheme}`);
-    await tap(more(page));
-    await fine(`panel above the dock, ${colorScheme}`);
-    await tap(dock(page).getByRole("button", { name: "Up next" }));
-    await upNext(page).locator("li").nth(4).waitFor();
-    await fine(`Up next, ${colorScheme}`);
-    for (const [address, heading] of PAGES) {
-      await page.goto(base + address);
-      assert.equal(await title(page).innerText(), heading);
-      await fine(`${heading}, ${colorScheme}`);
+  await test(18, "no serious accessibility fault on any page, in light and in dark", async (v) => {
+    const { page, tap } = v;
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(base);
+      await ready(page);
+      await fine(v, `start, ${colorScheme}`);
+      await search(page).fill("tum");
+      await results(page).first().waitFor();
+      await fine(v, `search, ${colorScheme}`);
+      await page.keyboard.press("Escape");
+      await tap(page.getByRole("link", { name: "Marathi" }));
+      await shows(page, "Marathi songs");
+      await fine(v, `list, ${colorScheme}`);
+      await page.goto(`${base}/?song=${TUM_HI_HO}`);
+      await dealt(page);
+      await covered(page);
+      await tap(cards(page).nth(1).getByRole("button", { name: "Like" }));
+      await tap(cards(page).nth(2).getByRole("button", { name: "Skip" }));
+      await fine(v, `song, ${colorScheme}`);
+      await tap(otherApps(cards(page).nth(0)));
+      await fine(v, `panel, ${colorScheme}`);
+      for (const [address, heading] of PAGES) {
+        await page.goto(base + address);
+        assert.equal(await title(page).innerText(), heading);
+        await fine(v, `${heading}, ${colorScheme}`);
+      }
     }
   });
 
-  await test("18b", "About, Privacy and Terms open from the start page, and lead back", async ({ page, tap }) => {
+  await test("18c", "the same with full songs: the notice, the dock and what opens beside it", async (v) => {
+    const { page, tap, base } = v;
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme });
+      await openSong({ page, base });
+      await covered(page);
+      await fine(v, `song, ${colorScheme}`);
+      await tap(more(cards(page).nth(0)));
+      await fine(v, `panel, ${colorScheme}`);
+      await page.keyboard.press("Escape");
+      await tap(full(board(page)));
+      if (colorScheme === "light") {
+        await page.getByRole("heading", { name: "Full songs play in YouTube's player" }).waitFor();
+        await fine(v, "notice, light");
+        await page.emulateMedia({ colorScheme: "dark" });
+        await fine(v, "notice, dark");
+        await page.emulateMedia({ colorScheme });
+        await agree(page, tap);
+      }
+      await page.waitForFunction(() => window.played?.length);
+      await lineUp(page, tap, 1);
+      await fine(v, `dock, ${colorScheme}`);
+      await tap(more(dock(page)));
+      await fine(v, `panel above the dock, ${colorScheme}`);
+      await tap(dock(page).getByRole("button", { name: "Up next" }));
+      await upNext(page).locator("li").first().waitFor();
+      await fine(v, `Up next, ${colorScheme}`);
+      for (const [address] of PAGES.slice(0, 3)) {
+        await page.goto(base + address);
+        await fine(v, `${address}, ${colorScheme}`);
+        assert.equal(await page.locator(".foot p").innerText(), "Free. No login, no adverts of our own."); // YouTube's player may show some
+      }
+    }
+  }, { sites: [FULL] });
+
+  await test("18b", "About, Privacy and Terms open from the start page, and lead back", async ({ page, tap, base }) => {
     for (const [address, heading] of PAGES.slice(0, 3)) {
       await page.goto(base);
       await ready(page);
@@ -1678,14 +1808,14 @@ async function wholeSiteTests() {
       await page.waitForURL(base + address);
       assert.equal(await title(page).innerText(), heading);
       assert.equal(await page.title(), `${heading} | Song Next Door`);
-      assert.doesNotMatch(await page.content(), /%[A-Z]+%/);
+      assert.doesNotMatch(await page.content(), /%[A-Z]+%|<!--/);
       await tap(page.getByRole("link", { name: "Pick a song" }));
       await ready(page);
     }
-  });
+  }, { sites: BOTH });
 
   for (const [number, what, address] of [[19, "the first view", "/"], ["19b", "the page of a song", songPages.get(TUM_HI_HO)]]) {
-    await test(number, `${what}, without the list of all songs, is less than 200 KB`, async ({ page, context }) => {
+    await test(number, `${what}, without the list of all songs, is less than 200 KB`, async ({ page, context, base }) => {
       const cdp = await context.newCDPSession(page);
       const files = new Map();
       await cdp.send("Network.enable");
@@ -1698,7 +1828,7 @@ async function wholeSiteTests() {
       const total = own.reduce((sum, { size }) => sum + size, 0);
       assert(own.length >= 4 && total > 10_000 && total < 200_000, `${own.length} files, ${total} bytes`);
       console.log(`    ${own.length} files, ${Math.round(total / 1000)} KB; the songs are ${Math.round([...files.values()].filter(({ address }) => address.includes("/data/")).reduce((sum, { size }) => sum + size, 0) / 1000)} KB more`);
-    });
+    }, { sites: BOTH });
   }
 
   await test(20, "with the processor slowed 4 times, every typed letter shows its songs within 50 ms", async ({ page, context }) => {
@@ -1740,22 +1870,28 @@ async function wholeSiteTests() {
   }, { sizes: [SIZES[0]] });
 }
 
+/**
+ * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
+ * Each part of the site has its own file, so that they can be written side by side.
+ */
+const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wwrong"];
+/** What the tests above use, for those files */
+const kit = {
+  test, visitor, sound, fine, open, build, otherBuild, asBuilt, sleep,
+  SIZES, SMALL_PHONE, PLAIN, FULL, BOTH, PAGES, TUM_HI_HO, KESARIYA, NOBODY, APPLE, LASTING, REASON,
+  search, results, title, says, ready, houses, cards, dealt, places, unmoved, here, door, shows, songAt, songsHere,
+  lookups, clips, hear, stop, board, covered, full, otherApps, panel, links, searches,
+  sql, more, dock, upNext, cardOf, playable, openSong, agree, plays, inSight, coming, lineUp, hasVideo, videoOf, videoList,
+  /** songs.json, and the address of each song's page by Apple's number */
+  get file() { return file; },
+  get songPages() { return songPages; },
+};
+
 async function main() {
-  assert(await fetch(base).then(() => false, () => true), `port ${port} is in use. Stop that server or set E2E_PORT, or this would test the wrong copy`);
-  if (!process.env.E2E_SITE) await build(dist, { VITE_FULL: "on" });
-  const { version } = JSON.parse(readFileSync(path.join(dist, "data/version.json"), "utf8"));
-  file = JSON.parse(readFileSync(path.join(dist, "data", String(version), "songs.json"), "utf8"));
-  for (const name of readdirSync(path.join(dist, "song"))) songPages.set(Number(/-(\d+)\.html$/.exec(name)[1]), `/song/${name.replace(".html", "")}`);
-  // A pretend list, whatever the owner's own one is
-  const list = { version, made: new Date().toISOString().slice(0, 10), videos: file.songs.map(([id], row) => (hasVideo(row) ? videoOf(id) : "")) };
-  writeFileSync(path.join(dist, "data/videos.json"), JSON.stringify(list));
-  execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", store], { cwd: root, env, stdio: "pipe" });
-  server = spawn(process.execPath, [...wrangler, "dev", "--assets", dist, "--persist-to", store, "--port", port, "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", detached: true });
-  for (let i = 0; ; i++) {
-    if (await fetch(`${base}/api/health`).then((r) => r.ok, () => false)) break;
-    assert(i < 120, "the local server did not start");
-    await new Promise((r) => setTimeout(r, 250));
-  }
+  await open(PLAIN);
+  const { version } = JSON.parse(readFileSync(path.join(PLAIN.folder, "data/version.json"), "utf8"));
+  file = JSON.parse(readFileSync(path.join(PLAIN.folder, "data", String(version), "songs.json"), "utf8"));
+  songPages = new Map(readdirSync(path.join(PLAIN.folder, "song")).map((name) => [Number(/-(\d+)\.html$/.exec(name)[1]), `/song/${name.replace(".html", "")}`]));
 
   assert.equal((await fetch(`${base}/nothing-here`)).status, 404);
   assert.equal((await fetch(`${base}/api/nothing`)).status, 404);
@@ -1765,7 +1901,7 @@ async function main() {
 
   browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
   for (const size of SIZES) {
-    const { context, page, errors, calls } = await visitor(size, "ok");
+    const { context, page, errors, calls } = await visitor(PLAIN, size, "ok");
     await page.goto(base);
     await page.locator("h1").waitFor();
     await sound({ page, errors, calls }, size);
@@ -1779,6 +1915,8 @@ async function main() {
   await lookTests();
   await fullSongTests();
   await wholeSiteTests();
+  for (const name of MORE) await require(`./more/${name}.cjs`)(kit);
+  if (extra) await require(path.resolve(extra))(kit);
   await serverTests(); // last: the chart song that it adds would turn up in the other tests
 }
 
@@ -1786,6 +1924,6 @@ main()
   .catch((e) => { console.error("FAILED ", e.message); process.exitCode = 1; })
   .finally(async () => {
     await browser?.close();
-    if (server) try { process.kill(-server.pid); } catch { /* already gone */ }
+    for (const { server } of [PLAIN, FULL]) if (server) try { process.kill(-server.pid); } catch { /* already gone */ }
     rmSync(store, { recursive: true, force: true });
   });

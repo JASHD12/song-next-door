@@ -1,16 +1,17 @@
 // "Up next": the songs to come, above the dock. Section 7.10 of HANDOVER.md.
 import { useLayoutEffect, useRef } from "preact/hooks";
+import type { Library } from "./library.ts";
 import type { Listening } from "./listening.ts";
 import type { Page } from "./page.ts";
 import type { Repeat } from "./queue.ts";
-import type { Pick } from "./rank.ts";
 import { Sheet } from "./sheet.tsx";
+import { SleepTimer } from "./sleep.tsx";
 import { SongLine } from "./song.tsx";
-import { reasonText } from "./words.ts";
+import { factsOf, reasonText } from "./words.ts";
 
 const REPEAT: Record<Repeat, [says: string, then: Repeat]> = { off: ["Repeat: off", "all"], all: ["Repeat: all songs", "one"], one: ["Repeat: this song", "off"] };
 
-export function UpNext({ page, listening }: { page: Page; listening: Listening }) {
+export function UpNext({ page, lib, listening }: { page: Page; lib: Library; listening: Listening }) {
   const { looking, mine, queue } = listening;
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -41,20 +42,21 @@ export function UpNext({ page, listening }: { page: Page; listening: Listening }
         <>
           <div class="head">
             <h2 id="queue" tabIndex={-1} ref={heading}>Up next</h2>
-            <button type="button" class="button" onClick={close}>Close</button>
-            <button type="button" class="check" role="switch" aria-checked={mine.keep} onClick={() => listening.keep(!mine.keep)}><span class="box" /> Keep playing similar songs</button>
-            <div class="row">
-              <button type="button" class="button" onClick={() => listening.repeat(then)}>{says}</button>
-              {coming.filter((e) => e.own).length > 1 && <button type="button" class="button" onClick={() => listening.shuffle()}>Shuffle</button>}
-            </div>
+            <button type="button" onClick={close}>Close</button>
+          </div>
+          <button type="button" class="check" role="switch" aria-checked={mine.keep} onClick={() => listening.keep(!mine.keep)}><span class="box" /> Keep playing similar songs</button>
+          <SleepTimer listening={listening} />
+          <div class="choices">
+            <button type="button" onClick={() => listening.repeat(then)}>{says}</button>
+            {coming.filter((e) => e.own).length > 1 && <button type="button" onClick={() => listening.shuffle()}>Shuffle</button>}
           </div>
           {coming.length > 0 ? (
             <ol ref={list}>
               {coming.map(({ row, pick }, i) => (
                 <li key={keyOf(row)}>
-                  <Line page={page} row={row} pick={pick} n={i} tap={() => { lost.current = i; listening.jump(first + i); }} />
-                  {i > 0 && <button type="button" class="button" aria-describedby={`coming-${i}`} onClick={() => { lost.current = i - 1; listening.up(first + i); }}>Up</button>}
-                  <button type="button" class="button" aria-describedby={`coming-${i}`} onClick={() => { lost.current = i; listening.remove(first + i); }}>Remove</button>
+                  <button type="button" class="line" onClick={() => { lost.current = i; listening.jump(first + i); }}><span><span id={`coming-${i}`}><SongLine facts={factsOf(lib, row)} /></span>{pick && <span class="why">{reasonText(lib, { ...pick, src: "engine" })}</span>}</span></button>
+                  {i > 0 && <button type="button" aria-describedby={`coming-${i}`} onClick={() => { lost.current = i - 1; listening.up(first + i); }}>Up</button>}
+                  <button type="button" aria-describedby={`coming-${i}`} onClick={() => { lost.current = i; listening.remove(first + i); }}>Remove</button>
                 </li>
               ))}
             </ol>
@@ -62,18 +64,5 @@ export function UpNext({ page, listening }: { page: Page; listening: Listening }
         </>
       )}
     </Sheet>
-  );
-}
-
-/** A song to come, with our reason if we chose it. n: its place in the list, from 0 */
-function Line({ page, row, pick, n, tap }: { page: Page; row: number; pick: Pick | null; n: number; tap: () => void }) {
-  const song = page.songOf(row);
-  return song && (
-    <button type="button" class={`line c${song.colour}`} onClick={tap}>
-      <span>
-        <span id={`coming-${n}`}><SongLine facts={song.facts} /></span>
-        {page.lib && pick && <span class="why">{reasonText(page.lib, { ...pick, src: "engine" })}</span>}
-      </span>
-    </button>
   );
 }

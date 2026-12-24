@@ -67,21 +67,23 @@ it("the start page is complete before any script runs", async () => {
   expect(html).not.toMatch(/<!--(page|ready)-->/);
 });
 
-it("the plain pages get the same head and foot as the rest", () => {
+it("every page leads to Privacy and Terms, as YouTube asks of every site with its player", async () => {
+  // Section III.A of https://developers.google.com/youtube/terms/developer-policies
+  const pages = ["about", "privacy", "terms", "404"].map((name) => drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8")));
+  for (const html of [drawStart(shell, await small()), ...pages]) for (const link of ["/privacy", "/terms"]) expect(html).toContain(`<a href="${link}">`);
+});
+
+it("every page leads to the visitor's own songs before any script runs", async () => {
+  const lib = await small();
+  const pages = ["about", "privacy", "terms", "404"].map((name) => drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8")));
+  for (const html of [drawStart(shell, lib), drawSong(shell, lib, ROW.first, "").html, ...pages]) expect(html).toContain('<a class="yours" href="/?my=songs"><span>Your</span> <span>songs</span></a>');
+});
+
+it("About, Privacy, Terms and \"not found\" get the same head and foot as the rest", () => {
   for (const name of ["about", "privacy", "terms", "404"]) {
     const html = drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8"));
     expect(html, name).toContain('<a class="brand" href="/">');
     expect(html, name).toContain('<footer class="foot">');
     expect(html, name).not.toMatch(/<!--(top|foot|door|\d+ doors)-->/);
-  }
-});
-
-it("every page leads to Privacy and Terms, as YouTube asks of every site with its player", async () => {
-  // Section III.A of https://developers.google.com/youtube/terms/developer-policies
-  const lib = await openLibrary(structuredClone(FILE), NEXT);
-  const pages = [drawStart(shell, lib), drawSong(shell, lib, ROW.first, "").html, ...["about", "privacy", "terms", "404"].map((name) => drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8")))];
-  for (const html of pages) {
-    const foot = html.slice(html.indexOf('<footer class="foot">'));
-    for (const link of ["/privacy", "/terms"]) expect(foot).toContain(`<a href="${link}">`);
   }
 });

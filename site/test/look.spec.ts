@@ -51,13 +51,6 @@ describe("the colour of a wall", () => {
     const before = paint.page([song(0, 1), song(0, 7), song(0, 13)]); // three films that would all like the same colour
     expect(paint.page([song(5, 13)])).toEqual([before[2]]);
   });
-  it("the dock asks for the colour of a song without changing any", () => {
-    const paint = new Paint();
-    const [, , third] = paint.page([song(0, 1), song(0, 7), song(0, 13)]);
-    expect(paint.of(song(5, 13))).toBe(third);
-    expect(paint.of(song(8))).toBe(8 % COLOURS); // not on the page yet
-    expect(paint.page([song(0, 2), song(8)])[1]).not.toBe(2); // so it still makes way for the others
-  });
   it("there are never more colours than the style sheet has", () => {
     const colours = new Paint().page(Array.from({ length: 50 }, (_, i) => song(i, i)));
     expect(Math.max(...colours)).toBe(COLOURS - 1);

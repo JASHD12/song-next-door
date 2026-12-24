@@ -44,7 +44,6 @@ Rules, prices, laws and measurements have their own file: [WHOLE-SONGS.md](WHOLE
 | Code: 100,000 calls a day on the free plan | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) |
 | Database: 100,000 rows written and 5 million read a day on the free plan | [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) |
 | Limits per address and per page load | [Rate limit setting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) |
-
 | Files: 20,000 for each version on the free plan. The site has about 12,300 | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) |
 | Cloudflare builds from GitHub: 3,000 minutes a month on the free plan | [Limits of builds](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) |
 
@@ -63,9 +62,166 @@ Rules, prices, laws and measurements have their own file: [WHOLE-SONGS.md](WHOLE
 | Simple neighbour methods mostly match or beat neural ones at guessing the next item | [Ludewig and others, 2019](https://arxiv.org/abs/1910.12781) and [Latifi and others, 2020](https://arxiv.org/abs/2011.03424) |
 | The linear model we compared with | [Choi and others, 2021](https://arxiv.org/abs/2103.16104) |
 
+## For the ML plan
+
+Read at the source on 24 December 2026, for `docs/ML-PLAN.md`.
+
+**Prices, market and law**
+
+| Fact | Source |
+|---|---|
+| Spotify in India: Standard ₹139 a month, Student ₹69, Platinum ₹299. AI DJ and AI playlists only in Platinum | [Spotify Premium India](https://www.spotify.com/in-en/premium/) |
+| Apple Music in India: ₹139 a month, family ₹229, students ₹69 | [Apple Music India](https://www.apple.com/in/apple-music/) |
+| Of people who never paid for music, 42% say YouTube has all they need for free, 33% find the price too high. What others pay for: no adverts 44%, playing in any order 38%, quality 36%, downloads 27%. Survey of 15,373 smartphone users, March and April 2026 | [EY and IMI](https://www.musicbusinessworldwide.com/files/2026/08/IMIxEY-final-report-How-India-listens-streams-and-pays-for-music-1.pdf) |
+| 178 million people in India stream music, about 14 million pay. Streams by language: Hindi 59%, Punjabi 9, Tamil 7, Telugu 6, Bhojpuri 4, Kannada 3, Marathi, Malayalam, Haryanvi and Bengali 2 each, others 5 | [FICCI and EY, 2026](https://aidcf.com/wp-content/uploads/FICCI-EY-Media-and-Entertainment-Report-2026_reduced.pdf) |
+| JioSaavn, year to March 2026: revenue ₹343.9 crore, licence fees ₹193.7 crore (56%), loss about ₹54 crore | [Company filing](https://www.ril.com/sites/default/files/2026-05/Saavn_Media_Limited.pdf) |
+| The licence by law that radio stations can use "has no application to any internet-based offering". An own player would need a deal with every label | [Bombay High Court, 20 October 2022](https://www.livelaw.in/pdf_upload/ordjud-35-495797.pdf) |
+| India's privacy rules, published 13 November 2025. Rules 3, 5 to 16, 22 and 23 start eighteen months later | [MeitY](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf) |
+
+**Which data may train a model**
+
+| Data | May we? | Source |
+|---|---|---|
+| ListenBrainz plays, MusicBrainz core data | Yes, CC0. Companies are asked to support MetaBrainz | [MetaBrainz datasets](https://metabrainz.org/datasets/postgres-dumps) |
+| MusicBrainz' canonical file: one line for each recording, with title, artists and album. 2.4 GB, no release dates | Yes, CC0 | [Derived datasets](https://metabrainz.org/datasets/derived-dumps) |
+| MusicBrainz tags and other "supplementary data" | No. Non-commercial use only (CC BY-NC-SA 3.0) | [Data licence](https://musicbrainz.org/doc/About/Data_License) |
+| MLHD+ listening histories | No. "Non-commercial use only" | [Derived datasets](https://metabrainz.org/datasets/derived-dumps) |
+| #nowplaying: 126 million plays from Twitter, 2019 | Yes, with credit (CC BY 4.0). The share of Indian songs is unknown | [Zenodo](https://zenodo.org/records/2594483) |
+| Apple | Stay out. "You may not use the Services, Content, or any outputs from the Services or Content, to train, fine-tune, or improve any artificial intelligence model or other software." It is unclear if that covers the open lookup and the chart lists | [Apple's terms for India, 14 September 2026](https://www.apple.com/legal/internet-services/itunes/in/terms-en.html) |
+| Apple, only to find song numbers | Yes. The lookup may be used "to create mappings between your content library and the digital catalog" | [Search API](https://performance-partners.apple.com/search-api) |
+| Spotify | No. No training on its content, and no crawling or scraping "whether manually or by automated means" | [Developer policy, from 7 January 2027](https://developer.spotify.com/policy), [user rules](https://www.spotify.com/in-en/legal/user-guidelines/) |
+| YouTube | No derived data, no player in the background | [Developer policies](https://developers.google.com/youtube/terms/developer-policies) |
+| Last.fm, Deezer, JioSaavn, Musixmatch | No | [Last.fm](https://www.last.fm/api/tos), [Deezer](https://developers.deezer.com/termsofuse), [JioSaavn](https://www.jiosaavn.com/corporate/terms/), [Musixmatch](https://about.musixmatch.com/apiterms) |
+
+**Method**
+
+| Fact | Source |
+|---|---|
+| 250 people, 50 for each method, almost 80% from the US, scale from 1 to 7. "I liked this radio": simple neighbours 5.98, Spotify 5.37. "I discovered unknown songs that I liked": Spotify 5.22, simple neighbours 4.06. The method with the most likes was worse in almost everything else | [Ludewig and others, 2019](https://arxiv.org/abs/1910.12781) |
+| Simple neighbours beat a Transformer at 46 million plays (0.0781 against 0.0748) and lost at 467 million (0.0708 against 0.0754) | [Yandex, 2025](https://arxiv.org/abs/2505.22238) |
+| New songs: a learned mix of similar songs finds 0.184 of the right ones, the plain average of the singer's songs 0.061 | [ACARec, 2026](https://arxiv.org/html/2604.07090) |
+| Several methods blended by a second model beat each single one | [Winner of the 2018 playlist contest](https://www.cs.toronto.edu/~mvolkovs/recsys2018_challenge.pdf) |
+| Apple's lists by language: 100 songs at most, one address for each list. Their own title says "iTunes Store: Top Songs", so they count sales, not plays | [Example: Tamil](https://itunes.apple.com/in/rss/topsongs/limit=100/genre=1264/json) |
+
+**Found by research helpers, not read a second time:** the prices for labelling (₹45 to ₹130 with the smallest language models, ₹890 to ₹2,560 with middle ones, ₹1,780 to ₹5,130 with large ones); the cost of 100,000 visitors a month; the gain expected from a blend; that nobody offers open mood labels for Indian songs; and how many Indian films the open lists know (Wikidata films with a composer: Kannada 1,539, Bengali 1,016, Marathi 175, Bhojpuri 6).
+
 ## Others who do something similar
 
 [Gaana](https://apps.apple.com/us/app/id585270521) recommends songs inside its own app. [Spotalike](https://spotalike.com/en) makes lists of similar songs in general. [reZonance](https://github.com/rezonance-india/rezonance) is a hobby project. In three web searches we found no public website made for Indian songs. That is not proof that there is none.
+
+## The phone app
+
+Everything from here to "Other parts" was checked on 24 December 2026, unless a line says otherwise. `HANDOVER-APP.md` uses these facts. Every address was opened by a script that day. Three pages refuse scripts (Business of Apps, the Musi decision, the report to the US stock exchange), so open them in a browser.
+
+### How Spotify is made
+
+| Fact | Source |
+|---|---|
+| Two native apps, in Swift and in Kotlin | [Job advert](https://builtin.com/job/senior-client-engineer-core-experience-formats-foundations/9448424) |
+| A shared core in C++ | [Job advert](https://builtin.com/job/senior-c-engineer-core-experience/7297465) |
+| More than 200 engineers on the iPhone app (2023) | [Spotify Engineering](https://engineering.atspotify.com/2023/10/switching-build-systems-seamlessly) |
+| Computer and web share one user interface in React | [Spotify Engineering](https://engineering.atspotify.com/2021/4/building-the-future-of-our-desktop-apps) |
+| The library is kept sorted on the phone | [Spotify Engineering](https://engineering.atspotify.com/2020/05/spotify-modernizes-client-side-architecture-to-accelerate-service-on-all-devices) |
+| Songs are fetched in pieces of about 512 kB | [Spotify Engineering](https://engineering.atspotify.com/2018/08/smoother-streaming-with-bbr) |
+| Loudness −14 LUFS | [Spotify for Artists](https://support.spotify.com/us/artists/article/loudness-normalization/) |
+| Free plan: about 24, 96 or 160 kbit/s | [Spotify Support](https://support.spotify.com/us/article/audio-quality/) |
+| A release every week, first to 1% of people | [Part 1](https://engineering.atspotify.com/2025/4/how-we-release-the-spotify-app-part-1), [part 2](https://engineering.atspotify.com/2026/2/how-we-release-the-spotify-app-part-2) |
+| Switches with built-in values | [Spotify Engineering](https://engineering.atspotify.com/2020/10/spotifys-new-experimentation-platform-part-1/) |
+| The size of the app is watched | [Spotify Engineering](https://engineering.atspotify.com/2023/11/the-what-why-and-how-of-mastering-app-size) |
+| Search: exact and similar words first, meaning on top | [Spotify Engineering](https://engineering.atspotify.com/2022/03/introducing-natural-language-search-for-podcast-episodes) |
+| Picks: songs that share playlists, plus the sound itself | [Spotify Research](https://research.atspotify.com/2025/9/generalized-user-representations-for-large-scale-recommendations) |
+| July to September 2026: 788 million users, 7,284 employees, €417 million for research and development | [Report to the US stock exchange](https://www.sec.gov/Archives/edgar/data/0001639920/000114036126040435/ef20084028_ex99-1.htm) |
+| About two-thirds of its income from music goes to the owners of the music | [Spotify newsroom](https://newsroom.spotify.com/2026-01-28/2025-music-industry-payouts-whats-next-for-artists/) |
+
+### Free music in India
+
+| Fact | Source |
+|---|---|
+| Full songs, free with adverts: Spotify | [Spotify newsroom](https://newsroom.spotify.com/2025-09-15/free-experience-updates-features-tips/) |
+| The same: YouTube Music | [YouTube Music help](https://support.google.com/youtubemusic/answer/6313529?hl=en-IN) |
+| The same: JioSaavn | [Jio help](https://www.jio.com/help/faq/jio-apps/jiosaavn/do-i-have-to-pay-for-using-features-in-jiosaavn) |
+| The same: Amazon Music, since July 2026 | [About Amazon](https://www.aboutamazon.in/news/entertainment/amazon-music-unlimited-india-price-plans) |
+| 178 million listeners, 14.4 million of them pay. Hindi has 59% of the plays, Punjabi 9%, Tamil 7%, Telugu 6% | [EY report](https://www.ey.com/content/dam/ey-unified-site/ey-com/en-in/insights/media-entertainment/documents/ey-stories-scale-and-impact-unlocking-indias-media-and-entertainment-economy.pdf) |
+| People find songs through recommendations (65%) and friends (55%) | [Article about the EY report](https://indiantelevision.com/iworld/ey-report-values-indias-music-economy-at-rs17400-crore-in-2025/) |
+| Android has 94.75% of phones in India | [Statcounter](https://gs.statcounter.com/os-market-share/mobile/india) |
+| Music apps worldwide: 3.5% of new users are still there after 30 days (2024). We read this in a search result only, because the page refuses machines | [Business of Apps](https://www.businessofapps.com/data/music-app-benchmarks) |
+
+### Music rights
+
+| Fact | Source |
+|---|---|
+| Copyright Act: written licences by the owner (30, 30A with 19), five years and India if the paper is silent (19), owners may license their own works, and the business of licensing words and tunes inside films and recordings goes through a registered society (33), words and tune are protected for the writer's life and 60 years (22), recordings for 60 years after publication (27) | [Copyright Act, 1957](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content) |
+| Playing without permission: six months to three years, and ₹50,000 to ₹2 lakh | [Section 63](https://www.advocatekhoj.com/library/bareacts/copyright/63.php) |
+| "Grant of licence or any agreement entered into by the author of literary and musical works other than the assignment to their heirs or to a copyright society or a collecting society as the case may be, is void" (paragraph 83, May 2026). The case was about a label's licence, and lawyers' articles describe it more narrowly. We found nothing about an appeal | [Vodafone Idea against IPRS, 2026:CHC-OS:170-DB](https://iprmentlaw.com/wp-content/uploads/2026/05/IPRS-vs-vodafone.pdf) |
+| IPRS price list of 2025, free on-demand streaming: 15% of the price per play, which counts as at least 10 paisa, or 25% of what the labels get, whichever is more, plus a yearly minimum without a figure. For streaming that listeners cannot choose, the minimum is ₹15 lakh. The paper was put before the members for approval. We did not check if they approved it | [Tariff scheme, pages 13 to 16](https://iprs.org/wp-content/uploads/2025/08/Annexure-A-to-55th-AGM-Notice-Tariff-Scheme.pdf) |
+| The law's fixed licence for radio does not cover internet services | [Ruling](https://www.livelaw.in/pdf_upload/ordjud-35-495797.pdf) |
+| A label got about ₹0.10 per free play (2023) | [Saregama, talk with investors](https://nsearchives.nseindia.com/corporate/SAREGAMA_09112023213452_Q2investortranscript.pdf) |
+| Gaana paid 206% of its income for songs in the year to March 2023 | [Entrackr](https://entrackr.com/2023/11/gaana-continues-to-lose-rhythm-as-revenue-shrinks-45-in-fy23) |
+| The heads of the music search Guruji were arrested in 2010 | [Bar and Bench](https://www.barandbench.com/news/copyright-violation-puts-guruji-ceo-jail) |
+| After a complaint about copyright: 36 hours | [Law firm's summary](https://ssrana.in/ufaqs/take-down-notice-under-copyright-rules-2013) |
+| Uploads by users bring many duties | [IT Rules](https://www.mib.gov.in/sites/default/files/2026-05/it-rules-2021-2.pdf) |
+| The main duties of the privacy law start in May 2027. Under 18 is a child | [DPDP Rules](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf) |
+| Trademark: ₹4,500 per class online for a person or small company | [Official fees](https://www.ipindia.gov.in/pages/trade-marks/learn/forms-and-official-fees) |
+
+"Crores a year" for a full film catalogue is our estimate from these old prices, not an offer from anybody.
+
+### Other services we do not build on
+
+| Fact | Source |
+|---|---|
+| YouTube: no sound from a player that is out of sight, no sound without picture, nothing over the player | [Developer policies](https://developers.google.com/youtube/terms/developer-policies) |
+| Musi, which played YouTube's songs in its own app, lost in court against Apple | [Decision](https://www.musicbusinessworldwide.com/files/2026/03/Apple-v-Musi-decision.pdf) |
+| Spotify's tools: five users, or a registered business | [Update of December 2026](https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers), [policy](https://developer.spotify.com/policy) |
+| Spotify's name and look | [Design rules](https://developer.spotify.com/documentation/design) |
+| Links into Spotify's app | [Content linking](https://developer.spotify.com/documentation/android/tutorials/content-linking) |
+| JioSaavn's access is closed | [Policy](https://www.jiosaavn.com/corporate/api-policy) |
+| Saraga: 357 classical recordings, not for commercial use | [Project](https://mtg.github.io/saraga), [licence](https://zenodo.org/records/4301737) |
+| Audius: its own licence | [Open music licence](https://audius.org/open-music-license.pdf) |
+
+### Technology
+
+| Fact | Source |
+|---|---|
+| iPhone builds without a Mac | [Expo FAQ](https://docs.expo.dev/faq/) |
+| Free plan: 15 Android and 15 iPhone builds a month | [Expo prices](https://expo.dev/pricing) |
+| Expo 58: Node 22.13, Android 7, iOS 16.4 and Xcode 26.4 or newer | [Expo versions](https://docs.expo.dev/versions/v58.0.0/) |
+| Expo's build service makes and keeps signing keys | [App credentials](https://docs.expo.dev/app-signing/app-credentials/) |
+| Sound, playlists, lock screen | [expo-audio](https://docs.expo.dev/versions/v58.0.0/sdk/audio/) |
+| Pictures and their storage | [expo-image](https://docs.expo.dev/versions/v58.0.0/sdk/image/) |
+| Changing links before the app opens them | [Native intent](https://docs.expo.dev/router/advanced/native-intent/) |
+| `.easignore` takes the place of `.gitignore` | [Expo](https://docs.expo.dev/build-reference/easignore/) |
+| GitHub's machines are free for public repos. The Linux ones can run an Android emulator quickly | [GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) |
+| Tests on emulators: Maestro, with Java 17 or newer | [Maestro](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli), [emulator on GitHub](https://github.com/ReactiveCircus/android-emulator-runner) |
+| Android looks at the path of a link, not at what follows a `?`. Only Android 15 can do that | [Filter for links](https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element) |
+| React Native Track Player asks for a paid licence | [Prices](https://rntp.dev/pricing) |
+| Android's own backup: 25 MB per app, without the cache folder | [Android](https://developer.android.com/identity/data/autobackup) |
+| Media controls need no notification permission | [Android](https://developer.android.com/develop/ui/views/notifications/notification-permission) |
+| The good encoder for HE-AAC is not in ready-made ffmpeg | [ffmpeg](https://trac.ffmpeg.org/wiki/Encode/AAC) |
+| R2: 10 GB, 1 million writes and 10 million reads a month free, traffic free | [Prices](https://developers.cloudflare.com/r2/pricing/) |
+| R2 asks for a subscription with payment, also for free use | [First steps](https://developers.cloudflare.com/r2/get-started/) |
+| R2's own `r2.dev` address is limited and only for trying out | [Public buckets](https://developers.cloudflare.com/r2/buckets/public-buckets/) |
+| Files of the website cannot be fetched in pieces, so songs do not belong there | [Cloudflare](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) |
+| Sound fingerprints: free for non-commercial use, or paid | [AcoustID](https://acoustid.org/webservice), [AudD](https://audd.io/) |
+
+### Stores
+
+| Fact | Source |
+|---|---|
+| Google Play: US$25 once | [Google](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en) |
+| New personal accounts: 12 testers for 14 days in a row | [Google](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) |
+| Google shows legal name, country and the developer's email address, and the full address if the app earns money | [Google](https://support.google.com/googleplay/android-developer/answer/13628312?hl=en) |
+| Rollout in stages: only for updates, not for the first release | [Google](https://support.google.com/googleplay/android-developer/answer/6346149?hl=en), [Apple](https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/) |
+| Active users and how many stay are shown in the console | [Google](https://support.google.com/googleplay/android-developer/answer/139628?hl=en) |
+| Background sound: a form and a video | [Google](https://support.google.com/googleplay/android-developer/answer/13392821?hl=en) |
+| Written permission for somebody else's songs can be sent in before the launch | [Google](https://support.google.com/googleplay/android-developer/answer/6320428?hl=en) |
+| Age groups, and local laws about children | [Google](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en) |
+| No copies of other apps' look or name | [Google](https://support.google.com/googleplay/android-developer/answer/9888374) |
+| Libraries must fit 16 KB pages | [Android](https://developer.android.com/guide/practices/page-sizes) |
+| App Store: consent for data about use, even without names (5.1.1), no hidden features (2.5.19), background sound only for its purpose (2.5.4), no copies (4.1), more than a website (4.2), permission for others' content (5.2) | [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) |
+| What counts as "product interaction" | [Apple](https://developer.apple.com/app-store/app-privacy-details/) |
+| People in India sign up only in the Apple Developer app. A person's legal name is shown as the seller | [Apple](https://developer.apple.com/support/enrollment/) |
+
+Prices in rupees use US$1 = ₹92.4.
 
 ## Other parts
 

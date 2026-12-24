@@ -2,7 +2,8 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { Cover, Listen } from "./apple-parts.tsx";
-import type { More } from "./lists.ts";
+import { FullSong, More } from "./dock.tsx";
+import type { More as Lists } from "./lists.ts";
 import type { Page, Shown } from "./page.ts";
 import { NAME } from "./settings.ts";
 import { share } from "./share.ts";
@@ -36,7 +37,7 @@ function Share({ song }: { song: Shown }) {
 }
 
 /** Everything about the song on screen: film, all singers, year, language. The names lead to more songs, where there are more. */
-function allFacts(page: Page, f: Facts, more: More): ComponentChildren[] {
+function allFacts(page: Page, f: Facts, more: Lists): ComponentChildren[] {
   const name = (text: string, address: string | undefined) => (address ? <a {...page.link(address)}>{text}</a> : text);
   return [
     f.film && <>{f.filmKind}: {name(f.film, more.film)}</>,
@@ -46,16 +47,8 @@ function allFacts(page: Page, f: Facts, more: More): ComponentChildren[] {
   ].filter(Boolean);
 }
 
-/**
- * The way to the full song. It does not say where that plays, because Apple's cover may stand beside it: the dock or the sheet does.
- * Its words are always the same, so that nothing moves when the list of videos comes.
- */
-export const FullSong = ({ page, song, described }: { page: Page; song: Shown; /** The id of the title it belongs to */ described: string }) => (
-  <button type="button" aria-haspopup={page.listening?.videoOf(song.row) ? undefined : "dialog"} aria-describedby={described} onClick={() => page.full(song)}>Full song</button>
-);
-
 /** The song on screen: low, so that the next one is in sight. */
-export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; more: More }) {
+export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; more: Lists }) {
   const { facts } = song;
   return (
     <section class={`board song wall c${song.colour}`} aria-labelledby="title">
@@ -68,8 +61,11 @@ export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; mo
         <Listen page={page} song={song} described="title" />
       </div>
       <div class="choices">
-        <FullSong page={page} song={song} described="title" />
+        <FullSong page={page} song={song} />
+        {/* <wyour> Like for the song on screen */}
+        {/* </wyour> */}
         <Share song={song} />
+        <More page={page} song={song} />
       </div>
     </section>
   );

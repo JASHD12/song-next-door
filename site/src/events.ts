@@ -1,5 +1,5 @@
 // Tells our own server about taps on cards, so that npm run report can compare the engine's picks with popular songs, and about wrong videos.
-// Sections 8.1 and 8.4 of HANDOVER.md. Nothing here says who the visitor is, and nothing on the page waits for it.
+// Sections 8.1 and 8.5 of HANDOVER.md. Nothing here says who the visitor is, and nothing on the page waits for it.
 
 export type Kind = "like" | "skip" | "clip" | "open";
 

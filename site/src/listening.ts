@@ -1,6 +1,6 @@
 // Full songs: the queue, YouTube's player, and what happens when a song ends or fails. Sections 7.9 and 7.10 of HANDOVER.md.
 // Nothing here draws: dock.tsx does.
-import { loadMine, NOTICE, saveMine } from "./mine.ts";
+import { type Mine, NOTICE, type Own } from "./mine.ts";
 import * as Q from "./queue.ts";
 import type { Pick } from "./rank.ts";
 import { type News, Video } from "./video.ts";
@@ -27,6 +27,8 @@ const BEGUN = 5;
 const READ = 4000;
 /** So many failures in a row, and we stop */
 const FAILS = 3;
+/** As long as this is the last word about it, a song can be paused. "": it is still on its way. blocked, slow: playVideo may start it */
+const TOGGLES = new Set<Listening["news"]>(["", "playing", "blocked", "slow"]);
 
 export class Listening {
   /** For each row its video at YouTube, "" for none. null while the list is on its way */
@@ -43,7 +45,6 @@ export class Listening {
   looking = false;
   /** The list "Up next" is open */
   listed = false;
-  readonly mine = loadMine();
   private video: Video | undefined;
   private fails = 0;
   private pause: ReturnType<typeof setTimeout> | undefined;
@@ -51,8 +52,11 @@ export class Listening {
   private turn = 0;
   /** Where the visitor was when the dock opened */
   private from: Element | null = null;
+  /** The notice was answered, now or on an earlier visit. It holds as long as the dock is open: "Delete everything" does not stop the song */
+  private agreed = false;
 
-  constructor(private readonly host: Host) {
+  /** own: the record on the visitor's device, which also holds the settings of the player */
+  constructor(private readonly host: Host, private readonly own: Own) {
     document.addEventListener("visibilitychange", () => {
       if (document.hidden || !this.waits) return;
       this.waits = false;
@@ -69,24 +73,18 @@ export class Listening {
     return this.row !== null;
   }
 
+  get mine(): Mine {
+    return this.own.mine;
+  }
+
   /** Must the visitor read first what YouTube's player means? Nothing from YouTube is loaded before the answer. */
   get asks(): boolean {
-    return this.open && this.mine.agreed !== NOTICE;
+    return this.open && !this.agreed;
   }
 
   /** The song's video, "" for none, null if we do not know yet. */
   videoOf(row: number): string | null {
     return this.videos && (this.videos[row] ?? "");
-  }
-
-  /** Can this song be put into the queue? */
-  takes(row: number): boolean {
-    return this.open && !this.asks && row !== this.row && !!this.videoOf(row);
-  }
-
-  /** Its place among the visitor's own songs to come: 1 plays next, 0 is none. */
-  placeOf(row: number): number {
-    return Q.coming(this.queue).findIndex((e) => e.own && e.row === row) + 1;
   }
 
   know(videos: string[]): void {
@@ -149,20 +147,22 @@ export class Listening {
     else this.video?.again();
   }
 
+  /** Pauses the song, or goes on with it where it was. Not when it failed, or when nothing is left to play: then a pause would mean nothing. */
+  toggle(): void {
+    if (this.open && !this.asks && TOGGLES.has(this.news)) this.video?.toggle();
+  }
+
   /** "Keep playing": our picks go on when the visitor's own songs are over. */
   keep(on: boolean): void {
-    this.mine.keep = on;
-    saveMine(this.mine);
+    this.own.set({ keep: on });
     if (on && this.news === "over") void this.on(false);
     else this.change(on ? this.queue : Q.onlyOwn(this.queue));
   }
 
   /** The visitor agrees to the notice. keep: our picks may go on after this song. */
   agree(keep: boolean): void {
-    this.mine.agreed = NOTICE;
-    this.mine.keep = keep;
-    saveMine(this.mine);
-    this.host.tell();
+    this.agreed = true;
+    this.own.set({ agreed: NOTICE, keep });
   }
 
   /** The dock is there: room is where the player goes. Again after trouble: a new player, because the old one may never have come. */
@@ -192,13 +192,34 @@ export class Listening {
   }
 
   resize(small: boolean): void {
-    this.mine.small = small;
-    saveMine(this.mine);
-    this.host.tell();
+    this.own.set({ small });
   }
+
+  // Each part of the site adds its methods and fields between the two lines with its own name.
+
+  // <wmine>
+
+  // </wmine>
+
+  // <wplay>
+
+  // </wplay>
+
+  // <wradio>
+
+  // </wradio>
+
+  // <wsleep>
+
+  // </wsleep>
+
+  // <wkeys>
+
+  // </wkeys>
 
   /** Plays the song at which this queue stands. */
   private go(queue: Q.Queue): void {
+    if (!this.open) this.agreed = this.mine.agreed === NOTICE;
     clearTimeout(this.pause);
     this.news = "";
     this.waits = false;
