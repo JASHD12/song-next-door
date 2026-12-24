@@ -13,6 +13,7 @@ import { Player } from "./player.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
+import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
 import { buttonLanguages, type Facts, factsOf, reasonText } from "./words.ts";
 
@@ -519,7 +520,21 @@ export class Page {
   // </wrelated>
 
   // <wtaste>
+  /** The answers under "Start with singers you like". Only in memory: a reload asks anew. */
+  taste: Answers = { languages: [], singers: [], more: 0, list: 0 };
 
+  /** The visitor answers there. */
+  answer(change: Partial<Answers>): void {
+    this.taste = { ...this.taste, ...change };
+    this.changed();
+  }
+
+  /** Likes a song that stands in a list, or takes that back. A like counts for the next songs of this visit too, as on a card. */
+  prefer(song: Shown): void {
+    if (this.own?.liked(song.id)) return this.own.unlike(song.id);
+    this.remember(song.row, "liked");
+    this.own?.like(saved(song));
+  }
   // </wtaste>
 
   // <wresume>
