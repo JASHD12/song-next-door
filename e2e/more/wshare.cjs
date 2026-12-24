@@ -16,8 +16,7 @@ async function listener(base) {
     ask.on("data", (part) => body.push(part));
     ask.on("end", () => {
       heard.push(`${ask.method} ${ask.url} ${JSON.stringify(ask.headers)} ${Buffer.concat(body)}`);
-      // A connection of its own for each request: one that is used again may just be closing at the other end.
-      const on = http.request(base + ask.url, { agent: false, method: ask.method, headers: { ...ask.headers, host: new URL(base).host, connection: "close" } }, (back) => {
+      const on = http.request(base + ask.url, { method: ask.method, headers: { ...ask.headers, host: new URL(base).host } }, (back) => {
         answer.writeHead(back.statusCode, back.headers);
         back.pipe(answer);
       });
@@ -87,11 +86,12 @@ module.exports = async (kit) => {
     await says(first, "200 songs");
     assert.deepEqual(await lines(first), numbered(many));
     await first.locator(".lines a").last().scrollIntoViewIfNeeded();
+    const height = await first.evaluate(() => scrollY);
     await tap(first.locator(".lines a").last());
     await shows(first, many.at(-1).name);
     await first.goBack();
     await says(first, "200 songs");
-    await first.waitForFunction(() => { const { top, bottom } = [...document.querySelectorAll(".lines a")].at(-1).getBoundingClientRect(); return top > 0 && bottom <= innerHeight; });
+    await first.waitForFunction((h) => scrollY === h, height);
   }, all);
 
   await test("37b", "Keep this list stores nothing before a yes, and leads to the visitor's own copy", async ({ page, base, tap }) => {

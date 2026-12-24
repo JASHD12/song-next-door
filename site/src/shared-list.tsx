@@ -5,9 +5,8 @@ import { myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { inTurns, readLink } from "./list-link.ts";
 import { MOST, type Own, rowsOf, saved } from "./mine.ts";
-import { listName } from "./own-list.tsx";
 import type { Page } from "./page.ts";
-import { Plate, PlayAll } from "./play-all.tsx";
+import { PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, SongLine } from "./song.tsx";
 import { COLOURS } from "./wall.ts";
@@ -72,7 +71,7 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
   const link = useRef<HTMLAnchorElement>(null);
   const tapped = useRef(false);
   const keep = () => {
-    tapped.current = own.make(listName(mixed ? `${name} and my likes` : name, lists.map((l) => l.name)), songs.map(saved)) > 0;
+    tapped.current = own.make(mixed ? `${name} and my likes` : name, songs.map(saved)) > 0;
     setFull(!tapped.current);
   };
   // The button that was tapped is a link now. The reading position goes there.
@@ -99,12 +98,12 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
       </div>
       {songs.length > 0 ? (
         <>
-          <PlayAll page={page} rows={songs.map((song) => song.row)} from={name} />
+          <PlayAll page={page} rows={songs.map((song) => song.row)} />
           <ol class="lines">
             {songs.map((song, i) => (
               <li key={song.id}>
                 <a class="line" {...page.link(song.page)}>
-                  <Plate page={page} song={song} n={i + 1} />
+                  <span class={`number wall c${song.colour}`} aria-hidden="true">{i + 1}</span>
                   <span>
                     <SongLine facts={song.facts} />
                     {mixed && (both.has(song.row) || !theirs.has(song.row)) && <span class="why">{both.has(song.row) ? "In both" : "From your likes"}</span>}

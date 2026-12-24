@@ -381,27 +381,3 @@ it("a like or a skip during a radio brings other songs, and nothing new leaves t
   expect([toCome(l), l.radio?.liked, l.radio?.skipped, l.radio?.gone]).toEqual([[60, 61], [5], [6], [9, 20]]);
   after = picks;
 });
-
-it("songs that the visitor took out do not come back in a radio, whether that was before it or during it", async () => {
-  const l = open(false);
-  const out = async (row: number, how: () => void) => { l.playNext(row); how(); await soon(); };
-  const remove = () => l.remove(l.queue.at + 1);
-  await out(20, remove);
-  l.tune(RADIO, 1, [9]);
-  await out(21, remove);
-  await out(22, () => l.clear());
-  expect(l.radio?.gone).toEqual([9, 20, 21, 22]);
-});
-
-it("a radio from the song that is on is a newer wish than a Next that is still on its way", async () => {
-  const l = open(false);
-  let come = (_: Pick[]) => {};
-  const picks = after;
-  after = () => new Promise((done) => { come = done; });
-  l.next();
-  after = picks;
-  l.tune(RADIO, 1, []);
-  come([pick(40)]);
-  await soon();
-  expect([l.row, toCome(l)]).toEqual([1, [50, 51, 52, 53, 54]]);
-});

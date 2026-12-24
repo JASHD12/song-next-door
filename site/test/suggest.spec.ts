@@ -87,6 +87,8 @@ describe("an empty list of somebody without likes", () => {
     expect(languages([5, 6, 7, 70], []).filter((l) => l === "ta").length).toBeLessThan(5);
     expect(new Set(languages([], ["en-IN", "ta-IN"]))).toEqual(new Set(["ta"]));
     expect(rowsIn(wellKnown(lib, [], ["en-US"], [0])).slice(0, 2)).toEqual([1, 2]);
+    // The languages that they chose in the phone app count before those of the phone
+    expect(wellKnown(lib, [], ["hi-IN"], [], ["ta"]).every(({ row }) => lib.shop.song(row).language === "ta")).toBe(true);
   });
 });
 
