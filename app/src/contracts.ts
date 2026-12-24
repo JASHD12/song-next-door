@@ -270,6 +270,7 @@ export interface Theme {
 
 // src/go.ts: openSong(key: Key, from: From) and openList(asked) lead to the pages of section 4.5, in the tab that is open.
 //   The song page gets `from` as a parameter and calls visit.opened(row, from) once. Listed songs: /song/[id], artist songs: /artist-song/[id].
+//   openSearch() is for the search box of Home: it leads to the tab Search, with an empty box and the keyboard open.
 // src/texts.ts: every sentence on screen, in one block for each part.
 // src/pages/: HomePage (home.tsx), WelcomePage (welcome.tsx), SearchPage (search.tsx), ListPage (list.tsx), SongPage (song.tsx), LibraryPage (library.tsx),
 //   LikedPage (liked.tsx), HistoryPage (history.tsx), PlaylistPage (playlist.tsx), SettingsPage (settings.tsx). They take no props and read their
