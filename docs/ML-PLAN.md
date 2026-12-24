@@ -123,7 +123,7 @@ The largest gain, so the first change to the picks.
 
 ### Step 4: taste on the phone
 - Test offline first: does re-ranking by a listener's own earlier months help? **Gate:** at least +0.5 points, range above 0. If not, build only "Ten for today".
-- One store on the phone for everybody: `site/src/mine.ts`, which comes with the likes and playlists (step 12 in section 9 of `HANDOVER.md`). If it is not there yet, wait for it instead of building a second one. It keeps nothing before the visitor has answered "Remember my likes on this phone?" with Yes, and one tap deletes everything.
+- One store on the phone for everybody: `site/src/mine.ts`, which comes with the likes and playlists (step 12 in section 9 of `HANDOVER.md`). If it is not there yet, wait for it instead of building a second one. It keeps nothing before the visitor has answered "Keep this on your phone?" with Yes, and one tap deletes everything.
 - New `site/src/taste.ts`: plain functions that read the likes from there. Skips go into the same store, at most 300. No event gets a new field.
 - Gentle re-ranking by singer, years and language mix. The random fifth card stays, because the live comparison needs it.
 - "Ten for today": ten cards from past likes, the same all day. No autoplay.
