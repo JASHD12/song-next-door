@@ -193,9 +193,9 @@ src/app/(tabs)/(library)/…                          library, liked, history, n
 | `/numbers` | "Your songs in numbers" |
 | `/search?type=1` | Search with the keyboard open. The page takes the `type` away again |
 
-**Links.** The website's addresses have one meaning, and `asked` in its `address.ts` knows it. The app uses the same function for links from outside and for the names on the song page (`moreOf`): see `src/links.ts` and `src/app/+native-intent.tsx`. A page that only the website has opens in the browser, but never an address below `/song/`: the browser would send it straight back. The same address twice within five seconds opens once. A link that opened the app has its tab's first page behind it (`anchor` in the layouts).
+**Links.** The website's addresses have one meaning, and `asked` in its `address.ts` knows it. The app uses the same function for links from outside and for the names on the song page (`moreOf`): see `src/links.ts` and `src/app/+native-intent.tsx`. A page that only the website has opens in the browser, but never `/list` or an address below `/song/`: the browser would send it straight back. `/?find=…`, the website's page of all finds, opens Home. A shared playlist whose `#` a program has written as `%23` opens too (`mended` in `address.ts`). The same address twice within five seconds opens once. A link that opened the app has its tab's first page behind it (`anchor` in the layouts).
 
-**Sharing** sends `ADDRESS` with `songPage(title, id)`, for example `/song/tum-hi-ho-1073359419`. Chart songs and songs that have left our list have no page on the website: `songLink(id)`. Liked songs and playlists travel inside the link itself, the first 200 listed songs at most, and nothing goes to our server. Artist songs are not in such a link.
+**Sharing** sends `ADDRESS` with `songPage(title, id)`, for example `/song/tum-hi-ho-1073359419`. Chart songs and songs that have left our list have no page on the website: `songLink(id)`. Liked songs and playlists travel inside the link itself, the first 200 listed songs at most, at `/list#<code>`, and nothing goes to our server. Artist songs are not in such a link.
 
 **Fonts.** A phone app cannot set how wide the letters of a font are, and phones do not read `.woff2`. So `tools/fonts.py` cuts the website's title font into three files, 49 KB each. `src/parts/sign.tsx` paints a title in the letters that `sign.ts` chooses.
 
@@ -595,7 +595,7 @@ The papers for both stores are written: `app/store/release.md` (the way, step by
 - **Background sound** (only with step 6): Google wants a form and a short video that shows the listener starting a song and leaving the app.
 - **Pictures and texts:** no cover of a listed song, no other service's name or logo, no "Spotify", no "all songs free". Say plainly: 30-second clips, full songs open in your own music app. Numbers only from `docs/results.json`.
 - **Notes for the reviewers:** what the clips are and where they come from; that `/app.json` can switch them off; that the library works without a connection; from step 6 on, that every full song has written permission, which can be shown.
-- **App links:** the app takes over only addresses that begin with `/song/`, because Android looks at the path and not at what follows a `?`. Every other page of the website stays in the browser, also chart songs (`/?song=`) and shared playlists. `app.config.ts` makes both halves of the app (`intentFilters`, `associatedDomains`) from `ADDRESS`, and none while it is empty. The website's half, the two files in `/.well-known/`, comes from `APP_ID`, `APP_FINGERPRINTS` and `APP_TEAM` in `site/src/settings.ts`. The owner gets the last two from the stores.
+- **App links:** the app takes over addresses that begin with `/song/`, and exactly `/list` and `/list/`, where shared playlists are (`/list#<code>`). Android looks at the path and not at what follows a `?`, so every other page of the website stays in the browser, also chart songs (`/?song=`). `app.config.ts` makes both halves of the app (`intentFilters`, `associatedDomains`) from `ADDRESS`, and none while it is empty. The website's half, the two files in `/.well-known/`, comes from `APP_ID`, `APP_FINGERPRINTS` and `APP_TEAM` in `site/src/settings.ts`. The owner gets the last two from the stores.
 - **After the launch:** watch the crash figures that Google and Apple show by themselves. Updates go to 5% first, then 20%, 50% and all, with at least a day in between. Stop if the share of crashes grows.
 - **Signing key:** Expo's build service makes and keeps it, for both stores. Never in the repo, never in a chat.
 
@@ -748,7 +748,7 @@ Tests without a number: mixes, numbers, decades, ideas and next door (`mixes/`, 
 **Steps 7 and 8**
 
 49. By a script, on the finished release build: no text of the self-check page in it, no plain `http`, only the permissions of section 4.4 (`aapt2 dump`), and a higher build number than the last one in `app/RELEASES.md`.
-50. H: a link to a song, shared on WhatsApp, opens the app, or the website if the app is missing. `/`, `/about`, `/privacy` and lists open in the browser. The website serves `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
+50. H: a link to a song and one to a shared playlist (`/list#…`), sent on WhatsApp, open the app, or the website if the app is missing. `/`, `/about`, `/privacy` and lists of the website (`/?singer=…`) open in the browser. The website serves `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
 51. H: an update from the store keeps likes, playlists and settings.
 52. J: a build below `oldest` shows the notice, and the library still works.
 
@@ -814,8 +814,6 @@ All sources are in `docs/SOURCES.md`.
 | A no that a full phone cannot write is forgotten when the app ends. If the earlier answer was a yes, that yes counts again at the next start. The privacy text says that nothing more is sent after a no | The next agent: ask again, or say it in the text |
 | All skips older than 30 days are deleted at a start. If the phone's clock is once 30 days ahead at a start, all of them go | The owner: keep them for a year, and leave them out after 30 days? |
 | The two minutes of the sleep timer (section 8.1) are our guess | The owner, after test 43 |
-| `asked` also knows `/?find=…`, the website's page of all finds. `pageFor` in `src/links.ts` has no case for it and opens the chart. Phones hand the app only `/song/` links, so it can hardly happen | The next agent: lead it to Search |
-| A link to a shared playlist opens the website, not the app, because the app takes over only `/song/` | The owner |
 | The swap of section 8.3 on an iPhone | Step 6 |
 
 ---

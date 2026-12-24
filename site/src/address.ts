@@ -39,6 +39,11 @@ export const chartList = list({ chart: "india" });
 export const myPage = (what: My): string => list({ my: what });
 /** Before the # of a shared list: list-link.ts puts the songs behind it. A path of its own, because a phone gives whole paths to the app, and the start page stays in the browser */
 export const SHARED = "/list";
+/** Some programs write the # of a link as %23, and then the list is a part of the path. pathname: of such a link. The address as it was meant, "" for any other path */
+export function mended(pathname: string): string {
+  const [, list] = /^\/list\/?%23([0-9A-Za-z]+)/.exec(pathname) ?? [];
+  return list ? `${SHARED}#${list}` : "";
+}
 
 /** What the visitor's own pages are called in an address. Anything else is the overview. */
 const mine = (word: string): My => (/^(likes|lately|numbers|taste|bring|(mix|list)-\d{1,9})$/.test(word) ? (word as My) : "songs");

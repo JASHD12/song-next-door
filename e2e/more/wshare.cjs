@@ -119,6 +119,23 @@ module.exports = async (kit) => {
     assert.equal(await page.title(), "Song Next Door");
   }, { ...all, sizes: [SIZES[0]] });
 
+  await test("37h", "a link whose # a program has written as %23 still opens the list, and Back does not lead to a page that is not there", async ({ page, base }) => {
+    const link = linkOf(NAME, [KESARIYA, TUM_HI_HO]);
+    await page.goto(base);
+    await ready(page);
+    for (const sign of ["%23", "/%23"]) {
+      await page.goto(base + link.replace("#", sign));
+      await shows(page, NAME);
+      await says(page, "2 songs");
+      assert.equal(await page.evaluate(() => location.href), base + link);
+      await page.goBack();
+      await ready(page);
+      assert.equal(await here(page), "/");
+    }
+    await page.goto(`${base}/list%23`);
+    await shows(page, "Page not found");
+  }, { ...all, sizes: [SIZES[0]] });
+
   await test("37b", "Keep this list stores nothing before a yes, and leads to the visitor's own copy", async ({ page, base, tap }) => {
     const list = songs();
     const address = base + linkOf(NAME, list.map(({ id }) => id));
