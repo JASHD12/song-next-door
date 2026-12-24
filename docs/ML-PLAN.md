@@ -31,7 +31,7 @@ When a step ends, write "Done" or "Dropped", the date and the measured result in
 - Our kind of method can compete. In a [study with 250 people](https://arxiv.org/abs/1910.12781), mostly from the US, a simple neighbour method got 5.98 of 7 for "I liked this radio" and Spotify's radio 5.37. Spotify won at "I discovered unknown songs that I liked", 5.22 to 4.06. So discovery is where we must get better.
 
 **Decided by the owner on 24 December 2026**
-1. A free song finder. Listeners pay ₹0. Full songs play in the free apps they already have. No own player, no paid plan.
+1. A free song finder. Listeners pay ₹0. Full songs play in the free apps they already have. No own player, no paid plan. (The same day the owner also approved YouTube's own, visible player on the website, behind a switch, and a phone app. We still never stream songs ourselves. `HANDOVER.md` section 3 has the rules that hold for all of it.)
 2. Taste memory only on the listener's phone. Off until they turn it on, never sent to us, one tap deletes it.
 3. AI may label the 12,000 songs once with moods and occasions, for ₹3,000 at most. People check 200 songs first. No AI-written text on the site.
 
@@ -116,14 +116,15 @@ The largest gain, so the first change to the picks.
 ### Step 3: languages and devotional songs
 - `worker/src/chart.ts`: run every hour (`wrangler.jsonc`), one list per run: today's chart plus 17 lists, `https://itunes.apple.com/in/rss/topsongs/limit=100/genre=<id>/json`. The ids are in `engine/studies/charts.py`. Each list is about 230 KB and already has title, artist, album, date and Apple number.
 - These lists rank **store sales, not plays**: good for finding songs, not for judging how popular they are.
-- New migration `0002_charts_and_arms.sql`: column `chart` in `new_songs`, column `arm` in `events` (step 7). Never edit `0001`.
+- New migration `<next free number>_charts_and_arms.sql`: column `chart` in `new_songs`, column `arm` in `events` (step 7). Look into `worker/migrations/` for the number, because other work may add one first. Never edit a migration that is online.
 - `/api/new?chart=…`: at most 60 songs, loaded only for the language on screen. All lists at once would block a cheap phone.
 - New `engine/nextsong/regional.py`: grow Kannada, Marathi, Bengali, Bhojpuri, Haryanvi and devotional to about 300 songs each. Take titles from open lists (MusicBrainz' [canonical file](https://metabrainz.org/datasets/derived-dumps), Wikidata films, Wikipedia's film pages), then look up the Apple number as `match.py` does. Add them as rows after the 12,000, with lists from step 2. Open lists are thin for Bhojpuri, Haryanvi and devotional; there the daily charts have to do.
 - **Gate:** `songs.json` stays under 450 KB compressed (now 358). A language gets its button only after a native speaker passes it with the method of `TASTE-TEST.md`.
 
 ### Step 4: taste on the phone
 - Test offline first: does re-ranking by a listener's own earlier months help? **Gate:** at least +0.5 points, range above 0. If not, build only "Ten for today".
-- New `site/src/taste.ts`: likes and skips in `localStorage`, at most 300, only after "Remember my likes on this phone?" → Yes. A "Forget" button. No event gets a new field.
+- One store on the phone for everybody: `site/src/mine.ts`, which comes with the likes and playlists (step 12 in section 9 of `HANDOVER.md`). If it is not there yet, wait for it instead of building a second one. It keeps nothing before the visitor has answered "Remember my likes on this phone?" with Yes, and one tap deletes everything.
+- New `site/src/taste.ts`: plain functions that read the likes from there. Skips go into the same store, at most 300. No event gets a new field.
 - Gentle re-ranking by singer, years and language mix. The random fifth card stays, because the live comparison needs it.
 - "Ten for today": ten cards from past likes, the same all day. No autoplay.
 - Update the Privacy page and section 7.8 of `HANDOVER.md` in the same commit. Add a browser test that proves nothing is sent.

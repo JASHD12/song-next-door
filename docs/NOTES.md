@@ -2,6 +2,8 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, bringing four branches together: the owner had approved two plans that differ on full songs: "no own player" in the ML plan, YouTube's player on the page in the other one. Assumed: both hold. YouTube's own player may stand on the website, behind a switch that stays off without the owner's Google key, and we never stream songs ourselves. The owner has not confirmed this reading.
+- 2026-12-24, bringing four branches together: two plans wanted to keep likes on the phone, one at once and one only after a yes. Taken: the careful one, for both.
 - 2026-12-24, new look: not checked: real phones, Safari and Firefox, a screen reader, Indian networks, how WhatsApp shows a link, and anything on Cloudflare itself. Everything ran in Chromium.
 - 2026-12-24, new look: the search links of YouTube and Amazon Music were tried in a real browser with four songs (Tum Hi Ho, Vaathi Coming, Husn, Lag Ja Gale Se Phir), and each found the right one. Gaana answered 403 "Access Denied" to this machine every time, so it was left out.
 - 2026-12-24, new look: covers come at 264 pixels by changing the end of the address that Apple gives. That is common but not documented. If it ever stops, the page falls back to Apple's own address (browser test 11c).
