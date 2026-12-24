@@ -1,7 +1,9 @@
 // The real sound, on a pretend expo-audio that behaves as its source says: section 8.2 of HANDOVER-APP.md, and the head of phone-sound.ts.
 // What only a real phone can show (tests 42 and 43) is not here.
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import type { Artists, ArtistSong, Clips, Key, Store } from "../contracts.ts";
 import { PhoneSound } from "./phone-sound.ts";
+import { PhonePlayer } from "./player.ts";
 import type { Playable, SoundState } from "./sound.ts";
 
 type Item = { uri: string; name: string; loaded: boolean };
@@ -262,6 +264,19 @@ it("Android jumps to the old place at once, and an iPhone only when the song has
   expect(last()).toMatchObject({ playing: true, waiting: false, at: 42 });
 });
 
+it("a jump that still waits is forgotten when the lock screen goes on to the next song", async () => {
+  on("ios");
+  sound.load([...SONGS], 1, 42);
+  sound.play();
+  await rest();
+  list().nextSong();
+  await rest();
+  list().loads();
+  await rest();
+  expect(list().did.filter((did) => /seek|play/.test(did))).toEqual(["play Three"]);
+  expect(last()).toMatchObject({ index: 2, playing: true, at: 0 });
+});
+
 describe("a song that cannot be played, on Android", () => {
   const fail = async (code: number) => { list().playing = false; list().event({ error: { message: "Source error", code } }); await rest(); return last()?.error; };
 
@@ -350,4 +365,28 @@ describe("a song that cannot be played, on an iPhone, which says nothing", () =>
     await rest();
     expect([server.mock.calls.length, last()?.error]).toEqual([0, ""]);
   });
+});
+
+it("the player takes this sound by itself, but only for its first song. A song that is gone is passed over with a new playlist", async () => {
+  MockPlaylist.os = "ios";
+  const songs = ["One", "Two", "Three"].map((title, i) => ({ id: `test00000${i + 1}`, title, artists: ["Farah"], seconds: 180 }) as ArtistSong);
+  const watch = () => () => {};
+  const artists = { songs, watch, of: (key: Key) => songs.find((each) => `o:${each.id}` === key), cover: () => "", sound: (each: ArtistSong) => `https://songs.example/${each.title}.m4a`, kept: () => ({}) } as unknown as Artists;
+  const store = { setting: () => undefined, set: async () => {}, heard: async () => {} } as Partial<Store> as Store;
+  const player = new PhonePlayer({ on: true, store, artists, clips: { playing: 0, watch } as Partial<Clips> as Clips, now: Date.now });
+  expect(MockPlaylist.all.length).toBe(0);
+  player.play(songs.map((each): Key => `o:${each.id}`));
+  await rest();
+  list().loads();
+  list().runs(1);
+  expect(player.now).toMatchObject({ title: "One", playing: true, waiting: false, at: 1, length: 180 });
+  list().nextSong();
+  expect(player.now).toMatchObject({ title: "Two", playing: true, waiting: true });
+  server.mockResolvedValue({ status: 404 });
+  jest.advanceTimersByTime(20_000);
+  await rest();
+  list().loads();
+  list().runs(1);
+  expect(player.now).toMatchObject({ title: "Three", playing: true, waiting: false, error: "" });
+  expect(MockPlaylist.all.map((each) => each.did.at(-1))).toEqual(["release", "play Three"]);
 });
