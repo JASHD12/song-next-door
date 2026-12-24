@@ -14,8 +14,9 @@ const OVER = ["/player", "/welcome"];
 /** Where the listener is: the page of the tabs, and whether something lies over it */
 let page = "";
 let over = false;
+const NOTHING = { name: "", at: 0 };
 /** The page that was asked for last, and when. "" as soon as it is drawn: then `page` knows it */
-let coming = { name: "", at: 0 };
+let coming = NOTHING;
 /** Milliseconds in which a second tap on the same thing means nothing new */
 const TWICE = 400;
 
@@ -23,11 +24,13 @@ const TWICE = 400;
 export function useHere(): void {
   const path = usePathname();
   const name = nameOf(path, useGlobalSearchParams() as ListOf);
+  // A layout that is drawn anew begins with a pile of its own: Android may close the pages while this file lives on
+  useEffect(() => { page = ""; coming = NOTHING; }, []);
   useEffect(() => {
     over = OVER.includes(path);
     if (over) return;
     page = name;
-    if (name === coming.name) coming = { name: "", at: 0 };
+    if (name === coming.name) coming = NOTHING;
   }, [path, name]);
 }
 

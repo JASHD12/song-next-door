@@ -7,6 +7,7 @@ import { Stack } from "expo-router";
 import type { ReactElement } from "react";
 import { AppProvider } from "../app-context.tsx";
 import type { App, Artists, ArtistSong, Clips, Dealt, Found, From, Kept, Key, Player, Playing, Playlist, Setting, Songs, Store, Switches, Visit, Vote, Votes, Watched } from "../contracts.ts";
+import { useHere } from "../go.ts";
 import { type Card, type ChartSong, choose, deal, factsOf, fold, fromClues, type Library, type Memory, NOTHING, openLibrary, skip, type Track } from "../shared.ts";
 import { FILE } from "./small.ts";
 
@@ -47,7 +48,7 @@ export class PretendStore extends Told implements Store {
   async set(name: Setting, value: string | null) {
     if (value === null) this.settings.delete(name);
     else this.settings.set(name, value);
-    this.tell();
+    if (name !== "player") this.tell(); // like the real one
   }
   async find(key: Key) { return [...this.liked, ...this.opened, ...this.skipped, ...this.lists.flatMap((list) => list.songs)].find((song) => song.key === key) ?? null; }
   async like(song: Kept) { this.liked = last(this.liked, song); this.tell(); }
@@ -295,7 +296,10 @@ export async function show(page: ReactElement, address = "/", app?: PretendApp) 
   const path = address.replace(/^\/|\?.*$/g, "") || "index";
   const mine = PAGES.find((name) => new RegExp(`^${name.replace("[id]", "[^/]+")}$`).test(path));
   if (!mine) throw new Error(`no page has the address ${address}`);
-  const Layout = () => <AppProvider app={there}><Stack screenOptions={{ headerShown: false }} /></AppProvider>;
+  const Layout = () => {
+    useHere(); // as in the app's own outermost layout, so that go.ts knows which page is open
+    return <AppProvider app={there}><Stack screenOptions={{ headerShown: false }} /></AppProvider>;
+  };
   const screen = await renderRouter({ _layout: Layout, ...Object.fromEntries(PAGES.map((name) => [name, name === mine ? () => page : Empty])) }, { initialUrl: address });
   return { app: there, /** The address of the page that is open, such as /song/1002?from=card */ at: () => screen.getPathnameWithParams() };
 }

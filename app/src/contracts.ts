@@ -44,7 +44,7 @@ export interface Store extends Watched {
   /** These two answer at once, from memory: rows and cards are drawn with them */
   isLiked(key: Key): boolean;
   setting(name: Setting): string | undefined;
-  /** null deletes it */
+  /** null deletes it. The watchers hear of every setting but "player": that one is written all the time while a song plays, and only the player reads it */
   set(name: Setting, value: string | null): Promise<void>;
 
   /** The stored facts of any song that is somewhere in the library. For the page of a song that has left our list */
@@ -153,7 +153,7 @@ export interface Visit extends Watched {
 // src/apple/switches.ts, src/apple/clips.ts, src/apple/votes.ts. Sections 7.3 to 7.6 of HANDOVER-APP.md
 
 export interface Switches extends Watched {
-  /** A yes from /app.json that is less than an hour old. Built in: false */
+  /** This build was made with clips (CLIPS in settings.ts), and a yes from /app.json is less than an hour old. Built in: false */
   readonly clips: boolean;
   /** This build is older than `oldest`: Home says "Please update the app" */
   readonly old: boolean;
