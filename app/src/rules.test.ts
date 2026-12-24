@@ -26,7 +26,7 @@ it("name, line, contact, address and examples are the website's", () => {
 /** Whoever adds a package or a permission also has to add it here, and to say why in the commit */
 const PACKAGES = [
   "expo", "expo-audio", "expo-build-properties", "expo-constants", "expo-crypto", "expo-file-system", "expo-font", "expo-image", "expo-linking", "expo-router", "expo-sharing",
-  "expo-sqlite", "expo-status-bar", "expo-system-ui", "react", "react-dom", "react-native", "react-native-safe-area-context", "react-native-screens",
+  "expo-splash-screen", "expo-sqlite", "expo-status-bar", "expo-system-ui", "react", "react-dom", "react-native", "react-native-safe-area-context", "react-native-screens",
 ];
 /** Only for tests and types. Nothing of them gets into the app */
 const TOOLS = ["@jest/globals", "@testing-library/react-native", "@types/jest", "@types/node", "@types/react", "jest", "jest-expo", "typescript"];

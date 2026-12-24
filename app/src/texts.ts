@@ -33,6 +33,7 @@ export const WORDS = {
   tryAgain: "Try again",
   openFull: "Open the full song",
   gone: "We don't have this song any more.",
+  broken: "Something went wrong on this page.",
   songs: (count: number) => (count === 1 ? "1 song" : `${count.toLocaleString("en-IN")} songs`),
 } as const;
 
