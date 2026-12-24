@@ -141,11 +141,6 @@ export class Listening {
     else this.video?.again();
   }
 
-  /** Pauses the song, or goes on with it where it was. Not when it failed, or when nothing is left to play: then a pause would mean nothing. */
-  toggle(): void {
-    if (this.open && !this.asks && TOGGLES.has(this.news)) this.video?.toggle();
-  }
-
   /** "Keep playing": our picks go on when the visitor's own songs are over. */
   keep(on: boolean): void {
     this.mine.keep = on;
@@ -213,7 +208,10 @@ export class Listening {
   // </wsleep>
 
   // <wkeys>
-
+  /** Pauses the song, or goes on with it where it was. Not when it failed, or when nothing is left to play: then a pause would mean nothing. */
+  toggle(): void {
+    if (this.open && !this.asks && TOGGLES.has(this.news)) this.video?.toggle();
+  }
   // </wkeys>
 
   /** Plays the song at which this queue stands. */
