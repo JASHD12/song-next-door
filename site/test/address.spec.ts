@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asked, bestList, chartList, filmList, languageList, type My, myPage, numberOf, SHARED, singerList, songLink, songPage } from "../src/address.ts";
+import { asked, bestList, chartList, filmList, languageList, type My, mended, myPage, numberOf, SHARED, singerList, songLink, songPage } from "../src/address.ts";
 import { listOf, moreOf } from "../src/lists.ts";
 import { ROW, small } from "./small.ts";
 
@@ -43,6 +43,15 @@ describe("addresses", () => {
     expect(at(`${SHARED}#anything`)).toEqual({ shared: true });
     for (const address of ["/list/", "/list?utm_source=chat", "/list?singer=Asha"]) expect(at(address), address).toEqual({ shared: true });
     for (const address of ["/", "/lists", "/list/x", "/List", "/?shared=list"]) expect(at(address), address).toBeNull();
+  });
+});
+
+describe("a shared list whose # a program has written as %23", () => {
+  it("gets its address back, without what stands behind it", () => {
+    for (const address of ["/list%23a06Xyz", "/list/%23a06Xyz", "/list%23a06Xyz.", "/list%23a06Xyz%20and"]) expect(mended(address), address).toBe("/list#a06Xyz");
+  });
+  it("no other address is touched", () => {
+    for (const address of ["/list", "/list/", "/list%23", "/list%23%3Cb%3E", "/lists%23a06", "/list/x%23a06", "/song/x%23a06", "/%23a06", "//evil.example/list%23a06"]) expect(mended(address), address).toBe("");
   });
 });
 
