@@ -2,6 +2,7 @@
 // Nothing here draws: dock.tsx does.
 import { type Mine, NOTICE, type Own } from "./mine.ts";
 import * as Q from "./queue.ts";
+import type { OnAir, Radio } from "./radio.ts";
 import type { Pick } from "./rank.ts";
 import { type News, Video } from "./video.ts";
 
@@ -97,6 +98,7 @@ export class Listening {
     if (!this.videoOf(row)) return;
     if (!this.open) this.from = document.activeElement;
     this.fails = 0;
+    if (row !== this.row) this.radio = null;
     if (row === this.row && !this.asks && this.news === "playing") this.video?.again();
     else this.go(row === this.row ? this.queue : Q.play(this.queue, row));
   }
@@ -110,6 +112,8 @@ export class Listening {
   }
 
   remove(at: number): void {
+    const song = this.queue.songs[at];
+    if (this.radio && song) this.radio = { ...this.radio, gone: [...this.radio.gone, song.row] };
     this.change(Q.remove(this.queue, at));
   }
 
@@ -187,6 +191,7 @@ export class Listening {
     this.turn++;
     clearTimeout(this.pause);
     this.queue = Q.EMPTY;
+    this.radio = null;
     this.news = "";
     this.waits = this.looking = this.listed = false;
     this.host.tell();
@@ -242,7 +247,35 @@ export class Listening {
   // </wplay>
 
   // <wradio>
+  /** The radio that is on. Our picks come from it, until the visitor plays something else or closes the dock */
+  radio: OnAir | null = null;
 
+  /** A radio begins with this song, in the place of what was left of a list. If the song is on already, it plays on. gone: songs that must not come */
+  tune(radio: Radio, first: number, gone: number[]): void {
+    if (!this.videoOf(first)) return;
+    if (!this.open) this.from = document.activeElement;
+    this.fails = 0;
+    const on = first === this.row && TOGGLES.has(this.news);
+    const { at } = this.queue;
+    const queue: Q.Queue = { ...Q.playAll({ ...this.queue, at: on ? at - 1 : at }, [first]), repeat: "off" };
+    this.radio = { ...radio, gone, liked: [], skipped: [], from: queue.at, since: Date.now() };
+    if (!on) return this.go(queue);
+    this.listed = !this.asks; // or nobody would see that something has changed
+    this.change(queue);
+  }
+
+  /** What the visitor has liked and skipped since the radio began. If that is new, the songs to come are chosen anew. */
+  steer(liked: number[], skipped: number[]): void {
+    const { radio } = this;
+    if (!radio || (String(liked) === String(radio.liked) && String(skipped) === String(radio.skipped))) return;
+    this.radio = { ...radio, liked, skipped };
+    this.change(Q.onlyOwn(this.queue));
+  }
+
+  /** Do our picks go on by themselves? In a radio always, whatever the switch says. */
+  private get keeps(): boolean {
+    return this.radio !== null || this.mine.keep;
+  }
   // </wradio>
 
   // <wsleep>
@@ -275,7 +308,7 @@ export class Listening {
     const turn = ++this.turn;
     const { row } = this;
     this.looking = false;
-    if (row === null || !this.video || this.asks || !this.mine.keep || this.queue.repeat !== "off" || Q.coming(this.queue).length) return;
+    if (row === null || !this.video || this.asks || !this.keeps || this.queue.repeat !== "off" || Q.coming(this.queue).length) return;
     await this.find(row, most, turn);
   }
 
@@ -315,7 +348,7 @@ export class Listening {
 
   /** Would another song follow this one by itself? */
   private get goesOn(): boolean {
-    return this.queue.repeat !== "one" && (this.mine.keep || this.queue.repeat === "all" || Q.coming(this.queue).some((e) => e.own));
+    return this.queue.repeat !== "one" && (this.keeps || this.queue.repeat === "all" || Q.coming(this.queue).some((e) => e.own));
   }
 
   /** The next song. asked: the visitor wants one, so one of our picks comes even if they do not go on by themselves. */
@@ -327,7 +360,7 @@ export class Listening {
       this.video?.again();
       return this.host.tell();
     }
-    if (!Q.forth(this.queue) && (asked || this.mine.keep)) await this.find(row, this.mine.keep ? LINED : 1, ++this.turn);
+    if (!Q.forth(this.queue) && (asked || this.keeps)) await this.find(row, this.keeps ? LINED : 1, ++this.turn);
     if (row !== this.row) return; // the visitor was quicker
     const queue = asked || this.goesOn ? Q.forth(this.queue) : null;
     if (queue) return this.go(queue);

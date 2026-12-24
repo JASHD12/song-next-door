@@ -53,7 +53,10 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
             <h2 id="queue" tabIndex={-1} ref={heading}>Up next</h2>
             <button type="button" onClick={close}>Close</button>
           </div>
-          <button type="button" class="check" role="switch" aria-checked={mine.keep} onClick={() => listening.keep(!mine.keep)}><span class="box" /> Keep playing similar songs</button>
+          {/* A radio goes on whatever the switch says, so the switch would promise something that it does not do */}
+          {listening.radio ? <p class="on-air">Radio: {listening.radio.name}</p> : (
+            <button type="button" class="check" role="switch" aria-checked={mine.keep} onClick={() => listening.keep(!mine.keep)}><span class="box" /> Keep playing similar songs</button>
+          )}
           <SleepTimer listening={listening} />
           <div class="choices">
             <button type="button" onClick={() => listening.repeat(then)}>{says}</button>
