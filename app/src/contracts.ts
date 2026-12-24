@@ -26,7 +26,10 @@ export interface Watched { watch(tell: () => void): () => void }
 
 export interface Playlist { id: number; name: string; /** Milliseconds */ made: number; /** How many songs */ count: number }
 
-/** The names in the table `settings`. "welcome": "done" after the first start. "question": the time of the last "No answer" to section 7.5 */
+/**
+ * The names in the table `settings`. "welcome": "done" after the first start. "question": the time of the last "No answer" to section 7.5.
+ * "languages": codes with commas between them, the first choice first, "hi,ta". Read and write them with chosenLanguages(store) and keepLanguages(store, codes) of src/parts/languages.tsx
+ */
 export type Setting = "welcome" | "languages" | "usual_app" | "visit" | "list" | "chart" | "send" | "send_plays" | "question" | "save_data" | "player";
 
 export interface Store extends Watched {
@@ -256,6 +259,7 @@ export interface Player extends Watched {
 //   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress }[]} />          Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue"
 //   card.tsx       <SongCard row={number} from={number} card={Card} place={number} wall={number} real={boolean} />      a whole card of the song page, votes included
 //   add.tsx        <AddToPlaylist song={Kept} onClose={() => void} />                       the panel with the playlists and "New playlist"
+//   languages.tsx  <Languages value={string[]} onChange={(codes) => void} />                the choice of Welcome and Settings, several at once. OWN_NAMES[code]: "हिन्दी"
 
 export interface Theme {
   dark: boolean;
