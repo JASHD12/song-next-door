@@ -329,7 +329,7 @@ If a list cannot be loaded within five seconds, the app works out a stand-in for
 - Chart songs always have a list that was worked out on the spot, on the website too. That is not a stand-in, and votes on it count.
 
 ### 6.5 Chart songs
-The app asks `/api/new` in the background, once per start and again after six hours. It keeps the last answer and uses it for 30 days when there is no connection. `addChart` adds the songs, 20 at a time, with a rest in between. A link to an unknown song waits for them, three seconds at most.
+The app asks `/api/new` in the background, once per start and again after six hours. After no answer, the next search or song page asks again, but not before five minutes have passed. It keeps the last answer and uses it for 30 days when there is no connection. `addChart` adds the songs, 20 at a time, with a rest in between. A link to an unknown song waits for them, three seconds at most.
 
 ### 6.6 The visit
 - As on the website, the visit is the songs that the listener opened, or liked on a card, newest last, and the last five count. Unlike there, **it is saved** and survives a restart. Only listed songs are in it: the engine does not know artist songs.
@@ -409,7 +409,7 @@ A vote on a card cannot be taken back, as on the website. The song itself can be
 ```
 
 - `clips` comes from `APP_CLIPS` in `site/src/settings.ts`, which the owner sets to `android`, `ios` or `android,ios`. For tests on your own computer, `VITE_APP_CLIPS` takes its place while building. A build without clips writes `false` for both. So the owner's switch for the website (`VITE_CLIPS=off`, or `npm run deploy-without-clips`) takes the clips off the app too, within an hour.
-- The app asks at every start, and again when a song page opens and the last answer is more than an hour old. **Without an answer it is "off".** Clips, covers and badges appear only while a yes is less than an hour old. The answer is never stored: without a connection, no clip could play anyway.
+- The app asks at every start, and again when the last answer is more than an hour old and a song page opens, the app comes back to one, or the hour ends on an open one. **Without an answer it is "off".** Clips, covers and badges appear only while a yes is less than an hour old. The answer is never stored: without a connection, no clip could play anyway.
 - With clips off, the app makes no call to Apple. "Open the full song" may then name its services, Apple Music included.
 - `oldest` comes from `APP_OLDEST` (Android, iPhone). A build with a lower `versionCode` or `buildNumber` shows "Please update the app" at the top of Home. Nothing else stops working.
 - Tests use a pretend answer. Test 33 needs the real file.
@@ -541,7 +541,7 @@ Indian law gives 36 hours after a complaint about copyright. `CONTACT` is a publ
 Artists want to know how often their songs are played. It is a new purpose, so **ask again,** in the words of section 7.5: once, after the first artist song that has played for 30 seconds, and in Settings. The answer is stored as `send_plays`. With a yes, a song that has played for 30 seconds sends `POST /api/play` with `{"song": "k3x9m2p7qa"}`, once per start of the song. No `sid`, no time. The server checks size, id and the limit per address as for `/api/event`, and only counts:
 
 ```sql
--- worker/migrations/0002_plays.sql
+-- worker/migrations/<the next free number>_plays.sql
 CREATE TABLE plays (song TEXT NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (song, day));
 ```
 

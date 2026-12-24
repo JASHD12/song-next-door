@@ -836,6 +836,8 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
   .foot nav { flex: 0 1 auto; }
   .doors { grid-template-columns: repeat(5, 1.6rem); }
   .play-all p { height: auto; }
+  .play-all .choices { flex-wrap: wrap; }
+  .play-all button { flex: 1 1 auto; padding-inline: .5rem; }
   /* Songs with buttons beside them */
   :is(.mine, .fits, .liking, .queue) li { flex-wrap: wrap; justify-content: flex-end; height: auto; padding-bottom: .5rem; }
   :is(.mine, .fits, .liking, .queue) li > .line { flex: 1 0 100%; }
@@ -859,4 +861,22 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
   .word { flex-wrap: wrap; }
   /* At most half of what the dock leaves. The rest of it can be scrolled to */
   .keep { max-height: calc((100dvh - var(--dock)) / 2); }
+}
+/* A phone on its side, and large letters in any window that is low for them: the top row gives its place to the dock and the question,
+   and the question takes at most half of what the dock leaves, as above */
+@media (max-height: 31.25rem) {
+  :root:has(.keep, .dock) { scroll-padding-top: 0; }
+  :root:has(.keep, .dock) .top { position: relative; }
+  .keep { max-height: calc((100dvh - var(--dock)) / 2); padding-block: .35rem; }
+}
+/* There the answers stand beside the words, so that they are in sight at once */
+@media (min-width: 40rem) and (max-height: 31.25rem) {
+  .keep { display: flex; gap: 1rem; width: auto; }
+  .keep > :first-child { flex: 1; }
+  .keep .answers { position: sticky; top: 0; flex: none; align-self: flex-start; }
+}
+@media (min-width: 44rem) and (max-height: 31.25rem) { .keep { inset-inline: 1rem; } }
+/* So low that the dock's buttons have one row only */
+@media (min-width: 20rem) and (max-height: 15rem) {
+  .dock.small { grid-template: "word word word" auto "screen name name" 1fr "screen choices tools" auto / 240px minmax(0, 1fr) auto; }
 }
