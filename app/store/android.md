@@ -11,7 +11,7 @@ Google's own rules are at the end, each with its address and the day we read it.
 | | What | What to do |
 |---|---|---|
 | 1 | **Clips and covers.** Google names "Cover art for music albums" and apps "that play audio clips from copyrighted content" as examples of what is not allowed without permission [1]. | **Version 1 goes out without them.** They need two papers first: Apple's written yes, and Google's form for proof, sent before the upload [2]. |
-| 2 | **The switch on our website** (`/app.json`). Google forbids features "that are designed to be activated remotely" if they are not documented [3]. | Switching clips **off** is fine at any time. Clips come **on** only in a new version, whose texts and answers name them (part 7). **To settle before the first upload:** as the app is built now, one line on the website would switch clips on in every build that is out, also in those that were reviewed without them. An agent should make clips a part of the build, as the player is (`extra` in `app/app.config.ts`). Then version 1 cannot show them at all, and the switch only takes away. |
+| 2 | **The switch on our website** (`/app.json`). Google forbids features "that are designed to be activated remotely" if they are not documented [3]. | Switching clips **off** is fine at any time. Clips come **on** only in a new version, whose texts and answers name them (part 7). Clips are a part of the build (`clips` in `app/app.config.ts`), so version 1 cannot show them, whatever the website says. |
 | 3 | **The test group.** Without 12 people who stay in the test for 14 days in a row, there is no launch [4]. | Ask 15 to 20 people. See `release.md`. |
 | 4 | **The age.** India's privacy law calls everybody under 18 a child. No rule of Google's says which age fits an app like ours. | We take the careful answer, "18 and over". The owner decides, best with the lawyer. |
 | 5 | **Rough words.** 757 of our 12,634 songs carry Apple's mark "Explicit", and some titles speak of drink. The app shows only names, no words of songs. | Say so in the rating form (part 5). Never pick such a song for a picture. |
@@ -70,8 +70,12 @@ What you can do
 • See five next songs for every song, and five more whenever you like.
 • Tap Like or Skip. The next songs follow what you tap.
 • Browse the best known songs of a film, a singer or a language.
+• Go back in time: the best known songs of a language, decade by decade. At the end of a list, find singers or films next door.
 • See songs that were lately on an India chart.
 • Keep the songs you like, make your own playlists, and find the songs you opened before.
+• Get ideas for songs that fit your playlist, each with its reason.
+• Like five songs, and find mixes made from them on Home, with new ones each day.
+• See your songs in numbers, from ten songs on: singers, films, languages and decades. All of this is worked out on your phone.
 • Save your library as a file, and bring it back on another phone.
 • Share a song or a whole playlist as a link.
 • Use the app without a connection. Search and your library work as always, and the next songs then go by film, singer and language.
@@ -101,6 +105,11 @@ Song Next Door is an independent project. It is not connected with any music ser
 | English or Hindi letters, small mistakes | `site/src/fold.ts`, `site/src/search.ts`. 652 examples in `check/search.json`, tests 1 and 7 |
 | Next songs follow Like and Skip | `HANDOVER-APP.md`, sections 6.6 and 7.2, test 13 |
 | Lists of films, singers, languages | Section 7.1, test 12. The eleven languages are `LANGUAGES` in `app/src/data.ts` |
+| Best known songs, decade by decade | `app/src/find/decades.tsx`, `app/src/find/decades.test.tsx`. A decade needs 20 songs, so a small language has few of them |
+| Singers or films next door | `app/src/find/related.tsx`, `app/src/find/related.test.tsx` |
+| Ideas for a playlist, each with its reason | `app/src/find/suggest.tsx`, `app/src/find/suggest.test.tsx` |
+| Mixes from five liked songs on, other ones each day | `app/src/mixes/shelf.tsx`, `app/src/mixes/mixes.test.tsx` |
+| Your songs in numbers, from ten songs on | `app/src/pages/numbers.tsx`, `app/src/pages/numbers.test.tsx` |
 | Songs of an India chart | Section 6.5, test 17. **Only once the website is online** and its address stands in `app/src/settings.ts` |
 | Likes, playlists, history, save and restore | Sections 5 and 7.1, tests 19 to 23 |
 | Share a song or a playlist as a link | `app/src/share.ts`, `app/src/share-list.tsx`. The list travels in the link itself, not over our server. **Only once the website is online** |
@@ -112,17 +121,6 @@ Song Next Door is an independent project. It is not connected with any music ser
 | Asks first, 180 days | Section 7.5, test 32. `worker/src/chart.ts` deletes older rows every day (`KEEP_TAPS`) |
 
 **Not in the text, on purpose:** how good the picks are, because we have no numbers from real users of the app. The words "free", "best", "new" or "top" in the name and the short description, because Google does not want them there [5]. The names of music services. "All songs". The number of our songs, because `HANDOVER-APP.md` allows only numbers from `docs/results.json`.
-
-### Lines to add when a part is in the app
-
-These parts were still being built when this was written. **Add a line only if you have seen it working in the finished build,** here and in `ios.md`: a test compares both. Put it under "What you can do". Google wants every feature named in the listing, so none may be forgotten either.
-
-| Part | It is in the app when this file is there, below `app/src/` | Line |
-|---|---|---|
-| Mixes on Home, from five likes on | `mixes/shelf.tsx` | `• Like a few songs, and find mixes made from them on Home, other ones each day. They are worked out on your phone.` |
-| Your numbers | `pages/numbers.tsx` | `• See your songs in numbers: singers, films, languages and decades. Nobody else sees them unless you share them.` |
-| Decades | `find/decades.tsx` | `• Browse songs by decade.` |
-| Ideas for playlists, and singers who go together | `find/suggest.tsx`, `find/related.tsx` | `• Get ideas for more songs in a playlist, and find singers who go together.` |
 
 ### Pictures
 
@@ -249,7 +247,7 @@ Taken out on purpose: microphone, storage, vibration, windows over other apps. N
 
 **Do this only when both papers are there:** Apple's written yes for this app, and Google's answer to the form for proof [2]. Then, in this order:
 
-1. An agent makes a new version that has clips built in, with a higher build number.
+1. An agent sets `const clips = true` in `app/app.config.ts`, with a higher build number, and makes the new version.
 2. Send Google the proof through the form, with the text for Google in `review-notes.md`.
 3. Change the store listing. Add this line under "What you can do":
 

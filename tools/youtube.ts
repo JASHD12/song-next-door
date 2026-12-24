@@ -23,8 +23,11 @@ export interface State {
 }
 
 /** Count this up when match.ts changes: then all channels are read again. */
-export const RULES = 1;
+export const RULES = 2;
 export const empty = (version: string): State => ({ version, rules: RULES, day: "", units: 0, searches: 0, channels: {}, searched: {}, found: {} });
+
+/** Google's own words may name the key: "Consumer 'api_key:AIza…' has been suspended". Nothing is printed before it went through here. */
+export const hide = (text: string, key = "") => (key ? text.replaceAll(key, "[key]") : text).replace(/AIza[\w-]{10,}/g, "[key]").replace(/(api_?key[:=]\s*)[^\s'"&,]+/gi, "$1[key]");
 
 /** YouTube's no, with its own word for the reason */
 export class Refused extends Error {
@@ -46,6 +49,24 @@ export const today = (now: number) => new Date(now).toISOString().slice(0, 10);
 /** YouTube begins a new day at midnight in California */
 export const theirDay = (now: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(now);
 const daysAgo = (day: string, now: number) => (now - Date.parse(day)) / DAY;
+
+/**
+ * Deletes everything from YouTube that is 30 days old, or all of it when the rules are new. Returns how many songs lost a video that way.
+ * These are to be searched for again: most were found by a search only, and the search itself is remembered for longer than what it found.
+ */
+export function forget(state: State, now: number): number {
+  const old = state.rules !== RULES;
+  let lost = 0;
+  for (const [key, list] of Object.entries(state.found)) {
+    const young = old ? [] : list.filter((c) => daysAgo(c.at, now) < KEEP);
+    if (young.length < list.length) { lost++; delete state.searched[key]; }
+    if (young.length) state.found[key] = young; else delete state.found[key];
+  }
+  if (old) Object.assign(state, { rules: RULES, channels: {} });
+  for (const [id, c] of Object.entries(state.channels)) if (daysAgo(c.at, now) >= READ_AGAIN) delete state.channels[id];
+  for (const [key, at] of Object.entries(state.searched)) if (daysAgo(at, now) >= SEARCH_AGAIN) delete state.searched[key];
+  return lost;
+}
 
 interface Snippet { title?: string; description?: string; channelId?: string; channelTitle?: string; liveBroadcastContent?: string; resourceId?: { videoId?: string } }
 interface Page { nextPageToken?: string; items?: { snippet?: Snippet }[] }
@@ -98,15 +119,11 @@ export async function collect({ file, channels, wrong, state, ask, now, say, sav
   const left: string[] = [];
 
   // Forget what is too old, and begin again where the songs or the rules are new
-  if (state.rules !== RULES) Object.assign(state, { rules: RULES, channels: {}, found: {} });
+  const gone = forget(state, now);
+  if (gone) say(`${gone} songs lost a video, because what YouTube told us was ${KEEP} days old or our rules are new. They are looked for again.`);
   if (state.version !== file.version) Object.assign(state, { version: file.version, channels: {} });
   if (state.day !== theirDay(now)) Object.assign(state, { day: theirDay(now), units: 0, searches: 0 });
-  for (const [key, list] of Object.entries(state.found)) {
-    const young = list.filter((c) => daysAgo(c.at, now) < KEEP);
-    if (young.length) state.found[key] = young; else delete state.found[key];
-  }
-  for (const [id, c] of Object.entries(state.channels)) if (daysAgo(c.at, now) >= READ_AGAIN || !official.has(id)) delete state.channels[id];
-  for (const [key, at] of Object.entries(state.searched)) if (daysAgo(at, now) >= SEARCH_AGAIN) delete state.searched[key];
+  for (const id of Object.keys(state.channels)) if (!official.has(id)) delete state.channels[id];
 
   /** One question to YouTube. A refused one is counted too: YouTube does the same. */
   let full = false;
