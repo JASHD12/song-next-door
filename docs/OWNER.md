@@ -104,7 +104,7 @@ When a step is done, send the same message with the next number.
 
 | Task | Cost | Needed for |
 |---|---|---|
-| Try the test app on a cheap Android phone (below) | ₹0 | Step 2 |
+| Try the test app on a cheap Android phone (below). Best right after step 1: it shows if the app is fast enough | ₹0 | Step 7 |
 | Talk to a lawyer (below). The answer decides if full songs are possible at all | ask for a price first | Step 6, better before step 5 |
 | Write to Apple (below). Do it early, an answer may take long | ₹0 | Step 7 |
 | Put the website online (section 4) | ₹0 | Step 7 |

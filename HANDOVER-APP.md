@@ -458,6 +458,7 @@ The website's build writes `/app.json`:
 - With clips off, the app makes no call to Apple. "Open the full song" may then name its services, Apple Music included.
 - `oldest` comes from a second new line, `export const APP_OLDEST = "1,1";` (Android, iPhone). A build with a lower `versionCode` or `buildNumber` shows "Please update the app" at the top of Home. Nothing else stops working.
 - The website's tests check both builds: with and without clips.
+- **The website's part is a piece of work of its own:** writing the file, the two new lines in `settings.ts`, and test 30. The app does not need to wait for it. A missing `/app.json` means "off", and tests use a pretend answer. Test 33 needs the real file.
 
 ### 7.5 The question about likes and skips
 Apple wants a clear yes, even for data that names nobody. Both buttons look the same, and nothing is chosen beforehand:
@@ -659,12 +660,14 @@ A way that may be free of this, also for the lawyer to confirm: new recordings o
 
 One step at a time. After each: run the checks of section 13, commit, and write the owner three lines into `docs/NOTES.md`: what works now, what you did not check, what comes next.
 
+**Do not wait for a phone.** Tests by hand (*H* in section 13) hold up no step. Put those that are still open on a list in `docs/NOTES.md`, and go on. **Tests 6, 18, 33 and 34 must be done before step 7,** and test 43 too if the player goes out. The risk: if the app is too slow on a cheap phone, you learn it late. So keep everything that opens the song list inside `songs/`, where it can be exchanged, and look at the self-check on GitHub's emulator meanwhile. An emulator does not replace a cheap phone.
+
 | Step | Build | Done when |
 |---|---|---|
-| **1. Start and proof** | Folder `app/` with the settings of section 4, `shared.ts`, `data.ts`, the three tabs with nearly empty pages, a search box in Search that shows five titles, the self-check page of the test build, the automatic checks on GitHub | Tests 1 to 6. The owner has the test app on a cheap Android phone, and the numbers are in `docs/NOTES.md` |
+| **1. Start and proof** | Folder `app/` with the settings of section 4, `shared.ts`, `data.ts`, the three tabs with nearly empty pages, a search box in Search that shows five titles, the self-check page of the test build, the automatic checks on GitHub | Tests 1 to 5, and the owner can download the test app. Test 6 as soon as somebody has a cheap Android phone |
 | **2. Find songs** | The database of section 5, used for settings, visit and skips. Section 6. Of section 7: Home, Search, the song page with its cards, Like and Skip on them (kept on the phone, nothing is sent), the list page for films, singers and languages, Share, links, and Welcome with the languages only | Tests 7 to 18 |
 | **3. Library** | Liked songs, playlists, history, save and restore, Settings | Tests 19 to 23 |
-| **4. Clips and other apps** | Sections 7.3 to 7.6, `/app.json` on the website, the two other questions of Welcome, sending likes and skips after a yes | Tests 24 to 34 |
+| **4. Clips and other apps** | Sections 7.3 to 7.6, the two other questions of Welcome, sending likes and skips after a yes. Apart from it, and in any order: `/app.json` on the website (section 7.4) | Tests 24 to 34. Test 30 belongs to the website's part |
 | **5. Player** | Sections 8.1 and 8.2, the catalogue and the pages for artist songs, all with our own test sounds | Tests 35 to 43 |
 | **6. Artist songs** | Sections 8.3, 9 and 10: the storage, the tool, taking songs away, counting plays. **Not before the lawyer has approved the form** | Tests 44 to 48 |
 | **7. Android launch** | About, Privacy, licences, `/app-privacy` and app links on the website, store texts and pictures, release build | Tests 49 to 52, the closed test, and the owner's go |
@@ -675,7 +678,7 @@ One step at a time. After each: run the checks of section 13, commit, and write 
 **When to start step 8:** build and test for iPhone from step 1 on, but publish there only if Android listeners stay. A fair sign is that clearly more than 4 of 100 new listeners still use the app after 30 days. One public figure for music apps worldwide is 3.5 (2024). Google's console shows ours by itself.
 
 ### Step 1 in detail
-1. In the repo: `npm ci`, `npx playwright install chromium`, `npm run check`. Everything must pass before you add anything. Browser test 21 sometimes fails by one pixel, because the cards are partly random (`docs/NOTES.md`). Then repeat it with `E2E_ONLY=21 npm run e2e`.
+1. In the repo: `npm ci`, `npx playwright install chromium`, `npm run check`. Everything must pass before you add anything. If browser test 21 fails by one pixel, your copy lacks its repair, commit `fa97bdc` (`docs/NOTES.md`).
 2. Create `app/` with the commands of section 4.4. Clean up what the tool adds (section 4.6), its pictures in `assets/` too. Keep its `.gitignore`.
 3. Add to the `.gitignore` of the repo: `app/.expo/`, `app/android/`, `app/ios/`, `app/src/selfcheck/examples.json`, `*.keystore`, `*.jks`, `*.p8`, `*.p12`, `*.mobileprovision`, `/permissions/`, `/songs/`. The folders `android` and `ios` are made anew by `npx expo prebuild`; never edit them by hand.
 4. Put the files of section 4.4 and 16 in place. Run `tools/fonts.py` and `tools/data.mjs`, and copy the badge: `cp site/public/apple-music-badge.svg app/assets/`.
@@ -683,7 +686,7 @@ One step at a time. After each: run the checks of section 13, commit, and write 
 6. Write the layouts and pages of section 4.5, nearly empty. In a test build, Home has a line "Self-check" that opens `/selfcheck`.
 7. Scripts in `app/package.json`: `data` (`node tools/data.mjs`), `check` (`data`, then `tsc --noEmit`, `jest`, and `expo export` for both phones), `android` and `ios` (`data`, then `expo run:android` or `expo run:ios`).
 8. Write `.github/workflows/checks.yml`, started by every push and by hand, with the four jobs below. For public repos these machines are free. Pin actions of others to a commit.
-9. Commit and push. Ask the owner to install the APK on a cheap phone (`docs/OWNER.md`, section 8) and to send back the lines of the self-check page.
+9. Commit and push. Ask the owner to install the APK on a cheap phone (`docs/OWNER.md`, section 8) and to send back the lines of the self-check page. The step is finished without the answer.
 
 | Job | What it does |
 |---|---|
@@ -818,7 +821,7 @@ All sources are in `docs/SOURCES.md`.
 
 ## 15. What nobody has checked yet
 
-- **Real phones:** speed, sound, the badge, links into other apps, Bluetooth. Test 6 comes first, because everything rests on it.
+- **Real phones:** speed, sound, the badge, links into other apps, Bluetooth. Do test 6 as early as you can, because everything rests on it.
 - **Apple's view** of an app on Android that plays its clips. Their text does not name platforms. The owner asks before step 7.
 - **Google's and Apple's reviewers:** they may find the app too thin without full songs. Library, offline search and our own picks are the answer to that.
 - **The name in the two stores.** The owner looks for it before the first upload.
