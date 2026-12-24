@@ -138,8 +138,8 @@ it.each(["Like", "Skip"])("nothing moves after %s: only colours change, and what
   const { title } = await dealt(app);
   const front = () => room(screen.getByText(title).parent!.parent!.parent!.toJSON() as unknown as Node);
   const feet = () => screen.getAllByRole("button", { name: /^(Like|Skip)/ }).slice(-2).map((button) => {
-    const { flexBasis, flexGrow, minHeight, paddingVertical, paddingHorizontal } = StyleSheet.flatten(button.props.style);
-    return { flexBasis, flexGrow, minHeight, paddingVertical, paddingHorizontal };
+    const { flexBasis, flexGrow, minHeight, borderWidth, paddingVertical, paddingHorizontal } = StyleSheet.flatten(button.props.style) as Record<string, number>;
+    return { flexBasis, flexGrow, minHeight, above: borderWidth! + paddingVertical!, beside: borderWidth! + paddingHorizontal! }; // a thicker frame takes its room from the inside
   });
   const before = [front(), feet()];
   await press(`${name} ${title}`);

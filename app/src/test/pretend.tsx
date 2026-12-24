@@ -181,6 +181,8 @@ export class PretendClips extends Told implements Clips {
   waiting = false;
   /** Every want(ids), in order */
   wanted: number[][] = [];
+  /** What the page in sight wants. [] once it has lost sight */
+  inSight: number[] = [];
   constructor(private readonly switches: Switches) { super(); }
 
   track(id: number): Track | undefined {
@@ -188,7 +190,12 @@ export class PretendClips extends Told implements Clips {
     return { link: `https://music.apple.com/in/song/${id}`, cover: `https://is1-ssl.mzstatic.com/${id}/100x100bb.jpg`, clip: `https://audio-ssl.itunes.apple.com/${id}.m4a` };
   }
   answered(id: number) { return this.wanted.flat().includes(id); }
-  want(ids: number[]) { this.wanted.push(ids); this.tell(); }
+  want(ids: number[]) {
+    this.wanted.push(ids);
+    this.inSight = ids;
+    this.tell();
+    return () => { if (this.inSight === ids) this.inSight = []; };
+  }
   start(id: number) { this.playing = id; this.tell(); }
   stop() { this.playing = 0; this.tell(); }
 }
