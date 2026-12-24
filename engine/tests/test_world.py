@@ -122,3 +122,24 @@ def test_artist_numbers_come_from_musicbrainz_and_missing_names_are_told(tmp_pat
     (tmp_path / "artist_details.jsonl").write_text(json.dumps({"id": "f2", "apple": [5, 6, 7]}) + "\n" + json.dumps({"id": "f3", "apple": []}) + "\n")
     facts = [fact("Loca", "shakira"), fact("Zed", "lana"), fact("Loba", "shakira")]
     assert world.artist_numbers(tmp_path, facts, [0, 1, 2]) == ([5, 6], ["lana"])
+
+
+def test_another_recording_is_another_song():
+    tracks = [
+        track(1, "Love Story (Taylor’s Version)", "Taylor Swift", "Fearless (Taylor's Version)", 2021),
+        track(2, "Love Story", "Taylor Swift", "Fearless", 2008),
+        track(3, "Holiday", "Green Day", "American Idiot (The Original Broadway Cast Recording)", 2010),
+        track(4, "Dancin (feat. Luvli) [Paul Rincon Remix]", "Aaron Smith", "Dancin", 2013),
+        track(5, "Dancin (feat. Luvli) [Krono Remix]", "Aaron Smith", "Dancin", 2014),
+    ]
+    facts = [fact("Love Story", "taylor swift"), fact("Holiday", "green day"), fact("Dancin (Krono remix)", "aaron smith")]
+    assert world.match(facts, [0, 1, 2], tracks, set()) == [0, 2]
+    assert (facts[0]["apple"], facts[2]["apple"]) == (2, 5)
+
+
+def test_one_careless_sampler_dates_no_song():
+    song = fact("The Sound of Silence", "simon & garfunkel")
+    tracks = [track(n, "The Sound of Silence", "Simon & Garfunkel", f"Album {n}", year) for n, year in [(1, 1966), (2, 1964), (3, 1964), (4, 1920)]]
+    song["singers"] = ["simon", "garfunkel"]
+    world.match([song], [0], tracks, set())
+    assert song["shown_year"] == 1964

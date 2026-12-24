@@ -12,7 +12,7 @@ With the data in the pack, no network needed:
 
 With the network, but without the pack:
   check-apple   asks Apple about every song on the site, 200 in a call, and prints those whose title, singers, film or year do not fit
-          (about 6 minutes). "check-apple --changed" asks only about the songs of corrections.tsv, "check-apple <file>" reads answers
+          (about 6 minutes). "check-apple --changed" asks only about the songs of corrections.tsv, "--international" about the foreign ones, "check-apple <file>" reads answers
           that were kept, one JSON object of Apple's in a line. Such a file holds Apple's facts, so it never goes into the repo
 
 To make a new data set, in this order (about 2 hours, 12 GB of downloads, 16 GB of memory):
@@ -330,6 +330,8 @@ def check_apple(*words: str) -> None:
         from . import corrections
 
         wanted = [f.number for f in corrections.load()]
+    if "--international" in words:
+        wanted = [s[0] for s in body["songs"] if s[5] == "wo"]
     files = [w for w in words if not w.startswith("--")]
     answers = check.read(Path(files[0])) if files else check.ask(Apple(log), wanted, log)
     found = check.doubts(body, answers, set(wanted))

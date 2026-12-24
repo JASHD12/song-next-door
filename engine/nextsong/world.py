@@ -31,7 +31,7 @@ from .evaluate import Lesson, Split
 from .lines import json_lines
 from .rank import WORLD, Shop
 from .score import Plays, Settings
-from .search import fold
+from .search import bones, fold
 from .site import Site
 from .songs import FIRST, IDS, LAST, READ, _codes, smaller
 from .titles import HERE, LISTED, film_name, plain, singers, split_title
@@ -266,25 +266,63 @@ def _named(f: dict) -> dict:
     return f | {"singers": [n for name in f["singers"] for one in (name, new.get(name, name)) for n in singers(one)]}
 
 
+# Words that make another recording of the same song. The Matcher was made for Indian songs and does not know them all.
+_RECORDING = re.compile(
+    r"taylor.?s version|\bdemo\b|broadway|low and slow|\blive\b|acoustic|instrumental|electric version|12\W* version|anniversary (?:version|edition)"
+    r"|\d+ minute version|orchestral|a cappella|karaoke|sped up|slowed|stripped|reimagined|\bcover\b|em beihold|latino gang|high and fast|solo version|clean ver|\(italian\)"
+)
+_MIXED_BY = re.compile(r"[(\[-]([^()\[\]]*?)\b(?:re)?mix\b")
+_EVERY = re.compile(r"broadway|taylor.?s version")  # an album says this of all its songs
+
+
+def recording(title: str, album: str = "") -> frozenset[str]:
+    """What sets this recording apart: "Dancin (Krono remix)" is not the one by Paul Rincon, and a demo is not the song."""
+    text = title.lower().replace("’", "'")
+    words = {fold(w) for w in _RECORDING.findall(text) + _EVERY.findall(album.lower().replace("’", "'"))}
+    return frozenset(words | {f"mix {fold(who)}" for who in _MIXED_BY.findall(text) if fold(who)})
+
+
+def _year(matcher: Matcher, f: dict, hit: dict) -> int:
+    """The earliest year among the same recordings, as for Indian songs. But samplers from all over the world are dated
+    carelessly ("The Sound of Silence": 1920), so an early year needs two of them. world_years.tsv has what is still wrong."""
+    for title, who, year in _table("world_years.tsv"):
+        if title == f["title"] and set(singers(who)) & set(f["singers"]):
+            return int(year)
+    own = matcher.first_year(f, hit)
+    base = fold(split_title(f["title"])[0])
+    dated = Counter(t["year"] for t, title, _, who, *_ in matcher.by_bones.get(bones(base), ()) if title == base and who & set(f["singers"]))
+    if own != hit["year"] and dated[own] < 2:
+        own = min((y for y, n in dated.items() if n > 1 and y > 1900), default=hit["year"])
+    return own
+
+
 def match(facts: list[dict], some: list[int], tracks: list[dict], there: set[int], most: int = MOST) -> list[int]:
     """Gives the songs their Apple number, year and album, and returns the ones for the site. there: numbers that the site has.
 
     Only what the page shows comes from here. The scores learned from the plays and the listeners' own album names."""
-    matcher = Matcher((t for t in tracks if not str(t["id"]).startswith("artist ")), {})
+    kinds: dict[frozenset[str], list[dict]] = defaultdict(list)
+    for t in tracks:
+        if not str(t["id"]).startswith("artist "):
+            kinds[recording(t["title"], t["album"])].append(t)
+    matchers = {kind: Matcher(some_tracks, {}) for kind, some_tracks in kinds.items()}
+    by_number = {str(t["id"]): t for t in tracks}
+    by_hand = {(title, plain(who)): by_number.get(number) for title, who, number in _table("world_numbers.tsv")}
     taken, out = set(there), []
     for i in some:
         f = facts[i]
         if len(out) >= most and not asked(f):
             continue
-        hit = matcher.find(_named(f))
-        if hit is None or hit["id"] in taken:
+        matcher = matchers.get(recording(f["title"]))
+        hit = by_hand.get((f["title"], f["singers"][0])) or (matcher and matcher.find(_named(f)))
+        if matcher is None or hit is None or hit["id"] in taken:
             continue
         taken.add(hit["id"])
         out.append(i)
         movie, sure = film_name(hit["title"], hit["album"])
         fits = [n for n in dict.fromkeys([f["film"], *f.get("films", ())]) if same_film(fold(movie), fold(n))]
-        f |= {"apple": hit["id"], "explicit": hit["explicit"], "shown_year": matcher.first_year(_named(f), hit)}
+        f |= {"apple": hit["id"], "explicit": hit["explicit"], "shown_year": _year(matcher, _named(f), hit)}
         # An album that Apple does not sell the song on would only confuse: then none is shown.
+        fits.sort(key=lambda n: fold(n) != fold(movie))  # "Starboy" before "Starboy = 星聞人物"
         f |= {"shown_film": fits[0] if fits and fits[0] != split_title(f["title"])[0] else "", "shown_sure": sure}
     return out
 
