@@ -5,7 +5,10 @@ interface Player {
   loadVideoById(video: string): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   playVideo(): void;
+  pauseVideo(): void;
   getCurrentTime(): number;
+  /** -1 not begun, 0 ended, 1 plays, 2 on hold, 3 loads, 5 waits for its first start */
+  getPlayerState(): number;
   destroy(): void;
 }
 interface Api { Player: new (place: HTMLElement, options: object) => Player }
@@ -70,6 +73,18 @@ export class Video {
     if (!this.begun) return this.play(this.video);
     this.player?.seekTo(0, true);
     this.player?.playVideo(); // seekTo alone leaves a paused song paused
+  }
+
+  /** The video stays where it is, until somebody goes on: toggle() below, or the player's own button. */
+  pause(): void {
+    if (this.ready) this.player?.pauseVideo();
+  }
+
+  /** Pauses the video, or goes on with it where it was. Not after its end: that would be the same song again. */
+  toggle(): void {
+    const state = this.ready ? this.player?.getPlayerState() : undefined;
+    if (state === 1 || state === 3) this.pause();
+    else if (state) this.player?.playVideo();
   }
 
   /** How far the song is, in seconds. */
