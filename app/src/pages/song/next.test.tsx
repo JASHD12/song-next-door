@@ -14,6 +14,7 @@ import { type Card, factsOf, openLibrary, reasonText, type SongFile } from "../.
 import { FILE, type PretendApp, pretendApp, PretendSongs, PretendSwitches, ROW, show } from "../../test/pretend.tsx";
 import { PretendScreen } from "../../test/screen.ts";
 import { SONG } from "../../texts.ts";
+import { PhoneVisit } from "../../visit.ts";
 import { SongPage } from "../song.tsx";
 
 jest.mock("expo-audio", () => ({})); // its phone half is missing here, and the sound is a pretend one
@@ -201,6 +202,28 @@ it("a page that was left before its cards came has them when Back leads to it", 
   expect([title(), cards()]).toEqual(["First Song", early.cards.map(({ row }) => app.songs.kept(row).title)]);
   expect(app.clips.inSight).toEqual([1001, ...ids(app)]);
   expect(deals).toHaveBeenCalledTimes(2);
+});
+
+it("the same with the real visit: every page gets the cards of its own song, and \"Five more\" after Back moves that song to the end", async () => {
+  const { songs, store } = await phone();
+  const app = await phone({ songs, store, visit: new PhoneVisit({ songs, store, now: Date.now, random: () => 0, uuid: () => "one visit" }) });
+  const next = songs.next.bind(songs);
+  let go = () => {};
+  songs.next = (rows) => { songs.next = next; return new Promise((done) => { go = () => done(next(rows)); }); };
+  await open("/song/1001?from=search", app);
+  expect(cards()).toEqual([]);
+  await change(() => openSong("a:1007", "card"));
+  await settle();
+  const second = cards();
+  expect([title(), second.length > 0, app.visit.rows]).toEqual(["Tamil Song", true, [ROW.first, ROW.tamil]]);
+  await change(() => go());
+  await press("Back");
+  const first = cards();
+  expect([title(), first.length, first.filter((name) => second.includes(name)), app.visit.rows]).toEqual(["First Song", 5, [], [ROW.first, ROW.tamil]]);
+  await press(SONG.fiveMore);
+  expect([cards().filter((name) => first.includes(name)), app.visit.rows]).toEqual([[], [ROW.tamil, ROW.first]]);
+  expect(JSON.parse(store.setting("visit") ?? "")).toMatchObject({ songs: [1007, 1001] });
+  expect(store.opened.map(({ key }) => key)).toEqual(["a:1001", "a:1007"]);
 });
 
 it("10: a newer list with other rows: the page, its cards, their colours and votes stay, and a tap means the same song", async () => {
