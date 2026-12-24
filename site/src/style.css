@@ -548,7 +548,42 @@ main > .copies > h2 { padding: 0; }
 /* </wshare> */
 
 /* <wdecades> */
+/* "Or go back in time": a house for each language, with a painted door for each of its decades, all on one street */
+.times { display: grid; gap: var(--gap); }
+.times > li { container-type: normal; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding: .55rem var(--pad) 0; }
+.times h3 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; line-height: 1.35; }
+.times h3 > :first-child { font-weight: 700; font-size: 1.15rem; }
+.times ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: .4rem; }
+.times a { position: relative; display: block; text-decoration: none; }
+/* Its frame has round corners at the top. The link itself has none: it can be tapped up to its edges */
+.times a > span { display: grid; place-items: center; height: 3.9rem; padding-top: .5rem; border: .2rem solid var(--on-wall); border-bottom: 0; border-radius: 9rem 9rem 0 0; background: var(--foot); font: 800 1.2rem/1 var(--poster); font-stretch: 75%; white-space: nowrap; }
+/* The way to the songs of the chart. Its room is there before we know them */
+.chart { min-height: calc(3.25rem + var(--gap)); padding-top: var(--gap); }
+.chart a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.25rem; padding: .3rem var(--pad); background: var(--soft); font-weight: 700; text-decoration: none; }
+:is(.chart, .near) svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentcolor; stroke-width: 3; }
 
+/* From a list to the lists beside it. Five in a row on phones; six and more in two rows that are nearly even */
+.near ul { display: flex; flex-wrap: wrap; gap: var(--gap); padding-block: var(--gap); }
+.near li { flex: 1 1 auto; min-width: 3.75rem; }
+.near ul:has(li:nth-child(6)) > li { min-width: 4.6rem; }
+.near a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .5rem; background: var(--soft); font-weight: 600; text-align: center; text-decoration: none; }
+.near .earlier svg { transform: scaleX(-1); }
+.near .later { flex-direction: row-reverse; }
+@media (hover: hover) {
+  .times a:hover > span { background: var(--on-wall); color: var(--wall); }
+  :is(.chart, .near) a:hover { background: var(--ink); color: var(--page); }
+}
+@media (min-width: 44rem) {
+  .times { grid-template-columns: 1fr 1fr; }
+}
+/* All doors side by side: a house is as wide as its doors need */
+@media (min-width: 72rem) {
+  .times { display: flex; flex-wrap: wrap; }
+  .times > li { flex: 1 1 auto; padding-top: 1rem; }
+  .times ul { display: flex; }
+  .times ul > li { flex: 1 1 2.9rem; max-width: 5rem; }
+  .times a > span { height: 4.5rem; }
+}
 /* </wdecades> */
 
 /* <wplay> */
@@ -689,53 +724,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 /* </wrelated> */
 
 /* <wtaste> */
-/* The quiet line below the languages */
-.or { padding-inline: var(--pad); }
-.or a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
 
-/* "Start with singers you like": languages and singers are walls and houses that can be chosen, several of them */
-.taste .choose { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: var(--gap); margin-top: var(--gap); }
-.taste .choose button { position: relative; display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; min-height: 5.5rem; padding: .5rem var(--pad); border: 0; text-align: start; line-height: 1.35; }
-.taste .choose button > :first-child { font-weight: 700; font-size: 1.25rem; white-space: nowrap; }
-.taste .choose button > :nth-child(2) { font-size: .95rem; }
-.taste .houses { margin-top: var(--gap); }
-.taste .houses li { min-width: 0; }
-.taste .house { width: 100%; min-height: 8.5rem; grid-template-columns: minmax(0, 1fr) auto; border: 0; text-align: start; }
-.taste .house .facts { min-width: 0; }
-.taste .house .facts > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.taste .house .facts > :first-child { font-weight: 600; }
-/* Chosen: the wall and its writing change their colours, there is a tick, and the door of a house stands open with light behind it */
-.taste [aria-pressed="true"] { background: var(--on-wall); color: var(--wall); }
-.taste .choose [aria-pressed="true"]::after { content: ""; position: absolute; inset: .55rem .55rem auto auto; width: 1.1rem; height: 1.1rem; background: currentcolor; clip-path: polygon(17% 48%, 40% 68%, 80% 20%, 92% 31%, 41% 90%, 6% 60%); }
-.taste [aria-pressed="true"] .door { fill: var(--yellow); }
-.taste [aria-pressed="true"] .door .frame { fill: var(--wall); }
-.taste .others { display: block; width: 100%; min-height: 3.25rem; margin-top: var(--gap); border: 0; background: var(--soft); font-weight: 700; }
-.taste .others:focus-visible { outline-offset: -3px; }
-
-/* The way on. It stays in sight, so that nobody has to look for it below 24 houses */
-.onward { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: .5rem; padding: .5rem var(--pad); border-top: 3px solid var(--ink); background: var(--yellow); color: var(--on-yellow); }
-.onward p { flex: 1; line-height: 1.25; font-weight: 600; }
-.onward .button { flex: none; border-color: currentcolor; background: none; }
-.onward .ahead { min-width: 8rem; background: var(--on-yellow); color: var(--yellow); }
-.onward :focus-visible { outline-color: var(--on-yellow); }
-/* The question of keep.tsx and the dock have their place there. Then the way on waits at the end of the page */
-:root:has(.keep, .dock) .onward { position: static; }
-/* The keyboard does not lead under it */
-html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
-
-/* The mix: each song with its Like beside it */
-.liking li { display: flex; align-items: center; min-width: 0; }
-.liking .line { flex: 1; min-width: 0; padding-inline-end: .5rem; }
-.liking .line > :last-child { min-width: 0; }
-.liking li > button { flex: none; min-width: 4.25rem; min-height: 2.75rem; margin-inline-end: var(--pad); padding: 0 .5rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
-.liking [aria-pressed="true"] { background: var(--ink); color: var(--page); }
-@media (min-width: 72rem) {
-  .taste .choose { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
-  .taste .choose button { min-height: 7rem; }
-  .taste .choose button > :first-child { font-size: 1.75rem; }
-  .taste .house { grid-template-columns: minmax(0, 1fr); }
-  .onward { gap: .75rem; }
-}
 /* </wtaste> */
 
 /* <wresume> */
