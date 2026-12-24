@@ -46,7 +46,9 @@ it("both descriptions say the same, with the languages of the app and measured n
   expect(said).toContain(`${(plays / 1e6).toFixed(1)} million plays by ${listeners.toLocaleString("en-US")} people`);
   // No other number may come in without a place that proves it: 180 days is in worker/src/chart.ts
   expect(said.match(/\d[\d.,]*/g)?.map((number) => number.replace(/[.,]$/, ""))).toEqual([(plays / 1e6).toFixed(1), listeners.toLocaleString("en-US"), "180"]);
-  expect(text("worker/src/chart.ts")).toContain("KEEP_EVENTS = 180 * DAY");
+  const server = text("worker/src/chart.ts");
+  expect(server).toContain("KEEP_TAPS = 180 * DAY");
+  expect(server).toContain('"DELETE FROM events WHERE at < ?").bind(now - KEEP_TAPS)');
 });
 
 it("the notes for Apple name everything that the website can change", () => {

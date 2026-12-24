@@ -343,7 +343,7 @@ export const ABOUT = {
   noClip: "Open the full song in the music app you already use.",
   free: "It is free, without login or adverts. Every song is a painted house, and songs from the same film have the same colour.",
   songs: "Where the songs come from",
-  known: "The app knows 12,000 songs, the best known among the members of ListenBrainz. Titles, films and years come from open data and from Apple. Many songs are still missing.",
+  known: "The app knows 12,634 songs: the 12,000 best known among the members of ListenBrainz, and 634 more in languages that had few. Titles, films and years come from open data and from Apple. Many songs are still missing.",
   /** Only if our website has an address */
   chart: "New songs of Apple's India chart come along every day.",
   /** Only while the player is on */

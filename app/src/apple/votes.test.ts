@@ -4,7 +4,19 @@ import type { Vote } from "../contracts.ts";
 import { type PretendApp, pretendApp } from "../test/pretend.tsx";
 import { PhoneVotes } from "./votes.ts";
 
-const { readEvent } = require("../../../worker/src/event.ts") as { readEvent(body: ArrayBuffer): Record<string, unknown> | null };
+const { saveEvent } = require("../../../worker/src/event.ts") as { saveEvent(request: Request, env: unknown): Promise<Response> };
+/** What the server answers to this body, and the row that it saves: each column of its order to the database with its value */
+async function served(body: string): Promise<{ status: number; rows: Record<string, unknown>[] }> {
+  const rows: Record<string, unknown>[] = [];
+  const always = { limit: async () => ({ success: true }) };
+  const prepare = (sql: string) => {
+    const columns = /^INSERT OR IGNORE INTO events \(([a-z_, ]+)\) VALUES/.exec(sql)?.[1]?.split(", ") ?? [];
+    return { bind: (...values: unknown[]) => ({ run: async () => { expect(values).toHaveLength(columns.length); rows.push(Object.fromEntries(columns.map((column, i) => [column, values[i]]))); } }) };
+  };
+  const request = new Request("https://site.example/api/event", { method: "POST", body, headers: { "content-length": String(new TextEncoder().encode(body).length) } });
+  const { status } = await saveEvent(request, { DB: { prepare }, PER_ADDRESS: always, PER_TAB: always });
+  return { status, rows };
+}
 const SID = "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed";
 const vote: Vote = { kind: "like", from: 0, to: 3, card: 2, src: "engine", real: true };
 
@@ -30,7 +42,7 @@ it("32: without an answer, or with a no, nothing is ever sent", () => {
   expect(post).not.toHaveBeenCalled();
 });
 
-it("32: with a yes, the body is the website's, and the server takes every kind of it", () => {
+it("32: with a yes, the body is the website's, and the server takes every kind of it", async () => {
   say("yes");
   for (const kind of ["like", "skip", "clip", "open"] as const) {
     for (const src of ["engine", "new", "popular"] as const) {
@@ -41,9 +53,12 @@ it("32: with a yes, the body is the website's, and the server takes every kind o
       expect(headers).toMatchObject({ "content-type": "application/json" });
       const right = { sid: SID, kind, from: 1001, to: 1004, card: 2, src, version: "0123456789" };
       expect(JSON.parse(String(body))).toEqual(right);
-      expect(readEvent(new TextEncoder().encode(String(body)).buffer as ArrayBuffer)).toEqual(right);
+      const { from, to, ...rest } = right;
+      expect(await served(String(body))).toEqual({ status: 204, rows: [{ ...rest, from_id: from, to_id: to, at: Date.now() }] });
     }
   }
+  // It is the real check: a body that is not right is refused, and nothing of it is saved
+  expect(await served(JSON.stringify({ sid: SID, kind: "love", from: 1001, to: 1004, card: 2, src: "engine", version: "0123456789" }))).toEqual({ status: 400, rows: [] });
 });
 
 it("32: a no that comes later counts at once", () => {

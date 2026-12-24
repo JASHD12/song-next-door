@@ -26,7 +26,7 @@ HOW TO TRY IT
 6. "Open the full song" opens the music app chosen in step 1, or its website, with a search for this song.
 
 WHAT THE APP DOES ITSELF
-The app is native and shows no web pages. Its search over 12,000 songs runs on the phone, forgives spelling and reads Hindi letters. The next songs come from our own work on 6.6 million plays that 2,382 people share in public through ListenBrainz (open data, CC0). Without a connection, the phone works out the next songs by itself. The library has liked songs, playlists and history, and can be saved as a file and restored. No other app is needed for any of this.
+The app is native and shows no web pages. Its search over 12,634 songs runs on the phone, forgives spelling and reads Hindi letters. The next songs come from our own work on 6.6 million plays that 2,382 people share in public through ListenBrainz (open data, CC0). Without a connection, the phone works out the next songs by itself. The library has liked songs, playlists and history, and can be saved as a file and restored. No other app is needed for any of this.
 
 WHAT PLAYS IN IT
 Nothing in this version. The app contains no songs, covers, photos or lyrics. Names of songs, films and singers come from open data (ListenBrainz, MusicBrainz, Wikidata, all CC0), from Apple's Search API and from Apple's India chart feed.

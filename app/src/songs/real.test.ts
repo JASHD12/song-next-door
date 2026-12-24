@@ -1,4 +1,4 @@
-// The real 12,000 songs of the app, opened once for this file. Test 7 of section 13 of HANDOVER-APP.md, as far as it is not about drawing.
+// The real songs of the app, opened once for this file. Test 7 of section 13 of HANDOVER-APP.md, as far as it is not about drawing.
 import { beforeAll, expect, it } from "@jest/globals";
 import type { Store } from "../contracts.ts";
 import { listOf, picks } from "../shared.ts";

@@ -14,7 +14,7 @@ Google's own rules are at the end, each with its address and the day we read it.
 | 2 | **The switch on our website** (`/app.json`). Google forbids features "that are designed to be activated remotely" if they are not documented [3]. | Switching clips **off** is fine at any time. Clips come **on** only in a new version, whose texts and answers name them (part 7). **To settle before the first upload:** as the app is built now, one line on the website would switch clips on in every build that is out, also in those that were reviewed without them. An agent should make clips a part of the build, as the player is (`extra` in `app/app.config.ts`). Then version 1 cannot show them at all, and the switch only takes away. |
 | 3 | **The test group.** Without 12 people who stay in the test for 14 days in a row, there is no launch [4]. | Ask 15 to 20 people. See `release.md`. |
 | 4 | **The age.** India's privacy law calls everybody under 18 a child. No rule of Google's says which age fits an app like ours. | We take the careful answer, "18 and over". The owner decides, best with the lawyer. |
-| 5 | **Rough words.** 752 of our 12,000 songs carry Apple's mark "Explicit", and some titles speak of drink. The app shows only names, no words of songs. | Say so in the rating form (part 5). Never pick such a song for a picture. |
+| 5 | **Rough words.** 757 of our 12,634 songs carry Apple's mark "Explicit", and some titles speak of drink. The app shows only names, no words of songs. | Say so in the rating form (part 5). Never pick such a song for a picture. |
 | 6 | **The name.** Nobody has searched for "Song Next Door" in the store or in the trademark register. | Owner: search both before the first upload (`docs/OWNER.md`, section 3). A spare name is "Song After This". |
 | 7 | **Names of singers.** Google writes: "Don't use a celebrity's name … without permission" [5]. In the texts below there is none. In real pictures of the app, names of singers can be seen. | We think that this is fine, because the app is about their songs. It is our reading. `pictures.md` has pictures with few names, in case Google objects. |
 | 8 | **The questions of the rating form** can only be seen with an account. | Part 5 has the facts for every subject. The owner chooses the answer that fits the wording. |
@@ -83,7 +83,7 @@ Where the full song plays
 Not in this app. "Open the full song" takes you to the music app that you choose, or to its website. That app decides which songs play there, and it may ask for an account or a plan of its own.
 
 Languages
-Hindi, Tamil, Punjabi, Telugu, Malayalam, Urdu, Bengali, English, Haryanvi, Kannada and Marathi. Hindi, Punjabi and Tamil are strong. The others have fewer listeners behind them, so their picks are weaker.
+Hindi, Tamil, Punjabi, Telugu, Malayalam, Urdu, Bengali, Kannada, Haryanvi, Marathi and English. Hindi, Punjabi and Tamil are strong. The others have fewer listeners behind them, so their picks are weaker.
 
 Private
 • No account, no adverts, no tracking.
@@ -98,7 +98,7 @@ Song Next Door is an independent project. It is not connected with any music ser
 | In the text | Proof |
 |---|---|
 | Five songs, each with its reason | `HANDOVER-APP.md`, section 7.1. The words come from `reasonText` in `site/src/words.ts`, test 14 |
-| English or Hindi letters, small mistakes | `site/src/fold.ts`, `site/src/search.ts`. 655 examples in `check/search.json`, tests 1 and 7 |
+| English or Hindi letters, small mistakes | `site/src/fold.ts`, `site/src/search.ts`. 652 examples in `check/search.json`, tests 1 and 7 |
 | Next songs follow Like and Skip | `HANDOVER-APP.md`, sections 6.6 and 7.2, test 13 |
 | Lists of films, singers, languages | Section 7.1, test 12. The eleven languages are `LANGUAGES` in `app/src/data.ts` |
 | Songs of an India chart | Section 6.5, test 17. **Only once the website is online** and its address stands in `app/src/settings.ts` |
@@ -109,7 +109,7 @@ Song Next Door is an independent project. It is not connected with any music ser
 | How it picks, strong and weaker languages | The website's About page, `site/about.html` |
 | Opens another app or its website | Section 7.6, test 34 |
 | No account, no adverts, no tracking | Section 2, rule 6. `app/src/rules.test.ts` fails if a new package or permission comes in |
-| Asks first, 180 days | Section 7.5, test 32. `worker/src/chart.ts` deletes older rows every day (`KEEP_EVENTS`) |
+| Asks first, 180 days | Section 7.5, test 32. `worker/src/chart.ts` deletes older rows every day (`KEEP_TAPS`) |
 
 **Not in the text, on purpose:** how good the picks are, because we have no numbers from real users of the app. The words "free", "best", "new" or "top" in the name and the short description, because Google does not want them there [5]. The names of music services. "All songs". The number of our songs, because `HANDOVER-APP.md` allows only numbers from `docs/results.json`.
 
@@ -169,14 +169,14 @@ Monitor and improve > Policy and programs > **App content** [9]. All of them mus
 
 App content > **Content rating** > Start [14]. It asks for an email address: use the project's mailbox. Then for a category: it is not a game and not a social or messaging app, so take the one for all other apps. An office that works for many countries (IARC) gives the rating at once. For India it is its general rating.
 
-**The facts for every subject.** Counted on 24 December 2026 in `site/public/data/bd153cd3b3/songs.json`, 12,000 songs. The app shows names of songs, films and singers. It shows no words of songs, no videos and no photos.
+**The facts for every subject.** Counted on 24 December 2026 in `site/public/data/3895d7bb42/songs.json`, 12,634 songs. The app shows names of songs, films and singers. It shows no words of songs, no videos and no photos.
 
 | Subject | Fact | Answer that fits |
 |---|---|---|
-| Bad language | The word "Explicit" stands beside 752 songs (6.3%). About 40 titles have a rough word in them. | Yes, but rare and mild: only in titles |
-| Alcohol, tobacco, drugs | About 79 titles (0.7%) name a drink, smoking or a drug, such as "3 Peg". | Yes, named only. Nothing is shown, sold or praised |
-| Sex | About 43 titles (0.4%) are suggestive. No pictures. | Suggestive words only, rare |
-| Violence, weapons | About 27 titles (0.2%) name a weapon or a fight. | Named only, rare |
+| Bad language | The word "Explicit" stands beside 757 songs (6.0%). About 40 titles have a rough word in them. | Yes, but rare and mild: only in titles |
+| Alcohol, tobacco, drugs | About 83 titles (0.7%) name a drink, smoking or a drug, such as "3 Peg". | Yes, named only. Nothing is shown, sold or praised |
+| Sex | About 45 titles (0.4%) are suggestive. No pictures. | Suggestive words only, rare |
+| Violence, weapons | About 35 titles (0.3%) name a weapon or a fight. One is called "Bin Laden". | Named only, rare |
 | Fear | None. | No |
 | Gambling, also with play money | None. | No |
 | Do users meet, chat or share content with each other? | No. Sharing opens the phone's own share window. | No |
@@ -186,7 +186,7 @@ App content > **Content rating** > Start [14]. It asks for an email address: use
 | Is there content that is not in the package, but loaded later? | Yes: newer song lists and chart songs, again names only. With clips on, also clips and covers. | Yes |
 | Is it news or education? | No. | No |
 
-We could not see the exact questions. The counts come from a search for words and have a few wrong hits, so say "about". Be honest rather than hopeful: a wrong answer can remove the app, a higher rating cannot. **Do the form again** if clips are switched on or artist songs come.
+We could not see the exact questions. The counts come from a search for words in the first 12,000 titles, and from reading the 634 titles that came later. They have a few wrong hits, so say "about". Be honest rather than hopeful: a wrong answer can remove the app, a higher rating cannot. **Do the form again** if clips are switched on or artist songs come.
 
 ---
 
@@ -220,7 +220,7 @@ Google shows a sign for deletion also to apps that delete by themselves within 9
 |---|---|---|
 | In-app search history | What is typed never leaves the phone. | `HANDOVER-APP.md`, section 7.2 |
 | Device or other IDs | The random number `sid` belongs to one visit, is new at every start and is never stored on the phone. Google does not count a number that belongs to one event in the app and not to a device. | Section 7.5, test 32 |
-| Approximate location | Our server sees the internet address, as every website does, but never works out a place from it and never stores it. | `worker/src/event.ts` |
+| Approximate location | Our server sees the internet address, as every website does, but never works out a place from it and never stores it. | `worker/src/tap.ts` |
 | Files and docs | "Save my library" makes a file, and the listener alone decides where it goes. | Section 5 |
 | Crash logs, Diagnostics | No package for that is in the app. What Google's own system reports to us is not our collection. | `app/package.json` |
 

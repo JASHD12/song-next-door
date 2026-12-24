@@ -141,7 +141,7 @@ it("strange titles are shown in full: 300 letters, page code, Tamil letters", as
   for (const text of [long, code, tamil, `Songs by ${code}`]) expect(screen.getByText(text).props["numberOfLines"]).toBeUndefined();
 });
 
-describe("with the 12,000 songs", () => {
+describe("with the real songs", () => {
   let real: Library;
   beforeAll(async () => { real = await openLibrary(builtIn()); }, 60_000);
 

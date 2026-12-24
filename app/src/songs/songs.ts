@@ -2,7 +2,7 @@
 // Nothing here ever fails for the listener: without the site or the cache folder there is the built-in list, and clues in place of the lists of next songs.
 import type { Disk, Found, Kept, Key, Songs, Store } from "../contracts.ts";
 import { BUILT_IN, builtIn, MADE } from "../data.ts";
-import { addChart, type ChartSong, factsOf, fromClues, type Library, type Next, openLibrary, type SongFile } from "../shared.ts";
+import { addChart, type ChartSong, type Factors, factsOf, fromClues, type Library, type Next, openLibrary, type SongFile } from "../shared.ts";
 import { Names } from "./names.ts";
 
 export interface SongsNeeds { store: Store; disk: Disk; /** "" for none */ site: string; fetch: typeof fetch; now: () => number; rest: () => Promise<void> }
@@ -18,7 +18,7 @@ const PATIENCE = 5 * SECOND;
 const CHART_PATIENCE = 3 * SECOND;
 /** If the site has not answered by then, the chart songs of the last answer come first */
 const SOON = 1.5 * SECOND;
-/** The phone itself would wait for ever. SMALL: any answer but songs.json, which has 860 KB */
+/** The phone itself would wait for ever. SMALL: any answer but songs.json, which has 910 KB */
 const SMALL = 20 * SECOND;
 const LARGE = 300 * SECOND;
 const CHART_AGAIN = 6 * HOUR;
@@ -62,6 +62,12 @@ function parsed(text: string | null | undefined): unknown {
   }
 }
 
+/** The learned clues for chart songs. Older lists have none, and a newer one may write them in another way */
+function areClues(clues: unknown): clues is Factors {
+  const { language, years, no_year } = Object(clues) as Partial<Factors>;
+  return Array.isArray(years) && years.length > 0 && [language, no_year, ...years].every((part) => Number.isFinite(part) && (part as number) > 0);
+}
+
 /** A whole and usable song list of this version, or null. Checked so far that nothing that uses it can stumble */
 function listIn(text: string | null, version: string): SongFile | null {
   const file = parsed(text) as SongFile | null;
@@ -70,6 +76,7 @@ function listIn(text: string | null, version: string): SongFile | null {
     const { films, singers } = file;
     const good = films.every(([name]) => typeof name === "string") && singers.every((name) => typeof name === "string") && file.songs.every(([id, title, film, who, year, language]) =>
       Number.isSafeInteger(id) && typeof title === "string" && (film === -1 || films[film]) && who.every((singer) => singers[singer] !== undefined) && Number.isInteger(year) && typeof language === "string");
+    if (!areClues(file.clues)) delete file.clues; // without them the songs work as well as ever
     return good ? file : null;
   } catch {
     return null; // a row that is no row, for example

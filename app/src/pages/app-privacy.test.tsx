@@ -67,16 +67,28 @@ it("names everything that the server stores of a vote, and the days until it is 
   expect(read("worker/src/event.ts")).toContain('const KINDS = ["like", "skip", "clip", "open"];');
   expect(said).toContain("when you like or skip a pick on the page of a song, play its clip or open it");
 
-  const days = Number(/const KEEP_EVENTS = (\d+) \* DAY/.exec(read("worker/src/chart.ts"))?.[1]);
+  // The server deletes the votes after the days that are written there
+  const [, limit = ""] = /DELETE FROM events WHERE at < \?"\)\.bind\(now - (\w+)\)/.exec(read("worker/src/chart.ts")) ?? [];
+  const days = Number(new RegExp(`const ${limit} = (\\d+) \\* DAY`).exec(read("worker/src/chart.ts"))?.[1]);
+  expect(days).toBeGreaterThan(0);
   expect(said.match(/after \d+ days/g)).toEqual([`after ${days} days`, "after 30 days", `after ${days} days`]);
 });
 
 it("our server keeps no log of calls, and no internet address", () => {
   expect(read("wrangler.jsonc")).toMatch(/"invocation_logs": false/);
   // The address is the key of a counter, and goes nowhere else
-  const uses = ["index.ts", "event.ts", "chart.ts", "body.ts", "reply.ts"].flatMap((file) => read("worker/src", file).match(/^.*cf-connecting-ip.*$/gm) ?? []);
-  expect(uses.length).toBeGreaterThan(0);
-  expect(read("worker/src/event.ts").match(/\baddress\b(?=[ })])/g)?.length).toBeLessThanOrEqual(3);
+  const code = (file: string) => read("worker/src", file).replace(/\/\*[^]*?\*\/|(^|\s)\/\/.*$/gm, "");
+  const files = readdirSync(path.join(website, "worker/src"), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".ts"));
+  const naming = (what: RegExp) => files.flatMap((file) => (code(file).match(what) ?? []).map((line) => `${file}: ${line.trim()}`));
+  expect(naming(/^.*(cf-connecting-ip|x-forwarded-for|x-real-ip|request\.cf\b).*$/gim)).toEqual(['tap.ts: const address = request.headers.get("cf-connecting-ip") ?? "none";']);
+  const [, saving = ""] = code("tap.ts").split("export async function saveTap");
+  expect(saving.match(/^.*\baddress\b.*$/gm)?.map((line) => line.trim())).toEqual([
+    'const address = request.headers.get("cf-connecting-ip") ?? "none";',
+    'if (!(await env.PER_ADDRESS.limit({ key: homeOf(address) })).success) return json({ error: "busy" }, 429);',
+  ]);
+  // What saves a tap gets the checked tap alone, and the log only the name of the tap and the reason
+  expect(saving).toContain("await save(tap).run();");
+  expect(naming(/^.*console\..*$/gm).filter((line) => /address|request|tap\b(?!\.ts)/.test(line))).toEqual([]);
   expect(said).toContain("We do not store it.");
 });
 
@@ -90,6 +102,8 @@ it("knows every place in the app that calls somebody", () => {
   const artists = ["player/artists.ts", "player/phone-sound.ts"];
   expect(files.filter((file) => /\bfetch\b|XMLHttpRequest|WebSocket|sendBeacon/.test(code(file))).sort()).toEqual([...ours, ...apples, ...artists, "apple/tools.ts", "start.ts"].sort());
   expect(said).toContain("For this app, these are two:");
+  // Our server also takes notes about wrong videos. Only the website sends them, so this text need not name them
+  expect(files.filter((file) => /api\/wrong|sendWrong/.test(code(file)))).toEqual([]);
   // Artist songs come from an address of their own. Before it is set in step 6, this text must name it, and what is sent about plays
   expect(SONGS).toBe("");
 });

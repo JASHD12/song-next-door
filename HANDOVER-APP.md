@@ -12,7 +12,7 @@ Prepared 24 December 2026, for Android first and iPhone second. Read `HANDOVER.m
 
 Build a free app for people who like Indian songs. It feels like a full music app: search, playlists, likes, a player, picks for you. Two kinds of songs are in it, and they are never mixed up:
 
-- **Listed songs:** the 12,000 film and pop songs of the website, plus Apple's chart songs. The app plays Apple's 30-second clip after a tap. The full song opens in the music app that the listener already uses.
+- **Listed songs:** the 12,634 film and pop songs of the website, plus Apple's chart songs. The app plays Apple's 30-second clip after a tap. The full song opens in the music app that the listener already uses.
 - **Artist songs:** full songs from artists who gave us written permission. Only these play in full inside the app, with the screen off too.
 
 No login, no adverts, no payment.
@@ -123,7 +123,7 @@ app/
 |---|---|
 | The website's files in an Expo app, with TypeScript set to strict | No change needed |
 | Building the code for Android and iPhone (`expo export`) | Works: 3.7 MB each, with the song list and the navigation |
-| All 1,112 examples of `check/` in the app's own tests | No wrong answer |
+| All 1,109 examples of `check/` in the app's own tests | No wrong answer |
 | The same on an older version (0.12, from 2022) of Hermes, the phone's JavaScript engine | No wrong answer. The newest Hermes compiled the same code, but could not run here |
 | The self-check page's code, in tests | "0 wrong". A normal build leaves it out: 3.7 MB, against 5.9 MB for a test build |
 | A database for tests, on the SQLite that Node brings along | Works |
@@ -712,7 +712,7 @@ Maestro needs Java 17. Install a fixed version, not the newest. The flow of step
 2. J: `BUILT_IN` equals `version.json`, and `LANGUAGES` what `buttonLanguages` gives. Name, line, contact, address and examples in the app equal those in `site/src/settings.ts`.
 3. J and E: `npx expo config --type introspect --json` asks for no permission outside section 4.4. The finished APK shows the whole list (`aapt2 dump permissions`), because packages add their own. `package.json` holds only packages from a list in the test, so that nobody adds one unseen.
 4. J: `assets/apple-music-badge.svg` is byte for byte the website's file. In `src/`, only `shared.ts`, `data.ts` and tests read files outside `app/`.
-5. E: the app starts on Android and iPhone, and the self-check page ends with "0 wrong of 1112". J: the same code gives 0 wrong.
+5. E: the app starts on Android and iPhone, and the self-check page ends with "0 wrong of 1109". J: the same code gives 0 wrong.
 6. H: the numbers of a cheap phone.
 
 **Step 2**
@@ -852,8 +852,9 @@ const read = (name) => JSON.parse(readFileSync(path.join(root, name), "utf8"));
 const { version } = read("site/public/data/version.json");
 const data = `site/public/data/${version}`;
 const songs = read(`${data}/songs.json`);
-// The same as buttonLanguages in words.ts, which Node cannot load by itself. A test compares them.
-const languages = Object.entries(songs.languages).filter(([code]) => code && songs.songs.filter((song) => song[5] === code).length >= 20);
+// The same as NOT_JUDGED and buttonLanguages in words.ts, which Node cannot load by itself. A test compares them.
+const NOT_JUDGED = ["bh", "gu"];
+const languages = Object.entries(songs.languages).filter(([code]) => code && !NOT_JUDGED.includes(code) && songs.songs.filter((song) => song[5] === code).length >= 20);
 
 writeFileSync(path.join(import.meta.dirname, "../src/data.ts"), `// Written by tools/data.mjs. Do not change it by hand.
 import type { SongFile } from "./shared.ts";

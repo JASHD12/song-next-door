@@ -366,6 +366,30 @@ it("the chart is asked for once per start and again after six hours, also by two
   expect([site.times("/api/new"), songs.rowOf("a:9001"), songs.rowOf("a:9002")]).toEqual([2, SONGS, SONGS + 1]);
 });
 
+it("a list with learned clues, one without them as older ones are, and one whose clues nobody can read", async () => {
+  const clues = { language: 4000, years: [3000, 2000, 10], no_year: 500 };
+  const first = async (made: Partial<Record<keyof SongFile, unknown>>) => {
+    const site = new PretendSite({ ...list(NEW, "2027-01-10"), ...made } as SongFile, [chart(1, { credit: "Singer 1", year: 2001 })]);
+    const { start, settings } = phone(site);
+    await opened(start()); // loads the list
+    await pass();
+    expect(settings.get("list")).toBe(known(NEW, "2027-01-10"));
+    const songs = await opened(start()); // and this start uses it
+    await pass();
+    const row = songs.rowOf("a:9001") ?? -1;
+    expect([songs.version, row, cards(songs, row).length]).toEqual([NEW, SONGS, 5]);
+    return { clues: songs.lib?.shop.clues, next: songs.lib?.shop.next.get(row) };
+  };
+  const without = await first({});
+  expect(without.clues).toBeUndefined();
+  const learned = await first({ clues });
+  expect(learned.clues).toEqual(clues);
+  expect(learned.next).not.toEqual(without.next);
+  for (const wrong of [null, 5, "x", [], {}, { ...clues, years: [] }, { ...clues, years: [1, "2"] }, { ...clues, years: { 0: 1 } }, { language: 1, years: [1] }, { ...clues, no_year: -1 }]) {
+    expect(await first({ clues: wrong })).toEqual(without);
+  }
+});
+
 it("a watcher that ends in the middle, itself or another one", async () => {
   const songs = phone(new PretendSite(mockOwn, [chart(1)])).start();
   const heard: string[] = [];

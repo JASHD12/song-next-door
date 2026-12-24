@@ -3,7 +3,7 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { Kept, Key } from "../contracts.ts";
 
-/** Bytes of a file that we read or write at most. All our 12,000 songs, each of them liked, make 2 MB */
+/** Bytes of a file that we read or write at most. All our 12,634 songs, each of them liked, make 2 MB */
 export const MOST = 5_000_000;
 const SONGS = 20_000;
 const PLAYLISTS = 500;

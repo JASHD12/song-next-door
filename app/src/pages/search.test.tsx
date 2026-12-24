@@ -47,7 +47,7 @@ beforeEach(() => { for (const mock of [focus, scrollTo, announce]) mock.mockClea
 const open = async (address = "/search", app?: PretendApp) => show(<SearchPage />, address, app);
 const appWith = async (file: SongFile) => pretendApp({ songs: new PretendSongs(await openLibrary(file)) } as Partial<App>);
 
-describe("with the 12,000 songs, as the app opens them", () => {
+describe("with the real songs, as the app opens them", () => {
   const store = { setting: () => undefined, set: async () => {} } as unknown as Store;
   const phone = () => new PhoneSongs({ store, disk: new PretendDisk(), site: "", fetch: async () => { throw new Error("no website here"); }, now: Date.now, rest: async () => {} });
   const real = phone();
