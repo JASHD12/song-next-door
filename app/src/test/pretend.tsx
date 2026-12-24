@@ -181,6 +181,8 @@ export class PretendClips extends Told implements Clips {
   waiting = false;
   /** Every want(ids), in order */
   wanted: number[][] = [];
+  /** What the page in sight wants. [] once it has lost sight */
+  inSight: number[] = [];
   constructor(private readonly switches: Switches) { super(); }
 
   track(id: number): Track | undefined {
@@ -188,7 +190,12 @@ export class PretendClips extends Told implements Clips {
     return { link: `https://music.apple.com/in/song/${id}`, cover: `https://is1-ssl.mzstatic.com/${id}/100x100bb.jpg`, clip: `https://audio-ssl.itunes.apple.com/${id}.m4a` };
   }
   answered(id: number) { return this.wanted.flat().includes(id); }
-  want(ids: number[]) { this.wanted.push(ids); this.tell(); }
+  want(ids: number[]) {
+    this.wanted.push(ids);
+    this.inSight = ids;
+    this.tell();
+    return () => { if (this.inSight === ids) this.inSight = []; };
+  }
   start(id: number) { this.playing = id; this.tell(); }
   stop() { this.playing = 0; this.tell(); }
 }
@@ -274,7 +281,7 @@ export async function pretendApp(changes: Partial<App> = {}): Promise<PretendApp
   return { ...made, ...changes } as PretendApp; // a part that a test brings along is of its own kind, and the test knows which
 }
 
-const PAGES = ["index", "search", "library", "liked", "history", "settings", "playlist/[id]", "song/[id]", "artist-song/[id]", "list", "player", "welcome"];
+const PAGES = ["index", "search", "library", "liked", "history", "settings", "about", "app-privacy", "licences", "playlist/[id]", "song/[id]", "artist-song/[id]", "list", "player", "welcome"];
 const Empty = () => null;
 
 /**
