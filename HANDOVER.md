@@ -4,7 +4,7 @@ Prepared 23 December 2026, changed on 24 December 2026: new look, a page for eve
 
 **Status.** Everything is built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip. The website is not online: there is no Cloudflare account or web address yet. **Next, the owner follows `docs/OWNER.md`.** An agent is needed only for changes, for fresh data, or if something goes wrong at launch.
 
-**New on 24 December 2026.** The owner wants better picks with the help of ML, still free. The plan, with its open steps, is `docs/ML-PLAN.md`. None of it is built. The launch does not wait for it.
+**New on 24 December 2026.** The owner wants better picks with the help of ML, still free. The plan, with its open steps, is `docs/ML-PLAN.md`. Built so far: learned clues for chart songs and 634 more songs for thin languages. The gain is small, and most other ideas did not help (`docs/RESULTS.md`). The launch does not wait for the rest.
 
 **Start here:** read this file and `AGENTS.md`, then run the two commands in section 4.
 
@@ -106,7 +106,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `check/*.json` | Fixed examples: typed text → songs, visits → picks | Final. Never edit by hand |
 | `site/src/fold.ts`, `search.ts`, `rank.ts`, `incoming.ts`, `library.ts`, `types.ts` | Search and ranking in the browser | Final. `site/test/check.spec.ts` proves they equal the engine |
 | `site/src/settings.ts` | Name, switches, example songs, contact | Add to it, keep the names |
-| `site/index.html`, `site/src/draw.tsx`, `tools/song-pages.ts` | The empty page, and the build step that draws the start page and 12,000 song pages with the same code as the browser. About 6 seconds | Built. Browser test 3d compares what the build drew with what the script begins with |
+| `site/index.html`, `site/src/draw.tsx`, `tools/song-pages.ts` | The empty page, and the build step that draws the start page and 12,634 song pages with the same code as the browser. About 6 seconds | Built. Browser test 3d compares what the build drew with what the script begins with |
 | `site/src/page.ts`, `memory.ts`, `files.ts`, `events.ts` | What is on the page and what a tap does; the visit; loading; telling the server about taps | Built |
 | `site/src/address.ts`, `lists.ts`, `lost.ts` | The addresses of songs and lists; the lists; the way from an old address of a song to today's | Built |
 | `site/src/sign.ts`, `wall.ts` | How large and wide a title is painted; the colour of its wall | Built |
@@ -132,6 +132,8 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 
 "Final" means: change it only for a real bug, with a test that fails first, or for a step of `docs/ML-PLAN.md`, whose section 3 names the files it may change. If you change `engine/`, export again with `make -C engine site`.
 
+**Take care with a new export.** `make -C engine site` makes the whole site from `data/`. A rebuilt `data/` never has exactly the same songs, because Apple's answers change: on 24 December 2026 it lacked 295 songs of the site, among them "Softly" from the start page. To add songs without moving any, use `python -m nextsong add` in `engine/`. It works on files that have no `clues` yet, so for a second time it needs a small change (`extend.py`).
+
 `npm run dev` builds the site and starts it with a local database at http://localhost:8787. Wrangler prints an advert for a tool called `cf`; ignore it.
 
 ---
@@ -141,7 +143,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 `site/src/types.ts` has the exact types.
 
 - **`/data/version.json`** → `{"version": "…"}`. Browsers keep it for five minutes. Everything else sits under `/data/<version>/` and never changes, so a page never mixes two versions. The engine keeps the version before the newest one for visitors who still have it open.
-- **`/data/<version>/songs.json`** (859 KB, 358 KB compressed): 12,000 songs, 6,252 films and albums, 4,527 singers, 15 languages. Films and singers are lists; each song points to places in them. Year 0 means unknown. Language `""` means "Other".
+- **`/data/<version>/songs.json`** (910 KB, 378 KB compressed): 12,634 songs, 6,695 films and albums, 4,803 singers. The first 12,000 are the best known; the 634 behind them belong to languages that have few. `clues` holds the learned factors for chart songs, in thousandths. Films and singers are lists; each song points to places in them. Year 0 means unknown. Language `""` means "Other".
 - **`/data/<version>/next/<n>.json`** (about 25 KB compressed), where n is the Apple song number modulo 256: the 100 best next songs of each song, as `[row, score, reason]`.
 
 ---
@@ -170,6 +172,7 @@ five(lib.shop, visit, skipped, shown, Math.random()); // the five cards
 **How it picks,** so that you can explain it on the About page:
 - It learned from 6.6 million plays by 2,382 members of [ListenBrainz](https://listenbrainz.org), who share their listening history publicly.
 - Two songs are close if many different people play them within five songs of each other. One person counts at most twice for a pair.
+- Songs from the chart have no plays yet. Their picks start from film, singers and language; then a small learned table raises songs in the same language and from about the same years (`engine/nextsong/chart.py`).
 - Clues from the song itself fill the gaps: same film, shared singers, same language. The fewer listeners a song has, the more the clues count.
 - "Often played with" is only said when at least three different listeners did it, and "Fans of … also play …" only when at least five play both.
 - The last five songs of the visit count, the newest most.
@@ -408,7 +411,7 @@ They are in `e2e/run.cjs`. After a build, `E2E_ONLY=3,4b npm run e2e` runs only 
 22. Songs from one film share a colour, songs from two films never do, and a house keeps its colour when it is entered.
 23. Nothing lies over a button or a link.
 24. Nothing moves by itself, and nothing turns for people who ask for less movement.
-25. All 12,000 songs have a page with the right title for sharing.
+25. All songs have a page with the right title for sharing.
 
 With a letter: 2b lists of languages and Back, 2c lists of films and singers, 3b a song page before the songs are loaded, 3c the same when loading fails, 3d what the build drew equals what the script begins with, 4b "Share", 11b nothing moves when Apple answers, 11c covers when Apple drops the sharper ones, 16b an address without https, 17b our own server down, 17c a search before the chart songs have come, 18b About and Privacy.
 
