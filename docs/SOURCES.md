@@ -36,6 +36,17 @@ Checked on 23 December 2026: Apple knew all 199 songs we asked for, each with a 
 | Database: 100,000 rows written and 5 million read a day on the free plan | [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) |
 | Limits per address and per page load | [Rate limit setting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) |
 
+| Files: 20,000 for each version on the free plan. The site has about 12,300 | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) |
+| Cloudflare builds from GitHub: 3,000 minutes a month on the free plan | [Limits of builds](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) |
+
+## What shaped the pages
+
+| Fact | Source |
+|---|---|
+| Most common phone screen in India: 360 × 800 pixels, 15.4% | [StatCounter](https://gs.statcounter.com/screen-resolution-stats/mobile/india) |
+| Used for music in India: YouTube 32%, Spotify 31%, Amazon Music 17%, JioSaavn 16%, Gaana 11%, Apple Music 8% (15,373 people) | [EY and IMI, 2026](https://www.musicbusinessworldwide.com/files/2026/08/IMIxEY-final-report-How-India-listens-streams-and-pays-for-music-1.pdf) |
+| What WhatsApp needs for a link preview | [Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews) |
+
 ## Method
 
 | Fact | Source |
@@ -122,13 +133,15 @@ Everything from here to "Other parts" was checked on 24 December 2026, unless a 
 |---|---|
 | iPhone builds without a Mac | [Expo FAQ](https://docs.expo.dev/faq/) |
 | Free plan: 15 Android and 15 iPhone builds a month | [Expo prices](https://expo.dev/pricing) |
+| Expo 58: Node 22.13, Android 7, iOS 16.4 and Xcode 26.4 or newer | [Expo versions](https://docs.expo.dev/versions/v58.0.0/) |
 | Expo's build service makes and keeps signing keys | [App credentials](https://docs.expo.dev/app-signing/app-credentials/) |
 | Sound, playlists, lock screen | [expo-audio](https://docs.expo.dev/versions/v58.0.0/sdk/audio/) |
 | Pictures and their storage | [expo-image](https://docs.expo.dev/versions/v58.0.0/sdk/image/) |
 | Changing links before the app opens them | [Native intent](https://docs.expo.dev/router/advanced/native-intent/) |
 | `.easignore` takes the place of `.gitignore` | [Expo](https://docs.expo.dev/build-reference/easignore/) |
 | GitHub's machines are free for public repos. The Linux ones can run an Android emulator quickly | [GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) |
-| Tests on emulators | [Maestro](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli) |
+| Tests on emulators: Maestro, with Java 17 or newer | [Maestro](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli), [emulator on GitHub](https://github.com/ReactiveCircus/android-emulator-runner) |
+| Android looks at the path of a link, not at what follows a `?`. Only Android 15 can do that | [Filter for links](https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element) |
 | React Native Track Player asks for a paid licence | [Prices](https://rntp.dev/pricing) |
 | Android's own backup: 25 MB per app, without the cache folder | [Android](https://developer.android.com/identity/data/autobackup) |
 | Media controls need no notification permission | [Android](https://developer.android.com/develop/ui/views/notifications/notification-permission) |
@@ -161,5 +174,5 @@ Prices in rupees use US$1 = ₹92.4.
 
 ## Other parts
 
-- Font: Yatra One, SIL Open Font License, text in `site/public/fonts/OFL.txt`.
+- Font: [Anek Latin](https://fonts.google.com/specimen/Anek+Latin), SIL Open Font License, text in `site/public/fonts/OFL.txt`. Cut down to one weight and the letters that the site needs.
 - Example songs in `check/` with numbers 1 to 7 are made up.

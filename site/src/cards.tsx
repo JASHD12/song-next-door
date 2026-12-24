@@ -1,53 +1,69 @@
-// The next songs: one large card and four smaller ones.
+// The next songs: one large card and four smaller ones, which all look alike, because the report compares how people like them.
+import { NoSongs } from "./app.tsx";
 import { Cover, Listen } from "./apple-parts.tsx";
-import type { Library } from "./library.ts";
-import type { Dealt, Page } from "./page.ts";
-import { posterSize, Short, Title } from "./song.tsx";
-import { factsOf, reasonText } from "./words.ts";
+import type { Dealt, Page, Shown } from "./page.ts";
+import { sign } from "./sign.ts";
+import { ROOM, Row } from "./song.tsx";
+import { answer, nextFacts } from "./words.ts";
 
-export function Cards({ page, lib }: { page: Page; lib: Library }) {
-  const { cards } = page;
+export function Cards({ page, here }: { page: Page; here: Shown }) {
+  const { cards, songs, street } = page;
+  const loading = street === "loading" && songs !== "failed";
+  /** Empty walls for the cards that will come, as high as they will be */
+  const empty = loading ? [0, 1, 2, 3, 4].slice(cards.length) : [];
   return (
-    <section aria-labelledby="next">
+    <section class="street" aria-labelledby="next">
       <h2 id="next" tabIndex={-1}>Next songs</h2>
-      {cards === "failed" ? (
+      <ul class="cards" aria-busy={loading}>
+        {cards.map((dealt, i) => <SongCard key={dealt.song.id} page={page} here={here} dealt={dealt} large={i === 0} />)}
+        {empty.map((n) => <li key={n} class={n ? "card empty" : "card empty large"}>{n === cards.length && <p role="status">Loading the next songs…</p>}</li>)}
+      </ul>
+      {songs === "failed" ? <NoSongs page={page} /> : street === "failed" ? (
         <div class="notice" role="alert">
           <p>Could not load the next songs.</p>
           <button type="button" class="button strong" onClick={() => page.more()}>Try again</button>
         </div>
-      ) : cards === "loading" ? (
-        // As much room as the cards will take
-        <ul class="cards" aria-busy="true">{[1, 2, 3, 4, 5].map((n) => <li key={n} class="card empty">{n === 1 && <p role="status">Loading the next songs…</p>}</li>)}</ul>
-      ) : cards.length ? (
+      ) : !loading && (cards.length ? (
         <>
-          <ul class="cards">{cards.map((dealt) => <SongCard key={dealt.card.row} page={page} lib={lib} dealt={dealt} />)}</ul>
-          <button type="button" class="button strong more" onClick={() => page.more()}>Five more</button>
+          <button type="button" class="more" onClick={() => page.more()}>Five more</button>
           <p class="hint">Your likes and skips change the next five.</p>
         </>
-      ) : <p class="notice">That is all we know after these songs. Search for another one.</p>}
+      ) : <p class="notice">That is all we know after these songs. Search for another one.</p>)}
     </section>
   );
 }
 
-function SongCard({ page, lib, dealt }: { page: Page; lib: Library; dealt: Dealt }) {
-  const { card, mark } = dealt;
-  const facts = factsOf(lib, card.row);
-  const id = `song-${card.row}`;
+function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt: Dealt; large: boolean }) {
+  const { song, reason, mark } = dealt;
+  const { facts } = song;
+  const id = `song-${song.row}`;
   // Off, but still in reach: a button that vanished from the keyboard's path would take the reading position with it.
   const off = mark ? "true" : undefined;
+  const go = page.link(song.page);
   return (
-    <li class={`card ${mark}`}>
-      <Cover page={page} lib={lib} row={card.row} />
-      <h3 id={id} class={`name ${posterSize(facts.title)}`}><Title facts={facts} /></h3>
-      <p class="facts"><Short facts={facts} /></p>
-      <p class="reason">{reasonText(lib, card)}</p>
-      <Listen page={page} lib={lib} row={card.row} described={id} />
+    <li class={`card wall c${song.colour} ${large ? "large" : ""} ${mark}`}>
+      <div class="front">
+        {!large && <Cover page={page} song={song} />}
+        <div>
+          <h3 id={id} class={`sign ${sign(facts.title, large ? ROOM.next : ROOM.small)}`}><a {...go}>{facts.title}</a></h3>
+          <p class="facts"><Row facts={nextFacts(facts, here.facts, reason)} explicit={facts.explicit} /></p>
+          {/* The style sheet keeps room for each of the three texts, so that nothing moves after a tap */}
+          <p class="reason" role="status" data-liked={answer("liked", facts)} data-skipped={answer("skipped", facts)}><span>{mark ? answer(mark, facts) : reason}</span></p>
+        </div>
+      </div>
+      <div class="hear">
+        {large && <Cover page={page} song={song} />}
+        <Listen page={page} song={song} described={id} />
+      </div>
       <div class="choices">
-        <button type="button" class="button vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "liked")}>{mark === "liked" ? "Liked" : "Like"}</button>
-        <button type="button" class="button vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "skipped")}>{mark === "skipped" ? "Skipped" : "Skip"}</button>
-        <button type="button" class="button" aria-describedby={id} onClick={() => page.pick(card.row)}>Go to this song</button>
-        <button type="button" class="button quiet" aria-haspopup="dialog" aria-describedby={id} onClick={() => page.open(card.row)}>Open in another app</button>
+        <button type="button" class="vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "liked")}>{mark === "liked" ? "Liked" : "Like"}</button>
+        <button type="button" class="vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "skipped")}>{mark === "skipped" ? "Skipped" : "Skip"}</button>
+        <button type="button" aria-haspopup="dialog" aria-describedby={id} onClick={() => page.open(song)}>Full song</button>
+        {/* The same as a tap on the title, for people who look for a button */}
+        <a class="go" {...go} tabIndex={-1} aria-hidden="true"><Arrow /></a>
       </div>
     </li>
   );
 }
+
+const Arrow = () => <svg viewBox="0 0 24 24" width={26} height={26}><path d="M3 12h16M12.5 5l7 7-7 7" /></svg>;

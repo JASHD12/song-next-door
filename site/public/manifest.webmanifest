@@ -1,0 +1,14 @@
+{
+  "name": "Song Next Door",
+  "short_name": "Song Next Door",
+  "description": "Pick a song you love. Get the next one.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffc31f",
+  "theme_color": "#ffc31f",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -26,28 +26,46 @@ If you want changes, give an agent the whole folder and this message:
 - **The public contact is set:** the [Issues page](https://github.com/JASHD12/song-next-door/issues) of the public repo. Look there now and then. People need a free GitHub account to write, and everybody can read it. If you prefer a mailbox, make one only for this and put it into `CONTACT` in `site/src/settings.ts`.
 - **Keep the zip.** It holds the only copy of `data/`, the cleaned listening data, which is not on GitHub. The website runs without it, but new picks need it.
 - **Sign up with [MetaBrainz](https://metabrainz.org/supporters/account-type)**, who publish the listening data. Choose "Commercial", then the tier "Non-profit Organizations". It costs nothing and is meant for "authors of open-source software using our data". This code is public under the MIT licence, so it fits.
-- **The name.** Search "song next door" in the [trademark register](https://tmrsearch.ipindia.gov.in/tmrpublicsearch/): choose "Wordmark" and "Contains", then classes 9, 41 and 42. I found no clash on the web, but I did not search the register. A spare name is "Song After This". The name is stored in `site/src/settings.ts` and `site/index.html`.
+- **The name.** Search "song next door" in the [trademark register](https://tmrsearch.ipindia.gov.in/tmrpublicsearch/): choose "Wordmark" and "Contains", then classes 9, 41 and 42. I found no clash on the web, but I did not search the register. A spare name is "Song After This". The name is stored in `site/src/settings.ts`, in the four `.html` files of `site/`, and in `site/public/manifest.webmanifest`.
 
 ## 4. Going online: 15 minutes
-You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account. Run these in the project folder.
+Cloudflare fetches the code from GitHub by itself. You need no key, password or card for this, and nothing on your computer.
+
+1. Make a free account at [Cloudflare](https://dash.cloudflare.com/sign-up) and confirm your email.
+2. Open **Workers & Pages**. Next to **Your subdomain**, select **Change** and choose a name. Everybody can see it, and the suggested one may contain part of your email address.
+3. Open **D1 SQL database**, then **Create Database**: name `song-next-door`, location Asia-Pacific. Open its **Console**, paste this and select **Execute**:
+
+```sql
+CREATE TABLE events (id INTEGER PRIMARY KEY, sid TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('like', 'skip', 'clip', 'open')), from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, card INTEGER NOT NULL CHECK (card BETWEEN 1 AND 5), src TEXT NOT NULL CHECK (src IN ('engine', 'new', 'popular')), version TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (sid, to_id, kind));
+CREATE INDEX events_at ON events (at);
+CREATE TABLE new_songs (id INTEGER PRIMARY KEY, title TEXT NOT NULL, credit TEXT NOT NULL, album TEXT NOT NULL, year INTEGER NOT NULL, genre TEXT NOT NULL, explicit INTEGER NOT NULL, place INTEGER NOT NULL, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL);
+CREATE INDEX new_songs_last ON new_songs (last_seen);
+CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);
+INSERT INTO d1_migrations (name) VALUES ('0001_start.sql');
+```
+
+4. Give the agent the **database ID** and the name from step 2. Neither is secret. The agent puts the ID into `wrangler.jsonc` and `https://song-next-door.<name>.workers.dev` into `ADDRESS` in `site/src/settings.ts`, runs all tests and pushes to GitHub.
+5. Open **Workers & Pages**, **Create application**, **GitHub**, and choose only this repo. Fill in:
+
+| Field | Value |
+|---|---|
+| Worker name | `song-next-door` |
+| Build command | `npm run launch-check && npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+Then select **Save and Deploy**. The site is at the address from step 4.
+
+**From then on, every push to `main` goes live by itself.** So `npm run check` must pass before each push.
+
+**If Cloudflare refuses to build** (it does that with some new accounts), do it from your computer, in the project folder, after step 4:
 
 ```bash
 npx wrangler login
 ```
 
 ```bash
-npx wrangler d1 create song-next-door --location apac
-```
-
-The second command prints a `database_id`. Put it into `wrangler.jsonc` in place of the made-up one. It is not a secret.
-
-```bash
 npm run deploy
 ```
-
-This runs all checks, prepares the database and puts the site online. The first time, Cloudflare asks for a name for your `workers.dev` address. Everybody can see it.
-
-At the end it prints the site's address. Put it into `ADDRESS` in `site/src/settings.ts` and run `npm run deploy` once more. From then on, links shared on WhatsApp show a picture.
 
 ## 5. Try it on real phones: 15 minutes
 On a cheap Android phone and on an iPhone:
@@ -55,12 +73,13 @@ On a cheap Android phone and on an iPhone:
 - Play a clip, then another one.
 - Open a song in two music apps.
 - Skip twice and like once.
-- Share the link on WhatsApp and open it there.
+- Share the link on WhatsApp: it should show the title of the song and the next ones. Open it there.
+- Put the site on the home screen.
 
 The day after, look for a card that says "Lately on Apple's India chart". If none ever comes, Apple refuses calls from Cloudflare. The site works without it.
 
 ## 6. First visitors
-Share it with friends and in your own groups. The comparison needs 900 ratings: about 240 visitors who rate four or five cards each. Then:
+Share it with friends and in your own groups. The comparison needs 900 ratings: about 240 visitors who rate four or five cards each. Then, on your computer and after `npx wrangler login`:
 
 ```bash
 npm run report
@@ -69,7 +88,8 @@ npm run report
 Look at 900 ratings. If it says "No clear difference", look once more at 1,800, and then stop. Until then, say nothing in public about how much people like the picks.
 
 ## 7. Later
-- **Apple objects?** `npm run deploy-without-clips` takes all clips and covers off the site at once. The next `npm run deploy` brings them back. Then answer Apple.
+- **Apple objects?** In Cloudflare, open the Worker, **Settings**, **Build**, **Build variables and secrets**. Add `VITE_CLIPS` with the value `off`, and retry the last build. All clips and covers are gone when it is done. To bring them back, delete that variable. From your own computer, `npm run deploy-without-clips` does the same. Then answer Apple.
+- **Google.** The song pages ask search engines to stay out until the site has its own address. With a `.com` (about $11 a year at Cloudflare) the agent can open the first 1,500. See section 10 of `HANDOVER.md`.
 - **Fresh data** every few months: the agent runs the steps listed in `engine/nextsong/__main__.py`. About two hours, 12 GB of downloads, 16 GB of memory.
 - **The public repo:** `data/` and `raw/` stay out (`.gitignore` does that). Put the name you want people to see into `LICENSE`.
 
@@ -89,14 +109,14 @@ When a step is done, send the same message with the next number.
 | Write to Apple (below). Do it early, an answer may take long | ₹0 | Step 7 |
 | Put the website online (section 4) | ₹0 | Step 7 |
 | Find at least 12 people with Android phones who will keep the test app for 14 days | ₹0 | Step 7 |
-| Make a mailbox only for this project | ₹0 | Step 7 |
+| Make a mailbox only for this project | ₹0 | Step 6 or 7, whichever comes first |
 | Look for "Song Next Door" in the Play Store and the App Store, and in the trademark register (section 3) | ₹0 | Step 7 |
 | Open a Google Play account | US$25 once, about ₹2,300 | Step 7 |
 | Open a free account at [Expo](https://expo.dev/signup). It builds the app for the stores, and keeps the signing keys | ₹0 | Step 7 |
 | Buy a web address of your own | about ₹1,000 a year | Step 6 |
 | Open an Apple developer account, in the Apple Developer app on an iPhone, iPad or Mac | US$99 a year, about ₹9,100 | Step 8 |
 
-**Steps 5 and 6 can wait.** Without them, the app goes out with clips and links to other apps, and the player stays out. Then tell the agent to go from step 4 to step 7.
+**Steps 5 and 6 can wait.** Without them, the app goes out with links to other apps, with clips if Apple agrees, and without the player. Then tell the agent to go from step 4 to step 7.
 
 **Buy the web address before the app goes out, if you can.** The app has the website's address built in, and shared links lead there. A change later leaves old links behind.
 
@@ -107,8 +127,8 @@ When a step is done, send the same message with the next number.
 ### Trying the test app
 1. The agent must have pushed step 1 to GitHub. On the phone, open the repo on GitHub and sign in. Go to "Actions", tap the newest run, and download the Android app under "Artifacts".
 2. It comes as a zip file. Unpack it in the phone's Files app and open the app file. Android asks if apps from this source are allowed: allow it once.
-3. Open the self-check page in the app. Wait until it is ready.
-4. Send the agent a photo of the numbers and the name of the phone.
+3. Tap "Self-check" on the first page of the app. Wait until the last line says how many answers were wrong.
+4. Send the agent a photo of that page and the name of the phone.
 5. Remove the app again if you like. It is only a test.
 
 ### The letter to Apple
@@ -146,6 +166,6 @@ Ask for somebody who works with music rights in India. Bring `HANDOVER-APP.md`, 
 The app earns nothing, because it has no adverts and no payment. So keep its costs near ₹0, and do not count on it for a salary.
 
 ## Money
-Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional and costs about ₹1,000 a year (my estimate).
+Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional: a `.com` costs about $11 a year.
 
 If you ever want to earn with it, two things change. MetaBrainz asks companies with public products for $100 a month or more, and Apple's clips may not stand beside adverts for other things.

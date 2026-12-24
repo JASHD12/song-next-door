@@ -2,10 +2,12 @@ import { hydrate } from "preact";
 import { App } from "./app.tsx";
 import { Page } from "./page.ts";
 
-const page = new Page();
-history.scrollRestoration = "manual"; // Back shows five new cards, so the old place on the page means nothing
-addEventListener("popstate", () => page.step());
-
-const root = document.getElementById("app");
-if (root) hydrate(<App page={page} />, root);
-void page.load();
+// The page was drawn while the site was built. What it was drawn from stands in it, so that it can go on from there.
+const [root, ready] = ["app", "ready"].map((id) => document.getElementById(id));
+if (root && ready) {
+  const page = new Page(JSON.parse(ready.textContent ?? ""));
+  history.scrollRestoration = "manual"; // the page itself knows where to look after Back
+  addEventListener("popstate", () => page.step());
+  hydrate(<App page={page} />, root);
+  void page.load();
+}

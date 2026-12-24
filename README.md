@@ -2,9 +2,11 @@
 
 **Pick a song you love. Get the next one.** A free website for people who like Indian songs. Choose a song, see one that people often play next and four more, each with its reason. Hear a short clip, then open the full song in the app you already use. No login, no adverts.
 
-![The page with the song Tum Hi Ho and five next songs](docs/shots/song-1280-dark.png)
+![The page of the song Tum Hi Ho on a laptop: the next song, Sunn Raha Hai, stands on a wall of the same colour, because both are from one film](docs/shots/song-laptop.png)
 
-*The grey squares stand for the song covers, which come from Apple while you use the page.*
+![Start page and song page on a phone, by day and by night](docs/shots/phone.png)
+
+*Every song is a painted house, and songs from one film share a colour. The grey squares stand for the song covers, which come from Apple while you use the page.*
 
 ## How it works
 
@@ -17,7 +19,7 @@ Apple's India chart → new songs → added to search and picks
 ```
 
 - **Engine** (`engine/`): two songs are close when many different people play them within five songs of each other. For songs with few listeners, the same film, singers and language help. It learned from 6.6 million plays by 2,382 members of [ListenBrainz](https://listenbrainz.org).
-- **Page** (`site/`): Preact and TypeScript. Search forgives spelling and reads Hindi letters. Search and ranking run in the browser and give the same answers as the engine on 1,112 fixed examples (`check/`).
+- **Page** (`site/`): Preact and TypeScript. The build draws a page for each of the 12,000 songs, so that a shared link shows its title and next songs, and something is there before the script. Search forgives spelling and reads Hindi letters. Search and ranking run in the browser and give the same answers as the engine on 1,112 fixed examples (`check/`).
 - **Server** (`worker/`): one small Cloudflare Worker with a database. It stores likes and skips without knowing who sent them, and reads the chart once a day. Without it, search and picks still work.
 
 ## Does it work?
@@ -62,6 +64,6 @@ Found a wrong song, a strange pick or a fault? Please [open an issue](https://gi
 
 ## Thanks and licence
 
-Listening data from [ListenBrainz](https://listenbrainz.org), song data from [MusicBrainz](https://musicbrainz.org) (both by the MetaBrainz Foundation) and [Wikidata](https://www.wikidata.org). Clips and covers come from Apple, provided courtesy of iTunes. The typeface Yatra One is under the SIL Open Font License. The code is under the MIT licence.
+Listening data from [ListenBrainz](https://listenbrainz.org), song data from [MusicBrainz](https://musicbrainz.org) (both by the MetaBrainz Foundation) and [Wikidata](https://www.wikidata.org). Clips and covers come from Apple, provided courtesy of iTunes. The typeface Anek Latin is under the SIL Open Font License. The code is under the MIT licence.
 
-Song Next Door is not connected with Apple, Spotify, YouTube or JioSaavn.
+Song Next Door is not connected with Apple, YouTube, Spotify, Amazon or JioSaavn.

@@ -3,8 +3,12 @@
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
 - 2026-12-24, app handover: nothing ran on a phone or emulator, no installable app was made, and no sound was played. This machine has no Android tools and no Mac.
-- 2026-12-24, app handover: the commands and settings of section 4.4 and 4.5 in `HANDOVER-APP.md` were taken out of the file and run in a fresh copy of the repo: installation, types, 6 tests, the code for both phones (`expo export`) and the native projects (`expo prebuild`). Without `react-dom` in the list, the installation stops.
-- 2026-12-24, app handover: all 1,112 examples of `check/` were also run on Hermes 0.12 from 2022, on a server. The newest Hermes only compiled the same code. Its speed on a cheap phone is unknown.
+- 2026-12-24, app handover: the commands, settings and files of sections 4.4, 4.5 and 16 in `HANDOVER-APP.md` were taken out of the file and run in a fresh copy of the repo: installation, types, tests, the code for both phones (`expo export`) and the native projects (`expo prebuild`). Without `react-dom` in the list, the installation stops.
+- 2026-12-24, app handover: a reader who knew only this repo went through the plan and named what they would have to guess. Those points are now decided in it. Many of these decisions are ours, not the owner's: the clips' answer counts for one hour, step 5 brings the catalogue, painted titles do not grow, and the shape of `register.json`.
+- 2026-12-24, app handover: the two phone jobs for GitHub and a computer that stands in for the site are only described. Neither ran.
+- 2026-12-24, app handover: browser test 21 of the website fails now and then: "Deewani Mastani: the page is 1901 pixels long", with a limit of 1,900. It did in 2 of 5 runs on `main` as it is, because the cards are partly random. Not repaired here, because this work changes no code of the website.
+- 2026-12-24, app handover: rule 12 says that the website plays clips only. Another branch, `claude/practical-gauss-g5jlut`, plays full songs there in YouTube's visible player. Whoever brings the two together must fit rule 12 and section 3 of `HANDOVER.md` to what the owner has approved.
+- 2026-12-24, app handover: all 1,112 examples of `check/` pass in the app's tests. They were also run on Hermes 0.12 from 2022, on a server. The newest Hermes only compiled the same code. Its speed on a cheap phone is unknown.
 - 2026-12-24, app handover: read in the code of `expo-audio`, not tried: that its playlist loads the next song early, that nothing is stored on the phone, that reading `loop` on Android can fail, and swapping an address for a file while the song before it plays.
 - 2026-12-24, app handover: assumed: a usual music app that opens with one tap keeps rule 2, because no service is named beside Apple's things. The owner asks Apple. `ONE_TAP = false` takes it back.
 - 2026-12-24, app handover: assumed: clips are off until the website's `/app.json` says yes, so that nothing of Apple's shows in an app before the owner wants it.
@@ -12,6 +16,13 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-24, app handover: found while checking the sources: the ruling on songwriters' licences is broader than the approved plan said, and IPRS asks a yearly minimum. Step 6 now waits for the lawyer's answer on both.
 - 2026-12-24, app handover: not searched: the name in the two app stores and in the trademark register. The owner does it.
 - 2026-12-24, app handover: `make -C engine check` could not run, because `data/` is not in the public repo. Nothing in `engine/` was changed.
+- 2026-12-24, new look: not checked: real phones, Safari and Firefox, a screen reader, Indian networks, how WhatsApp shows a link, and anything on Cloudflare itself. Everything ran in Chromium.
+- 2026-12-24, new look: the search links of YouTube and Amazon Music were tried in a real browser with four songs (Tum Hi Ho, Vaathi Coming, Husn, Lag Ja Gale Se Phir), and each found the right one. Gaana answered 403 "Access Denied" to this machine every time, so it was left out.
+- 2026-12-24, new look: covers come at 264 pixels by changing the end of the address that Apple gives. That is common but not documented. If it ever stops, the page falls back to Apple's own address (browser test 11c).
+- 2026-12-24, new look: measured at 360 × 650 pixels with 190 songs: the next song's clip button ends at 568 pixels in the middle and at 682 at most (one song above 650); the page is 1,763 pixels long in the middle and 1,872 at most.
+- 2026-12-24, new look: measured: 83 KB for the start page and 87 KB for a song page, without the songs (429 KB). The limit is 200 KB.
+- 2026-12-24, new look: faults that the new tests found and that are repaired: a tap on the line with film and singer did nothing; results on the start page could not be read in the dark; covers were not square on laptops; names were squeezed at 1,024 pixels; whoever typed the name of a chart song before the chart had come did not get it.
+- 2026-12-24, new look: whoever lands on a song page causes two calls to Apple instead of one, because its first two covers do not wait for the list of songs. The limit of 15 a minute counts both.
 - 2026-12-23, end: `npm audit` names 6 weak spots (2 high) in packages that only the build uses, below `@preact/preset-vite`. They need hostile HTML as input, and the build reads only our own pages. Nothing of them reaches the visitor or the server: `npm audit --omit=dev` finds none.
 - 2026-12-23, end: tried once with the real Apple, in Chromium on a computer: six covers, six badges with links and a playing 30-second clip after one call. The daily job read the real chart too. Not tried: phones, other browsers, and calls from Cloudflare's machines.
 - 2026-12-23, step 6: test 19 measured 47 KB for the first view, and the songs 429 KB more. Test 20: 7 ms for a typical letter, 24 ms for the slowest, with the processor slowed 4 times.
@@ -32,7 +43,7 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 
 ## Reports to the owner
 
-**Handover for the phone app.** Works: `HANDOVER-APP.md` has rules, screens, data, tested settings, eight steps and 52 tests. A trial app outside this repo gave the right answers with the website's own files. No code of the website was changed. Not checked: anything on a real phone, Apple's view on clips in an Android app, and if artists may give us their words and tunes without IPRS. Next: step 1 of `HANDOVER-APP.md`, and the lawyer's answer before step 5.
+**Handover for the phone app.** Works: `HANDOVER-APP.md` has rules, screens, data, tested settings, eight steps, 52 tests and the files that already work. A trial app outside this repo gave the right answers with the website's own files. No code of the website was changed. Not checked: anything on a real phone, Apple's view on clips in an Android app, and if artists may give us their words and tunes without IPRS. Next: step 1 of `HANDOVER-APP.md`, and the lawyer's answer before step 5.
 
 **Steps 5 to 7, server, launch checks and report.** Works: votes reach the database once, chart songs can be searched and picked, old votes are deleted, About, Privacy, icon, sharing picture, README, the launch check and the report. Not checked: anything on Cloudflare itself. Next: the owner's steps in `docs/OWNER.md`.
 

@@ -6,17 +6,20 @@
     <title>Page not found | Song Next Door</title>
     <meta name="description" content="This page does not exist." />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0f1836" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="app"><header class="top"><a class="brand" href="/">Song Next Door</a></header>
+    <div id="app"><!--top-->
     <main class="text">
-      <section class="board"><h1 class="poster line-of-site">Page not found</h1></section>
-      <p><a class="button strong" href="/">Back to the songs</a></p>
+      <section class="board"><h1>Page not found</h1></section>
+      <div class="lost"><!--door--><p>There is no song behind this door.</p><a class="button strong" href="/">Search for a song</a></div>
     </main>
-    <footer class="foot"><nav aria-label="Pages of this site"><a href="/about">About</a> <a href="/privacy">Privacy</a></nav><p>Free. No login, no adverts.</p></footer></div>
+    <!--foot--></div>
+    <!-- An old address of a song still has its number, which is enough to go there. -->
+    <script type="module" src="/src/lost.ts"></script>
   </body>
 </html>
