@@ -2,27 +2,20 @@
 // see tools/song-pages.ts. What it draws first must therefore depend on nothing but page.view and page.cards.
 import { Fragment } from "preact";
 import { useLayoutEffect, useReducer } from "preact/hooks";
-import { type My, myPage, numberOf } from "./address.ts";
+import { myPage } from "./address.ts";
 import { Cards } from "./cards.tsx";
 import { Dock } from "./dock.tsx";
 import { Keep } from "./keep.tsx";
 import { KeysHelp, useKeys } from "./keys.tsx";
-import type { Library } from "./library.ts";
 import { SongList } from "./list.tsx";
-import type { Own } from "./mine.ts";
-import { MixPage } from "./mix.tsx";
-import { Numbers } from "./numbers.tsx";
-import { OwnListPage } from "./own-list.tsx";
+import { OwnPages } from "./own-pages.tsx";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
-import { SavedSongs } from "./saved-songs.tsx";
 import { Search } from "./search-box.tsx";
 import { FULL, LINE, NAME } from "./settings.ts";
-import { SharedList } from "./shared-list.tsx";
 import { SongOnScreen } from "./song.tsx";
 import { Start } from "./start.tsx";
 import { UpNext } from "./up-next.tsx";
-import { YourSongs } from "./your-songs.tsx";
 
 export function App({ page }: { page: Page }) {
   const [, draw] = useReducer((n: number) => n + 1, 0);
@@ -66,10 +59,8 @@ export function App({ page }: { page: Page }) {
           <SongList key={view.title} page={page} list={view} />
         ) : view.at === "start" ? (
           <Start page={page} view={view} />
-        ) : view.at === "my" ? (
-          lib && own && <MyPage page={page} lib={lib} own={own} what={view.what} />
-        ) : view.at === "shared" ? (
-          lib && own && <SharedList page={page} lib={lib} own={own} />
+        ) : view.at === "my" || view.at === "shared" ? (
+          lib && own && <OwnPages page={page} lib={lib} own={own} view={view} />
         ) : songs !== "failed" && <p class="notice" role="status">{view.chart ? "Looking for this song…" : "Loading songs…"}</p>}
       </main>
       <Foot apart={listening?.open} />
@@ -80,14 +71,6 @@ export function App({ page }: { page: Page }) {
       <KeysHelp />
     </>
   );
-}
-
-/** What the visitor keeps on this device. Each page has one <h1 id="title" tabIndex={-1}>: the reading position goes there, and the window is named after it. */
-function MyPage({ what, ...all }: { page: Page; lib: Library; own: Own; what: My }) {
-  if (what === "songs") return <YourSongs {...all} />;
-  if (what === "likes" || what === "lately") return <SavedSongs key={what} {...all} what={what} />;
-  if (what === "numbers") return <Numbers {...all} />;
-  return what.startsWith("mix-") ? <MixPage key={what} {...all} number={numberOf(what)} /> : <OwnListPage key={what} {...all} id={numberOf(what)} />;
 }
 
 export const NoSongs = ({ page }: { page: Page }) => (

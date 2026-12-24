@@ -1,7 +1,7 @@
 // What the visitor keeps on their own device, in one record. It never reaches us. Rule 6 of HANDOVER.md.
 // Nothing is written before the visitor has answered, liked or listed something.
 import type { Library } from "./library.ts";
-import type { Shown } from "./page.ts";
+import type { Facts } from "./words.ts";
 
 const KEY = "song-next-door";
 /** Goes up when the notice about YouTube's player says something new. Then every visitor sees it again. */
@@ -106,7 +106,8 @@ export class Own {
   }
 }
 
-export const saved = ({ id, facts }: Shown): Saved => ({ id, title: facts.title, singer: facts.singers[0] ?? "", at: Date.now() });
+/** song: one as the page shows it. Without page.ts, because the phone app uses this file too and has a page of its own */
+export const saved = ({ id, facts }: { id: number; facts: Pick<Facts, "title" | "singers"> }): Saved => ({ id, title: facts.title, singer: facts.singers[0] ?? "", at: Date.now() });
 
 /** Rows of the songs that we (still) have, in order. */
 export const rowsOf = (lib: Library, songs: Saved[]): number[] => songs.map(({ id }) => lib.shop.rowOf.get(id)).filter((row) => row !== undefined);
