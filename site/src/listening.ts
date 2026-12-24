@@ -136,8 +136,7 @@ export class Listening {
 
   remove(at: number): void {
     const song = this.queue.songs[at];
-    if (song) this.gone.push(song.row);
-    if (this.radio && song) this.radio = { ...this.radio, gone: [...this.radio.gone, song.row] };
+    if (song) this.takenOut([song.row]);
     this.change(Q.remove(this.queue, at));
   }
 
@@ -268,7 +267,7 @@ export class Listening {
   /** Takes the visitor's own songs to come out of the queue. Returns them for putBack(). */
   clear(): Q.Entry[] {
     const own = Q.coming(this.queue).filter((e) => e.own);
-    this.gone.push(...own.map((e) => e.row));
+    this.takenOut(own.map((e) => e.row));
     this.change(Q.clear(this.queue));
     return own;
   }
@@ -295,8 +294,9 @@ export class Listening {
     const on = first === this.row && TOGGLES.has(this.news);
     const { at } = this.queue;
     const queue: Q.Queue = { ...Q.playAll({ ...this.queue, at: on ? at - 1 : at }, [first]), repeat: "off" };
-    this.radio = { ...radio, gone, liked: [], skipped: [], from: queue.at, since: Date.now() };
+    this.radio = { ...radio, gone: [...gone, ...this.gone], liked: [], skipped: [], from: queue.at, since: Date.now() };
     if (!on) return this.go(queue);
+    this.settle();
     this.listed = !this.asks; // or nobody would see that something has changed
     this.change(queue);
   }
@@ -307,6 +307,12 @@ export class Listening {
     if (!radio || (String(liked) === String(radio.liked) && String(skipped) === String(radio.skipped))) return;
     this.radio = { ...radio, liked, skipped };
     this.change(Q.onlyOwn(this.queue));
+  }
+
+  /** The visitor has taken these songs out of the queue. A radio has a list of its own of the songs that must not come. */
+  private takenOut(rows: number[]): void {
+    this.gone.push(...rows);
+    if (this.radio) this.radio = { ...this.radio, gone: [...this.radio.gone, ...rows] };
   }
 
   /** Do our picks go on by themselves? In a radio always, whatever the switch says. */
@@ -345,6 +351,16 @@ export class Listening {
     else if (this.open && !this.asks && TOGGLES.has(this.news)) this.video?.toggle();
   }
   // </wkeys>
+
+  // <wresume>
+  /** The queue of an earlier visit goes on, with the song at which it stood. */
+  goOn(queue: Q.Queue): void {
+    if (!this.open) this.from = document.activeElement;
+    this.fails = 0;
+    this.radio = null;
+    this.go(queue);
+  }
+  // </wresume>
 
   /** Plays the song at which this queue stands. */
   private go(queue: Q.Queue): void {
