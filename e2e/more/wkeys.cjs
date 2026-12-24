@@ -349,5 +349,5 @@ module.exports = async (kit) => {
     await settled(page);
     await free("your songs");
     assert.equal(await page.evaluate(() => window.tubes), 1);
-  }, { sizes: [{ width: 1280, height: 800 }, { width: 1920, height: 1080 }], sites: [FULL] });
+  }, { sizes: [{ width: 1280, height: 800 }, { width: 1920, height: 1080 }, { width: 2560, height: 1300 }], sites: [FULL] });
 };
