@@ -67,3 +67,13 @@ it("an iPhone gets a cache without room before the app does anything else, also 
   expect(withLine(made)).toBe(made); // once is enough
   expect(() => withLine("class AppDelegate {}")).toThrow("no-url-cache.ts");
 });
+
+it("only native parts that the app uses go into it. expo-router only offers three others, and with their newest versions no Android build works", () => {
+  const tool = path.join(__dirname, "../node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js");
+  for (const platform of ["android", "ios"]) {
+    const { dependencies } = JSON.parse(execFileSync(process.execPath, [tool, "react-native-config", "--platform", platform, "--json"], { cwd: path.join(__dirname, ".."), encoding: "utf8" })) as { dependencies: Record<string, unknown> };
+    const names = Object.keys(dependencies);
+    expect(names).toEqual(expect.arrayContaining(["react-native-safe-area-context", "react-native-screens"]));
+    expect(names.filter((name) => /gesture-handler|reanimated|worklets/.test(name))).toEqual([]);
+  }
+});
