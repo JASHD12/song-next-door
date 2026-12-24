@@ -27,12 +27,16 @@ const PAINTED = 60;
 // ---------------------------------------------------------------------------------------------------------------------
 // What the store holds
 
+/** Always the same function: with a new one for each drawing, the page would ask the store again and again without an end */
+const latest = <T,>(_: T, now: T): T => now;
+
 /**
  * Asks the store, and again after every change, but only while the page is in sight. answer is undefined until then.
+ * ask and merge have to stay the same between two drawings (useCallback).
  * change() shows something new at once and lets the store follow. The store has the word again when all changes are through,
  * so a quick second tap counts from what the first one has left. false: the store could not do it, and shows what it has.
  */
-export function useStored<T>(ask: () => Promise<T>, merge: (old: T, now: T) => T = (_, now) => now) {
+export function useStored<T>(ask: () => Promise<T>, merge: (old: T, now: T) => T = latest) {
   const { store } = useApp();
   const [answer, setAnswer] = useState<T>();
   const [self] = useState(() => {
@@ -44,6 +48,7 @@ export function useStored<T>(ask: () => Promise<T>, merge: (old: T, now: T) => T
       line: Promise.resolve() as Promise<unknown>,
       load: () => {},
       show(now: T) {
+        if (now === self.newest) return;
         self.newest = now;
         setAnswer(() => now);
       },
@@ -128,8 +133,8 @@ export function songsLike(songs: Kept[], text: string): Kept[] {
 // ---------------------------------------------------------------------------------------------------------------------
 // The list
 
-/** An artist song that was taken back, or while there are no artist songs at all. Before the catalogue is open we cannot know, and say nothing */
-const isGone = ({ key }: Kept, { artists, player }: App) => key.startsWith("o:") && !artists.of(key) && (!player.on || artists.songs.length > 0);
+/** An artist song that was taken back, or any while the player is switched off. Before the catalogue is open we cannot know, and say nothing */
+const isGone = ({ key }: Kept, { artists, player }: App) => key.startsWith("o:") && (!player.on || (!artists.of(key) && artists.songs.length > 0));
 
 /** What stands under a title: the same as in every other list. For a song that has left our list, what was stored with it has to do */
 export function factsFor(song: Kept, app: App): string[] {

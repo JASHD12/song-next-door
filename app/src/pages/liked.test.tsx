@@ -29,6 +29,7 @@ describe("liked songs", () => {
     const { at } = await page([app.songs.kept(ROW.duet), app.songs.kept(ROW.first)]);
     expect(await screen.findByText("2 songs, newest first")).toBeTruthy();
     expect(titles()).toEqual(["Duet", "First Song"]);
+    expect(screen.getByRole("button", { name: "Share Liked songs" })).toBeTruthy();
     await tap(/^First Song/);
     expect(at()).toBe("/song/1001?from=list");
   });
@@ -52,7 +53,7 @@ describe("liked songs", () => {
 
   it("stay readable when a song has left our list, and its page opens (test 20)", async () => {
     const { at } = await page([GONE, app.songs.kept(ROW.first)]);
-    expect((await screen.findByRole("button", { name: /^Old Song/ })).props["accessibilityLabel"]).toBe("Old Song, Old Film, Zeba, 1999");
+    expect((await screen.findByRole("button", { name: /^Old Song/ })).props["accessibilityLabel"]).toBe("Old Song, Old Film, Zeba, 1999, Liked");
     await tap(/^Old Song/);
     expect(at()).toBe("/song/9999?from=list");
   });
@@ -73,7 +74,10 @@ describe("liked songs", () => {
     await page([app.songs.kept(ROW.duet), app.songs.kept(ROW.first), GONE]);
     await screen.findByText("3 songs, newest first");
     expect([app.clips.wanted, asked.mock.calls]).toEqual([[], []]);
-    expect(JSON.stringify(screen.toJSON())).not.toMatch(/apple|mzstatic|https?:/i);
+    const words = (one: unknown): string[] => (typeof one === "string" ? [one] : Array.isArray(one) ? one.flatMap(words) : []);
+    const drawn = screen.container.queryAll(() => true).flatMap(({ type, props, children }) => [type, ...words(children), ...Object.values(props).flatMap(words), ...words(Object.values(props["source"] ?? {}))]).join("\n");
+    expect(drawn).toContain("Old Song");
+    expect(drawn).not.toMatch(/image|apple|mzstatic|https?:/i);
     expect(screen.queryByRole("button", { name: /clip/i })).toBeNull();
   });
 });
@@ -93,7 +97,7 @@ describe("search inside the list", () => {
     await search("old film");
     expect(titles()).toEqual(["Old Song"]);
     expect(screen.getByText("1 of 31 songs")).toBeTruthy();
-    await search("zeeba");
+    await search("jeba");
     expect(titles()).toEqual(["Old Song"]);
     await search("song 7");
     expect(titles()).toEqual(["Song 7"]);
@@ -131,11 +135,21 @@ describe("a thousand songs", () => {
     while (list && !list.props["onScroll"]) list = list.parent;
     if (!list) throw new Error("the page does not scroll");
     const [row, height] = [64, 700];
+    /** Tells the list how high its rows are, as a phone does after it has drawn them */
+    const measure = async () => {
+      for (const cell of screen.container.queryAll((one) => typeof one.props["onLayout"] === "function" && one !== list)) {
+        const place = cell.queryAll((one) => /^Song \d+,/.test(String(one.props["accessibilityLabel"])));
+        if (place.length !== 1) continue;
+        const y = Number(/\d+/.exec(String(place[0]?.props["accessibilityLabel"]))?.[0]) * row;
+        await fireEvent(cell, "layout", { nativeEvent: { layout: { x: 0, y, width: 360, height: row } } });
+      }
+    };
     await fireEvent(list, "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 360, height } } });
     await fireEvent(list, "contentSizeChange", 360, 1000 * row);
     for (let y = 0; y <= 4000; y += 400) {
       await fireEvent.scroll(list, { nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 360, height: 1000 * row }, layoutMeasurement: { width: 360, height } } });
       await act(() => { jest.advanceTimersByTime(100); });
+      await measure();
     }
     expect(titles()).toContain("Song 30");
     expect(titles().length).toBeLessThan(300);
@@ -182,7 +196,7 @@ describe("artist songs among them", () => {
     await act(() => app.artists.tell());
     expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Shuffle" })).toBeNull();
-    await tap("Own Song, No longer available");
+    await tap("Own Song, No longer available, Liked");
     expect([app.player.now, at()]).toEqual([null, "/artist-song/test000001?from=list"]);
   });
 });

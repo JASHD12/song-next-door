@@ -25,7 +25,7 @@ describe("search inside a list", () => {
     expect(found("tumhi ho")).toEqual([1]);
     expect(found("तुम ही हो")).toEqual([1]);
     expect(found("aashiqui")).toEqual([1]);
-    expect(found("ashiqi 2")).toEqual([1]);
+    expect(found("ashikui 2")).toEqual([1]);
     expect(found("arijeet")).toEqual([1, 2, 3]);
     expect(found("pritam")).toEqual([2]);
     expect(found("SHREYA")).toEqual([3]);

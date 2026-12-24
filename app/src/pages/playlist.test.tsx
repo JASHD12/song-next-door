@@ -189,8 +189,8 @@ describe("sorting", () => {
 
 describe("taking songs out", () => {
   it("takes a song out, says so, and Undo brings it back to its place", async () => {
-    await playlist(five());
     await app.store.like(app.songs.kept(ROW.duet));
+    await playlist(five());
     await tap("Edit");
     await tap("Take Duet out");
     expect(await stored()).toEqual(["First Song", "Second Song", "Lonely Song", "Tamil Song"]);
@@ -284,6 +284,15 @@ describe("artist songs in a playlist", () => {
     app.player.on = true;
     await playlist(five());
     expect([screen.queryByRole("button", { name: "Play" }), screen.queryByRole("button", { name: "Shuffle" })]).toEqual([null, null]);
+  });
+});
+
+describe("Share", () => {
+  it("stands at the foot of the wall, names the playlist, and is away while somebody sorts", async () => {
+    await playlist(five(), "Rainy \"day\"");
+    expect(screen.getByRole("button", { name: "Share Rainy \"day\"" })).toBeTruthy();
+    await tap("Edit");
+    expect(screen.queryByRole("button", { name: /^Share/ })).toBeNull();
   });
 });
 

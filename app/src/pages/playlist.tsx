@@ -10,6 +10,7 @@ import { Panel } from "../parts/panel.tsx";
 import { Screen } from "../parts/screen.tsx";
 import { GROW, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
 import { Body, Quiet } from "../parts/words.tsx";
+import { ShareList } from "../share-list.tsx";
 import { COLOURS } from "../shared.ts";
 import { PLAYLIST, WORDS } from "../texts.ts";
 import { FOOT, mergeSongs, Nothing, SavedSongs, Sure, Told, useFacts, useStored } from "./saved.tsx";
@@ -93,7 +94,7 @@ export function PlaylistPage() {
     move(song, !all ? from + by : by < 0 ? 0 : songs.length - 1);
   }, [move, songsNow]);
 
-  const extra = useCallback((song: Kept) => [{ label: PLAYLIST.takeOut, onPress: () => takeOut(song) }], [takeOut]);
+  const extra = useCallback((song: Kept) => [{ label: PLAYLIST.takeOut, icon: "close" as const, onPress: () => takeOut(song) }], [takeOut]);
   const marked = editing && !done?.out ? done?.back?.song.key : undefined;
   const count = list?.songs.length ?? 0;
   const row = useCallback((song: Kept, place: number) => <EditRow song={song} place={place} last={place === count - 1} marked={song.key === marked} step={step} takeOut={takeOut} />, [count, marked, step, takeOut]);
@@ -123,7 +124,12 @@ export function PlaylistPage() {
             <Button kind="wall" wall={wall} icon="edit" label={PLAYLIST.rename} onPress={() => open("name")} style={FOOT} />
             <Button kind="wall" wall={wall} icon="delete" label={PLAYLIST.delete} onPress={() => open("delete")} style={FOOT} />
           </>
-        ) : <Button kind="wall" wall={wall} icon="edit" label={PLAYLIST.edit} onPress={() => { edit(true); setDone(null); }} style={FOOT} />}
+        ) : (
+          <>
+            <Button kind="wall" wall={wall} icon="edit" label={PLAYLIST.edit} onPress={() => { edit(true); setDone(null); }} style={FOOT} />
+            <ShareList name={list.playlist.name} songs={list.songs} wall={wall} style={FOOT} />
+          </>
+        )}
       </SavedSongs>
       {(editing || done) && (
         <Bar said={done?.said ?? (count > 1 ? PLAYLIST.how : "")} close={editing ? WORDS.done : WORDS.close} onClose={() => { edit(false); setDone(null); }}>
