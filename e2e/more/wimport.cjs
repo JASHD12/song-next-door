@@ -1,6 +1,7 @@
 // Browser tests 52 and 52 with a letter behind it: songs from another app, and an own list for another app. kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
+const { existsSync, readFileSync } = require("node:fs");
+const path = require("node:path");
 
 const KEY = "song-next-door";
 
@@ -11,6 +12,16 @@ module.exports = async (kit) => {
   const names = (page, part) => page.locator(`${part} .name`).allTextContents();
   /** Everything that the page asks for from now on */
   const watch = (page) => { const asked = []; page.on("request", (r) => asked.push(`${r.method()} ${r.url()} ${r.postData() ?? ""}`)); return asked; };
+  /** What of it is more than a file of the page itself: the song data, and its icon, for which the browser may ask again at any time. Such a file is there, and nothing hangs on its address. */
+  const sent = (asked, base) => {
+    const { folder } = kit.BOTH.find((site) => site.base === base);
+    return asked.filter((line) => {
+      const [, method, address, body] = /^(\S+) (\S+) ([^]*)$/.exec(line);
+      const { origin, pathname } = new URL(address);
+      const own = address === base + pathname && origin === base && (pathname === "/icon.svg" || pathname.startsWith("/data/")) && existsSync(path.join(folder, pathname));
+      return !own || method !== "GET" || body !== "";
+    });
+  };
   const open = async (page, base) => {
     await page.goto(`${base}/?my=bring`);
     await shows(page, "Bring your songs");
@@ -61,7 +72,7 @@ module.exports = async (kit) => {
     assert.deepEqual(await names(page, ".lines"), all);
     assert.equal(await page.evaluate(() => localStorage.length), 0, "something was stored before a yes");
     // Nothing of it went anywhere.
-    assert.deepEqual(asked.filter((line) => !/^GET \S+\/data\/\S+ $/.test(line)), [], "something was sent");
+    assert.deepEqual(sent(asked, base), [], "something was sent");
     const secret = ["Xqzt", "Zzyzx", "phone", ...sure.map(({ name }) => encodeURIComponent(name))];
     assert.deepEqual(asked.filter((line) => secret.some((word) => line.includes(word))), []);
   }, { sites: kit.BOTH });
@@ -100,7 +111,7 @@ module.exports = async (kit) => {
     await tap(button(page, `Make a list of ${count} songs`));
     await shows(page, "Your songs");
     assert.equal(await here(page), "/?my=songs");
-    assert.deepEqual(asked.filter((line) => !/^GET \S+\/data\/\S+ $/.test(line)), [], "something was sent");
+    assert.deepEqual(sent(asked, base), [], "something was sent");
   });
 
   await test("52d", "a list that is longer than we read says so, and never that we have all of it", async ({ page, base, tap }) => {
