@@ -57,7 +57,7 @@ describe("a list in a link", () => {
   it("keeps names in every alphabet, with emoji and with signs that mean something in a page or an address", () => {
     const names = [
       "Road trip", "x", "🎉", "Diwali 🪔🪔", "👨‍👩‍👧‍👦 songs", "காதல் பாடல்கள்", "शादी की रात", "میرے گانے", "ਪੰਜਾਬੀ ਗੀਤ", "മഴ", 'She said "yes"', "Mum's & Dad's",
-      "<img src=x onerror=alert(1)>", "</script><b>", "50% #1 ? & = + / \\", "a.b-c_d~e*f", "0", "aaaa", "🎶".repeat(60), "क".repeat(60),
+      "<img src=x onerror=alert(1)>", "</script><b>", "50% #1 ? & = + / \\", "a.b-c_d~e*f", "0", "aaaa", "🎶".repeat(80), "क".repeat(80),
     ];
     for (const name of names) expect(sent(name, [7, 5, 6]), name).toEqual({ name, ids: [7, 5, 6] });
   });
@@ -72,12 +72,12 @@ describe("a list in a link", () => {
   it("is short: 200 songs in clearly less than 2,000 letters, 20 in about 150", () => {
     const site = "https://song-next-door.somebody.workers.dev";
     expect((site + linkOf("Songs for the long way", ALL.slice(-SHARES))).length).toBeLessThan(1350);
-    expect((site + linkOf("🎶".repeat(70), ALL.slice(-SHARES))).length).toBeLessThan(1650);
+    expect((site + linkOf("🎶".repeat(90), ALL.slice(-SHARES))).length).toBeLessThan(1750);
     expect(linkOf("Rain", ALL.slice(0, 20)).length).toBeLessThan(155);
   });
 
   it("is always written in the same way, because the links of today must open tomorrow", () => {
-    const link = "/?shared=list#a600MY2D00SsAA008q6G008nat00UWSM00SK2K1Adhoh1meLtQ6onb";
+    const link = "/?shared=list#a0600MY2D00SsAA008q6G008nat00UWSM00SK2K1Adhoh1meLtQVwHe";
     expect(linkOf("Rain ☔ song", [1073359419, 1635014240])).toBe(link);
     expect(readLink(hashOf(link))).toEqual({ name: "Rain ☔ song", songs: [1073359419, 1635014240].map((id) => ({ id, title: "", singer: "", at: 0 })) });
   });
@@ -88,11 +88,12 @@ describe("a list in a link", () => {
     expect(sent("", [NaN, 0, -1, 1.5, 62 ** 6, Infinity, 3])?.ids).toEqual([3]);
   });
 
-  it("has a name in one line, at most 60 letters long, that cannot turn round the text beside it", () => {
+  it("has a name in one line, at most 80 letters long, that cannot turn round the text beside it", () => {
     expect(sent(`  My\n\tsongs \u0000 `, [1])?.name).toBe("My songs");
-    expect(sent("a\u202Eb\u2066c\u200Fd", [1])?.name).toBe("abcd");
-    expect(sent("🎶".repeat(61), [1])?.name).toBe("🎶".repeat(60));
-    expect(sent(`${"a".repeat(59)} b`, [1])?.name).toBe("a".repeat(59));
+    expect(sent("a\u202Eb\u2066c", [1])?.name).toBe("a b c");
+    expect(sent("half \ud83c a letter", [1])?.name).toBe("half   a letter");
+    expect(sent("🎶".repeat(81), [1])?.name).toBe("🎶".repeat(80));
+    expect(sent(`${"a".repeat(79)} b`, [1])?.name).toBe("a".repeat(79));
     expect(sent(" \n ", [1])?.name).toBe("");
   });
 });
@@ -137,29 +138,30 @@ describe("a link that was not ours, or is not whole", () => {
   });
 
   it("so is anything else that may stand behind a #", () => {
-    for (const hash of ["", "#", "#a", "#a0", "#title", "#a00000", "#a0000000000", "#/?shared=list", "#%F0%9F%8E%89", "#🎉", `#${"a".repeat(100_000)}`]) expect(readLink(hash), hash.slice(0, 40)).toBeNull();
+    for (const hash of ["", "#", "#a", "#a0", "#title", "#a000000", "#a000000000000", "#/?shared=list", "#%F0%9F%8E%89", "#🎉", `#${"a".repeat(100_000)}`]) expect(readLink(hash), hash.slice(0, 40)).toBeNull();
   });
 
   it("a right check sum does not help a link that we would never write", () => {
     const [one, two] = [group(1073359419), group(1635014240)];
     const letters = (text: string) => (text.match(/[^]{1,2}/g) ?? []).map((two) => group(two.charCodeAt(0) * 65536 + (two.charCodeAt(1) || 0))).join("");
-    expect(readLink(signed(`a0${one}${two}`))?.songs.map((song) => song.id)).toEqual([1073359419, 1635014240]);
-    expect(readLink(signed(`a2${letters("Rain")}${one}`))?.name).toBe("Rain");
+    expect(readLink(signed(`a00${one}${two}`))?.songs.map((song) => song.id)).toEqual([1073359419, 1635014240]);
+    expect(readLink(signed(`a02${letters("Rain")}${one}`))?.name).toBe("Rain");
     const wrong = {
-      "no songs": "a0",
-      "a name without songs": `a1${letters("Hi")}`,
-      "another way of writing": `b0${one}`,
-      "the same song twice": `a0${one}${two}${one}`,
-      "a song without a number": `a0${one}${group(0)}`,
-      "201 songs": `a0${ALL.slice(0, 201).map(group).join("")}`,
-      "a part of a song": `a0${one}${two.slice(1)}`,
-      "a name of 61 letters": `a${LETTERS.charAt(31)}${letters("a".repeat(61))}${one}`,
-      "a name longer than the link": `a9${one}${two}`,
-      "a name with a line break": `a2${letters("a\nbc")}${one}`,
-      "a name that turns round the text": `a2${letters("a\u202Ebc")}${one}`,
-      "a name with spaces around it": `a2${letters(" ab ")}${one}`,
-      "a name with room left over": `a2${letters("ab")}${group(0)}${one}`,
-      "a number that is no two letters": `a1${group(62 ** 6 - 1)}${one}`,
+      "no songs": "a00",
+      "a name without songs": `a01${letters("Hi")}`,
+      "another way of writing": `b00${one}`,
+      "the same song twice": `a00${one}${two}${one}`,
+      "a song without a number": `a00${one}${group(0)}`,
+      "201 songs": `a00${ALL.slice(0, 201).map(group).join("")}`,
+      "a part of a song": `a00${one}${two.slice(1)}`,
+      "a name of 81 letters": `a0${LETTERS.charAt(41)}${letters("a".repeat(81))}${one}`,
+      "a name longer than the link": `a09${one}${two}`,
+      "a name with a line break": `a02${letters("a\nbc")}${one}`,
+      "a name that turns round the text": `a02${letters("a\u202Ebc")}${one}`,
+      "a name with half a letter": `a02${letters("a\ud83cbc")}${one}`,
+      "a name with spaces around it": `a02${letters(" ab ")}${one}`,
+      "a name with room left over": `a02${letters("ab")}${group(0)}${one}`,
+      "a number that is no two letters": `a01${group(62 ** 6 - 1)}${one}`,
     };
     for (const [what, text] of Object.entries(wrong)) expect(readLink(signed(text)), what).toBeNull();
   });
