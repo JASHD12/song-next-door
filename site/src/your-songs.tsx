@@ -2,6 +2,7 @@
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type My, myPage } from "./address.ts";
+import { Chosen } from "./chosen.tsx";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type Saved } from "./mine.ts";
 import { Mixes } from "./mix.tsx";
@@ -13,7 +14,6 @@ import { sign } from "./sign.ts";
 import { ROOM } from "./song.tsx";
 import { Door, Start } from "./start.tsx";
 import { useStay } from "./stay.ts";
-import { Chosen } from "./usual.tsx";
 import { COLOURS } from "./wall.ts";
 
 /** The other pages about the visitor's songs. The first one needs songs */

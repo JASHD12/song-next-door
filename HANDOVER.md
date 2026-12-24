@@ -342,7 +342,7 @@ The text to search for is the title, a space and the main singer, encoded with `
 
 Gaana is missing because it refused our test machine, so nobody could see if its link finds the song.
 
-**One usual app** (`usual.tsx`). Below the links the panel asks "Which app do you use?". Whoever chooses one gets a real link in the place of every "Full song": one tap opens that app's search in a new tab, without the panel. `usualLink` in `apps.ts` makes the address. ⋯ still opens the panel with all apps, and there the choice can be changed or taken back. "Your songs" shows it once there is one, with a button to take it back.
+**One usual app** (`usual.tsx`, and `chosen.tsx` for "Your songs"). Below the links the panel asks "Which app do you use?". Whoever chooses one gets a real link in the place of every "Full song": one tap opens that app's search in a new tab, without the panel. `usualLink` in `apps.ts` makes the address. ⋯ still opens the panel with all apps, and there the choice can be changed or taken back. "Your songs" shows it once there is one, with a button to take it back.
 - On a site with full songs the choice wins over YouTube's player, also for songs with a video. The panel says so.
 - The link still says only "Full song", and to a screen reader also "(opens in a new tab)". Apple's cover stands beside it, so no name, sign or colour of the chosen app may come there (rule 2).
 - A tap on it stops a clip and counts as opening the song in another app (8.1), as before.
