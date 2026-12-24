@@ -5,6 +5,7 @@
 import { CHARTS } from "./charts.ts";
 import { type Going, readGoing } from "./going-on.ts";
 import type { Library } from "./library.ts";
+import type { Renumber } from "./moved.ts";
 import type { Facts } from "./words.ts";
 
 const KEY = "song-next-door";
@@ -58,6 +59,8 @@ export interface Mine {
   lists: OwnList[];
   /** Where the visitor stopped, for two weeks: see going-on.ts. Missing if there is nothing to go on with */
   going?: Going;
+  /** The music app that "Full song" opens: a name from apps.ts, which does not follow names that it does not know. Missing: the panel asks. Kept only after a yes */
+  usual?: string;
 }
 type Player = Pick<Mine, "agreed" | "keep" | "small">;
 
@@ -108,18 +111,8 @@ export function readMine(text: string | null): Mine {
   } catch { /* not ours, or broken: begin anew */ }
   const may = x.may === "yes" ? "yes" : "";
   const going = may && readGoing(x.going, { song: songFrom, line: tidy });
-  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }) };
-}
-
-/** The same things under the numbers that the songs have now. If both numbers of a song were there, it stays once, at its first place. */
-function renumbered<T extends Pick<Mine, "likes" | "lately" | "lists"> & { going?: Going }>(things: T, moved: ReadonlyMap<number, number>): T {
-  if (!moved.size) return things;
-  const now = <S extends { id: number }>(song: S): S => ({ ...song, id: moved.get(song.id) ?? song.id });
-  const once = (songs: Saved[]): Saved[] => each(songs.map(now), (song) => song as Saved, songs.length);
-  const { likes, lately, lists, going } = things;
-  const out = { ...things, likes: once(likes), lately: once(lately), lists: lists.map((list) => ({ ...list, songs: once(list.songs) })) };
-  if (going) out.going = { queue: going.queue && { ...going.queue, songs: going.queue.songs.map(now) }, visit: going.visit && { ...going.visit, songs: going.visit.songs.map(now) } };
-  return out;
+  const usual = may && tidy(x.usual, MOST.name);
+  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }) };
 }
 
 const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);
@@ -150,8 +143,8 @@ export class Own {
   private text: string | null | undefined;
   /** It has a yes in it */
   private held = false;
-  /** Numbers that songs had by mistake, and their numbers now: from songs.json */
-  private moved: ReadonlyMap<number, number> = new Map();
+  /** Gives songs that had a wrong number the right one: moved.ts, which comes with the songs */
+  private renumber: Renumber = (things) => things;
 
   /** tell: something has changed, so draw. */
   constructor(private readonly tell: () => void) {
@@ -166,9 +159,9 @@ export class Own {
   }
 
   /** The songs are here, and we know which of them had another number before. The device gets the new ones with the next change. */
-  know(moved: ReadonlyMap<number, number>): void {
-    this.moved = moved;
-    this.now = renumbered(this.now, moved);
+  know(renumber: Renumber): void {
+    this.renumber = renumber;
+    this.now = renumber(this.now);
   }
 
   /** Never change it from outside. Each change makes a new one */
@@ -211,6 +204,14 @@ export class Own {
 
   /** Switches the short cuts of the keyboard on or off. */
   setKeys(on: boolean): void { this.change((mine) => (mine.keys === on ? mine : { ...mine, keys: on }), true); }
+
+  /** The music app that "Full song" opens. "": ask each time. Nobody is asked because of it whether we may keep it */
+  setUsual(app: string): void {
+    this.change((mine) => {
+      const { usual = "", ...rest } = mine;
+      return usual === app ? mine : { ...rest, ...(app && { usual: app }) };
+    });
+  }
 
   liked(id: number): boolean { return has(this.now.likes, id); }
   /** song.at decides about its place: a song that was taken out goes back to where it stood. */
@@ -269,19 +270,20 @@ export class Own {
     });
   }
 
-  /** Everything as one file, for a new phone. Without the settings: the notice of YouTube's player has to be read on each device. */
+  /** Everything as one file, for a new phone. Without the settings, but with the usual app: the notice of YouTube's player has to be read on each device. */
   file(): string {
-    const { likes, lately, lists } = this.now;
-    return JSON.stringify({ [KEY]: FILE, made: new Date().toISOString(), likes, lately, lists });
+    const { likes, lately, lists, usual } = this.now;
+    return JSON.stringify({ [KEY]: FILE, made: new Date().toISOString(), likes, lately, lists, usual }); // JSON leaves it out if there is none
   }
-  /** Only adds, as long as there is room. Returns how many different songs came in, and how many lists. null: not our file, and nothing has changed */
-  restore(text: string): { songs: number; lists: number } | null {
+  /** Only adds, as long as there is room. Returns how many different songs came in, how many lists, and the usual app if there was none here. null: not our file, and nothing has changed */
+  restore(text: string): { songs: number; lists: number; usual?: string } | null {
     let x: Record<string, unknown> = {};
     try {
       if (text.length <= MOST.file) x = Object(JSON.parse(text));
     } catch { /* no file of ours */ }
     if (x[KEY] !== FILE) return null;
-    const { likes, lately, lists } = renumbered(thingsFrom(x), this.moved);
+    const { likes, lately, lists } = this.renumber(thingsFrom(x));
+    const app = tidy(x.usual, MOST.name);
     this.look();
     const before = this.now;
     this.change((mine) => {
@@ -292,13 +294,14 @@ export class Own {
         return songs === list.songs ? list : { ...list, songs };
       });
       const more = lists.filter(({ id }) => !mine.lists.some((list) => list.id === id)).slice(0, MOST.lists - mine.lists.length);
-      const same = moreLikes === mine.likes && moreLately === mine.lately && !more.length && longer.every((list, i) => list === mine.lists[i]);
-      return same ? mine : { ...mine, likes: newestFirst(moreLikes), lately: newestFirst(moreLately), lists: [...longer, ...more] };
+      const usual = mine.usual || app;
+      const same = usual === (mine.usual ?? "") && moreLikes === mine.likes && moreLately === mine.lately && !more.length && longer.every((list, i) => list === mine.lists[i]);
+      return same ? mine : { ...mine, likes: newestFirst(moreLikes), lately: newestFirst(moreLately), lists: [...longer, ...more], ...(usual && { usual }) };
     }, true);
     const { now } = this;
     const added = (songs: Saved[], was: Saved[] = []) => songs.filter(({ id }) => !has(was, id)).map(({ id }) => id);
     const came = [added(now.likes, before.likes), added(now.lately, before.lately), ...now.lists.map((list) => added(list.songs, before.lists.find(({ id }) => id === list.id)?.songs))];
-    return { songs: new Set(came.flat()).size, lists: now.lists.length - before.lists.length };
+    return { songs: new Set(came.flat()).size, lists: now.lists.length - before.lists.length, ...(!before.usual && now.usual && { usual: now.usual }) };
   }
 
   /** "Delete everything on this device": as on the first visit, also in the other tabs. */
@@ -346,7 +349,7 @@ export class Own {
     }
     if (text === this.text) return false;
     this.text = text;
-    const kept = renumbered(readMine(text), this.moved);
+    const kept = this.renumber(readMine(text));
     const gone = this.held && !kept.may;
     this.held = kept.may === "yes";
     if (this.held && this.now.may !== "no") {

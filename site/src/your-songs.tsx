@@ -2,6 +2,7 @@
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type My, myPage } from "./address.ts";
+import { Chosen } from "./chosen.tsx";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type Saved } from "./mine.ts";
 import { Mixes } from "./mix.tsx";
@@ -69,6 +70,7 @@ export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: O
           <Ways page={page} ways={WAYS} />
         </section>
       )}
+      <Chosen own={own} />
       <Copies page={page} own={own} filled={filled} done={done} />
     </>
   );
@@ -145,7 +147,7 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
     input.value = ""; // so that the same file can be chosen again
     const came = own.restore(text);
     if (!came) return say("This file is not a copy of your songs, or it is broken. Nothing has changed.");
-    const what = [came.songs && songs(came.songs), came.lists && (came.lists === 1 ? "1 list" : `${came.lists} lists`)].filter(Boolean).join(" and ");
+    const what = [came.songs && songs(came.songs), came.lists && (came.lists === 1 ? "1 list" : `${came.lists} lists`), came.usual && "your music app"].filter(Boolean).join(" and ");
     done(what ? `Your copy is back: ${what}.` : "Everything in this copy is here already.");
   };
   const close = () => {
