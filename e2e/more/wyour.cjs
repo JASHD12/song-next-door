@@ -295,7 +295,7 @@ module.exports = async (kit) => {
     assert.equal(await kit.dock(page).count(), 1);
     await tap(page.getByRole("button", { name: "Delete everything on this device" }));
     await tap(page.getByRole("button", { name: "Delete everything", exact: true }));
-    await waitFor(page, "Everything is deleted from this device.");
+    await waitFor(page, "Everything that we kept is deleted from this device. What YouTube has stored you can only delete in the settings of your browser.");
     assert.equal(await kit.dock(page).count(), 0);
     await sleep(500);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
