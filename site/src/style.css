@@ -379,7 +379,23 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* ---- From here on each part of the site has a block of its own, between the two lines with its name ---- */
 
 /* <wmine> */
-
+/* "Liked", for the song on screen and on a card whose song was liked before: it looks as after a tap on the card's Like */
+.wall .choices > .had { background: var(--on-wall); color: var(--wall); }
+/* "Keep this on your phone?" It is the site that speaks, so it is yellow. Above the dock, and never over it */
+.keep { position: fixed; z-index: 1; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock)); padding: .75rem var(--pad); overflow-y: auto; border-top: 3px solid var(--ink); background: var(--yellow); color: var(--on-yellow); }
+.keep h2 { padding: 0; font-size: 1.4rem; }
+.keep p { margin-block: .3rem .75rem; }
+/* Both answers look the same */
+.keep .button { flex: 1 1 0; padding-inline: .5rem; border-color: currentcolor; background: none; white-space: nowrap; }
+.keep :focus-visible { outline-color: var(--on-yellow); }
+/* The page can still be scrolled to its end, and the keyboard does not lead under the question */
+html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
+#app:has(.keep) { padding-bottom: calc(var(--dock) + 13rem); }
+/* One thing at a time: it waits until the sheet is closed */
+:root:has(dialog[open]) .keep { visibility: hidden; }
+@media (min-width: 44rem) {
+  .keep { inset: auto 1rem max(1rem, calc(var(--dock) + .5rem)) auto; width: calc(480px + 6px); max-height: calc(100dvh - var(--dock) - 1.5rem); padding: 1rem 1.25rem 1.25rem; border: 3px solid var(--ink); box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .35); }
+}
 /* </wmine> */
 
 /* <wyour> */
@@ -442,7 +458,32 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* </wdecades> */
 
 /* <wplay> */
+/* "Play all" and "Shuffle" stand at the foot of a list's yellow head, as the buttons of a house stand at its foot */
+.play-all { background: var(--yellow); color: var(--on-yellow); }
+.play-all :focus-visible { outline-color: var(--on-yellow); outline-offset: -3px; }
+.play-all p { height: 1.9rem; padding: 0 var(--pad); font-size: .9rem; line-height: 1.3rem; }
+.play-all .choices { display: flex; gap: var(--gap); }
+.play-all button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem; padding: 0; border: 0; background: #f0ab00; font-weight: 700; }
+/* It has as much room before we know which songs have a video */
+.play-all.early { display: flex; flex-direction: column; justify-content: flex-end; min-height: 4.9rem; }
+@media (min-width: 44rem) {
+  .play-all, .play-all.early { display: flex; flex-direction: row-reverse; align-items: center; min-height: 3rem; background: #f0ab00; }
+  .play-all p { height: auto; padding: 0 1rem; }
+  .play-all button { flex: 0 0 11rem; border-inline-end: var(--gap) solid var(--yellow); }
+}
+/* The song that plays, in a list */
+.number.now { background: var(--on-wall); color: var(--wall); font-size: .8rem; line-height: .95; font-stretch: 75%; text-align: center; }
 
+.queue h3 { margin-top: .75rem; font-weight: 700; }
+.queue h3 + ol { margin-top: .35rem; }
+.queue li button[aria-label] { display: grid; place-items: center; width: 2.5rem; padding: 0; border: 0; }
+.queue li { gap: 0; }
+.queue li svg { fill: none; stroke: currentcolor; stroke-width: 2.5; }
+.queue .further { width: 100%; margin-top: .5rem; }
+@media (hover: hover) {
+  .play-all button:hover { background: var(--on-yellow); color: var(--yellow); }
+  .queue li button[aria-label]:hover { background: var(--soft); }
+}
 /* </wplay> */
 
 /* <wmixes> */
