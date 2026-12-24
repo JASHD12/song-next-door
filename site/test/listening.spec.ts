@@ -165,6 +165,117 @@ it("Back goes to the song before, and later in a song to its beginning", async (
   expect([l.row, video.again]).toEqual([1, 2]);
 });
 
+/** Without a video: every fifth song */
+const some = (l: InstanceType<typeof Listening>, count = 100) => l.know(Array.from({ length: count }, (_, row) => (row % 5 === 4 ? "" : `v${row}`)));
+
+it("plays a whole list in its order, without the songs that have no video, and then the visitor's own", async () => {
+  const l = open(false);
+  some(l);
+  l.add(30);
+  l.playAll([2, 3, 4, 6, 9, 99, 1000], false, "Best");
+  expect([l.row, toCome(l), video.played]).toEqual([2, [3, 6, 30], ["v1", "v2"]]);
+  for (const row of [3, 6, 30]) {
+    video.hear("playing");
+    video.hear("ended");
+    expect(l.row).toBe(row);
+  }
+  // After the last song ours do not go on: the visitor did not want that.
+  video.hear("playing");
+  video.hear("ended");
+  await soon();
+  expect([l.row, l.news, toCome(l)]).toEqual([30, "over", []]);
+  expect(heard).toEqual([2, 3, 6, 30]);
+});
+
+it("our picks follow a list only with 'keep playing', and only when its last song has begun", async () => {
+  const asked: number[] = [];
+  const picks = after;
+  after = (row, without, most) => { asked.push(row); return picks(row, without, most); };
+  const l = open(true);
+  await soon();
+  l.playAll([2, 3], false);
+  await soon();
+  expect([toCome(l), asked]).toEqual([[3], [1]]);
+  video.hear("playing");
+  video.hear("ended");
+  await soon();
+  expect([l.row, toCome(l), asked]).toEqual([3, [50, 51, 52, 53, 54], [1, 3]]);
+});
+
+it("a list without any video changes nothing", () => {
+  const l = open(false);
+  some(l);
+  const { queue } = l;
+  for (const rows of [[], [4, 9], [1000]]) l.playAll(rows, false);
+  expect([l.queue, video.played]).toEqual([queue, ["v1"]]);
+  l.videos = null; // we do not know yet
+  l.playAll([2, 3], false);
+  expect(l.queue).toBe(queue);
+});
+
+it("asks first if the visitor never agreed to the notice, and then plays the whole list, whatever the answer about our picks", async () => {
+  for (const keep of [true, false]) {
+    video.played = [];
+    kept = null;
+    const l = new Listening({ tell: () => {}, after: (...asked) => after(...asked), heard: () => {}, passed: () => {} }, new Own(() => {}));
+    some(l);
+    l.playAll([1, 2, 3, 4], false, "Best");
+    expect([l.asks, l.row, toCome(l), video.played]).toEqual([true, 1, [2, 3], []]);
+    l.agree(keep);
+    l.show({} as HTMLElement);
+    expect([l.asks, video.played]).toEqual([false, ["v1"]]);
+    for (const row of [2, 3]) {
+      video.hear("playing");
+      video.hear("ended");
+      expect(l.row).toBe(row);
+    }
+    await soon();
+    expect(toCome(l).length).toBe(keep ? 5 : 0);
+  }
+});
+
+it("takes 200 songs of a list at most: mixed, the best-known ones of a list that begins with them, and any of another", () => {
+  const l = open(false);
+  some(l, 1000);
+  const rows = Array.from({ length: 1000 }, (_, row) => row);
+  const able = rows.filter((row) => row % 5 !== 4);
+  const list = () => l.queue.songs.slice(l.queue.at).map((e) => e.row);
+  const sorted = (rows: number[]) => [...rows].sort((a, b) => a - b);
+  l.playAll(rows, false);
+  expect(list()).toEqual(able.slice(0, 200));
+  l.playAll(rows, true, "Best", true);
+  expect(list()).not.toEqual(able.slice(0, 200));
+  expect(sorted(list())).toEqual(able.slice(0, 200));
+  l.playAll(rows, true, "Mine");
+  expect([list().length, new Set(list()).size, list().every((row) => able.includes(row))]).toEqual([200, 200, true]);
+  expect(Math.max(...list())).toBeGreaterThan(able[200]!);
+  expect(l.queue.songs[l.queue.at]?.from?.name).toBe("Mine");
+});
+
+it("'Repeat: all songs' repeats the list, and not the song before it", async () => {
+  const l = open(true);
+  l.playAll([2, 3], false);
+  l.repeat("all");
+  for (const row of [3, 2, 3, 2]) {
+    video.hear("playing");
+    video.hear("ended");
+    expect(l.row).toBe(row);
+  }
+});
+
+it("moves a song down, clears the visitor's own songs and puts them back", async () => {
+  const l = open(true);
+  l.playAll([2, 3, 4, 5], false);
+  l.down(2);
+  expect(toCome(l)).toEqual([4, 3, 5]);
+  const own = l.clear();
+  await soon();
+  expect([l.row, toCome(l)]).toEqual([2, [50, 51, 52, 53, 54]]); // nothing else is coming, so ours are
+  l.putBack(own);
+  await soon();
+  expect(toCome(l)).toEqual([4, 3, 5]);
+});
+
 it("the settings of the player are kept in the one record, and nothing else comes into it", () => {
   kept = null;
   const own = new Own(() => {});

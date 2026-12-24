@@ -562,7 +562,7 @@ async function pageTests() {
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     await shows(page, "Tum Hi Ho");
     const link = `${base}/song/tum-hi-ho-1073359419`;
-    const button = page.locator(".board").getByRole("button").last();
+    const button = page.locator(".board").getByRole("button", { name: /^(Share|Link copied)$/ }); // it says so itself after the tap
     await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
     await tap(button);
     await says(page, "Link copied");
@@ -1088,10 +1088,14 @@ async function fullSongTests() {
     };
     await all("large");
     // A tap beside the panel closes it. So do a tap and Escape that come before the browser has drawn it.
+    // The page stays in use beside the panel, so the tap goes to the empty middle of the head line: phones move a tap to the nearest link.
     await tap(more(dock(page)));
     await panel(page).waitFor();
-    await (size.width < 600 ? page.touchscreen.tap(4, 4) : page.mouse.click(4, 4));
+    const empty = [size.width / 2, 8];
+    assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y).className, empty), "top", "the middle of the head line is not empty");
+    await (size.width < 600 ? page.touchscreen.tap(...empty) : page.mouse.click(...empty));
     await panel(page).waitFor({ state: "detached" });
+    await shows(page, "Tum Hi Ho");
     for (const quick of ["pointerdown", "keydown"]) {
       assert.equal(await more(dock(page)).evaluate(async (button, kind) => {
         button.click();
