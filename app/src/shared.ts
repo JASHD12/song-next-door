@@ -10,3 +10,4 @@ export * from "../../site/src/wall.ts";
 export * from "../../site/src/words.ts";
 export { Apple, readTrack, type Track } from "../../site/src/apple.ts";
 export type * from "../../site/src/types.ts";
+export type { Mine, OwnList, Saved } from "../../site/src/mine.ts";

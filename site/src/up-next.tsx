@@ -5,6 +5,7 @@ import type { Listening } from "./listening.ts";
 import type { Page } from "./page.ts";
 import type { Repeat } from "./queue.ts";
 import { Sheet } from "./sheet.tsx";
+import { SleepTimer } from "./sleep.tsx";
 import { SongLine } from "./song.tsx";
 import { factsOf, reasonText } from "./words.ts";
 
@@ -44,6 +45,7 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
             <button type="button" onClick={close}>Close</button>
           </div>
           <button type="button" class="check" role="switch" aria-checked={mine.keep} onClick={() => listening.keep(!mine.keep)}><span class="box" /> Keep playing similar songs</button>
+          <SleepTimer listening={listening} />
           <div class="choices">
             <button type="button" onClick={() => listening.repeat(then)}>{says}</button>
             {coming.filter((e) => e.own).length > 1 && <button type="button" onClick={() => listening.shuffle()}>Shuffle</button>}
