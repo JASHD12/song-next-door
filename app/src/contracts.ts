@@ -29,6 +29,7 @@ export interface Playlist { id: number; name: string; /** Milliseconds */ made: 
 /**
  * The names in the table `settings`. "welcome": "done" after the first start. "question": the time of the last "No answer" to section 7.5.
  * "languages": codes with commas between them, the first choice first, "hi,ta". Read and write them with chosenLanguages(store) and keepLanguages(store, codes) of src/parts/languages.tsx
+ * "save_data": "yes" while it is switched on in Settings, otherwise missing
  */
 export type Setting = "welcome" | "languages" | "usual_app" | "visit" | "list" | "chart" | "send" | "send_plays" | "question" | "save_data" | "player";
 
