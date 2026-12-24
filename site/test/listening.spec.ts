@@ -1,5 +1,6 @@
 // The rules of the queue that a browser test cannot see: what counts as heard or passed over, and answers that come too late.
 import { beforeEach, expect, it, vi } from "vitest";
+import { Own } from "../src/mine.ts";
 import type { Pick } from "../src/rank.ts";
 import type { News } from "../src/video.ts";
 
@@ -24,7 +25,7 @@ let after: (row: number, without: number[], most: number) => Promise<Pick[]>;
 
 function open(keep: boolean) {
   kept = JSON.stringify({ agreed: 1, keep, small: false });
-  const listening = new Listening({ tell: () => {}, after: (...asked) => after(...asked), heard: (row) => heard.push(row), passed: (row) => passed.push(row) });
+  const listening = new Listening({ tell: () => {}, after: (...asked) => after(...asked), heard: (row) => heard.push(row), passed: (row) => passed.push(row) }, new Own(() => {}));
   listening.know(Array.from({ length: 100 }, (_, row) => `v${row}`));
   listening.play(1);
   listening.show({} as HTMLElement);
@@ -39,7 +40,8 @@ beforeEach(() => {
   [heard, passed, page.hidden] = [[], [], false];
   after = async (_, without, most) => Array.from({ length: 50 }, (_, i) => 50 + i).filter((row) => !without.includes(row)).slice(0, most).map(pick);
   vi.stubGlobal("document", { get hidden() { return page.hidden; }, activeElement: null, body: null, getElementById: () => null, addEventListener: (_: string, f: () => void) => { page.look = f; } });
-  vi.stubGlobal("localStorage", { getItem: () => kept, setItem: (_: string, text: string) => { kept = text; } });
+  vi.stubGlobal("localStorage", { getItem: () => kept, setItem: (_: string, text: string) => { kept = text; }, removeItem: () => { kept = null; } });
+  vi.stubGlobal("addEventListener", () => {});
 });
 
 it("a song that ends was heard; Next within 30 seconds means passed over, later nothing", async () => {
@@ -161,4 +163,35 @@ it("Back goes to the song before, and later in a song to its beginning", async (
   expect(l.row).toBe(1);
   l.back();
   expect([l.row, video.again]).toEqual([1, 2]);
+});
+
+it("the settings of the player are kept in the one record, and nothing else comes into it", () => {
+  kept = null;
+  const own = new Own(() => {});
+  const l = new Listening({ tell: () => {}, after: async () => [], heard: () => {}, passed: () => {} }, own);
+  l.know(["", "v1"]);
+  l.play(1);
+  expect([l.asks, kept]).toEqual([true, null]);
+  l.agree(true);
+  expect([l.asks, kept]).toEqual([false, '{"agreed":1,"keep":true,"small":false}']);
+  l.resize(true);
+  l.keep(false);
+  expect(kept).toBe('{"agreed":1,"keep":false,"small":true}');
+  expect(l.mine).toBe(own.mine);
+});
+
+it("Delete everything does not stop the song that plays, but the next time the notice comes again", () => {
+  kept = '{"agreed":1,"keep":false,"small":false}';
+  const own = new Own(() => {});
+  const l = new Listening({ tell: () => {}, after: async () => [], heard: () => {}, passed: () => {} }, own);
+  l.know(["", "v1", "v2"]);
+  l.play(1);
+  l.show({} as HTMLElement);
+  own.forget();
+  expect([l.open, l.asks, kept]).toEqual([true, false, null]);
+  l.play(2);
+  expect(l.asks).toBe(false);
+  l.close();
+  l.play(1);
+  expect(l.asks).toBe(true);
 });
