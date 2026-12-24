@@ -124,7 +124,7 @@ function Singers({ page, lib, on }: Props) {
         })}
       </ul>
       {all.length > street.length && <button type="button" class="others" onClick={() => { first.current = street.length; page.answer({ more: more + 1 }); }}>Show others</button>}
-      <Onward says={full ? "Five is the most. Tap one of them again to let it go." : singers.length ? `${singers.length} of ${MOST} chosen` : "Not sure? Just skip."} chosen={singers.length} next="Make my mix" on={on}>
+      <Onward says={full ? "Five is the most" : singers.length ? `${singers.length} of ${MOST} chosen` : "Not sure? Just skip."} chosen={singers.length} next="Make my mix" on={on}>
         <Back says="Back" />
       </Onward>
     </section>

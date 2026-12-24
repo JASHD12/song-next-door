@@ -2,7 +2,6 @@
 // Songs and lists are written only after a yes to the question in keep.tsx. Until then, and after a no, they last until the page is closed.
 // The settings of YouTube's player are written as soon as the visitor has chosen them: the notice in the dock is the question for those.
 // The phone app reads this file too. So it takes nothing from page.ts, not even a type, and touches the browser only inside Own.
-import { type Going, readGoing } from "./going-on.ts";
 import type { Library } from "./library.ts";
 import type { Facts } from "./words.ts";
 
@@ -53,8 +52,6 @@ export interface Mine {
   lately: Saved[];
   /** In the order in which they were made, 100 at most, with 500 songs each */
   lists: OwnList[];
-  /** Where the visitor stopped, for two weeks: see going-on.ts. Missing if there is nothing to go on with */
-  going?: Going;
 }
 type Player = Pick<Mine, "agreed" | "keep" | "small">;
 
@@ -104,8 +101,7 @@ export function readMine(text: string | null): Mine {
     x = Object(JSON.parse(text ?? "{}"));
   } catch { /* not ours, or broken: begin anew */ }
   const may = x.may === "yes" ? "yes" : "";
-  const going = may && readGoing(x.going, { song: songFrom, line: tidy });
-  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }) };
+  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}) };
 }
 
 const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);
@@ -205,12 +201,6 @@ export class Own {
   }
   /** Takes it out of "Lately played". */
   unheard(id: number): void { this.change((mine) => (has(mine.lately, id) ? { ...mine, lately: without(mine.lately, id) } : mine)); }
-
-  /** Where the visitor is now: see going-on.ts. Kept only after a yes, and nobody is asked because of it */
-  leave(part: Partial<Going>): void {
-    this.look();
-    if (this.now.may === "yes") this.change((mine) => ({ ...mine, going: { queue: null, visit: null, ...mine.going, ...part } }));
-  }
 
   /** Returns the number of the new list. 0: there are 100 already */
   make(name: string, songs: Saved[] = []): number {
@@ -371,4 +361,4 @@ export class Own {
 export const saved = ({ id, facts }: { id: number; facts: Pick<Facts, "title" | "singers"> }): Saved => ({ id, title: facts.title, singer: facts.singers[0] ?? "", at: Date.now() });
 
 /** Rows of the songs that we (still) have, in order. */
-export const rowsOf = (lib: Library, songs: readonly Pick<Saved, "id">[]): number[] => songs.map(({ id }) => lib.shop.rowOf.get(id)).filter((row) => row !== undefined);
+export const rowsOf = (lib: Library, songs: Saved[]): number[] => songs.map(({ id }) => lib.shop.rowOf.get(id)).filter((row) => row !== undefined);
