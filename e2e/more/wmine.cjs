@@ -68,6 +68,7 @@ module.exports = async (kit) => {
     await page.reload();
     await liked(board(page)).waitFor();
     await dealt(page);
+    await kit.covered(page);
     const there = await places(page);
     await tap(liked(board(page)));
     await like(board(page)).waitFor();

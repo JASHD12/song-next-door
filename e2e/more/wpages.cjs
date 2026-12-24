@@ -65,11 +65,15 @@ module.exports = async (kit) => {
     }
   }, how);
   const button = (part, name) => part.getByRole("button", { name, exact: true });
+  /** No share window, and a clipboard of its own: the real one is the same for both sizes, which run side by side, each with an address of its own */
+  const ownClipboard = (page) => page.evaluate(() => {
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.copied = text; } }, configurable: true });
+  });
   const at = (page) => page.evaluate(() => location.pathname + location.search + location.hash);
   const top = (page) => page.locator(".copy");
 
-  await test(58, "the test copy works in its folder: start, search, a song, Back, a reload, a direct link, and likes stay", async ({ page, context, origin, base, tap, size, links, calls }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  await test(58, "the test copy works in its folder: start, search, a song, Back, a reload, a direct link, and likes stay", async ({ page, base, tap, size, links, calls }) => {
     await page.goto(base); // as people type it, without a slash
     await ready(page);
     assert.equal(await at(page), `${FOLDER}/`);
@@ -119,10 +123,10 @@ module.exports = async (kit) => {
     await stop(board(page)).waitFor();
     await tap(stop(board(page)));
     assert.equal(clips(calls).length > 0, true);
-    await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
+    await ownClipboard(page);
     await tap(button(board(page), "Share"));
     await says(page, "Link copied");
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), base + songPages.get(TUM_HI_HO));
+    assert.equal(await page.evaluate(() => window.copied), base + songPages.get(TUM_HI_HO));
     await tap(button(cards(page).nth(0), "Skip"));
     await tap(otherApps(board(page)));
     await panel(page).waitFor();
@@ -164,8 +168,7 @@ module.exports = async (kit) => {
     }
   });
 
-  await test("58c", "a list is shared from the test copy, opens there and is kept, also when its # has become %23", async ({ page, context, origin, base, tap, links }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  await test("58c", "a list is shared from the test copy, opens there and is kept, also when its # has become %23", async ({ page, base, tap, links }) => {
     const songs = [TUM_HI_HO, KESARIYA].map((id) => ({ id }));
     const list = listLink({ name: "Rain", songs });
     for (const address of [list, list.replace("#", "%23"), list.replace("#", "/#")]) {
@@ -186,10 +189,10 @@ module.exports = async (kit) => {
     await tap(page.getByRole("link", { name: "Kept. Open my copy" }));
     await page.waitForFunction((start) => (location.pathname + location.search).startsWith(start), `${FOLDER}/?my=list-`);
     await page.reload();
-    await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
+    await ownClipboard(page);
     await tap(button(page, "Share this list"));
     await says(page, "Link copied");
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), base + list);
+    assert.equal(await page.evaluate(() => window.copied), base + list);
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [KEY]);
   });
 
