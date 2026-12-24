@@ -5,9 +5,10 @@ import type { From, Key } from "./contracts.ts";
 import type { Asked } from "./shared.ts";
 
 /** What a list shows, as the address of the page has it */
-type ListOf = { singer?: string; film?: string; of?: string; language?: string; /** Of a mix */ number?: string };
+type ListOf = { singer?: string; film?: string; of?: string; language?: string; best?: string; chart?: string; /** Of a mix */ number?: string };
 
-const nameOf = (path: string, { singer, film, of, language, number }: ListOf) => (path === "/list" ? JSON.stringify([singer, film, of, language]) : path === "/mix" ? `mix ${number}` : path);
+const nameOf = (path: string, { singer, film, of, language, best, chart, number }: ListOf) =>
+  (path === "/list" ? JSON.stringify([singer, film, of, language, best, chart]) : path === "/mix" ? `mix ${number}` : path);
 
 /** These lie over the tabs. A page that opened from there would bring a second set of tabs with it, so they close first */
 const OVER = ["/player", "/welcome"];
@@ -36,9 +37,17 @@ export function openSong(key: Key, from: From): void {
   open(key.startsWith("o:") ? "/artist-song/[id]" : "/song/[id]", { id: key.slice(2), from });
 }
 
-/** The songs of a singer, a film or a language: openList({ singer: "Arijit Singh" }), openList({ film: "Aashiqui 2", of: 1073359419 }) */
-export function openList(asked: Extract<Asked, { singer: string } | { film: string } | { language: string }>): void {
-  open("/list", "of" in asked ? { film: asked.film, of: String(asked.of) } : asked);
+/** A decade as the addresses have it, "hi-1990", so that links of the website open it too */
+export const bestOf = (language: string, decade: number): string => `${language}-${decade}`;
+
+/**
+ * The songs of a singer, a film, a language, a decade, or of Apple's chart: openList({ singer: "Arijit Singh" }), openList({ film: "Aashiqui 2", of: 1073359419 }),
+ * openList({ best: { language: "hi", decade: 1990 } }), openList({ chart: true })
+ */
+export function openList(asked: Extract<Asked, { singer: string } | { film: string } | { language: string } | { best: object } | { chart: true }>): void {
+  if ("of" in asked) open("/list", { film: asked.film, of: String(asked.of) });
+  else if ("best" in asked) open("/list", { best: bestOf(asked.best.language, asked.best.decade) });
+  else open("/list", "chart" in asked ? { chart: "india" } : asked);
 }
 
 /** One of the mixes of today, from 1 */

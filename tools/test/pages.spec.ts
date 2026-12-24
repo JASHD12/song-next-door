@@ -43,6 +43,14 @@ it("Privacy and Terms say what YouTube asks of every site with its player", () =
   expect(terms).toContain('agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>');
 });
 
+it("the Privacy page says what stays on the visitor's device and how to delete it, with full songs and without", () => {
+  for (const full of [true, false]) {
+    const privacy = fill(read("site/privacy.html"), { ...all, full });
+    for (const words of ["the songs that you like, and your lists", "If you say no, nothing of this is stored", "Delete everything on this device"]) expect(privacy).toContain(words);
+    expect(/played to the end|size of the player/.test(privacy)).toBe(full);
+  }
+});
+
 it("leaves no mark of a part in any page, and every part is closed", () => {
   for (const page of PAGES) {
     for (const [clips, full] of [[true, true], [true, false], [false, true], [false, false]] as const) expect(fill(read(page), { ...all, clips, full })).not.toMatch(/<!--\/?(clips|full)-->|%[A-Z]+%/);

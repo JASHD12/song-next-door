@@ -144,8 +144,9 @@ button { cursor: pointer; }
 .courtesy { grid-area: courtesy; align-self: center; font-size: .75rem; line-height: 1rem; pointer-events: none; }
 /* While the dock is open nothing from Apple is there. In the room of the clip the song goes into the queue */
 .later { grid-row: clip; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-.later button { padding: 0 .25rem; border: 2px solid var(--on-wall); border-radius: .25rem; background: none; font-weight: 600; }
+.later button { padding: 0 .125rem; border: 2px solid var(--on-wall); border-radius: .25rem; background: none; font-size: .95rem; font-weight: 600; }
 .later [aria-disabled] { border-color: transparent; cursor: default; }
+.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 600; }
 
 /* The next songs */
 h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
@@ -167,6 +168,8 @@ h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
 .large .cover { width: 7rem; }
 .large .listen { grid-template: "clip" 3rem "badge" 2.125rem "courtesy" 1rem / 1fr; }
 .large .courtesy { margin-top: -.25rem; }
+/* Beside the cover there is not enough width for both buttons, but enough height */
+.large .later { grid-row: clip / courtesy; grid-template-columns: 1fr; grid-auto-rows: 2.75rem; align-content: start; }
 .card:not(.large):has(.cover) { --beside: calc(2 * var(--pad) + 6.25rem); }
 .card:not(.large) .front:has(.cover) { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; align-items: start; }
 .card:not(.large) .listen { grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: .15rem .75rem; }
@@ -238,11 +241,11 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel h2 { padding: 0; }
 .panel .front p { margin-top: .3rem; }
 .panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem var(--pad) 0; }
-.panel ul .button { width: 100%; min-height: 3.5rem; }
+.panel ul .button { width: 100%; min-height: 3.5rem; padding-inline: .5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
-.panel.beside { position: fixed; z-index: 3; inset: auto 0 calc(var(--dock) + .5rem); max-height: calc(100dvh - var(--dock) - 1rem); border-radius: .75rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .35); }
+.panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - .5rem); border-top: 3px solid var(--ink); }
 
 /* Up next */
 .queue > div { padding: .5rem var(--pad) .75rem; }
@@ -269,8 +272,9 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .dock .line { grid-area: name; padding-inline-end: 0; }
 .dock .line > span { min-width: 0; }
 .dock .line .name, .dock .line .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dock .line .facts { color: inherit; }
-.dock .line .facts > span { display: inline; }
+.dock .line .facts { color: inherit; margin: 0; clip-path: none; }
+.dock .line .facts :is(span, i) { display: inline; margin: 0; padding-inline: 0; }
+.dock .line .facts .explicit { display: inline-block; padding-inline: .35em; }
 .dock :is(.tools, .choices) > * { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border: 0; background: var(--foot); color: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .dock .tools { grid-area: tools; display: flex; align-items: center; gap: var(--gap); padding-inline: .5rem var(--pad); }
 .dock .tools > * { padding-inline: .7rem; border-radius: .25rem; font-size: .95rem; }
@@ -289,12 +293,15 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .dock.small { grid-template: "word word" auto "screen name" 1fr "screen choices" auto "screen tools" auto / 240px minmax(0, 1fr); }
 .small .screen { width: 240px; height: 200px; min-height: 0; aspect-ratio: auto; }
 .dock.small .line { align-self: start; padding: .35rem .35rem 0; }
-.dock.small .line .name { white-space: normal; }
+.dock.small .line :is(.name, .facts) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.dock.small .line .facts i { white-space: normal; }
 .dock.small :is(.tools, .choices) { gap: var(--gap); padding: 0 .35rem .35rem; }
 .dock.small :is(.tools, .choices) > * { flex: 1; padding-inline: .2rem; border-radius: .25rem; font-size: .9rem; }
 .small .source span { position: absolute; clip-path: inset(50%); } /* there is only room for the picture; screen readers still read the word */
 @media (max-width: 25.99rem) { .source span { position: absolute; clip-path: inset(50%); } }
 @media (max-width: 22rem) {
+  .wall .choices > .dots, .wall .choices > .dots + .go { flex-basis: 2.75rem; }
+  .card .choices:has(.dots) { font-size: .9rem; }
   .dock.small { grid-template-columns: 200px minmax(0, 1fr); }
   .small .screen { width: 200px; }
 }
@@ -305,7 +312,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .ask ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-bottom: .5rem; }
 .ask a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
 .answers { display: flex; flex-wrap: wrap; gap: .5rem; }
-.answers .button { padding-inline: .9rem; }
+.answers .button { flex: 1 1 auto; padding-inline: .9rem; }
 
 /* As high as its links: the sentence beside them breaks into two lines where the window is narrow */
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 var(--pad); color: var(--quiet); font-size: .85rem; line-height: 1.25; }
@@ -327,16 +334,34 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .houses { grid-template-columns: repeat(3, 1fr); }
   .panel { max-width: 32rem; margin: auto; border-radius: .75rem; }
   /* Room for the player beside the page */
-  .dock { inset: auto 1rem 1rem auto; width: calc(480px + 6px); border: 3px solid var(--ink); }
-  .dock.small { width: calc(240px + 23rem); }
-  .panel.beside { left: auto; right: 1rem; margin: 0; width: calc(480px + 6px); }
+  .dock { inset: auto 1rem 1rem auto; width: calc(480px + 6px); max-height: calc(100dvh - 2rem); border: 3px solid var(--ink); }
+  .ask { max-height: calc(100dvh - 2rem - 6px); }
+  .dock.small { width: calc(240px + 23rem); grid-template: "word word word" auto "screen name tools" 1fr "screen choices choices" auto / 240px minmax(0, 1fr) auto; }
+  .dock.small .tools { align-self: start; padding: .35rem; }
+  .dock.small .tools > * { padding-inline: .9rem; }
+  .panel.beside { inset: auto 1rem calc(var(--dock) + .5rem) auto; margin: 0; width: calc(480px + 6px); max-height: calc(100dvh - var(--dock) - 1rem); border: 3px solid var(--ink); border-radius: .25rem; }
+  .large .later { grid-row: clip; grid-template-columns: 1fr 1fr; grid-auto-rows: auto; align-content: stretch; }
   .lines { display: grid; grid-template-columns: 1fr 1fr; }
   .lines li { border-bottom: 1px solid var(--line); }
   .lines li + li { border-top: 0; }
 }
 
+/* A phone on its side has no room above the dock: the sheet lies over the dock's own buttons, beside the player and never over it */
+@media (min-width: 36rem) and (max-height: 31.25rem) {
+  .panel.beside { z-index: 5; inset: auto 0 0 240px; margin: 0; width: auto; max-width: none; max-height: calc(100dvh - .5rem); border-left: 3px solid var(--ink); }
+}
+@media (min-width: 44rem) and (max-height: 31.25rem) {
+  .panel.beside { inset: auto 1rem 1rem auto; width: calc(23rem - 6px); max-height: calc(100dvh - 1.5rem); }
+  .dock:has(.ask) { width: calc(100% - 2rem); }
+}
+/* Low windows of laptops: above the dock there is not enough height for a list, but there is beside it */
+@media (min-width: 72rem) and (min-height: 31.26rem) and (max-height: 45rem) {
+  .panel.beside { inset: auto calc(480px + 6px + 1.5rem) 1rem auto; max-height: calc(100dvh - 2rem); }
+}
+
 /* Laptops: the next house beside the four smaller ones */
 @media (min-width: 72rem) {
+  .large .later { grid-row: clip / courtesy; grid-template-columns: 1fr; grid-auto-rows: 2.75rem; align-content: start; }
   :root { --pad: 1.25rem; }
   .top { padding-block: .75rem; justify-content: space-between; }
   .brand { font-size: 1.75rem; font-stretch: 100%; gap: .7rem; }
@@ -379,7 +404,23 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* ---- From here on each part of the site has a block of its own, between the two lines with its name ---- */
 
 /* <wmine> */
-
+/* "Liked", for the song on screen and on a card whose song was liked before: it looks as after a tap on the card's Like */
+.wall .choices > .had { background: var(--on-wall); color: var(--wall); }
+/* "Keep this on your phone?" It is the site that speaks, so it is yellow. Above the dock, and never over it */
+.keep { position: fixed; z-index: 1; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock)); padding: .75rem var(--pad); overflow-y: auto; border-top: 3px solid var(--ink); background: var(--yellow); color: var(--on-yellow); }
+.keep h2 { padding: 0; font-size: 1.4rem; }
+.keep p { margin-block: .3rem .75rem; }
+/* Both answers look the same */
+.keep .button { flex: 1 1 0; padding-inline: .5rem; border-color: currentcolor; background: none; white-space: nowrap; }
+.keep :focus-visible { outline-color: var(--on-yellow); }
+/* The page can still be scrolled to its end, and the keyboard does not lead under the question */
+html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
+#app:has(.keep) { padding-bottom: calc(var(--dock) + 13rem); }
+/* One thing at a time: it waits until the sheet is closed */
+:root:has(dialog[open]) .keep { visibility: hidden; }
+@media (min-width: 44rem) {
+  .keep { inset: auto 1rem max(1rem, calc(var(--dock) + .5rem)) auto; width: calc(480px + 6px); max-height: calc(100dvh - var(--dock) - 1.5rem); padding: 1rem 1.25rem 1.25rem; border: 3px solid var(--ink); box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .35); }
+}
 /* </wmine> */
 
 /* <wyour> */
@@ -387,13 +428,67 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* </wyour> */
 
 /* <wlists> */
+/* The visitor's lists in the panel behind ⋯. Five and a half are in sight, so that it is plain when there are more */
+.into { padding-top: 1rem; }
+.into h3 { padding-inline: var(--pad); font-weight: 700; }
+.into .check { width: 100%; padding-inline: var(--pad); gap: .75rem; text-align: start; }
+.into .check:focus-visible { outline-offset: -3px; }
+.into .check > .box { place-items: center; line-height: 1; }
+.into .all { max-height: 15.25rem; overflow-y: auto; }
+.into .count { flex: none; margin-inline-start: auto; color: var(--quiet); font-weight: 400; font-size: .9rem; }
+.into .naming { padding: .5rem var(--pad); }
+/* The field for the name of a list */
+.naming { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.naming label { flex: 1 1 12rem; font-weight: 600; }
+.naming input { display: block; width: 100%; height: 3rem; margin: .25rem 0 0; padding: 0 .75rem; background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; }
 
+/* The page of a list. On wide windows its name stays as large as on a wall of 36rem */
+.own > .wall { --beside: max(2 * var(--pad), 100cqi - 36rem); }
+.own h1 { max-width: 36rem; }
+.own .front p { margin-top: .3rem; }
+.own > .wall .choices { margin-top: .6rem; }
+.own > .wall .choices > button { flex: 1 1 auto; padding-inline: .5rem; }
+.aside { padding: 1rem var(--pad); background: var(--soft); }
+.aside p { margin-bottom: .75rem; }
+.own .line > span { min-width: 0; }
+/* A song that we do not have: without a colour, and always in one line */
+.own .number:not(.wall) { background: var(--soft); }
+.kept .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kept .facts > span { display: inline; }
+/* While the visitor sorts: one song below the other, also where there is room for more, so that "Up" is up */
+.sorting { display: block; max-width: 56rem; }
+.sorting li { display: flex; flex-wrap: wrap; align-items: center; }
+.sorting .line { flex: 1 1 18rem; width: auto; }
+.moves { flex: 1 0 auto; display: flex; gap: .5rem; padding: 0 var(--pad) .6rem calc(var(--pad) + 3.5rem); }
+.moves button { min-height: 2.75rem; padding: 0 .75rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+.moves button:last-child { margin-inline-start: auto; }
+.moves [aria-disabled] { border-color: transparent; color: var(--quiet); cursor: default; }
+@media (min-width: 44rem) {
+  .moves { flex: none; padding: .35rem var(--pad); }
+}
+@media (min-width: 72rem) {
+  .own > .wall .choices { justify-content: flex-end; gap: 0; background: var(--foot); }
+  .own > .wall .choices > button { flex: 0 0 13rem; border-inline-start: var(--gap) solid var(--wall); }
+}
 /* </wlists> */
 
 /* <wshare> */
 /* What "Share this list" has to say, on a line of its own below the buttons */
 .beneath { flex-basis: 100%; padding: .4rem var(--pad) .5rem; }
 .beneath input { display: block; width: 100%; height: 2.75rem; margin-top: .3rem; padding: 0 .6rem; background: var(--card); color: var(--ink); border: 2px solid currentcolor; border-radius: .25rem; }
+/* Names of lists may be longer than any title of a song. Then sign.ts gives a size that the list above does not have, and the smallest one counts */
+:where(.sign) { --s: 7.5; }
+/* A shared list, as a friend sees it. On wide windows its name stays as large as on a wall of 36rem */
+.shared > .wall { --beside: max(2 * var(--pad), 100cqi - 36rem); }
+.shared h1 { max-width: 36rem; }
+.shared .front { padding-bottom: .6rem; }
+.shared .front p { margin-top: .3rem; }
+.shared .choices > :is(button, a) { flex: 1 1 auto; padding-inline: .6rem; text-decoration: none; }
+.shared .line > span { min-width: 0; }
+@media (min-width: 72rem) {
+  .shared .choices { justify-content: flex-end; gap: 0; background: var(--foot); }
+  .shared .choices > :is(button, a) { flex: 0 0 auto; min-width: 13rem; border-inline-start: var(--gap) solid var(--wall); }
+}
 /* </wshare> */
 
 /* <wdecades> */
@@ -401,7 +496,32 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* </wdecades> */
 
 /* <wplay> */
+/* "Play all" and "Shuffle" stand at the foot of a list's yellow head, as the buttons of a house stand at its foot */
+.play-all { background: var(--yellow); color: var(--on-yellow); }
+.play-all :focus-visible { outline-color: var(--on-yellow); outline-offset: -3px; }
+.play-all p { height: 1.9rem; padding: 0 var(--pad); font-size: .9rem; line-height: 1.3rem; }
+.play-all .choices { display: flex; gap: var(--gap); }
+.play-all button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem; padding: 0; border: 0; background: #f0ab00; font-weight: 700; }
+/* It has as much room before we know which songs have a video */
+.play-all.early { display: flex; flex-direction: column; justify-content: flex-end; min-height: 4.9rem; }
+@media (min-width: 44rem) {
+  .play-all, .play-all.early { display: flex; flex-direction: row-reverse; align-items: center; min-height: 3rem; background: #f0ab00; }
+  .play-all p { height: auto; padding: 0 1rem; }
+  .play-all button { flex: 0 0 11rem; border-inline-end: var(--gap) solid var(--yellow); }
+}
+/* The song that plays, in a list */
+.number.now { background: var(--on-wall); color: var(--wall); font-size: .8rem; line-height: .95; font-stretch: 75%; text-align: center; }
 
+.queue h3 { margin-top: .75rem; font-weight: 700; }
+.queue h3 + ol { margin-top: .35rem; }
+.queue li button[aria-label] { display: grid; place-items: center; width: 2.5rem; padding: 0; border: 0; }
+.queue li { gap: 0; }
+.queue li svg { fill: none; stroke: currentcolor; stroke-width: 2.5; }
+.queue .further { width: 100%; margin-top: .5rem; }
+@media (hover: hover) {
+  .play-all button:hover { background: var(--on-yellow); color: var(--yellow); }
+  .queue li button[aria-label]:hover { background: var(--soft); }
+}
 /* </wplay> */
 
 /* <wmixes> */
@@ -415,11 +535,31 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* </wmixes> */
 
 /* <wradio> */
-
+/* In the sheet behind ⋯: the button, and beside it what it does */
+.radio { display: flex; align-items: center; gap: .75rem; padding: 1rem var(--pad) 0; }
+.radio .button { flex: none; gap: .55rem; min-height: 3.5rem; }
+.radio p { color: var(--quiet); font-size: .95rem; line-height: 1.3; }
+/* In "Up next", in the place and as high as the switch that a radio does not need */
+.on-air { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
 /* </wradio> */
 
 /* <wsuggest> */
-
+/* "Songs that fit this list". Its room is there before the songs are, and each line is equally high, whatever stands in it */
+.fits { --high: 5.75rem; }
+.fits h2 { padding-block: 1.5rem .5rem; scroll-margin-top: 3.5rem; }
+.fits .room { min-height: calc(5 * var(--high)); }
+.fits li { display: flex; align-items: center; height: var(--high); padding-inline-end: var(--pad); }
+.fits li + li { border-top: 1px solid var(--line); }
+.fits .line { flex: 1; min-width: 0; height: 100%; }
+.fits .line > span { min-width: 0; }
+.fits :is(.name, .facts) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fits .facts > span { display: inline; }
+.fits .why { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
+.fits li button { flex: none; min-width: 4rem; min-height: 2.75rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+@media (min-width: 44rem) {
+  .fits { --high: 4.75rem; }
+  .fits .room { max-width: 56rem; }
+}
 /* </wsuggest> */
 
 /* <wnumbers> */
@@ -458,7 +598,22 @@ main > section > h2 { padding-block: .9rem .5rem; }
 /* </wsearch> */
 
 /* <wkeys> */
-
+/* The panel with the keys */
+.keys > div { padding: .5rem var(--pad) .75rem; }
+.keys .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.keys h2 { font-size: 1.6rem; }
+.keys .head button { min-height: 2.75rem; padding: 0 .75rem; border: 2px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+.keys dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; margin: .5rem 0 .4rem; }
+.keys dl > div { display: contents; }
+.keys dt { white-space: nowrap; }
+.keys dd { margin: 0; align-self: center; line-height: 1.25; }
+kbd { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; padding: 0 .5rem; border: 1px solid var(--quiet); border-bottom-width: 3px; border-radius: .3rem; background: var(--soft); font: 700 1rem/1 system-ui, sans-serif; }
+.keys .hint { margin: 0; text-align: start; }
+/* The way to it stands beside the links to our other pages, for people with a mouse or a touchpad: they have a keyboard too */
+.to-keys { display: none; align-items: center; min-height: 2.75rem; margin-inline: -.5rem auto; padding: 0; border: 0; background: none; color: var(--ink); font-size: .95rem; text-decoration: underline; }
+.to-keys.off { display: inline-flex; }
+@media (hover: hover) and (pointer: fine) { .to-keys { display: inline-flex; } }
+@media (min-width: 72rem) { .to-keys { font-size: 1rem; } }
 /* </wkeys> */
 
 /* <wrelated> */

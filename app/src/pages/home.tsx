@@ -7,6 +7,8 @@ import { FlatList, type ListRenderItemInfo, Pressable, StyleSheet, View } from "
 import { useApp, useWatch } from "../app-context.tsx";
 import type { Songs, Store } from "../contracts.ts";
 import { LANGUAGES } from "../data.ts";
+import { AllOfChart } from "../find/chart.tsx";
+import { Decades } from "../find/decades.tsx";
 import { openList, openSearch, openSong } from "../go.ts";
 import { MixShelf } from "../mixes/shelf.tsx";
 import { Button } from "../parts/button.tsx";
@@ -38,7 +40,7 @@ export function HomePage() {
   const list = useRef<FlatList<string>>(null);
   useScrollToTop(list); // a tap on the tab Home, while Home is open
   const languages = languagesOn(store).join();
-  const parts = useMemo(() => ["first", "mixes", "artists", ...languages.split(","), "chart", ...(TEST ? ["check"] : [])], [languages]);
+  const parts = useMemo(() => ["first", "mixes", "artists", ...languages.split(","), "decades", "chart", ...(TEST ? ["check"] : [])], [languages]);
   return (
     <View style={{ flex: 1, backgroundColor: theme.page }}>
       {inSight && <StatusBar style="dark" />}
@@ -54,6 +56,7 @@ function draw({ item }: ListRenderItemInfo<string>): ReactNode {
   if (item === "first") return <First />;
   if (item === "mixes") return <MixShelf />;
   if (item === "artists") return <ArtistShelf />;
+  if (item === "decades") return <Decades />;
   if (item === "chart") return <Chart />;
   if (item === "check") return <Button kind="quiet" label={HOME.selfCheck} onPress={() => router.push("/selfcheck")} style={styles.check} />;
   return <Best code={item} />;
@@ -245,7 +248,7 @@ const Chart = memo(function Chart() {
     const chart = Array.from({ length: count - lib.shop.shipped }, (_, i) => lib.shop.shipped + i);
     return housesOf(chart.filter((row) => languages.split(",").includes(lib.shop.song(row).language)), lib, songs);
   }, [lib, count, languages, songs]);
-  return houses.length ? <><Title>{HOME.chart}</Title><Street houses={houses} from="list" /></> : null;
+  return houses.length ? <><Title all={<AllOfChart />}>{HOME.chart}</Title><Street houses={houses} from="list" /></> : null;
 });
 
 /** What stands on the houses: film and main singer. The year is on the song's page */
