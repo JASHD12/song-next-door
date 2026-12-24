@@ -8,9 +8,9 @@ import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
 import { listOf, type More, moreOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
-import { Own, saved } from "./mine.ts";
+import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
-import type { Seed } from "./radio.ts";
+import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
 import { Paint } from "./wall.ts";
@@ -99,7 +99,10 @@ export class Page {
     this.cards = ready.cards;
     this.early = ready.cards.length > 0;
     if (typeof document !== "object") return;
-    this.own = new Own(() => this.changed());
+    this.own = new Own(() => {
+      this.steer();
+      this.changed();
+    });
     if (CLIPS) {
       this.apple = new Apple(() => this.changed());
       this.player = new Player(() => this.changed());
@@ -113,7 +116,10 @@ export class Page {
           this.kept(row);
         },
         // Not a song that the visitor had chosen or liked before: that they go on early does not make it a wrong one.
-        passed: (row) => { if (!this.memory.visit.includes(row)) this.memory = skip(this.memory, row); },
+        passed: (row) => {
+          if (!this.memory.visit.includes(row)) this.memory = skip(this.memory, row);
+          this.steer();
+        },
       });
     }
   }
@@ -259,6 +265,7 @@ export class Page {
 
   private remember(row: number, mark: "liked" | "skipped"): void {
     this.memory = mark === "liked" ? choose(this.memory, row) : skip(this.memory, row);
+    this.steer();
     // A liked song counts for the next five: fetch its list now, so that they come at once.
     if (mark === "liked" && this.lib) this.files.next(this.lib, [row]).catch(() => { /* "Five more" asks again */ });
   }
@@ -301,6 +308,7 @@ export class Page {
   private async after(row: number, without: number[], most: number): Promise<Pick[]> {
     const { lib, listening } = this;
     if (!lib || !listening) return [];
+    if (listening.radio) return this.fromRadio(lib, listening.radio, without, most);
     const { visit } = choose(this.memory, row);
     await this.files.next(lib, visit.slice(-NEWEST)).catch(() => { /* then popular songs follow */ });
     return picks(lib.shop, visit, this.memory.skipped, without, FAR).filter((p) => listening.videoOf(p.row)).slice(0, most);
@@ -377,8 +385,40 @@ export class Page {
   // </wmixes>
 
   // <wradio>
-  /** Plays endless songs in the dock that begin here. A stand-in until the real one comes. */
-  radio(_seed: Seed): void {}
+  /** Plays songs without end that stay near this song, singer or film. Without a song that has a video nothing happens. */
+  radio(seed: Seed): void {
+    const { lib, listening } = this;
+    const radio = lib && radioOf(lib, seed);
+    if (!radio || !listening) return;
+    // A singer or a film begins with one of the best-known songs, unless one of theirs is on already.
+    const first = radio.songs.find((row) => row === listening.row) ?? drawn(radio.songs.filter((row) => listening.videoOf(row)));
+    if (first === undefined) return;
+    // While the dock is open, nothing from Apple is on the page, because the dock belongs to YouTube.
+    this.player?.stop();
+    this.apple?.want([]);
+    this.panel = null;
+    if ("song" in seed) this.memory = choose(this.memory, first); // whoever goes on from it at once does not mean that it is a wrong one
+    listening.tune(radio, first, this.memory.skipped);
+  }
+
+  /** The next songs of the radio that is on. queue: rows of all songs in the queue */
+  private async fromRadio(lib: Library, radio: OnAir, queue: number[], most: number): Promise<Pick[]> {
+    const course = { ...radio, songs: queue.slice(radio.from), gone: [...queue.slice(0, radio.from), ...radio.gone] };
+    const rows = weighed(radio, course);
+    const lists = this.files.next(lib, rows).catch(() => { /* then the best-known songs of that language and time follow */ });
+    // Whoever has just skipped a song does not wait long, as long as one of the lists is there.
+    await (rows.some((row) => lib.shop.next.has(row)) ? Promise.race([lists, new Promise((done) => setTimeout(done, PATIENCE))]) : lists);
+    return nextSongs(lib.shop, radio, course, (row) => Boolean(this.listening?.videoOf(row)), most);
+  }
+
+  /** What the visitor likes or skips while a radio is on counts for it at once. */
+  private steer(): void {
+    const { lib, listening, memory, own } = this;
+    const radio = listening?.radio;
+    if (!lib || !radio) return;
+    const liked = rowsOf(lib, own?.mine.likes.filter((song) => song.at >= radio.since) ?? []).reverse(); // the newest stands first there
+    listening.steer(liked, memory.skipped.filter((row) => !radio.gone.includes(row)));
+  }
   // </wradio>
 
   // <wsuggest>

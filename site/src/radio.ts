@@ -30,6 +30,14 @@ export interface Course {
   gone: number[];
 }
 
+/** A radio that is on */
+export interface OnAir extends Radio, Omit<Course, "songs"> {
+  /** Place of its first song in the queue */
+  from: number;
+  /** When it began, in milliseconds */
+  since: number;
+}
+
 /** Near means: in the language of a seed song, and at most so many years from it */
 const YEARS = 15;
 /** So many songs of the ranking are looked at. Many, because only those that are near and have a video count */
@@ -54,7 +62,7 @@ export function radioOf(lib: Library, seed: Seed): Radio | null {
   const songs = listOf(lib, seed)?.rows;
   if (!songs) return null;
   if ("singer" in seed) return { name: seed.singer, songs, singer: places.singers.indexOf(seed.singer), film: -1 };
-  return { name: seed.film, songs, singer: -1, film: places.films.indexOf(seed.film, shop.song(songs[0] ?? -1).film) };
+  return { name: seed.film, songs, singer: -1, film: songs[0] === undefined ? -1 : shop.song(songs[0]).film };
 }
 
 /** One of the first few, which are the best. */
