@@ -5,6 +5,7 @@ import { appLinks } from "./apps.ts";
 import { LikedSong } from "./liked-song.tsx";
 import type { Page, Shown } from "./page.ts";
 import { Radio } from "./radio.tsx";
+import { SERVER } from "./settings.ts";
 import { Sheet } from "./sheet.tsx";
 import { sign } from "./sign.ts";
 import { ROOM } from "./song.tsx";
@@ -35,7 +36,7 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
           <p id="searches" class="hint">Each app opens with a search for this song.</p>
           {!here && lists}
           <div class="ends">
-            {page.listening?.row === song.row && (
+            {SERVER && page.listening?.row === song.row && (
               <button type="button" class="close" aria-disabled={page.saidWrong(song)} onClick={() => page.wrongVideo(song)}>{page.saidWrong(song) ? "Thank you. We will check it." : "Wrong video?"}</button>
             )}
             <button type="button" class="close" onClick={close}>Close</button>

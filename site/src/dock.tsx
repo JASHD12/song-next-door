@@ -2,6 +2,7 @@
 // Also the buttons of a song that belong to it.
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { placed } from "./folder.ts";
 import type { Listening } from "./listening.ts";
 import type { Page, Shown } from "./page.ts";
 import { coming, type Queue } from "./queue.ts";
@@ -150,7 +151,7 @@ export function Dock({ page, listening, song }: { page: Page; listening: Listeni
         <button type="button" onClick={() => listening.next()}>Next</button>
         {!few && <button type="button" aria-expanded={listening.listed} onClick={() => page.upNext(!listening.listed)}>Up next</button>}
         {!few && <button type="button" aria-haspopup="dialog" onClick={() => page.open(page.panel?.row === row ? null : song)}>More</button>}
-        <a class="source" href={`https://www.youtube.com/watch?v=${listening.videoOf(row)}`} target="_blank" rel="noopener"><img src="/youtube-icon.svg" width={29} height={20} alt="" /> <span>YouTube</span></a>
+        <a class="source" href={`https://www.youtube.com/watch?v=${listening.videoOf(row)}`} target="_blank" rel="noopener"><img src={placed("/youtube-icon.svg")} width={29} height={20} alt="" /> <span>YouTube</span></a>
       </div>
       <p class="unseen" role="status">{news === "playing" ? `Now playing: ${facts.title}` : ""}</p>
     </section>
@@ -158,8 +159,8 @@ export function Dock({ page, listening, song }: { page: Page; listening: Listeni
 }
 
 const ACCEPT: [address: string, text: string][] = [
-  ["/terms", "Our terms"],
-  ["/privacy", "Our privacy page"],
+  [placed("/terms"), "Our terms"],
+  [placed("/privacy"), "Our privacy page"],
   ["https://www.youtube.com/t/terms", "YouTube's Terms of Service"],
   ["http://www.google.com/policies/privacy", "Google's Privacy Policy"],
 ];

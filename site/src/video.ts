@@ -1,6 +1,8 @@
 // YouTube's player, steered only through its documented script: https://developers.google.com/youtube/iframe_api_reference
 // Nothing here runs before the visitor has agreed. Rule 12 of HANDOVER.md says what we may never do with it.
 
+import { placed } from "./folder.ts";
+
 interface Player {
   loadVideoById(video: string): void;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
@@ -190,7 +192,7 @@ export class Video {
     // At this moment the script tells YouTube the whole address of the page, also a shared list behind the #. That is nobody's business, so
     // for this moment it is the address of the start page.
     const { href } = location;
-    history.replaceState(history.state, "", "/");
+    history.replaceState(history.state, "", placed("/"));
     try {
       this.player = this.make(api, place, first);
     } finally {

@@ -7,6 +7,7 @@ import type { Library } from "./library.ts";
 import { CHART, type Times } from "./lists.ts";
 import { type Own, rowsOf } from "./mine.ts";
 import type { Gone, Page, Shown, View } from "./page.ts";
+import { SERVER } from "./settings.ts";
 import { sign } from "./sign.ts";
 import { ROOM, SongLine } from "./song.tsx";
 
@@ -50,7 +51,7 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
         </section>
       )}
       {/* Its room is there from the start: the songs of the chart come late, and then nothing may move */}
-      <p class="chart">{page.onChart.length > 0 && <a {...page.link(chartList)}>{CHART}<Arrow /></a>}</p>
+      {SERVER && <p class="chart">{page.onChart.length > 0 && <a {...page.link(chartList)}>{CHART}<Arrow /></a>}</p>}
       {/* Below that, and only once the songs are open: what depends on this device */}
       {page.lib && page.own && <GoingOn page={page} lib={page.lib} own={page.own} />}
       {page.view.at === "start" && page.lib && page.own && <YourRow page={page} lib={page.lib} own={page.own} />}

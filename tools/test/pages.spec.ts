@@ -5,6 +5,8 @@ import { fill } from "../pages.ts";
 
 const read = (file: string) => readFileSync(path.join(import.meta.dirname, "../..", file), "utf8");
 const all = { contact: "songs@example.com", address: "https://x.workers.dev", clips: true, full: true };
+/** The test copy for GitHub Pages */
+const COPY = { folder: "/copy", policy: "default-src 'self'" };
 const PAGES = ["index", "about", "privacy", "app-privacy", "terms", "404"].map((name) => `site/${name}.html`);
 
 it("the Privacy page says how to reach the owner", () => {
@@ -73,7 +75,28 @@ it("the Privacy page says what stays on the visitor's device and how to delete i
 
 it("leaves no mark of a part in any page, and every part is closed", () => {
   for (const page of PAGES) {
-    for (const [clips, full] of [[true, true], [true, false], [false, true], [false, false]] as const) expect(fill(read(page), { ...all, clips, full })).not.toMatch(/<!--\/?(clips|full)-->|%[A-Z]+%/);
+    for (const [clips, full] of [[true, true], [true, false], [false, true], [false, false]] as const) for (const copy of [undefined, COPY]) expect(fill(read(page), { ...all, clips, full, copy })).not.toMatch(/<!--\/?(clips|full|server|no server)-->|%[A-Z]+%/);
+  }
+});
+
+it("the real site does not speak of the test copy, and the test copy promises nothing that only our server can do", () => {
+  for (const page of PAGES) expect(fill(read(page), all), page).not.toMatch(/test copy|GitHub runs|noindex|Content-Security-Policy|\/copy/i);
+  const copy = (page: string) => fill(read(`site/${page}.html`), { ...all, full: false, copy: COPY });
+  expect(copy("privacy")).toMatch(/It counts nothing/);
+  expect(copy("privacy")).toMatch(/GitHub runs this copy/);
+  for (const page of ["about", "privacy", "terms"]) expect(copy(page), page).not.toMatch(/Cloudflare|180 days|we store:|It shows us/);
+  expect(copy("app-privacy")).toMatch(/The app does not use this test copy/);
+});
+
+it("every page of the test copy leads into its folder, stays out of search engines and says early what it may load", () => {
+  for (const page of PAGES) {
+    const html = fill(read(page), { ...all, copy: COPY });
+    expect(html.match(/<a [^>]*href="\/(?!copy\/)/g), page).toBeNull();
+    expect(html.match(/name="robots" content="noindex"/g), page).toHaveLength(1);
+    const policy = html.indexOf(`<meta http-equiv="Content-Security-Policy" content="default-src 'self'" />`);
+    expect(policy, page).toBeGreaterThan(0);
+    expect(policy, page).toBeLessThan(html.search(/<link|<title>/));
+    expect(html).toContain('<meta name="referrer" content="strict-origin" />');
   }
 });
 

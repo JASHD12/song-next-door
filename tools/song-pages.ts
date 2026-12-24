@@ -5,10 +5,10 @@ import { type Plugin, runnerImport } from "vite";
 import type { Choices } from "./pages.ts";
 
 /** root: the folder "site". address: where the site is online, "" if that is not known yet. */
-export function songPages(root: string, { address, clips, full }: Choices): Plugin {
+export function songPages(root: string, { address, clips, full, copy }: Choices): Plugin {
   let out = "";
   // The switches as the browser's script has them. runnerImport reads no .env file, so they are named here.
-  const define = { "import.meta.env.VITE_CLIPS": JSON.stringify(clips ? "on" : "off"), "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off") };
+  const define = { "import.meta.env.VITE_CLIPS": JSON.stringify(clips ? "on" : "off"), "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off"), "import.meta.env.VITE_SERVER": JSON.stringify(copy ? "off" : "on"), "import.meta.env.VITE_FOLDER": JSON.stringify(copy?.folder ?? "") };
   return {
     name: "song pages",
     apply: "build",

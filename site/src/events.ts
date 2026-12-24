@@ -1,6 +1,8 @@
 // Tells our own server about taps on cards, so that npm run report can compare the engine's picks with popular songs, and about wrong videos.
 // Sections 8.1 and 8.5 of HANDOVER.md. Nothing here says who the visitor is, and nothing on the page waits for it.
 
+import { SERVER } from "./settings.ts";
+
 export type Kind = "like" | "skip" | "clip" | "open";
 
 export interface Tap {
@@ -22,6 +24,7 @@ const sid = [...crypto.getRandomValues(new Uint8Array(16))]
   .join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
 
 function post(address: string, tap: object): void {
+  if (!SERVER) return;
   // keepalive: the tap may lead away from the page
   fetch(address, { method: "POST", keepalive: true, body: JSON.stringify({ sid, ...tap }) }).catch(() => { /* the page works without it */ });
 }

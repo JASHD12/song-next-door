@@ -1,7 +1,9 @@
 // Everything the page loads from its own address. Sections 5 and 7.1 of HANDOVER.md.
 import { CHARTS } from "./charts.ts";
+import { placed } from "./folder.ts";
 import { addChart, type Library, openLibrary } from "./library.ts";
 import { chartRows } from "./lists.ts";
+import { SERVER } from "./settings.ts";
 import type { ChartSong, NextFile, SongFile } from "./types.ts";
 import { fresh, type VideoFile } from "./videos.ts";
 
@@ -11,7 +13,7 @@ const SHELVES = 256; // the next lists are spread over this many files
 const rest = () => new Promise<void>((done) => setTimeout(done));
 
 async function read<T>(address: string, init?: RequestInit): Promise<T> {
-  const reply = await fetch(address, init);
+  const reply = await fetch(placed(address), init);
   if (!reply.ok) throw new Error(`${address}: ${reply.status}`);
   return (await reply.json()) as T;
 }
@@ -64,7 +66,7 @@ export class Files {
    * song: what a link asks for. It may have left the chart since, so our server is asked for it by its number if it is not among them.
    */
   async language(lib: Library, code: string, song?: number): Promise<boolean> {
-    if (!CHARTS.has(code)) return false;
+    if (!SERVER || !CHARTS.has(code)) return false;
     const before = this.languages.get(code);
     if (before) {
       await before;
@@ -82,7 +84,7 @@ export class Files {
    * In small pieces, because each song takes a phone several milliseconds. Returns the rows of all songs of the chart, for their list.
    */
   async chart(lib: Library): Promise<number[]> {
-    const songs = await this.add(lib, "/api/new", "");
+    const songs = SERVER ? await this.add(lib, "/api/new", "") : null;
     return songs ? chartRows(lib, songs) : [];
   }
 

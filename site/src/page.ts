@@ -4,6 +4,7 @@ import { asked, type Asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
 import { type Kind, send, sendWrong } from "./events.ts";
 import { Files } from "./files.ts";
+import { placed, standing } from "./folder.ts";
 import { dealAround, type Going, goesOn, Keeping, type LeftVisit } from "./going-on.ts";
 import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
@@ -154,7 +155,7 @@ export class Page {
   async load(again = false): Promise<void> {
     this.songs = "loading";
     if (this.view.at === "song") this.askApple();
-    else if (asked(location)) this.view = { at: "waiting", chart: false };
+    else if (asked(standing())) this.view = { at: "waiting", chart: false };
     this.changed();
     try {
       this.lib = await this.files.library(again);
@@ -184,7 +185,7 @@ export class Page {
     this.panel = null; // on some phones Back leaves the page's panel open
     if (this.listening) this.listening.listed = false;
     const turn = ++this.turn;
-    const what = asked(location);
+    const what = asked(standing());
     if (!what) return this.start("");
     if ("my" in what || "shared" in what) {
       this.leave();
@@ -222,12 +223,13 @@ export class Page {
   /** Goes to a page of this site without loading it anew. A new step for the browser's Back. */
   go(address: string): void {
     // The same page again is not a new step: Back would seem to do nothing.
-    if (location.pathname + location.search + (address.includes("#") ? location.hash : "") !== address) {
+    const to = placed(address);
+    if (location.pathname + location.search + (address.includes("#") ? location.hash : "") !== to) {
       const { view } = this;
       // The visitor's own pages keep in their step how many songs they show, so that Back finds them long enough. That stays.
       const step: Step | null = view.at === "list" ? { height: scrollY, songs: view.songs.length } : view.at === "song" ? null : { ...(history.state as Step | null), height: scrollY };
       history.replaceState(step, "");
-      history.pushState(null, "", address);
+      history.pushState(null, "", to);
     }
     this.lookAt(0);
     void this.follow(true);
@@ -236,7 +238,7 @@ export class Page {
   /** A link to a page of this site. Until the songs are there, and when the visitor wants a new tab, the browser follows it by itself. */
   link(address: string): { href: string; onClick: (e: MouseEvent) => void } {
     return {
-      href: address,
+      href: placed(address),
       onClick: (e) => {
         if (!this.lib || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
@@ -438,7 +440,7 @@ export class Page {
 
   /** Goes to another page in the place of this one, which is gone. So the browser's Back does not lead here, but to the page before. */
   instead(address: string): void {
-    history.replaceState(null, "", address);
+    history.replaceState(null, "", placed(address));
     this.step();
   }
 
@@ -606,7 +608,8 @@ export class Page {
     if (!same) this.leave();
     this.view = songView(lib, this.paint, row);
     // An old link gets today's address. Not a new step.
-    if (location.pathname + location.search !== this.view.song.page) history.replaceState(history.state, "", this.view.song.page);
+    const address = placed(this.view.song.page);
+    if (location.pathname + location.search !== address) history.replaceState(history.state, "", address);
     this.memory = choose(this.memory, row);
     if (!this.early) this.player?.stop();
     // After the cards: whoever goes on in this language gets its new songs too.

@@ -33,6 +33,13 @@ If you want changes, give an agent the whole folder and this message:
 
 > Read HANDOVER.md and AGENTS.md. The site is built. I want you to change this: …
 
+### Or look at the test copy, without installing anything
+It is made for https://jashd12.github.io/song-next-door/ and works there on your phone and your computer, once this is done:
+1. The agent pushes the built files to the branch `gh-pages`.
+2. You open [the Pages settings](https://github.com/JASHD12/song-next-door/settings/pages), choose the branch `gh-pages` and `/ (root)`, and select **Save**. A few minutes later the address should work. It costs nothing.
+
+Anybody who knows the address can open it. Search engines are asked to stay out. It has no new songs from Apple's charts, no full songs and no counting, because GitHub Pages cannot run our server. The real site belongs on Cloudflare (section 4). Later changes come to the test copy only when an agent builds and pushes it again (`npm run build-pages`). To take it down, switch Pages off there or delete the branch.
+
 ## 3. Before you go online
 - **The public contact is set:** the [Issues page](https://github.com/JASHD12/song-next-door/issues) of the public repo. Look there now and then. People need a free GitHub account to write, and everybody can read it. If you prefer a mailbox, make one only for this and put it into `CONTACT` in `site/src/settings.ts`.
 - **Keep the zip.** It holds the only copy of `data/`, the cleaned listening data, which is not on GitHub. The website runs without it, but new picks need it.

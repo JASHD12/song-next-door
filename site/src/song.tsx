@@ -3,6 +3,7 @@ import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { Cover, Listen } from "./apple-parts.tsx";
 import { FullSong, More } from "./dock.tsx";
+import { placed } from "./folder.ts";
 import type { More as Lists } from "./lists.ts";
 import type { Page, Shown } from "./page.ts";
 import { NAME } from "./settings.ts";
@@ -26,7 +27,7 @@ export const SongLine = ({ facts }: { facts: Facts }) => <span><span class="name
 
 function Share({ song }: { song: Shown }) {
   const [said, say] = useState("");
-  const tap = async () => say(await share(`${song.facts.title} | ${NAME}`, location.origin + song.page));
+  const tap = async () => say(await share(`${song.facts.title} | ${NAME}`, location.origin + placed(song.page)));
   const long = said.startsWith("Copy");
   return (
     <>
