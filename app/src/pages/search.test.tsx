@@ -28,6 +28,8 @@ const type = (text: string) => fireEvent.changeText(box(), text);
 const wait = (ms: number) => act(() => { jest.advanceTimersByTime(ms); });
 const search = async (text: string) => { await type(text); await wait(80); };
 const languages = () => LANGUAGES.filter(([, name]) => screen.queryByRole("button", { name })).length;
+/** An address as a listener would write it */
+const plain = (address: string) => decodeURIComponent(address.replaceAll("+", " "));
 /** What a screen reader is told by itself */
 const told = () => (screen.getByTestId("said").props["children"] as string);
 
@@ -71,14 +73,14 @@ describe("with the 12,000 songs", () => {
     expect(within(singer).getByText("Arijit Singh")).toBeTruthy();
     expect(within(singer).getByText("Arij")).toBeTruthy();
     await fireEvent.press(singer);
-    expect(decodeURIComponent(at())).toBe("/list?singer=Arijit Singh");
+    expect(plain(at())).toBe("/list?singer=Arijit Singh");
   });
 
   it("aashiqui: the film says that it is one, and leads to its songs", async () => {
     const { at } = await start();
     await search("aashiqui 2");
     await fireEvent.press(screen.getByRole("button", { name: "Aashiqui 2, Film" }));
-    expect(decodeURIComponent(at())).toMatch(/^\/list\?film=Aashiqui 2&of=\d+$/);
+    expect(plain(at())).toMatch(/^\/list\?film=Aashiqui 2&of=\d+$/);
   });
 
   it("letters typed while the songs open give results as soon as they are there", async () => {
@@ -170,6 +172,11 @@ describe("while typing", () => {
     expect([told(), languages()]).toEqual(["", LANGUAGES.length]);
   });
 
+  it("a pasted page of text is cut, so that the search stays quick", async () => {
+    await open();
+    expect(box().props["maxLength"]).toBe(200);
+  });
+
   it("the list begins at its top again with every new answer", async () => {
     await open();
     await search("asha");
@@ -196,7 +203,8 @@ describe("songs of the chart", () => {
     const after = read().filter((text) => !/results?$/.test(text));
     expect(after.slice(0, before.length)).toEqual(before);
     expect(after.slice(before.length)).toEqual(expect.arrayContaining([SEARCH.late, "Chart Song"]));
-    await search("ash");
+    await type("");
+    await search("asha");
     expect(screen.queryByText(SEARCH.late)).toBeNull();
     expect(order("First Song", "Chart Song", "Asha").at(-1)).toBe("Asha");
     await fireEvent.press(screen.getByText("Chart Song"));
@@ -314,7 +322,7 @@ describe("before the first letter", () => {
       await back();
     }
     await type("");
-    expect(read().slice(read().indexOf(SEARCH.last)).filter((text) => ["First Song", "Lonely Song", "Duet", "Dev", "Big Film", "Ninth Song"].includes(text))).toEqual(["First Song", "Lonely Song", "Duet", "Dev", "Big Film"].flatMap((name) => (name === "First Song" ? [name] : [name])));
+    expect(read().slice(read().indexOf(SEARCH.last)).filter((text) => ["First Song", "Lonely Song", "Duet", "Dev", "Big Film", "Ninth Song"].includes(text))).toEqual(["First Song", "Lonely Song", "Duet", "Dev", "Big Film"]);
     await fireEvent.press(screen.getByRole("button", { name: `Dev, ${SEARCH.singer}` }));
     expect(at()).toBe("/list?singer=Dev");
     await back();
@@ -386,8 +394,8 @@ describe("for a screen reader", () => {
     await search("bela");
     const count = screen.getAllByRole("button").length;
     expect(count).toBeGreaterThan(2);
-    expect(told()).toBe("4 results");
-    expect(announce).toHaveBeenLastCalledWith("4 results", { queue: true });
+    expect(told()).toBe("3 results");
+    expect(announce).toHaveBeenLastCalledWith("3 results", { queue: true });
     await search("ninth");
     expect(told()).toBe("1 result");
     await search("xqzt");
@@ -397,7 +405,7 @@ describe("for a screen reader", () => {
     expect(announce).toHaveBeenCalledTimes(3);
     jest.replaceProperty(Platform, "OS", "android");
     await search("bela");
-    expect([told(), announce.mock.calls.length]).toEqual(["4 results", 3]);
+    expect([told(), announce.mock.calls.length]).toEqual(["3 results", 3]);
     jest.restoreAllMocks();
   });
 

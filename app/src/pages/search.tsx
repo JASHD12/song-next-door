@@ -26,6 +26,8 @@ const PAUSE = 80;
 const ARRIVAL = 100;
 /** So many of the last finds, and so many artist songs: as many as are quickly drawn for every letter */
 const [LAST, OWN] = [5, 10];
+/** Longer than nearly every title, and still quick to search for */
+const LONGEST = 200;
 
 /** Something that Search finds and opens. A film and a singer are written the way openList() takes them */
 type Hit = { song: Key } | { film: string; of: number } | { singer: string };
@@ -119,7 +121,7 @@ export function SearchPage() {
       <Icon name="search" colour={theme.quiet} />
       <TextInput
         ref={box} value={text} onChangeText={change} onSubmitEditing={openFirst} autoFocus={!!type}
-        accessibilityLabel={SEARCH.box} placeholder={SEARCH.hint} placeholderTextColor={theme.quiet} maxFontSizeMultiplier={GROW}
+        accessibilityLabel={SEARCH.box} placeholder={SEARCH.hint} placeholderTextColor={theme.quiet} maxFontSizeMultiplier={GROW} maxLength={LONGEST}
         returnKeyType="search" autoCapitalize="none" autoComplete="off" autoCorrect={false} spellCheck={false}
         style={[styles.text, { color: theme.text }]}
       />
@@ -131,7 +133,7 @@ export function SearchPage() {
     <Screen title="" under={field} scroll={false}>
       <Said sentence={sentence} count={all.length} />
       {/* "handled": the first tap on a line counts, also while the keyboard is open */}
-      <ScrollView ref={list} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.list}>
+      <ScrollView ref={list} testID="found" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.list}>
         {lines(hits)}
         {own.length > 0 && <Heading level={2} style={styles.heading}>{SEARCH.artistSongs}</Heading>}
         {lines(own)}
@@ -155,7 +157,7 @@ function Said({ sentence, count }: { sentence: string; count: number }) {
   const said = sentence || (count ? SEARCH.found(count) : "");
   // An iPhone does not watch it, so it is told
   useEffect(() => { if (said && Platform.OS === "ios") AccessibilityInfo.announceForAccessibilityWithOptions(said, { queue: true }); }, [said]);
-  return <Body accessibilityLiveRegion="polite" style={sentence ? styles.sentence : styles.unseen}>{said}</Body>;
+  return <Body testID="said" accessibilityLiveRegion="polite" style={sentence ? styles.sentence : styles.unseen}>{said}</Body>;
 }
 
 /** One line of the list: a song, a film or a singer. Nothing for a song that a newer song list has dropped */
@@ -207,14 +209,14 @@ export function matchIn(name: string, typed: string): [start: number, end: numbe
     for (const letter of name.slice(start)) {
       at += letter.length;
       const so = fold(name.slice(start, at));
-      if (so === asked) end = at;
+      if (so === asked) { if (!end || /[\p{L}\p{M}\p{N}]/u.test(letter)) end = at; } // no blank and no heart after it
       else if (so.startsWith(asked)) {
         end ||= at;
         break;
       }
     }
     while (/\p{M}/u.test(name.charAt(end))) end++; // the sign of a vowel stays with its Hindi letter
-    return [start, start + name.slice(start, end).trimEnd().length];
+    return [start, end];
   }
   return [0, 0];
 }

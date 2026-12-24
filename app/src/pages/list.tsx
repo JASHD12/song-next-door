@@ -55,7 +55,7 @@ export function ListPage() {
   const { title, rows } = list;
   return (
     <Screen title={title} back head="yellow" under={<Body style={{ color: theme.onYellow }}>{LIST.count(rows.length)}</Body>} scroll={false}>
-      <FlatList data={rows} renderItem={draw} keyExtractor={String} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11} contentContainerStyle={styles.list} />
+      <FlatList testID="songs" data={rows} renderItem={draw} keyExtractor={String} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11} contentContainerStyle={styles.list} />
     </Screen>
   );
 }
