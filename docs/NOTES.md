@@ -2,6 +2,11 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-24, test copy: what a visitor keeps on https://jashd12.github.io lies in one store for all Pages sites of this GitHub account. Another site of the owner there could read or delete it, and "delete the data of this site" in the browser takes the data of all of them. The real site has an address of its own.
+- 2026-12-24, test copy: GitHub's guide says that it logs and stores visitors' internet addresses "for security purposes" (docs.github.com, "What is GitHub Pages", read that day). The Privacy page of the copy says so and links there. How long GitHub keeps them is not checked.
+- 2026-12-24, test copy: a page cannot say `frame-ancestors` or `X-Content-Type-Options` by itself, so another site could show the copy in a frame. Assumed to be fine for a test. Caching is what GitHub sets.
+- 2026-12-24, test copy: a shared link shows no picture there, because `ADDRESS` is for the real site. A link to a chart song (`/?song=…&chart=kn`) answers that we do not have the song.
+- 2026-12-24, test copy: tested with a file server of our own that answers as we believe GitHub does. Not tried: the real address, Apple's clips from there, a real phone.
 - 2026-12-24, charts by language, after the merge: a list that somebody shares holds only the numbers of its songs. One that is only on the chart of a language counts there as "that we do not have", unless the page has loaded that chart already. A repair needs the language in the link, which the app reads too.
 - 2026-12-24, charts by language, after the merge: assumed: a kept song from such a chart stays a link in "Your songs" and own lists, but plays, shows in "Your songs" of the start view and counts for picks only once the page has loaded its chart. We do not load charts because of what somebody keeps: likes never reach us (rule 6).
 - 2026-12-24, charts by language, after the merge: assumed, not measured at Cloudflare: 15 short runs a day with two calls to Apple each, and one more call of `/api/new` for each visitor and language, are inside the free plan.

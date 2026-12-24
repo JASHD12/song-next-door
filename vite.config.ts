@@ -7,6 +7,7 @@ import { appChoices, appFiles } from "./tools/app-files.ts";
 import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
 import { songPages } from "./tools/song-pages.ts";
+import { policyIn, testCopy } from "./tools/test-copy.ts";
 import { videoList } from "./tools/video-list.ts";
 
 const site = path.join(import.meta.dirname, "site");
@@ -26,17 +27,23 @@ export default defineConfig(({ mode }) => {
   const asked = (name: string) => process.env[name] ?? loadEnv(mode, site)[name];
   const clips = asked("VITE_CLIPS") !== "off";
   const full = asked("VITE_FULL") ? asked("VITE_FULL") !== "off" : listed();
-  const choices = { contact: setting(settings, "CONTACT"), address: setting(settings, "ADDRESS"), clips, full };
+  // The test copy for GitHub Pages: npm run build-pages. Its switches stand in site/.env.pages.
+  const folder = asked("VITE_FOLDER") ?? "";
+  const copy = asked("VITE_SERVER") === "off" ? { folder, policy: policyIn(readFileSync(path.join(site, "public/_headers"), "utf8")) } : undefined;
+  if (folder && !copy) throw new Error("VITE_FOLDER is only for a copy without our server: set VITE_SERVER=off too.");
+  // ADDRESS is that of the real site, and the test copy must not speak for it.
+  const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy };
   // The lines about the phone app. While somebody tries things out, a variable takes the place of a line: VITE_APP_CLIPS that of APP_CLIPS.
   const app = appChoices((name) => asked(`VITE_${name}`) ?? setting(settings, name));
   return {
     root: "site",
+    base: `${folder}/`,
     define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off") },
     build: {
-      outDir: path.join(import.meta.dirname, "dist"),
+      outDir: path.join(import.meta.dirname, mode === "pages" ? "dist-pages" : "dist"),
       emptyOutDir: true,
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, appFiles(app, clips), videoList(full && listed()), songPages(site, choices)],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices)],
   };
 });

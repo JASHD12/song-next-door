@@ -3,6 +3,7 @@
 import { renderToString } from "preact-render-to-string";
 import { myPage, SHARED } from "./address.ts";
 import { App, Brand, Foot, Yours } from "./app.tsx";
+import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
 import { dealt, Page, type Ready, songView, startView } from "./page.ts";
 import { five } from "./rank.ts";
@@ -49,7 +50,7 @@ export function drawShared(shell: string, lib: Library): { address: string; html
 /** About, Privacy, Terms and "not found" have no script. They only get what every page has, and drawings of doors. */
 export const drawText = (html: string): string =>
   html
-    .replace("<!--top-->", () => renderToString(<header class="top"><a class="brand" href="/"><Brand /></a><Yours href={myPage("songs")} /></header>))
+    .replace("<!--top-->", () => renderToString(<header class="top"><a class="brand" href={placed("/")}><Brand /></a><Yours href={placed(myPage("songs"))} /></header>))
     .replace("<!--foot-->", () => renderToString(<Foot />))
     .replace("<!--door-->", () => renderToString(<Door />))
     .replace(/<!--(\d+) doors-->/g, (_, n) => '<svg viewBox="0 0 16 21"><path d="M0 21V8a8 8 0 0 1 16 0v13z"/></svg>'.repeat(Number(n)));
@@ -67,6 +68,6 @@ export function drawSong(shell: string, lib: Library, row: number, site: string)
     title: singers[0] ? `${title} by ${singers[0]}` : title,
     text: `Songs next door: ${next.join(", ")}`,
   };
-  const head = headOf(title, about, site && site + view.song.page);
+  const head = headOf(title, about, site && site + placed(view.song.page));
   return { address: view.song.page, html: whole(shell, { version: lib.file.version, view, cards: cards.slice(0, 1) }, head) };
 }

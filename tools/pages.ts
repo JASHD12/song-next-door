@@ -3,7 +3,13 @@
 // Only change them there. Then: cp app/src/privacy-text.ts tools/app-privacy-copy.ts
 import { CHANGED, LEAD, PRIVACY } from "./app-privacy-copy.ts";
 
-export interface Choices { contact: string; address: string; clips: boolean; full: boolean }
+export interface Choices {
+  contact: string; address: string; clips: boolean; full: boolean;
+  /** Only on the test copy for GitHub Pages, which has no server of ours: see tools/test-copy.ts */
+  copy?: TestCopy | undefined;
+}
+/** folder: where it stands, such as "/song-next-door". policy: what the pages may load, which our server says for the real site */
+export interface TestCopy { folder: string; policy: string }
 
 const safe = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -21,10 +27,19 @@ const appPrivacy = (contact: string) => {
 /** Keeps what stands between <!--name--> and <!--/name-->, or takes it out. */
 const part = (html: string, name: string, on: boolean) => html.replace(new RegExp(`<!--${name}-->(.*?)<!--/${name}-->`, "gs"), on ? "$1" : "");
 
-export function fill(html: string, { contact, address, clips, full }: Choices): string {
+/** What GitHub Pages cannot say in the head of its answers stands in the head of each page, before anything that loads. And search engines stay out. */
+const heads = (html: string, { folder, policy }: TestCopy) => html
+  .replace('<meta charset="utf-8" />', (first) => `${first}\n    <meta http-equiv="Content-Security-Policy" content="${safe(policy)}" />\n    <meta name="referrer" content="strict-origin" />`)
+  // Beside the title, because the pages that are drawn change both together: see headOf in site/src/draw.tsx
+  .replace("</title>", (end) => `${end}\n    <meta name="robots" content="noindex" />`)
+  // Vite does this for scripts, styles and pictures, but not for links to other pages
+  .replace(/(<a [^>]*href=")(?=\/)/g, (link) => link + folder);
+
+export function fill(html: string, { contact, address, clips, full, copy }: Choices): string {
   // Sharing previews need the full address of the picture, which the owner knows only after the first deploy.
   const picture = `<meta property="og:image" content="${safe(address)}/sharing.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="Song Next Door. Pick a song you love. Get the next one." /><meta name="twitter:card" content="summary_large_image" />`;
-  return part(part(html, "clips", clips), "full", full)
+  const parts = [["clips", clips], ["full", full], ["server", !copy], ["no server", Boolean(copy)]] as const;
+  return parts.reduce((left, [name, on]) => part(left, name, on), copy ? heads(html, copy) : html)
     .replaceAll("%CONTACT%", () => reach(contact))
     .replace("<!--app privacy-->", () => appPrivacy(contact))
     .replace("<!--sharing picture-->", () => address ? picture : "");

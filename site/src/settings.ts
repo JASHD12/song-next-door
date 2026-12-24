@@ -8,6 +8,8 @@ export const CLIPS = import.meta.env.VITE_CLIPS !== "off";
  * The build also switches it off when there is no fresh list of videos. VITE_FULL=on switches it on without one.
  */
 export const FULL = import.meta.env.VITE_FULL !== "off";
+/** Off: this copy has no server of ours, as on GitHub Pages. Then nothing is counted, and no new songs come from Apple's charts. See site/.env.pages */
+export const SERVER = import.meta.env.VITE_SERVER !== "off";
 /** Where visitors can write: a public web address, or a mailbox made for this. Never the owner's own mailbox. */
 export const CONTACT = "https://github.com/JASHD12/song-next-door/issues";
 /** The site's own address, such as https://song-next-door.example.workers.dev. Known after the first deploy. Sharing pictures need it. */

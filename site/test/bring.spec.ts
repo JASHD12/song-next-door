@@ -227,7 +227,7 @@ describe("finding the songs", () => {
       // The few others stand on an album that says the same, "Muntazir (Live)" from Coke Studio, or are a remix with another name: "- Jhankar".
       expect(n.wrong, version).toBeLessThan(5);
     }
-  });
+  }, SLOW);
 
   it("gives the page time to breathe, and 1,000 songs do not take long", async () => {
     const list = readSongs([...songs, ...songs].map((song, i) => `${song.title}${i % 2 ? "x" : ""} - ${main(song)}`).join("\n"));

@@ -5,6 +5,7 @@ import { useLayoutEffect, useReducer } from "preact/hooks";
 import { myPage } from "./address.ts";
 import { Cards } from "./cards.tsx";
 import { Dock } from "./dock.tsx";
+import { placed } from "./folder.ts";
 import { Keep } from "./keep.tsx";
 import { KeysHelp, KeysLink, useKeys } from "./keys.tsx";
 import { OwnPages } from "./later.tsx";
@@ -12,7 +13,7 @@ import { SongList } from "./list.tsx";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
-import { FULL, LINE, NAME } from "./settings.ts";
+import { FULL, LINE, NAME, SERVER } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
 import { Start } from "./start.tsx";
 import { UpNext } from "./up-next.tsx";
@@ -42,6 +43,7 @@ export function App({ page }: { page: Page }) {
   const start = view.at === "start";
   return (
     <>
+      {start && !SERVER && <aside class="copy" aria-label="About this copy"><p><b>Test copy.</b> The newest songs from Apple's charts are missing here. Full songs open in other apps.</p></aside>}
       <header class={start ? "top start" : "top"}>
         <a class="brand" {...page.link("/")}><Brand /></a>
         {start && <h1 id="title" tabIndex={-1}><Sentences text={LINE} /></h1>}
@@ -101,7 +103,7 @@ export const Foot = ({ apart = false, children }: { apart?: boolean | undefined;
   const target = apart ? "_blank" : undefined;
   return (
     <footer class="foot">
-      <nav aria-label="Pages of this site"><a href="/about" target={target}>About</a> <a href="/privacy" target={target}>Privacy</a> <a href="/terms" target={target}>Terms</a></nav>
+      <nav aria-label="Pages of this site"><a href={placed("/about")} target={target}>About</a> <a href={placed("/privacy")} target={target}>Privacy</a> <a href={placed("/terms")} target={target}>Terms</a></nav>
       {children}
       <p>{FULL ? "Free. No login, no adverts of our own." : "Free. No login, no adverts."}</p>
     </footer>
