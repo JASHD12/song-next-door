@@ -77,6 +77,18 @@ export const LIST = {
 // ===== song: src/pages/song.tsx, src/parts/card.tsx =====
 
 export const SONG = {
+  // the page
+  next: "Next songs",
+  loadingNext: "Loading the next songs…",
+  looking: "Looking for this song…",
+  fiveMore: "Five more",
+  change: "Your likes and skips change the next five.",
+  none: "That is all we know after these songs. Search for another one.",
+  left: "This song is no longer in our list.",
+  another: "Search for another song",
+  songsBy: (singer: string) => `Songs by ${singer}`,
+  songsFrom: (film: string) => `Songs from ${film}`,
+  songsIn: (language: string) => `${language} songs`,
 } as const;
 
 // ===== library: src/pages/library.tsx, liked.tsx, history.tsx =====
