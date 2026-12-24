@@ -27,6 +27,13 @@ const LONG = 200;
 
 // ---- Reading ----
 
+/** The text of a file. Some programs write two bytes for each letter, and say so in the first two. "" for a file that holds no text */
+export function decoded(bytes: Uint8Array): string {
+  const [first, second] = bytes;
+  const text = new TextDecoder(first === 0xff && second === 0xfe ? "utf-16le" : first === 0xfe && second === 0xff ? "utf-16be" : "utf-8").decode(bytes);
+  return text.includes("\0") ? "" : text;
+}
+
 /** The usual words at the head of a column, in the order of how much they say: "Name" may also be the name of the list */
 const HEADS = {
   title: [/^(track|song)( (name|title))?$/, /^title$/, /^name$/],
@@ -41,7 +48,7 @@ function cells(text: string, separator: string, most = Infinity): string[][] {
   const cell = new RegExp(`(?:"((?:[^"]|"")*)"|([^${separator}\\r\\n]*))[^${separator}\\r\\n]*(${separator === "|" ? "\\|" : separator}|\\r?\\n|\\r|$)`, "y");
   while (cell.lastIndex < text.length) {
     const [, quoted, plain = "", end = ""] = cell.exec(text) ?? [];
-    rows.at(-1)?.push(quoted?.replaceAll('""', '"') ?? plain);
+    rows.at(-1)?.push((quoted?.replaceAll('""', '"') ?? plain).replace(/^'(?=[=+\-@])/, "")); // our own sign against formulas: see asTable
     if (end === separator) continue;
     if (rows.length >= most) break;
     rows.push([]);
@@ -51,18 +58,20 @@ function cells(text: string, separator: string, most = Infinity): string[][] {
 
 /** A table whose first line says what stands in its columns. null: it is none */
 function fromTable(text: string): Asked[] | null {
-  for (const separator of SEPARATORS) {
+  /** What a separator makes of the first line: the one that finds the most columns is right */
+  const [best] = SEPARATORS.map((separator) => {
     const [head = []] = cells(text, separator, 1);
     const words = head.map((cell) => cell.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
     const columns = (kinds: RegExp[]) => kinds.map((kind) => words.flatMap((word, i) => (kind.test(word) ? [i] : []))).find((found) => found.length) ?? [];
     const [[title], singers, [film]] = [columns(HEADS.title), columns(HEADS.singer), columns(HEADS.film)];
-    if (title === undefined || (!singers.length && film === undefined && head.length > 1)) continue;
-    if (head.length === 1 && separator !== ",") continue; // the whole line, for each separator
-    return cells(text, separator, FITS.songs + 50).slice(1)
-      .map((row) => songOf([row[title], singers.map((i) => row[i] ?? "").filter(Boolean).join(", "), film === undefined ? "" : row[film]]))
-      .filter((song) => song !== null);
-  }
-  return null;
+    return { separator, title, singers, film, alone: head.length === 1, found: title === undefined ? 0 : 1 + Number(singers.length > 0) + Number(film !== undefined) };
+  }).sort((a, b) => b.found - a.found);
+  // "Title" alone in the first line is a table with one column. Beside words that we do not know it may be a song.
+  if (!best || best.title === undefined || (best.found === 1 && !best.alone)) return null;
+  const { separator, title, singers, film } = best;
+  return cells(text, separator, FITS.songs + 50).slice(1)
+    .map((row) => songOf([row[title], singers.map((i) => row[i] ?? "").filter(Boolean).join(", "), film === undefined ? "" : row[film]]))
+    .filter((song) => song !== null);
 }
 
 /** null: a line without a word */
@@ -216,14 +225,18 @@ function compare(lib: Library, row: number, { title, others, at }: Way): Fit | n
   // "Tu Kahan Hai Shreya Ghoshal" is not her song "Tu".
   if (at === "guess" && others.some((text) => unknown(text).length)) return null;
 
-  const [asks, has] = [versionOf([title.slice(0, title.length - extra.length), extra, ...others].flatMap(rest)), versionOf(rest(song.title))];
+  // What both titles say is no version: "Mera Wala Dance (Remix)" is another one than "Mera Wala Dance".
+  const more = behind(song.title);
+  const [here, there] = [[title, extra], [song.title, more]].map(([whole = "", end = ""]) => wordsOf(whole.slice(0, whole.length - end.length))) as [string[], string[]];
+  const only = (own: string[], others: string[]) => own.filter((word) => !others.some((o) => fold(o) === fold(word)));
+  const [asks, has] = [versionOf([...only(here, there), ...[extra, ...others].flatMap(rest)]), versionOf([...only(there, here), ...rest(more)])];
   const language = `in ${(lib.file.languages[song.language] ?? "").toLowerCase()}`;
   // Our own song may be the version in another language: then its film says so, and somebody who does not ask for it means the original.
   if (!film) for (const version of versionOf(wordsOf(place))) if (/^in |^(remix|cover|live|lofi)$/.test(version)) has.add(version);
   const other = [...asks].some((version) => version !== language && !has.has(version)) || [...has].some((version) => !asks.has(version));
   // Words behind the title that nobody can explain: "Rang (Holi Special)"
   const own = new Set(wordsOf(`${song.title} ${place}`).map(fold));
-  const strange = unknown(extra).some((word) => !own.has(fold(word))) || unknown(behind(song.title)).some((word) => !words.has(fold(word)));
+  const strange = unknown(extra).some((word) => !own.has(fold(word))) || unknown(more).some((word) => !words.has(fold(word)));
 
   const someoneElse = !singers.length && strangers.length > 0;
   // A title with a slip in it is only sure if nothing else in the line is unknown.
@@ -310,14 +323,14 @@ export async function match(lib: Library, songs: Asked[], rest?: () => Promise<v
 
 // ---- The other way ----
 
-type Out = Pick<{ title: string; singer: string; film: string }, "title" | "singer"> & { film?: string };
+interface Out { title: string; singer: string; film: string }
 
 /** One line for each song, as people write them and as other programs read them. */
-export const asLines = (songs: Out[]): string => songs.map(({ title, singer }) => (singer ? `${title} - ${singer}` : title)).join("\n");
+export const asLines = (songs: Omit<Out, "film">[]): string => songs.map(({ title, singer }) => (singer ? `${title} - ${singer}` : title)).join("\n");
 
 /** For spreadsheets and other programs. A title that begins with "=" would be worked out there as a formula, so it gets a sign in front that makes it text. */
 export function asTable(songs: Out[]): string {
   const cell = (text: string) => `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
-  const rows = [["Title", "Artist", "Album"], ...songs.map(({ title, singer, film = "" }) => [title, singer, film])];
+  const rows = [["Title", "Artist", "Album"], ...songs.map(({ title, singer, film }) => [title, singer, film])];
   return `\ufeff${rows.map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`; // the first sign tells a spreadsheet how letters such as "é" are written
 }
