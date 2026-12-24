@@ -2,7 +2,7 @@
 // likes, the playlists and the history on this phone. Nothing of it is sent, except what the listener shares.
 import { router } from "expo-router";
 import { type ReactNode, useMemo } from "react";
-import { Pressable, Share, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import type { Songs } from "../contracts.ts";
 import { openSearch, openSong } from "../go.ts";
@@ -16,12 +16,15 @@ import { Screen } from "../parts/screen.tsx";
 import { Sign } from "../parts/sign.tsx";
 import { GAP, GROW, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
+import { open } from "../share.ts";
 import { bestList, COLOURS, ENOUGH, type Fact, facts, languageList, languageName, type Library, type Mine, type Numbers, numbers } from "../shared.ts";
 import { useMine } from "../taste.ts";
 import { NUMBERS, WORDS } from "../texts.ts";
 
 /** How high the large words may be, as a part of the width of their house. Two songs stand side by side, each in half a house */
 const WIDE = 0.26, HALF = 0.5;
+/** The wall of the way to this page, and its painted words on one line */
+const DOOR = 5, ONE_LINE = 0.13;
 /** Painted words do not grow with the phone's text. A longer name stands there in plain letters, which do */
 const PAINTED = 60;
 
@@ -47,11 +50,28 @@ export function NumbersPage() {
         : (
           <>
             <Street found={found} lib={lib} mine={mine} songs={songs} />
-            {site !== "" && <Button kind="yellow" icon="share" label={NUMBERS.share} onPress={() => share(found, site)} style={styles.share} />}
+            {site !== "" && <Button kind="yellow" icon="share" label={NUMBERS.share} onPress={() => open(wordsFor(found, site))} style={styles.share} />}
           </>
         )}
       <Quiet style={styles.here}>{NUMBERS.here}</Quiet>
     </Screen>
+  );
+}
+
+/** The way to this page from the Library: a wall over the whole width. No props, and no margins of its own */
+export function NumbersHouse() {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button" accessibilityLabel={`${NUMBERS.title}, ${NUMBERS.door}`} onPress={() => router.navigate("/numbers")}
+      style={({ pressed }) => [styles.front, { backgroundColor: pressed ? theme.foot(DOOR) : theme.wall(DOOR) }]}
+    >
+      <Sign title={NUMBERS.title} room={ONE_LINE} colour={theme.onWall} />
+      <View style={styles.ground}>
+        <Quiet style={[styles.under, { color: theme.onWall }]}>{NUMBERS.door}</Quiet>
+        <Door frame={theme.onWall} wings={theme.foot(DOOR)} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -63,7 +83,7 @@ function Street({ found, lib, mine, songs }: { found: Numbers; lib: Library; min
   const walls = useMemo(() => paint(all, lib), [all, lib]);
   const spoken = useMemo(() => spokenThen(lib, mine), [lib, mine]);
 
-  const list = (page: string, hint: string = NUMBERS.opensList): Way | undefined => (page ? { hint, go: () => router.push(pageFor(page)) } : undefined);
+  const list = (page: string, hint: string = NUMBERS.opensList): Way | undefined => (page ? { hint, go: () => router.navigate(pageFor(page)) } : undefined);
   const song = (row: number): Way => ({ hint: NUMBERS.opensSong, go: () => openSong(songs.keyOf(row), "list") });
   /** A decade leads to its best known songs in one language: the one that most of the listener's songs from it have */
   const decade = (key: string, name: string): Way | undefined => {
@@ -238,10 +258,6 @@ export function wordsFor(found: Numbers, site: string): string {
     found.oldest && NUMBERS.oldest(found.oldest.year),
   ].filter((one) => one !== undefined && one !== null).slice(0, 3);
   return `${NUMBERS.friend(found.songs, told)}\n${site}`;
-}
-
-function share(found: Numbers, site: string): void {
-  Share.share({ message: wordsFor(found, site) }).catch(() => { /* the listener closed the window */ });
 }
 
 const styles = StyleSheet.create({

@@ -5,9 +5,9 @@ import type { From, Key } from "./contracts.ts";
 import type { Asked } from "./shared.ts";
 
 /** What a list shows, as the address of the page has it */
-type ListOf = { singer?: string; film?: string; of?: string; language?: string };
+type ListOf = { singer?: string; film?: string; of?: string; language?: string; /** Of a mix */ number?: string };
 
-const nameOf = (path: string, { singer, film, of, language }: ListOf) => (path === "/list" ? JSON.stringify([singer, film, of, language]) : path);
+const nameOf = (path: string, { singer, film, of, language, number }: ListOf) => (path === "/list" ? JSON.stringify([singer, film, of, language]) : path === "/mix" ? `mix ${number}` : path);
 
 /** These lie over the tabs. A page that opened from there would bring a second set of tabs with it, so they close first */
 const OVER = ["/player", "/welcome"];
@@ -26,7 +26,7 @@ export function useHere(): void {
 }
 
 /** Two quick taps on a slow phone open one page, not two of the same */
-function open(pathname: "/song/[id]" | "/artist-song/[id]" | "/list", params: ListOf & { id?: string; from?: From }): void {
+function open(pathname: "/song/[id]" | "/artist-song/[id]" | "/list" | "/mix", params: ListOf & { id?: string; from?: From }): void {
   if (over) router.back();
   if (page !== nameOf(pathname.replace("[id]", params.id ?? ""), params)) router.push({ pathname, params });
 }
@@ -39,6 +39,11 @@ export function openSong(key: Key, from: From): void {
 /** The songs of a singer, a film or a language: openList({ singer: "Arijit Singh" }), openList({ film: "Aashiqui 2", of: 1073359419 }) */
 export function openList(asked: Extract<Asked, { singer: string } | { film: string } | { language: string }>): void {
   open("/list", "of" in asked ? { film: asked.film, of: String(asked.of) } : asked);
+}
+
+/** One of the mixes of today, from 1 */
+export function openMix(number: number): void {
+  open("/mix", { number: String(number) });
 }
 
 /** The search box of Home: the tab Search, with an empty box and the keyboard open. Whatever lay over that page goes, so Back leads Home again */

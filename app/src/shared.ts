@@ -5,6 +5,8 @@ export * from "../../site/src/library.ts";
 export * from "../../site/src/list-link.ts";
 export * from "../../site/src/lists.ts";
 export * from "../../site/src/memory.ts";
+export * from "../../site/src/mixes.ts";
+export * from "../../site/src/numbers.ts";
 export * from "../../site/src/rank.ts";
 export * from "../../site/src/sign.ts";
 export * from "../../site/src/wall.ts";

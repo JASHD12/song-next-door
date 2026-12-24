@@ -131,6 +131,34 @@ export const LIBRARY = {
 export const PLAYLIST = {
 } as const;
 
+// ===== mixes: src/mixes/ =====
+// The names of the mixes, and from which songs they come, are said by the website's mixes.ts
+
+export const MIXES = {
+  title: "Mixes for you",
+  others: "Your other mixes",
+  // On a house: what is behind its door
+  from: (likes: number) => `From ${likes.toLocaleString("en-IN")} songs that you liked`,
+  fresh: "Singers that you have not liked yet",
+
+  mixing: "Mixing songs…",
+  /** Below the title */
+  count: (songs: number) => `${songs} ${songs === 1 ? "song" : "songs"} for today`,
+  keep: "Keep as a playlist",
+  kept: "Kept as a playlist",
+  toKept: "Open your playlist",
+  failed: "The playlist could not be kept. Your phone may be full.",
+  /** The name of the playlist: "Around Arijit Singh, 24 December" */
+  named: (title: string, day: string) => `${title}, ${day}`,
+  tomorrow: "Tomorrow there are other songs here.",
+
+  // An address that leads to no mix
+  none: "No such mix today",
+  noneMore: "A new day brings new mixes.",
+  soon: (likes: number) => `They are made from songs that you like. ${likes === 1 ? "One more like" : `${likes} more likes`}, and they are here.`,
+  find: "Find a song",
+} as const;
+
 // ===== numbers: src/pages/numbers.tsx =====
 // What stands on the houses comes from the website's numbers.ts. Here is only what the app says in another way: it has playlists and a history
 
@@ -159,7 +187,10 @@ export const NUMBERS = {
   from: (songs: number, film: string) => `${songs.toLocaleString("en-IN")} ${songs === 1 ? "is" : "are"} from ${film}`,
   in: (songs: number, language: string) => `${songs.toLocaleString("en-IN")} ${songs === 1 ? "is" : "are"} in ${language}`,
   oldest: (year: number) => `the oldest is from ${year}`,
-  friend: (songs: number, told: string[]) => `Of my ${songs.toLocaleString("en-IN")} songs, ${[told.slice(0, -1).join(", "), told.at(-1)].filter(Boolean).join(" and ")}. And yours?`,
+  friend: (songs: number, told: string[]) => (told.length ? `Of my ${songs.toLocaleString("en-IN")} songs, ${[told.slice(0, -1).join(", "), told.at(-1)].filter(Boolean).join(" and ")}. And yours?` : `${songs.toLocaleString("en-IN")} songs stand on my street. And on yours?`),
+
+  /** The way to it from the Library */
+  door: "The singers, films and years that you come back to",
 
   here: "All of this was worked out on your phone. Nothing is sent.",
 } as const;
