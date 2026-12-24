@@ -131,7 +131,7 @@ export function readList(text: string): { songs: Asked[]; cut: boolean } {
 const VERSIONS: [RegExp, string][] = [
   [/remix|mashup|^mix(es|ed)?$|^(flip|bootleg|dj|edit|medley|jhankar|trap|edm|club|house|dance|lounge|afrobeat)$/, "remix"],
   [/^(cover|covers|rendition|tribute|recreated|recreation|rebirth|revival|revisited|trending)$/, "cover"],
-  [/^(live|concert|session|sessions|cokestudio|encore)$/, "live"], [/^(unplugged|acoustic|stripped)$/, "unplugged"],
+  [/^(live|concert|unplugged|acoustic|session|sessions|cokestudio|encore|stripped)$/, "live"],
   [/lofi|^(slowed|reverb|sped|nightcore|8d|chill)$/, "lofi"],
   [/^(instrumental|karaoke|bgm|theme|score|flute|piano|guitar|violin|sitar|veena|saxophone|interlude|intro|outro)$/, "instrumental"],
   [/^(reprise|reprised)$/, "reprise"], [/^female$/, "female"], [/^male$/, "male"], [/^duet$/, "duet"], [/^sad$/, "sad"], [/^happy$/, "happy"],
@@ -174,27 +174,6 @@ const near = (a: string, b: string): boolean => {
 };
 /** So many slips we forgive in a word with so many letters */
 const slips = (letters: number): number => Math.max(1, Math.min(3, Math.floor(letters / 5)));
-
-/** One word begins with another sound than the other. A first letter that is missing is a slip, and vowels are written in many ways: "Ishq", "Eshq" */
-const startsElse = (a: string, b: string): boolean =>
-  a.charAt(0) !== b.charAt(0) && !/^[aeiou]{2}$/.test(a.charAt(0) + b.charAt(0)) && a.slice(1) !== b && a !== b.slice(1);
-/** Two neighbours have changed places and nothing else: "Tum iH Ho", "TumH i Ho" */
-const swapped = (a: string, b: string): boolean => {
-  const at = Array.from(a).findIndex((_, i) => a.charAt(i) !== b.charAt(i));
-  return at >= 0 && a.slice(0, at) + a.charAt(at + 1) + a.charAt(at) + a.slice(at + 2) === b;
-};
-/** The one is the other with one more consonant in front: "Ale", "Nale". Not h, w and y, which come and go in spelling: "En", "Yen" */
-const oneInFront = (a: string, b: string): boolean => [[a, b], [b, a]].some(([long = "", short]) => /^[^aeiouhwy]/.test(long) && long.slice(1) === short);
-/**
- * "Raatein" and "Baatein" are one letter apart, and still two words: a slip seldom hits the first letter, and least of all the first of the title.
- * Word by word if both titles have as many, otherwise only their beginning.
- */
-const otherWord = (a: string[], b: string[]): boolean => {
-  const [mine, theirs] = [a.join(" "), b.join(" ")];
-  if (swapped(mine, theirs)) return false;
-  if (oneInFront(fold(a[0] ?? ""), fold(b[0] ?? ""))) return true;
-  return a.length === b.length ? a.some((word, i) => startsElse(fold(word), fold(b[i] ?? ""))) : startsElse(fold(mine), fold(theirs));
-};
 
 /** What stands behind the title itself: "(From …)", "- Remix" */
 const behind = (title: string): string => {
@@ -253,18 +232,14 @@ function compare(lib: Library, row: number, { title, others, at }: Way): Fit | n
   // "Tu Kahan Hai Shreya Ghoshal" is not her song "Tu".
   if (at === "guess" && others.some((text) => unknown(text).length)) return null;
 
-  // What both say is no version: "Mera Wala Dance (Remix)" is another one than "Mera Wala Dance", and "Radio Edit (Remix)" another one than "Radio Edit".
+  // What both titles say is no version: "Mera Wala Dance (Remix)" is another one than "Mera Wala Dance".
   const more = behind(song.title);
   const [here, there] = [[title, extra], [song.title, more]].map(([whole = "", end = ""]) => wordsOf(whole.slice(0, whole.length - end.length))) as [string[], string[]];
   const only = (own: string[], others: string[]) => own.filter((word) => !others.some((o) => fold(o) === fold(word)));
-  const [said, ours] = [[...here, ...[extra, ...others].flatMap(rest)], [...there, ...rest(more)]];
-  const [asks, has] = [versionOf(only(said, ours)), versionOf(only(ours, said))];
+  const [asks, has] = [versionOf([...only(here, there), ...[extra, ...others].flatMap(rest)]), versionOf([...only(there, here), ...rest(more)])];
   const language = `in ${(lib.file.languages[song.language] ?? "").toLowerCase()}`;
   // Our own song may be the version in another language: then its film says so, and somebody who does not ask for it means the original.
-  // What both titles say already needs no film. "Batla House" and "Dance Dance" are only names.
-  // Nor does an album say more than our title when it only repeats a word of it: "Ishq De Fanniyar - Radio Edit" is no remix of itself.
-  const album = versionOf(only(wordsOf(place), ours).filter((word) => !/^(house|dance|club)$/.test(word)));
-  if (!film) for (const version of album) if (/^in |^(remix|cover|live|unplugged|lofi)$/.test(version) && (asks.has(version) || !versionOf(said).has(version))) has.add(version);
+  if (!film) for (const version of versionOf(wordsOf(place))) if (/^in |^(remix|cover|live|lofi)$/.test(version)) has.add(version);
   const other = [...asks].some((version) => version !== language && !has.has(version)) || [...has].some((version) => !asks.has(version));
   // Words behind the title that nobody can explain: "Rang (Holi Special)"
   const own = new Set(wordsOf(`${song.title} ${place}`).map(fold));
@@ -273,7 +248,7 @@ function compare(lib: Library, row: number, { title, others, at }: Way): Fit | n
   const someoneElse = !singers.length && strangers.length > 0;
   // A title with a slip in it is only sure if nothing else in the line is unknown.
   const letters = Math.min(mine.length, theirs.length);
-  const close = exact || (letters > 4 && !strangers.length && steps(mine, theirs) <= slips(letters) && !otherWord(here, there));
+  const close = exact || (letters > 4 && !strangers.length && steps(mine, theirs) <= slips(letters));
   const sure = close && !other && !strange && (singers.length > 0 || (film && !someoneElse));
   const score = (exact ? 1 : alike(mine, theirs)) + (singers.length ? 1 : 0) + (film ? 0.5 : 0) - (other ? 0.4 : 0) - (strange ? 0.2 : 0);
   // A song that is only spelled alike and is by somebody else is another song.

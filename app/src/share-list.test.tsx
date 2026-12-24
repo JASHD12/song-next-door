@@ -79,7 +79,7 @@ describe("the way of a list", () => {
   it("a cut, a changed and a foreign link say so, and lead to the search", async () => {
     const whole = linkTo("Night drive", [1001, 1004, 1007]);
     const changed = whole.replace(/.$/, (last) => (last === "a" ? "b" : "a"));
-    for (const broken of [whole.slice(0, -1), whole.slice(0, -8), changed, `${SITE}/list`, `${SITE}/list#hello`, `${SITE}/list#${"a".repeat(5000)}`]) {
+    for (const broken of [whole.slice(0, -1), whole.slice(0, -8), changed, `${SITE}/?shared=list`, `${SITE}/?shared=list#hello`, `${SITE}/?shared=list#${"a".repeat(5000)}`]) {
       const { at } = await openApp(broken);
       await settle();
       expect([at(), screen.queryAllByText(SHARE.broken).length > 0, screen.queryByLabelText(SHARE.keep)]).toEqual(["/shared", true, null]);
