@@ -4,6 +4,7 @@ import { StyleSheet, type TextInstance, View } from "react-native";
 import { openSearch } from "../../go.ts";
 import { Button } from "../../parts/button.tsx";
 import { SongCard } from "../../parts/card.tsx";
+import { useOnce } from "../../parts/taps.ts";
 import { GAP, PAD, useTheme } from "../../parts/theme.ts";
 import { Body, Heading, Quiet } from "../../parts/words.tsx";
 import { SONG } from "../../texts.ts";
@@ -12,6 +13,7 @@ import type { Street } from "./street.ts";
 /** row: the song on the page. heading: "Next songs", where "Five more" leads to. onPlace: how far down the page it stands */
 export function NextSongs({ row, street, heading, onPlace }: { row: number; street: Street; heading: Ref<TextInstance>; onPlace: (top: number) => void }) {
   const { cards, dealing, more, real, turn } = street;
+  const once = useOnce(); // the next five are often there before the second half of a double tap
   if (!turn) return <Room />;
   return (
     <View onLayout={({ nativeEvent: { layout } }) => onPlace(layout.y)}>
@@ -23,7 +25,7 @@ export function NextSongs({ row, street, heading, onPlace }: { row: number; stre
       </View>
       {cards.length ? (
         <View style={styles.more}>
-          <Button kind="yellow" label={SONG.fiveMore} busy={dealing} onPress={more} />
+          <Button kind="yellow" label={SONG.fiveMore} busy={dealing} onPress={() => once("more", more)} />
           <Quiet style={styles.middle}>{SONG.change}</Quiet>
         </View>
       ) : (

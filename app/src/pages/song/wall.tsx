@@ -7,17 +7,17 @@ import { Cover, Listen, OpenFull } from "../../apple/parts.tsx";
 import type { Kept } from "../../contracts.ts";
 import { AddToPlaylist } from "../../parts/add.tsx";
 import { Button } from "../../parts/button.tsx";
-import { Sign } from "../../parts/sign.tsx";
+import { painted, ROOM, Sign } from "../../parts/sign.tsx";
+import { useOnce } from "../../parts/taps.ts";
 import { GAP, GROW, PAD, ROUND, TARGET, useTheme } from "../../parts/theme.ts";
+import { firstLetter } from "../../parts/tile.tsx";
 import { Body } from "../../parts/words.tsx";
-import { WORDS } from "../../texts.ts";
+import { PANELS, WORDS } from "../../texts.ts";
 
 /** Something that we know about the song. to: where a tap on it leads, and what a screen reader says about that */
 export interface Fact { text: string; to?: { hint: string; go: () => void } | undefined }
 
 const COVER = 112;
-/** How high the title may be, as a part of its width. The website's large title has the same */
-const ROOM = 0.17;
 
 /** listed: the song is in our list, so it may have a clip, and it has an address on the website */
 export function SongWall({ song, wall, facts, explicit, listed, inSight }: { song: Kept; wall: number; facts: Fact[]; explicit: boolean; listed: boolean; inSight: boolean }) {
@@ -27,7 +27,7 @@ export function SongWall({ song, wall, facts, explicit, listed, inSight }: { son
       {/* Whoever pulls the page down sees more of the wall */}
       <View style={[styles.above, { backgroundColor: theme.wall(wall) }]} />
       <View style={styles.front}>
-        <Sign title={song.title} room={ROOM} colour={theme.onWall} />
+        <Sign title={song.title} room={ROOM.song} colour={theme.onWall} />
         <View style={styles.facts}>
           {facts.map((fact, i) => <Named key={i} fact={fact} wall={wall} />)}
           {explicit && <Text maxFontSizeMultiplier={GROW} style={[styles.explicit, { color: theme.onWall, borderColor: theme.onWall }]}>{WORDS.explicit}</Text>}
@@ -63,7 +63,7 @@ function Hear({ song: { key, title }, wall }: { song: Kept; wall: number }) {
     <View onLayout={({ nativeEvent: { layout } }) => setHeight((before) => Math.max(before, layout.height))} style={[styles.hear, { minHeight: height }]}>
       {clips.track(id) ? <Cover id={id} title={title} size={COVER} /> : (
         <View aria-hidden style={[styles.cover, { backgroundColor: theme.foot(wall) }]}>
-          <Text allowFontScaling={false} style={[styles.letter, { color: theme.wall(wall) }]}>{[...title.replace(/[^\p{L}\p{N}]/gu, "")][0]}</Text>
+          <Text allowFontScaling={false} style={[styles.letter, painted(firstLetter(title)), { color: theme.wall(wall) }]}>{firstLetter(title)}</Text>
         </View>
       )}
       <View style={styles.listen}><Listen id={id} title={title} wall={wall} /></View>
@@ -75,6 +75,7 @@ function Foot({ song, wall, listed, inSight }: { song: Kept; wall: number; liste
   const { clips, share, site } = useApp();
   const { fontScale } = useWindowDimensions();
   const { liked, tap } = useLike(song);
+  const once = useOnce();
   const [adding, setAdding] = useState(false);
   useEffect(() => { if (!inSight) setAdding(false); }, [inSight]); // a link from outside has opened another page
   /** So wide that nothing moves when "Like" becomes "Liked". With large letters, what does not fit goes below */
@@ -83,29 +84,33 @@ function Foot({ song, wall, listed, inSight }: { song: Kept; wall: number; liste
     <View style={styles.foot}>
       <OpenFull song={song} wall={wall} />
       <View style={styles.buttons}>
-        <Button kind="wall" wall={wall} icon={liked ? "heart-full" : "heart"} selected={liked} label={liked ? WORDS.liked : WORDS.like} style={wide(92)} onPress={tap} />
-        <Button kind="wall" wall={wall} label={WORDS.addToPlaylist} style={wide(132)} onPress={() => { clips.stop(); setAdding(true); }} />
-        {listed && site !== "" && <Button kind="wall" wall={wall} label={WORDS.share} style={wide(68)} onPress={() => share(song)} />}
+        <Button kind="wall" wall={wall} icon={liked ? "heart-full" : "heart"} selected={liked} label={liked ? WORDS.liked : WORDS.like} says={(liked ? PANELS.likedOf : PANELS.likeOf)(song.title)} style={wide(92)} onPress={() => once("like", tap)} />
+        <Button kind="wall" wall={wall} label={WORDS.addToPlaylist} says={PANELS.addOf(song.title)} style={wide(132)} onPress={() => { clips.stop(); setAdding(true); }} />
+        {listed && site !== "" && <Button kind="wall" wall={wall} label={WORDS.share} says={PANELS.shareOf(song.title)} style={wide(68)} onPress={() => once("share", () => { clips.stop(); share(song); })} />}
       </View>
       {adding && inSight && <AddToPlaylist song={song} onClose={() => setAdding(false)} />}
     </View>
   );
 }
 
-/** The heart. It changes with the tap and does not wait until the store has written it down: a second quick tap has to find it full */
+/** The heart. It changes with the tap and does not wait until the store has written it down: the next tap has to find it full */
 function useLike(song: Kept): { liked: boolean; tap: () => void } {
   const { store } = useApp();
   useWatch(store);
-  const [tapped, setTapped] = useState<boolean | null>(null);
-  const taps = useRef(0);
-  const liked = tapped ?? store.isLiked(song.key);
+  /** What the newest tap wants, until the store has it. In a ref too, because a tap may come before the last one is drawn */
+  const [wish, setWish] = useState<boolean | null>(null);
+  const newest = useRef<{ to: boolean } | null>(null);
   const tap = () => {
-    const mine = ++taps.current;
-    setTapped(!liked);
+    const mine = (newest.current = { to: !(newest.current?.to ?? store.isLiked(song.key)) });
+    setWish(mine.to);
     // If the store cannot keep it, the heart goes back to what it was
-    void (liked ? store.unlike(song.key) : store.like(song)).catch(() => {}).then(() => { if (mine === taps.current) setTapped(null); });
+    void (mine.to ? store.like(song) : store.unlike(song.key)).catch(() => {}).then(() => {
+      if (newest.current !== mine) return;
+      newest.current = null;
+      setWish(null);
+    });
   };
-  return { liked, tap };
+  return { liked: wish ?? store.isLiked(song.key), tap };
 }
 
 const styles = StyleSheet.create({
@@ -118,7 +123,7 @@ const styles = StyleSheet.create({
   explicit: { paddingHorizontal: 5, borderWidth: 1, borderRadius: ROUND, fontSize: 13, lineHeight: 18 },
   hear: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: PAD, paddingBottom: 12 },
   cover: { width: COVER, height: COVER, borderRadius: ROUND, alignItems: "center", justifyContent: "center" },
-  letter: { fontFamily: "Anek-100", fontSize: COVER * 0.55, includeFontPadding: false },
+  letter: { fontSize: COVER * 0.55, includeFontPadding: false },
   listen: { flex: 1 },
   foot: { gap: GAP },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: GAP },

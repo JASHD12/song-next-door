@@ -48,16 +48,15 @@ function Known({ id, song, row, late, from }: { id: number; song: Kept; row: num
   useEffect(() => {
     if (!inSight) return;
     void switches.ask();
-    // Out of sight the clip stops, and what still waits for its turn at Apple is not asked any more
-    return () => { clips.stop(); clips.want([]); };
+    return () => clips.stop();
   }, [inSight]);
 
-  // One call to Apple for the song and its cards, only while they are in sight
+  // One call to Apple for the song and its cards, only while they are in sight. The answer of want() takes back what still waits for its turn
   useEffect(() => {
     if (!inSight || !switches.clips || !street.turn) return;
     const ids = [id, ...street.cards.map(({ key }) => Number(key.slice(2)))];
     if (clips.playing && !ids.includes(clips.playing)) clips.stop(); // its card has just left
-    clips.want(ids);
+    return clips.want(ids);
   }, [inSight, switches.clips, street.turn]);
 
   // "Five more" leads to the first of the new cards, and a screen reader with it

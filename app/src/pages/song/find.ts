@@ -30,7 +30,7 @@ export function useSong(key: Key): Here {
     setLate(true);
     void store.find(key).catch(() => null).then((found) => { if (open) setKept(found); });
     // As long as the songs are opening, nobody can say that one is missing. If it comes, `songs` tells
-    if (lib) void songs.wait(Number(key.slice(2))).then((found) => { if (open && found === undefined) setLate(false); });
+    if (lib) void songs.wait(Number(key.slice(2))).catch(() => undefined).then((found) => { if (open && found === undefined) setLate(false); });
     return () => { open = false; };
   }, [lib === null, row === undefined]);
 
