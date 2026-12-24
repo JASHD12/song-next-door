@@ -6,6 +6,8 @@ import { AccessibilityInfo, Keyboard, Platform, Pressable, ScrollView, type Scro
 import { useApp, useWatch } from "../app-context.tsx";
 import type { App, Key, Songs } from "../contracts.ts";
 import { LANGUAGES } from "../data.ts";
+import { ChartLine } from "../find/chart.tsx";
+import { Decades } from "../find/decades.tsx";
 import { openList, openSong } from "../go.ts";
 import { IconButton } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
@@ -145,6 +147,8 @@ export function SearchPage() {
             {!sentence && lines(last, "")}
             <Heading level={2} style={styles.heading}>{SEARCH.languages}</Heading>
             <LanguageStreet />
+            <Decades />
+            <ChartLine />
           </>
         )}
       </ScrollView>

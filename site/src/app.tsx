@@ -1,12 +1,12 @@
 // The whole page. The build draws it too, into every page of the site, so that something is there before this script is:
 // see tools/song-pages.ts. What it draws first must therefore depend on nothing but page.view and page.cards.
-import { Fragment } from "preact";
+import { type ComponentChildren, Fragment } from "preact";
 import { useLayoutEffect, useReducer } from "preact/hooks";
 import { myPage } from "./address.ts";
 import { Cards } from "./cards.tsx";
 import { Dock } from "./dock.tsx";
 import { Keep } from "./keep.tsx";
-import { KeysHelp, useKeys } from "./keys.tsx";
+import { KeysHelp, KeysLink, useKeys } from "./keys.tsx";
 import { SongList } from "./list.tsx";
 import { OwnPages } from "./own-pages.tsx";
 import type { Page } from "./page.ts";
@@ -63,12 +63,12 @@ export function App({ page }: { page: Page }) {
           lib && own && <OwnPages page={page} lib={lib} own={own} view={view} />
         ) : songs !== "failed" && <p class="notice" role="status">{view.chart ? "Looking for this song…" : "Loading songs…"}</p>}
       </main>
-      <Foot apart={listening?.open} />
+      <Foot apart={listening?.open}><KeysLink page={page} /></Foot>
       {page.panel && <Panel key={page.panel.row} page={page} song={page.panel} />}
       {lib && listening?.listed && <UpNext page={page} lib={lib} listening={listening} />}
       {listening && playing && <Dock page={page} listening={listening} song={playing} />}
       {own?.asks && <Keep own={own} />}
-      <KeysHelp />
+      <KeysHelp page={page} />
     </>
   );
 }
@@ -96,12 +96,13 @@ export const Yours = ({ here = false, ...link }: { href: string; onClick?: (e: M
   <a class="yours" {...link} aria-current={here ? "page" : undefined}><span>Your</span> <span>songs</span></a>
 );
 
-/** apart: a song plays in the dock, and it would end if this page went. So our other pages open in a tab of their own. */
-export const Foot = ({ apart = false }: { apart?: boolean | undefined }) => {
+/** apart: a song plays in the dock, and it would end if this page went. So our other pages open in a tab of their own. children: what only a page with a script has. */
+export const Foot = ({ apart = false, children }: { apart?: boolean | undefined; children?: ComponentChildren }) => {
   const target = apart ? "_blank" : undefined;
   return (
     <footer class="foot">
       <nav aria-label="Pages of this site"><a href="/about" target={target}>About</a> <a href="/privacy" target={target}>Privacy</a> <a href="/terms" target={target}>Terms</a></nav>
+      {children}
       <p>{FULL ? "Free. No login, no adverts of our own." : "Free. No login, no adverts."}</p>
     </footer>
   );

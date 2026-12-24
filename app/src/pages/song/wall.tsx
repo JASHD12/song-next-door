@@ -43,7 +43,7 @@ export function SongWall({ song, wall, facts, explicit, listed, inSight }: { son
 function Named({ fact: { text, to }, wall }: { fact: Fact; wall: number }) {
   const theme = useTheme();
   const words = <Body style={{ color: theme.onWall, fontWeight: to ? "600" : "400" }}>{text}</Body>;
-  if (!to) return <View style={styles.fact}>{words}</View>;
+  if (!to) return <View style={[styles.fact, styles.plain]}>{words}</View>;
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={text} accessibilityHint={to.hint} onPress={to.go} style={styles.fact}>
       {({ pressed }) => <View style={[styles.name, { backgroundColor: theme.foot(wall), borderColor: pressed ? theme.onWall : theme.foot(wall) }]}>{words}</View>}
@@ -117,8 +117,10 @@ const styles = StyleSheet.create({
   above: { position: "absolute", left: 0, right: 0, bottom: "100%", height: 1000 },
   front: { paddingHorizontal: PAD, paddingBottom: 8 },
   facts: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 10, marginTop: 6 },
-  /** As high as a finger needs it. What is seen of it is a little lower, so there is room between two lines */
-  fact: { minHeight: TARGET, minWidth: TARGET, justifyContent: "center" },
+  /** As high as a finger needs it. What is seen of it is a little lower, so there is room between two lines, also when the letters are large */
+  fact: { minHeight: TARGET, minWidth: TARGET, justifyContent: "center", paddingVertical: 4 },
+  /** Two plain ones have no frame that keeps them apart: "Ranjit Kaur", "2025" */
+  plain: { minWidth: 0, marginRight: 8 },
   name: { minHeight: 38, justifyContent: "center", paddingHorizontal: 11, paddingVertical: 5, borderRadius: ROUND, borderWidth: 2 },
   explicit: { paddingHorizontal: 5, borderWidth: 1, borderRadius: ROUND, fontSize: 13, lineHeight: 18 },
   hear: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: PAD, paddingBottom: 12 },

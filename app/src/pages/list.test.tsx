@@ -12,10 +12,11 @@ import { ListPage } from "./list.tsx";
 const open = async (address: string, app?: PretendApp) => show(<ListPage />, address, app);
 const appWith = async (lib: Library | null) => pretendApp({ songs: new PretendSongs(lib) } as Partial<App>);
 const heads = () => screen.getAllByRole("header").map((head) => head.props["children"] as string);
-/** The titles of the songs that are drawn, from top to bottom */
+/** The titles of the songs that are drawn, from top to bottom. Above them stand the decades of a language: find/decades.test.tsx */
+const DECADE = /^All .+ songs$| songs of the \d{4}s$/;
 const titles = () => screen.getAllByRole("button").flatMap(({ props }) => {
   const label = String(props["accessibilityLabel"]);
-  return label === WORDS.back || label.startsWith("More for") ? [] : [label.split(", ")[0]];
+  return label === WORDS.back || label.startsWith("More for") || DECADE.test(label) ? [] : [label.split(", ")[0]];
 });
 
 /** Lets the page wait for a song of the chart until we answer */

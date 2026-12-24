@@ -99,9 +99,41 @@ export const SEARCH = {
 export const LIST = {
   /** Until the songs are open, and for a list that we do not have */
   title: "Songs",
-  count: (count: number) => (count === 1 ? "1 song" : `${count.toLocaleString("en-IN")} songs, best known first`),
+  /** order: what the list says about its order, if it is another one */
+  count: (count: number, order = "best known first") => (count === 1 ? "1 song" : `${count.toLocaleString("en-IN")} songs, ${order}`),
   none: "We don't have songs for this.",
   search: "Search for something else",
+} as const;
+
+// ===== finding more: src/find/. The decades, the chart, songs that fit a playlist, singers and films that belong together =====
+
+export const FIND = {
+  back: "Go back in time",
+  decade: (decade: number) => `${decade}s`,
+  /** The same as the title of its list */
+  songsOf: (language: string, decade: number) => `${language} songs of the ${decade}s`,
+
+  chart: "Lately on Apple's India chart",
+  /** For the screen reader, in place of "All" */
+  allOnChart: "All songs that were lately on Apple's India chart",
+  noChart: "We have no songs from Apple's India chart right now.",
+  /** While we have no newer one */
+  chartOf: (day: string) => `As it was on ${day}`,
+
+  fits: "Songs that fit this playlist",
+  begin: "Songs to begin with",
+  looking: "Looking for songs that fit…",
+  others: "Five others",
+  noMore: "That is all we know for this playlist.",
+  add: "Add",
+  /** For the screen reader */
+  addThis: (title: string) => `Add ${title}`,
+  added: (title: string) => `${title} is in the playlist now.`,
+  failed: "That did not work. Perhaps the phone is full.",
+
+  singers: "Singers next door",
+  films: "Films next door",
+  albums: "Films and albums next door",
 } as const;
 
 // ===== song: src/pages/song.tsx, src/parts/card.tsx =====
@@ -124,11 +156,63 @@ export const SONG = {
 // ===== library: src/pages/library.tsx, liked.tsx, history.tsx =====
 
 export const LIBRARY = {
+  /** Under "Liked songs" and "History" on the first page */
+  noSongs: "No songs yet",
+  opened: "The songs you opened",
+  /** Beside the number of songs */
+  order: "newest first",
+  empty: "Nothing here yet. Tap the heart of a song and it stays here.",
+  noLikes: "No liked songs yet. Tap the heart of a song and it stays here.",
+  noHistory: "Nothing here yet. Every song you open will be listed here.",
+  find: "Find a song",
+  /** An artist song that the artist or we have taken back */
+  gone: "No longer available",
+  shuffle: "Shuffle",
+
+  // Search inside a long list
+  searchIn: (list: string) => `Search in ${list}`,
+  hint: "Song, film or singer",
+  clear: "Clear the search",
+  found: (count: number, all: string) => `${count.toLocaleString("en-IN")} of ${all}`,
+  notFound: "No song in this list fits.",
+  everywhere: "Search all songs",
+
+  clearHistory: "Clear history",
+  clearQuestion: "Clear your history?",
+  clearText: "The app forgets which songs you opened. Your liked songs and playlists stay as they are.",
 } as const;
 
 // ===== playlist: src/pages/playlist.tsx, src/parts/add.tsx =====
 
 export const PLAYLIST = {
+  all: "Playlists",
+  none: "Put songs together for a journey, a wedding or a rainy day.",
+  make: "New playlist",
+  name: "Name",
+  example: "Night drive",
+  save: "Save",
+  twice: "You already have a playlist with this name.",
+  empty: "This playlist has no songs yet. Open the menu of a song and tap “Add to playlist”.",
+  lost: "This playlist is not there any more.",
+  toLibrary: "Go to your library",
+
+  // The mode "Edit"
+  edit: "Edit",
+  rename: "Rename",
+  delete: "Delete playlist",
+  deleteQuestion: "Delete this playlist?",
+  deleteText: (name: string) => `“${name}” will be gone for good. Your liked songs and other playlists stay as they are.`,
+  how: "Tap an arrow to move a song. Hold it to move it all the way.",
+  up: (title: string) => `Move ${title} up`,
+  down: (title: string) => `Move ${title} down`,
+  toTop: "Move to the top",
+  toEnd: "Move to the end",
+  moved: (title: string, place: number, songs: number) => `${title} is number ${place} of ${songs} now.`,
+  out: (title: string) => `Take ${title} out`,
+  takeOut: "Take out of this playlist",
+  isOut: (title: string) => `${title} is out of this playlist.`,
+  undo: "Undo",
+  failed: "That did not work. Perhaps the phone is full.",
 } as const;
 
 // ===== settings: src/pages/settings.tsx, about.tsx, app-privacy.tsx, licences.tsx. What the page Privacy says is in src/privacy-text.ts =====
@@ -181,7 +265,7 @@ export const SETTINGS = {
   licences: "Licences",
   contact: "Contact",
   contactHint: "Opens a public page. Everybody can read what stands there.",
-  version: (version: string, build: number) => `Version ${version}, build ${build}`,
+  version: (version: string, build: number) => `Version ${version}${build ? `, build ${build}` : ""}`,
   changed: (day: string) => `Last changed on ${day}`,
 } as const;
 
