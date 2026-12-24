@@ -4,6 +4,8 @@ const http = require("node:http");
 const path = require("node:path");
 
 const KEY = "song-next-door";
+/** No song has this number. The one of the other tests is too large for a link */
+const GONE = 9_000_000_001;
 const NAME = "Rain ☔ <b>songs</b>";
 
 /** A server of our own in front of the site, which writes down everything that a browser tells the site. */
@@ -27,7 +29,7 @@ async function listener(base) {
 }
 
 module.exports = async (kit) => {
-  const { test, visitor, sound, fine, says, shows, ready, songAt, here, SIZES, TUM_HI_HO, KESARIYA, NOBODY } = kit;
+  const { test, visitor, sound, fine, says, shows, ready, songAt, here, SIZES, TUM_HI_HO, KESARIYA } = kit;
   const { listLink } = await import(path.join(__dirname, "../../site/src/list-link.ts"));
   const linkOf = (name, ids) => listLink({ name, songs: ids.map((id) => ({ id })) });
   const lines = (page) => page.locator(".lines li").evaluateAll((all) => all.map((li) => [li.querySelector(".number").textContent, li.querySelector(".name").textContent, li.querySelector(".why")?.textContent ?? ""]));
@@ -182,10 +184,12 @@ module.exports = async (kit) => {
 
     // A song that nobody knows, and one that comes with the chart a moment later. When it is there, the list is whole, and in its order.
     const chart = [{ id: 1999999999, title: "Song of the Chart", credit: "Test Singer", album: "Test Film", year: 2026, genre: "Bollywood", explicit: false }];
-    const link = linkOf("New ones", [KESARIYA, 1999999999, NOBODY, TUM_HI_HO]);
-    let give = () => {};
+    const link = linkOf("New ones", [KESARIYA, 1999999999, GONE, TUM_HI_HO]);
+    let give, given;
+    const wait = () => { given = new Promise((done) => { give = done; }); };
+    wait();
     await page.route("**/api/new", async (route) => {
-      await new Promise((done) => { give = done; });
+      await given;
       await route.fulfill({ json: { version: "x", songs: chart } });
     });
     await page.goto(base + link);
@@ -196,6 +200,7 @@ module.exports = async (kit) => {
     await says(page, "3 songs, and 1 that we do not have");
     assert.deepEqual((await lines(page)).map(([, name]) => name), ["Kesariya", "Song of the Chart", "Tum Hi Ho"]);
     // Our own server hangs: three seconds, not longer. What comes after that does not turn up in the list any more.
+    wait();
     await page.goto("about:blank");
     await page.goto(base + link);
     await says(page, "2 songs, and 2 that we do not have");
@@ -205,7 +210,7 @@ module.exports = async (kit) => {
     // None of them is here.
     await page.unroute("**/api/new");
     await page.goto("about:blank");
-    await page.goto(base + linkOf("From tomorrow", [NOBODY]));
+    await page.goto(base + linkOf("From tomorrow", [GONE]));
     await says(page, "None of these songs is on this site now. Start with another one:");
     await fine({ page, size }, "a list without a song of ours");
   });
