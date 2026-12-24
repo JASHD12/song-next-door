@@ -161,8 +161,12 @@ export interface Clips extends Watched {
   track(id: number): Track | undefined;
   /** Apple has answered about this song, or could not be reached. Without a track then, nothing will come, and its room on the page goes. false: the room is kept free */
   answered(id: number): boolean;
-  /** Only the page in sight calls it */
-  want(ids: number[]): void;
+  /**
+   * The page in sight wants these: its song and its cards, six at most. It says so again when they change. The answer ends it, when the page loses sight:
+   * useFocusEffect(useCallback(() => clips.want(ids), [clips, ids])). By then the next page has often asked already, and its songs stay wanted.
+   * A clip whose song is not wanted any more stops
+   */
+  want(ids: number[]): () => void;
   /** Apple number of the song whose clip was started, or 0 */
   readonly playing: number;
   /** Started, but no sound yet */
@@ -258,16 +262,16 @@ export interface Player extends Watched {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Components of src/parts/. Section 7.7 of HANDOVER-APP.md. All sizes in dp, everything that can be tapped at least 48 by 48.
-//   theme.ts       useTheme(): Theme. GAP 3: between two walls. PAD 16: from the edge of the screen or of a wall. TARGET 48. ROUND 4: corners. GROW 2: maxFontSizeMultiplier of every other Text. mix(a, b, part): a colour between two
+//   theme.ts       useTheme(): Theme. GAP 3: between two walls. PAD 16: from the edge of the screen or of a wall. TARGET 48. ROUND 4: corners. GROW 2: maxFontSizeMultiplier of every other Text. useGrow(): how much larger text is now, 1 to 2, for what stands beside it. mix(a, b, part): a colour between two
 //   paint.ts       wallsOf(songs: (number | Key | Kept)[], lib: Library | null): number[]   one Paint for the whole run of the app. Artist songs: the sum of the letters of their id, modulo 6
 //   words.tsx      <Heading level={1 | 2 | 3}>, <Body>, <Quiet>                             props of Text
 //   button.tsx     <Button label={string} onPress kind="yellow" | "plain" | "wall" | "quiet" | "clip" wall={number} disabled selected busy hint={string} says={string} icon={IconName} />
 //                  "clip": the strongest button on a wall, for "Hear a clip". Text in the wall's colour on onWall; in the dark onYellow on yellow. busy: a ring in place of the icon, and the screen reader hears it
 //                  says: what a screen reader reads in place of the label, where the label alone does not name the song: "Like Tum Hi Ho"
-//                  style: only its place, such as margins, or flex: 1 for its share of a row. "plain" and "quiet" on a wall take wall={number} too
+//                  style: only its place, such as margins. In a row: flexWrap, and flexGrow and flexBasis for each button, never flex: 1, which breaks words when the letters are large. icon={null}: no tick when chosen. "plain" and "quiet" on a wall take wall={number} too
 //                  <IconButton icon={IconName} label={string} onPress colour size={number} disabled selected hint says style />     an icon alone, 48 by 48. The label is for the screen reader
 //   icon.tsx       <Icon name={IconName} size colour />                                     drawn by us with views. All names are in icon.tsx: tell its owner if one is missing
-//   sign.tsx       <Sign title={string} room={number} colour width={number} />              a painted title. width: only if you know its room, it measures that by itself. ROOM.song, .next and .small: the rooms of the website
+//   sign.tsx       <Sign title={string} room={number} colour width={number} />              a painted title. width: only if you know its room, it measures that by itself. ROOM.song, .next and .small: the rooms of the website. about={number}: what it begins with until it has measured
 //   tile.tsx       <Tile title={string} wall={number} size={number} />                      size: 48 if there is none. A screen reader passes over it
 //   screen.tsx     <Screen title={string} back={boolean} head="yellow" | "plain" | "wall" wall={number} scroll={boolean} right={node} under={node}>    the frame of a page, with the safe areas of the phone
 //                  It has no edges of its own: rows and walls reach the sides, words take PAD. right: a button at the end of the head. under: in the head, below the title, such as a search box or "24 songs"
@@ -276,7 +280,7 @@ export interface Player extends Watched {
 //   panel.tsx      <Panel title={string} onClose={() => void} wall={number}>                covers the whole screen, has a button "Close", and Android's Back closes it. wall: that of the song it is about
 //   row.tsx        <SongRow song={Kept} facts={string[]} wall={number} onPress={() => void} extra={{ label, onPress }[]} right={node} />         tile, title, facts, "Explicit", heart when liked, and its menu with the lines of extra
 //                  right: a button of its own in place of the one for the menu, such as "Add" for a song that would fit a playlist. A screen reader finds it beside the row, not in it
-//   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress }[]} />          Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue"
+//   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress, icon }[]} wall={number} />   Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue". A tap on a line of extra closes the menu first
 //   card.tsx       <SongCard row={number} from={number} card={Card} place={number} wall={number} real={boolean} />      a whole card of the song page, votes included
 //   add.tsx        <AddToPlaylist song={Kept} onClose={() => void} />                       the panel with the playlists and "New playlist"
 //   languages.tsx  <Languages value={string[]} onChange={(codes) => void} />                the choice of Welcome and Settings, several at once. OWN_NAMES[code]: "हिन्दी"
