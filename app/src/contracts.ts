@@ -257,14 +257,15 @@ export interface Player extends Watched {
 //   theme.ts       useTheme(): Theme
 //   paint.ts       wallsOf(songs: (number | Key | Kept)[], lib: Library | null): number[]   one Paint for the whole run of the app. Artist songs: the sum of the letters of their id, modulo 6
 //   words.tsx      <Heading level={1 | 2 | 3}>, <Body>, <Quiet>                             props of Text
-//   button.tsx     <Button label={string} onPress kind="yellow" | "plain" | "wall" | "quiet" | "clip" wall={number} disabled selected busy hint={string} icon={IconName} />
+//   button.tsx     <Button label={string} onPress kind="yellow" | "plain" | "wall" | "quiet" | "clip" wall={number} disabled selected busy hint={string} says={string} icon={IconName} />
 //                  "clip": the strongest button on a wall, for "Hear a clip". Text in the wall's colour on onWall; in the dark onYellow on yellow. busy: a ring in place of the icon, and the screen reader hears it
+//                  says: what a screen reader reads in place of the label, where the label alone does not name the song: "Like Tum Hi Ho"
 //   icon.tsx       <Icon name={IconName} size colour />                                     drawn by us with views, or text signs of the phone's own font. "play" and "stop" are for the clip
-//   sign.tsx       <Sign title={string} room={number} colour />                             a painted title
-//   tile.tsx       <Tile title={string} wall={number} size={number} />
+//   sign.tsx       <Sign title={string} room={number} colour width={number} />              a painted title. width: only if you know its room, it measures that by itself. ROOM.song, .next and .small: the rooms of the website
+//   tile.tsx       <Tile title={string} wall={number} size={number} />                      size: 48 if there is none. A screen reader passes over it
 //   screen.tsx     <Screen title={string} back={boolean} head="yellow" | "plain" scroll={boolean}>    the frame of a page, with the safe areas of the phone
 //   panel.tsx      <Panel title={string} onClose={() => void}>                              covers the whole screen, Android's Back closes it
-//   row.tsx        <SongRow song={Kept} facts={string[]} wall={number} onPress={() => void} />         tile, title, facts, heart when liked, and its menu
+//   row.tsx        <SongRow song={Kept} facts={string[]} wall={number} onPress={() => void} extra={{ label, onPress }[]} />         tile, title, facts, "Explicit", heart when liked, and its menu with the lines of extra
 //   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress }[]} />          Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue"
 //   card.tsx       <SongCard row={number} from={number} card={Card} place={number} wall={number} real={boolean} />      a whole card of the song page, votes included
 //   add.tsx        <AddToPlaylist song={Kept} onClose={() => void} />                       the panel with the playlists and "New playlist"
