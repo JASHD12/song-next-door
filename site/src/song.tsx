@@ -62,6 +62,8 @@ export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; mo
       </div>
       <div class="choices">
         <FullSong page={page} song={song} />
+        {/* <wyour> Like for the song on screen */}
+        {/* </wyour> */}
         <Share song={song} />
         <More page={page} song={song} />
       </div>

@@ -61,24 +61,34 @@ button { cursor: pointer; }
 .brand .room { fill: var(--yellow); }
 .brand .leaf { fill: #ff8fab; }
 .brand .play { fill: var(--on-yellow); }
+/* Quietly at the end of the row: what the visitor keeps on this device. In two lines on phones, like the name */
+.yours { flex: none; margin-inline-start: auto; display: grid; align-content: center; justify-items: end; min-width: 2.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; font: 800 1.1rem/.95 var(--poster); font-stretch: 75%; white-space: nowrap; }
+.yours[aria-current] { text-decoration: underline; text-decoration-thickness: .15em; text-underline-offset: .15em; }
 .search { position: relative; flex: 1; }
 .search input {
   display: block; width: 100%; height: 2.75rem; margin: 0; padding: 0 .75rem; appearance: none;
   background: var(--card); border: 2px solid var(--ink); border-radius: .25rem;
 }
 .search input::placeholder { color: var(--quiet); opacity: 1; }
+.search input:placeholder-shown { text-overflow: ellipsis; }
 .found {
   position: absolute; inset: calc(100% + .3rem) 0 auto; max-height: calc(100dvh - 5rem - var(--dock)); overflow-y: auto; overscroll-behavior: contain;
   background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: .25rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25);
 }
 .found p { padding: .9rem; }
+/* On phones the box is narrow, so its results are as wide as the row */
+@media (max-width: 43.99rem) {
+  .top:not(.start) .search { position: static; }
+  .top:not(.start) .found { inset-inline: var(--pad); }
+}
 
 /* On the start view the site speaks, in yellow, and the search is a part of what it says */
-.start { position: relative; flex-flow: column; align-items: stretch; gap: .5rem; padding-bottom: 1rem; background: var(--yellow); color: var(--on-yellow); }
+.start { position: relative; display: grid; grid-template: "brand yours" auto "says says" auto "search search" auto / 1fr auto; align-items: stretch; gap: .5rem; padding-bottom: 1rem; background: var(--yellow); color: var(--on-yellow); }
+.start .brand { grid-area: brand; } .start .yours { grid-area: yours; } .start h1 { grid-area: says; }
 .start .room { fill: #fff6e6; }
 .start h1, .board > h1:not(.sign) { font: 800 clamp(2rem, 11vw, 4.75rem)/.94 var(--poster); font-stretch: 75%; text-wrap: balance; }
 .start h1 span { display: block; }
-.start .search { flex: none; margin-top: .25rem; }
+.start .search { grid-area: search; margin-top: .25rem; }
 .start .search input { height: 3.25rem; background: #fff; border-color: var(--on-yellow); color: var(--on-yellow); }
 .start .search input::placeholder { color: #4a5270; }
 .start :focus-visible { outline-color: var(--on-yellow); }
@@ -332,8 +342,8 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .brand { font-size: 1.75rem; font-stretch: 100%; gap: .7rem; }
   .brand span span { display: inline; }
   .search { flex: 0 1 40rem; }
-  .start { display: grid; grid-template: "brand brand" "title search" / auto minmax(24rem, 34rem); align-items: end; gap: .75rem 2rem; padding-bottom: 1.75rem; }
-  .start .brand { grid-area: brand; }
+  .yours { display: block; padding-block: .6rem; font-size: 1.3rem; line-height: 1.2; font-stretch: 100%; }
+  .start { grid-template: "brand yours" auto "says search" auto / auto minmax(24rem, 34rem); align-items: end; gap: .75rem 2rem; padding-bottom: 1.75rem; }
   .start .search input { height: 4rem; font-size: 1.2rem; }
   .front { padding-top: 1.1rem; }
   .wall .choices > :is(button, a) { min-height: 3rem; }
@@ -365,3 +375,57 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .foot { font-size: .95rem; }
   .foot a { font-size: 1rem; margin-inline-end: 1rem; }
 }
+
+/* ---- From here on each part of the site has a block of its own, between the two lines with its name ---- */
+
+/* <wmine> */
+
+/* </wmine> */
+
+/* <wyour> */
+
+/* </wyour> */
+
+/* <wlists> */
+
+/* </wlists> */
+
+/* <wshare> */
+
+/* </wshare> */
+
+/* <wdecades> */
+
+/* </wdecades> */
+
+/* <wplay> */
+
+/* </wplay> */
+
+/* <wmixes> */
+
+/* </wmixes> */
+
+/* <wradio> */
+
+/* </wradio> */
+
+/* <wsuggest> */
+
+/* </wsuggest> */
+
+/* <wnumbers> */
+
+/* </wnumbers> */
+
+/* <wsleep> */
+
+/* </wsleep> */
+
+/* <wsearch> */
+
+/* </wsearch> */
+
+/* <wkeys> */
+
+/* </wkeys> */
