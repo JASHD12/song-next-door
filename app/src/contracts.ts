@@ -251,6 +251,8 @@ export interface Player extends Watched {
   pause(): void;
   next(): void;
   previous(): void;
+  /** Goes on with this song of `queue`. Places as in takeOut and move: 0 is the song that comes next */
+  jump(place: number): void;
   seek(seconds: number): void;
   retry(): void;
   playNext(key: Key): void;
