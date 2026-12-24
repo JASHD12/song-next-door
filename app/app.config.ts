@@ -24,6 +24,8 @@ const config: ExpoConfig = {
     "expo-router", "expo-sqlite", "expo-system-ui",
     ["expo-audio", { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: player }],
     ["expo-build-properties", { android: { usesCleartextTraffic: test } }],
+    // The picture while the app starts: the door, until the first page stands. Without this package, phones up to Android 11 show a grid that Expo's template brings along
+    ["expo-splash-screen", { image: "./assets/icon-front.png", imageWidth: 288, backgroundColor: "#ffc31f", dark: { image: "./assets/icon-front.png", backgroundColor: "#0f1836" } }],
   ],
 };
 export default config;

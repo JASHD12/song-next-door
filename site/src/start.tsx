@@ -1,5 +1,6 @@
 // The start view: a street of six songs to begin with, and the languages.
 import { languageList } from "./address.ts";
+import { GoingOn } from "./going-on.tsx";
 import type { Page, Shown, View } from "./page.ts";
 import { sign } from "./sign.ts";
 import { ROOM } from "./song.tsx";
@@ -27,6 +28,12 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
           ))}
         </ul>
       </section>
+      {/* <wdecades> below what is there: the best of ten years, and the chart */}
+      {/* </wdecades> */}
+      {/* Below that, and only once the songs are open: what depends on this device */}
+      {page.lib && page.own && <GoingOn page={page} lib={page.lib} own={page.own} />}
+      {/* <wyour> */}
+      {/* </wyour> */}
     </>
   );
 }
