@@ -720,11 +720,67 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 /* </wkeys> */
 
 /* <wrelated> */
-
+/* "Singers next door": eight houses, whose room is there before their names are. Those do not grow beyond what fits on a wall of 14rem */
+.nearby h2 { padding-block: 1.5rem .5rem; }
+.nearby .houses { grid-template: repeat(4, minmax(10.5rem, auto)) / 1fr 1fr; }
+.nearby li { min-width: 0; }
+.nearby .empty { padding: .65rem var(--pad); background: var(--soft); color: var(--quiet); }
+.nearby .house { --beside: max(2 * var(--pad), 100cqi - 14rem); grid-template: "sign sign" auto "why why" 1fr "many door" auto / minmax(0, 1fr) auto; gap: .4rem .5rem; padding-top: .65rem; line-height: 1.3; }
+.nearby .why { grid-area: why; display: -webkit-box; align-self: start; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .88rem; }
+.nearby .many { grid-area: many; align-self: end; padding-bottom: .6rem; font-size: .88rem; }
+.nearby .door { width: 1.75rem; margin: 0; }
+@media (min-width: 44rem) { .nearby .houses { grid-template: repeat(2, minmax(10.5rem, auto)) / repeat(4, 1fr); } }
+@media (min-width: 72rem) { .nearby .houses { grid-template-rows: repeat(2, minmax(12rem, auto)); } .nearby :is(.why, .many) { font-size: .95rem; } .nearby .door { width: 2.25rem; } }
 /* </wrelated> */
 
 /* <wtaste> */
+/* The quiet line below the languages */
+.or { padding-inline: var(--pad); }
+.or a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
 
+/* "Start with singers you like": languages and singers are walls and houses that can be chosen, several of them */
+.taste .choose { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: var(--gap); margin-top: var(--gap); }
+.taste .choose button { position: relative; display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; min-height: 5.5rem; padding: .5rem var(--pad); border: 0; text-align: start; line-height: 1.35; }
+.taste .choose button > :first-child { font-weight: 700; font-size: 1.25rem; white-space: nowrap; }
+.taste .choose button > :nth-child(2) { font-size: .95rem; }
+.taste .houses { margin-top: var(--gap); }
+.taste .houses li { min-width: 0; }
+.taste .house { width: 100%; min-height: 8.5rem; grid-template-columns: minmax(0, 1fr) auto; border: 0; text-align: start; }
+.taste .house .facts { min-width: 0; }
+.taste .house .facts > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.taste .house .facts > :first-child { font-weight: 600; }
+/* Chosen: the wall and its writing change their colours, there is a tick, and the door of a house stands open with light behind it */
+.taste [aria-pressed="true"] { background: var(--on-wall); color: var(--wall); }
+.taste .choose [aria-pressed="true"]::after { content: ""; position: absolute; inset: .55rem .55rem auto auto; width: 1.1rem; height: 1.1rem; background: currentcolor; clip-path: polygon(17% 48%, 40% 68%, 80% 20%, 92% 31%, 41% 90%, 6% 60%); }
+.taste [aria-pressed="true"] .door { fill: var(--yellow); }
+.taste [aria-pressed="true"] .door .frame { fill: var(--wall); }
+.taste .others { display: block; width: 100%; min-height: 3.25rem; margin-top: var(--gap); border: 0; background: var(--soft); font-weight: 700; }
+.taste .others:focus-visible { outline-offset: -3px; }
+
+/* The way on. It stays in sight, so that nobody has to look for it below 24 houses */
+.onward { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: .5rem; padding: .5rem var(--pad); border-top: 3px solid var(--ink); background: var(--yellow); color: var(--on-yellow); }
+.onward p { flex: 1; line-height: 1.25; font-weight: 600; }
+.onward .button { flex: none; border-color: currentcolor; background: none; }
+.onward .ahead { min-width: 8rem; background: var(--on-yellow); color: var(--yellow); }
+.onward :focus-visible { outline-color: var(--on-yellow); }
+/* The question of keep.tsx and the dock have their place there. Then the way on waits at the end of the page */
+:root:has(.keep, .dock) .onward { position: static; }
+/* The keyboard does not lead under it */
+html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
+
+/* The mix: each song with its Like beside it */
+.liking li { display: flex; align-items: center; min-width: 0; }
+.liking .line { flex: 1; min-width: 0; padding-inline-end: .5rem; }
+.liking .line > :last-child { min-width: 0; }
+.liking li > button { flex: none; min-width: 4.25rem; min-height: 2.75rem; margin-inline-end: var(--pad); padding: 0 .5rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+.liking [aria-pressed="true"] { background: var(--ink); color: var(--page); }
+@media (min-width: 72rem) {
+  .taste .choose { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .taste .choose button { min-height: 7rem; }
+  .taste .choose button > :first-child { font-size: 1.75rem; }
+  .taste .house { grid-template-columns: minmax(0, 1fr); }
+  .onward { gap: .75rem; }
+}
 /* </wtaste> */
 
 /* <wresume> */
@@ -732,34 +788,6 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 /* </wresume> */
 
 /* <wimport> */
-/* A list from another app: what the visitor pastes, and what we have found */
-.paste { max-width: 44rem; padding: 1rem var(--pad); }
-.paste h2 { padding: 0; font-size: 1.6rem; }
-.paste > label { font-weight: 600; }
-.paste p:empty { display: none; }
-.paste > * + * { margin-top: .75rem; }
-.paste [role="alert"] { font-weight: 600; }
-.paste textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .75rem; resize: vertical; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; }
-.paste ::placeholder { color: var(--quiet); opacity: 1; }
-.small-print { color: var(--quiet); font-size: .9rem; }
-.bring section > h2 { padding-block: .9rem .5rem; }
-.every { margin: 0 var(--pad) .75rem; }
-.which { display: grid; gap: var(--gap); }
-.which li { min-width: 0; padding: .75rem var(--pad) .5rem; background: var(--soft); }
-.which h3 { font-weight: 700; }
-.which .check { width: 100%; min-height: 3.25rem; gap: .75rem; font-weight: 400; text-align: start; }
-.which .name { display: block; font-weight: 600; line-height: 1.25; }
-.which .facts { display: block; font-size: .9rem; line-height: 1.35; }
-/* There may be a thousand of them: the browser works out only those in sight */
-.bring .lines li { content-visibility: auto; contain-intrinsic-height: auto 3.5rem; }
-.missing { padding: 0 var(--pad) 1rem; }
-.missing li { padding-block: .3rem; }
-/* The way out of a list, quietly below its songs */
-.along { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1rem var(--pad); }
-.along > :is(h2, label, textarea) { flex-basis: 100%; padding: 0; }
-.along textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; }
-@media (min-width: 44rem) { .which { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 72rem) { .which { grid-template-columns: repeat(3, 1fr); } .missing { columns: 2; } }
 
 /* </wimport> */
 
