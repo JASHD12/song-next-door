@@ -386,7 +386,11 @@ export class Page {
   // </wyour>
 
   // <wlists>
-
+  /** Goes to another page in the place of this one, which is gone. So the browser's Back does not lead here, but to the page before. */
+  instead(address: string): void {
+    history.replaceState(null, "", address);
+    this.step();
+  }
   // </wlists>
 
   // <wshare>

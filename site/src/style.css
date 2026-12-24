@@ -403,7 +403,48 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* </wyour> */
 
 /* <wlists> */
+/* The visitor's lists in the panel behind ⋯. Five and a half are in sight, so that it is plain when there are more */
+.into { padding-top: 1rem; }
+.into h3 { padding-inline: var(--pad); font-weight: 700; }
+.into .check { width: 100%; padding-inline: var(--pad); gap: .75rem; text-align: start; }
+.into .check:focus-visible { outline-offset: -3px; }
+.into .check > .box { place-items: center; line-height: 1; }
+.into .all { max-height: 15.25rem; overflow-y: auto; }
+.into .count { flex: none; margin-inline-start: auto; color: var(--quiet); font-weight: 400; font-size: .9rem; }
+.into .naming { padding: .5rem var(--pad); }
+/* The field for the name of a list */
+.naming { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.naming label { flex: 1 1 12rem; font-weight: 600; }
+.naming input { display: block; width: 100%; height: 3rem; margin: .25rem 0 0; padding: 0 .75rem; background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; }
 
+/* The page of a list. On wide windows its name stays as large as on a wall of 36rem */
+.own > .wall { --beside: max(2 * var(--pad), 100cqi - 36rem); }
+.own h1 { max-width: 36rem; }
+.own .front p { margin-top: .3rem; }
+.own > .wall .choices { margin-top: .6rem; }
+.own > .wall .choices > button { flex: 1 1 auto; padding-inline: .5rem; }
+.aside { padding: 1rem var(--pad); background: var(--soft); }
+.aside p { margin-bottom: .75rem; }
+.own .line > span { min-width: 0; }
+/* A song that we do not have: without a colour, and always in one line */
+.own .number:not(.wall) { background: var(--soft); }
+.kept .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kept .facts > span { display: inline; }
+/* While the visitor sorts: one song below the other, also where there is room for more, so that "Up" is up */
+.sorting { display: block; max-width: 56rem; }
+.sorting li { display: flex; flex-wrap: wrap; align-items: center; }
+.sorting .line { flex: 1 1 18rem; width: auto; }
+.moves { flex: 1 0 auto; display: flex; gap: .5rem; padding: 0 var(--pad) .6rem calc(var(--pad) + 3.5rem); }
+.moves button { min-height: 2.75rem; padding: 0 .75rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+.moves button:last-child { margin-inline-start: auto; }
+.moves [aria-disabled] { border-color: transparent; color: var(--quiet); cursor: default; }
+@media (min-width: 44rem) {
+  .moves { flex: none; padding: .35rem var(--pad); }
+}
+@media (min-width: 72rem) {
+  .own > .wall .choices { justify-content: flex-end; gap: 0; background: var(--foot); }
+  .own > .wall .choices > button { flex: 0 0 13rem; border-inline-start: var(--gap) solid var(--wall); }
+}
 /* </wlists> */
 
 /* <wshare> */
@@ -454,7 +495,22 @@ html:has(.keep) { scroll-padding-bottom: calc(var(--dock) + 13rem); }
 /* </wradio> */
 
 /* <wsuggest> */
-
+/* "Songs that fit this list". Its room is there before the songs are, and each line is equally high, whatever stands in it */
+.fits { --high: 5.75rem; }
+.fits h2 { padding-block: 1.5rem .5rem; scroll-margin-top: 3.5rem; }
+.fits .room { min-height: calc(5 * var(--high)); }
+.fits li { display: flex; align-items: center; height: var(--high); padding-inline-end: var(--pad); }
+.fits li + li { border-top: 1px solid var(--line); }
+.fits .line { flex: 1; min-width: 0; height: 100%; }
+.fits .line > span { min-width: 0; }
+.fits :is(.name, .facts) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fits .facts > span { display: inline; }
+.fits .why { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
+.fits li button { flex: none; min-width: 4rem; min-height: 2.75rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-weight: 600; }
+@media (min-width: 44rem) {
+  .fits { --high: 4.75rem; }
+  .fits .room { max-width: 56rem; }
+}
 /* </wsuggest> */
 
 /* <wnumbers> */
