@@ -24,8 +24,9 @@ def groups(listeners: int, seed: int = 2026) -> np.ndarray:
     return (np.random.default_rng(seed).random(listeners) < 0.20).astype(np.int64)
 
 
-def make_guesses(plays: Plays, start: int, end: int, most: int = 60, least: int = 5, seed: int = 7) -> Guesses:
-    """Every moment where a song followed another in one visit, if that song had not come up in the visit before."""
+def make_guesses(plays: Plays, start: int, end: int, most: int = 60, least: int = 5, seed: int = 7, fits: np.ndarray | None = None) -> Guesses:
+    """Every moment where a song followed another in one visit, if that song had not come up in the visit before.
+    fits: for each play, if it may be the hidden one."""
     rng = np.random.default_rng(seed)
     cut = np.flatnonzero(np.r_[True, plays.visit[1:] != plays.visit[:-1], True])
     found: dict[int, list[tuple[int, int]]] = {}
@@ -36,8 +37,10 @@ def make_guesses(plays: Plays, start: int, end: int, most: int = 60, least: int 
         for i in range(a + 1, b):
             song = int(plays.song[i])
             if song not in seen:
-                found.setdefault(int(plays.listener[a]), []).append((a, i))
                 seen.add(song)
+                if fits is not None and not fits[i]:
+                    continue
+                found.setdefault(int(plays.listener[a]), []).append((a, i))
     visits, answer, listener, same = [], [], [], []
     for who, moments in found.items():
         if len(moments) < least:

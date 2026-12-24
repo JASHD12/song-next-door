@@ -18,7 +18,7 @@ from .apple import numbers_from_credits
 
 FULL = 300  # a language with fewer songs than this on the site is thin
 LEAST = 5  # listeners that a song of a thin language needs
-NOT_THESE = ("en", "cl", "")  # English and classical music are no regional languages, "" is not known
+NOT_THESE = ("en", "cl", "", "wo")  # English, classical and foreign music are no regional languages, "" is not known
 
 
 def without_number(facts: list[dict], language: np.ndarray, full: int = FULL, least: int = LEAST) -> list[int]:

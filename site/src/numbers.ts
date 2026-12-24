@@ -4,6 +4,7 @@
 import { filmList, singerList } from "./address.ts";
 import type { Library } from "./library.ts";
 import type { Mine, Saved } from "./mine.ts";
+import { WORLD } from "./rank.ts";
 import { languageName } from "./words.ts";
 
 /** So many songs must stand behind a number: fewer say nothing about what somebody likes */
@@ -92,8 +93,8 @@ export function numbers(lib: Library, { likes, lately, lists }: Pick<Mine, "like
   const singers = most(tally(enough([...mine.values()].map(voices).filter((all) => all.length))), NAMED);
   const films = most(tally(enough(known.filter((song) => song.film >= 0)).map((song) => [song.film])), NAMED);
 
-  // "Classical" is in the list of languages, but it does not say in which one somebody sings.
-  const spoken = enough(known.filter(({ language }) => language !== "cl" && languageName(lib, language)));
+  // "Classical" and "International" are in the list of languages, but they do not say in which one somebody sings.
+  const spoken = enough(known.filter(({ language }) => language !== "cl" && language !== WORLD && languageName(lib, language)));
   const languages = [...tally(spoken.map((song) => [song.language]))].sort((a, b) => b[1] - a[1]);
 
   const dated = enough(known.filter((song) => song.year > 0));

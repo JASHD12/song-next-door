@@ -148,7 +148,7 @@ const unmoved = (before, now) => {
   const moved = now.map(({ what, at }, i) => ({ what, at, was: before[i]?.at ?? [] })).filter(({ at, was }) => !at.every((n, k) => Math.abs(n - was[k]) < 0.02)).slice(0, 5).map(({ what, at, was }) => `${what} is now at ${at}, and was at ${was}`);
   assert(!moved.length && now.length === before.length, `something moved, came or went (${before.length} parts before, ${now.length} now):\n${moved.join("\n")}`);
 };
-const REASON = /^(Often played with .|Same film: .|Same album: .|Also by .|Fans of .+ also play .|Popular( in .+)?$|You might like this$|Lately on Apple's (India chart|chart of .+ songs))/;
+const REASON = /^(Often played with .|Same film: .|Same album: .|Also by .|Fans of .+ also play .|Popular( in .+| international song)?$|You might like this$|Lately on Apple's (India chart|chart of .+ songs))/;
 const here = (page) => page.evaluate(() => location.pathname + location.search);
 /** The way from a card to its song */
 const door = (card) => card.locator("h3 a");
@@ -179,8 +179,14 @@ const board = (page) => page.locator(".board");
 const APPLE = 'img[src*="mzstatic"], .badge, .clip, .courtesy';
 /** The parts of the page that are there before Apple answers */
 const LASTING = ".board, .board h1, .board .facts, .board .choices button, .card, .card h3, .card .cover, .card .facts, .card .reason, .card .choices button, .more, .foot";
-/** Waits until Apple's answer for the song on screen and all cards is on the page. */
-const covered = (page, songs = 6) => page.waitForFunction((n) => { const all = [...document.querySelectorAll(".board, .card:not(.empty)")]; return all.length >= n && all.every((c) => c.querySelector(".badge")); }, songs);
+/** The numbers at Apple of the cards that dealt() names. Nobody asks Apple about a number of our own (900001 to 999999), and any long walk can meet such a song. */
+const atApple = (cardIds) => cardIds.map((id) => songAt(Number(id.replace("song-", ""))).id).filter((id) => id <= 900_000 || id >= 1_000_000);
+/** Waits until Apple's answer for the song on screen and all cards is on the page. A song with a number of our own (900001 to 999999) never gets one: the random card may be such a song. */
+const covered = (page, songs = 6) => page.waitForFunction((n) => {
+  const all = [...document.querySelectorAll(".board, .card:not(.empty)")];
+  const ours = (c) => /-9\d{5}$/.test(c.matches(".board") ? location.pathname : c.querySelector(".sign a, a.sign, h3 a").pathname);
+  return all.length >= n && all.every((c) => c.querySelector(".badge") || ours(c));
+}, songs);
 const full = (part) => part.getByRole("button", { name: "Full song" });
 const otherApps = full; // on a site without full songs
 const panel = (page) => page.getByRole("dialog");
@@ -930,7 +936,7 @@ async function pageTests() {
     await page.clock.fastForward(61_000);
     await covered(page, 2);
     assert.equal(lookups(calls).length, 16);
-    const last = now.map((id) => songAt(Number(id.replace("song-", ""))).id); // it may be fewer than five after so many
+    const last = atApple(now); // it may be fewer than five after so many
     assert.deepEqual(lookups(calls)[15].slice(-last.length), last);
   });
 
@@ -1173,7 +1179,7 @@ async function fullSongTests() {
     await dock(page).getByRole("button", { name: "Close" }).dispatchEvent("click");
     await covered(page);
     assert.deepEqual([await panel(page).count(), await dock(page).count(), await page.locator("iframe").count()], [0, 0, 0]);
-    assert.deepEqual(lookups(calls).at(-1).slice(-now.length), now.map((id) => songAt(Number(id.replace("song-", ""))).id));
+    assert.deepEqual(lookups(calls).at(-1).slice(-atApple(now).length), atApple(now));
     assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--dock")), "");
   }, on);
 
@@ -1940,7 +1946,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved"];
+const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,

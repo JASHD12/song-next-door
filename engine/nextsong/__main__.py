@@ -12,7 +12,7 @@ With the data in the pack, no network needed:
 
 With the network, but without the pack:
   check-apple   asks Apple about every song on the site, 200 in a call, and prints those whose title, singers, film or year do not fit
-          (about 6 minutes). "check-apple --changed" asks only about the songs of corrections.tsv, "check-apple <file>" reads answers
+          (about 6 minutes). "check-apple --changed" asks only about the songs of corrections.tsv, "--international" about the foreign ones, "check-apple <file>" reads answers
           that were kept, one JSON object of Apple's in a line. Such a file holds Apple's facts, so it never goes into the repo
 
 To make a new data set, in this order (about 2 hours, 12 GB of downloads, 16 GB of memory):
@@ -22,6 +22,7 @@ To make a new data set, in this order (about 2 hours, 12 GB of downloads, 16 GB 
   match   raw/ -> data/
   regional  looks up the singers of thin languages too, then matches again (about 3 minutes)
   years   MusicBrainz' core file (7.9 GB more) -> data/open.jsonl, the facts without anything from Apple; learned.py needs it
+  world   adds the 2,000 best known foreign songs behind the others (Apple numbers: about 20 minutes, 5 GB of memory)
   chart   learns the clues for chart songs -> nextsong/chart_clues.json; "chart --check" prints the gate's numbers (3 minutes)
 Then run tune, "test --rehearse" while anything still changes, and once at the end "test --write" and site.
 """
@@ -36,6 +37,8 @@ import time
 from pathlib import Path
 
 from .lines import json_lines
+from .rank import Factors
+from .regional import FULL
 
 ENGINE = Path(__file__).resolve().parent.parent
 HOME = ENGINE.parent
@@ -163,6 +166,57 @@ def years() -> None:
     log(f"an open year for {sum(map(bool, found)):,} of {len(found):,} songs, and for {sum(map(bool, found[:SONGS])):,} of the first {SONGS:,}")
 
 
+def world() -> None:
+    """Needs raw/ and an empty hand from Apple, 20 calls a minute at most."""
+    import pyarrow as pa
+
+    from . import extend, songs
+    from . import world as world_
+    from .apple import Apple, Store, songs_of_singers
+    from .world_gate import number
+
+    folder = DATA / "world"
+    wanted = json.loads((RAW / "wanted.json").read_text(encoding="utf8"))
+    if not (folder / "written.json").exists():
+        foreign = world_.load(RAW, log=log)
+        names = foreign.select(["recording_name", "release_name"])
+        table = songs.load(RAW / "listens", set(wanted["ids"]), set(wanted["names"]), small=True)
+        pa.default_memory_pool().release_unused()
+        log(f"plays: {table.num_rows:,} of ours, {foreign.num_rows:,} of foreign songs")
+        some = [table, foreign]
+        del table, foreign  # so that build can let go of them
+        plays, facts = songs.build(world_.both(some.pop(0), some.pop(0)), songs.other_names(RAW, set(wanted["ids"])), songs.secret(RAW / "listener_key"))
+        songs.save(plays, facts, folder)
+        (folder / "written.json").write_text(json.dumps(world_.written(names, RAW, facts), ensure_ascii=False, indent=0), encoding="utf8")
+        del names, plays, facts
+    facts = json_lines(folder / "songs.jsonl")  # the plays come later: asking Apple takes 20 minutes, and they are large
+    body, shelves = extend.read(SITE / json.loads((SITE / "version.json").read_text())["version"])
+    if any(s[5] == world_.WORLD for s in body["songs"]):
+        sys.exit("this version has foreign songs already")
+    log(f"{number(facts, body):,} songs of the site found in the data")
+    world_.titled(facts)
+    some = world_.candidates(facts, world_.MOST + 400)
+    service, store = Apple(log), Store(RAW / "apple_world.jsonl")
+    numbers, missing = world_.artist_numbers(RAW, facts, some)
+    numbers += world_.search_artists(service, store, missing, log)
+    songs_of_singers(service, store, numbers, log=log)
+    there = {s[0] for s in body["songs"]} | {m[0] for m in body.get("moved", ())}
+    chosen = world_.match(facts, some, list(store.tracks.values()), there)
+    log(f"{len(chosen):,} foreign songs with an Apple number, of {len(some):,}")
+    language = {s[0]: s[5] for s in body["songs"]}
+    for f in facts:
+        f["sure_language"] = language.get(f.get("apple", 0), "")
+    before = json.dumps(shelves)
+    made, shop = world_.site(songs.read(folder)[0], facts, chosen, SONGS, FULL)
+    written = json.loads((folder / "written.json").read_text(encoding="utf8"))
+    came = extend.add(body, shelves, made, shop, written, Factors(**body["clues"]), foreign=True)
+    old = json.loads(before)
+    if any(shelves[int(n)][song] != found for n, shelf in old.items() for song, found in shelf.items()):
+        sys.exit("a list of an Indian song has changed")
+    log(f"{came} foreign songs added, {len(body['songs'])} in all")
+    _again(body, shelves)
+
+
 def test(*words: str) -> None:
     from .report import final
 
@@ -205,7 +259,6 @@ def _site():
     from .choose import known
     from .engine import Clues
     from .match import sure_languages
-    from .regional import FULL
     from .score import Settings
     from .site import Site
 
@@ -277,6 +330,8 @@ def check_apple(*words: str) -> None:
         from . import corrections
 
         wanted = [f.number for f in corrections.load()]
+    if "--international" in words:
+        wanted = [s[0] for s in body["songs"] if s[5] == "wo"]
     files = [w for w in words if not w.startswith("--")]
     answers = check.read(Path(files[0])) if files else check.ask(Apple(log), wanted, log)
     found = check.doubts(body, answers, set(wanted))
@@ -314,7 +369,7 @@ def taste() -> None:
     log("written to docs/TASTE-TEST.md")
 
 
-_ALL = (fetch, clean, apple, match, regional, years, test, tune, extra, chart, site, add, correct, check_apple, look, taste)
+_ALL = (fetch, clean, apple, match, regional, years, test, tune, extra, chart, site, add, world, correct, check_apple, look, taste)
 STEPS = {f.__name__.replace("_", "-"): f for f in _ALL}
 
 if __name__ == "__main__":
