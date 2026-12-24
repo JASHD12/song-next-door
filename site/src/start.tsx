@@ -6,11 +6,11 @@ import { sign } from "./sign.ts";
 import { ROOM } from "./song.tsx";
 
 /** The names of the languages in their own letters, by the codes of songs.json */
-const OWN: Record<string, string> = {
+export const OWN: Record<string, string> = {
   hi: "हिन्दी", ta: "தமிழ்", pa: "ਪੰਜਾਬੀ", te: "తెలుగు", ml: "മലയാളം", ur: "اردو", bn: "বাংলা", hr: "हरियाणवी", kn: "ಕನ್ನಡ", mr: "मराठी", gu: "ગુજરાતી", or: "ଓଡ଼ିଆ", as: "অসমীয়া", bh: "भोजपुरी", ra: "राजस्थानी",
 };
 /** Their codes on the web, where they differ from ours */
-const WEB: Record<string, string> = { hr: "bgc", bh: "bho", ra: "raj" };
+export const WEB: Record<string, string> = { hr: "bgc", bh: "bho", ra: "raj" };
 
 export function Start({ page, view }: { page: Page; view: Extract<View, { at: "start" }> }) {
   return (

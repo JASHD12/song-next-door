@@ -26,6 +26,16 @@ module.exports = async (kit) => {
     await page.evaluate(() => window.tube.end());
     return nth(page, n + 1);
   };
+  /** A card whose song has a video, and is not this one. Chance may deal five without one. */
+  const cardBut = async (page, not) => {
+    for (;;) {
+      const row = (await playable(page)).find((row) => row !== not);
+      if (row !== undefined) return row;
+      const seen = await dealt(page);
+      await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
+      await dealt(page, seen);
+    }
+  };
   /** Starts the radio of the song on screen, from its sheet */
   const start = async (page, tap) => {
     await tap(more(board(page)));
@@ -79,7 +89,7 @@ module.exports = async (kit) => {
 
     // The visitor plays something else: then the switch is back, and it is off.
     await page.keyboard.press("Escape");
-    const other = (await playable(page)).find((row) => row !== heard.at(-1).row);
+    const other = await cardBut(page, heard.at(-1).row);
     await tap(full(cardOf(page, other)));
     await plays(page, songAt(other));
     await tap(open(page));
@@ -90,7 +100,6 @@ module.exports = async (kit) => {
   await test("41b", "a quick Next gives that singer and that film a rest, a like brings songs that go with it, and closing the dock ends the radio", async (v) => {
     const { page, tap } = v;
     await openSong(v);
-    const cards = await playable(page);
     await start(page, tap);
     await tap(dock(page).getByRole("button", { name: "Play the radio" }));
     await plays(page, songAt(tum));
@@ -108,7 +117,7 @@ module.exports = async (kit) => {
 
     // A like on a card counts at once.
     await page.keyboard.press("Escape");
-    const like = songAt(cards.find((row) => row !== no.row));
+    const like = songAt(await cardBut(page, no.row));
     const before = await played(page);
     await cardOf(page, like.row).getByRole("button", { name: "Like" }).dispatchEvent("click");
     await tap(open(page));
@@ -170,7 +179,7 @@ module.exports = async (kit) => {
     await page.goto(`${base}/?song=${file.songs[none][0]}`);
     await shows(page, songAt(none).name);
     await dealt(page);
-    await cardOf(page, (await playable(page))[0]).locator("button:not([aria-haspopup])", { hasText: "Full song" }).waitFor(); // the list of videos is there
+    await page.locator(".card button:not([aria-haspopup])", { hasText: "Full song" }).first().waitFor(); // the list of videos is there
     await tap(more(board(page)));
     await panel(page).waitFor();
     assert.equal(await radio(page).count(), 0);
