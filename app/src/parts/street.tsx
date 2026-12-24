@@ -16,7 +16,7 @@ export interface House { key: Key; title: string; /** Below the title, each on a
 const TITLE = 58, LINES = 3, TOP = 12, RIGHT = 12, FOOT = 10, LINE = 19;
 const DOOR = 40;
 /** A letter of the phone's own font is about so wide, at the usual size. Rather too much: then a house gets too wide, and not too narrow */
-const LETTER = 7.8;
+const LETTER = 8;
 /** The narrowest house. Two of them and a part of the third are in sight on a small phone, which shows that the street goes on */
 const LEAST = 160;
 

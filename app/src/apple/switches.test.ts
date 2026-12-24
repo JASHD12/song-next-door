@@ -1,5 +1,6 @@
 // Test 29 of HANDOVER-APP.md, the switch itself. What follows from it for Apple's things is in clips.test.ts.
 import { beforeEach, expect, it, jest } from "@jest/globals";
+import { CLIPS } from "../settings.ts";
 import { PretendScreen } from "../test/screen.ts";
 import { PhoneSwitches } from "./switches.ts";
 
@@ -10,8 +11,8 @@ const told = jest.fn();
 let screen: PretendScreen;
 
 const answers = (file: unknown) => site.mockImplementation(async () => Response.json(file));
-function make(more: { site?: string; os?: string; build?: number } = {}) {
-  const switches = new PhoneSwitches({ site: "https://site.example", fetch: site as unknown as typeof fetch, now: Date.now, os: "android", build: 3, screen, ...more });
+function make(more: { site?: string; clips?: boolean; os?: string; build?: number } = {}) {
+  const switches = new PhoneSwitches({ site: "https://site.example", fetch: site as unknown as typeof fetch, now: Date.now, clips: true, os: "android", build: 3, screen, ...more });
   switches.watch(told);
   return switches;
 }
@@ -30,6 +31,17 @@ it("29: built in is off, and a yes switches on", async () => {
   expect(switches.clips).toBe(true);
   expect(told).toHaveBeenCalledTimes(1);
   expect(site.mock.calls.map(([address, { credentials, headers }]) => [address, credentials, headers])).toEqual([["https://site.example/app.json", "omit", { "cache-control": "no-store" }]]);
+});
+
+it("29: a build that was made without clips never shows them, whatever the website says, but it still hears that it is too old", async () => {
+  answers({ clips: { android: true, ios: true }, oldest: { android: 4 } });
+  const switches = make({ clips: false });
+  await switches.ask();
+  expect([switches.clips, switches.old, told.mock.calls.length]).toEqual([false, true, 1]);
+  // Without a word about it, the build decides. This one is made like the builds for the stores: see config.test.ts
+  const phone = new PhoneSwitches({ site: "https://site.example", fetch: site as unknown as typeof fetch, now: Date.now, os: "android", screen });
+  await phone.ask();
+  expect([CLIPS, phone.clips]).toEqual([false, false]);
 });
 
 it("29: a yes for the other kind of phone is a no", async () => {
