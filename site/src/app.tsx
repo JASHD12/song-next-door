@@ -1,21 +1,22 @@
-// The whole page. index.html holds the same header and board as text, so that something is there before this script is.
+// The whole page. The build draws it too, into every page of the site, so that something is there before this script is:
+// see tools/song-pages.ts. What it draws first must therefore depend on nothing but page.view and page.cards.
+import { Fragment } from "preact";
 import { useLayoutEffect, useReducer } from "preact/hooks";
 import { Cards } from "./cards.tsx";
-import type { Library } from "./library.ts";
+import { SongList } from "./list.tsx";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
 import { LINE, NAME } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
 import { Start } from "./start.tsx";
-import { factsOf } from "./words.ts";
 
 export function App({ page }: { page: Page }) {
   const [, draw] = useReducer((n: number) => n + 1, 0);
   useLayoutEffect(() => page.watch(() => draw(undefined)), [page]);
 
-  const { lib, songs, view } = page;
-  const title = lib && view.at === "song" ? factsOf(lib, view.row).title : "";
+  const { songs, view } = page;
+  const title = view.at === "song" ? view.song.facts.title : view.at === "list" ? view.title : "";
   useLayoutEffect(() => { document.title = title ? `${title} | ${NAME}` : NAME; }, [title]);
 
   // After a choice: up to the song or the new cards, and the reading position with it. Never without a choice.
@@ -24,57 +25,61 @@ export function App({ page }: { page: Page }) {
     if (!count) return;
     const place = document.getElementById(at === "cards" ? "next" : "title");
     if (at === "cards") place?.scrollIntoView();
-    else scrollTo(0, at === "list" ? page.startAt : 0);
+    else scrollTo(0, at);
     place?.focus({ preventScroll: true });
   }, [page.look.count]);
 
+  const start = view.at === "start";
   return (
     <>
-      <header class="top">
-        <a class="brand" href="/" onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); page.home(); } }}>{NAME}</a>
+      <header class={start ? "top start" : "top"}>
+        <a class="brand" {...page.link("/")}><Brand /></a>
+        {start && <h1 id="title" tabIndex={-1}><Sentences text={LINE} /></h1>}
         <Search page={page} />
       </header>
       <main>
-        {lib && view.at === "song" ? (
+        {songs === "failed" && view.at !== "song" && <NoSongs page={page} />}
+        {view.at === "song" ? (
           <>
-            <SongOnScreen key={view.row} page={page} lib={lib} row={view.row} />
-            <Cards page={page} lib={lib} />
+            <SongOnScreen key={view.song.id} page={page} song={view.song} more={view.more} />
+            <Cards page={page} here={view.song} />
           </>
-        ) : (
-          <>
-            <section class="board"><h1 id="title" class="poster line-of-site" tabIndex={-1}><Sentences text={LINE} /></h1></section>
-            <Below page={page} songs={songs} lib={lib} waiting={view.at === "waiting"} gone={view.at === "start" && view.gone} />
-          </>
-        )}
+        ) : view.at === "list" ? (
+          <SongList key={view.title} page={page} list={view} />
+        ) : view.at === "start" ? (
+          <Start page={page} view={view} />
+        ) : songs !== "failed" && <p class="notice" role="status">{view.chart ? "Looking for this song…" : "Loading songs…"}</p>}
       </main>
-      <footer class="foot">
-        <nav aria-label="Pages of this site"><a href="/about">About</a> <a href="/privacy">Privacy</a></nav>
-        <p>Free. No login, no adverts.</p>
-      </footer>
-      {lib && page.panel !== null && <Panel page={page} lib={lib} row={page.panel} />}
+      <Foot />
+      {page.panel && <Panel page={page} song={page.panel} />}
     </>
   );
 }
+
+export const NoSongs = ({ page }: { page: Page }) => (
+  <div class="notice" role="alert">
+    <p>Could not load the songs. Check your connection.</p>
+    <button type="button" class="button strong" onClick={() => void page.load(true)}>Try again</button>
+  </div>
+);
+
+/** The site's sign: an open door with a song behind it. The same as in public/icon.svg */
+export const Brand = () => (
+  <>
+    <svg viewBox="10 8 45 54" width={33} height={40} aria-hidden="true">
+      <path d="M10 56V25a17 17 0 0 1 34 0v31z" /><path class="room" d="M15 56V25a12 12 0 0 1 24 0v31z" /><path class="play" d="M21 26v17l14-8.500z" />
+      <path d="M39 25c0-3 0-6-2-9 9 1 18 5 18 15v31l-16-6z" /><path class="leaf" d="M42 26c0-2 0-4-.6-6 6 1.500 10 5 10 11v25.500L42 53z" /><circle class="play" cx="46" cy="42" r="1.800" />
+    </svg>
+    <span><span>Song</span> <span>Next Door</span></span>
+  </>
+);
+
+export const Foot = () => (
+  <footer class="foot">
+    <nav aria-label="Pages of this site"><a href="/about">About</a> <a href="/privacy">Privacy</a></nav>
+    <p>Free. No login, no adverts.</p>
+  </footer>
+);
 
 /** Each sentence on lines of its own. */
-const Sentences = ({ text }: { text: string }) => <>{text.match(/[^.]+\.?/g)?.map((s, i) => <>{i > 0 && " "}<span>{s.trim()}</span></>)}</>;
-
-/** Under the board while no song is on screen. */
-function Below({ page, songs, lib, waiting, gone }: { page: Page; songs: Page["songs"]; lib: Library | null; waiting: boolean; gone: boolean }) {
-  if (songs === "failed") {
-    return (
-      <div class="notice" role="alert">
-        <p>Could not load the songs. Check your connection.</p>
-        <button type="button" class="button strong" onClick={() => void page.load(true)}>Try again</button>
-      </div>
-    );
-  }
-  if (!lib || songs === "loading") return <p class="notice" role="status">Loading songs…</p>;
-  if (waiting) return <p class="notice" role="status">Looking for this song…</p>;
-  return (
-    <>
-      {gone && <p class="notice" role="alert">We don't have this song any more.</p>}
-      <Start page={page} lib={lib} />
-    </>
-  );
-}
+const Sentences = ({ text }: { text: string }) => <>{text.match(/[^.]+\.?/g)?.map((s, i) => <Fragment key={s}>{i > 0 && " "}<span>{s.trim()}</span></Fragment>)}</>;

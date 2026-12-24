@@ -1,71 +1,67 @@
 // How a song looks: on screen, and as a line in a list.
-import { Fragment } from "preact";
+import { type ComponentChildren, Fragment } from "preact";
 import { useState } from "preact/hooks";
 import { Cover, Listen } from "./apple-parts.tsx";
-import type { Library } from "./library.ts";
-import type { Page } from "./page.ts";
+import type { More } from "./lists.ts";
+import type { Page, Shown } from "./page.ts";
 import { NAME } from "./settings.ts";
 import { share } from "./share.ts";
-import { type Facts, factsOf, shortFacts } from "./words.ts";
+import { sign } from "./sign.ts";
+import { type Facts, shortFacts } from "./words.ts";
 
-/** Painted letters, as large as the title allows: its longest word must fit on a phone 360 pixels wide. */
-export function posterSize(title: string): "big" | "middle" | "small" {
-  const longest = Math.max(...title.split(/[\s-]+/).map((word) => word.length));
-  if (longest <= 10 && title.length <= 24) return "big";
-  return longest <= 13 && title.length <= 45 ? "middle" : "small";
+/** How high a title may be, as a part of its width: on the wall of the song on screen, of the next song, of the four smaller ones, and on a house of the start view */
+export const ROOM = { song: 0.17, next: 0.28, small: 0.21, house: 0.38 };
+
+const Explicit = () => <span class="explicit">Explicit</span>;
+
+/** Facts in a row, with dots between them. Each dot belongs to the fact after it, and the style sheet hides it where a line begins. */
+export function Row({ facts, explicit }: { facts: ComponentChildren[]; explicit: boolean }) {
+  const all = explicit ? [...facts, <Explicit />] : facts;
+  return <>{all.map((fact, i) => <span key={i}>{i > 0 && <i> · </i>}{fact}</span>)}</>;
 }
-
-export const Explicit = () => <span class="explicit">Explicit</span>;
-
-export const Title = ({ facts }: { facts: Facts }) => <>{facts.title}{facts.explicit && <> <Explicit /></>}</>;
-/** Film or album, main singer, year */
-export const Short = ({ facts }: { facts: Facts }) => <>{shortFacts(facts).map((fact) => <Fragment key={fact}><span>{fact}</span>{" "}</Fragment>)}</>;
 
 /** A song in a list. */
-export function SongLine({ lib, row }: { lib: Library; row: number }) {
-  const facts = factsOf(lib, row);
-  return <><span class="name"><Title facts={facts} /></span> <span class="facts"><Short facts={facts} /></span></>;
-}
+export const SongLine = ({ facts }: { facts: Facts }) => <span><span class="name">{facts.title}</span> <span class="facts"><Row facts={shortFacts(facts)} explicit={facts.explicit} /></span></span>;
 
-/** The short form for the six songs to begin with. */
-export function SongTile({ lib, row }: { lib: Library; row: number }) {
-  const facts = factsOf(lib, row);
-  return (
-    <>
-      <span class="name"><Title facts={facts} /></span>{" "}
-      <span class="facts">{facts.film}{facts.film && <br />}{facts.singers[0]}</span>
-    </>
-  );
-}
-
-function Share({ title, id }: { title: string; id: number }) {
+function Share({ song }: { song: Shown }) {
   const [said, say] = useState("");
-  const tap = async () => say(await share(`${title} | ${NAME}`, `${location.origin}/?song=${id}`));
+  const tap = async () => say(await share(`${song.facts.title} | ${NAME}`, location.origin + song.page));
   const long = said.startsWith("Copy");
   return (
     <>
-      <button type="button" class="button" onClick={() => void tap()}>{said && !long ? said : "Share"}</button>
+      <button type="button" onClick={() => void tap()}>{said && !long ? said : "Share"}</button>
       <span class={long ? "said" : "unseen"} role="status">{said}</span>
     </>
   );
 }
 
-/** The song on screen. */
-export function SongOnScreen({ page, lib, row }: { page: Page; lib: Library; row: number }) {
-  const facts = factsOf(lib, row);
+/** Everything about the song on screen: film, all singers, year, language. The names lead to more songs, where there are more. */
+function allFacts(page: Page, f: Facts, more: More): ComponentChildren[] {
+  const name = (text: string, address: string | undefined) => (address ? <a {...page.link(address)}>{text}</a> : text);
+  return [
+    f.film && <>{f.filmKind}: {name(f.film, more.film)}</>,
+    f.singers.length > 0 && f.singers.map((singer, i) => <Fragment key={singer}>{i > 0 && ", "}{name(singer, more.singers[i])}</Fragment>),
+    f.year,
+    f.language,
+  ].filter(Boolean);
+}
+
+/** The song on screen: low, so that the next one is in sight. */
+export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; more: More }) {
+  const { facts } = song;
   return (
-    <section class="board song" aria-labelledby="title">
-      <h1 id="title" class={`poster ${posterSize(facts.title)}`} tabIndex={-1}>{facts.title}</h1>
-      <Cover page={page} lib={lib} row={row} />
-      <ul class="facts">
-        {facts.film && <li>{facts.filmKind}: {facts.film}</li>}
-        {facts.singers.length > 0 && <li>{facts.singers.join(", ")}</li>}
-        <li>{[facts.year, facts.language].filter(Boolean).join(" · ")}{facts.explicit && <> <Explicit /></>}</li>
-      </ul>
-      <Listen page={page} lib={lib} row={row} described="title" />
+    <section class={`board song wall c${song.colour}`} aria-labelledby="title">
+      <div class="front">
+        <h1 id="title" class={`sign ${sign(facts.title, ROOM.song)}`} tabIndex={-1}>{facts.title}</h1>
+        <p class="facts"><Row facts={allFacts(page, facts, more)} explicit={facts.explicit} /></p>
+      </div>
+      <div class="hear">
+        <Cover page={page} song={song} />
+        <Listen page={page} song={song} described="title" />
+      </div>
       <div class="choices">
-        <button type="button" class="button" aria-haspopup="dialog" onClick={() => page.open(row)}>Open in another app</button>
-        <Share title={facts.title} id={lib.shop.song(row).id} />
+        <button type="button" aria-haspopup="dialog" onClick={() => page.open(song)}>Full song</button>
+        <Share song={song} />
       </div>
     </section>
   );

@@ -32,10 +32,31 @@ export function factsOf(lib: Library, row: number): Facts {
 
 export const languageName = (lib: Library, code: string): string => (code ? (lib.file.languages[code] ?? "") : "");
 
-/** What stands under a title in every list: film or album, main singer, year. In two parts, so that a line breaks between them. */
+/** What stands under a title in every list: film or album, main singer, year. An album that is only named after its song says nothing new. */
 export function shortFacts(f: Facts): string[] {
-  const who = [f.singers[0], f.year].filter(Boolean).join(" · ");
-  return f.film && who ? [`${f.film} ·`, who] : [f.film || who];
+  const film = f.filmKind === "Film" || f.film !== f.title ? f.film : "";
+  return [film, f.singers[0] ?? "", f.year].filter(Boolean);
+}
+
+/**
+ * The same under the title of a next song. here: the song on screen. A shared film is named as such, because both have the
+ * same colour, unless the reason says it already. The language is only named when it is another one.
+ */
+export function nextFacts(f: Facts, here: Facts, reason: string): string[] {
+  if (f.film && f.film === here.film && f.filmKind === here.filmKind) {
+    const others = shortFacts({ ...f, film: "" });
+    return reason === sameFilm(f) ? others : [sameFilm(f), ...others];
+  }
+  return f.language && f.language !== here.language ? [...shortFacts(f), f.language] : shortFacts(f);
+}
+
+const sameFilm = (f: Facts) => `Same ${f.filmKind.toLowerCase()}: ${f.film}`;
+
+/** What a tap on Like or Skip does to the next five: section 7.3 of HANDOVER.md. A skip halves songs by the same main singer or from the same film. */
+export function answer(mark: "liked" | "skipped", f: Facts): string {
+  if (mark === "liked") return "More like this next.";
+  const less = [f.singers[0], f.film].filter(Boolean).join(" and ");
+  return less ? `Less of ${less} next.` : "It will not come again.";
 }
 
 /** Languages with enough songs for a button of their own. songs.json has them in order: most songs first. */
@@ -54,8 +75,8 @@ export function reasonText(lib: Library, card: Card): string {
   if (card.src === "new") return "Lately on Apple's India chart" + (card.reason === SINGER && shared ? `, also by ${shared}` : "");
   if (because) {
     if (card.reason === PLAYED) return `Often played with ${because.title}`;
-    const { film, filmKind } = factsOf(lib, card.row);
-    if (card.reason === FILM && film) return `Same ${filmKind.toLowerCase()}: ${film}`;
+    const facts = factsOf(lib, card.row);
+    if (card.reason === FILM && facts.film) return sameFilm(facts);
     if (card.reason === SINGER && shared) return `Also by ${shared}`;
     const [theirs, mine] = [singer(because.singers[0]), singer(here.singers[0])];
     if (card.reason === FANS && theirs && mine) return `Fans of ${theirs} also play ${mine}`;

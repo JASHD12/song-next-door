@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { fold } from "./fold.ts";
 import type { Page } from "./page.ts";
 import { SongLine } from "./song.tsx";
-import { nothingFound } from "./words.ts";
+import { factsOf, nothingFound } from "./words.ts";
 
 export function Search({ page }: { page: Page }) {
   const { lib } = page;
@@ -33,7 +33,8 @@ export function Search({ page }: { page: Page }) {
   }, []);
 
   const rows = useMemo(() => lib?.index.find(text) ?? [], [lib, text]);
-  const nothing = lib && !rows.length ? nothingFound(text, fold(text)) : "";
+  // Until the songs are there: that they are coming, as soon as somebody types
+  const nothing = !lib ? (page.songs === "loading" && text.trim() ? "Loading songs…" : "") : rows.length ? "" : nothingFound(text, fold(text));
   const there = open && (rows.length > 0 || nothing !== "");
 
   const pick = (row: number) => {
@@ -73,7 +74,7 @@ export function Search({ page }: { page: Page }) {
       {there && (
         <div class="found">
           {nothing ? <p role="status">{nothing}</p> : (
-            <ul>{lib && rows.map((row) => <li key={row}><button type="button" class="line" onClick={() => pick(row)}><SongLine lib={lib} row={row} /></button></li>)}</ul>
+            <ul>{lib && rows.map((row) => <li key={row}><button type="button" class="line" onClick={() => pick(row)}><SongLine facts={factsOf(lib, row)} /></button></li>)}</ul>
           )}
         </div>
       )}
