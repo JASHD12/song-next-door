@@ -24,8 +24,8 @@ module.exports = async (kit) => {
     await openPage(page, base);
     const before = await places(page);
     assert.equal(await question(page).count(), 0);
-    const [here, , second] = await songsHere(page);
-    const card = cards(page).nth(1);
+    const [here, next] = await songsHere(page);
+    const card = cards(page).nth(0); // the only one that is sure to come again on the next visit: the others are drawn by lot
     await tap(like(card));
     await question(page).waitFor();
     assert.equal(await question(page).getByRole("heading").innerText(), `Keep this on your ${size.width < 600 ? "phone" : "device"}?`);
@@ -47,22 +47,22 @@ module.exports = async (kit) => {
     await tap(yes(page));
     await gone(question(page));
     const kept = await record(page, "mine.may === 'yes'");
-    assert.deepEqual(kept.likes.map(({ id, title, singer }) => ({ id, title, singer })), [{ id: second.id, title: second.name, singer: second.singer }]);
+    assert.deepEqual(kept.likes.map(({ id, title, singer }) => ({ id, title, singer })), [{ id: next.id, title: next.name, singer: next.singer }]);
     assert.deepEqual(kept.lately, []); // the link came from outside, so nobody has chosen this song on our page
 
     // On the next visit the card says so from the start. It has no vote yet, and the like is not lost with one.
     await openPage(page, base);
-    const again = cardOf(page, second.row);
+    const again = cardOf(page, next.row);
     await liked(again).waitFor();
     assert.equal(await again.locator(".reason").innerText() === "More like this next.", false);
     await tap(again.getByRole("button", { name: "Skip" }));
     await again.getByRole("button", { name: "Skipped" }).waitFor();
-    assert.deepEqual(numbers((await record(page, "mine.may === 'yes'")).likes), [second.id]);
+    assert.deepEqual(numbers((await record(page, "mine.may === 'yes'")).likes), [next.id]);
 
     // Its own page says so too, and there it can be taken back.
     await door(again).dispatchEvent("click");
-    await shows(page, second.name);
-    assert.deepEqual(numbers((await record(page, "mine.lately.length === 1")).lately), [second.id]);
+    await shows(page, next.name);
+    assert.deepEqual(numbers((await record(page, "mine.lately.length === 1")).lately), [next.id]);
     assert.equal(await liked(board(page)).getAttribute("aria-pressed"), "true");
     await page.reload();
     await liked(board(page)).waitFor();
@@ -120,7 +120,7 @@ module.exports = async (kit) => {
   await test("35d", "two tabs: what one of them keeps shows in the other, neither overwrites the other, and what is deleted stays deleted", async ({ page, tap, base, context }) => {
     const other = await context.newPage();
     await openPage(page, base);
-    await other.goto(`${base}/?song=${KESARIYA}`);
+    await other.goto(base + kit.songPages.get(KESARIYA));
     await dealt(other);
     // Both ask. The answer in one of them is enough.
     await page.bringToFront();
@@ -155,14 +155,19 @@ module.exports = async (kit) => {
     await other.close();
   });
 
-  await test("35e", "in a browser that lets nobody store anything the page says so once, and everything works", async ({ page, tap, base }) => {
-    await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Not allowed", "SecurityError"); } }));
+  // A browser may give out no store at all, which the page knows before it could ask. Or the store is full, which shows only when we write.
+  for (const [number, what, spoil] of [
+    ["35e", "without a store", () => Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Not allowed", "SecurityError"); } })],
+    ["35i", "with a full store", () => { Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError"); }; }],
+  ]) await test(number, `in a browser ${what} the page says so once, and everything works`, async ({ page, tap, base }) => {
+    await page.addInitScript(spoil);
     await openPage(page, base);
     await tap(like(board(page)));
     await liked(board(page)).waitFor();
-    await tap(yes(page));
     const sorry = page.getByRole("region", { name: "Your browser does not let us keep this" });
+    if (number === "35i") await tap(yes(page));
     await sorry.waitFor();
+    assert.equal(await question(page).count(), 0);
     await tap(sorry.getByRole("button", { name: "OK" }));
     await gone(sorry);
     await liked(board(page)).waitFor();
@@ -223,8 +228,25 @@ module.exports = async (kit) => {
     assert.deepEqual(await stored(page), { "song-next-door": { agreed: 1, keep: true, small: false } });
   }, { sites: [FULL] });
 
+  await test("35h", "a song that plays to its end goes into the songs lately played, and one that only begins does not", async ({ page, tap, base }) => {
+    await openSong({ page, base });
+    const [song] = await songsHere(page);
+    await tap(like(board(page)));
+    await tap(yes(page));
+    await gone(question(page));
+    await tap(full(board(page)));
+    await agree(page, tap);
+    await plays(page, song);
+    // The settings of the player and the songs stand in one record, and neither takes the other away.
+    const begun = await record(page, "mine.agreed === 1");
+    assert.deepEqual([begun.may, numbers(begun.likes), begun.lately], ["yes", [TUM_HI_HO], []]);
+    await page.evaluate(() => window.tube.end());
+    const heard = await record(page, "mine.lately.length > 0");
+    assert.deepEqual([numbers(heard.lately), numbers(heard.likes), heard.keep], [[TUM_HI_HO], [TUM_HI_HO], true]);
+  }, { sites: [FULL] });
+
   async function openPage(page, base) {
-    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await page.goto(base + kit.songPages.get(TUM_HI_HO));
     await dealt(page);
   }
 };

@@ -5,7 +5,7 @@ import { fill } from "../pages.ts";
 
 const read = (file: string) => readFileSync(path.join(import.meta.dirname, "../..", file), "utf8");
 const all = { contact: "songs@example.com", address: "https://x.workers.dev", clips: true, full: true };
-const PAGES = ["index", "about", "privacy", "terms", "404"].map((name) => `site/${name}.html`);
+const PAGES = ["index", "about", "privacy", "app-privacy", "terms", "404"].map((name) => `site/${name}.html`);
 
 it("the Privacy page says how to reach the owner", () => {
   expect(fill("%CONTACT%", all)).toBe('Write to us: <a href="mailto:songs@example.com">songs@example.com</a>');
