@@ -271,7 +271,7 @@ export interface Player extends Watched {
 //                  style: only its place, such as margins, or flex: 1 for its share of a row. "plain" and "quiet" on a wall take wall={number} too
 //                  <IconButton icon={IconName} label={string} onPress colour size={number} disabled selected hint says style />     an icon alone, 48 by 48. The label is for the screen reader
 //   icon.tsx       <Icon name={IconName} size colour />                                     drawn by us with views. All names are in icon.tsx: tell its owner if one is missing
-//   sign.tsx       <Sign title={string} room={number} colour width={number} />              a painted title. width: only if you know its room, it measures that by itself. ROOM.song, .next and .small: the rooms of the website
+//   sign.tsx       <Sign title={string} room={number} colour width={number} />              a painted title. width: only if you know its room, it measures that by itself. ROOM.song, .next and .small: the rooms of the website. about={number}: what it begins with until it has measured
 //   tile.tsx       <Tile title={string} wall={number} size={number} />                      size: 48 if there is none. A screen reader passes over it
 //   screen.tsx     <Screen title={string} back={boolean} head="yellow" | "plain" | "wall" wall={number} scroll={boolean} right={node} under={node}>    the frame of a page, with the safe areas of the phone
 //                  It has no edges of its own: rows and walls reach the sides, words take PAD. right: a button at the end of the head. under: in the head, below the title, such as a search box or "24 songs"
@@ -279,7 +279,7 @@ export interface Player extends Watched {
 //   panel.tsx      <Panel title={string} onClose={() => void} wall={number}>                covers the whole screen, has a button "Close", and Android's Back closes it. wall: that of the song it is about
 //   row.tsx        <SongRow song={Kept} facts={string[]} wall={number} onPress={() => void} extra={{ label, onPress }[]} right={node} />         tile, title, facts, "Explicit", heart when liked, and its menu with the lines of extra
 //                  right: a button of its own in place of the one for the menu, such as "Add" for a song that would fit a playlist. A screen reader finds it beside the row, not in it
-//   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress }[]} />          Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue"
+//   menu.tsx       <SongMenu song={Kept} onClose={() => void} extra={{ label, onPress, icon }[]} wall={number} />   Like, "Add to playlist", Share, and for artist songs "Play next" and "Add to queue". A tap on a line of extra closes the menu first
 //   card.tsx       <SongCard row={number} from={number} card={Card} place={number} wall={number} real={boolean} />      a whole card of the song page, votes included
 //   add.tsx        <AddToPlaylist song={Kept} onClose={() => void} />                       the panel with the playlists and "New playlist"
 //   languages.tsx  <Languages value={string[]} onChange={(codes) => void} />                the choice of Welcome and Settings, several at once. OWN_NAMES[code]: "हिन्दी"
