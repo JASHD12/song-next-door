@@ -2,6 +2,7 @@
 import { Fragment } from "preact";
 import { useState } from "preact/hooks";
 import { Cover, Listen } from "./apple-parts.tsx";
+import { FullSong, More } from "./dock.tsx";
 import type { Library } from "./library.ts";
 import type { Page } from "./page.ts";
 import { NAME } from "./settings.ts";
@@ -64,7 +65,8 @@ export function SongOnScreen({ page, lib, row }: { page: Page; lib: Library; row
       </ul>
       <Listen page={page} lib={lib} row={row} described="title" />
       <div class="choices">
-        <button type="button" class="button" aria-haspopup="dialog" onClick={() => page.open(row)}>Open in another app</button>
+        <FullSong page={page} row={row} described="title" />
+        <More page={page} row={row} described="title" />
         <Share title={facts.title} id={lib.shop.song(row).id} />
       </div>
     </section>

@@ -24,7 +24,7 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 |---|---|
 | Top of the page | Search box, always there |
 | Start view | Six example songs, language buttons |
-| The song on screen | Title, film, singers, year, language, clip, Apple Music badge, "Open in another app", "Share" |
+| The song on screen | Title, film, singers, year, language, clip, Apple Music badge, "Play full song", "More" (other apps), "Share" |
 | One large card and four smaller ones | The next songs. Each has a reason, a clip, Like, Skip and "Go to this song" |
 | Below the cards | "Five more" |
 | The dock, at the bottom of the window | YouTube's player with the song that plays, Back, Next and "Up next". Only there while the visitor listens |
@@ -105,6 +105,9 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/src/apple.ts`, `player.ts`, `apps.ts`, `share.ts` | Calls to Apple and their limits; the one clip player; links to other apps; sharing | Built |
 | `site/src/search-box.tsx`, `start.tsx`, `song.tsx`, `cards.tsx`, `apple-parts.tsx`, `panel.tsx`, `words.ts`, `style.css` | How it looks and what it says | Built |
 | `site/src/videos.ts` | Which YouTube video belongs to which song, and until when we may use that | Built |
+| `site/src/video.ts`, `listening.ts`, `dock.tsx` | YouTube's player through its documented script; which song is in the dock; how the dock looks | Built |
+| `site/src/mine.ts` | The one record that stays on the visitor's device | Built |
+| `site/public/youtube-icon.svg` | YouTube's own icon file for small use | Never change or redraw it |
 | `site/about.html`, `privacy.html`, `terms.html`, `404.html`, `tools/pages.ts` | The plain pages. The build puts in contact and address, and the parts about clips and full songs only when these are switched on | Built |
 | `site/public/icon.svg`, `touch-icon.png`, `sharing.png` | Site icon and sharing picture. `node tools/pictures.cjs` draws the two PNG files again | Built |
 | `site/public/_headers` | Security and caching | Final, unless a browser test shows a fault |
@@ -114,7 +117,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `worker/src/index.ts`, `event.ts`, `chart.ts`, `reply.ts` | The server: its addresses, votes, chart songs and the daily job | Built |
 | `tools/compare.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
 | `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add `0002_….sql` |
-| `e2e/run.cjs`, `fake-apple.cjs` | Browser tests with a pretend Apple | Built. Add a test for every new behaviour |
+| `e2e/run.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is made up |
 | `docs/RESULTS.md`, `results.json` | Measured numbers and how to repeat them | Final |
 | `docs/SOURCES.md` | Every outside fact, with its link | Add to it |
@@ -247,7 +250,7 @@ When `src` is `new`, the text is instead "Lately on Apple's India chart". If the
 - With `CLIPS` off, the page makes no call to Apple and shows none of this. "Open in another app" then also lists Apple Music, as a plain text link to `https://music.apple.com/in/search?term=<title and main singer>`.
 
 ### 7.6 Other apps
-"Open in another app" is on the song on screen and on every card. It opens a panel with the title, the main singer and three links that open in a new tab. The text to search for is the title, a space and the main singer, encoded with `encodeURIComponent`.
+"More" is on the song on screen, on every card and in the dock. (With `FULL` off it says "Open in another app".) It opens a panel with the title, the main singer and three links that open in a new tab. The text to search for is the title, a space and the main singer, encoded with `encodeURIComponent`.
 
 | App | Address |
 |---|---|
@@ -255,7 +258,7 @@ When `src` is `new`, the text is instead "Lately on Apple's India chart". If the
 | YouTube Music | `https://music.youtube.com/search?q=<text>` |
 | JioSaavn | `https://www.jiosaavn.com/search/song/<text>` |
 
-Plain names, no logos. The panel never shows a cover or a clip, and while clips are on it does not mention Apple. The area behind it is filled completely, so that no other service stands next to Apple's covers.
+Plain names, no logos. The panel never shows a cover or a clip, and while clips are on it does not mention Apple. The area behind it is filled completely, so that no other service stands next to Apple's covers. While the dock is open nothing from Apple is on the page. Then the panel stands above the dock, the rest of the page stays in use, and Escape or a tap beside the panel closes it.
 
 ### 7.7 How it looks
 - Large poster-style titles in Yatra One. The phone's own font for everything else. One strong colour. Covers are the only pictures.
@@ -282,6 +285,16 @@ Three plain pages, `/about`, `/privacy` and `/terms`, with the same header and f
 **Terms** says that by using the site you agree to be bound by the YouTube Terms of Service, with a link (YouTube asks for that too), that picks may be wrong, and that the site can end at any time.
 
 ---
+
+### 7.9 The dock: full songs
+- **"Play full song"** stands on the song on screen and on every card. Its room is there from the start, because the list of videos comes after the first cards. A song without a video has "Other apps" in its place, which opens the panel.
+- **The dock** is a region at the bottom of the window, outside `<main>`: the song (a tap puts it on screen), Close, the player, More, and the link "YouTube" to the video. Phones: full width, or on request 240 by 200 pixels with the buttons beside it. From 44rem on: a box of 480 by 270 at the bottom right. In windows lower than 500 pixels always the small form.
+- **The notice** comes in the dock before the first song. It says what YouTube sees and links to what the visitor accepts. The answer is kept in `mine.ts`. If its text gets a new meaning, count `NOTICE` up: then everybody is asked again.
+- **While the dock is open** (from the notice on) letters stand in the place of covers, there is no clip and no badge, and Apple is asked nothing. Closing the dock closes the panel too and brings Apple's parts back.
+- **`--dock`** is the height that the dock takes. Search results, the panel and the end of the page stay clear of it.
+- **One player for all songs.** It lives in an element that Preact leaves alone. Never move or draw it anew: the song would begin again.
+- **When no song plays** the dock says why: "Tap the play button in the video." when the phone wants a tap on the player itself (iPhone), "The song has not started yet." after 15 seconds of silence, "YouTube cannot be reached.", or "YouTube cannot play this video here." for every error number. YouTube also reports "the owner does not allow it" for videos that do not exist, so the numbers do not say why.
+- Links to our own pages open in a new tab while the dock is open, because the song would end.
 
 ## 8. The server
 
@@ -346,7 +359,7 @@ Put the sums in one function without network or files, and test it with made-up 
 
 ## 9. Steps
 
-**Steps 1 to 7 were built on 23 December 2026, step 8 on 24 December.** Steps 9 to 13 come next, in this order. The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
+**Steps 1 to 7 were built on 23 December 2026, steps 8 and 9 on 24 December.** Steps 10 to 13 come next, in this order. The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
 
 One step at a time. After each: run `npm run check`, commit locally, and write the owner three lines: what works now, what you did not check, what comes next. If nobody reads along, collect them in `docs/NOTES.md`.
 
@@ -372,17 +385,11 @@ One step at a time. After each: run `npm run check`, commit locally, and write t
 - Never run these three yourself. `docs/OWNER.md` tells the owner how.
 - **README:** what it is, a picture, how it works, how to run it, the measured results with their limits, credits, licence. It says that `data/` is not included and how to make it.
 
-### Steps 9 to 13 in detail
+### Steps 10 to 13 in detail
 
 What is built is described in section 7. Until then, this is the plan that the owner approved.
 
-**9. The player.** `site/src/video.ts` wraps YouTube's documented script (`https://www.youtube.com/iframe_api`, player from `www.youtube-nocookie.com`), loaded only after the visitor agreed. `site/src/dock.tsx` is the dock: at the bottom, outside `<main>`. Phones: full width, or 240 × 200 pixels beside the buttons. Wide screens: a box on the right.
-- The first time, a short notice in the dock: YouTube sees your internet address, may store data and show adverts, how much data a song uses, links to our Terms and Privacy pages, YouTube's terms and Google's Privacy Policy. Two buttons: "Play, and keep going" and "Play only this song". The answer stays on the device.
-- "Play full song" stands on the song on screen and on every card. On a card "Open in another app" becomes "More", which opens the same panel. A song without a video leads to that panel too.
-- While the dock is open: letters instead of covers, no clip, no badge, no call to Apple. Closing it brings them back.
-- Search results and panels end above the dock.
-- Errors 2, 5, 100, 101, 150 and 153, and no answer at all: say so and offer other apps. If the phone blocks the start (iPhone): "Tap the play button in the video."
-- `site/public/_headers` allows `script-src https://www.youtube.com` and `frame-src https://www.youtube-nocookie.com`. `e2e/fake-youtube.cjs` stands in for YouTube. Never call the real one from a test.
+**9. The player.** Built: section 7.9.
 
 **10. The queue.** `site/src/queue.ts`, plain functions: play, play next, add, remove, move, next, back, repeat (off, this song, all), shuffle.
 - When the visitor's own songs are over: `picks(shop, visit, skipped, heard, 60)`, and of these the first five that have a video. Asking for only five runs dry.
@@ -430,11 +437,12 @@ They are in `e2e/run.cjs`, which makes its own build with full songs switched on
 20. With the processor slowed 4 times (`Emulation.setCPUThrottlingRate`), each typed letter shows its results within 50 ms, once the songs are loaded. (At 360 pixels only.)
 21. "Share" copies the link where there is no share window. A language button lists its 12 best-known songs. Back to the start view brings that list back.
 22. A build with `VITE_FULL=off` never calls YouTube and does not speak of it. (Once, at 360 pixels.)
+    The tests 23 to 27b use a pretend list of videos, whatever list is on your machine.
 23. Nothing from YouTube loads before the notice is answered, nor before a tap on a later visit. The notice is asked once.
 24. The player is at least 200 by 200 pixels and nothing lies over it: with search results, "More" and "Up next" open, in both sizes on a phone.
 25. While the dock is open, no cover, clip or badge is on the page and Apple is not called. Closing the dock brings them back.
-26. Every error of the player says something useful. So does a start that the phone blocks.
-27. YouTube does not answer: the page says so, and everything else works.
+26. Every error of the player is told and does not stop the next song. (26b: so is a start that the phone blocks.)
+27. YouTube does not answer: the page says so, and everything else works. (27b: a list of videos that is too old or belongs to other songs is not used, and nothing moves when the list comes.)
 28. Five songs of the visitor play in order, then our picks, each with its reason, none twice.
 29. Next, Back and Repeat. "Next" within 30 seconds counts as a skip, a song heard to the end as chosen.
 30. While the page is hidden no new song starts. It starts when the page is back.

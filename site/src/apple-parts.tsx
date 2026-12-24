@@ -1,15 +1,18 @@
 // What comes from Apple: cover, clip and badge. They always stand together in one card, as Apple's rules want it.
 // The room for them is there from the start, so that nothing moves when Apple answers, and it stays empty if Apple does not.
+// It is also empty while the dock is open: nothing from Apple may stand beside YouTube's player.
 import { useState } from "preact/hooks";
 import type { Library } from "./library.ts";
 import type { Page } from "./page.ts";
 
 interface Props { page: Page; lib: Library; row: number }
 
+const trackOf = ({ apple, listening }: Page, id: number) => (listening?.open ? undefined : apple?.track(id));
+
 /** The cover, or in its place the first letter of the title. */
 export function Cover({ page, lib, row }: Props) {
   const song = lib.shop.song(row);
-  const address = page.apple?.track(song.id)?.cover ?? "";
+  const address = trackOf(page, song.id)?.cover ?? "";
   const [broken, setBroken] = useState("");
   if (!page.apple) return null;
   return (
@@ -23,7 +26,7 @@ export function Cover({ page, lib, row }: Props) {
 export function Listen({ page, lib, row, described }: Props & { described: string }) {
   const { apple, player } = page;
   const { id } = lib.shop.song(row);
-  const track = apple?.track(id);
+  const track = trackOf(page, id);
   if (!apple || !player) return null;
   const on = player.song === id;
   return (

@@ -3,12 +3,13 @@
 // Needs Chromium once: npx playwright install chromium. A machine that already has one: CHROMIUM_PATH=/path/to/chromium
 const assert = require("node:assert/strict");
 const { execFileSync, spawn } = require("node:child_process");
-const { mkdtempSync, readFileSync, rmSync } = require("node:fs");
+const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const path = require("node:path");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { chromium } = require("playwright");
 const { fakeApple } = require("./fake-apple.cjs");
+const { fakeYouTube, videoOf } = require("./fake-youtube.cjs");
 
 const root = path.join(__dirname, "..");
 const store = mkdtempSync(path.join(tmpdir(), "song-e2e-"));
@@ -42,15 +43,16 @@ const NOBODY = 999999999999; // no song has this number
 let server;
 let browser;
 
-/** A fresh visitor. `errors` and `calls` fill up while the page is used. */
-async function visitor(size, mode, scheme = "light") {
+/** A fresh visitor. `errors`, `calls` (to Apple, or to an unknown address) and `tubes` (to YouTube) fill up while the page is used. */
+async function visitor(size, mode, how, scheme = "light") {
   const context = await browser.newContext({ viewport: size, isMobile: size.width < 600, hasTouch: size.width < 600, colorScheme: scheme });
   const calls = await fakeApple(context, base, mode);
+  const tubes = await fakeYouTube(context, how); // after Apple's, which takes every address that nobody else wants
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  return { context, page, errors, calls };
+  return { context, page, errors, calls, tubes };
 }
 
 /** What must be true of the page at any moment. */
@@ -66,10 +68,10 @@ async function sound({ page, errors, calls }, size) {
 const only = process.env.E2E_ONLY?.split(","); // E2E_ONLY=3,4b node e2e/run.cjs runs only these
 
 /** One of the numbered browser tests of HANDOVER.md, section 9, or one of ours with a letter: a fresh visitor at each size, side by side. */
-async function test(number, text, run, { sizes = SIZES, mode = "ok" } = {}) {
+async function test(number, text, run, { sizes = SIZES, mode = "ok", how = {} } = {}) {
   if (only && !only.includes(String(number))) return;
   await Promise.all(sizes.map(async (size) => {
-    const v = await visitor(size, mode);
+    const v = await visitor(size, mode, { ...how });
     const tap = (locator) => (size.width < 600 ? locator.tap() : locator.click());
     try {
       await run({ ...v, size, tap });
@@ -129,11 +131,11 @@ const stop = (part) => part.getByRole("button", { name: "Stop" });
 const board = (page) => page.locator(".board");
 /** Everything on the page that comes from Apple or belongs to it */
 const APPLE = 'img[src*="mzstatic"], .badge, .clip, .courtesy';
-/** The parts of the page that are there before Apple answers */
-const LASTING = ".board, .board h1, .board .facts, .board .choices button, .card, .card h3, .card .cover, .card .facts, .card .reason, .card .choices button, .more, .foot";
+/** The parts of the page that are there before Apple answers, and before the list of videos comes */
+const LASTING = ".board, .board h1, .board .facts, .board .choices > *, .card, .card h3, .card .cover, .card .facts, .card .reason, .card .choices > *, .more, .foot";
 /** Waits until Apple's answer for the song on screen and all cards is on the page. */
 const covered = (page, songs = 6) => page.waitForFunction((n) => { const all = [...document.querySelectorAll(".board, .card")]; return all.length >= n && all.every((c) => c.querySelector(".badge")); }, songs);
-const otherApps = (part) => part.getByRole("button", { name: "Open in another app" });
+const otherApps = (part) => part.getByRole("button", { name: "More", exact: true });
 const panel = (page) => page.getByRole("dialog");
 const links = (page) => panel(page).locator("a").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
 /** The addresses of section 7.6 */
@@ -144,6 +146,28 @@ const searches = ({ name, singer }) => {
     ["YouTube Music", `https://music.youtube.com/search?q=${text}`, "_blank"],
     ["JioSaavn", `https://www.jiosaavn.com/search/song/${text}`, "_blank"],
   ];
+};
+
+const full = (part) => part.getByRole("button", { name: "Play full song" });
+const dock = (page) => page.locator(".dock");
+/** Agrees to the notice about YouTube's player. */
+const agree = (page, tap) => tap(dock(page).getByRole("button", { name: "Play, and keep going" }));
+/** Waits until this song plays in the dock. */
+const plays = (page, { id }) => page.waitForFunction((video) => window.played?.at(-1) === video && window.tube.video === video, videoOf(id));
+/** YouTube's rules: at least 200 by 200 pixels, all of it in the window, and nothing in front of it. */
+const inSight = async (page, what) => {
+  const { box, high, over } = await page.evaluate(() => {
+    const frame = document.querySelector(".dock iframe");
+    const { x, y, width, height } = frame.getBoundingClientRect();
+    const over = [];
+    for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+      const at = document.elementFromPoint(x + 1 + ((width - 2) * i) / 8, y + 1 + ((height - 2) * j) / 8);
+      if (at !== frame) over.push(at?.outerHTML.slice(0, 80) ?? "outside the window");
+    }
+    return { box: { width, height }, high: innerHeight, over: [...new Set(over)] };
+  });
+  assert(box.width >= 200 && box.height >= 200, `${what}: the player is only ${box.width} by ${box.height} pixels`);
+  assert.deepEqual(over, [], `${what}: something lies over the player (window ${high} pixels high)`);
 };
 
 /** Hands out another build of the site to this visitor: its pages and scripts come from there, the songs still from the server. */
@@ -655,7 +679,7 @@ async function pageTests() {
     assert.deepEqual(calls, []);
   }, { sizes: [SIZES[0]] });
 
-  await test(22, "a build with VITE_FULL=off never calls YouTube and does not speak of it", async ({ page, calls, tap }) => {
+  await test(22, "a build with VITE_FULL=off never calls YouTube and does not speak of it", async ({ page, calls, tubes, tap }) => {
     await otherBuild(page, "full-off", { VITE_FULL: "off" });
     let go;
     const hold = new Promise((done) => { go = done; });
@@ -667,7 +691,8 @@ async function pageTests() {
     await ready(page);
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     await covered(page);
-    assert.equal(await page.getByRole("button", { name: "Play full song" }).count(), 0);
+    assert.equal(await page.locator(".full").count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Open in another app" }).count(), 6);
     await tap(cards(page).nth(1).getByRole("button", { name: "Like" }));
     await tap(page.getByRole("button", { name: "Five more" }));
     assert.doesNotMatch(await page.locator("body").innerText(), /youtube/i);
@@ -676,8 +701,246 @@ async function pageTests() {
       assert.equal(await title(page).innerText(), heading);
       assert.doesNotMatch((await page.locator("body").innerText()).replace("Song Next Door is not connected with Apple, Spotify, YouTube or JioSaavn.", ""), /youtube/i);
     }
-    assert.deepEqual(calls.filter(({ url }) => !/apple\.com|mzstatic\.com/.test(new URL(url).hostname)), []);
+    assert.deepEqual(tubes, []);
+    assert.deepEqual(calls.filter(({ known }) => !known), []);
   }, { sizes: [SIZES[0]] });
+}
+
+async function fullSongTests() {
+  await test(23, "nothing from YouTube loads before the notice is answered, nor before a tap on a later visit, and the notice is asked once", async ({ page, tubes, tap }) => {
+    const stored = () => page.evaluate(() => Object.entries(localStorage).map(([key, value]) => [key, JSON.parse(value)]));
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await covered(page);
+    const [song] = await songsHere(page);
+    await tap(full(board(page)));
+    await page.getByRole("heading", { name: "Full songs play in YouTube's player" }).waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Full songs play in YouTube's player");
+    assert.deepEqual(await dock(page).locator("a").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target])), [
+      ["Our terms", `${base}/terms`, "_blank"], ["Our privacy page", `${base}/privacy`, "_blank"],
+      ["YouTube's Terms of Service", "https://www.youtube.com/t/terms", "_blank"], ["Google's Privacy Policy", "http://www.google.com/policies/privacy", "_blank"],
+    ]);
+    // "Not now": nothing was loaded, nothing is kept, and the reading position is where it was.
+    await tap(dock(page).getByRole("button", { name: "Not now" }));
+    assert.equal(await dock(page).count(), 0);
+    assert.equal(await full(board(page)).evaluate((b) => b === document.activeElement), true);
+    await sleep(300);
+    assert.deepEqual([tubes, await stored()], [[], []]);
+    await tap(full(board(page)));
+    await tap(dock(page).getByRole("button", { name: "Play only this song" }));
+    await plays(page, song);
+    assert.deepEqual(await stored(), [["song-next-door", { agreed: 1, keep: false, small: false }]]);
+    assert.equal(await dock(page).locator(".line .name").innerText(), "Tum Hi Ho");
+    await dock(page).getByRole("status").filter({ hasText: "Now playing: Tum Hi Ho" }).waitFor();
+    assert.equal(await dock(page).locator(".source").getAttribute("href"), `https://www.youtube.com/watch?v=${videoOf(song.id)}`);
+    assert.deepEqual(tubes.map((url) => url.split("?")[0]), ["https://www.youtube.com/iframe_api", `https://www.youtube-nocookie.com/embed/${videoOf(song.id)}`]);
+    assert.match(tubes[1], new RegExp(`origin=${encodeURIComponent(base)}`));
+
+    // The next visit: no notice, and still nothing before a tap.
+    tubes.length = 0;
+    await page.reload();
+    await covered(page);
+    await full(board(page)).waitFor();
+    await sleep(300);
+    assert.deepEqual(tubes, []);
+    await tap(full(board(page)));
+    await plays(page, song);
+    assert.equal(await page.getByRole("heading", { name: "Full songs play in YouTube's player" }).count(), 0);
+    // Another song: the same player, and no second one.
+    const other = cards(page).filter({ has: page.getByRole("button", { name: "Play full song" }) }).first();
+    const id = await other.locator("h3").getAttribute("id");
+    await tap(full(other));
+    await plays(page, songAt(Number(id.replace("song-", ""))));
+    assert.deepEqual([await page.evaluate(() => window.tubes), await page.locator("iframe").count()], [1, 1]);
+  });
+
+  await test(24, "the player is large enough and nothing lies over it, with search results and More open, in both sizes", async ({ page, size, tap }) => {
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await dealt(page);
+    await tap(full(board(page)));
+    await agree(page, tap);
+    await page.waitForFunction(() => window.played?.length);
+    const all = async (what) => {
+      await page.evaluate(() => scrollTo(0, 0));
+      await inSight(page, what);
+      // A long list of results ends above the dock.
+      await search(page).fill("arijit");
+      await results(page).nth(4).waitFor();
+      await inSight(page, `${what}, results`);
+      await search(page).fill("");
+      for (const part of [board(page), dock(page)]) {
+        await tap(otherApps(part));
+        await panel(page).waitFor();
+        assert.equal(await panel(page).evaluate((d) => d.contains(document.activeElement)), true, "the reading position is not in the panel");
+        await inSight(page, `${what}, More`);
+        const [above, under] = await Promise.all([panel(page).boundingBox(), dock(page).boundingBox()]);
+        assert(above.y >= 0 && above.y + above.height <= under.y, `${what}: the panel does not end above the dock`);
+        await page.keyboard.press("Escape");
+        await panel(page).waitFor({ state: "detached" });
+        assert.equal(await otherApps(part).evaluate((b) => b === document.activeElement), true, "the reading position was lost");
+      }
+      // The end of the page can be scrolled free of the dock.
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await inSight(page, `${what}, at the end of the page`);
+      const [foot, under] = await Promise.all([page.locator(".foot p").boundingBox(), dock(page).boundingBox()]);
+      assert(foot.y + foot.height <= under.y, `${what}: the end of the page is under the dock`);
+    };
+    await all("large");
+    // A tap beside the panel closes it.
+    await tap(otherApps(dock(page)));
+    await panel(page).waitFor();
+    await (size.width < 600 ? page.touchscreen.tap(4, 4) : page.mouse.click(4, 4));
+    await panel(page).waitFor({ state: "detached" });
+    if (size.width < 600) {
+      await tap(dock(page).getByRole("button", { name: "Smaller" }));
+      await all("small");
+      await tap(dock(page).getByRole("button", { name: "Larger" }));
+    } else assert.equal(await dock(page).getByRole("button", { name: "Smaller" }).count(), 0);
+    // A phone with its keyboard open, or on its side
+    for (const [width, height] of [[size.width, 440], [740, 360], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await sleep(100);
+      await inSight(page, `${width} by ${height}`);
+    }
+    await page.setViewportSize(size);
+    assert.equal(await page.evaluate(() => window.tubes), 1, "another size must not start the song again");
+  });
+
+  await test(25, "while the dock is open nothing from Apple is on the page, and closing the dock brings it back", async ({ page, calls, tap }) => {
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await covered(page);
+    const [song] = await songsHere(page);
+    const before = await places(page, LASTING);
+    await tap(hear(cards(page).nth(1)));
+    await stop(cards(page).nth(1)).waitFor();
+    await tap(full(board(page)));
+    // From the notice on: it speaks of YouTube.
+    await page.getByRole("heading", { name: "Full songs play in YouTube's player" }).waitFor();
+    const none = async () => {
+      assert.equal(await page.locator(APPLE).count(), 0);
+      assert.equal(await page.evaluate(() => document.querySelector("audio").paused), true);
+      assert.doesNotMatch(await page.locator("body").innerText(), /apple(?!'s India chart)|itunes/i);
+    };
+    await none();
+    unmoved(before, await places(page, LASTING));
+    await agree(page, tap);
+    await plays(page, song);
+    await none();
+    const asked = calls.length;
+    const seen = await dealt(page);
+    await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
+    const now = await dealt(page, seen);
+    await tap(otherApps(dock(page)));
+    await panel(page).waitFor();
+    await sleep(300);
+    await none();
+    assert.equal(calls.length, asked, "Apple was asked");
+    // Closing: the panel goes too, because Apple's covers may not stand beside links to other apps.
+    await dock(page).getByRole("button", { name: "Close" }).dispatchEvent("click");
+    await covered(page);
+    assert.deepEqual([await panel(page).count(), await dock(page).count(), await page.locator("iframe").count()], [0, 0, 0]);
+    assert.deepEqual(lookups(calls).at(-1).slice(-now.length), now.map((id) => songAt(Number(id.replace("song-", ""))).id));
+    assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--dock")), "");
+  });
+
+  const errors = [2, 5, 100, 101, 150, 153];
+  await test(26, "every error of the player is told, leads to the other apps, and does not stop the next song", async ({ page, tap }) => {
+    const word = dock(page).getByRole("alert").filter({ hasText: "YouTube cannot play this video here." });
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await dealt(page);
+    const [song] = await songsHere(page);
+    const other = cards(page).filter({ has: page.getByRole("button", { name: "Play full song" }) }).first();
+    const next = songAt(Number((await other.locator("h3").getAttribute("id")).replace("song-", "")));
+    for (const code of errors) {
+      await page.evaluate((c) => { window.fail = c; }, code);
+      await tap(full(board(page)));
+      if (code === errors[0]) await agree(page, tap);
+      await word.waitFor();
+      await inSight(page, `error ${code}`);
+      await page.evaluate(() => { window.fail = 0; });
+      await tap(full(other));
+      await plays(page, next);
+      assert.equal(await word.count(), 0, `the word about error ${code} is still there`);
+    }
+    await page.evaluate(() => { window.fail = 150; });
+    await tap(full(board(page)));
+    await word.waitFor();
+    await tap(otherApps(dock(page)));
+    assert.deepEqual(await links(page), searches(song));
+  });
+
+  await test("26b", "a phone that wants a tap on the player itself: the dock says so, and the word goes when the song plays", async ({ page, tap }) => {
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await tap(full(board(page)));
+    await agree(page, tap);
+    const word = dock(page).getByRole("alert");
+    await word.filter({ hasText: "Tap the play button in the video." }).waitFor();
+    const before = await dock(page).locator("iframe").boundingBox();
+    await page.evaluate(() => window.tube.tap());
+    await word.waitFor({ state: "detached" });
+    assert.deepEqual(await dock(page).locator("iframe").boundingBox(), before, "the player moved");
+  }, { how: { blocked: true } });
+
+  await test(27, "YouTube cannot be reached or does not answer: the page says so, and everything else works", async ({ page, tap, context }) => {
+    await page.route("https://www.youtube.com/iframe_api", (route) => route.abort());
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    const seen = await dealt(page);
+    await tap(full(board(page)));
+    await agree(page, tap);
+    const word = dock(page).getByRole("alert");
+    await word.filter({ hasText: "YouTube cannot be reached." }).waitFor();
+    await page.getByRole("button", { name: "Five more" }).dispatchEvent("click");
+    const now = await dealt(page, seen);
+    await tap(otherApps(dock(page)));
+    await panel(page).getByRole("link", { name: "Spotify" }).waitFor();
+    await page.keyboard.press("Escape");
+    // It is back: "Try again" plays the song.
+    await page.unroute("https://www.youtube.com/iframe_api");
+    await tap(dock(page).getByRole("button", { name: "Try again" }));
+    await plays(page, songAt(file.songs.findIndex(([id]) => id === TUM_HI_HO)));
+    assert.equal(await word.count(), 0);
+    await dock(page).getByRole("button", { name: "Close" }).dispatchEvent("click");
+    await covered(page, now.length + 1);
+
+    // The player's own part never answers.
+    const other = await context.newPage();
+    await other.clock.install();
+    await other.route("https://www.youtube-nocookie.com/**", () => {});
+    await other.goto(`${base}/?song=${TUM_HI_HO}`);
+    await full(board(other)).click();
+    await dock(other).locator("iframe").waitFor();
+    await other.clock.fastForward(14_000);
+    assert.equal(await dock(other).getByRole("alert").count(), 0);
+    await other.clock.fastForward(2_000);
+    await dock(other).getByRole("alert").filter({ hasText: "The song has not started yet." }).waitFor();
+    await other.close();
+  });
+
+  await test("27b", "a list of videos that is too old or belongs to other songs is not used, and nothing moves when the list comes", async ({ page, tubes, tap }) => {
+    let list;
+    let come;
+    await page.route("**/data/videos.json", async (route) => {
+      const good = await (await route.fetch()).json();
+      await new Promise((done) => { come = done; });
+      await route.fulfill({ json: { ...good, ...list } });
+    });
+    const day = (back) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+    for (const [change, works] of [[{ made: day(29) }, true], [{ made: day(31) }, false], [{ version: "0000000000" }, false], [{ made: "" }, false]]) {
+      list = change;
+      await page.goto(`${base}/?song=${TUM_HI_HO}`);
+      await covered(page);
+      await page.evaluate(() => document.fonts.ready);
+      const before = await places(page, LASTING);
+      assert.equal(await page.locator("button.full").count(), 0);
+      come();
+      await page.locator("button.full").first().waitFor();
+      unmoved(before, await places(page, LASTING));
+      assert.equal(await full(board(page)).count(), works ? 1 : 0, JSON.stringify(change));
+    }
+    // A song without a video leads to the other apps.
+    await tap(board(page).getByRole("button", { name: "Other apps" }));
+    await panel(page).getByRole("link", { name: "Spotify" }).waitFor();
+    assert.deepEqual(tubes, []);
+  });
 }
 
 /** Runs SQL in the local database and returns the rows. */
@@ -802,6 +1065,20 @@ async function wholeSiteTests() {
       await fine(`song, ${colorScheme}`);
       await tap(otherApps(cards(page).nth(0)));
       await fine(`panel, ${colorScheme}`);
+      await page.keyboard.press("Escape");
+      await tap(full(board(page)));
+      if (colorScheme === "light") {
+        await page.getByRole("heading", { name: "Full songs play in YouTube's player" }).waitFor();
+        await fine("notice");
+        await page.emulateMedia({ colorScheme: "dark" });
+        await fine("notice, dark");
+        await page.emulateMedia({ colorScheme });
+        await agree(page, tap);
+      }
+      await page.waitForFunction(() => window.played?.length);
+      await fine(`dock, ${colorScheme}`);
+      await tap(otherApps(dock(page)));
+      await fine(`panel above the dock, ${colorScheme}`);
       for (const [address, heading] of PAGES) {
         await page.goto(base + address);
         assert.equal(await title(page).innerText(), heading);
@@ -881,6 +1158,11 @@ async function wholeSiteTests() {
 async function main() {
   assert(await fetch(base).then(() => false, () => true), `port ${port} is in use. Stop that server or set E2E_PORT, or this would test the wrong copy`);
   await build(dist, { VITE_FULL: "on" });
+  const { version } = JSON.parse(readFileSync(path.join(dist, "data/version.json"), "utf8"));
+  file = JSON.parse(readFileSync(path.join(dist, "data", String(version), "songs.json"), "utf8"));
+  // A pretend list, whatever the owner's own one is: every fifth song has no video, except those that the tests play
+  const list = { version, made: new Date().toISOString().slice(0, 10), videos: file.songs.map(([id], row) => (row % 5 === 4 && id !== KESARIYA && id !== TUM_HI_HO ? "" : videoOf(id))) };
+  writeFileSync(path.join(dist, "data/videos.json"), JSON.stringify(list));
   execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", store], { cwd: root, env, stdio: "pipe" });
   server = spawn(process.execPath, [...wrangler, "dev", "--assets", dist, "--persist-to", store, "--port", port, "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", detached: true });
   for (let i = 0; ; i++) {
@@ -892,7 +1174,7 @@ async function main() {
   assert.equal((await fetch(`${base}/nothing-here`)).status, 404);
   assert.equal((await fetch(`${base}/api/nothing`)).status, 404);
   const policy = (await fetch(base)).headers.get("content-security-policy") ?? "";
-  assert.match(policy, /^default-src 'self'; connect-src 'self' https:\/\/itunes\.apple\.com;/);
+  assert.match(policy, /^default-src 'self'; connect-src 'self' https:\/\/itunes\.apple\.com; script-src 'self' https:\/\/www\.youtube\.com; frame-src https:\/\/www\.youtube-nocookie\.com;/);
   step("the page, both 404 answers and the security headers are served");
 
   browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
@@ -907,9 +1189,8 @@ async function main() {
     await context.close();
     step(`first view at ${size.width} pixels: fits, no serious accessibility fault, no errors`);
   }
-  const { version } = await (await fetch(`${base}/data/version.json`)).json();
-  file = JSON.parse(readFileSync(path.join(dist, "data", String(version), "songs.json"), "utf8"));
   await pageTests();
+  await fullSongTests();
   await wholeSiteTests();
   await serverTests(); // last: the chart song that it adds would turn up in the other tests
 }

@@ -4,10 +4,11 @@ import { Apple } from "./apple.ts";
 import { type Kind, send } from "./events.ts";
 import { Files } from "./files.ts";
 import type { Library } from "./library.ts";
+import { Listening } from "./listening.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { Player } from "./player.ts";
 import { type Card, NEWEST } from "./rank.ts";
-import { CLIPS } from "./settings.ts";
+import { CLIPS, FULL } from "./settings.ts";
 
 export type View =
   /** gone: a link led here whose song we do not know */
@@ -36,6 +37,8 @@ export class Page {
   /** Covers, clips and badges. null when they are switched off: then the page never talks to Apple */
   readonly apple = CLIPS ? new Apple(() => this.changed()) : null;
   readonly player = CLIPS ? new Player(() => this.changed()) : null;
+  /** Full songs in the dock. null when they are switched off: then the page never talks to YouTube */
+  readonly listening = FULL ? new Listening(() => this.changed()) : null;
   /** Where to look after a change that the visitor asked for. count goes up each time */
   look: { at: "top" | "cards" | "list"; count: number } = { at: "top", count: 0 };
 
@@ -70,7 +73,9 @@ export class Page {
     this.songs = "open";
     if (again) this.lookAt("top"); // the button that was tapped is gone
     this.chart = this.files.chart(this.lib);
+    const videos = this.listening && this.files.videos(this.lib);
     await this.follow();
+    if (videos) this.listening?.know(await videos);
   }
 
   /** Shows what the address asks for: after loading, and after the browser's Back or Forward. */
@@ -132,6 +137,22 @@ export class Page {
       this.player?.start(id, clip);
       this.tell("clip", row);
     }
+  }
+
+  /** "Play full song". While the dock is open, nothing from Apple is on the page, because the dock belongs to YouTube. */
+  play(row: number): void {
+    if (!this.listening?.videoOf(row)) return;
+    this.player?.stop();
+    this.apple?.want([]);
+    this.panel = null;
+    this.listening.play(row);
+  }
+
+  /** Closes the dock. The covers and clips come back. */
+  closeDock(): void {
+    this.panel = null; // it has links to other apps, and Apple's covers may not stand beside those
+    this.listening?.close();
+    this.covers();
   }
 
   /** The visitor leaves for the song's page at Apple or for another app. */
@@ -202,8 +223,7 @@ export class Page {
   private async fill(onScreen: number): Promise<void> {
     const { lib } = this;
     if (!lib) return;
-    const id = (row: number) => lib.shop.song(row).id;
-    if (this.player?.song !== id(onScreen)) this.player?.stop(); // its card leaves the page
+    if (this.player?.song !== lib.shop.song(onScreen).id) this.player?.stop(); // its card leaves the page
     this.apple?.want([]); // nobody waits for the covers of the cards before
     const turn = ++this.turn;
     const missing = this.memory.visit.slice(-NEWEST).filter((row) => !lib.shop.next.has(row));
@@ -214,15 +234,22 @@ export class Page {
       if (turn !== this.turn) return;
       if (!came) {
         this.cards = "failed";
-        this.apple?.want([id(onScreen)]);
+        this.covers();
         return this.changed();
       }
     }
     const { cards, memory } = deal(lib.shop, this.memory);
     this.memory = memory;
     this.cards = cards.map((card) => ({ card, mark: "" }));
-    // One call to Apple for the song on screen and its cards
-    this.apple?.want([onScreen, ...cards.map((card) => card.row)].map(id));
+    this.covers();
     this.changed();
+  }
+
+  /** One call to Apple for the song on screen and its cards. None while the dock is open. */
+  private covers(): void {
+    const { lib, view, cards } = this;
+    if (!lib || view.at !== "song" || this.listening?.open) return;
+    const rows = typeof cards === "string" ? [] : cards.map(({ card }) => card.row);
+    this.apple?.want([view.row, ...rows].map((row) => lib.shop.song(row).id));
   }
 }

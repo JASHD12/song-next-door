@@ -1,5 +1,6 @@
 // The next songs: one large card and four smaller ones.
 import { Cover, Listen } from "./apple-parts.tsx";
+import { FullSong, More } from "./dock.tsx";
 import type { Library } from "./library.ts";
 import type { Dealt, Page } from "./page.ts";
 import { posterSize, Short, Title } from "./song.tsx";
@@ -43,10 +44,11 @@ function SongCard({ page, lib, dealt }: { page: Page; lib: Library; dealt: Dealt
       <p class="reason">{reasonText(lib, card)}</p>
       <Listen page={page} lib={lib} row={card.row} described={id} />
       <div class="choices">
-        <button type="button" class="button vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "liked")}>{mark === "liked" ? "Liked" : "Like"}</button>
-        <button type="button" class="button vote" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "skipped")}>{mark === "skipped" ? "Skipped" : "Skip"}</button>
+        <FullSong page={page} row={card.row} described={id} />
         <button type="button" class="button" aria-describedby={id} onClick={() => page.pick(card.row)}>Go to this song</button>
-        <button type="button" class="button quiet" aria-haspopup="dialog" aria-describedby={id} onClick={() => page.open(card.row)}>Open in another app</button>
+        <button type="button" class="button vote like" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "liked")}>{mark === "liked" ? "Liked" : "Like"}</button>
+        <button type="button" class="button vote skip" aria-disabled={off} aria-describedby={id} onClick={() => page.vote(dealt, "skipped")}>{mark === "skipped" ? "Skipped" : "Skip"}</button>
+        <More page={page} row={card.row} described={id} />
       </div>
     </li>
   );

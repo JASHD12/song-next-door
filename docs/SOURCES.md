@@ -31,6 +31,11 @@ Checked on 23 December 2026: Apple knew all 199 songs we asked for, each with a 
 
 Rules, prices, laws and measurements have their own file: [WHOLE-SONGS.md](WHOLE-SONGS.md).
 
+| Fact | Source |
+|---|---|
+| The player's script, its functions, events and error numbers | [IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) |
+| The icon file, unchanged: red, 20 pixels, from the archive "small-use YouTube Icons". It must link to YouTube | [Branding guidelines](https://developers.google.com/youtube/terms/branding-guidelines) |
+
 ## Cloudflare
 
 | Fact | Source |

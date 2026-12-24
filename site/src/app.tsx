@@ -1,6 +1,7 @@
 // The whole page. index.html holds the same header and board as text, so that something is there before this script is.
 import { useLayoutEffect, useReducer } from "preact/hooks";
 import { Cards } from "./cards.tsx";
+import { Dock } from "./dock.tsx";
 import type { Library } from "./library.ts";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
@@ -14,7 +15,7 @@ export function App({ page }: { page: Page }) {
   const [, draw] = useReducer((n: number) => n + 1, 0);
   useLayoutEffect(() => page.watch(() => draw(undefined)), [page]);
 
-  const { lib, songs, view } = page;
+  const { lib, listening, songs, view } = page;
   const title = lib && view.at === "song" ? factsOf(lib, view.row).title : "";
   useLayoutEffect(() => { document.title = title ? `${title} | ${NAME}` : NAME; }, [title]);
 
@@ -28,6 +29,8 @@ export function App({ page }: { page: Page }) {
     place?.focus({ preventScroll: true });
   }, [page.look.count]);
 
+  // A link of this site in the same tab would end the song in the dock.
+  const tab = listening?.open ? "_blank" : undefined;
   return (
     <>
       <header class="top">
@@ -48,10 +51,11 @@ export function App({ page }: { page: Page }) {
         )}
       </main>
       <footer class="foot">
-        <nav aria-label="Pages of this site"><a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a></nav>
+        <nav aria-label="Pages of this site"><a href="/about" target={tab}>About</a> <a href="/privacy" target={tab}>Privacy</a> <a href="/terms" target={tab}>Terms</a></nav>
         <p>{FULL ? "Free. No login, no adverts of our own." : "Free. No login, no adverts."}</p>
       </footer>
-      {lib && page.panel !== null && <Panel page={page} lib={lib} row={page.panel} />}
+      {lib && page.panel !== null && <Panel key={page.panel} page={page} lib={lib} row={page.panel} />}
+      {lib && listening && listening.row !== null && <Dock page={page} lib={lib} listening={listening} row={listening.row} />}
     </>
   );
 }
