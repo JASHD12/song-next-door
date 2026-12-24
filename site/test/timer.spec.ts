@@ -1,6 +1,7 @@
 // The sleep timer: how it counts, what it does to the queue, and that its pause lasts.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Listening } from "../src/listening.ts";
+import { Own } from "../src/mine.ts";
 import type { Pick } from "../src/rank.ts";
 import { Timer } from "../src/timer.ts";
 
@@ -48,7 +49,7 @@ const picks = async (without: number[], most: number) => Array.from({ length: 50
 /** The dock is open, and song 1 plays. keep: our picks go on after it. */
 async function open(keep = true) {
   vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ agreed: 1, keep, small: false }), setItem: () => {} });
-  const l = new Listening({ tell: () => {}, after: (_, without, most) => after(without, most), heard: (row) => heard.push(row), passed: () => {} });
+  const l = new Listening({ tell: () => {}, after: (_, without, most) => after(without, most), heard: (row) => heard.push(row), passed: () => {} }, new Own(() => {}));
   l.know(Array.from({ length: 100 }, (_, row) => `v${row}`));
   l.play(1);
   l.show({ append: () => {}, replaceChildren: () => {} } as unknown as HTMLElement);
