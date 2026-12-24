@@ -823,6 +823,9 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: 5.5rem; }
 :is(.mine, .kept, .fits) .facts:has(.explicit) { display: flex; }
 :is(.mine, .kept, .fits) .facts:has(.explicit) > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 :is(.mine, .kept, .fits) .facts:has(.explicit) > :last-child { flex: none; }
+/* In lists that may grow they take a second line, before anything is cut to a few letters */
+:is(.mine, .kept) .facts:has(.explicit) { display: block; white-space: normal; }
+:is(.mine, .kept) .facts:has(.explicit) > span { display: inline-block; max-width: 100%; vertical-align: bottom; white-space: nowrap; }
 
 /* Large letters on a phone. These widths count in the letters that the visitor has set in the browser: with letters of the usual size
    every phone is wider. What stands side by side elsewhere stands one below the other here, and only the dock and the question about keeping stay in sight */
