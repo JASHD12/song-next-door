@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { daily } from "../src/chart.ts";
+import { daily, newSongs } from "../src/chart.ts";
 import { broken, call, env, freshTables, rows } from "./tools.ts";
 
 const DAY = 86_400_000;
@@ -117,6 +117,23 @@ describe("GET /api/new", () => {
     let reply: Response | undefined;
     await quiet(async () => { reply = await call("/api/new", {}, broken); });
     expect([reply?.status, reply?.headers.get("cache-control"), await reply?.json()]).toEqual([503, "no-store", { error: "later" }]);
+  });
+
+  it("reads the database once an hour, and anew after the daily job", async () => {
+    const add = (id: number) => env.DB.prepare("INSERT INTO new_songs VALUES (?1, 't', 'c', '', 0, '', 0, ?1, 1, ?2)").bind(id, NOW).run();
+    const given = async (now: number) => (await (await newSongs(env, now)).json<{ songs: { id: number }[] }>()).songs.map(({ id }) => id);
+    expect(await given(NOW)).toEqual([]); // no songs are not kept: the first chart shows at once
+    await add(1);
+    expect(await given(NOW)).toEqual([1]);
+    await add(2);
+    const asked = vi.spyOn(env.DB, "prepare");
+    for (let i = 0; i < 50; i++) expect(await given(NOW + i)).toEqual([1]);
+    expect(asked).not.toHaveBeenCalled();
+    asked.mockRestore();
+    expect(await given(NOW + 3_600_000)).toEqual([1, 2]);
+    await add(3);
+    await quiet(() => daily(env, NOW + 1, apple(500, 500).get));
+    expect(await given(NOW + 3_600_001)).toEqual([1, 2, 3]);
   });
 
   it("takes no other method", async () => {

@@ -39,9 +39,13 @@ class Room:
         self.facts, self.split = facts, split
         self.lesson = evaluate.Lesson(plays, facts, choose.known(), split, Settings(), sure)
         self.site = Site(self.lesson.engine(), facts, self.lesson.language, self.lesson.count, songs)
-        self.row = np.full(plays.songs, -1)
-        self.row[self.site.at] = np.arange(len(self.site.at))
         self.g = self.lesson.exam(plays, most=most)
+        self.name_places()
+
+    def name_places(self) -> None:
+        self.row = np.full(len(self.facts), -1)
+        self.row[self.site.at] = np.arange(len(self.site.at))
+        self.site_shop = Shop(list(self.site.rows), {})
         self.film_at = {name: k for k, (name, _) in enumerate(self.site.films)}
         self.singer_at = {name: k for k, name in enumerate(self.site.singers)}
 
@@ -95,7 +99,7 @@ def _sheet(shop: Shop, found: list[list[int]], answer: np.ndarray, language: np.
     return Sheet(hit, other, ids, top)
 
 
-def _alone(shop: Shop, song: Song, following: Next) -> list[int]:
+def alone(shop: Shop, song: Song, following: Next) -> list[int]:
     """Five picks after a song that has just come from the chart and is the only one of the visit."""
     n = len(shop.songs)
     page = Shop([*shop.songs, song], {n: following}, shipped=n, bases=dict(shop.bases))
@@ -126,7 +130,7 @@ def answer(room: Room, ways: Iterable[Way]) -> dict[str, Paper]:
         out["as new"].sheets[way.name] = _sheet(shop, [once[r] for r in row[last[on]].tolist()], target[on], talk[last[on]])
         asked = np.unique(last[fresh]).tolist()
         chart = [room.as_chart_song(i) for i in asked]
-        once = {i: _alone(shop, song, x) for i, song, x in zip(asked, chart, way.new(room, shop, chart) if chart else [], strict=True)}
+        once = {i: alone(shop, song, x) for i, song, x in zip(asked, chart, way.new(room, shop, chart) if chart else [], strict=True)}
         out["unheard"].sheets[way.name] = _sheet(shop, [once[i] for i in last[fresh].tolist()], target[fresh], talk[last[fresh]])
     return out
 

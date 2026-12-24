@@ -69,7 +69,7 @@ function fromTable(text: string): Asked[] | null {
   // "Title" alone in the first line is a table with one column. Beside words that we do not know it may be a song.
   if (!best || best.title === undefined || (best.found === 1 && !best.alone)) return null;
   const { separator, title, singers, film } = best;
-  return cells(text, separator, FITS.songs + 50).slice(1)
+  return cells(text, separator).slice(1)
     .map((row) => songOf([row[title], singers.map((i) => row[i] ?? "").filter(Boolean).join(", "), film === undefined ? "" : row[film]]))
     .filter((song) => song !== null);
 }
@@ -83,10 +83,12 @@ function songOf(parts: (string | undefined)[]): Asked | null {
 
 /** Between the parts of a line: a dash or another sign with room around it, or a long dash without */
 const BETWEEN = /\t+|\s+[-|·•~/:]+\s+|\s*[–—|•]\s*/;
+/** So much of a line is read. The signs above try every place of a long run anew, so a run of a megabyte would stop the page */
+const LINE = 1000;
 const TIME = /[\s,;|·([–—-]*\b\d{1,2}(?::\d{2}){1,2}\b[\s)\]]*$/;
 
 function fromLine(line: string): Asked | null {
-  const text = line.replace(/^#EXTINF:[^,]*,/, "").replace(/\bhttps?:\/\/\S+/g, "").replace(TIME, "")
+  const text = line.replace(/^#EXTINF:[^,]*,/, "").replace(/\bhttps?:\/\/\S+/g, "").replace(/[^\S\t]{2,}/g, " ").slice(0, LINE).replace(TIME, "")
     .replace(/^\s*(?:[-*•·▪►–]\s+)?(?:\d{1,4}\s*[.)\]:]\s*(?!\d)|\d{1,4}\s+[-–]\s+(?=.*\s[-–—|]\s))?/, "").trim();
   if (/^"(?:[^"]|"")*"\s*[,;\t]/.test(text)) return songOf(cells(text, /^"(?:[^"]|"")*"\s*(.)/.exec(text)?.[1] ?? ",", 1)[0] ?? []);
   let parts = text.split(BETWEEN).filter((part) => part.trim());
@@ -99,10 +101,15 @@ function fromLine(line: string): Asked | null {
 }
 
 /** The songs of a list as somebody has pasted it or as it stands in a file, in its order: lines such as "Tum Hi Ho - Arijit Singh", or a table with a head line. */
-export function readSongs(text: string): Asked[] {
+export const readSongs = (text: string): Asked[] => readList(text).songs;
+
+/** The same, and cut: there was more in the list than we read */
+export function readList(text: string): { songs: Asked[]; cut: boolean } {
+  const long = /\S/.test(text.slice(FITS.bytes));
+  const upTo = (songs: Asked[]) => ({ songs: songs.slice(0, FITS.songs), cut: long || songs.length > FITS.songs });
   const whole = text.slice(0, FITS.bytes).replace(/^\ufeff/, "").trimStart();
   const table = fromTable(whole);
-  if (table) return table.slice(0, FITS.songs);
+  if (table) return upTo(table);
   // A playlist file for players: the names stand in the lines with #EXTINF, the others are places of files.
   const files = whole.startsWith("#EXTM3U");
   let lines = whole.split(/[\r\n]+/).filter((line) => (files ? line.startsWith("#EXTINF") : /[\p{L}\p{N}]/u.test(line)));
@@ -113,9 +120,9 @@ export function readSongs(text: string): Asked[] {
   const songs: Asked[] = [];
   for (const line of lines) {
     const song = fromLine(line);
-    if (song && songs.push(song) >= FITS.songs) break;
+    if (song && songs.push(song) > FITS.songs) break;
   }
-  return songs;
+  return upTo(songs);
 }
 
 // ---- Finding ----

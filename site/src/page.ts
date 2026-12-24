@@ -2,7 +2,7 @@
 // Nothing here draws: app.tsx does, each time changed() is called.
 import { asked, type Asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
-import { type Kind, send } from "./events.ts";
+import { type Kind, send, sendWrong } from "./events.ts";
 import { Files } from "./files.ts";
 import { dealAround, type Going, goesOn, Keeping, type LeftVisit } from "./going-on.ts";
 import type { Library } from "./library.ts";
@@ -97,6 +97,8 @@ export class Page {
   private readonly files = new Files();
   private readonly paint = new Paint();
   private readonly watchers = new Set<() => void>();
+  /** Videos that the visitor called wrong */
+  private readonly wrong = new Set<string>();
   private chart: Promise<void> = Promise.resolve();
   /** Goes up with every change of view, so that a late answer to an earlier one is dropped */
   private turn = 0;
@@ -345,6 +347,20 @@ export class Page {
     this.askApple();
   }
 
+  /** The visitor says that the video in the dock is not the song. */
+  wrongVideo(song: Shown): void {
+    const video = this.listening?.videoOf(song.row);
+    if (!video || this.wrong.has(video)) return;
+    this.wrong.add(video);
+    sendWrong(song.id, video);
+    this.changed();
+  }
+
+  /** Has the visitor said that? */
+  saidWrong(song: Shown): boolean {
+    return this.wrong.has(this.listening?.videoOf(song.row) ?? "");
+  }
+
   /** Opens the panel of other apps, which stops a clip. null closes it. */
   open(song: Shown | null): void {
     this.player?.stop();
@@ -401,10 +417,14 @@ export class Page {
     this.changed();
   }
 
+  /** Goes up with "Delete everything". The search box begins anew with it, and so without its last finds */
+  forgotten = 0;
+
   /** "Delete everything on this device", and with it what this visit has learned. */
   forget(): void {
     if (this.listening?.open) this.closeDock(); // it would go on with songs that were picked for this visitor
     this.memory = NOTHING;
+    this.forgotten++;
     this.own?.forget();
   }
 

@@ -110,3 +110,12 @@ def test_nothing_from_apple_gets_into_the_learning():
 def test_the_page_knows_less_than_the_engine():
     assert set(PAGE) < set(learned.FACTS) and not set(PAGE) & set(learned.SITE_ONLY)
     assert "place in the list" in PAGE and "place in the list" not in ENGINE
+
+
+def test_weights_only_add_what_the_base_does_not_say_yet():
+    rng = np.random.default_rng(1)
+    x = rng.integers(0, 2, (40_000, 2)).astype(float)
+    song, worth = np.repeat(np.arange(4000), 10), np.ones(40_000)
+    up = np.exp(x @ [1.0, 0.5])
+    right = up / np.repeat(np.add.reduceat(up, np.arange(0, 40_000, 10)), 10)
+    assert np.allclose(fit(x[:, 1:], right, song, worth, 1e-6, base=x[:, 0]), [0.5], atol=1e-3)
