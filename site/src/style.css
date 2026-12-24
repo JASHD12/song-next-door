@@ -144,8 +144,9 @@ button { cursor: pointer; }
 .courtesy { grid-area: courtesy; align-self: center; font-size: .75rem; line-height: 1rem; pointer-events: none; }
 /* While the dock is open nothing from Apple is there. In the room of the clip the song goes into the queue */
 .later { grid-row: clip; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-.later button { padding: 0 .25rem; border: 2px solid var(--on-wall); border-radius: .25rem; background: none; font-weight: 600; }
+.later button { padding: 0 .125rem; border: 2px solid var(--on-wall); border-radius: .25rem; background: none; font-size: .95rem; font-weight: 600; }
 .later [aria-disabled] { border-color: transparent; cursor: default; }
+.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 600; }
 
 /* The next songs */
 h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
@@ -167,6 +168,8 @@ h2 { padding: 0 var(--pad); font: 800 1.25rem/1.1 var(--poster); }
 .large .cover { width: 7rem; }
 .large .listen { grid-template: "clip" 3rem "badge" 2.125rem "courtesy" 1rem / 1fr; }
 .large .courtesy { margin-top: -.25rem; }
+/* Beside the cover there is not enough width for both buttons, but enough height */
+.large .later { grid-row: clip / courtesy; grid-template-columns: 1fr; grid-auto-rows: 2.75rem; align-content: start; }
 .card:not(.large):has(.cover) { --beside: calc(2 * var(--pad) + 6.25rem); }
 .card:not(.large) .front:has(.cover) { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; align-items: start; }
 .card:not(.large) .listen { grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: .15rem .75rem; }
@@ -238,11 +241,11 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel h2 { padding: 0; }
 .panel .front p { margin-top: .3rem; }
 .panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem var(--pad) 0; }
-.panel ul .button { width: 100%; min-height: 3.5rem; }
+.panel ul .button { width: 100%; min-height: 3.5rem; padding-inline: .5rem; }
 .panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
-.panel.beside { position: fixed; z-index: 3; inset: auto 0 calc(var(--dock) + .5rem); max-height: calc(100dvh - var(--dock) - 1rem); border-radius: .75rem; box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .35); }
+.panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - .5rem); border-top: 3px solid var(--ink); }
 
 /* Up next */
 .queue > div { padding: .5rem var(--pad) .75rem; }
@@ -269,8 +272,9 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .dock .line { grid-area: name; padding-inline-end: 0; }
 .dock .line > span { min-width: 0; }
 .dock .line .name, .dock .line .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dock .line .facts { color: inherit; }
-.dock .line .facts > span { display: inline; }
+.dock .line .facts { color: inherit; margin: 0; clip-path: none; }
+.dock .line .facts :is(span, i) { display: inline; margin: 0; padding-inline: 0; }
+.dock .line .facts .explicit { display: inline-block; padding-inline: .35em; }
 .dock :is(.tools, .choices) > * { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; border: 0; background: var(--foot); color: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .dock .tools { grid-area: tools; display: flex; align-items: center; gap: var(--gap); padding-inline: .5rem var(--pad); }
 .dock .tools > * { padding-inline: .7rem; border-radius: .25rem; font-size: .95rem; }
@@ -289,12 +293,15 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .dock.small { grid-template: "word word" auto "screen name" 1fr "screen choices" auto "screen tools" auto / 240px minmax(0, 1fr); }
 .small .screen { width: 240px; height: 200px; min-height: 0; aspect-ratio: auto; }
 .dock.small .line { align-self: start; padding: .35rem .35rem 0; }
-.dock.small .line .name { white-space: normal; }
+.dock.small .line :is(.name, .facts) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.dock.small .line .facts i { white-space: normal; }
 .dock.small :is(.tools, .choices) { gap: var(--gap); padding: 0 .35rem .35rem; }
 .dock.small :is(.tools, .choices) > * { flex: 1; padding-inline: .2rem; border-radius: .25rem; font-size: .9rem; }
 .small .source span { position: absolute; clip-path: inset(50%); } /* there is only room for the picture; screen readers still read the word */
 @media (max-width: 25.99rem) { .source span { position: absolute; clip-path: inset(50%); } }
 @media (max-width: 22rem) {
+  .wall .choices > .dots, .wall .choices > .dots + .go { flex-basis: 2.75rem; }
+  .card .choices:has(.dots) { font-size: .9rem; }
   .dock.small { grid-template-columns: 200px minmax(0, 1fr); }
   .small .screen { width: 200px; }
 }
@@ -305,7 +312,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .ask ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-bottom: .5rem; }
 .ask a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
 .answers { display: flex; flex-wrap: wrap; gap: .5rem; }
-.answers .button { padding-inline: .9rem; }
+.answers .button { flex: 1 1 auto; padding-inline: .9rem; }
 
 /* As high as its links: the sentence beside them breaks into two lines where the window is narrow */
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 var(--pad); color: var(--quiet); font-size: .85rem; line-height: 1.25; }
@@ -327,16 +334,34 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .houses { grid-template-columns: repeat(3, 1fr); }
   .panel { max-width: 32rem; margin: auto; border-radius: .75rem; }
   /* Room for the player beside the page */
-  .dock { inset: auto 1rem 1rem auto; width: calc(480px + 6px); border: 3px solid var(--ink); }
-  .dock.small { width: calc(240px + 23rem); }
-  .panel.beside { left: auto; right: 1rem; margin: 0; width: calc(480px + 6px); }
+  .dock { inset: auto 1rem 1rem auto; width: calc(480px + 6px); max-height: calc(100dvh - 2rem); border: 3px solid var(--ink); }
+  .ask { max-height: calc(100dvh - 2rem - 6px); }
+  .dock.small { width: calc(240px + 23rem); grid-template: "word word word" auto "screen name tools" 1fr "screen choices choices" auto / 240px minmax(0, 1fr) auto; }
+  .dock.small .tools { align-self: start; padding: .35rem; }
+  .dock.small .tools > * { padding-inline: .9rem; }
+  .panel.beside { inset: auto 1rem calc(var(--dock) + .5rem) auto; margin: 0; width: calc(480px + 6px); max-height: calc(100dvh - var(--dock) - 1rem); border: 3px solid var(--ink); border-radius: .25rem; }
+  .large .later { grid-row: clip; grid-template-columns: 1fr 1fr; grid-auto-rows: auto; align-content: stretch; }
   .lines { display: grid; grid-template-columns: 1fr 1fr; }
   .lines li { border-bottom: 1px solid var(--line); }
   .lines li + li { border-top: 0; }
 }
 
+/* A phone on its side has no room above the dock: the sheet lies over the dock's own buttons, beside the player and never over it */
+@media (min-width: 36rem) and (max-height: 31.25rem) {
+  .panel.beside { z-index: 5; inset: auto 0 0 240px; margin: 0; width: auto; max-width: none; max-height: calc(100dvh - .5rem); border-left: 3px solid var(--ink); }
+}
+@media (min-width: 44rem) and (max-height: 31.25rem) {
+  .panel.beside { inset: auto 1rem 1rem auto; width: calc(23rem - 6px); max-height: calc(100dvh - 1.5rem); }
+  .dock:has(.ask) { width: calc(100% - 2rem); }
+}
+/* Laptops: to the left of the dock, where the sheet has the whole height */
+@media (min-width: 72rem) and (min-height: 31.26rem) {
+  .panel.beside { inset: auto calc(480px + 6px + 1.5rem) 1rem auto; max-height: calc(100dvh - 2rem); }
+}
+
 /* Laptops: the next house beside the four smaller ones */
 @media (min-width: 72rem) {
+  .large .later { grid-row: clip / courtesy; grid-template-columns: 1fr; grid-auto-rows: 2.75rem; align-content: start; }
   :root { --pad: 1.25rem; }
   .top { padding-block: .75rem; justify-content: space-between; }
   .brand { font-size: 1.75rem; font-stretch: 100%; gap: .7rem; }

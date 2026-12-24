@@ -29,9 +29,9 @@ const PATIENCE = 15_000;
 /**
  * A song that begins within this time after the end of the sleep timer was not started by the visitor. begun: the browser of a phone goes on
  * with a song that it had paused together with the page, as soon as the page is back. coming: the video was still on its way, perhaps behind
- * adverts, which we never touch.
+ * adverts.
  */
-const QUIET = { begun: 3000, coming: 300_000 };
+const QUIET = { begun: 1500, coming: 300_000 };
 
 let loading: Promise<Api> | undefined;
 
@@ -61,7 +61,8 @@ export class Video {
   private begun = false;
   /** It has played to its end */
   over = false;
-  private broken = false;
+  /** Nothing is on its way: the browser has blocked its start, or it has failed */
+  private stuck = false;
   /** Until this time on the clock a video that begins is paused again, once */
   private quiet = 0;
   private closed = false;
@@ -72,7 +73,7 @@ export class Video {
   /** Plays a video from its beginning, in place of the one before. */
   play(video: string): void {
     this.video = video;
-    this.begun = this.over = this.broken = false;
+    this.begun = this.over = this.stuck = false;
     this.wait();
     if (this.ready) this.player?.loadVideoById(video);
     else if (!this.player) void this.open();
@@ -94,13 +95,13 @@ export class Video {
   /** The end of the sleep timer: a pause that lasts, also if the song would begin or go on by itself a moment later. */
   rest(): void {
     clearTimeout(this.patience);
-    this.quiet = Date.now() + (this.begun ? QUIET.begun : QUIET.coming);
+    this.quiet = this.stuck ? 0 : Date.now() + (this.begun ? QUIET.begun : QUIET.coming);
     this.pause();
   }
 
-  /** Goes on with the video where it was. One that failed, or whose player has not come, begins anew. */
+  /** Goes on with the video where it was. One that is stuck, or whose player has not come, begins anew. */
   resume(): void {
-    if (!this.ready || this.broken) return this.play(this.video);
+    if (!this.ready || this.stuck) return this.play(this.video);
     this.wait();
     this.player?.playVideo();
   }
@@ -129,6 +130,11 @@ export class Video {
     this.quiet = 0;
     clearTimeout(this.patience);
     this.patience = setTimeout(() => this.say("slow"), PATIENCE);
+  }
+
+  private fail(news: News): void {
+    this.stuck = true;
+    this.say(news);
   }
 
   private say(news: News): void {
@@ -168,11 +174,8 @@ export class Video {
             this.say("ended");
           } else if (data === 3) clearTimeout(this.patience); // it loads: YouTube's player shows that itself
         },
-        onAutoplayBlocked: () => this.say("blocked"),
-        onError: () => {
-          this.broken = true;
-          this.say("failed");
-        },
+        onAutoplayBlocked: () => this.fail("blocked"),
+        onError: () => this.fail("failed"),
       },
     });
   }

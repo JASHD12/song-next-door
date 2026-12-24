@@ -27,7 +27,8 @@ export const More = ({ page, song, described }: Button) => (
 /** While the dock is open: puts the song into the queue. In the room of clip and badge, which are gone then. */
 export function Later({ listening, row, described }: { listening: Listening; row: number; described: string }) {
   const [said, say] = useState("");
-  if (listening.asks || row === listening.row || !listening.videoOf(row)) return null;
+  if (listening.asks || !listening.videoOf(row)) return null;
+  if (row === listening.row) return TROUBLE[listening.news] ? null : <p class="now">Playing now</p>;
   const at = coming(listening.queue).filter((e) => e.own).findIndex((e) => e.row === row);
   // Off, but still in reach: a button that vanished would take the reading position with it.
   const button = (done: boolean, before: string, after: string, words: string, tap: () => void) => (
@@ -78,7 +79,7 @@ export function Dock({ page, listening, song }: { page: Page; listening: Listeni
     const dock = box.current;
     if (!dock) return;
     const { style } = document.documentElement;
-    const measure = () => style.setProperty("--dock", `${Math.ceil(innerHeight - dock.getBoundingClientRect().top)}px`);
+    const measure = () => style.setProperty("--dock", `${innerHeight - dock.getBoundingClientRect().top}px`);
     const watch = new ResizeObserver(measure);
     measure();
     watch.observe(dock);
@@ -149,7 +150,7 @@ function Notice({ listening, close }: { listening: Listening; close: () => void 
   return (
     <div class="ask">
       <h2 tabIndex={-1} ref={heading}>Full songs play in YouTube's player</h2>
-      <p>YouTube then sees your internet address, may keep data on your device and may show adverts. A song uses about 10 to 30 MB.</p>
+      <p>YouTube then sees your internet address, may keep data on your device and may show adverts. A song uses about 10 to 30&nbsp;MB.</p>
       <p>By playing you accept:</p>
       <ul>
         {ACCEPT.map(([address, text]) => <li key={address}><a href={address} target="_blank" rel="noopener">{text}</a></li>)}

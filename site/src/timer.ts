@@ -13,6 +13,8 @@ export class Timer {
   /** The time on the clock at which it ends */
   private end = 0;
   private next: ReturnType<typeof setTimeout> | undefined;
+  /** The minutes that stand on the page */
+  private said: number | null = null;
 
   /** tell: another minute is over. done: the time is up, and the timer is off again. */
   constructor(private readonly tell: () => void, private readonly done: () => void) {}
