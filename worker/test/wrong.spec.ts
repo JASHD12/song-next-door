@@ -14,6 +14,11 @@ function send(body: unknown, headers: Record<string, string> = {}, with_ = env a
   const text = typeof body === "string" ? body : JSON.stringify(body);
   return call("/api/wrong", { method: "POST", body: text, headers: { "content-length": String(text.length), "cf-connecting-ip": address, ...headers } }, with_);
 }
+/** The limits begin anew with every minute of the clock, see event.spec.ts */
+async function freshMinute(): Promise<void> {
+  const left = 60_000 - (Date.now() % 60_000);
+  if (left < 8000) await new Promise((done) => setTimeout(done, left + 50));
+}
 const answer = async (reply: Response) => [reply.status, reply.status === 204 ? "" : (await reply.json<{ error: string }>()).error];
 
 it("saves the song, the video and the time once for each page load, and nothing else", async () => {
@@ -41,7 +46,8 @@ describe("refuses", () => {
     for (const value of values) expect(await answer(await send({ ...good, [field]: value })), `${field}: ${JSON.stringify(value)}`).toEqual([400, "bad_wrong"]);
   });
 
-  it("an address and a page load over their limits, which count together with the taps on cards", async () => {
+  it("a page load over its limit", { timeout: 20_000 }, async () => {
+    await freshMinute();
     const replies = await Promise.all(Array.from({ length: 70 }, (_, i) => send({ ...good, sid: "6f1c2f5e-3f0b-4a55-9d53-000000000001", song: i + 1 }).then((r) => r.status)));
     expect(replies.filter((s) => s === 204).length).toBe(60);
     expect(replies.filter((s) => s === 429).length).toBe(10);

@@ -82,7 +82,7 @@ From the [Developer Policies](https://developers.google.com/youtube/terms/develo
 | How much data does a song use? | 8 to 15 MB (three songs, on a screen like a phone's), a film video 28 MB. The player itself 1.3 MB. One of Apple's clips: 1 MB |
 | Does the queue run dry? | Not when we ask the ranking for 60 songs and take the first five with a video: 200 made-up sessions of 60 songs, also when only 30% of the songs have a video. When asking for five, 200 of 200 sessions ran dry at 50% |
 
-What made matching hard: other channels copy a label's title word for word, so only the channel shows that an upload is official. First hits were often a remix, a cover or another language of the same film. "Topic" uploads have bare titles such as "Saahil", and names are spelled in several ways (Santhosh, Santosh).
+What made matching hard: other channels copy a label's title word for word, so only the channel shows that an upload is official. First hits were often a remix, a cover or another language of the same film. "Topic" uploads have bare titles such as "Saahil", and names are spelled in several ways (Santhosh, Santosh). "Topic" channels have no readable list of uploads (6 of 6 answered 404 on 24 December 2026, a label's list 200), so only a search finds their videos.
 
 ## What listeners in India miss
 

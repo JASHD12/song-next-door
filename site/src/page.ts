@@ -420,10 +420,14 @@ export class Page {
     this.changed();
   }
 
+  /** Goes up with "Delete everything". The search box begins anew with it, and so without its last finds */
+  forgotten = 0;
+
   /** "Delete everything on this device", and with it what this visit has learned. */
   forget(): void {
     if (this.listening?.open) this.closeDock(); // it would go on with songs that were picked for this visitor
     this.memory = NOTHING;
+    this.forgotten++;
     this.own?.forget();
   }
   // </wyour>

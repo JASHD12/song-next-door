@@ -11,14 +11,23 @@ const KEEP_TAPS = 180 * DAY;
 const FEWEST = 50; // a chart with fewer usable songs is broken
 const PATIENCE = 15_000;
 const LONGEST = 300;
+const HOUR = 3_600_000;
+
+/** The last answer. Without it, 12,500 calls would use up what the database may read in a day. A memory of our own, because Cloudflare's cache does nothing on workers.dev */
+let last: { db: D1Database; until: number; songs: object[] } | null = null;
+/** The next call reads the database again. */
+export const reread = (): void => { last = null; };
 
 export async function newSongs(env: Env, now = Date.now()): Promise<Response> {
+  const answer = (songs: object[]) => json({ songs }, 200, { "cache-control": "public, max-age=3600" });
+  if (last?.db === env.DB && now < last.until) return answer(last.songs);
   try {
     const { results } = await env.DB.prepare(
       "SELECT id, title, credit, album, year, genre, explicit FROM new_songs WHERE last_seen >= ? ORDER BY last_seen DESC, place LIMIT 200",
     ).bind(now - KEEP_SONGS).all<{ explicit: number }>();
     const songs = results.map((song) => ({ ...song, explicit: song.explicit === 1 }));
-    return json({ songs }, 200, { "cache-control": "public, max-age=3600" });
+    if (songs.length) last = { db: env.DB, until: now + HOUR, songs }; // none is not kept, so that the first chart shows at once
+    return answer(songs);
   } catch (error) {
     console.error("chart songs not read:", reason(error));
     return json({ error: "later" }, 503);
@@ -79,4 +88,5 @@ export async function daily(env: Env, now = Date.now(), get: Fetch = (address, i
     env.DB.prepare("DELETE FROM events WHERE at < ?").bind(now - KEEP_TAPS),
     env.DB.prepare("DELETE FROM wrong_videos WHERE at < ?").bind(now - KEEP_TAPS),
   ]);
+  reread();
 }

@@ -2,4 +2,5 @@
 // version (site/public/data/version.json). Give it the same name as before if only the data is newer and the engine is not.
 export const ENGINES: Record<string, string> = {
   bd153cd3b3: "engine 1, plays and fixed clues",
+  "3895d7bb42": "engine 2, learned clues for chart songs",
 };

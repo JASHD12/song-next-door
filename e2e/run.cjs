@@ -306,7 +306,7 @@ async function pageTests() {
     await ready(page);
     assert.equal(await houses(page).count(), 6);
     assert.equal(await page.getByRole("link", { name: "Other" }).count(), 0);
-    assert.deepEqual(await page.locator(".languages a > :last-child").allInnerTexts(), ["Hindi", "Tamil", "Punjabi", "Telugu", "Malayalam", "Urdu", "Bengali", "English", "Haryanvi", "Kannada", "Marathi"]);
+    assert.deepEqual(await page.locator(".languages a > :last-child").allInnerTexts(), ["Hindi", "Tamil", "Punjabi", "Telugu", "Malayalam", "Urdu", "Bengali", "Kannada", "Haryanvi", "Marathi", "English"]);
     const tamil = page.getByRole("link", { name: "தமிழ் Tamil", exact: true });
     await tamil.scrollIntoViewIfNeeded();
     const below = await page.evaluate(() => scrollY);
@@ -1495,7 +1495,7 @@ async function fullSongTests() {
 }
 
 /** Runs SQL in the local database and returns the rows. */
-const sql = (command) => JSON.parse(execFileSync(process.execPath, [...wrangler, "d1", "execute", "DB", "--local", "--persist-to", PLAIN.data, "--json", "--command", command], { cwd: root, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }))[0].results;
+const sql = (command, site = PLAIN) => JSON.parse(execFileSync(process.execPath, [...wrangler, "d1", "execute", "DB", "--local", "--persist-to", site.data, "--json", "--command", command], { cwd: root, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }))[0].results;
 const PAGES = [["/about", "About"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/nothing-here", "Page not found"]];
 /** A song that is only on the chart. Made up, by a singer whom the site knows */
 const CHART_SONG = 1999999999;
@@ -1892,14 +1892,14 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair"];
+const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, build, otherBuild, asBuilt, sleep,
   SIZES, SMALL_PHONE, PLAIN, FULL, BOTH, PAGES, TUM_HI_HO, KESARIYA, NOBODY, APPLE, LASTING, REASON,
   search, results, title, says, ready, houses, cards, dealt, places, unmoved, here, door, shows, songAt, songsHere,
   lookups, clips, hear, stop, board, covered, full, otherApps, panel, links, searches,
-  more, dock, upNext, cardOf, playable, openSong, agree, plays, inSight, coming, lineUp, hasVideo, videoOf, videoList,
+  sql, more, dock, upNext, cardOf, playable, openSong, agree, plays, inSight, coming, lineUp, hasVideo, videoOf, videoList,
   /** songs.json, and the address of each song's page by Apple's number */
   get file() { return file; },
   get songPages() { return songPages; },

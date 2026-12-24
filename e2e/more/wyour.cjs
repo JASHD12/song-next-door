@@ -302,4 +302,25 @@ module.exports = async (kit) => {
     await page.reload();
     await page.getByText("Your house is ready, but still empty.").waitFor();
   }, { sites: [FULL] });
+
+  await test("35bg", "deleting everything also forgets the last finds of the search box", async ({ page, base, tap }) => {
+    const box = kit.search(page);
+    await visit(page, base, { likes: kept(3) }, "/");
+    await ready(page);
+    await box.fill("kesariya");
+    await tap(kit.results(page).first());
+    await shows(page, "Kesariya");
+    await tap(box);
+    await page.locator(".before").getByText("Kesariya").waitFor();
+    await tap(page.locator(".yours"));
+    await shows(page, "Your songs");
+    await tap(page.getByRole("button", { name: "Delete everything on this device" }));
+    await tap(page.getByRole("button", { name: "Delete everything", exact: true }));
+    await waitFor(page, "Everything is deleted from this device.");
+    await tap(box);
+    await sleep(100);
+    assert.equal(await page.locator(".before").count(), 0);
+    await box.fill("kesariya");
+    await kit.results(page).first().waitFor(); // it still finds
+  }, { sizes: [SIZES[0]] });
 };
