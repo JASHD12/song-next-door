@@ -2,6 +2,7 @@
 
 Newest first. One line each: the date, the step, what you assumed or could not check, and why.
 
+- 2026-12-24, one title mended: "Tumhara Mera Milna Likha Toh Hoga Kahi (One Side Love)" ended in a garbled emoji. `tidy` in `display.py` now takes such letters away, and the site's data has the new title, version `cd06084581`. Nothing else in it changed. `make -C engine check` was not run, for the reason below.
 - 2026-12-24, charts by language: tried once with the real Apple from this machine: all 14 lists answered, with 36 to 60 songs, and every song had details and a genre that gives its language. The Kannada job saved 60 songs. Not checked: calls from Cloudflare's machines, how the lists change from day to day.
 - 2026-12-24, charts by language: the lists hold old songs too, for example Kannada songs of the 1980s. "Lately on Apple's chart" is still true, because it says when the song was on the chart, not when it came out.
 - 2026-12-24, charts by language: decided by the agent: a list with fewer than 20 usable songs counts as broken; one language in each of 14 hours, so a list that fails is a day older; the first five cards of a visit do not wait for the chart.

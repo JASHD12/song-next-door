@@ -2,7 +2,7 @@ from collections import Counter
 
 import pytest
 
-from nextsong.display import film, people, person, title
+from nextsong.display import film, people, person, tidy, title
 
 
 @pytest.mark.parametrize(
@@ -44,3 +44,11 @@ def test_people():
     written = people(Counter({"Pritam, Arijit Singh & Amitabh Bhattacharya": 5, "arijit singh": 1, "Vishal & Shekhar": 2}), {"kr$na": "KR$NA"})
     assert written["arijit singh"] == "Arijit Singh" and written["kr$na"] == "KR$NA"
     assert person("someone new", written) == "Someone New"
+
+
+def test_broken_emoji_go():
+    """Some shops send an emoji as a private letter and a stray Chinese one. No phone can show the first."""
+    raw = "Tumhara Mera Milna Likha Toh Hoga Kahi (One Side Love \ue05e\u6a17)"
+    assert title(raw) == "Tumhara Mera Milna Likha Toh Hoga Kahi (One Side Love)"
+    assert tidy("\uf8ff Music") == "Music"
+    assert tidy("\u6a17 \u0906\u0913") == "\u6a17 \u0906\u0913"  # real letters stay

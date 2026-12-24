@@ -338,8 +338,6 @@ Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in th
 ### 8.3 The jobs (`scheduled`)
 
 At 21:23 UTC, the Top 100 and the cleaning:
-
-
 1. Read the chart: `https://rss.marketingtools.apple.com/api/v2/in/music/most-played/100/songs.json`. The numbers are in `feed.results[].id`, as text, best first.
 2. Read the details of all of them in one call: `https://itunes.apple.com/lookup?id=<numbers>&country=IN`. Keep results with `kind` = `song`. Both calls send `User-Agent: song-next-door/1.0`: without one the chart answers 400, and Cloudflare sends none by itself.
 3. If either call fails, takes longer than 15 seconds, or gives fewer than 50 usable songs: keep yesterday's list and write one line to the log with the reason.

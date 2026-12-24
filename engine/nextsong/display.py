@@ -12,11 +12,13 @@ from .titles import _SOUNDTRACK, film_name, singers
 _FROM = re.compile(r"\s*[\(\[]\s*from\b[^\)\]]*[\)\]]?|\s+-\s+from\s+[\"“'].*$|\s+from\s+[\"“][^\"”]*[\"”]", re.I)
 _FEAT = re.compile(r"\s*[\(\[]\s*(?:feat|ft|featuring|with)\b\.?[^\)\]]*[\)\]]|\s+(?:feat|ft)\.\s.*$", re.I)
 _SOUND = re.compile(r"\s*[\(\[][^\)\]]*(?:soundtrack|original score)[^\)\]]*[\)\]]", re.I)
+_BROKEN = re.compile(r"\s*[\ue000-\uf8ff][\ue000-\uf8ff\u4e00-\u9fff]*")  # an emoji that a shop has garbled: no phone can show it
 _SMALL = {"and", "of", "the", "in", "on", "a", "se", "ka", "ki", "ke", "ko", "hi", "ho"}
 
 
 def tidy(text: str) -> str:
     text = unicodedata.normalize("NFC", html.unescape(html.unescape(text)))
+    text = _BROKEN.sub("", text)
     return re.sub(r"\s+", " ", text).strip(" \t-–—,;")
 
 
