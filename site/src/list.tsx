@@ -13,8 +13,7 @@ export function SongList({ page, list }: { page: Page; list: Extract<View, { at:
         <h1 id="title" tabIndex={-1}>{title}</h1>
         <p>{all === 1 ? "1 song" : `${all.toLocaleString("en-IN")} songs, ${order}`}</p>
       </div>
-      <PlayAll page={page} rows={rows} from={title} />
-      {seed && <Radio page={page} seed={seed} />}
+      <PlayAll page={page} rows={rows} from={title}>{seed && <Radio page={page} seed={seed} />}</PlayAll>
       <ol class="lines">
         {songs.map((song, i) => (
           <li key={song.id}>
