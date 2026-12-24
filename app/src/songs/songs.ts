@@ -94,6 +94,12 @@ function chartIn(answer: unknown): ChartSong[] | null {
   });
 }
 
+/** The last answer of /api/new, from the setting `chart`: when it came, and its songs in their order. null: there is none, or it is too old */
+export function lastChart(text: string | undefined, now: number): { at: number; songs: ChartSong[] } | null {
+  const { at, ...last } = (parsed(text) ?? {}) as { at?: unknown };
+  return typeof at === "number" && Math.abs(now - at) < CHART_OLD ? { at, songs: chartIn(last) ?? [] } : null;
+}
+
 export class PhoneSongs implements Songs {
   private list: Open | null = null;
   private opening: Promise<void> | null = null;
@@ -337,8 +343,8 @@ export class PhoneSongs implements Songs {
     const answer = this.load("/api/new", SMALL).then((text) => chartIn(parsed(text))).catch(() => null);
     let songs = await within(SOON, answer);
     if (!songs) {
-      const { at, ...last } = (parsed(this.needs.store.setting("chart")) ?? {}) as { at?: unknown };
-      if (typeof at === "number" && Math.abs(this.needs.now() - at) < CHART_OLD) await this.put(chartIn(last) ?? []);
+      const last = lastChart(this.needs.store.setting("chart"), this.needs.now());
+      if (last) await this.put(last.songs);
       songs = await answer;
     }
     if (!songs) return;

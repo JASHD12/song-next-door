@@ -99,9 +99,41 @@ export const SEARCH = {
 export const LIST = {
   /** Until the songs are open, and for a list that we do not have */
   title: "Songs",
-  count: (count: number) => (count === 1 ? "1 song" : `${count.toLocaleString("en-IN")} songs, best known first`),
+  /** order: what the list says about its order, if it is another one */
+  count: (count: number, order = "best known first") => (count === 1 ? "1 song" : `${count.toLocaleString("en-IN")} songs, ${order}`),
   none: "We don't have songs for this.",
   search: "Search for something else",
+} as const;
+
+// ===== finding more: src/find/. The decades, the chart, songs that fit a playlist, singers and films that belong together =====
+
+export const FIND = {
+  back: "Go back in time",
+  decade: (decade: number) => `${decade}s`,
+  /** The same as the title of its list */
+  songsOf: (language: string, decade: number) => `${language} songs of the ${decade}s`,
+
+  chart: "Lately on Apple's India chart",
+  /** For the screen reader, in place of "All" */
+  allOnChart: "All songs that were lately on Apple's India chart",
+  noChart: "We have no songs from Apple's India chart right now.",
+  /** While we have no newer one */
+  chartOf: (day: string) => `As it was on ${day}`,
+
+  fits: "Songs that fit this playlist",
+  begin: "Songs to begin with",
+  looking: "Looking for songs that fit…",
+  others: "Five others",
+  noMore: "That is all we know for this playlist.",
+  add: "Add",
+  /** For the screen reader */
+  addThis: (title: string) => `Add ${title}`,
+  added: (title: string) => `${title} is in the playlist now.`,
+  failed: "That did not work. Perhaps the phone is full.",
+
+  singers: "Singers next door",
+  films: "Films next door",
+  albums: "Films and albums next door",
 } as const;
 
 // ===== song: src/pages/song.tsx, src/parts/card.tsx =====
