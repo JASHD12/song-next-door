@@ -2,6 +2,7 @@
 import type { Page, View } from "./page.ts";
 import { PlayAll } from "./play-all.tsx";
 import { Radio } from "./radio.tsx";
+import { Related } from "./related.tsx";
 import { SongLine } from "./song.tsx";
 
 export function SongList({ page, list }: { page: Page; list: Extract<View, { at: "list" }> }) {
@@ -25,6 +26,7 @@ export function SongList({ page, list }: { page: Page; list: Extract<View, { at:
         ))}
       </ol>
       {songs.length < all && <button type="button" class="more" onClick={() => page.longer()}>More songs</button>}
+      {page.lib && seed && "singer" in seed && <Related page={page} lib={page.lib} singer={seed.singer} />}
     </section>
   );
 }
