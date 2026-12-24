@@ -30,6 +30,13 @@ export interface Playlist { id: number; name: string; /** Milliseconds */ made: 
 export type Setting = "welcome" | "languages" | "usual_app" | "visit" | "list" | "chart" | "send" | "send_plays" | "question" | "save_data" | "player";
 
 export interface Store extends Watched {
+  /**
+   * Only when the library could not be opened as it was. Home says so at its top, with <StoreTrouble /> of src/store/trouble.tsx.
+   * "broken": the file was damaged. It is kept under another name, and an empty library has begun.
+   * "newer": a newer version of the app wrote it. "closed": the phone did not let us open it, perhaps it is full.
+   * In these two cases the file is as it was, and nothing that happens in this run is kept
+   */
+  readonly trouble?: "broken" | "newer" | "closed" | undefined;
   /** These two answer at once, from memory: rows and cards are drawn with them */
   isLiked(key: Key): boolean;
   setting(name: Setting): string | undefined;
