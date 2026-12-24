@@ -150,7 +150,7 @@ module.exports = async (kit) => {
       const { x, y, width: wide, height: high } = await upNext(page).boundingBox();
       assert(x >= 0 && y >= 0 && x + wide <= width && y + high <= height && high >= 150, `"Up next" at ${width} by ${height}: ${wide} by ${high} pixels at ${x}, ${y}`);
     }
-    await fine(page, "the choices of the timer");
+    await fine({ page, size }, "the choices of the timer");
     await tap(button(upNext(page), "End of this song"));
     await tap(button(upNext(page), "Close"));
     await page.evaluate(() => window.tube.end());
@@ -160,7 +160,7 @@ module.exports = async (kit) => {
       await sleep(100);
       await inSight(page, `the last words of the timer, ${width} by ${height}`);
     }
-    await fine(page, "the last words of the timer");
+    await fine({ page, size }, "the last words of the timer");
     if (size.width < 600) await tap(button(dock(page), "Smaller"));
     await inSight(page, "the last words of the timer, small");
     assert.equal(await dock(page).getByRole("link", { name: "YouTube", exact: true }).count(), 1);
