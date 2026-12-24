@@ -138,6 +138,8 @@ export interface Visit extends Watched {
   home(): Promise<Card[]>;
   /** Any tap in the app keeps the visit alive */
   tap(): void;
+  /** For "Clear history": the visit ends, and its songs are forgotten, also the stored ones. Home has no "Next after …" until the next song */
+  forget(): void;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
