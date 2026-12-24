@@ -5,7 +5,7 @@ import { myPage } from "./address.ts";
 import { decoded, FITS, type Found, match, readSongs } from "./bring.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, saved } from "./mine.ts";
-import { listName } from "./own-list.tsx";
+import { listName } from "./add-to-list.tsx";
 import type { Page, Shown } from "./page.ts";
 import { SongLine } from "./song.tsx";
 

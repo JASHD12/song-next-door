@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from collections import Counter
 from pathlib import Path
 
@@ -11,6 +10,7 @@ import numpy as np
 from . import language as lang
 from .apple import CERTAIN, Matcher, same_film
 from .choose import known
+from .lines import json_lines
 from .score import Plays, Settings, listeners_per_song, normal, pairs
 from .search import fold
 from .site import merge
@@ -21,7 +21,7 @@ LEAST = 5  # songs with fewer listeners are not looked up
 
 
 def match(plays: Plays, facts: list[dict], tracks: list[dict], same: dict[str, str], released: Released, log=print) -> tuple[Plays, list[dict]]:
-    """Adds apple, year, explicit and sure_language to the facts. Songs with the same Apple number become one song."""
+    """Adds apple, year, explicit, sure_language and own_film to the facts. Songs with the same Apple number become one song."""
     s = Settings(least=1)
     near = normal(pairs(plays, s)[0], listeners_per_song(plays), s)
     language = lang.guess(facts, near, known())
@@ -39,6 +39,8 @@ def match(plays: Plays, facts: list[dict], tracks: list[dict], same: dict[str, s
     into = np.arange(len(facts))
     for i, hit in found.items():
         into[i] = first.setdefault(hit["id"], i)
+    for f in facts:  # what listeners' files say, for learned.py: nothing from Apple may go into the learning
+        f["own_film"] = (f["film"], f["film_sure"] and fold(f["film"]) not in albums)
     for i, hit in found.items():
         if into[i] == i:
             facts[i] |= {
@@ -82,5 +84,4 @@ def sure_languages(facts: list[dict], *lists: str) -> dict[int, str]:
 
 
 def read_tracks(file: Path) -> list[dict]:
-    rows = (json.loads(x) for x in file.read_text(encoding="utf8").splitlines())
-    return [r for r in rows if "done" not in r]
+    return [r for r in json_lines(file) if "done" not in r]

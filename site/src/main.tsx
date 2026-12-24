@@ -1,5 +1,7 @@
 import { hydrate } from "preact";
+import { asked } from "./address.ts";
 import { App } from "./app.tsx";
+import { ownPages } from "./later.tsx";
 import { Page } from "./page.ts";
 
 // The page was drawn while the site was built. What it was drawn from stands in it, so that it can go on from there.
@@ -10,4 +12,6 @@ if (root && ready) {
   addEventListener("popstate", () => page.step());
   hydrate(<App page={page} />, root);
   void page.load();
+  const what = asked(location); // the file of the visitor's own pages comes side by side with the songs
+  if (what && ("my" in what || "shared" in what)) ownPages().catch(() => { /* the page itself asks again, and says so */ });
 }

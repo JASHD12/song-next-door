@@ -1,8 +1,8 @@
 // The sheet with other apps for a full song. It never shows a cover or a clip: Apple's may not promote another service.
 import { useState } from "preact/hooks";
+import { AddToList } from "./add-to-list.tsx";
 import { appLinks } from "./apps.ts";
 import { LikedSong } from "./liked-song.tsx";
-import { AddToList } from "./own-list.tsx";
 import type { Page, Shown } from "./page.ts";
 import { Radio } from "./radio.tsx";
 import { Sheet } from "./sheet.tsx";
