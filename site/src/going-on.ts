@@ -165,8 +165,6 @@ export class Keeping {
   /** After every change of the page. */
   look(queue: Queue, visit: readonly number[]): void {
     this.now = { queue, visit: visit.slice(-NEWEST) };
-    // Without a yes the record holds nothing, also when it held something before "Delete everything". After a yes all of it is new.
-    if (this.own.mine.may !== "yes") [this.kept, this.text] = [{ queue: EMPTY, visit: [] }, ""];
     // Even if this queue is closed again before we write: the one of before is over.
     if (queue !== EMPTY && this.kept.queue === EMPTY) this.kept = { ...this.kept, queue: null };
     if (this.timer === undefined && this.may && this.changed.length) this.timer = setTimeout(() => this.write(), PAUSE);
