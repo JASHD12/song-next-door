@@ -145,6 +145,8 @@ export interface Switches extends Watched {
 export interface Clips extends Watched {
   /** Apple's link, cover and clip of the song with this Apple number. Nothing while clips are switched off */
   track(id: number): Track | undefined;
+  /** Apple has answered about this song, or could not be reached. Without a track then, nothing will come, and its room on the page goes. false: the room is kept free */
+  answered(id: number): boolean;
   /** Only the page in sight calls it */
   want(ids: number[]): void;
   /** Apple number of the song whose clip was started, or 0 */
