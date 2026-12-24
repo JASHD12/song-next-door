@@ -4,6 +4,8 @@ Prepared 23 December 2026. This file is complete on its own. If anything you wer
 
 **Status.** Everything is built and tested on one computer: the data, the engine, the page, the server, the report and the launch checks. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip. The website is not online: there is no Cloudflare account or web address yet. **Next, the owner follows `docs/OWNER.md`.** An agent is needed only for changes, for fresh data, or if something goes wrong at launch.
 
+**New on 24 December 2026.** The owner wants better picks with the help of ML, still free. The plan, with its open steps, is `docs/ML-PLAN.md`. None of it is built. The launch does not wait for it.
+
 **Start here:** read this file and `AGENTS.md`, then run the two commands in section 4.
 
 ---
@@ -59,12 +61,19 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 | Decided. Do not reopen | You choose | Ask the owner first |
 |---|---|---|
 | The name, the one-line description, free, no adverts | Layout, colours and wording, within sections 2 and 7 | Spending any money |
-| The engine, the data, search and ranking (section 6) | How you split files and components | Putting anything online, or making a repo public |
+| The engine, the data, search and ranking (section 6), except for the steps of `docs/ML-PLAN.md` | How you split files and components | Putting anything online, or making a repo public |
 | Preact, Vite, TypeScript, one Cloudflare Worker with D1 | Extra tests | Writing to anyone |
 | Apple for clips and covers | Order of work inside a step | Any new outside service or library that runs in the visitor's browser |
 | No login, no cookies | | Changing anything in section 2 |
 
 **Do not build:** accounts, playlists, full-song playback, a player that runs on by itself, a phone app, an admin page, comments, chat, or anything with AI-written text.
+
+**Decided by the owner on 24 December 2026**
+1. The site stays a free song finder. Listeners pay ₹0, and full songs play in the free apps they already have. No own player, no paid plan.
+2. A memory of the listener's taste is allowed, but only on their own phone: off until they turn it on, never sent to us, deleted with one tap.
+3. A language model may label the 12,000 songs once with moods and occasions, for ₹3,000 at most. People check 200 songs first. It writes no text for the site.
+
+Decision 2 changes two places of this file, once step 4 of the plan is built: "A reload forgets them" in 7.3 and the privacy text in 7.8. "Ten for today" in that step is a set of cards, not a playlist. Section 2 stays whole.
 
 If this file is silent or contradicts itself, take the cautious reading, write your assumption in `docs/NOTES.md`, and go on. Ask the owner only about the right-hand column.
 
@@ -89,6 +98,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | Path | What it is | State |
 |---|---|---|
 | `engine/` | The song engine in Python: fetch, clean, match, learn, test, export | Final |
+| `engine/studies/` | Three small tests behind `docs/ML-PLAN.md`. They read only the website's files, so they run without `data/` | Add to it |
 | `data/` | Cleaned listening data and Apple song numbers | Final. Not public |
 | `site/public/data/` | What the website reads. Written by the engine | Final. Never edit by hand |
 | `check/*.json` | Fixed examples: typed text → songs, visits → picks | Final. Never edit by hand |
@@ -110,12 +120,13 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `e2e/run.cjs`, `fake-apple.cjs` | Browser tests with a pretend Apple | Built. Add a test for every new behaviour |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is made up |
 | `docs/RESULTS.md`, `results.json` | Measured numbers and how to repeat them | Final |
+| `docs/ML-PLAN.md` | The plan for better picks with ML: steps, gates, which data may train a model | Open. Write each result into its table |
 | `docs/SOURCES.md` | Every outside fact, with its link | Add to it |
 | `docs/OWNER.md` | What only the owner does | Keep it correct |
 | `docs/TASTE-TEST.md` | A sheet on which people judge the picks. Made by the engine | Not your job |
 | `docs/NOTES.md` | Your own notes: assumptions, things not checked | Yours |
 
-"Final" means: change it only for a real bug, with a test that fails first. If you change `engine/`, export again with `make -C engine site`.
+"Final" means: change it only for a real bug, with a test that fails first, or for a step of `docs/ML-PLAN.md`, whose section 3 names the files it may change. If you change `engine/`, export again with `make -C engine site`.
 
 `npm run dev` builds the site and starts it with a local database at http://localhost:8787. Wrangler prints an advert for a tool called `cf`; ignore it.
 
@@ -334,7 +345,7 @@ Put the sums in one function without network or files, and test it with made-up 
 
 ## 9. Steps
 
-**All seven steps are built** (23 December 2026). The list stays here because it says what each part must do and which test proves it. For a change, work the same way.
+**All seven steps are built** (23 December 2026). The list stays here because it says what each part must do and which test proves it. For a change, work the same way. The next steps are in `docs/ML-PLAN.md`.
 
 One step at a time. After each: run `npm run check`, commit locally, and write the owner three lines: what works now, what you did not check, what comes next. If nobody reads along, collect them in `docs/NOTES.md`.
 
@@ -390,3 +401,4 @@ The test already there also fails on any call to an unknown address, any error i
 - If people like the picks. The test used past listening. The owner's taste test (`docs/OWNER.md`) comes before launch, the live comparison after.
 - If Apple answers Cloudflare's machines (8.3).
 - Apple's own view of this use. We read the rules; nobody here is a lawyer.
+- The gains in `docs/ML-PLAN.md`. They were measured on the shipped lists, not on `data/`, and not with listeners.
