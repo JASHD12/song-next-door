@@ -7,7 +7,7 @@ import { inTurns, readLink } from "./list-link.ts";
 import { MOST, type Own, rowsOf, saved } from "./mine.ts";
 import { listName } from "./own-list.tsx";
 import type { Page } from "./page.ts";
-import { PlayAll } from "./play-all.tsx";
+import { Plate, PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, SongLine } from "./song.tsx";
 import { COLOURS } from "./wall.ts";
@@ -99,12 +99,12 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
       </div>
       {songs.length > 0 ? (
         <>
-          <PlayAll page={page} rows={songs.map((song) => song.row)} />
+          <PlayAll page={page} rows={songs.map((song) => song.row)} from={name} />
           <ol class="lines">
             {songs.map((song, i) => (
               <li key={song.id}>
                 <a class="line" {...page.link(song.page)}>
-                  <span class={`number wall c${song.colour}`} aria-hidden="true">{i + 1}</span>
+                  <Plate page={page} song={song} n={i + 1} />
                   <span>
                     <SongLine facts={song.facts} />
                     {mixed && (both.has(song.row) || !theirs.has(song.row)) && <span class="why">{both.has(song.row) ? "In both" : "From your likes"}</span>}

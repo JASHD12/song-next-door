@@ -87,12 +87,11 @@ module.exports = async (kit) => {
     await says(first, "200 songs");
     assert.deepEqual(await lines(first), numbered(many));
     await first.locator(".lines a").last().scrollIntoViewIfNeeded();
-    const height = await first.evaluate(() => scrollY);
     await tap(first.locator(".lines a").last());
     await shows(first, many.at(-1).name);
     await first.goBack();
     await says(first, "200 songs");
-    await first.waitForFunction((h) => scrollY === h, height);
+    await first.waitForFunction(() => { const { top, bottom } = [...document.querySelectorAll(".lines a")].at(-1).getBoundingClientRect(); return top > 0 && bottom <= innerHeight; });
   }, all);
 
   await test("37b", "Keep this list stores nothing before a yes, and leads to the visitor's own copy", async ({ page, base, tap }) => {

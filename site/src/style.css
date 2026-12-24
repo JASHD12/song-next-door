@@ -603,7 +603,7 @@ kbd { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; 
 .paste > * + * { margin-top: .75rem; }
 .paste [role="alert"] { font-weight: 600; }
 .paste textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .75rem; resize: vertical; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--ink); border-radius: .25rem; }
-.paste textarea::placeholder { color: var(--quiet); opacity: 1; }
+.paste ::placeholder { color: var(--quiet); opacity: 1; }
 .small-print { color: var(--quiet); font-size: .9rem; }
 .bring section > h2 { padding-block: .9rem .5rem; }
 .every { margin: 0 var(--pad) .75rem; }
