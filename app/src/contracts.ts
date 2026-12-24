@@ -86,9 +86,13 @@ export interface Store extends Watched {
 export interface Disk {
   /** null: there is no such file */
   read(path: string): Promise<string | null>;
+  /** Makes the folders on the way */
   write(path: string, text: string): Promise<void>;
+  /** Only files. What was at the new place is gone */
   move(from: string, to: string): Promise<void>;
+  /** A file, or a folder with everything in it. Nothing happens if there is none */
   remove(path: string): Promise<void>;
+  /** The names of the files and folders right in this folder, without the way to them. None if there is no such folder */
   list(folder: string): Promise<string[]>;
 }
 
