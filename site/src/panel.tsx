@@ -22,6 +22,9 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>
           <p id="searches" class="hint">Each app opens with a search for this song.</p>
+          {page.listening?.row === song.row && (
+            <button type="button" class="close" aria-disabled={page.saidWrong(song)} onClick={() => page.wrongVideo(song)}>{page.saidWrong(song) ? "Thank you. We will check this video." : "Wrong video?"}</button>
+          )}
           <button type="button" class="close" onClick={close}>Close</button>
         </>
       )}

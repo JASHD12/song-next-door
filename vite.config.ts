@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import preact from "@preact/preset-vite";
 import { defineConfig, loadEnv } from "vite";
@@ -33,6 +33,11 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       rolldownOptions: { input: ["index", "about", "privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, songPages(site, choices.address)],
+    plugins: [preact(), {
+      name: "owner's choices",
+      transformIndexHtml: (html: string) => fill(html, choices),
+      // Without full songs the list of videos stays at home, whatever its age.
+      writeBundle: ({ dir }) => { if (!full && dir) rmSync(path.join(dir, "data/videos.json"), { force: true }); },
+    }, songPages(site, choices.address)],
   };
 });
