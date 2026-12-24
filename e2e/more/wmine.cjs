@@ -22,6 +22,7 @@ module.exports = async (kit) => {
 
   await test(35, "a like counts at once, is kept only after a yes, shows on its card and on its page, and can be taken back", async ({ page, tap, base, size }) => {
     await openPage(page, base);
+    await kit.covered(page); // what Apple's answer may move is a matter for test 11b
     const before = await places(page);
     assert.equal(await question(page).count(), 0);
     const [here, next] = await songsHere(page);
