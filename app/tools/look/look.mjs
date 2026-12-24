@@ -73,7 +73,7 @@ function copyApp() {
   cpSync(here, path.join(app, "look"), { recursive: true });
   writeFileSync(path.join(app, "metro.config.js"), `const path = require("node:path");
 const config = require("./metro.phone.js");
-const FILES = { "look-native": "react-native.js", "expo-sqlite": "sqlite.js", "expo-file-system": "files.js", "expo-sharing": "files.js", "expo-status-bar": "frame.js", "../start.ts": "start.js", "expo-router/testing-library": "start.js" };
+const FILES = { "look-native": "react-native.js", "expo-sqlite": "sqlite.js", "expo-file-system": "files.js", "expo-sharing": "files.js", "expo-status-bar": "frame.js", "expo-constants": "frame.js", "../start.ts": "start.js", "expo-router/testing-library": "start.js" };
 config.resolver.resolveRequest = (context, name, platform) => {
   const file = (context.originModulePath.startsWith(path.join(__dirname, "src")) && FILES[name]) || (name === "./SafeAreaProvider" && "frame.js");
   return file ? { type: "sourceFile", filePath: path.join(__dirname, "look", file) } : context.resolveRequest(context, name, platform);

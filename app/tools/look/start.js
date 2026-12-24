@@ -29,6 +29,11 @@ async function fill(store) {
 export async function makeApp() {
   const app = (look.app = await real());
   if (look.library !== "new" && app.store.setting("welcome") !== "done") await fill(app.store);
+  // The player closes itself while there is nothing to play
+  if (look.library === "few" && location.pathname === "/player" && app.player.on) {
+    await app.artists.open();
+    app.player.play(app.artists.songs.map(({ id }) => `o:${id}`), app.artists.songs[1] && `o:${app.artists.songs[1].id}`);
+  }
   // A visit, so that Home has its next songs. A song's own page begins one by itself
   const open = () => {
     if (!app.songs.lib) return;
