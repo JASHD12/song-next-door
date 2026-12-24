@@ -73,7 +73,7 @@ function copyApp() {
   cpSync(here, path.join(app, "look"), { recursive: true });
   writeFileSync(path.join(app, "metro.config.js"), `const path = require("node:path");
 const config = require("./metro.phone.js");
-const FILES = { "react-native": "react-native.js", "expo-sqlite": "sqlite.js", "expo-file-system": "files.js", "expo-sharing": "files.js", "expo-status-bar": "frame.js", "../start.ts": "start.js", "expo-router/testing-library": "start.js" };
+const FILES = { "look-native": "react-native.js", "expo-sqlite": "sqlite.js", "expo-file-system": "files.js", "expo-sharing": "files.js", "expo-status-bar": "frame.js", "../start.ts": "start.js", "expo-router/testing-library": "start.js" };
 config.resolver.resolveRequest = (context, name, platform) => {
   const file = (context.originModulePath.startsWith(path.join(__dirname, "src")) && FILES[name]) || (name === "./SafeAreaProvider" && "frame.js");
   return file ? { type: "sourceFile", filePath: path.join(__dirname, "look", file) } : context.resolveRequest(context, name, platform);
@@ -81,6 +81,11 @@ config.resolver.resolveRequest = (context, name, platform) => {
 module.exports = config;
 `);
   waiting();
+  // Expo's compiler leads "react-native" straight to react-native-web. A name that it does not know leads to our file
+  for (const file of readdirSync(path.join(app, "src"), { recursive: true }).filter((name) => /\.tsx?$/.test(name))) {
+    const code = readFileSync(path.join(app, "src", file), "utf8");
+    if (code.includes('from "react-native"')) writeFileSync(path.join(app, "src", file), code.replaceAll('from "react-native"', 'from "look-native"'));
+  }
   const files = path.join(app, "public/look");
   rmSync(path.join(app, "public"), { recursive: true, force: true });
   rmSync(path.join(place, "copy/site/public"), { recursive: true, force: true });

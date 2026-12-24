@@ -25,7 +25,7 @@ async function step(page, words) {
     const there = (exact) => page.getByLabel(name, { exact }).or(page.getByPlaceholder(name, { exact })).or(page.getByText(name, { exact })).filter({ visible: true }).last();
     const it = (await there(true).count()) ? there(true) : there(false);
     if (typed === undefined) await it.click({ timeout: 4000 });
-    else await it.fill(typed, { timeout: 4000 });
+    else await page.getByLabel(name).or(page.getByPlaceholder(name)).and(page.locator("input, textarea")).filter({ visible: true }).last().fill(typed, { timeout: 4000 });
   }
   await page.waitForTimeout(450);
 }
@@ -36,11 +36,12 @@ async function faults(page) {
     const all = [];
     const name = (it) => (it.getAttribute("aria-label") ?? it.textContent ?? "").slice(0, 40);
     const inSight = (it) => { const { width, height } = it.getBoundingClientRect(); return width > 0 && height > 0 && !it.closest("[aria-hidden=true], [inert]") && it.checkVisibility({ visibilityProperty: true }); };
+    const sideways = (it) => { for (let box = it.parentElement; box; box = box.parentElement) if (box.scrollWidth > box.clientWidth && /auto|scroll/.test(getComputedStyle(box).overflowX)) return true; return false; };
     for (const it of document.querySelectorAll("#root ~ div:not(#look) *, #root *")) {
       if (!inSight(it)) continue;
       const { width, height, left, right } = it.getBoundingClientRect();
       if (it.matches("a, button, input, textarea, [role=button], [role=link], [role=switch], [role=checkbox], [role=radio], [role=tab], [role=slider]") && (width < 47.5 || height < 47.5)) all.push(`${Math.round(width)} by ${Math.round(height)}, under 48: ${name(it)}`);
-      if (it.childElementCount === 0 && it.textContent && (right > innerWidth + 1 || left < -1) && !it.closest("[data-sideways]")) all.push(`stands out over the side: ${name(it)}`);
+      if (it.childElementCount === 0 && it.textContent && (right > innerWidth + 1 || left < -1) && !sideways(it)) all.push(`stands out over the side: ${name(it)}`);
     }
     return all;
   });
