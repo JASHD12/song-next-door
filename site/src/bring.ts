@@ -78,7 +78,7 @@ const TIME = /[\s,;|·([–—-]*\b\d{1,2}(?::\d{2}){1,2}\b[\s)\]]*$/;
 
 function fromLine(line: string): Asked | null {
   const text = line.replace(/^#EXTINF:[^,]*,/, "").replace(/\bhttps?:\/\/\S+/g, "").replace(TIME, "")
-    .replace(/^\s*(?:[-*•·▪►–]\s+)?(?:\d{1,4}\s*[.)\]:]\s*(?!\d)|\d{1,4}\s+[-–]\s+)?/, "").trim();
+    .replace(/^\s*(?:[-*•·▪►–]\s+)?(?:\d{1,4}\s*[.)\]:]\s*(?!\d)|\d{1,4}\s+[-–]\s+(?=.*\s[-–—|]\s))?/, "").trim();
   if (/^"(?:[^"]|"")*"\s*[,;\t]/.test(text)) return songOf(cells(text, /^"(?:[^"]|"")*"\s*(.)/.exec(text)?.[1] ?? ",", 1)[0] ?? []);
   let parts = text.split(BETWEEN).filter((part) => part.trim());
   if (parts.length < 2) parts = /^(.+)\s+by\s+(.+)$/i.exec(text)?.slice(1) ?? [text];
@@ -113,10 +113,10 @@ export function readSongs(text: string): Asked[] {
 
 /** Words that tell a version from the original. Two songs with different ones are never taken for the same */
 const VERSIONS: [RegExp, string][] = [
-  [/^(re)?mix(es|ed)?$|^(flip|bootleg|mashup|dj|edit|medley|jhankar|trap|edm|club|house|dance|lounge|afrobeat)$/, "remix"],
+  [/remix|mashup|^mix(es|ed)?$|^(flip|bootleg|dj|edit|medley|jhankar|trap|edm|club|house|dance|lounge|afrobeat)$/, "remix"],
   [/^(cover|covers|rendition|tribute|recreated|recreation|rebirth|revival|revisited|trending)$/, "cover"],
   [/^(live|concert|unplugged|acoustic|session|sessions|cokestudio|encore|stripped)$/, "live"],
-  [/^(lofi|slowed|reverb|sped|nightcore|8d|chill)$/, "lofi"],
+  [/lofi|^(slowed|reverb|sped|nightcore|8d|chill)$/, "lofi"],
   [/^(instrumental|karaoke|bgm|theme|score|flute|piano|guitar|violin|sitar|veena|saxophone|interlude|intro|outro)$/, "instrumental"],
   [/^(reprise|reprised)$/, "reprise"], [/^female$/, "female"], [/^male$/, "male"], [/^duet$/, "duet"], [/^sad$/, "sad"], [/^happy$/, "happy"],
   [/^(i{2,3}|iv|vi{0,3})$/, "a later part"],
@@ -151,7 +151,13 @@ function alike(a: string, b: string): number {
 }
 const digits = (text: string) => text.replace(/\D+/g, " ").trim();
 /** Spelled in another way, or with a slip of the finger. Numbers must be the same: "Part 1" is not "Part 2" */
-const near = (a: string, b: string): boolean => a === b || (Math.min(a.length, b.length) > 5 && digits(a) === digits(b) && (alike(a, b) >= 0.75 || (bones(a) === bones(b) && alike(a, b) >= 0.6)));
+const near = (a: string, b: string): boolean => {
+  if (a === b) return true;
+  const short = Math.min(a.length, b.length);
+  return short > 3 && digits(a) === digits(b) && (steps(a, b) <= slips(short) || (short > 5 && alike(a, b) >= (bones(a) === bones(b) ? 0.6 : 0.75)));
+};
+/** So many slips we forgive in a word with so many letters */
+const slips = (letters: number): number => Math.max(1, Math.min(3, Math.floor(letters / 5)));
 
 /** What stands behind the title itself: "(From …)", "- Remix" */
 const behind = (title: string): string => {
@@ -172,8 +178,11 @@ const firstName = (name: string, names: string[]): boolean => { const own = fold
 /** How well a song of ours fits. sure: nothing speaks against it */
 interface Fit { row: number; sure: boolean; exact: boolean; film: boolean; score: number }
 
-/** Compares one song of ours with what is asked for. title: the part that is taken for its title. others: the other parts. first: it is where a title stands mostly */
-function compare(lib: Library, row: number, title: string, others: string[], first: boolean): Fit | null {
+/** One way to read a line. title: what is taken for the title. others: the rest. at: it stands "first", as titles mostly do, or "later", or there is no sign between the two and it is only a "guess" */
+interface Way { title: string; others: string[]; at: "first" | "later" | "guess" }
+
+/** Compares one song of ours with what is asked for */
+function compare(lib: Library, row: number, { title, others, at }: Way): Fit | null {
   const song = lib.shop.song(row);
   const [mine, theirs] = [lib.shop.base(row), baseTitle(title)];
   const exact = mine === theirs;
@@ -197,51 +206,80 @@ function compare(lib: Library, row: number, title: string, others: string[], fir
     singers = all.filter((name) => firstName(name, names));
     if (others.some((text) => unknown(text).length)) singers = []; // a first name is not enough beside somebody else's
   }
-  const strangers = others.filter((text) => unknown(text).length && !rest(text).some((word) => !unknown(text).includes(word)) && unknown(text).length === wordsOf(text).filter((word) => !IDLE.test(word)).length);
+  /** Parts of the line in which nothing fits */
+  const strangers = others.filter((text) => {
+    const says = wordsOf(text).filter((word) => !IDLE.test(word)).length;
+    return says > 0 && unknown(text).length === says;
+  });
   // "Satya | Punya Paap | Divine" asks for the song Satya, and not for the title song of that album.
-  if (!first && strangers.length) return null;
+  if (at !== "first" && strangers.length) return null;
+  // "Tu Kahan Hai Shreya Ghoshal" is not her song "Tu".
+  if (at === "guess" && others.some((text) => unknown(text).length)) return null;
 
   const [asks, has] = [versionOf([title.slice(0, title.length - extra.length), extra, ...others].flatMap(rest)), versionOf(rest(song.title))];
   const language = `in ${(lib.file.languages[song.language] ?? "").toLowerCase()}`;
   // Our own song may be the version in another language: then its film says so, and somebody who does not ask for it means the original.
-  if (!film) for (const version of versionOf(wordsOf(place))) has.add(version);
+  if (!film) for (const version of versionOf(wordsOf(place))) if (/^in |^(remix|cover|live|lofi)$/.test(version)) has.add(version);
   const other = [...asks].some((version) => version !== language && !has.has(version)) || [...has].some((version) => !asks.has(version));
   // Words behind the title that nobody can explain: "Rang (Holi Special)"
   const own = new Set(wordsOf(`${song.title} ${place}`).map(fold));
   const strange = unknown(extra).some((word) => !own.has(fold(word))) || unknown(behind(song.title)).some((word) => !words.has(fold(word)));
 
   const someoneElse = !singers.length && strangers.length > 0;
-  const close = exact || steps(mine, theirs) <= Math.min(3, Math.floor(mine.length / 5));
+  // A title with a slip in it is only sure if nothing else in the line is unknown.
+  const letters = Math.min(mine.length, theirs.length);
+  const close = exact || (letters > 4 && !strangers.length && steps(mine, theirs) <= slips(letters));
   const sure = close && !other && !strange && (singers.length > 0 || (film && !someoneElse));
   const score = (exact ? 1 : alike(mine, theirs)) + (singers.length ? 1 : 0) + (film ? 0.5 : 0) - (other ? 0.4 : 0) - (strange ? 0.2 : 0);
   // A song that is only spelled alike and is by somebody else is another song.
   return !exact && !singers.length && !film && someoneElse ? null : { row, sure, exact, film, score };
 }
 
-/** Our songs by the letters and by the frame of their titles */
-interface Titles { base: Map<string, number[]>; frame: Map<string, number[]> }
-const put = (map: Map<string, number[]>, key: string, row: number) => { const rows = map.get(key); if (rows) rows.push(row); else map.set(key, [row]); };
+/** Our songs by the letters of their titles, by the frame of those, and by what is left without any one of the letters */
+interface Titles { base: Map<string, number[]>; frame: Map<string, number[]>; less: Map<string, number[]> }
+const put = (map: Map<string, number[]>, key: string, row: number) => {
+  const rows = map.get(key);
+  if (!rows) map.set(key, [row]);
+  else if (rows.at(-1) !== row) rows.push(row);
+};
+const oneLess = (key: string): string[] => (key.length > 4 ? Array.from(key, (_, i) => key.slice(0, i) + key.slice(i + 1)) : []);
+
+function* waysOf({ title, singer = "", film = "", loose }: Asked): Generator<Way> {
+  const parts = [title, singer, film].filter(Boolean);
+  for (const [i, part] of (loose ? parts : [title]).entries()) {
+    const [others, at] = [parts.filter((_, k) => k !== i), i ? "later" : "first"] as const;
+    yield { title: part, others, at };
+    // "Kesariya Lofi Flip": the title ends before one of the words for a version.
+    const words = part.split(" ");
+    for (let k = 1, found = 0; k < words.length && found < 3; k++) {
+      if (!versionOf(wordsOf(words[k] ?? "")).size) continue;
+      yield { title: `${words.slice(0, k).join(" ")} - ${words.slice(k).join(" ")}`, others, at };
+      found++;
+    }
+  }
+  if (!loose) return;
+  // A dash or a comma may have been a part of the title itself.
+  if (parts.length > 1) return yield { title: parts.join(" "), others: [], at: "first" };
+  // "Tum Hi Ho Arijit Singh"
+  const words = title.split(" ");
+  for (let k = 1; k < Math.min(words.length, 10); k++) {
+    const [left, right] = [words.slice(0, k).join(" "), words.slice(k).join(" ")];
+    yield { title: left, others: [right], at: "guess" };
+    yield { title: right, others: [left], at: "guess" };
+  }
+}
 
 function find(lib: Library, titles: Titles, asked: Asked): Found {
-  const parts = [asked.title, asked.singer ?? "", asked.film ?? ""].filter(Boolean);
-  // In a line any part may be the title. And a dash or a comma may have been a part of the title itself.
-  const ways: [title: string, others: string[]][] = (asked.loose ? parts : parts.slice(0, 1)).map((title, i) => [title, parts.filter((_, k) => k !== i)]);
-  if (asked.loose && parts.length > 1) ways.push([parts.join(" "), []]);
-
   const fits = new Map<number, Fit>();
-  const look = (title: string, others: string[], rows: number[]) => {
-    for (const row of rows) {
-      const fit = compare(lib, row, title, others, title === asked.title || !others.length);
+  for (const way of waysOf(asked)) {
+    const key = baseTitle(way.title);
+    const less = oneLess(key);
+    const rows = [titles.base.get(key), titles.frame.get(bones(key)), titles.less.get(key), ...less.flatMap((k) => [titles.base.get(k), titles.less.get(k)])];
+    for (const row of new Set(rows.flatMap((some) => some ?? []))) {
+      const fit = compare(lib, row, way);
       if (fit && fit.score > (fits.get(row)?.score ?? 0)) fits.set(row, fit);
     }
-  };
-  for (const [title, others] of ways) {
-    const key = baseTitle(title);
-    look(title, others, [...new Set([...(titles.base.get(key) ?? []), ...(titles.frame.get(bones(key)) ?? [])])]);
   }
-  // Search forgives more, but takes longer.
-  if (![...fits.values()].some((fit) => fit.sure)) for (const [title, others] of ways.slice(0, 2)) look(title, others, lib.index.find(title, 5));
-
   const best = [...fits.values()].sort((a, b) => b.score - a.score || a.row - b.row);
   const [first, second] = best.filter((fit) => fit.sure);
   // Two that fit: only a better one than the other is sure.
@@ -254,17 +292,18 @@ function find(lib: Library, titles: Titles, asked: Asked): Found {
  * singer is named, and if it is not another version. rest: called every now and then, so that the page can answer taps: see openLibrary.
  */
 export async function match(lib: Library, songs: Asked[], rest?: () => Promise<void>): Promise<Found[]> {
-  const titles: Titles = { base: new Map(), frame: new Map() };
+  const titles: Titles = { base: new Map(), frame: new Map(), less: new Map() };
   for (const row of lib.shop.songs.keys()) {
     const key = lib.shop.base(row);
     put(titles.base, key, row);
     put(titles.frame, bones(key), row);
-    if (rest && row % 2000 === 1999) await rest();
+    for (const less of oneLess(key)) put(titles.less, less, row);
+    if (rest && row % 1000 === 999) await rest();
   }
   const found: Found[] = [];
   for (const asked of songs) {
     found.push(find(lib, titles, asked));
-    if (rest && found.length % 25 === 0) await rest();
+    if (rest && found.length % 20 === 0) await rest();
   }
   return found;
 }
