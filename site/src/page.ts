@@ -8,9 +8,9 @@ import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
 import { listOf, type More, moreOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
-import { Own, saved } from "./mine.ts";
+import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
-import type { Seed } from "./radio.ts";
+import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
 import { Paint } from "./wall.ts";
@@ -99,7 +99,10 @@ export class Page {
     this.cards = ready.cards;
     this.early = ready.cards.length > 0;
     if (typeof document !== "object") return;
-    this.own = new Own(() => this.changed());
+    this.own = new Own(() => {
+      this.steer();
+      this.changed();
+    });
     if (CLIPS) {
       this.apple = new Apple(() => this.changed());
       this.player = new Player(() => this.changed());
@@ -113,7 +116,10 @@ export class Page {
           this.kept(row);
         },
         // Not a song that the visitor had chosen or liked before: that they go on early does not make it a wrong one.
-        passed: (row) => { if (!this.memory.visit.includes(row)) this.memory = skip(this.memory, row); },
+        passed: (row) => {
+          if (!this.memory.visit.includes(row)) this.memory = skip(this.memory, row);
+          this.steer();
+        },
       }, this.own);
     }
   }
@@ -148,9 +154,8 @@ export class Page {
       this.charted = true;
       this.changed();
     });
-    const videos = this.listening && this.files.videos(this.lib);
-    await this.follow();
-    if (videos) this.listening?.know(await videos);
+    if (this.listening) void this.files.videos(this.lib).then((videos) => this.listening?.know(videos));
+    await this.follow(cameFromUs()); // may take a while, if the address names a song that is perhaps in the chart
   }
 
   /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. tapped: the visitor chose it on our page */
@@ -253,12 +258,14 @@ export class Page {
     dealt.mark = mark;
     if (!this.early) this.remember(dealt.song.row, mark); // else when the songs are there
     if (mark === "liked") this.own?.like(saved(dealt.song));
+    else this.listening?.drop(dealt.song.row);
     this.tell(mark === "liked" ? "like" : "skip", dealt.song);
     this.changed();
   }
 
   private remember(row: number, mark: "liked" | "skipped"): void {
     this.memory = mark === "liked" ? choose(this.memory, row) : skip(this.memory, row);
+    this.steer();
     // A liked song counts for the next five: fetch its list now, so that they come at once.
     if (mark === "liked" && this.lib) this.files.next(this.lib, [row]).catch(() => { /* "Five more" asks again */ });
   }
@@ -301,6 +308,7 @@ export class Page {
   private async after(row: number, without: number[], most: number): Promise<Pick[]> {
     const { lib, listening } = this;
     if (!lib || !listening) return [];
+    if (listening.radio) return this.fromRadio(lib, listening.radio, without, most);
     const { visit } = choose(this.memory, row);
     await this.files.next(lib, visit.slice(-NEWEST)).catch(() => { /* then popular songs follow */ });
     return picks(lib.shop, visit, this.memory.skipped, without, FAR).filter((p) => listening.videoOf(p.row)).slice(0, most);
@@ -348,7 +356,29 @@ export class Page {
   // Each part of the site adds its methods between the two lines with its own name, and nothing anywhere else in this file.
 
   // <wmine>
+  /** The visitor has tapped Like for the song on screen */
+  private liking = false;
 
+  /**
+   * Does the page show this song as liked? What is kept on this device shows once the songs are open, because until then the page is the one
+   * that the build has drawn. A tap on the button shows at once.
+   */
+  likes(id: number): boolean {
+    return (this.songs === "open" || this.liking) && Boolean(this.own?.liked(id));
+  }
+
+  /** Likes the song on screen, or takes that back. Our server is not told: it only hears of taps on cards. */
+  likeHere(): void {
+    const { own, view } = this;
+    if (!own || view.at !== "song") return;
+    const { song } = view;
+    // What the visitor sees decides, not what stands in the record: before the songs are open they differ.
+    const on = this.likes(song.id);
+    this.liking = true;
+    if (on) own.unlike(song.id);
+    else own.like(saved(song));
+    this.changed();
+  }
   // </wmine>
 
   // <wyour>
@@ -356,7 +386,11 @@ export class Page {
   // </wyour>
 
   // <wlists>
-
+  /** Goes to another page in the place of this one, which is gone. So the browser's Back does not lead here, but to the page before. */
+  instead(address: string): void {
+    history.replaceState(null, "", address);
+    this.step();
+  }
   // </wlists>
 
   // <wshare>
@@ -368,8 +402,15 @@ export class Page {
   // </wdecades>
 
   // <wplay>
-  /** Plays these songs in the dock, one after the other. A stand-in until the real one comes. */
-  playAll(_rows: number[], _shuffled: boolean): void {}
+  /** "Play all" and "Shuffle" above a list: those of its songs that have a video play in the dock, one after the other. from: what "Up next" calls the list */
+  playAll(rows: number[], shuffled: boolean, from = ""): void {
+    if (!this.listening?.able(rows).length) return;
+    // As with full(): nothing from Apple while the dock is open.
+    this.player?.stop();
+    this.apple?.want([]);
+    this.panel = null;
+    this.listening.playAll(rows, shuffled, from, this.view.at === "list"); // lists of ours begin with the best-known songs
+  }
   // </wplay>
 
   // <wmixes>
@@ -377,8 +418,40 @@ export class Page {
   // </wmixes>
 
   // <wradio>
-  /** Plays endless songs in the dock that begin here. A stand-in until the real one comes. */
-  radio(_seed: Seed): void {}
+  /** Plays songs without end that stay near this song, singer or film. Without a song that has a video nothing happens. */
+  radio(seed: Seed): void {
+    const { lib, listening } = this;
+    const radio = lib && radioOf(lib, seed);
+    if (!radio || !listening) return;
+    // A singer or a film begins with one of the best-known songs, unless one of theirs is on already.
+    const first = radio.songs.find((row) => row === listening.row) ?? drawn(radio.songs.filter((row) => listening.videoOf(row)));
+    if (first === undefined) return;
+    // While the dock is open, nothing from Apple is on the page, because the dock belongs to YouTube.
+    this.player?.stop();
+    this.apple?.want([]);
+    this.panel = null;
+    if ("song" in seed) this.memory = choose(this.memory, first); // whoever goes on from it at once does not mean that it is a wrong one
+    listening.tune(radio, first, this.memory.skipped);
+  }
+
+  /** The next songs of the radio that is on. queue: rows of all songs in the queue */
+  private async fromRadio(lib: Library, radio: OnAir, queue: number[], most: number): Promise<Pick[]> {
+    const course = { ...radio, songs: queue.slice(radio.from), gone: [...queue.slice(0, radio.from), ...radio.gone] };
+    const rows = weighed(radio, course);
+    const lists = this.files.next(lib, rows).catch(() => { /* then the best-known songs of that language and time follow */ });
+    // Whoever has just skipped a song does not wait long, as long as one of the lists is there.
+    await (rows.some((row) => lib.shop.next.has(row)) ? Promise.race([lists, new Promise((done) => setTimeout(done, PATIENCE))]) : lists);
+    return nextSongs(lib.shop, radio, course, (row) => Boolean(this.listening?.videoOf(row)), most);
+  }
+
+  /** What the visitor likes or skips while a radio is on counts for it at once. */
+  private steer(): void {
+    const { lib, listening, memory, own } = this;
+    const radio = listening?.radio;
+    if (!lib || !radio) return;
+    const liked = rowsOf(lib, own?.mine.likes.filter((song) => song.at >= radio.since) ?? []).reverse(); // the newest stands first there
+    listening.steer(liked, memory.skipped.filter((row) => !radio.gone.includes(row)));
+  }
   // </wradio>
 
   // <wsuggest>
@@ -509,6 +582,10 @@ export class Page {
     if (this.view.at === "song" && !this.listening?.open) this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
   }
 }
+
+/** Has a link on a page of ours led here? Then it was a tap too: until the songs are loaded, and for a new tab, the browser follows links by itself. */
+const cameFromUs = (): boolean =>
+  document.referrer.startsWith(`${location.origin}/`) && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "navigate";
 
 const pageOf = (lib: Library, row: number): string => {
   const { id, title } = lib.shop.song(row);

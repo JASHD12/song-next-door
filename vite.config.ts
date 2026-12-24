@@ -3,6 +3,7 @@ import path from "node:path";
 import preact from "@preact/preset-vite";
 import { defineConfig, loadEnv } from "vite";
 import { fresh } from "./site/src/videos.ts";
+import { appChoices, appFiles } from "./tools/app-files.ts";
 import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
 import { songPages } from "./tools/song-pages.ts";
@@ -25,14 +26,16 @@ export default defineConfig(({ mode }) => {
   const clips = asked("VITE_CLIPS") !== "off";
   const full = asked("VITE_FULL") ? asked("VITE_FULL") !== "off" : listed();
   const choices = { contact: setting(settings, "CONTACT"), address: setting(settings, "ADDRESS"), clips, full };
+  // The lines about the phone app. While somebody tries things out, a variable takes the place of a line: VITE_APP_CLIPS that of APP_CLIPS.
+  const app = appChoices((name) => asked(`VITE_${name}`) ?? setting(settings, name));
   return {
     root: "site",
     define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off") },
     build: {
       outDir: path.join(import.meta.dirname, "dist"),
       emptyOutDir: true,
-      rolldownOptions: { input: ["index", "about", "privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
+      rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, songPages(site, choices)],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, appFiles(app, clips), songPages(site, choices)],
   };
 });

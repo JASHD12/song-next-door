@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { check, databaseId, setting } from "../ready.ts";
+import { appConfig, check, checkApp, databaseId, setting } from "../ready.ts";
 
 const ready = { contact: "https://example.com/issues", address: "https://song-next-door.example.workers.dev", databaseId: "7a1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11", tracked: [] };
 
@@ -33,4 +33,55 @@ it("reads the real files", () => {
   expect(() => setting(read("site/src/settings.ts"), "CONTACT")).not.toThrow();
   expect(databaseId(read("wrangler.jsonc"))).toMatch(/^[0-9a-f-]{36}$/);
   expect(() => setting("export const CONTACT = 5;", "CONTACT")).toThrow("CONTACT");
+});
+
+const PRINT = Array.from({ length: 32 }, () => "14").join(":");
+const app = {
+  app: { clips: "", oldest: "2,2", id: "com.songnextdoor.app", fingerprints: PRINT, team: "ABCDE12345" },
+  config: { names: ["com.songnextdoor.app", "com.songnextdoor.app"], newest: { android: 3, ios: 2 } },
+  trying: [],
+};
+
+it("says nothing about an app that is finished, nor about one that is not in this copy", () => {
+  expect(checkApp(app)).toEqual({ problems: [], reminders: [] });
+  expect(checkApp({ ...app, config: null })).toEqual({ problems: [], reminders: [] });
+  expect(checkApp({ ...app, app: { ...app.app, clips: "android,ios" } })).toEqual({ problems: [], reminders: [] });
+});
+
+it("reminds of what only the stores can give, and lets the site go online without it", () => {
+  const { problems, reminders } = checkApp({ ...app, app: { ...app.app, fingerprints: "", team: "" } });
+  expect(problems).toEqual([]);
+  expect(reminders).toEqual([expect.stringContaining("APP_FINGERPRINTS"), expect.stringContaining("APP_TEAM")]);
+  expect(checkApp({ ...app, app: { ...app.app, id: "" } })).toEqual({ problems: [], reminders: [expect.stringContaining("APP_ID")] });
+});
+
+it("stops lines about the app that make no sense", () => {
+  const one = (more: object, rest: object = {}) => checkApp({ ...app, ...rest, app: { ...app.app, ...more } }).problems;
+  expect(one({ clips: "yes" })).toEqual([expect.stringContaining("APP_CLIPS")]);
+  expect(one({ oldest: "2" })).toEqual([expect.stringContaining("APP_OLDEST")]);
+  expect(one({ fingerprints: "14:6D" })).toEqual([expect.stringContaining("APP_FINGERPRINTS")]);
+  expect(one({ team: "me" })).toEqual([expect.stringContaining("APP_TEAM")]);
+  // The newest builds are 3 and 2: whoever has them must not be asked for a newer one.
+  expect(one({ oldest: "3,2" })).toEqual([]);
+  expect(one({ oldest: "4,2" })).toEqual([expect.stringContaining("APP_OLDEST")]);
+  expect(one({ oldest: "3,3" })).toEqual([expect.stringContaining("APP_OLDEST")]);
+  // The names in the stores can never change, so the line here is the wrong one.
+  expect(one({ id: "com.example.other" })).toEqual([expect.stringContaining("com.songnextdoor.app")]);
+  expect(one({}, { config: { ...app.config, names: ["com.songnextdoor.app", "com.example.other"] } })).toEqual([expect.stringContaining("APP_ID")]);
+  // Left over from a test, it would switch clips on for everybody.
+  expect(one({}, { trying: ["VITE_APP_CLIPS"] })).toEqual([expect.stringContaining("VITE_APP_CLIPS")]);
+});
+
+it("reads the app's names and builds", () => {
+  const source = 'android: {\n  package: "com.a.b", // never after\n  versionCode: 12, // one higher\n},\nios: { bundleIdentifier: "com.a.c", buildNumber: "7" }';
+  expect(appConfig(source)).toEqual({ names: ["com.a.b", "com.a.c"], newest: { android: 12, ios: 7 } });
+  expect(appConfig("")).toEqual({ names: ["", ""], newest: null });
+});
+
+const config = path.join(import.meta.dirname, "../../app/app.config.ts");
+it.skipIf(!existsSync(config))("the app has the same name here and in app/app.config.ts, and its builds can be read there", () => {
+  const { names, newest } = appConfig(readFileSync(config, "utf8"));
+  const id = setting(readFileSync(path.join(import.meta.dirname, "../../site/src/settings.ts"), "utf8"), "APP_ID");
+  expect(names).toEqual([id, id]);
+  expect(newest).not.toBeNull();
 });
