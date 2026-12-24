@@ -269,6 +269,7 @@ export interface Player extends Watched {
 //   tile.tsx       <Tile title={string} wall={number} size={number} />                      size: 48 if there is none. A screen reader passes over it
 //   screen.tsx     <Screen title={string} back={boolean} head="yellow" | "plain" | "wall" wall={number} scroll={boolean} right={node} under={node}>    the frame of a page, with the safe areas of the phone
 //                  It has no edges of its own: rows and walls reach the sides, words take PAD. right: a button at the end of the head. under: in the head, below the title, such as a search box or "24 songs"
+//                  title "" without back and right: the head has only what is `under`, such as the box of Search
 //                  title "" with head="wall": a page whose title is painted on a wall that goes on below the head. scroll={false}: the page brings its own list
 //   panel.tsx      <Panel title={string} onClose={() => void} wall={number}>                covers the whole screen, has a button "Close", and Android's Back closes it. wall: that of the song it is about
 //   row.tsx        <SongRow song={Kept} facts={string[]} wall={number} onPress={() => void} extra={{ label, onPress }[]} />         tile, title, facts, "Explicit", heart when liked, and its menu with the lines of extra
