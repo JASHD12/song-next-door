@@ -5,7 +5,7 @@ import { listOf, picks } from "../shared.ts";
 import { PretendDisk } from "../test/disk.ts";
 import { PhoneSongs } from "./songs.ts";
 
-const store = { setting: () => undefined, set: async () => {} } as unknown as Store;
+const store = { setting: () => undefined, set: async () => {}, renumber: async () => {} } as unknown as Store;
 const songs = new PhoneSongs({ store, disk: new PretendDisk(), site: "", fetch: async () => { throw new Error("no website here"); }, now: Date.now, rest: async () => {} });
 beforeAll(() => songs.open(), 60_000);
 

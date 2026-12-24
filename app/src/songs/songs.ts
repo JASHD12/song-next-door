@@ -2,7 +2,7 @@
 // Nothing here ever fails for the listener: without the site or the cache folder there is the built-in list, and clues in place of the lists of next songs.
 import type { Disk, Found, Kept, Key, Songs, Store } from "../contracts.ts";
 import { BUILT_IN, builtIn, MADE } from "../data.ts";
-import { addChart, type ChartSong, type Factors, factsOf, fromClues, type Library, type Next, openLibrary, type SongFile } from "../shared.ts";
+import { addChart, type ChartSong, type Factors, factsOf, fromClues, type Library, type Moved, type Next, openLibrary, type SongFile } from "../shared.ts";
 import { Names } from "./names.ts";
 
 export interface SongsNeeds { store: Store; disk: Disk; /** "" for none */ site: string; fetch: typeof fetch; now: () => number; rest: () => Promise<void> }
@@ -70,6 +70,9 @@ function areClues(clues: unknown): clues is Factors {
   return Array.isArray(years) && years.length > 0 && [language, no_year, ...years].every((part) => Number.isFinite(part) && (part as number) > 0);
 }
 
+/** Old and new numbers of songs */
+const areMoved = (moved: unknown): moved is Moved[] => Array.isArray(moved) && moved.every((pair) => Array.isArray(pair) && Number.isSafeInteger(pair[0]) && Number.isSafeInteger(pair[1]));
+
 /** A whole and usable song list of this version, or null. Checked so far that nothing that uses it can stumble */
 function listIn(text: string | null, version: string): SongFile | null {
   const file = parsed(text) as SongFile | null;
@@ -78,6 +81,7 @@ function listIn(text: string | null, version: string): SongFile | null {
     const { films, singers } = file;
     const good = films.every(([name]) => typeof name === "string") && singers.every((name) => typeof name === "string") && file.songs.every(([id, title, film, who, year, language]) =>
       Number.isSafeInteger(id) && typeof title === "string" && (film === -1 || films[film]) && who.every((singer) => singers[singer] !== undefined) && Number.isInteger(year) && typeof language === "string");
+    if (!areMoved(file.moved)) delete file.moved; // as if no number had been wrong
     if (!areClues(file.clues)) delete file.clues; // without them the songs work as well as ever
     return good ? file : null;
   } catch {
@@ -202,7 +206,7 @@ export class PhoneSongs implements Songs {
   // ---- Opening and renewing. The setting `list` names the newest list that was loaded: it is in the cache folder, if it is not older than the app's own
 
   private async begin(): Promise<void> {
-    this.list = (await this.cached()) ?? (await this.unfold(builtIn()));
+    this.list = await this.settle((await this.cached()) ?? (await this.unfold(builtIn())));
     this.tell();
     void this.later();
   }
@@ -213,6 +217,12 @@ export class PhoneSongs implements Songs {
     if (!this.needs.site) return;
     await this.chart();
     await this.renew();
+  }
+
+  /** Before anybody sees the list, the library gets the numbers that it has for songs whose number was wrong. If it cannot, the next start tries again */
+  private async settle(list: Open): Promise<Open> {
+    await this.needs.store.renumber(list.lib.shop.moved).catch(() => {});
+    return list;
   }
 
   private async unfold(file: SongFile): Promise<Open> {
@@ -296,7 +306,7 @@ export class PhoneSongs implements Songs {
         this.add(list, [...this.charted.values()].slice(i, i + PIECE));
         await this.needs.rest();
       }
-      this.list = list;
+      this.list = await this.settle(list);
       this.tell();
       void this.tidy();
       return true;

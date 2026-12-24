@@ -15,6 +15,9 @@ export interface Library {
 
 const entry = (s: Song, films: string[], singers: string[]): Entry => ({ title: s.title, film: films[s.film] ?? "", singers: s.singers.map((k) => singers[k] ?? "") });
 
+/** Old numbers of songs, and their numbers now. A link, a like or a list from before still finds its song. */
+export const movesOf = ({ moved }: Pick<SongFile, "moved">): Map<number, number> => new Map((moved ?? []).map(([old, now]) => [old, now]));
+
 /**
  * next can be filled later, one file at a time, while songs are chosen.
  * rest: called after every 500 songs. On a cheap phone this takes about half a second in all, so give the page a chance
@@ -30,7 +33,7 @@ export async function openLibrary(file: SongFile, next: Map<number, Next[]> = ne
   }
   index.finish();
   await rest?.();
-  return { shop: new Shop(songs, next, file.clues), index, places: new Places(films, [...file.singers], file.music), file, charts: new Map() };
+  return { shop: new Shop(songs, next, file.clues, movesOf(file)), index, places: new Places(films, [...file.singers], file.music), file, charts: new Map() };
 }
 
 /** Adds the songs of GET /api/new to search and picks, once. from: the language whose chart they are from, "" for the Top 100. Returns the rows of those that the site did not have yet. */

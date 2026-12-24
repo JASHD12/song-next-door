@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import corrections
 from . import language as lang
 from .apple import CERTAIN, Matcher, same_film
 from .choose import known
@@ -27,10 +28,16 @@ def match(plays: Plays, facts: list[dict], tracks: list[dict], same: dict[str, s
     language = lang.guess(facts, near, known())
     matcher = Matcher(tracks, same)
     found: dict[int, dict] = {}
+    fixes, fixed = corrections.load(), {}
+    by_number = {t["id"]: t for t in tracks}
     for i, f in enumerate(facts):
         if f["listeners"] < LEAST:
             break
         hit = matcher.find(f, lang.CODES[language[i]])
+        fix = corrections.for_song(fixes, f)
+        if fix:
+            fixed[i] = fix
+            hit = by_number.get(fix.number) or {"id": fix.number, "title": f["title"], "credit": "", "album": "", "genre": "", "year": 0, "explicit": False}
         if hit:
             found[i] = hit
     log(f"{len(found):,} of {i:,} songs with {LEAST} or more listeners have an Apple number")
@@ -56,6 +63,7 @@ def match(plays: Plays, facts: list[dict], tracks: list[dict], same: dict[str, s
                     break
             facts[i]["film_sure"] &= fold(facts[i]["film"]) not in albums
             facts[i]["year"] = matcher.year(facts[i], hit, released)
+            facts[i] |= corrections.facts(fixed[i], facts[i]) if i in fixed else {}
     log(f"{int((into != np.arange(len(facts))).sum()):,} doubles joined")
     plays, facts, _ = merge(plays, facts, into)
     # The hand-made list knows songs by title. Rare songs lose theirs in the pack, so what it says is written down here.

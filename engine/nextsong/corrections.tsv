@@ -1,0 +1,453 @@
+# Songs whose Apple number, film, year or title was wrong, judged one by one: see corrections.py.
+# Fields with a tab between them, empty if what we had was right: title and one singer as they stand in our list | the number it had | the right number |
+# a better title | the film, - for none | the year | the language | 1 if explicit, 0 if not | singers who do not sing on it | why
+# A number from 900001 up is our own: Apple does not have this recording. A line that is online stays here, because old links need it.
+Tujh Mein Rab Dikhta Hai	Roop Kumar Rathod	673596491	673596462							a later or other version stood here
+Saiyyan	Kailash Kher	1687470761	443134288			2007				a later or other version stood here
+Amplifier	Imran Khan	1729661872	900001			2009				Apple in India has only remixes and other speeds of it
+O Re Piya	Rahat Fateh Ali Khan	1449706764	900002							Apple in India has only flute versions of it
+Alfaaz	Hamza Malik	6821899595	900003			2026				Apple in India has only a version with the voices alone
+Mere Mehboob Qayamat Hogi	Kishore Kumar	1390192617	1337296384		Mr. X in Bombay	1964			Sanam	another song or recording stood here, those singers sing another recording
+Tere Bin	Rabbi Shergill	1617046244				2004				the year was not the one of this recording
+Qayde Se	Arijit Singh	1826282104	1826578259							a later or other version stood here
+Afreen Afreen	Nusrat Fateh Ali Khan	1398933652							Rahat Fateh Ali Khan, Momina Mustehsan	those singers sing another recording
+Mehrama (extended)	Darshan Raval	1499107793	1499107991							another song or recording stood here
+Teri Yaad	Aditya Rikhari	1667410155				2023				the year was not the one of this recording
+Roz Roz	The Yellow Diary	1690554027	1550592541			2021				a later or other version stood here
+Pal Pal Dil Ke Paas (Title Track)	Arijit Singh	1529528894	1529528888							a later or other version stood here
+Tu Hain Toh	HUNNY	1747860246	1747860243							a later or other version stood here
+52 Bars	Karan Aujla	1823190065	1859550748					0		a later or other version stood here
+Ve Haaniyaan	Danny	6846011112	1725812915			2024				a later or other version stood here
+Pehli Nazar Mein (Lounge mix)	Atif Aslam	1537031098	1537031103							a later or other version stood here
+Awaara Ho	Shashwat Sachdev	1674532120	1674532112							a later or other version stood here
+Patola	Guru Randhawa	1160168987			-	2015				the year was not the one of this recording, it is from no film
+Verappa - Extended	Arivu	1828415545	6773013211							a later or other version stood here
+Sunday	Aditya A	1726589038	1715699335							a later or other version stood here
+Lahore	Guru Randhawa	1454933725				2017				the year was not the one of this recording
+Mahiya	Suzanne D’Mello	1732271402	1842083808							another song or recording stood here
+O Sanam	Akhil Sachdeva	1795603975				2023				the year was not the one of this recording
+Rang Lageya	Mohit Chauhan	1698713915	1558451113							a later or other version stood here
+Suroor	Aditya Rikhari	1839194635				2025				the year was not the one of this recording
+True Stories	AP Dhillon	1814372746	1691843415					0		a later or other version stood here
+Mutta Kalakki	Ken Karunaas	1875231526			Youth	2026				the year was not the one of this recording, it stood with another film
+Kaathalae Kaathalae (version 1)	Chinmayi	1425462097	1425462089							a later or other version stood here
+Ghana Kasoota	Raftaar	1829951628	1592956489							a later or other version stood here
+Shauq	Shahid Mallya	1655306911				2022				the year was not the one of this recording
+Kisi Ki Muskurahaton Pe	Mukesh	1721500098	1661280858		Anari	1959				a later or other version stood here
+Sawan Aaya Hai	Arijit Singh	1458198462	1111779135							a later or other version stood here
+Pachchai Nirame	Hariharan	1689371872	1338741012							a later or other version stood here
+Mann	The Yellow Diary	1702818499				2023				the year was not the one of this recording
+Bulla Ki Jana	Rabbi Shergill	1617046243				2004				the year was not the one of this recording
+Phero Na Najariya	Sireesha Bhagavatula	1655306910				2022				the year was not the one of this recording
+Photo	Karan Sehmbi	1190320674				2016				the year was not the one of this recording
+Junoon	Mitraz	1606975597				2022				the year was not the one of this recording
+Khoj (Passing By)	When Chai Met Toast	6803475041				2018				the year was not the one of this recording
+Ishq	Donn Bhat	1690573770				2023				the year was not the one of this recording
+Yaad Piya Ki Aane Lagi	Neha Kakkar	1488080714				2019				the year was not the one of this recording
+Nasha	Talwiinder	1693802908				2022				the year was not the one of this recording
+Aura 10/10	Thamizh Aadhavan	1882608113				2026				the year was not the one of this recording
+Poopol Poopol	Tippu	1762034019	1564309488							a later or other version stood here
+Snehidhane	Sadhana Sargam	1681052099	1338740584							a later or other version stood here
+Khwab	Iqlipse Nova	1673984267				2023				the year was not the one of this recording
+Be Mine	Shubh	1801914400				2024				the year was not the one of this recording
+Bairi Piya	Udit Narayan	6813109174	1442398458						Alok Ranjan Srivastava, Anurag Mishra	another song or recording stood here, those singers sing another recording
+Baatein Kuch Ankahee Si	Adnan Sami	1712828742	302523971							another song or recording stood here
+Kasturi	Arijit Singh	1769578506				2024				the year was not the one of this recording
+Rimjhim Gire Sawan	Kishore Kumar	1281286073				1979				the year was not the one of this recording
+Check It Out	Parmish Verma	1692545933				2023				the year was not the one of this recording
+Madari	Sonu Kakkar	1529457581	900004			2012				Apple in India has only another song of this name
+Tose Naina Lage	Shilpa Rao	1759546509	1513648679							a later or other version stood here
+Khwaab	Anumita Nadesan	1605643505				2022				the year was not the one of this recording
+Tujhe Dekh Dekh	Rahat Fateh Ali Khan	1888494917				2005				the year was not the one of this recording
+Yeh Duniya Jala Do	Janisht Joshi	1828231897	1779066450			2024				a later or other version stood here
+Dillagi	Rahat Fateh Ali Khan	1185100495			-	2016				the year was not the one of this recording, it is from no film
+Kuchh To Log Kahenge	Kishore Kumar	1360772075				1972				the year was not the one of this recording
+Piya Ghar Aavenge	Kailash Kher	320913393				2009				the year was not the one of this recording
+Hunter Vantaar (Trending Version)	Siddharth Basrur	1769551683	1813364555			2025				a later or other version stood here
+Made in India	Guru Randhawa	1392890980				2018				the year was not the one of this recording
+Mann	Keethan	1805766344				2024				the year was not the one of this recording
+Zindagi Ek Safar Hai Suhana	Kishore Kumar	1703800933	1338699481			1971				a later or other version stood here
+Phoolon Ke Rang Se	Kishore Kumar	1368277987				1970				the year was not the one of this recording
+Mere Nishaan	Kailash Kher	1116771046				2012				the year was not the one of this recording
+Nasha (Equals Sessions)	Faridkot	1483335318				2019				the year was not the one of this recording
+Gal Ban Gayi	Sukhbir	1191156599				2016				the year was not the one of this recording
+Kuchh Na Kaho (happy)	Kumar Sanu	1703728183	1450857516			1994			Sanam, Shirley Setia	a later or other version stood here, those singers sing another recording
+Majhail	AP Dhillon	1814465085	1518444054							a later or other version stood here
+Yellow Paper Daisy	When Chai Met Toast	1744554143	6805047219			2021				a later or other version stood here
+BAE	Adithya RK	1608342618				2022				the year was not the one of this recording
+Tere Bina	Zaeden	1477621851				2019				the year was not the one of this recording
+Raabta	Rumii	1870229193	1839465936							a later or other version stood here
+Badan Pe Sitare Lapete Huye	Mohammed Rafi	1377314483			Prince	1969				the year was not the one of this recording, it stood with another film
+Mayilirage	Madhushree	1874980316				2005				the year was not the one of this recording
+Kannamma	Pradeep Kumar	1702949726				2018				the year was not the one of this recording
+Ranam	Ajaey Shravan	6835350040				2018				the year was not the one of this recording
+Oh Priya Priya	Adnan Sami	1702872422	925145040							another song or recording stood here
+Achacho	Kharesma Ravichandran	1741194247				2024				the year was not the one of this recording
+Kay Sera...Sera	Shankar Mahadevan	1126859340			Pukar	2000				the year was not the one of this recording, it stood with another film
+Nindiya Re	Kaavish	1770648730	1869215636			2011				a later or other version stood here
+O Mere Dil Ke Chain (Remix)	Sanam	1693339576				2023				the year was not the one of this recording
+3 Shaukk	Avvysra	1850432817				2025				the year was not the one of this recording
+Chiru Chiru	Haricharan	530944471				2010				the year was not the one of this recording
+Dil Lutiya	Jazzy B	1735767899				2004				the year was not the one of this recording
+Snake	Cheema Y	1816067028	1770933739							a later or other version stood here
+Uden Jab Jab Zulfen Teri	Mohammed Rafi	1722592110	1340735752			1957			Vicky Singh	a later or other version stood here, those singers sing another recording
+Ishq	Ali Sethi	1837455762				2019				the year was not the one of this recording
+Muththa Mazhai (Reprise)	Chinmayi	1819866906				2025				the year was not the one of this recording
+Faqeeran (live	Rashmeet Kaur	1846381511		Faqeeran (live)						the title had leftovers in it
+Maa Tujhe Salaam	A. R. Rahman	904957534				1997				the year was not the one of this recording
+Teri Yaad	Faheem Abdullah	1841816776				2025				the year was not the one of this recording
+Jugni Ji	Shortie	1812906022	1810219554			2011				a later or other version stood here
+Tu Hi Tu	Mohammed Irfan	1116771048				2012				the year was not the one of this recording
+Temporary Pyar	Kaka	1729886984	1729887298			2020				a later or other version stood here
+Rubaroo")	Faheem Abdullah	1880348454		Rubaroo						the title had leftovers in it
+Nee Yadalo Naaku	Tanvi Shah	530944482				2010				the year was not the one of this recording
+Jalabulajangu	Rokesh	1600657763				2022				the year was not the one of this recording
+Vaama Vaama	Dhanush	6795802071	6780874795							a later or other version stood here
+Zindagi Ke Safar Mein	Kishore Kumar	1806622614	1641715431		Aap Ki Kasam	1974				a later or other version stood here
+Timro Pratiksa	Shallum Lama	1731132509	1718891030			2022				a later or other version stood here
+Saadgi	Zeeshan Ali	1707255410	1644145856			2022				a later or other version stood here
+Sham-E-Gham Ki Qasam	Talat Mahmood	1344221973				1953				the year was not the one of this recording
+Atak Gaya (Arijit Singh)	Arijit Singh	1609817548	1607982016							a later or other version stood here
+Toot Gaya	Yashal Shahid	1815466861				2025				the year was not the one of this recording
+Jinguchaa	Kamal Haasan	1809348602				2025				the year was not the one of this recording
+Doorie	Twin Strings	1867472118				2021				the year was not the one of this recording
+Oh Baby Girl	Achu	1804942821	498492707							a later or other version stood here
+Gira Gira Gingiraagirey	Ram Miriyala	1855827432				2025				the year was not the one of this recording
+Beche Thakar Gaan	Rupam Islam	1631500852				2010				the year was not the one of this recording
+Theerame	K. S. Chithra	1716896478				2021				the year was not the one of this recording
+Hum To Deewane Huye	Abhijeet	1125939205				1999				the year was not the one of this recording
+Yeh Kya Hua	Kishore Kumar	1360772116				1972				the year was not the one of this recording
+Coffee	Amrinder Gill	6782209723				2026				the year was not the one of this recording
+Safar	Bhuvan Bam	1531446094				2018				the year was not the one of this recording
+Aadat	Ninja	6823326049				2015				the year was not the one of this recording
+Chorni	Divine	1696262100				2023				the year was not the one of this recording
+Chingari Koi Bhadke	Kishore Kumar	1360772114				1972				the year was not the one of this recording
+Dole Dole	Ranjith	1875017598	928959268			2006				a later or other version stood here
+Tu Mile Dil Khile	Stebin Ben	1730936905	1662921746							a later or other version stood here
+Mausam	Arijit Singh	1826578264	1822266802							a later or other version stood here
+Palang Sagwan Ke	Khesari Lal Yadav	1642021002			Doli Saja Ke Rakhna	2022				the year was not the one of this recording, it stood with another film
+Private Party	Jonita Gandhi	1623804990				2022				the year was not the one of this recording
+Kaattrae En Vaasal - Wind	Unnikrishnan	1681052298				2000				the year was not the one of this recording
+Ek Chatur Naar Karke Sringar	Kishore Kumar	1573314459	1337337841		Padosan	1968				a later or other version stood here
+Mujhe Tumse Mohabbat Hai (Remix)	Shreya Ghoshal	1338740447			Tumsa Nahin Dekha a Love Story	2004				the year was not the one of this recording, it stood with another film
+Saiyaan Tohe	Raj Pandit	1850387308	6846046675			2026				a later or other version stood here
+Mujhe Tumse Mohabbat Hai	Shreya Ghoshal	1338739900			Tumsa Nahin Dekha a Love Story	2004				the year was not the one of this recording, it stood with another film
+Roshni	Sickflip	1531329664				2020				the year was not the one of this recording
+Jessy's Land	Megha	492685724	400228380			2010				another song or recording stood here
+Karpurgauram	Amitabh Bachchan	1269674614				2017				the year was not the one of this recording
+Sotta sotta	Srinivas	686307007			Taj Mahal	1999				the year was not the one of this recording, it stood with another film
+Bam Lahiri	Kailash Kher	1710575010	900005			2007				Apple in India has only a cut of 40 seconds
+Kitna Haseen Chehra	Kumar Sanu	1123608024			Dilwale	1994				the year was not the one of this recording, it stood with another film
+Nilaavil Ellame	Sachin Warrier	1753228877			Aanandam	2016				the year was not the one of this recording, it stood with another film
+Tinka Tinka	Alisha Chinai	1138049879				2005				the year was not the one of this recording
+Aalo	Tahsan	1680363990				2008				the year was not the one of this recording
+Itti Si - Nanku Flip	Nanku	1760498598	1778176030							a later or other version stood here
+Achha To Hum Chalte Hain	Lata Mangeshkar	1789552883	1377308897		Aan Milo Sajna	1970				another song or recording stood here, it stood with another film
+Kailove Chedugudu	Naveen	1329150079				2000				the year was not the one of this recording
+Premalo	Vijai Bulganin	1796164084				2025				the year was not the one of this recording
+Goindhamma	Kaushik Krish	6770850115				2026				the year was not the one of this recording
+Jailer Drill Them (instrumental)	Anirudh Ravichander	1699735333		Jailer Drill Theme (instrumental)						the title had leftovers in it
+Dooriyan	Dino James	1494684334				2019				the year was not the one of this recording
+Didi Tera Devar Deewana	Lata Mangeshkar	1698532315	1641853013			1994				a later or other version stood here
+Tere Bina	AUR	6814392506				2026				the year was not the one of this recording
+Muththa Mazhai	Dhee	1819866725				2025				the year was not the one of this recording
+Jiya	Anubha Bajaj	1802557041				2025				the year was not the one of this recording
+Prematal	Tahsan	1680341218				2005				the year was not the one of this recording
+Bhrom	Karnival	1648377345	1511154656			2020				another song or recording stood here
+Raat Bhar	Aditya Rikhari	1846859013				2025				the year was not the one of this recording
+Allah Duhai Hai (remix)	Atif Aslam	1536812172				2013				the year was not the one of this recording
+Yeh Reshmi Zulfen	Mohammed Rafi	1281286295				1969				the year was not the one of this recording
+Mandaadi Mandaadi	Vaaheesan Rasaiya	6807876965	6806200175				ta			a later or other version stood here
+Gustakhiyan	The Landers	1750592200	6795781318			2022		0		a later or other version stood here
+Aushomapto	Aurthohin	1665061751				2008				the year was not the one of this recording
+Hoyto Tomari Janya	Manna Dey	1671856905				1969				the year was not the one of this recording
+Dil Maang Raha Hai	Yasser Desai	1529552320				2019				the year was not the one of this recording
+Payye Veesum	Ashwin Gopakumar	1753228870				2016				the year was not the one of this recording
+Keh Len De	Kaka	1801247285	1729966517			2020				a later or other version stood here
+Haule Haule	Aditya Rikhari	1727817649				2024				the year was not the one of this recording
+Bhor Bhaye	Bade Ghulam Ali Khan	1121143425	1131692276							another song or recording stood here
+Hisaab	Divine	1730005531				2024				the year was not the one of this recording
+Pachhadanamey	Hariharan	1329150083				2000				the year was not the one of this recording
+Idhayaa - Extended	Vishal Mishra	1803605731	6789498130							a later or other version stood here
+Parda Hata Do - Trap Mix	Asha Bhosle	1706793469	1651850996			2017				a later or other version stood here
+Most Wanted	AP Dhillon	1528671006				2020				the year was not the one of this recording
+Faasla	Shamoon Ismail	1839170384	900006			2021				Apple in India has only another song of this name
+Titli	SEVASHI	6831585977				2026				the year was not the one of this recording
+Sambavakaari	Saindhavi	6784683895				2026				the year was not the one of this recording
+Ladio	Nikhita Gandhi	1113108731	917639898				ta			another song or recording stood here
+Adipoli	Vineeth Sreenivasan	1582030370				2021				the year was not the one of this recording
+Alif Allah chambey di booty	Arif Lohar	397911070				2010				the year was not the one of this recording
+Ye Jo Halka Halka Saroor	Nusrat Fateh Ali Khan	1783563970	1784265688							a later or other version stood here
+Yaaro (Love)	S. P. Balasubrahmanyam	1875178004	1874976363							a later or other version stood here
+Raaja Raajathi	Ilaiyaraaja	451813230				1988				the year was not the one of this recording
+Aao Huzoor Tum Ko	Asha Bhosle	1282109438				1968				the year was not the one of this recording
+Jeeta Tha Jiske Liye	Kumar Sanu	1123608027			Dilwale					it stood with another film
+Zindagi	Akhil	1411495384				2017				the year was not the one of this recording
+Anju Vanna Poove (reprise)	Karthik Netha	1819866902				2025				the year was not the one of this recording
+Jhanjar	Karan Aujla	1859131559				2020				the year was not the one of this recording
+Bandya (Khuda Kay Liye)	Khawar Jawad	309170523	900007		Khuda Kay Liye	2007				Apple in India has only another song of this name
+Judge	Amrinder Gill	1829311195				2025				the year was not the one of this recording
+Believe	When Chai Met Toast	6803475044				2018				the year was not the one of this recording
+Das Haasil Sau Baaki	Raghav Chaitanya	1826578261	1826578449							a later or other version stood here
+Vaa Kannamma	Uthara Unnikrishnan	1789753754				2025				the year was not the one of this recording
+Lag Ja Gale Se	Lata Mangeshkar	1703734950	1355010915			1964				a later or other version stood here
+Avijog	Tanveer Evan	1842400826	1467464330			2019				a later or other version stood here
+Be Notorious (Title Track)	Hamsika Iyer	1679888613	1679947386							a later or other version stood here
+Arere Vaanaa	Rahul Nambiar	530944480				2010				the year was not the one of this recording
+Mind Blowing Mahiya	Sunidhi Chauhan	1132093795				2007				the year was not the one of this recording
+Malai Kovil Vaasalil	Mano	1578720498			Veera	1994				the year was not the one of this recording, it stood with another film
+Saaiyaan	Shahid Mallya	1449706765	793083115							a later or other version stood here
+Thirudi	Ashique AR	1839915615				2025				the year was not the one of this recording
+Meri Jaan	Shrey Gupta	1764460058				2024				the year was not the one of this recording
+Jaane Kya	Zubeen Garg	1116345231	1136265554			2006				a later or other version stood here
+Kamini	K. S. Harisankar	1491739680	1591184817							a later or other version stood here
+2AM	Star Shah	1747975700	1739827793							a later or other version stood here
+Sheishob Din Raatri	Karnival	1648377342	1511154655			2020				another song or recording stood here
+Rafta Rafta...	Udit Narayan	1129819331				2004				the year was not the one of this recording
+ROOH	Abdullah Maharvi	6795206122				2026				the year was not the one of this recording
+Pappali Pazhamey	Gana Vinoth	1891264538				2026				the year was not the one of this recording
+Yadan Vichre Sajan Dian - Remix	Nusrat Fateh Ali Khan	6766049839				2026				the year was not the one of this recording
+Nirbhau Nirvair	Sant Kabir	1655306912				2022				the year was not the one of this recording
+Snehithuda	Sadhana Sargam	1328407839				2000				the year was not the one of this recording
+Tera Zikr	Ashu Shukla	1792823369				2025				the year was not the one of this recording
+Un Paarvaiyil	Karthik	1352504940				2006				the year was not the one of this recording
+Kalloorum	Haricharan	1789935968				2025				the year was not the one of this recording
+Khush to Hai Na	Osho Jain	1471915126				2019				the year was not the one of this recording
+Gaane Gaane	Arijit Singh	1825145202				2025				the year was not the one of this recording
+Aye-Dil-E-Nadan	Lata Mangeshkar	1824643548	1328491642		Razia Sultan	1983				a later or other version stood here
+Toh Kya Ye Teh Hai	Zeeshan Ali	1707253952	1566528346							a later or other version stood here
+Khoobsurat	Osho Jain	1481046895				2017				the year was not the one of this recording
+Ariyathe Ariyathe (Duet)")	K. S. Chithra	6779064608		Ariyathe Ariyathe (Duet)						the title had leftovers in it
+Aanmoney	Aurthohin	1665062325				2008				the year was not the one of this recording
+Dooreyo	Sachin Warrier	1753228860				2016				the year was not the one of this recording
+Phulkari	Karan Randhawa	1760237362				2020				the year was not the one of this recording
+Dil	Dream Note	1621668982				2022				the year was not the one of this recording
+Jodi Konodin	Aurthohin	1665062299				2008				the year was not the one of this recording
+Shoot Da Order	Jass Manak	1760234552				2020				the year was not the one of this recording
+Massu Maranam")	Mano	1447472663		Massu Maranam						the title had leftovers in it
+Thug Life	Diljit Dosanjh	1445926786				2018				the year was not the one of this recording
+O Maara	Paal Dabba	1819866889				2025				the year was not the one of this recording
+Kummati	6091	1538962386				2020				the year was not the one of this recording
+Kanave Nee Naan	Sooraj Santhosh	1529545685				2020				the year was not the one of this recording
+Gulabi	Hasan Raheem	1866773011				2026				the year was not the one of this recording
+Poda Padichiruken	Gana Bala	6814449164				2026				the year was not the one of this recording
+Dream Girl	Kishore Kumar	1691262096	1281351791		Dream Girl	1977				a later or other version stood here, it stood with another film
+8 Raflaan	Mankirt Aulakh	1872372433	1872372267							a later or other version stood here
+Tere Bina	KASYAP	1666637041				2023				the year was not the one of this recording
+Ami Je Tomar	Shreya Ghoshal	1815684107	1625856211							a later or other version stood here
+Kindergarten Juliet	Janisht Joshi	6813614120	6813614347							a later or other version stood here
+Dooriyan	KhoslaRaghu	1736038283				2024				the year was not the one of this recording
+Kumkumala”)	Sid Sriram	1635015358		Kumkumala						the title had leftovers in it
+Johny Mone Johnee	Dulquer Salmaan	1646451246				2013				the year was not the one of this recording
+Theethiriyaai")	Sid Sriram	1635015425		Theethiriyaai						the title had leftovers in it
+Singh Is Kinng	RDB	6842826789				2008				the year was not the one of this recording
+Chichubuddi")	Ram Miriyala	1888168440		Chichubuddi						the title had leftovers in it
+Parchhaiyan	Janisht Joshi	1883718872				2026				the year was not the one of this recording
+Kalaivaniye	Sathyaprakash	6806499823				2026				the year was not the one of this recording
+Falsafa	Tanzeel Khan	1597267399				2021				the year was not the one of this recording
+Krishna Theme (Flute)	Paras Nath	1116771064				2012				the year was not the one of this recording
+Ek Din	The Siege	1779222747				2024				the year was not the one of this recording
+Dil Haaray	Jal	1443414888	900008							Apple in India has only another song of this name
+Jannat	Mitraz	1699643230				2023				the year was not the one of this recording
+Chaandan Mein	Kailash Kher	320913377				2009				the year was not the one of this recording
+Cash	Sunidhi Chauhan	1132093792				2007				the year was not the one of this recording
+Prem Ki Leela")	Shreya Ghoshal	6763472747		Prem Ki Leela						the title had leftovers in it
+Banere Te	Amrinder Gill	6814275330				2026				the year was not the one of this recording
+Khwaab - Reprise	Anumita Nadesan	1621281929				2022				the year was not the one of this recording
+DHUAAN	Natkhat	1880590333				2024				the year was not the one of this recording
+Now & Then	Talha Anjum	1839898565				2025				the year was not the one of this recording
+Blame the Night	Arijit Singh	1529550058				2014				the year was not the one of this recording
+Katravai Patravai	Yogi B	1702949724				2018				the year was not the one of this recording
+Tu Hi Tu (Remix)	Mohammed Irfan	1116771063				2012				the year was not the one of this recording
+Inhin Logon Ne	Lata Mangeshkar	1375530119	1366582077							a later or other version stood here
+Sugar Baby	Alexandra Joy	1815749096				2025				the year was not the one of this recording
+Kannumuzhi	Anthony Daasan	1844433419				2025				the year was not the one of this recording
+Bhool Gaya Sub Kuchh	Lata Mangeshkar	1839152601	1549514419						Shalmali Kholgade	another song or recording stood here, those singers sing another recording
+Kuliruthu Kuliruthu	Unnikrishnan	686307000			Taj Mahal	1999				the year was not the one of this recording, it stood with another film
+Nasha	Aanchal Tyagi	1851835835				2025				the year was not the one of this recording
+Bhool Na Jaana	Tanveer Evan	6819394213				2025				the year was not the one of this recording
+Ek Pardesi Mera Dil Le gaya	Mohammed Rafi	1338720230				1958				the year was not the one of this recording
+Vinveli Nayaga	Shruti Haasan	1819866727				2025				the year was not the one of this recording
+Punjab Wal Nu	HUSTINDER	1833227568				2025				the year was not the one of this recording
+Piya Tose Naina - Vylom Mix	Vylom	1694051386				2023				the year was not the one of this recording
+Junoon	Hanan Shaah	6777033654				2026				the year was not the one of this recording
+Gurus of Peace	Nusrat Fateh Ali Khan	975858557				1997				the year was not the one of this recording
+Kannil Kannil")	K. S. Harisankar	1635121389		Kannil Kannil						the title had leftovers in it
+Gulabi Pagg	Diljit Dosanjh	1445926784				2018				the year was not the one of this recording
+Adiyogi (The Source of Yoga)	Kailash Kher	1269674958				2017				the year was not the one of this recording
+Bujji Pilla	Silambarasan TR	1743145062	923061118			2013				another song or recording stood here
+Unstoppable	Dino James	1786359827				2018				the year was not the one of this recording
+Tere Bina (acoustic)	Zaeden	1483447153				2019				the year was not the one of this recording
+Thanga Sela	Shankar Mahadevan	1702949723				2018				the year was not the one of this recording
+Jhoom Sharaabi	Yo Yo Honey Singh	1848360422				2025				the year was not the one of this recording
+O Papa	Devika Sharma	1798197218	1798197215							a later or other version stood here
+Kodikayarana Pooramai	Anwar Sadath	1887300967	1827495412		Aadu					a later or other version stood here
+Koi Haseena	Kishore Kumar	1839152604	1443485694							another song or recording stood here
+Kahan Woh Din Gaye	Dream Note	1757377930	1606450000			2020				a later or other version stood here
+Hai Kahan Ka Irada	Nusrat Fateh Ali Khan	1784725969	900009							Apple in India has only a remix and a long concert version
+Bheed Mein	Udit Narayan	1696096575	1338740444							a later or other version stood here
+Heer	Arjan Dhillon	1857083416	1656305636						Jassa Dhillon, Josh Sidhu	another song or recording stood here, those singers sing another recording
+Ishq Wala Love (Hip Hop Remix)	Neeti Mohan	582034956	1448531407			2018				a later or other version stood here
+Jaan Se Guzarte Hain (Remix / Dil Pe Zakham Khate Hain)	Nusrat Fateh Ali Khan	1891433929				2026				the year was not the one of this recording
+Man Mandira I	Shankar Mahadevan	1529543905				2015				the year was not the one of this recording
+Tirupatchi Aruvallu	Sreeram	1776600899			Taj Mahal	1999				the year was not the one of this recording, it stood with another film
+Kya Ho Agar	Taba Chake	1837149074	1837148660							a later or other version stood here
+Aparibhasit	Swar	1809805150	1809801731							a later or other version stood here
+Piya Se Naina	Sona Mohapatra	1632168599	690391015							a later or other version stood here
+Har Dil Jo Pyar Karega	Lata Mangeshkar	1327741639			Sangam	1964				the year was not the one of this recording, it stood with another film
+Saaton Janam Main Tere	Kumar Sanu	1123608166			Dilwale					it stood with another film
+Raati	Bamba Bakya	1616836332			Partner	2022				the year was not the one of this recording, it stood with another film
+Idhar chala main udhar chala	Udit Narayan	1699442325	1599518163			2003				a later or other version stood here
+Tumhen Dillagi	Nusrat Fateh Ali Khan	6841337045	900010			2017				Apple in India has only other recordings of it
+Ishq	Mitraz	1715464925				2022				the year was not the one of this recording
+Irsha	Tahsan	1680324268				2004				the year was not the one of this recording
+GULABI	Yash Raj Mishra	1878770446				2024				the year was not the one of this recording
+Obocheton	Nemesis	1694845570				2003				the year was not the one of this recording
+Ke Tumi	Tahsan	1681675396				2014				the year was not the one of this recording
+Shoroter Shesh Thekey	Pritom Hasan	1661473241	1602151870			2021				a later or other version stood here
+Roshni	Awwn1k	1854850738				2025				the year was not the one of this recording
+Satyamev Jayate	Keerthi Sagathia	1793038034				2012				the year was not the one of this recording
+Rain Fight	Santhosh Narayanan	1702562234				2018				the year was not the one of this recording
+Jarra Jarra	Uma Neha	1479847451				2019				the year was not the one of this recording
+Vannarapettayila	Sivakarthikeyan	1692494421				2023				the year was not the one of this recording
+Woh Lamhe Woh Baatein (Lofi Flip)	Atif Aslam	1888507848				2024				the year was not the one of this recording
+INDRA	Hanan Shaah	1890286970				2025				the year was not the one of this recording
+Go Go Govinda	Mika Singh	1116771050				2012				the year was not the one of this recording
+Mera Naam	J Trix	1788881939				2025				the year was not the one of this recording
+Yeh Lo Main Haari Piya	Geeta Dutt	323072849				1954				the year was not the one of this recording
+Sidu Sidu	Barath Dhanasekar	1740559428				2024				the year was not the one of this recording
+Sunta hai mera khuda	Udit Narayan	1126859453			Pukar	2000				the year was not the one of this recording, it stood with another film
+Rangeela Re	Lata Mangeshkar	1368277988				1970				the year was not the one of this recording
+Gunzukunnaa	Shakthisree Gopalan	589552717				2012				the year was not the one of this recording
+Sada	The Yellow Diary	1702818502				2023				the year was not the one of this recording
+Uyirin Uyirae	KK	1772908280			Kaakha Kaakha	2003	ta			the year was not the one of this recording, it stood with another film
+Alfaaz	Sheheryar Rehan	1825129991				2025				the year was not the one of this recording
+Vail	Mankirt Aulakh	1878621198				2020				the year was not the one of this recording
+Kangani	Rajvir Jawanda	1835746435	1834990379			2017				another song or recording stood here
+Aawaz Do Hamko	Udit Narayan	1704643359	1337278108			1998				a later or other version stood here
+Mere Sawaal Ka	Shloke Lal	1675452110	1675452107							a later or other version stood here
+Botany	S. P. Balasubrahmanyam	928762915				1989				the year was not the one of this recording
+Jaane Na	The PropheC	1816066834	1781873559							a later or other version stood here
+Sohne Chehre	Rumii	1870713038	1870713036							a later or other version stood here
+Stuck On You	Jassa Dhillon	6780764841				2026				the year was not the one of this recording
+Door	Annural Khalid	1877665569				2026				the year was not the one of this recording
+Giri Chases Back	Vishnu Vijay	1802837270				2024				the year was not the one of this recording
+Izhaar	Tanmaya Bhatnagar	1691512632				2023				the year was not the one of this recording
+Rambo	Jazzy B	1438260671				2008				the year was not the one of this recording
+Vultures	Pineapple Express	1709657517				2020				the year was not the one of this recording
+Tere Mere Honthon Pe	Lata Mangeshkar	1850433096	1693440213		Chandni	1989				a later or other version stood here
+Risky	Maanu	1858293339				2021				the year was not the one of this recording
+Pani Motion Poster Theme	Vishnu Vijay	1713541855				2024				the year was not the one of this recording
+Sar Sukhachi Shravani	Abhijeet Sawant	1753291045	871900323							a later or other version stood here
+Jaago	Raghu Dixit	1027236074	1020571176				te			another song or recording stood here
+Divine	Bir	6843002305	6790412201			2022				another song or recording stood here
+Sirikkalam Parakkalam	Benny Dayal	1529545682				2020				the year was not the one of this recording
+Khule Reston Pe	Raghu Dixit	1753228873				2016				the year was not the one of this recording
+Khoya Khoya Chaand	Rebel 7	1708920562				2023				the year was not the one of this recording
+Manasa Vacha	Unnikrishnan	1724735414				2006				the year was not the one of this recording
+Morni	Natiq	1785751762	900011							Apple in India has only another song
+Tere Nal Pyar Ve	Falak Shabbir	1813340690				2025				the year was not the one of this recording
+Ehsan Tera Hoga Mujh Par	Sanam	1569063350				2021				the year was not the one of this recording
+Duppata	Diesby	1166844374	1631521005							another song or recording stood here
+Man Kunto Maula	Javed Bashir	1560375738	1636354301			2016				a later or other version stood here
+Jo Bhi Hona Hai Ho Jayega	Chaar Diwaari	6833520364				2026				the year was not the one of this recording
+STREETS	Gur Sidhu	1859991216	6815521815							another song or recording stood here
+Caramel	Amrinder Gill	6814275327				2026				the year was not the one of this recording
+Fasle Gul	Nusrat Fateh Ali Khan	6828813012	900012			2017				Apple in India has only another version of it
+Engeyo	Rakshita Suresh	1819866893				2025				the year was not the one of this recording
+Calcutta Kiss	Imaad Shah	977058801				2015				the year was not the one of this recording
+Nadhiyae - Theemthanana	Unni Menon	1698953516				2000				the year was not the one of this recording
+Pranayanila	Deepak Dev	1753261245	1753261238							a later or other version stood here
+Kasme Vaade Nibhayenge Hum	Kishore Kumar	1839152600	1442768591		Kasme Vaade	1978				another song or recording stood here
+Woh Purana Pyar	Suzonn	1580349958	1569545641							a later or other version stood here
+Shringaar	Milind Soman	1631364614				2022				the year was not the one of this recording
+Tum Mere Ho	Jubin Nautiyal	1452580008				2018				the year was not the one of this recording
+Alif Aur Tarana (skit 1)	Farhan Khan	1836355227	1836354905							a later or other version stood here
+Koto Dur	Tahsan	1681675584				2014				the year was not the one of this recording
+Aja	Talwiinder	1750473913				2024				the year was not the one of this recording
+Tere Bina - Khanvict Remix	Asad Khan	1862154983	1611001614			2022				a later or other version stood here
+Dil Ki Tapish	Rahul Deshpande	1529543902				2015				the year was not the one of this recording
+Manasukkul Oru Puyal	S. P. Balasubrahmanyam	1409775852				2001				the year was not the one of this recording
+Kaadhal Yogi	T. L. Maharajan	686949894				1999				the year was not the one of this recording
+Dil	Ninja	1746477177				2024				the year was not the one of this recording
+Kaun Mera	The Yellow Diary	1702818504				2023				the year was not the one of this recording
+Kaadhal Illamale	Srinivas	1734634566				1999				the year was not the one of this recording
+Leader Teaser Theme	Ghibran	1883112958			Leader	2026				the year was not the one of this recording, it stood with another film
+Pavizha Mazha")	K. S. Harisankar	1845960233		Pavizha Mazha						the title had leftovers in it
+Hazir	Amrinder Gill	6814275663				2026				the year was not the one of this recording
+Andhi Nilavu	Vignesh Srikanth	6803116501				2026				the year was not the one of this recording
+Pal - Lofi Flip	Kritiman Mishra	1617279500				2022				the year was not the one of this recording
+Suhani Raat Dhal Chuki	Mohammed Rafi	1281741002				1949				the year was not the one of this recording
+Sab Kuchh Seekha Ham Ne	Mukesh	1344812368			Anari					it stood with another film
+Heeriye (lofi remix)	Jasleen Royal	1654991054	1704711662			2023				a later or other version stood here
+Jugni	Rabbi Shergill	1617046252				2004				the year was not the one of this recording
+Kaadbe Bishmoye	Aurthohin	1665062303				2008				the year was not the one of this recording
+Dhuan	Vikas Bhalla	1117242994				1997				the year was not the one of this recording
+Jugni	Diljit Dosanjh	1637470670				2022				the year was not the one of this recording
+Zindagi Ki Goud Mein	Dream Note	1759370418	1606449519			2021				a later or other version stood here
+Kaala (Tamil) Teaser Theme	Yogi B	1702949967				2018				the year was not the one of this recording
+Shiva	The Down Troddence	809883619				2014				the year was not the one of this recording
+Anju Vanna Poove	Charulatha Mani	1819866880				2025				the year was not the one of this recording
+Tera Chehra	Mitraz	1524414380				2020				the year was not the one of this recording
+Morey Jak	Pritom Hasan	1592742413	1588094442							a later or other version stood here
+Phurr - From the Movie “Kis Kisko Pyaar Karoon 2”	Yo Yo Honey Singh	1851936087				2025				the year was not the one of this recording
+Heer	Rabbi Shergill	1617046245				2004				the year was not the one of this recording
+Aashiq Purana	Kaka	1729994645	1729976187			2021				a later or other version stood here
+Yeh Dhuan Dhuan	Roop Kumar Rathod	1338740443			Tumsa Nahin Dekha a Love Story	2004				the year was not the one of this recording, it stood with another film
+Disco Deewane	Nazia Hassan	1685879939				1981				the year was not the one of this recording
+Semma Weightu	Hariharasudhan	1702949722				2018				the year was not the one of this recording
+Nahna Na Nah (New Jack Swing Mix)	Premgi Amaren	685879710	685879709							a later or other version stood here
+Jannat	Farhan Khan	1744332506				2024				the year was not the one of this recording
+Forever	When Chai Met Toast	6803475045				2018				the year was not the one of this recording
+Suroor	Neha Kakkar	1822563374				2017				the year was not the one of this recording
+Destiny	Pineapple Express	1709657518				2020				the year was not the one of this recording
+Shesh Gaan	Aurthohin	1665062298				2008				the year was not the one of this recording
+Chitthi	Jubin Nautiyal	1455305320				2019				the year was not the one of this recording
+Punjabi Mashup	Arjun	1465079898	900013							Apple in India has only a mashup of other singers
+Janeman Janeman	Asha Bhosle	1718540378	1364843578			2000				a later or other version stood here
+Dil Deewana	S. P. Balasubrahmanyam	1726721441	1337350674			1989				a later or other version stood here
+Rimjhim Gire Sawan (Duet)	Kishore Kumar	1281286072				1979				the year was not the one of this recording
+Malwa Flow	Khan Bhaini	1800493596	1794729436							a later or other version stood here
+Miththa	Indalo	1659721204	1562326189			2021				another song or recording stood here
+Milo Na Tum To Hum Ghabraye	Lata Mangeshkar	1375530125	1387863053							a later or other version stood here
+Kaathodu Kaathanen	Dhanush	1518546587				2020				the year was not the one of this recording
+Unstoppable	Dhanda Nyoliwala	1737196056				2023				the year was not the one of this recording
+O Lal Dupatte Wali	Kumar Sanu	1125976825				1993				the year was not the one of this recording
+Khwaishein (Film version)	Armaan Malik	1110815874	1110815880							a later or other version stood here
+Khamoshi	Bilal Khan	1305325018			Khamoshi	2017				the year was not the one of this recording, it stood with another film
+Ankhon Men Humne Aapke Sapne	Lata Mangeshkar	1729406334	1327927108							a later or other version stood here
+Haal	Talwiinder	1693803076				2020				the year was not the one of this recording
+Naino Mein Sapna	Amit Kumar	1328980270				2013				the year was not the one of this recording
+Tu Hi Piya	Abhijay Sharma	1862048796				2024				the year was not the one of this recording
+Vaanile Thenila	S. P. Balasubrahmanyam	1729751790				1985				the year was not the one of this recording
+Udh Jaayega	Sagar Desai	1655306913				2022				the year was not the one of this recording
+Pani Di Gal	Maninder Buttar	1559862445				2021				the year was not the one of this recording
+Be Mine	Talwiinder	1707940456				2021				the year was not the one of this recording
+Soorma	Jazzy B	1735768245				2004				the year was not the one of this recording
+Aati Rahengi Baharen - Part I /	Asha Bhosle	1443244392		Aati Rahengi Baharen - Part I						the title had leftovers in it
+Chhoo Lene Do Nazuk Honthon Ko	Mohammed Rafi	1377314106				1965				the year was not the one of this recording
+Gypsy	Babbu Maan	669192626				2013				the year was not the one of this recording
+Rooh (Soul)	Bohemia	665688163				2013				the year was not the one of this recording
+Dooriyan	AUR	1720927738				2022				the year was not the one of this recording
+Chhera Shopno	Aurthohin	1665062306				2008				the year was not the one of this recording
+Haiyo Paththikkichchu - Fire	Udit Narayan	1846780877	900014							Apple in India has only remixes of it
+Majboor	Ali Alvi	1822509632	1822509631							a later or other version stood here
+Khaada Aye	Arif Lohar	1813340514				2025				the year was not the one of this recording
+Winter Ayun Waliye	Arjuna Harjai	1726524944			-	2024				the year was not the one of this recording, it is from no film
+Aur Is Dil Mein	Suresh Wadkar	1699537741	1338716748			1987				another song or recording stood here
+Charkha	Javed Bashir	6775760829	900015			2014				Apple in India has only another recording of it
+Mohabbat Ho Gayee	Abhijeet	1125939458				1999				the year was not the one of this recording
+Shankerdada M.B.B.S	Mano	935930255			Shankar Dada M.B.B.S.	2004				the year was not the one of this recording, it stood with another film
+Aatach Baya Ka Baavarla	Shreya Ghoshal	1529522164			Sairat					it stood with another film
+Piya Ji Ke Muski	Priyanka Singh	1633162924			Doli Saja Ke Rakhna	2022				the year was not the one of this recording, it stood with another film
+Nikkrishto	Aurthohin	1665062317				2008				the year was not the one of this recording
+Jagave Neenu Gelathiye	Sid Sriram	1816931704				2022				the year was not the one of this recording
+Kesariya Rangu")	Sanjith Hegde	1635017951		Kesariya Rangu						the title had leftovers in it
+Belakina Kavithe	Sanjith Hegde	1840774567			Banaras	2022				the year was not the one of this recording, it stood with another film
+Cooler Kurti Me Laga La	Rajnish Mishra	1862916732			Deewanapan	2018				the year was not the one of this recording, it stood with another film
+Bai Ga	Aarya Ambekar	1764220560			Chandramukhi	2022				the year was not the one of this recording, it stood with another film
+Pushpavati	Aishwarya Rangarajan	1667223602				2023				the year was not the one of this recording
+Nee Sigoovaregu	Sid Sriram	1811175497				2021				the year was not the one of this recording
+Kannmaniye	Sanjith Hegde	1789918614	1836649932			2019				a later or other version stood here
+Nannavale Nannavale	Sonu Nigam	1860234349				2021				the year was not the one of this recording
+Raghu Pinjryat Ala	Mugdha Karhade	1764219444				2022				the year was not the one of this recording

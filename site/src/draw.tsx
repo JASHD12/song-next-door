@@ -1,7 +1,7 @@
 // Draws whole pages while the site is built, so that visitors, and WhatsApp, see something before any script runs: the start
 // page, one page for every song with the song and the first of its next songs, and one for lists that somebody shares. Never part of the script in the browser.
 import { renderToString } from "preact-render-to-string";
-import { myPage, SHARED } from "./address.ts";
+import { myPage, SHARED, songPage } from "./address.ts";
 import { App, Brand, Foot, Yours } from "./app.tsx";
 import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
@@ -71,3 +71,10 @@ export function drawSong(shell: string, lib: Library, row: number, site: string)
   const head = headOf(title, about, site && site + placed(view.song.page));
   return { address: view.song.page, html: whole(shell, { version: lib.file.version, view, cards: cards.slice(0, 1) }, head) };
 }
+
+/** The addresses that pages of songs had while their number was wrong. The page of the song stands there too, so that old links work also where no server sends people on. */
+export const oldPages = ({ file, shop }: Library): { address: string; row: number }[] =>
+  (file.moved ?? []).flatMap(([old, now, title]) => {
+    const row = shop.rowOf.get(now);
+    return row === undefined ? [] : [{ address: songPage(title ?? shop.song(row).title, old), row }];
+  });

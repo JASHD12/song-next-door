@@ -15,14 +15,15 @@ export function Sheet({ beside, class: more = "", labelledby, describedby, gone,
   const end = () => {
     if (ended.current) return;
     ended.current = true;
+    // The browser gives the reading position back to the button that opened the panel. That button may be gone by then: "Full song" has become
+    // a link in the same place, or the dock has its small form, which has fewer buttons.
+    if (!from.current?.isConnected) (row.current?.querySelector<HTMLElement>(".full") ?? document.querySelector<HTMLElement>(".dock .line") ?? document.getElementById("title"))?.focus({ preventScroll: true });
     gone();
   };
-  // The browser gives the reading position back to the button that opened the panel, if the dialog is closed before it goes.
-  // That button may be gone by then: the small form of the dock has fewer of them.
   const from = useRef(document.activeElement);
+  const row = useRef(from.current?.closest(".choices"));
   const close = () => {
-    dialog.current?.close();
-    if (!from.current?.isConnected) (document.querySelector<HTMLElement>(".dock .line") ?? document.getElementById("title"))?.focus({ preventScroll: true });
+    dialog.current?.close(); // before it goes, so that the browser can give the reading position back
     end();
   };
 
