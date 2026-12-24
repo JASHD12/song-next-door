@@ -153,7 +153,7 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
   return (
     <section class="copies" aria-labelledby="copies">
       <h2 id="copies">A new phone?</h2>
-      <p>{filled ? "Your songs are only on this device. Save a copy, take it to the other one, and bring it back there." : "If you have saved a copy of your songs, bring it back here."}</p>
+      <p>{filled ? "Your songs are only on this device. Save a copy, send the file to your new phone, and bring it back there." : "If you have saved a copy of your songs, bring it back here."}</p>
       <div class="answers">
         {filled && <button type="button" class="button" onClick={() => { save(own); say("The copy is saved. Look among your downloads."); }}>Save a copy</button>}
         <button type="button" class="button" onClick={() => file.current?.click()}>Bring back a copy</button>

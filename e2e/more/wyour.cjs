@@ -1,4 +1,4 @@
-// Browser tests 35b and 35b with a number behind it: "Your songs", "Liked songs", "Lately played", and the row on the start view.
+// Browser tests 35b and 35bb to 35be: "Your songs", "Liked songs", "Lately played", and the row on the start view.
 const assert = require("node:assert/strict");
 const { readFileSync, writeFileSync, mkdtempSync } = require("node:fs");
 const os = require("node:os");
@@ -57,7 +57,7 @@ module.exports = async (kit) => {
       }
       if (count === 30) {
         const strange = lines(page).nth(8);
-        assert.match(await strange.innerText(), /<b>Gone<\/b> Song\s+Nobody Known\s*(· )?\s*Not in our list any more/);
+        assert.match(await strange.innerText(), /<b>Gone<\/b> Song\s+Nobody Known\s+Not in our list any more/);
         assert.equal(await strange.locator("a").count(), 0);
         await fine(v, `${what}, light`);
         await page.emulateMedia({ colorScheme: "dark" });
@@ -103,7 +103,7 @@ module.exports = async (kit) => {
     }
   });
 
-  await test("35b2", "Back, Forward and a reload find a list of the visitor's as it was left: its songs, its place and the word in its search", async ({ page, tap, base }) => {
+  await test("35bb", "Back, Forward and a reload find a list of the visitor's as it was left: its songs, its place and the word in its search", async ({ page, tap, base }) => {
     const top = (id) => page.evaluate((mark) => document.getElementById(mark)?.getBoundingClientRect().top, `kept-${id}`);
     const stands = async (id, was, what) => {
       await page.waitForFunction(([mark, was]) => Math.abs((document.getElementById(mark)?.getBoundingClientRect().top ?? 1e6) - was) < 2, [`kept-${id}`, was]).catch(() => {});
@@ -118,10 +118,10 @@ module.exports = async (kit) => {
         await tap(page.getByRole("button", { name: "More songs" }));
         await page.waitForFunction((n) => document.querySelectorAll(".mine > li").length === n, count);
       }
-      const [song, below] = [lines(page).nth(60), all[66]];
+      const [song, above] = [lines(page).nth(60), all[57]];
       await song.evaluate((e) => e.scrollIntoView({ block: "center" }));
       await sleep(300); // it comes to rest
-      let was = await top(below.id);
+      const was = await top(above.id);
       await tap(song.locator("a"));
       await shows(page, all[60].title);
       assert.equal(await page.evaluate(() => scrollY), 0);
@@ -129,21 +129,21 @@ module.exports = async (kit) => {
       await lines(page).first().waitFor();
       assert.equal(await title(page).innerText(), what === "likes" ? "Liked songs" : "Lately opened");
       if (what === "likes") {
-        await stands(below.id, was, "Back");
+        await stands(above.id, was, "Back");
         await page.goForward();
         await shows(page, all[60].title);
         await page.goBack();
         await lines(page).first().waitFor();
-        await stands(below.id, was, "Forward and Back");
+        await stands(above.id, was, "Forward and Back");
         await page.reload();
         await lines(page).first().waitFor();
-        await stands(below.id, was, "a reload");
+        await stands(above.id, was, "a reload");
       } else {
         // The song that was opened is the first one now. On wide windows the others have moved by one place, to the side
         assert.equal(await lines(page).first().getAttribute("id"), `kept-${all[60].id}`);
         const beside = await lines(page).evaluateAll((all) => all.filter((li) => li.getBoundingClientRect().top === all[0].getBoundingClientRect().top).length);
-        if (beside === 1) await stands(below.id, was, "Back");
-        else assert(Math.abs((await top(below.id)) - was) < 200, "Back leads to another part of the list");
+        if (beside === 1) await stands(above.id, was, "Back");
+        else assert(Math.abs((await top(above.id)) - was) < 200, "Back led to another part of the list");
       }
       // A search in the list is still there after Back
       const word = all[80].title;
@@ -164,8 +164,8 @@ module.exports = async (kit) => {
     assert.equal(await page.evaluate(() => scrollY), 0);
   });
 
-  await test("35b3", "a copy, everything deleted, the copy brought back: all as before. A broken and a foreign file say so", async (v) => {
-    const { page, tap, base } = v;
+  await test("35bc", "a copy, everything deleted, the copy brought back: all as before. A broken and a foreign file say so", async (v) => {
+    const { page, tap, base, context } = v;
     const likes = kept(30);
     const before = { likes, lately: kept(40).slice(20), lists: [{ id: 7, name: "Monsoon <i>evenings</i>", made: NOON, songs: likes.slice(3, 9) }, { id: 12, name: "Empty", made: NOON + 1, songs: [] }] };
     await visit(page, base, { ...before, agreed: 1 }, "/?my=songs");
@@ -195,11 +195,18 @@ module.exports = async (kit) => {
     assert.equal(await page.evaluate(() => document.activeElement.textContent), "Delete everything on this device");
     assert.equal((await record(page)).likes.length, 30);
     await tap(remove);
+    const second = await context.newPage();
+    await second.goto(`${base}/?my=likes`);
+    await lines(second).first().waitFor();
     await tap(page.getByRole("button", { name: "Delete everything", exact: true }));
     await waitFor(page, "Everything is deleted from this device.");
     assert.equal(await page.evaluate(() => localStorage.length), 0);
     assert.equal(await page.evaluate(() => scrollY), 0);
     assert.equal(await page.evaluate(() => document.activeElement.id), "title");
+    // The other tab lets go of them too, and does not write them again
+    await second.getByText("No song lives here yet.").waitFor();
+    await second.close({ runBeforeUnload: true });
+    assert.equal(await page.evaluate(() => localStorage.length), 0, "the other tab has written");
     await page.getByText("Your house is ready, but still empty.").waitFor();
     assert.equal(await page.getByRole("button", { name: /^(Save a copy|Delete everything)/ }).count(), 0);
     await fine(v, "your songs, empty");
@@ -228,7 +235,7 @@ module.exports = async (kit) => {
     assert.deepEqual((await record(page)).lists, before.lists);
   });
 
-  await test("35b4", "the start view shows the last likes, below everything, and nothing above moves", async (v) => {
+  await test("35bd", "the start view shows the last likes, below everything, and nothing above moves", async (v) => {
     const { page, tap, base } = v;
     await visit(page, base, null, "/");
     await ready(page);
@@ -262,7 +269,7 @@ module.exports = async (kit) => {
     assert.equal((await record(page)).lists[0].name, "Rain");
   });
 
-  await test("35b5", "these pages speak of playing only on a site with full songs", async ({ page, base }) => {
+  await test("35be", "these pages speak of playing only on a site with full songs", async ({ page, base }) => {
     const on = base === FULL.base;
     for (const songs of [{}, { likes: kept(3), lately: kept(3) }]) for (const what of ["songs", "likes", "lately"]) {
       await visit(page, base, songs, `/?my=${what}`);

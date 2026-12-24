@@ -8,7 +8,7 @@ import type { Page, Shown } from "./page.ts";
 import { usePlace } from "./place.ts";
 import { PlayAll } from "./play-all.tsx";
 import { FULL } from "./settings.ts";
-import { Row, SongLine } from "./song.tsx";
+import { SongLine } from "./song.tsx";
 import { Letter, Start } from "./start.tsx";
 import { factsOf } from "./words.ts";
 
@@ -107,7 +107,7 @@ export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library;
         {there.length > MANY && (
           <label class="within">
             <span class="unseen">Search in this list</span>
-            <input type="search" placeholder="Song, film or singer" autocomplete="off" maxLength={LONGEST} value={text} onInput={(e) => { type(e.currentTarget.value); show(SOME); }} />
+            <input type="search" placeholder="Search in this list" autocomplete="off" maxLength={LONGEST} value={text} onInput={(e) => { type(e.currentTarget.value); show(SOME); }} />
           </label>
         )}
       </div>
@@ -126,7 +126,7 @@ export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library;
                 <span class="line">
                   <Letter title={title} />
                   {/* The songs of the chart come a little later than the others. Until then we do not know if it is one of them */}
-                  <span><span class="name">{title}</span> <span class="facts"><Row facts={[song.singer, page.charted ? "Not in our list any more" : ""].filter(Boolean)} explicit={false} />&nbsp;</span></span>
+                  <span><span class="name">{title}</span> <span class="facts"><span>{song.singer}</span> <span class={page.charted ? "" : "early"}>Not in our list any more</span></span></span>
                 </span>
               )}
               <button type="button" aria-label={`${here ? "Remove" : "Put back"} ${title}`} onClick={() => toggle(song)}>{here ? "Remove" : "Put back"}</button>

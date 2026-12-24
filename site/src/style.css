@@ -389,11 +389,13 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .home .frame { fill: var(--ink); }
 
 /* Liked songs, and lately played. Each song with the way to take it out beside it. Its facts are one line, because there is less room */
-.mine li { display: flex; align-items: center; }
+.mine li { display: flex; align-items: center; min-width: 0; }
 .mine .line { flex: 1; min-width: 0; padding-inline-end: .5rem; }
 .mine .line > :last-child { min-width: 0; }
 .mine .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mine .facts > span { display: inline; }
+.mine span.line .facts > span { display: block; } /* a song that we do not have: what is missing is not cut off */
+.mine .early { visibility: hidden; }
 .mine li > button { flex: none; min-width: 5.25rem; min-height: 2.75rem; margin-inline-end: var(--pad); padding: 0 .5rem; border: 1px solid currentcolor; border-radius: .25rem; background: none; font-size: .95rem; font-weight: 600; }
 .mine .gone { color: var(--quiet); }
 .mine .gone .name { text-decoration: line-through; }
@@ -413,7 +415,8 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .board > p:empty { margin: 0; }
 .board > .says { font-weight: 700; }
 .pair { margin-top: var(--gap); }
-.pair .house { --beside: max(2 * var(--pad), 100cqi - 17rem); min-height: 9.5rem; }
+.pair li { min-width: 0; }
+.pair .house { --beside: max(2 * var(--pad), 100cqi - 17rem); grid-template-columns: minmax(0, 1fr) auto; min-height: 9.5rem; }
 .pair .facts > :first-child { font-weight: 700; }
 .pair .facts > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pair .facts { min-width: 0; }
