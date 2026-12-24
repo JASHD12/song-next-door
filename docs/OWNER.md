@@ -9,7 +9,7 @@ The agent does everything else. Never give it a password: every login below happ
 2. Decide the questions in section 10. The first one should be settled before the site goes online.
 3. Get the Google key and make the list of videos (section 9), if you want full songs from the first day. Without it the site works, and "Full song" opens the other music apps.
 4. Put the site online (sections 3 and 4) and try it on real phones (section 5).
-5. Have a test app made and try it on a cheap Android phone (section 8). This needs nothing from the steps before.
+5. Try the app on a cheap Android phone (section 8). The file for it is made. This needs nothing from the steps before.
 
 ## 1. Judge the picks: 30 minutes
 Judge the picks after 20 Hindi songs: on the page "Song taste test" that came with this folder, which counts for you, or on paper with `docs/TASTE-TEST.md`. Both hold the same songs. Ask a friend each for Punjabi and for Tamil or Telugu. If the Hindi part fails, do not go online: nice pages will not save weak picks.
@@ -146,9 +146,9 @@ Look at 900 ratings. If it says "No clear difference", look once more at 1,800, 
 - **The public repo:** `data/` and `raw/` stay out (`.gitignore` does that). Put the name you want people to see into `LICENSE`.
 
 ## 8. The phone app
-The app is built, without full songs by artists. Nobody has seen it on a phone yet. Two files say how it goes on: `app/README.md` how to build and run it, `app/store/release.md` the way into Google Play, step by step.
+The app is built, without full songs by artists. It ran in two pretend phones, Android 7 and Android 16. Nobody has seen it on a real phone yet. Two files say how it goes on: `app/README.md` how to build and run it, `app/store/release.md` the way into Google Play, step by step.
 
-**The best next step is a test build on a cheap Android phone.** An agent on a computer with Android Studio can make it. Give it the whole folder and this message:
+**The best next step is the app on a cheap Android phone.** The file for it is `song-next-door.apk`, 24 MB, for Android 7 or newer (below). If you want an agent beside you who also reads the phone's own messages, give it the whole folder on a computer with Android Studio, and this message:
 
 > Read HANDOVER.md, AGENTS.md, HANDOVER-APP.md and app/README.md. Make a test build of the app and put it on the phone that is connected to this computer. Then do the tests by hand that are open in section 12 of HANDOVER-APP.md, together with me. Spend no money, publish nothing and write to nobody. At the end, tell me what works and what you did not check.
 
@@ -183,13 +183,20 @@ The app is built, without full songs by artists. Nobody has seen it on a phone y
 **Protecting the name** is optional. As a person you pay ₹4,500 per class online. Classes 9 (apps) and 41 (entertainment) fit.
 
 ### Trying the test app
-There is no app to download anywhere. An agent makes the test build, as said above. Then try this:
+The file is on no public page. Ask the agent for `song-next-door.apk`, or let it make a new one (`app/README.md`).
+
+**Putting it on the phone:** send yourself the file, for example by Google Drive, and tap it on the phone. Android asks whether this source may install apps: allow it, and take it back afterwards. Google may warn about an app that it does not know, because this one is from no store.
+
+**Good to know:** the app asks for no permission. Your likes stay on this phone. The version from the store will not install over this one: tap "Save my library" in Settings first, then remove the app. There are no clips, no covers and no songs from the charts in it, because they need Apple's yes and the website.
+
+Then try this:
 1. Search for a song in your own spelling. Open it, tap Like and Skip.
 2. Like five songs: "Mixes for you" comes on Home. After ten songs, Library shows "Your songs in numbers".
 3. Make a playlist and look below it for ideas.
 4. Save the library, and restore it.
 5. Switch on airplane mode. Search, next songs and the library should still work.
-6. Open the self-check page and wait until its last line says how many answers were wrong. Send the agent the lines and the name of the phone.
+6. Tap "Open the full song" with the music apps that you have. Does the right song come up?
+7. Tell the agent the name of the phone, how long the first start took, and everything that looks wrong. A picture of the screen helps.
 
 ### The letter to Apple
 Send it through the [contact form](https://itunesaffiliate.phgsupport.com/hc/en-us/requests/new) of Apple's partner program, which looks after these clips. If it does not open, use "Contact Us" on the page with [Apple's rules](https://performance-partners.apple.com/search-api). Put your website's address into it if it is online by then.
