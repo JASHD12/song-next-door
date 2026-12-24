@@ -9,6 +9,7 @@ export class PhoneClips implements Clips {
   readonly waiting: boolean = false;
   constructor(readonly needs: ClipsNeeds) {}
   track(_id: number): Track | undefined { return undefined; }
+  answered(_id: number): boolean { return true; }
   want(_ids: number[]): void {}
   start(_id: number): void {}
   stop(): void {}
