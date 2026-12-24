@@ -156,3 +156,29 @@ export const STORE = {
   newer: "A newer version of this app has changed your library. Please update the app. Until then, nothing new is kept.",
   closed: "We could not open your library. Your phone may be full. Close the app and open it again. Until then, nothing new is kept.",
 } as const;
+
+// ===== sharing: src/share.ts, src/share-list.tsx, src/pages/shared.tsx =====
+
+export const SHARE = {
+  /** An artist song. The website has no page for it */
+  by: (title: string, artists: string) => (artists ? `${title} by ${artists}` : title),
+  /** What stands in the chat above the link of a list */
+  message: (name: string, songs: number, address: string) => `${name}: ${WORDS.songs(songs)}\n${address}`,
+  /** For the screen reader */
+  says: (name: string) => `Share ${name}`,
+  artists: (count: number) => (count === 1 ? "The full song by an artist is not in the link." : `The ${count} full songs by artists are not in the link.`),
+  most: (count: number) => `The link takes only the first ${count} songs.`,
+
+  // The page of a friend's list
+  nameless: "A shared playlist",
+  from: "A playlist that somebody shared with you",
+  some: (songs: string, missing: number) => `${songs}, and ${missing} that we do not have`,
+  keep: "Keep this playlist",
+  kept: "This playlist is in your library now.",
+  toKept: "Kept. Open my copy",
+  failed: "That did not work. Perhaps the phone is full.",
+  none: "None of these songs is in the app now. Start with another one.",
+  broken: "This link does not work",
+  askAgain: "A playlist stands in its link, and a part of this one is missing or not as it was. Ask for the whole link once more, or start with a song of your own.",
+  find: "Find a song",
+} as const;
