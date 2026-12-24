@@ -9,6 +9,15 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-24, new look: measured: 83 KB for the start page and 87 KB for a song page, without the songs (429 KB). The limit is 200 KB.
 - 2026-12-24, new look: faults that the new tests found and that are repaired: a tap on the line with film and singer did nothing; results on the start page could not be read in the dark; covers were not square on laptops; names were squeezed at 1,024 pixels; whoever typed the name of a chart song before the chart had come did not get it.
 - 2026-12-24, new look: whoever lands on a song page causes two calls to Apple instead of one, because its first two covers do not wait for the list of songs. The limit of 15 a minute counts both.
+- 2026-12-24, ML plan: measured once with a script that is not kept: the test of `studies/new_songs.py` with release years only from Wikidata, and only where a single film has that name. Right: 42.2% (gain 6.3, range 5.2 to 7.4), against 46.5% with all years and 40.9% with none. Not checked: release dates from MusicBrainz' core database (7 GB), and languages without Apple's part.
+- 2026-12-24, ML plan: `data/` was not on this machine. So `make -C engine check` could not run, only its first half, `make -C engine test`. `npm run check` ran in full.
+- 2026-12-24, ML plan: every gain in the plan was measured on the shipped lists. The right answers were the engine's own lists, not what listeners played next. Step 2 must repeat the test on `data/`.
+- 2026-12-24, ML plan: a mistake found and fixed in `studies/new_songs.py`: the model was told which songs lend their lists. In the strict test such a song is never a right answer, so the result looked 2 points too good (48.7% instead of 46.5%). The plan has the lower number.
+- 2026-12-24, ML plan: some years and languages in `songs.json` come from Apple. The test used them to measure, but nothing it learned goes into the site.
+- 2026-12-24, ML plan: not checked: if Apple's ban on training AI covers its open lookup and chart lists. The plan stays on the safe side. A lawyer should say.
+- 2026-12-24, ML plan: not checked: if Apple's lists by language answer calls from Cloudflare, and how steady the small lists are. They were read twice, from one machine.
+- 2026-12-24, ML plan: the costs for labels and for many visitors are estimates. No labelling model was tried.
+- 2026-12-24, ML plan: the owner chose the direction (section 3 of `HANDOVER.md`). The order of the steps and the gates are the agent's own choice.
 - 2026-12-23, end: `npm audit` names 6 weak spots (2 high) in packages that only the build uses, below `@preact/preset-vite`. They need hostile HTML as input, and the build reads only our own pages. Nothing of them reaches the visitor or the server: `npm audit --omit=dev` finds none.
 - 2026-12-23, end: tried once with the real Apple, in Chromium on a computer: six covers, six badges with links and a playing 30-second clip after one call. The daily job read the real chart too. Not tried: phones, other browsers, and calls from Cloudflare's machines.
 - 2026-12-23, step 6: test 19 measured 47 KB for the first view, and the songs 429 KB more. Test 20: 7 ms for a typical letter, 24 ms for the slowest, with the processor slowed 4 times.
@@ -28,6 +37,8 @@ Newest first. One line each: the date, the step, what you assumed or could not c
 - 2026-12-23, step 1: this machine must not call anything but npm and PyPI, so the local Cloudflare tools ran with `CLOUDFLARE_CF_FETCH_ENABLED=false`, `WRANGLER_SEND_METRICS=false` and `WRANGLER_SEND_ERROR_REPORTS=false`.
 
 ## Reports to the owner
+
+**Plan for better picks with ML (24 December 2026).** Works: the plan with seven steps in `docs/ML-PLAN.md`, and three small tests in `engine/studies/` that repeat its numbers. In the best test, 46.5% of the picks for a new song were right, against 35.9% today. With release years from Wikidata only it was 42.2%. Not checked: all of it with real listeners. Next: the taste test and the launch by the owner; step 1 of the plan by the next agent, with the zip that has `data/`.
 
 **Steps 5 to 7, server, launch checks and report.** Works: votes reach the database once, chart songs can be searched and picked, old votes are deleted, About, Privacy, icon, sharing picture, README, the launch check and the report. Not checked: anything on Cloudflare itself. Next: the owner's steps in `docs/OWNER.md`.
 
