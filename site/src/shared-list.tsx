@@ -45,9 +45,14 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
 
   // A song that we do not know may be one of the chart, and those come a moment after the others. What comes even later moves no line here:
   // it is counted, a sentence below the list speaks of it, and it is in the copy that the visitor keeps.
+  // The link names the languages whose chart may have such a song. Our server is asked for those charts, never for a song of the list.
   const [waited, setWaited] = useState(false);
-  const all = useMemo(() => rowsOf(lib, list.songs).length === list.songs.length, []);
-  const ready = all || page.indian || waited;
+  const [charted, setCharted] = useState(!list.charts);
+  const all = useMemo(() => rowsOf(lib, list.songs).length === list.songs.length, [page.charted]);
+  const ready = all || (page.indian && charted) || waited;
+  useEffect(() => {
+    if (!all && list.charts) void Promise.all(list.charts.map((code) => page.language(lib, code))).then(() => setCharted(true));
+  }, []);
   useEffect(() => {
     if (ready) return;
     const end = setTimeout(() => setWaited(true), PATIENCE);

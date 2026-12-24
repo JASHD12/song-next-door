@@ -8,7 +8,7 @@ import { NAME } from "./settings.ts";
 import { share } from "./share.ts";
 
 /** A button for the row of buttons on a wall (.choices), with what it has to say on a line of its own below. Nothing for a list without songs. */
-export function ShareList({ name, songs }: { name: string; songs: Pick<Saved, "id">[] }) {
+export function ShareList({ name, songs }: { name: string; songs: Pick<Saved, "id" | "chart">[] }) {
   /** The last answer, and the link that it was about: the list may have changed since */
   const [last, say] = useState({ link: "", text: "" });
   const link = location.origin + placed(listLink({ name, songs }));

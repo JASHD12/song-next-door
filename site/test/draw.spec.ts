@@ -1,6 +1,7 @@
 // The pages that are drawn while the site is built. Section 7.3 of HANDOVER.md.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { asked } from "../src/address.ts";
 import { drawShared, drawSong, drawStart, drawText, oldPages } from "../src/draw.tsx";
 import { openLibrary } from "../src/library.ts";
 import type { Ready } from "../src/page.ts";
@@ -68,9 +69,9 @@ it("the page for shared lists has a plain name and picture, and tells no address
   expect(html).toContain("<!--sharing picture-->"); // the build has filled it before: see tools/pages.ts
   expect(html).toMatch(/<p class="notice" role="status">Loading songs…<\/p>/);
   expect(ready(html)).toEqual({ version: FILE.version, view: { at: "waiting", chart: false }, cards: [] });
-  // The rest of the page is that of the start page: the same scripts, fonts and styles
+  // The rest of the page is that of the start page: the same scripts, fonts and styles. Only the start page can stand at an address that asks for something else
   const files = (page: string) => page.match(/<(?:script|link)\b[^>]*>/g);
-  expect(files(html)).toEqual(files(drawStart(shell, lib)));
+  expect([...files(html)!, '<script src="/asked.js">'].sort()).toEqual([...files(drawStart(shell, lib))!].sort());
 });
 
 it("the start page is complete before any script runs", async () => {
@@ -110,4 +111,25 @@ describe("the old address of a song whose number was wrong", async () => {
     expect(says(drawSong(shell, lib, oldPages(lib)[0]!.row, "https://x.test").html, "og:url")).toBe("https://x.test/song/first-song-1001");
     expect(oldPages({ ...lib, file: FILE })).toEqual([]);
   });
+});
+
+it("the start page keeps back what the build has drawn while its address asks for something else", async () => {
+  const lib = await small();
+  expect(drawStart("<head></head>", lib)).toBe('<head><script src="/asked.js"></script></head>');
+  const script = readFileSync(new URL("../public/asked.js", import.meta.url), "utf8");
+  expect(drawShared("<head></head>", lib).html + drawSong("<head></head>", lib, ROW.first, "").html).not.toContain("asked.js");
+  /** Is the page kept back at this address, and does it show in the end, whatever happens? */
+  const kept = (search: string) => {
+    const classes = new Set<string>();
+    let end = () => {};
+    const root = { classList: { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name) } };
+    new Function("location", "document", "addEventListener", script)({ search }, { documentElement: root }, (when: string, run: () => void) => { if (when === "DOMContentLoaded") end = run; });
+    const before = classes.has("asked");
+    end();
+    expect(classes.size).toBe(0);
+    return before;
+  };
+  const all = ["song=1&chart=kn", "language=Tamil", "singer=A", "film=B&of=1", "find=c", "best=hi-1990", "chart=india", "my=songs"];
+  for (const search of all) expect([search, asked({ pathname: "/", search: `?${search}` }) !== null, kept(`?${search}`), kept(`?utm_source=x&${search}`)]).toEqual([search, true, true, true]);
+  for (const search of ["", "?", "?utm_source=chat", "?song=", "?mysong=1", "?x=song"]) expect([search, asked({ pathname: "/", search }), kept(search)]).toEqual([search, null, false]);
 });

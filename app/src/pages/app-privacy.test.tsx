@@ -74,6 +74,13 @@ it("names everything that the server stores of a vote, and the days until it is 
   expect(said.match(/after \d+ days/g)).toEqual([`after ${days} days`, "after 30 days", `after ${days} days`]);
 });
 
+it("says which charts the app asks for, and when", () => {
+  const code = read("app/src/songs/songs.ts");
+  expect(code).toContain('setting("send") !== "yes"');
+  expect(said).toContain("With a yes, the app also asks our website for Apple's charts of the languages that you chose");
+  expect(said).toContain("If a link names Apple's chart of a language, the app asks our website for that chart");
+});
+
 it("our server keeps no log of calls, and no internet address", () => {
   expect(read("wrangler.jsonc")).toMatch(/"invocation_logs": false/);
   // The address is the key of a counter, and goes nowhere else

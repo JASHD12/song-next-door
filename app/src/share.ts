@@ -6,13 +6,13 @@ import { SHARE } from "./texts.ts";
 
 /**
  * Songs of the chart came after the website was built, so they have no page of their own there. The same is true for a song that has left
- * our list. For both there is the short address, which the start page of the website knows.
+ * our list. For both there is the short address, which the start page of the website knows. It names the language whose chart has the song.
  */
 export function addressOf(song: Kept, songs: Songs, site: string): string {
   const id = Number(song.key.slice(2));
   const { lib } = songs;
   const row = songs.rowOf(song.key);
-  return site + (lib && (row === undefined || row >= lib.shop.shipped) ? songLink(id) : songPage(song.title, id));
+  return site + (lib && (row === undefined || row >= lib.shop.shipped) ? songLink(id, lib.charts.get(row ?? -1)) : songPage(song.title, id));
 }
 
 /** Nothing happens while the website has no address: then no page has a button for it either. The website has no pages for artist songs, so title and artist have to do */

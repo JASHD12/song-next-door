@@ -136,7 +136,7 @@ export class PretendSongs extends Told implements Songs {
     const { year, language } = lib.shop.song(row);
     return { key: this.keyOf(row), title, singers, film, year, language };
   }
-  async wait(id: number) { return this.rowOf(`a:${id}`); }
+  async wait(id: number, _charts?: string[]): Promise<number | undefined> { return this.rowOf(`a:${id}`); }
   private there(): Library {
     if (!this.lib) throw new Error("the songs are not open yet");
     return this.lib;

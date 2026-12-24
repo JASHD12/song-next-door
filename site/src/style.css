@@ -59,6 +59,9 @@ table.unseen { font-size: 1px; } /* a table is never narrower than its words, an
 .top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .75rem; padding: .375rem var(--pad); background: var(--page); }
 .brand { display: flex; align-items: center; gap: .45rem; min-height: 2.75rem; color: inherit; text-decoration: none; font: 800 1.1rem/.95 var(--poster); font-stretch: 75%; white-space: nowrap; }
 .brand span span { display: block; }
+/* The build drew the start page, and the address asks for another one: see public/asked.js */
+.asked #app { visibility: hidden; }
+.asked .brand { visibility: visible; color: var(--ink); }
 .brand svg { fill: currentcolor; }
 .brand .room { fill: var(--yellow); }
 .brand .leaf { fill: #ff8fab; }

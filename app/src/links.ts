@@ -19,13 +19,13 @@ function read(address: string): URL {
 
 /**
  * The page of the app for an address of the website: /song/tum-hi-ho-1073359419, /?song=1073359419, /?singer=Arijit+Singh,
- * /?film=…&of=…, /?language=Tamil, /?best=hi-1990, /?chart=india, or a shared list: /list#…. Home for anything else.
+ * /?song=…&chart=kn, /?film=…&of=…, /?language=Tamil, /?best=hi-1990, /?chart=india, or a shared list: /list#…. Home for anything else.
  */
 export function pageFor(address: string): string {
   const url = read(address);
   const what = asked(url);
   if (!what) return "/";
-  if ("song" in what) return Number.isSafeInteger(what.song) && what.song > 0 ? `/song/${what.song}` : "/";
+  if ("song" in what) return Number.isSafeInteger(what.song) && what.song > 0 ? `/song/${what.song}${what.chart ? `?chart=${what.chart}` : ""}` : "/";
   if ("my" in what) return "/library"; // what somebody keeps in a browser is not on this phone
   // A page of the app gets its list as a parameter. The part behind the # has only letters and digits. What a chat has put behind them goes
   if ("shared" in what) return `/shared?list=${/^#?([0-9A-Za-z]*)/.exec(url.hash)?.[1]?.slice(0, LETTERS) ?? ""}`;

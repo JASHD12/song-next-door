@@ -629,7 +629,7 @@ export class Page {
   }
 
   /** Adds the songs of Apple's chart of one language to search and picks. The cards on the page stay as they are. */
-  private async language(lib: Library, code: string, song?: number): Promise<void> {
+  async language(lib: Library, code: string, song?: number): Promise<void> {
     if (!await this.files.language(lib, code, song)) return;
     this.charted++;
     this.changed();

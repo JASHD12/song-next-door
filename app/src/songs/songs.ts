@@ -2,7 +2,7 @@
 // Nothing here ever fails for the listener: without the site or the cache folder there is the built-in list, and clues in place of the lists of next songs.
 import type { Disk, Found, Kept, Key, Songs, Store } from "../contracts.ts";
 import { BUILT_IN, builtIn, MADE } from "../data.ts";
-import { addChart, type ChartSong, type Factors, factsOf, fromClues, type Library, type Moved, type Next, openLibrary, type SongFile } from "../shared.ts";
+import { addChart, CHARTS, type ChartSong, type Factors, factsOf, fromClues, type Library, type Moved, type Next, openLibrary, type SongFile } from "../shared.ts";
 import { Names } from "./names.ts";
 
 export interface SongsNeeds { store: Store; disk: Disk; /** "" for none */ site: string; fetch: typeof fetch; now: () => number; rest: () => Promise<void> }
@@ -113,17 +113,26 @@ export function lastChart(text: string | undefined, now: number): { at: number; 
   return typeof at === "number" && Math.abs(now - at) < CHART_OLD ? { at, songs: chartIn(last) ?? [] } : null;
 }
 
+/** The last answers of /api/new?chart=kn, from the setting `charts`: as above, by language. Without those that are too old or cannot be read */
+export function lastCharts(text: string | undefined, now: number): Map<string, { at: number; songs: ChartSong[] }> {
+  return new Map(Object.entries(Object(parsed(text))).flatMap(([code, answer]) => {
+    const last = CHARTS.has(code) && lastChart(JSON.stringify(answer), now);
+    return last ? [[code, last]] : [];
+  }));
+}
+
+/** When we last asked for a chart, how long that counts, and the work that followed */
+interface Asking { at: number; pause: number; work: Promise<void> }
+
 export class PhoneSongs implements Songs {
   private list: Open | null = null;
   private opening: Promise<void> | null = null;
   /** Work that goes on, by name, so that nothing is ever loaded twice at the same time */
   private readonly going = new Map<string, Promise<unknown>>();
-  /** All chart songs of this run. A newer list needs them again */
-  private readonly charted = new Map<number, ChartSong>();
-  /** When we last asked for chart songs, how long that counts, and the work that followed */
-  private asked = -Infinity;
-  private pause = CHART_AGAIN;
-  private charting: Promise<void> = Promise.resolve();
+  /** All chart songs of this run, and the language whose chart each came with, "" for the India chart. A newer list needs them again */
+  private readonly charted = new Map<number, { song: ChartSong; from: string }>();
+  /** By language, "" for the India chart */
+  private readonly asked = new Map<string, Asking>();
   /** Whoever waits for a chart song looks again after every piece */
   private readonly waiting = new Set<() => void>();
   private readonly watchers = new Set<{ tell: () => void }>();
@@ -140,7 +149,7 @@ export class PhoneSongs implements Songs {
     const { shop } = this.list.lib;
     const ids = rows.flatMap((row) => shop.songs[row]?.id ?? []); // a newer list may take over meanwhile
     if (this.needs.site) {
-      void this.chart();
+      void this.charts();
       await within(PATIENCE, this.fill(ids, true));
     }
     const { lib, standIns } = this.list;
@@ -156,7 +165,7 @@ export class PhoneSongs implements Songs {
 
   find(text: string): Found {
     if (!this.list) return { songs: [], films: [], singers: [] };
-    void this.chart();
+    void this.charts();
     const asked = text.slice(0, LETTERS);
     return { songs: this.list.lib.index.find(asked), ...this.list.names.find(asked) };
   }
@@ -175,14 +184,14 @@ export class PhoneSongs implements Songs {
     return { key: this.keyOf(row), title, singers, film, year, language };
   }
 
-  async wait(id: number): Promise<number | undefined> {
+  async wait(id: number, charts: string[] = []): Promise<number | undefined> {
     await this.open();
     const row = () => this.list?.lib.shop.rowOf.get(id);
     if (row() !== undefined || !this.needs.site) return row();
     let look = () => {};
     const came = new Promise<void>((done) => { look = () => { if (row() !== undefined) done(); }; });
     this.waiting.add(look);
-    await within(CHART_PATIENCE, Promise.race([this.chart(), came]));
+    await within(CHART_PATIENCE, Promise.race([Promise.all([this.chart(), ...charts.filter((code) => CHARTS.has(code)).map((code) => this.chart(code))]), came]));
     this.waiting.delete(look);
     return row();
   }
@@ -217,6 +226,7 @@ export class PhoneSongs implements Songs {
     if (!this.needs.site) return;
     await this.chart();
     await this.renew();
+    await this.charts();
   }
 
   /** Before anybody sees the list, the library gets the numbers that it has for songs whose number was wrong. If it cannot, the next start tries again */
@@ -302,9 +312,12 @@ export class PhoneSongs implements Songs {
       if (version === old.version) return false;
       const loaded = this.known()?.version === version ? await this.needs.disk.read(`songs/${version}/songs.json`).catch(() => null) : null;
       const list = await this.unfold(version === BUILT_IN ? builtIn() : (listIn(loaded, version) ?? (await this.bring(version))));
-      for (let i = 0; i < this.charted.size; i += PIECE) {
-        this.add(list, [...this.charted.values()].slice(i, i + PIECE));
-        await this.needs.rest();
+      for (const from of ["", ...CHARTS]) {
+        const songs = [...this.charted.values()].flatMap((one) => (one.from === from ? [one.song] : []));
+        for (let i = 0; i < songs.length; i += PIECE) {
+          this.add(list, songs.slice(i, i + PIECE), from);
+          await this.needs.rest();
+        }
       }
       this.list = await this.settle(list);
       this.tell();
@@ -349,47 +362,83 @@ export class PhoneSongs implements Songs {
 
   // ---- Chart songs
 
-  /** Asks once per start, and again when the last answer is six hours old, or five minutes after no answer. It ends when all songs are in */
-  private chart(): Promise<void> {
-    const { now, site } = this.needs;
-    if (site && Math.abs(now() - this.asked) >= this.pause) {
-      this.asked = now();
-      this.pause = CHART_AGAIN;
-      this.charting = this.askChart().catch(() => {}); // the app works without them
-    }
-    return this.charting;
+  /**
+   * All charts of this listener: that of India, then those of the chosen languages, one after the other. Which languages somebody chose
+   * says something about them, so our server hears it only after the yes of section 7.5.
+   */
+  private charts(): Promise<void> {
+    return this.once("charts", async () => {
+      await this.chart();
+      for (const code of this.chosen()) await this.chart(code);
+    });
   }
 
-  private async askChart(): Promise<void> {
-    const answer = this.load("/api/new", SMALL).then((text) => chartIn(parsed(text))).catch(() => null);
+  private chosen(): string[] {
+    const { store } = this.needs;
+    if (store.setting("send") !== "yes") return [];
+    return [...new Set((store.setting("languages") ?? "").split(","))].filter((code) => CHARTS.has(code));
+  }
+
+  /**
+   * from: a language, "" for the India chart. Asks once per start, and again when the last answer is six hours old, or five minutes after
+   * no answer. It ends when all songs are in
+   */
+  private chart(from = ""): Promise<void> {
+    const { now, site } = this.needs;
+    const before = this.asked.get(from);
+    if (!site || (before && Math.abs(now() - before.at) < before.pause)) return before?.work ?? Promise.resolve();
+    const asking: Asking = { at: now(), pause: CHART_AGAIN, work: Promise.resolve() };
+    this.asked.set(from, asking);
+    asking.work = this.askChart(from, asking).catch(() => {}); // the app works without them
+    return asking.work;
+  }
+
+  private async askChart(from: string, asking: Asking): Promise<void> {
+    const { store, now } = this.needs;
+    const last = from ? lastCharts(store.setting("charts"), now()).get(from) : lastChart(store.setting("chart"), now());
+    // The chart of a language is new once a day. So a new start does not ask again so soon: our server's free quota is for all
+    if (from && last?.songs.length && Math.abs(now() - last.at) < CHART_AGAIN) {
+      asking.at = last.at;
+      return this.put(last.songs, from);
+    }
+    const answer = this.load(`/api/new${from && `?chart=${from}`}`, SMALL).then((text) => chartIn(parsed(text))).catch(() => null);
     let songs = await within(SOON, answer);
     if (!songs) {
-      const last = lastChart(this.needs.store.setting("chart"), this.needs.now());
-      if (last) await this.put(last.songs);
+      if (last) await this.put(last.songs, from);
       songs = await answer;
     }
     if (!songs) {
-      this.pause = CHART_RETRY;
+      asking.pause = CHART_RETRY;
       return;
     }
-    this.keep("chart", JSON.stringify({ at: this.needs.now(), songs }));
-    await this.put(songs);
+    if (!from) this.keep("chart", JSON.stringify({ at: now(), songs }));
+    else this.keepCharts(from, songs);
+    await this.put(songs, from);
+  }
+
+  /** Only those of chosen languages stay on the phone, not one that a link has named */
+  private keepCharts(from: string, songs: ChartSong[]): void {
+    const { store, now } = this.needs;
+    const chosen = this.chosen();
+    if (!chosen.includes(from)) return;
+    const all = lastCharts(store.setting("charts"), now()).set(from, { at: now(), songs });
+    this.keep("charts", JSON.stringify(Object.fromEntries([...all].filter(([code]) => chosen.includes(code)))));
   }
 
   /** Adds chart songs to the list that is open, in pieces. If a newer list takes over in between, it has them all already */
-  private async put(songs: ChartSong[]): Promise<void> {
-    for (const song of songs) this.charted.set(song.id, song);
+  private async put(songs: ChartSong[], from: string): Promise<void> {
+    for (const song of songs) this.charted.set(song.id, { song, from: this.charted.get(song.id)?.from ?? from });
     let added = false;
     for (let i = 0; i < songs.length && this.list; i += PIECE) {
-      if (this.add(this.list, songs.slice(i, i + PIECE))) added = true;
+      if (this.add(this.list, songs.slice(i, i + PIECE), from)) added = true;
       for (const look of [...this.waiting]) look();
       await this.needs.rest();
     }
     if (added) this.tell();
   }
 
-  private add(list: Open, songs: ChartSong[]): boolean {
-    const rows = addChart(list.lib, songs);
+  private add(list: Open, songs: ChartSong[], from: string): boolean {
+    const rows = addChart(list.lib, songs, from);
     for (const row of rows) list.names.add(row);
     return rows.length > 0;
   }
@@ -436,5 +485,5 @@ export class PhoneSongs implements Songs {
   private async remove(path: string): Promise<void> { await this.needs.disk.remove(path).catch(() => {}); }
 
   /** What the store cannot write is asked for again at the next start */
-  private keep(name: "list" | "chart", value: string | null): void { this.needs.store.set(name, value).catch(() => {}); }
+  private keep(name: "list" | "chart" | "charts", value: string | null): void { this.needs.store.set(name, value).catch(() => {}); }
 }

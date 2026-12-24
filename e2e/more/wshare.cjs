@@ -296,6 +296,46 @@ module.exports = async (kit) => {
     assert.deepEqual(await shown(), ["Song of the Chart"]);
   }, { sizes: [SIZES[0]] });
 
+  await test("37i", "a song from the chart of a language arrives with a shared list: our server is asked for that chart only, and only by whoever lacks the song", async ({ page, base, tap }) => {
+    const asked = [];
+    page.on("request", (q) => { if (q.url().includes("/api/")) asked.push(q.url().slice(base.length)); });
+    const kannada = { id: 1999999998, title: "Hosa Haadu Namma", singer: "Test Singer", at: 5, chart: "kn" };
+    const answer = [{ id: kannada.id, title: kannada.title, credit: "Test Singer", album: "Test Film", year: 2026, genre: "Kannada", explicit: false }];
+    await page.route("**/api/new?chart=*", (route) => route.fulfill({ json: { songs: route.request().url().endsWith("?chart=kn") ? answer : [] } }));
+    // Whoever kept the song shares it with its language, also before that chart is loaded.
+    await page.addInitScript(() => { Object.defineProperty(navigator, "share", { value: async ({ url }) => { window.sent = url; } }); });
+    const list = [KESARIYA, TUM_HI_HO].map((id, i) => ({ id, title: `Song ${i}`, singer: "", at: 5 }));
+    await seed(page, { lists: [{ id: 7, name: "New ones", made: 5, songs: [list[0], kannada, list[1]] }] });
+    await page.goto(`${base}/?my=list-7`);
+    await tap(button(page, "Share this list"));
+    const link = await page.waitForFunction(() => window.sent).then((sent) => sent.jsonValue());
+    assert(!asked.some((address) => address.includes("chart=")), `asked for ${asked}`);
+    asked.length = 0;
+    // The friend.
+    await page.goto(link);
+    await says(page, "3 songs");
+    assert.deepEqual((await lines(page)).map(([, name]) => name), ["Kesariya", "Hosa Haadu Namma", "Tum Hi Ho"]);
+    assert.deepEqual(asked.sort(), ["/api/new", "/api/new?chart=kn"], "our server may hear of the language, and of no song");
+    await tap(page.locator(".lines a").nth(1));
+    await shows(page, "Hosa Haadu Namma");
+    assert.equal(await here(page), `/?song=${kannada.id}&chart=kn`);
+    // Nobody else asks: neither a list without such a song, nor one whose songs are all here.
+    for (const songs of [[{ id: KESARIYA }, { id: GONE }], [{ id: KESARIYA, chart: "kn" }, { id: TUM_HI_HO }]]) {
+      asked.length = 0;
+      await page.goto(`${base}/about`);
+      await page.goto(base + listLink({ name: "Others", songs }));
+      await says(page, songs[1].id === GONE ? "1 song, and 1 that we do not have" : "2 songs");
+      await page.waitForLoadState("networkidle");
+      assert.deepEqual(asked, ["/api/new"]);
+    }
+    // The chart does not come: the rest of the list is there.
+    await page.unroute("**/api/new?chart=*");
+    await page.route("**/api/new?chart=*", (route) => route.abort());
+    await page.goto(`${base}/about`);
+    await page.goto(link);
+    await says(page, "2 songs, and 1 that we do not have");
+  }, all);
+
   await test("37e", "YouTube never hears on which page a song plays, nor what stands in a shared list", async ({ page, base, tubes, tap }) => {
     const list = [KESARIYA, TUM_HI_HO];
     const link = linkOf(NAME, list);

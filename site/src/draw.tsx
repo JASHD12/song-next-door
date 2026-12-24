@@ -21,7 +21,9 @@ function whole(shell: string, ready: Ready, head = ""): string {
     .replace("<!--ready-->", () => JSON.stringify(ready).replaceAll("<", "\\u003c"));
 }
 
-export const drawStart = (shell: string, lib: Library): string => whole(shell, { version: lib.file.version, view: startView(lib, new Paint()), cards: [] });
+/** Old links and all lists stand behind the ? of this page's address. asked.js keeps the start page out of sight there, until the right one is drawn. */
+export const drawStart = (shell: string, lib: Library): string =>
+  whole(shell, { version: lib.file.version, view: startView(lib, new Paint()), cards: [] }).replace("</head>", () => `<script src="${placed("/asked.js")}"></script></head>`);
 
 /** What stands in the head of a page of its own: its name in the window, and what WhatsApp shows. address: the full one, "" to say none */
 const headOf = (name: string, about: { title: string; text: string }, address: string) => renderToString(

@@ -48,7 +48,7 @@ describe("the way of a list", () => {
       mockApp = await pretendApp({ songs, store });
       const name = NAMES[i] ?? "";
       const kept = ids.map((id) => songs.kept(lib.shop.rowOf.get(id) ?? -1));
-      const { songs: inIt, without } = inLink(kept);
+      const { songs: inIt, without } = inLink(kept, songs);
       const address = SITE + listLink({ name, songs: inIt });
       expect([without, address.length < 2000]).toEqual(["", true]);
       const { at } = await openApp(count === 50 ? null : address);
@@ -146,6 +146,15 @@ describe("the page of the friend", () => {
     expect([titles(), screen.queryByText("3 songs") !== null]).toEqual([["Chart Song", "Duet", "Second Song"], true]);
   });
 
+  it("a link with songs from the charts of languages lets the app wait for those charts", async () => {
+    const asked: unknown[] = [];
+    const { songs } = mockApp;
+    songs.wait = async (id, charts) => { asked.push([id, charts]); addChart(songs.lib as Library, [CHART_SONG], "kn"); return songs.rowOf(`a:${id}`); };
+    await openApp(SITE + listLink({ name: "Night drive", songs: [{ id: 1004 }, { id: CHART_SONG.id, chart: "kn" }] }));
+    await settle();
+    expect([asked, titles()]).toEqual([[[CHART_SONG.id, ["kn"]]], ["Duet", "Chart Song"]]);
+  });
+
   it("without a single song that we have, it leads to the search", async () => {
     await openApp(linkTo("Night drive", [998, 999]));
     await settle();
@@ -234,6 +243,14 @@ describe("Share", () => {
     expect(readLink(message().split("#")[1] ?? "")).toMatchObject({ name: "Night drive", songs: [{ id: 1004 }, { id: 1001 }] });
   });
 
+  it("names the chart of a language that a song is from, also when only the library still has the song", async () => {
+    const [row = -1] = addChart(mockApp.songs.lib as Library, [{ ...CHART_SONG, genre: "Kannada" }], "kn");
+    const [first, news] = songsOf(mockApp, [ROW.first, row]) as [Kept, Kept];
+    await draw([first, news, { ...news, key: "a:2077", language: "ta" }]);
+    await fireEvent.press(screen.getByLabelText("Share Night drive"));
+    expect(readLink(message().split("#")[1] ?? "")).toMatchObject({ charts: ["kn", "ta"], songs: [{ id: 1001 }, { id: 2001 }, { id: 2077 }] });
+  });
+
   it("says before the tap which songs are not in the link: those by artists, and all after 200", async () => {
     const artists = ARTIST_SONGS.map((song) => mockApp.artists.kept(song));
     const [first, duet] = songsOf(mockApp, [ROW.first, ROW.duet]) as [Kept, Kept];
@@ -243,8 +260,8 @@ describe("Share", () => {
     expect(message()).toBe(`Night drive: 2 songs\n${linkTo("Night drive", [1001, 1004])}`);
 
     const many = Array.from({ length: 230 }, (_, i): Kept => ({ ...first, key: `a:${5000 + i}` }));
-    expect(inLink([artists[0]!, ...many])).toMatchObject({ without: "The full song by an artist is not in the link. The link takes only the first 200 songs." });
-    expect(inLink(many).songs.map(({ id }) => id)).toEqual(Array.from({ length: 200 }, (_, i) => 5000 + i));
+    expect(inLink([artists[0]!, ...many], mockApp.songs)).toMatchObject({ without: "The full song by an artist is not in the link. The link takes only the first 200 songs." });
+    expect(inLink(many, mockApp.songs).songs.map(({ id }) => id)).toEqual(Array.from({ length: 200 }, (_, i) => 5000 + i));
   });
 
   it("is not there without an address of the website, without songs, and for artist songs alone", async () => {

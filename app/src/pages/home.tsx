@@ -245,7 +245,7 @@ const Chart = memo(function Chart() {
   const languages = languagesOn(store).join();
   const houses = useMemo(() => {
     if (!lib) return [];
-    const chart = Array.from({ length: count - lib.shop.shipped }, (_, i) => lib.shop.shipped + i);
+    const chart = Array.from({ length: count - lib.shop.shipped }, (_, i) => lib.shop.shipped + i).filter((row) => !lib.charts.has(row)); // those are from the chart of a language
     return housesOf(chart.filter((row) => languages.split(",").includes(lib.shop.song(row).language)), lib, songs);
   }, [lib, count, languages, songs]);
   return houses.length ? <><Title all={<AllOfChart />}>{HOME.chart}</Title><Street houses={houses} from="list" /></> : null;
