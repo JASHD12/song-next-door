@@ -1,4 +1,4 @@
-from nextsong.rank import ENGINE, FILM, GUESS, NEW, PLAYED, POPULAR, SINGER, SPARE, Shop, Song, five, from_clues, picks
+from nextsong.rank import ENGINE, FILM, GUESS, NEW, PLAYED, POPULAR, SINGER, SPARE, Factors, Shop, Song, five, from_clues, picks
 
 PLACES = [(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (2, 0), (3, 4), (4, 5)]
 
@@ -39,6 +39,23 @@ def test_clues_of_a_new_song_by_hand():
     assert found[0] == (4, 400_000 + round(200_000 / 24 / talk), FILM)
     assert found[1] == (6, 400_000 + round(200_000 / 26 / talk), SINGER)
     assert found[2][0] == 0 and found[2][2] == POPULAR and len(found) == 8
+
+
+def test_learned_clues_by_hand():
+    clues = Factors(language=2000, years=[3000, 1500, 1000], no_year=500)
+    songs = [Song(1, "a", -1, (0,), 2026, "hi"), Song(2, "b", 0, (1,), 2025, "ta"), Song(3, "c", -1, (2,), 0, "hi"), Song(4, "d", -1, (3,), 1990, "hi")]
+
+    def learned(year, factors):
+        song = Song(900, "new", 0, (9,), year, "hi")
+        plain, found = from_clues(Shop(songs, {}), song), from_clues(Shop(songs, {}, clues=clues), song)
+        up = {r: (p + 200) * factors[r] for r, p, _ in plain}
+        total = sum(up[r] for r in sorted(up))
+        assert {r: p for r, p, _ in found} == {r: int(x / total * 1e6 + 0.5) for r, x in up.items()}
+        assert {r: w for r, _, w in found} == {r: w for r, _, w in plain}  # the reasons stay
+
+    # same language 2 and same year 3 | one year apart 1.5 | same language 2, no year 0.5 | same language 2, far apart 1
+    learned(2026, [6.0, 1.5, 1.0, 2.0])
+    learned(0, [2.0, 1.0, 2.0, 2.0])  # a song without a year: the years say nothing
 
 
 def test_five_cards():
