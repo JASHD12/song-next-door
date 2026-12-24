@@ -58,8 +58,6 @@ export interface Mine {
   lists: OwnList[];
   /** Where the visitor stopped, for two weeks: see going-on.ts. Missing if there is nothing to go on with */
   going?: Going;
-  /** The music app that "Full song" opens: a name from apps.ts, which does not follow names that it does not know. Missing: the panel asks. Kept only after a yes */
-  usual?: string;
 }
 type Player = Pick<Mine, "agreed" | "keep" | "small">;
 
@@ -110,8 +108,7 @@ export function readMine(text: string | null): Mine {
   } catch { /* not ours, or broken: begin anew */ }
   const may = x.may === "yes" ? "yes" : "";
   const going = may && readGoing(x.going, { song: songFrom, line: tidy });
-  const usual = may && tidy(x.usual, MOST.name);
-  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }) };
+  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }) };
 }
 
 const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);
@@ -196,14 +193,6 @@ export class Own {
   /** Switches the short cuts of the keyboard on or off. */
   setKeys(on: boolean): void { this.change((mine) => (mine.keys === on ? mine : { ...mine, keys: on }), true); }
 
-  /** The music app that "Full song" opens. "": ask each time. Nobody is asked because of it whether we may keep it */
-  setUsual(app: string): void {
-    this.change((mine) => {
-      const { usual = "", ...rest } = mine;
-      return usual === app ? mine : { ...rest, ...(app && { usual: app }) };
-    });
-  }
-
   liked(id: number): boolean { return has(this.now.likes, id); }
   /** song.at decides about its place: a song that was taken out goes back to where it stood. */
   like(song: Saved): void {
@@ -261,20 +250,19 @@ export class Own {
     });
   }
 
-  /** Everything as one file, for a new phone. Without the settings, but with the usual app: the notice of YouTube's player has to be read on each device. */
+  /** Everything as one file, for a new phone. Without the settings: the notice of YouTube's player has to be read on each device. */
   file(): string {
-    const { likes, lately, lists, usual } = this.now;
-    return JSON.stringify({ [KEY]: FILE, made: new Date().toISOString(), likes, lately, lists, usual }); // JSON leaves it out if there is none
+    const { likes, lately, lists } = this.now;
+    return JSON.stringify({ [KEY]: FILE, made: new Date().toISOString(), likes, lately, lists });
   }
-  /** Only adds, as long as there is room. Returns how many different songs came in, how many lists, and the usual app if there was none here. null: not our file, and nothing has changed */
-  restore(text: string): { songs: number; lists: number; usual?: string } | null {
+  /** Only adds, as long as there is room. Returns how many different songs came in, and how many lists. null: not our file, and nothing has changed */
+  restore(text: string): { songs: number; lists: number } | null {
     let x: Record<string, unknown> = {};
     try {
       if (text.length <= MOST.file) x = Object(JSON.parse(text));
     } catch { /* no file of ours */ }
     if (x[KEY] !== FILE) return null;
     const { likes, lately, lists } = thingsFrom(x);
-    const app = tidy(x.usual, MOST.name);
     this.look();
     const before = this.now;
     this.change((mine) => {
@@ -285,14 +273,13 @@ export class Own {
         return songs === list.songs ? list : { ...list, songs };
       });
       const more = lists.filter(({ id }) => !mine.lists.some((list) => list.id === id)).slice(0, MOST.lists - mine.lists.length);
-      const usual = mine.usual || app;
-      const same = usual === (mine.usual ?? "") && moreLikes === mine.likes && moreLately === mine.lately && !more.length && longer.every((list, i) => list === mine.lists[i]);
-      return same ? mine : { ...mine, likes: newestFirst(moreLikes), lately: newestFirst(moreLately), lists: [...longer, ...more], ...(usual && { usual }) };
+      const same = moreLikes === mine.likes && moreLately === mine.lately && !more.length && longer.every((list, i) => list === mine.lists[i]);
+      return same ? mine : { ...mine, likes: newestFirst(moreLikes), lately: newestFirst(moreLately), lists: [...longer, ...more] };
     }, true);
     const { now } = this;
     const added = (songs: Saved[], was: Saved[] = []) => songs.filter(({ id }) => !has(was, id)).map(({ id }) => id);
     const came = [added(now.likes, before.likes), added(now.lately, before.lately), ...now.lists.map((list) => added(list.songs, before.lists.find(({ id }) => id === list.id)?.songs))];
-    return { songs: new Set(came.flat()).size, lists: now.lists.length - before.lists.length, ...(!before.usual && now.usual && { usual: now.usual }) };
+    return { songs: new Set(came.flat()).size, lists: now.lists.length - before.lists.length };
   }
 
   /** "Delete everything on this device": as on the first visit, also in the other tabs. */

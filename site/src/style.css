@@ -112,7 +112,6 @@ table.unseen { font-size: 1px; } /* a table is never narrower than its words, an
 .wall .choices > .dots, .wall .choices > .dots + .go { flex: 0 0 3rem; }
 .dots svg { fill: currentcolor; }
 .said { flex-basis: 100%; }
-.wall .choices > a.full { text-decoration: none; } /* it looks as before when it is a link to the usual app */
 
 /* Facts in a row. Each dot stands in front of its fact, in a margin that is cut off, so no line begins or ends with one */
 .facts { --dot: .95em; margin-inline-start: calc(-1 * var(--dot)); clip-path: inset(0 0 0 var(--dot)); }
@@ -251,13 +250,6 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .panel .ends { display: flex; }
 .panel .close[aria-disabled="true"] { text-decoration: none; cursor: default; }
 .panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
-/* The usual app: chosen in the panel, and shown under "Your songs" */
-.usual { max-width: 32rem; padding: 1rem var(--pad) 0; }
-.usual label { font-weight: 600; }
-.usual select { display: block; width: 100%; min-height: 3rem; margin: .25rem 0 .4rem; padding: 0 .75rem; font: inherit; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: .25rem; }
-.usual p { color: var(--quiet); font-size: .9rem; }
-.chosen { max-width: 40rem; }
-.chosen :is(p, .button) { margin: 0 var(--pad) .75rem; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
 .panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - 3.5rem); border-top: 3px solid var(--ink); } /* the page's top row stays free, for a tap beside it */
 
@@ -396,7 +388,7 @@ main > section > h2 { padding-block: .9rem .5rem; }
   .song .hear { padding-block: 1rem; }
   .song .cover { width: 8rem; }
   .song .choices { grid-column: 1 / -1; justify-content: flex-end; gap: 0; background: var(--foot); }
-  .song .choices > :is(button, a) { flex: 0 0 13rem; border-inline-start: var(--gap) solid var(--wall); }
+  .song .choices > button { flex: 0 0 13rem; border-inline-start: var(--gap) solid var(--wall); }
   .wall.song .choices > .dots { flex-basis: 4.5rem; }
   /* Six houses side by side, their doors on the street */
   .houses { grid-template-columns: repeat(6, 1fr); }
