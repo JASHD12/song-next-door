@@ -170,7 +170,7 @@ module.exports = async (kit) => {
     const named = ["loadVideoById", "seekTo", "playVideo", "pauseVideo", "getCurrentTime", "getPlayerState", "destroy"];
     assert.deepEqual([...new Set(await page.evaluate(() => window.used))].filter((name) => !named.includes(name)), []);
     assert.equal(frames.length, 1);
-    assert.deepEqual([...new URL(frames[0].url()).searchParams.entries()].sort(), [["autoplay", "1"], ["enablejsapi", "1"], ["origin", base], ["playsinline", "1"]]);
+    assert.deepEqual([...new URL(frames[0].url()).searchParams.entries()].sort(), [["autoplay", "1"], ["enablejsapi", "1"], ["forigin", `${base}/`], ["origin", base], ["playsinline", "1"]]);
     assert.equal((await frames[0].allHeaders()).referer, `${base}/`);
   }, on);
 };
