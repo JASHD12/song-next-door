@@ -73,6 +73,12 @@ it("every page leads to Privacy and Terms, as YouTube asks of every site with it
   for (const html of [drawStart(shell, await small()), ...pages]) for (const link of ["/privacy", "/terms"]) expect(html).toContain(`<a href="${link}">`);
 });
 
+it("every page leads to the visitor's own songs before any script runs", async () => {
+  const lib = await small();
+  const pages = ["about", "privacy", "terms", "404"].map((name) => drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8")));
+  for (const html of [drawStart(shell, lib), drawSong(shell, lib, ROW.first, "").html, ...pages]) expect(html).toContain('<a class="yours" href="/?my=songs"><span>Your</span> <span>songs</span></a>');
+});
+
 it("About, Privacy, Terms and \"not found\" get the same head and foot as the rest", () => {
   for (const name of ["about", "privacy", "terms", "404"]) {
     const html = drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8"));

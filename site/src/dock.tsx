@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Listening } from "./listening.ts";
 import type { Page, Shown } from "./page.ts";
 import { coming } from "./queue.ts";
-import { FULL } from "./settings.ts";
 import { SongLine } from "./song.tsx";
 
 interface Button { page: Page; song: Shown; /** The id of the title it belongs to */ described?: string }
@@ -18,12 +17,12 @@ export function FullSong({ page, song, described }: Button) {
   return <button type="button" aria-haspopup={here ? undefined : "dialog"} aria-describedby={described} onClick={() => page.full(song)}>Full song</button>;
 }
 
-/** The other apps, for songs whose "Full song" plays here */
-export const More = ({ page, song, described }: Button) => (FULL ? (
+/** What else there is to do with a song: the visitor's own lists, and the other apps, for songs whose "Full song" plays here */
+export const More = ({ page, song, described }: Button) => (
   <button type="button" class="dots" aria-haspopup="dialog" aria-label="More" aria-describedby={described} onClick={() => page.open(song)}>
     <svg viewBox="0 0 24 24" width={26} height={26} aria-hidden="true"><circle cx="5" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="19" cy="12" r="2.2" /></svg>
   </button>
-) : null);
+);
 
 /** While the dock is open: puts the song into the queue. In the room of clip and badge, which are gone then. */
 export function Later({ listening, row, described }: { listening: Listening; row: number; described: string }) {

@@ -32,7 +32,7 @@ describe("addresses", () => {
     expect(at("/?chart=france")).toBeNull();
   });
   it("the visitor's own pages, and the overview for every word that we do not know", () => {
-    const pages: My[] = ["songs", "likes", "lately", "numbers", "mix-2", "list-17"];
+    const pages: My[] = ["songs", "likes", "lately", "numbers", "taste", "bring", "mix-2", "list-17"];
     for (const what of pages) expect(at(myPage(what)), what).toEqual({ my: what });
     expect(myPage("songs")).toBe("/?my=songs");
     for (const word of ["other", "mix", "list-", "list-1x", "mix--1", "list-1234567890", "Likes"]) expect(at(`/?my=${word}`), word).toEqual({ my: "songs" });
