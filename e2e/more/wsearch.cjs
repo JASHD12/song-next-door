@@ -188,6 +188,7 @@ module.exports = async (kit) => {
     await tap(names(page).filter({ hasText: "Arijit Singh" }));
     await shows(page, "Songs by Arijit Singh");
     assert.equal(await before(page).count(), 0);
+    await page.locator(".nearby a").first().waitFor(); // the names of the singers next door come a little later than the songs
     const still = await places(page);
     await tap(search(page));
     await before(page).waitFor();
