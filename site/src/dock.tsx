@@ -102,13 +102,16 @@ export function Dock({ page, listening, song }: { page: Page; listening: Listeni
   useLayoutEffect(() => {
     const dock = box.current;
     if (!dock) return;
-    const { style } = document.documentElement;
+    const { classList, style } = document.documentElement;
+    // The style sheet goes by this class. With :root:has(.dock) the browser would go through the whole page again for each letter typed into the search.
+    classList.add("docked");
     const measure = () => style.setProperty("--dock", `${innerHeight - dock.getBoundingClientRect().top}px`);
     const watch = new ResizeObserver(measure);
     measure();
     watch.observe(dock);
     return () => {
       watch.disconnect();
+      classList.remove("docked");
       style.removeProperty("--dock");
     };
   }, []);

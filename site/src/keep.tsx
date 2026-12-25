@@ -39,13 +39,15 @@ export function Keep({ own }: { own: Own }) {
 
   // How high it is: the page keeps so much free for it, whatever the size of the letters.
   useLayoutEffect(() => {
-    const { style } = document.documentElement;
+    const { classList, style } = document.documentElement;
+    classList.add("asked-to-keep"); // for the style sheet, as "docked" in dock.tsx
     const measure = () => style.setProperty("--keep", `${box.current?.offsetHeight ?? 0}px`);
     const watch = new ResizeObserver(measure);
     measure();
     if (box.current) watch.observe(box.current);
     return () => {
       watch.disconnect();
+      classList.remove("asked-to-keep");
       style.removeProperty("--keep");
     };
   }, []);

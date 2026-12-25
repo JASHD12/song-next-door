@@ -33,7 +33,7 @@ export const SongRow = ({ page, song, n, why }: { page: Page; song: Shown; n?: n
 );
 
 /** A song in a list: title and facts. */
-export const SongLine = ({ facts }: { facts: Facts }) => <span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class="facts"><Row facts={shortFacts(facts)} explicit={facts.explicit} /></span></span>;
+export const SongLine = ({ facts }: { facts: Facts }) => <span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class={facts.explicit ? "facts told" : "facts"}><Row facts={shortFacts(facts)} explicit={facts.explicit} /></span></span>;
 
 function Share({ song }: { song: Shown }) {
   const [said, say] = useState("");
