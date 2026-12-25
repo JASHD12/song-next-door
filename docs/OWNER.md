@@ -2,15 +2,14 @@
 
 The agent does everything else. Never give it a password: every login below happens in your own browser.
 
-**Where things stand on 25 December 2026.** The website is online at https://listen.song-nextdoor.workers.dev, without full songs and with the look before. The new design, five more ways to find a song and the watchman are built and wait for your yes. The phone app is built, without songs by artists. Nobody has gone through either on a real phone.
+**Where things stand on 25 December 2026.** The website is online at https://listen.song-nextdoor.workers.dev, without full songs, with the new design and five more ways to find a song. The watchman waits for its tables (section 4). The phone app is built, without songs by artists. Nobody has gone through either on a real phone.
 
 **What to do next, in this order**
-1. Look at the new design on the test copy (section 2), and say yes or what to change. After your yes the agent pushes it to `main`, and it is online a few minutes later.
-2. Paste the three lines for the watchman, and look why no chart songs come (both in section 4).
-3. Judge the picks (section 1), and try the site on real phones (section 5).
-4. Decide the questions in section 10.
-5. Get the Google key and make the list of videos (section 9), if you want full songs. Without it "Full song" opens the other music apps.
-6. Try the app on a cheap Android phone (section 8). The file for it is made. This needs nothing from the steps before.
+1. Paste the three lines for the watchman, and look why no chart songs come (both in section 4).
+2. Judge the picks (section 1), and try the site on real phones (section 5).
+3. Decide the questions in section 10.
+4. Get the Google key and make the list of videos (section 9), if you want full songs. Without it "Full song" opens the other music apps.
+5. Try the app on a cheap Android phone (section 8). The file for it is made. This needs nothing from the steps before.
 
 ## 1. Judge the picks: 30 minutes
 Judge the picks after 20 Hindi songs: on the page "Song taste test" that came with this folder, which counts for you, or on paper with `docs/TASTE-TEST.md`. Both hold the same songs. Ask a friend each for Punjabi and for Tamil or Telugu. If the Hindi part fails, do not invite anybody yet: nice pages will not save weak picks.
@@ -116,6 +115,61 @@ CREATE TABLE IF NOT EXISTS hours (hour INTEGER PRIMARY KEY, votes INTEGER NOT NU
 INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0004_watchman.sql');
 ```
 
+### Try "Ask for a song" on a copy: 10 minutes
+The assistant has never been asked at Cloudflare itself. This makes a copy of the site at an address of its own, with the assistant on. The live site stays as it is. It costs nothing: on the free plan Cloudflare stops when the free units of the day are used up. Never give anybody a password, a key or a token for this. Nobody needs one.
+
+**Part 1: you prepare, about 6 minutes**
+
+1. Open [Cloudflare](https://dash.cloudflare.com), then **D1 SQL database**, then **Create Database**. Name: `song-next-door-try`. Select **Create**. *It worked when you see the page of the new database with this name at the top.*
+2. On that page open **Console**. Look at the name once more: it must end in `-try`. Paste all of this and select **Execute**. *It worked when no red message comes.*
+
+```sql
+CREATE TABLE events (id INTEGER PRIMARY KEY, sid TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('like', 'skip', 'clip', 'open')), from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, card INTEGER NOT NULL CHECK (card BETWEEN 1 AND 5), src TEXT NOT NULL CHECK (src IN ('engine', 'new', 'popular')), version TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (sid, to_id, kind));
+CREATE INDEX events_at ON events (at);
+CREATE TABLE new_songs (id INTEGER PRIMARY KEY, title TEXT NOT NULL, credit TEXT NOT NULL, album TEXT NOT NULL, year INTEGER NOT NULL, genre TEXT NOT NULL, explicit INTEGER NOT NULL, place INTEGER NOT NULL, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL);
+CREATE INDEX new_songs_last ON new_songs (last_seen);
+CREATE TABLE wrong_videos (id INTEGER PRIMARY KEY, sid TEXT NOT NULL, song_id INTEGER NOT NULL, video TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (sid, song_id, video));
+CREATE INDEX wrong_videos_at ON wrong_videos (at);
+CREATE TABLE chart_songs (chart TEXT NOT NULL, id INTEGER NOT NULL, title TEXT NOT NULL, credit TEXT NOT NULL, album TEXT NOT NULL, year INTEGER NOT NULL, genre TEXT NOT NULL, explicit INTEGER NOT NULL, place INTEGER NOT NULL, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, PRIMARY KEY (chart, id));
+CREATE TABLE IF NOT EXISTS jobs (name TEXT PRIMARY KEY, first INTEGER NOT NULL, tried INTEGER NOT NULL, good INTEGER NOT NULL, error TEXT NOT NULL, wrote INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS hours (hour INTEGER PRIMARY KEY, votes INTEGER NOT NULL, reports INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS ask_days (day TEXT PRIMARY KEY, units INTEGER NOT NULL DEFAULT 0, asks INTEGER NOT NULL DEFAULT 0, kept INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, ms INTEGER NOT NULL DEFAULT 0, aside INTEGER NOT NULL DEFAULT 0, last INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ask_keys (week INTEGER PRIMARY KEY, key TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ask_plans (id TEXT PRIMARY KEY, week INTEGER NOT NULL, body TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ask_plans_week ON ask_plans (week);
+CREATE TABLE IF NOT EXISTS programs (id INTEGER PRIMARY KEY CHECK (id = 1), day TEXT NOT NULL, calls INTEGER NOT NULL);
+CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);
+INSERT INTO d1_migrations (name) VALUES ('0001_start.sql'), ('0002_wrong_videos.sql'), ('0003_language_charts.sql'), ('0004_watchman.sql'), ('0005_ask.sql'), ('0006_programs.sql');
+```
+
+3. Go back to the list under **D1 SQL database**. Copy the **ID** of `song-next-door-try`, 36 letters and digits with dashes. It is not a secret.
+4. Open **Workers & Pages**, then `listen`, then the tab **Domains**. Under **Worker URL** turn on **Preview**. Do not touch the other switch, that is the live site. *It worked when the switch beside Preview is on.*
+5. In `listen` open **Settings**, then **Build**. If you see a box **Set up Worker Previews**, select **Set up** and then **Switch to Worker Previews**. It cannot be undone, and it does not change the live site. No box is fine too.
+6. In the same place look at **Preview command**. It must say `npx wrangler preview`. If it says anything else, stop here and tell the agent.
+7. Under **Branch control** tick **Enable Preview Builds** and save. The production branch stays `main`. *It worked when the tick is still there after you load the page again.*
+8. Send the agent this, with your ID: *"The database for the try is made, its ID is … . Preview builds are on. Put the branch ask-try online."*
+
+The agent puts the ID into the code, tests it and pushes the branch. The copy is there about 5 minutes later.
+
+**Part 2: you look, about 4 minutes**
+
+9. In `listen` open **Previews**, then `ask-try`, and open its address. It should be https://ask-try-listen.song-nextdoor.workers.dev . *It worked when "Test copy." stands at the very top.* If it does not stand there, you are on the live site.
+10. Tap the search, then **Ask for a song**. Read the notice and say yes. Ask for something, such as "sad songs from old Hindi films". *It worked when songs come with a sentence above or below them.*
+11. Go back to **Settings**, **Build**, **Branch control** and take the tick from **Enable Preview Builds** again. The copy stays online. Without this, every push of any other branch starts a build that ends in red.
+12. Tell the agent: *"The copy works, run the try."* It asks 40 wishes, which uses at most 800 of the 10,000 free units of the day. That needs an hour after 15:10 in India, because the server gives out its units bit by bit.
+13. When the agent is done, open **Previews**, `ask-try`, **Metrics**, and tell it the numbers beside **CPU time**. The free plan allows 10 milliseconds for each request.
+
+Anybody who knows the address can open the copy. Search engines are told to stay out. A stranger could use up the free units of the day, but cannot cost you money and cannot reach the live site. Cloudflare can also put a login before it (**Access**), but its setup asks for payment details even on the free plan, and then the agent could not run the try. So we leave it open, for a few days only.
+
+**Take it all away again: 2 minutes. Do it within 6 days.** The live site deletes kept wishes after a week by a timed job. Such jobs do not run on a copy, so there you delete them yourself:
+
+1. `listen`, **Settings**, **Build**, **Branch control**: **Enable Preview Builds** has no tick.
+2. `listen`, **Domains**, **Worker URL**: turn **Preview** off. *It worked when the address of the copy shows no site any more.* The live site stays on.
+3. **D1 SQL database**, `song-next-door-try`, **Settings**, **Delete**. Look at the name twice: it must end in `-try`. Type it to confirm. *It worked when only `song-next-door` is left in the list.*
+4. Tell the agent: *"The copy is gone, delete the branch ask-try."*
+
+The name `ask-try` may stay in the list under **Previews**. Without address and database it does nothing. If the page offers to delete it, do that.
+
 ### Why are there no chart songs? 2 minutes
 Cloudflare, **Workers & Pages**, `listen`, **Logs** (or **Observability**), the last 24 hours. Search for `chart`:
 - `chart ta: kept yesterday's list: itunes.apple.com answered 403` (or 429): Apple refuses Cloudflare's machines. There is nothing to repair, and the site works without these songs.
@@ -146,7 +200,7 @@ On a cheap Android phone and on an iPhone. Write down what looks wrong, with the
 
 If you know somebody who uses a screen reader, ask them to find a song, like it and play it.
 
-Once the new design is online:
+The new design has these to try:
 - Open a card's song and go Back: the same five songs must be there. Tap a reason: it is explained.
 - "Copy my songs to another device" under "Your songs": scan the code with the other phone.
 - Make a mix, a way from one song to another, and look at "Ten for today".

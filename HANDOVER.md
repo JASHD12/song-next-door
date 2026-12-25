@@ -2,9 +2,9 @@
 
 Prepared 23 December 2026, brought up to date on 25 December 2026, with the new design. This file is complete on its own. If anything you were told earlier differs, follow this file. Where the code differs, the code is right, except for the rules in section 2: then ask.
 
-**Status.** The website is built: steps 1 to 13 of section 9, then the new design, five more ways to find a song (7.14) and the watchman (8.6). **It is online since 25 December 2026** at https://listen.song-nextdoor.workers.dev, without full songs and still with the look before. Cloudflare builds it from `main`. The new design goes there only with the owner's yes. The phone app is built too, without songs by artists, and is in no store. All tests use a pretend Apple and a pretend YouTube, and nobody has tested site or app on a real phone (section 10).
+**Status.** The website is built: steps 1 to 13 of section 9, then the new design, five more ways to find a song (7.14) and the watchman (8.6). **It is online since 25 December 2026** at https://listen.song-nextdoor.workers.dev, without full songs, and since that day with the new design. Cloudflare builds it from `main`. Something new goes there only with the owner's yes. The phone app is built too, without songs by artists, and is in no store. All tests use a pretend Apple and a pretend YouTube, and nobody has tested site or app on a real phone (section 10).
 
-**What waits for the owner** is in `docs/OWNER.md`: the yes to the new design, a Google key for the list of videos, and the open questions. Without that list (section 5) the build leaves full songs out by itself. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip.
+**What waits for the owner** is in `docs/OWNER.md`: the tables of the watchman (section 4 there), a Google key for the list of videos, and the open questions. Without that list (section 5) the build leaves full songs out by itself. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip.
 
 **Better picks with the help of ML,** still free: the plan with its open steps is `docs/ML-PLAN.md`. Built so far: learned clues for chart songs, 634 more songs for thin languages, and new songs from Apple's charts of 14 languages. The gain is small, and most other ideas did not help (`docs/RESULTS.md`). The site does not wait for the rest.
 
@@ -187,6 +187,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `worker/migrations/0002_wrong_videos.sql`, `0003_language_charts.sql`, `0004_watchman.sql` | The tables of 8.5, of the charts by language (8.3), and of 8.6 | The same. The owner's guide holds all of them as text to paste, so a new table belongs there too |
 | `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
+| `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Never tried at Cloudflare |
 | `worker/src/mcp/`, `tools/ask/mcp-files.ts`, `worker/migrations/0006_programs.sql` | The doors for other programs, `/mcp` and `/a2a`: `docs/AI.md`, section 10 | Built, switched off |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is the owner's |
 | `HANDOVER-APP.md` | Everything about the phone app | Keep it correct |
@@ -637,7 +638,7 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | Work | Waits for |
 |---|---|
 | The first real run of `npm run videos` (step 11): compare 200 drawn matches by title and credits, at least 196 right, otherwise stricter rules and a new draw. Then write the share of songs with a video, language by language, into `docs/WHOLE-SONGS.md` | The owner's Google key |
-| The new design, the pages of 7.14 and the watchman go online with a push to `main`. The lines for the watchman's tables are in `docs/OWNER.md`, section 4 | The owner's yes |
+| The watchman's tables: the lines are in `docs/OWNER.md`, section 4. Until then `/api/status` answers `tables` | The owner, 2 minutes |
 | Why no chart songs come (8.3): the log at Cloudflare, or `/api/status` once it is online. Then see how a link looks in WhatsApp | The owner |
 | The choice of songs, singers and films on the start page, mixes and ways, the words for moods in `kind.ts` | People who know the music, and Hindi (`docs/OWNER.md`, section 10) |
 | A tap on a reason outside the cards explains nothing: in mixes, "Ten for today", own and shared lists and "Up next" it opens or plays the song, because the whole line is one link (7.4). It needs a button beside the link, as on a card, and words for the reasons that only lists have ("You liked this", "In both") | Nobody |
@@ -671,7 +672,8 @@ A page for every song and the lists of films and singers came on 24 December, wi
 - **`npm run deploy`** runs `check`, then `launch-check`, then the database migrations on the live database, then `wrangler deploy`.
 - **`npm run deploy-without-clips`** is the owner's emergency switch in case Apple objects, **`npm run deploy-without-full-songs`** the one in case YouTube objects. They must be quick: `launch-check`, build with `VITE_CLIPS=off` or `VITE_FULL=off`, `wrangler deploy`.
 - Never run these three yourself. `docs/OWNER.md` tells the owner how. Cloudflare is connected to the repo (section 4 there), so every push to `main` goes live by itself. So push there only with the owner's yes, and after `npm run check`.
-- **README:** what it is, a picture, how it works, how to run it, the measured results with their limits, credits, licence. It says that `data/` is not included and how to make it.
+- **README:** what it is, pictures, how it works, how to run it, the measured results with their limits, what was left out, credits, licence. It says that `data/` is not included and how to make it.
+- **Its pictures** are in `docs/shots/`: `start-laptop.webp`, `song-laptop.webp`, `way-laptop.webp` (1280 pixels wide) and `phone.webp` (393: start page and a song dark, the song light). They hold nothing of Apple's: take them with `E2E_FILE` (see `e2e/run.cjs`) and the pretend Apple, whose covers must fail to load, so that our drawn tiles stand there, and hide `.badge` and `.courtesy`. The README says that these are left out. No picture of a real person.
 
 - **With full songs the site goes online from the owner's computer** (`npm run deploy`), and the automatic build at Cloudflare is switched off. Cloudflare builds from GitHub, where the list of videos is not (rule 8), so each push would take full songs off again.
 - **GitHub checks every push** (`checks.yml`): Website, Browser tests in four parts, App, App tests in three parts, Engine. It builds no app for phones.
