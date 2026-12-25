@@ -23,16 +23,22 @@ function load(page: Page): Promise<void> {
 }
 const early = (page: Page) => load(page).catch(() => { /* whoever needs it asks again, and hears of it */ });
 
+/** Is this the search box? While somebody types there, the time belongs to the letters */
+const types = (place: EventTarget | null) => place instanceof Element && place.matches("input");
+
 export function useLate(page: Page): void {
   useEffect(() => {
     if (page.songs !== "open") return;
-    const soon = setTimeout(() => early(page), AFTER);
-    return () => clearTimeout(soon);
+    const soon = setInterval(() => {
+      if (types(document.activeElement)) return;
+      clearInterval(soon);
+      void early(page);
+    }, AFTER);
+    return () => clearInterval(soon);
   }, [page.songs]);
   useEffect(() => {
     // A finger goes down a tenth of a second before the tap counts. That is most of the way for a file as small as this.
-    // Not into the search box: there the time belongs to the letters.
-    const sign = ({ target }: Event) => { if (!(target instanceof Element && target.matches("input"))) void early(page); };
+    const sign = ({ target }: Event) => { if (!types(target)) void early(page); };
     for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, sign, { passive: true });
     return () => { for (const kind of ["pointerdown", "keydown"]) removeEventListener(kind, sign); };
   }, []);

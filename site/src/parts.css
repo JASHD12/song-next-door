@@ -1,6 +1,6 @@
 /* "Up next" and the panel with the keys. Comes with parts.tsx, after style.css, which has everything that they share with other panels */
 /* "Up next": grows out of the dock. The song that plays, what can be done with all, and the songs to come */
-.queue.panel { scroll-padding-top: 4rem; scrollbar-width: thin; border-radius: var(--R); box-shadow: var(--shade); }
+.queue.panel { scroll-padding-top: 4rem; scrollbar-width: thin; box-shadow: var(--shade); }
 .queue > div { padding: 0 var(--pad) .75rem; }
 .queue .head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; background: var(--card); }
 .queue svg:not(.art svg, .moon) { flex: none; fill: none; stroke: currentcolor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -18,6 +18,7 @@
 .queue ol { margin: .25rem calc(-1 * var(--pad)) 0; }
 .queue li { display: flex; align-items: center; padding-inline-end: .5rem; }
 .queue li .line { flex: 1; min-width: 0; padding-inline-end: .25rem; }
+@media (max-width: 19.99rem) { .queue li > .line { flex: 1 0 100%; } } /* large letters: the buttons stand below the name */
 .queue li button[aria-label] { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; }
 .queue li button[aria-disabled] { color: color-mix(in srgb, currentcolor 35%, transparent); cursor: default; } /* at the ends of the list */
 .queue li .art { width: 2.5rem; }
