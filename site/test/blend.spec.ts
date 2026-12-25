@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { songsBehind, songsPage } from "../src/behind.ts";
-import { blend, BLEND, helpers } from "../src/blend.ts";
+import { blend, BLEND, helpers, madeOf } from "../src/blend.ts";
 import { openLibrary } from "../src/library.ts";
-import { FILM, type Next, PLAYED, SINGER, WORLD } from "../src/rank.ts";
+import { FILM, type Next, PLAYED, POPULAR, SINGER, WORLD } from "../src/rank.ts";
 import type { NextFile, SongFile } from "../src/types.ts";
 import { ROW, small } from "./small.ts";
 
@@ -37,6 +37,31 @@ describe("a mix of chosen songs", () => {
       expect(new Set([...from, ...songs.map(({ row }) => row)].map((row) => shop.base(row))).size).toBe(BLEND + count);
       for (const row of from) expect(songs.slice(0, 10).filter(({ because }) => because === row).length, `${from}: ${row}`).toBeGreaterThan(0);
     }
+  });
+
+  // Found by the first visitors: "Kabira" and "Munbe Vaa" gave 29 Hindi songs and one Tamil one. In 126 of these 200 pairs one language had fewer than 10 of 30.
+  it("songs of two languages: 200 pairs of well-known songs, and each language has half of the mix, from the first ten on", () => {
+    const codes = ["hi", "ta", "pa", "te", "ml", "kn", "bn", "ur", "mr", WORLD];
+    let seed = 7;
+    const drawn = (below: number) => (seed = (seed * 48_271) % 2_147_483_647) % below;
+    for (let i = 0; i < 200; i++) {
+      const a = drawn(codes.length);
+      const two = [codes[a]!, codes[(a + 1 + drawn(codes.length - 1)) % codes.length]!];
+      const from = two.map((code) => shop.popular(code)[drawn(40)]!);
+      const { songs } = mix(from);
+      expect(songs).toHaveLength(BLEND);
+      for (const code of two) for (const [part, least] of [[songs, 13], [songs.slice(0, 10), 4]] as const) expect(part.filter(({ row }) => shop.song(row).language === code).length, `${two} ${from}`).toBeGreaterThanOrEqual(least);
+      for (const { row, reason, because } of songs) if (because < 0) expect([reason, shop.popular(shop.song(row).language).indexOf(row) < 500]).toEqual([POPULAR, true]);
+    }
+    const [kabira, munbe] = ["kabira", "munbe vaa"].map((text) => lib.index.find(text, 1)[0]!) as [number, number];
+    expect(madeOf(lib, mix([kabira, munbe]).songs)).toEqual([["hi", 15], ["ta", 15]]);
+  }, 60_000);
+
+  it("two Hindi songs and a Tamil one: two thirds and one third", () => {
+    const [a, b, c] = [shop.popular("hi")[3]!, shop.popular("hi")[11]!, shop.popular("ta")[5]!];
+    const made = new Map(madeOf(lib, mix([a, c, b]).songs));
+    expect(Math.abs(made.get("ta")! - 10)).toBeLessThanOrEqual(1);
+    expect(made.get("hi")! + made.get("ta")!).toBe(BLEND);
   });
 
   it("every reason is true", () => {

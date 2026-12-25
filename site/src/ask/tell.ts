@@ -58,6 +58,21 @@ function reasonOf(lib: Library, row: number, r: Exclude<Reason, { is: "mood" }>)
   }
 }
 
+/** What a tap on the reasons says: where we know it from, and how far to trust it */
+export function aboutOf(lib: Library, reasons: Reason[], unsure: Open[]): string {
+  const title = (id: number) => { const row = lib.shop.rowOf.get(id); return row === undefined ? "a song of your wish" : `“${factsOf(lib, row).title}”`; };
+  const says = reasons.map((r): string => {
+    switch (r.is) {
+      case "mood": return "An AI model gave our songs their moods from what it knows about them. A label can be wrong.";
+      case "often played with": return `At least three listeners who share their music history in public played this song and ${title(r.of)} close together.`;
+      case "fans also play": return "At least five listeners who share their music history in public play the main singers of both songs.";
+      case "known": return "Counted from listeners who share their music history in public.";
+      default: return "Our song list says so.";
+    }
+  });
+  return [...new Set(says)].slice(0, 2).concat(unsure.length ? ["What we do not know is said too. It may still fit."] : []).join(" ");
+}
+
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 /** An answer on its button. A song: its title, the page draws more of it */
 export function choiceText(lib: Library, c: Choice): string {

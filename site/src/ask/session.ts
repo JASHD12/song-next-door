@@ -5,12 +5,13 @@ import { placed } from "../folder.ts";
 import type { Library } from "../library.ts";
 import { rowsOf } from "../mine.ts";
 import type { Dealt, Page } from "../page.ts";
+import { GUESS } from "../rank.ts";
 import { type Change, changes } from "./changes.ts";
 import { openTools } from "./open.ts";
 import type { Choice, Question } from "./question.ts";
 import { ASK_SEARCH } from "./settings.ts";
 import { MOST_WISH, NOTICE } from "./shapes.ts";
-import { choiceText, DOING, looked, type Why, whyOf } from "./tell.ts";
+import { aboutOf, choiceText, DOING, looked, type Why, whyOf } from "./tell.ts";
 import type { Search, Tools } from "./tools.ts";
 import { type Asked, begin, type Happening, readsList, type Talk, turn } from "./turn.ts";
 
@@ -167,7 +168,7 @@ export class Session {
       case "looked": this.done = looked(h); break;
       case "songs": {
         const painted = this.page.painted(h.songs.map(({ row }) => row));
-        this.songs = h.songs.flatMap(({ row, reasons, unsure }, i) => (painted[i] ? [{ song: painted[i], reason: whyOf(this.lib, row, reasons, unsure), src: "engine" as const, mark: "" as const }] : []));
+        this.songs = h.songs.flatMap(({ row, reasons, unsure }, i) => (painted[i] ? [{ song: painted[i], reason: whyOf(this.lib, row, reasons, unsure), about: aboutOf(this.lib, reasons, unsure), card: { row, reason: GUESS, because: -1, src: "engine" as const }, mark: "" as const }] : []));
         this.done = [...this.done, `chose ${h.songs.length}`];
         break;
       }

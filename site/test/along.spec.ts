@@ -1,7 +1,7 @@
-// "Take my songs along": what goes into a link comes out of it as it was, or not at all. Browser tests 90 to 94 in e2e/more/walong.cjs show it with two devices.
+// "Copy my songs to another device": what goes into a link comes out of it as it was, or not at all. Browser tests 90 to 94 in e2e/more/walong.cjs show it with two devices.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fitting, type Load, LONGEST_LINK, pack, type Things, unpack } from "../src/along.ts";
+import { fitting, inside, type Load, LONGEST_LINK, pack, type Things, unpack } from "../src/along.ts";
 import type { Saved } from "../src/mine.ts";
 import type { SongFile } from "../src/types.ts";
 
@@ -21,6 +21,18 @@ const THINGS: Things = {
   likes: some(214), lately: some(60, 977 * 100), seen: some(200, 5), usual: "YouTube Music",
   lists: [{ id: 999_999_999, name: "बारिश ☔ <b>songs</b>", made: 1, songs: some(40, 9) }, { id: 7, name: "Empty", made: 1, songs: [] }],
 };
+
+describe("what is in it, in words", () => {
+  const [a, b, c, d] = some(4) as [Saved, Saved, Saved, Saved];
+  const list = (id: number, songs: Saved[]) => ({ id, name: "x", made: 1, songs });
+  it("counts each song once, so that the parts make the sum", () => {
+    expect(inside({ likes: [a], lately: [a, b], seen: [b, c], lists: [list(1, [a, d]), list(2, [])], usual: "YouTube Music" })).toBe("4 songs (1 liked, 1 more in lists, 2 more from your history), 2 lists and your music app");
+    expect(inside({ ...none, likes: [a], lists: [list(1, [a])] })).toBe("1 liked song and 1 list");
+    expect(inside({ ...none, seen: [a, b] })).toBe("2 songs from your history");
+    expect(inside({ ...none, likes: [a, b], lately: [c] })).toBe("3 songs (2 liked, 1 more from your history)");
+    expect(inside(none)).toBe("");
+  });
+});
 
 describe("a link to take songs along", () => {
   it("brings everything in the same order", () => {

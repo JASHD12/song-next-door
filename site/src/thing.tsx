@@ -32,8 +32,8 @@ export const Thing = ({ page, what, name, says, picture, kind = "" }: { page: Pa
 
 /** The larger ways to songs, each with a page of its own. The start page and the page of the mixes show them */
 export const WAYS: [what: My, name: string, says: string, sign: Sign, colour: number][] = [
-  ["today", "Ten for today", "Ten songs a day, from the songs that you like", "sun", 1],
+  ["today", "Ten for today", "Ten songs a day that go with what you like", "sun", 1],
   ["finder", "Song finder", "Choose language, years, singer and how well known", "find", 3],
-  ["blend", "Mix songs", "Choose 2 to 5 songs, get 30 that fit them all", "blend", 4],
+  ["blend", "Mix songs", "Choose 2 to 5 songs, get 30 that go with them", "blend", 4],
   ["way", "From song to song", "Choose two songs, see how one leads to the other", "way", 2],
 ];

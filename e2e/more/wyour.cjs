@@ -1,4 +1,4 @@
-// Browser tests 35b and 35bb to 35bf: "Your songs", "Liked songs", "Lately played", and the row on the start view.
+// Browser tests 35b and 35bb to 35bf: "Your songs", "Liked songs", "History", and the row on the start view.
 const assert = require("node:assert/strict");
 const { readFileSync, writeFileSync, mkdtempSync } = require("node:fs");
 const os = require("node:os");
@@ -27,12 +27,19 @@ module.exports = async (kit) => {
   const waitFor = (page, text) => page.waitForFunction((t) => [...document.querySelectorAll("[role=status], [role=alert]")].some((e) => e.textContent === t), text);
   const say = (count) => (count === 1 ? "1 song" : `${count} songs, newest first`);
 
-  await test("35b", "Liked songs and the latest songs, with 0, 1, 30 and 500 of them; a song goes and comes back, and nothing moves", async (v) => {
+  await test("35b", "Liked songs and the history, with 0, 1, 30 and 500 of them; a song goes and comes back, and nothing moves", async (v) => {
     const { page, tap, base } = v;
-    for (const [what, name] of [["likes", "Liked songs"], ["lately", "Lately opened"]]) for (const count of [0, 1, 30, 500]) {
-      const all = kept(what === "lately" ? Math.min(count, 200) : count);
+    for (const [what, name] of [["likes", "Liked songs"], ["history", "History"]]) for (const count of [0, 1, 30, 500]) {
+      const all = kept(what === "history" ? Math.min(count, 200) : count);
+      // The history is one list, though the record has two. A song that goes must go from both
+      const parts = what === "history" ? ["lately", "seen"] : ["likes"];
+      const held = async () => {
+        const mine = await record(page);
+        for (const part of parts) assert.deepEqual(mine[part] ?? [], mine[parts[0]] ?? [], part);
+        return mine[parts[0]] ?? [];
+      };
       if (count === 30) all[8] = { ...STRANGE, at: all[8].at };
-      await visit(page, base, { [what]: all }, `/?my=${what}`);
+      await visit(page, base, Object.fromEntries(parts.map((part) => [part, all])), `/?my=${what}`);
       assert.equal(await title(page).innerText(), name);
       assert.equal(await page.title(), `${name} | Song Next Door`);
       if (!count) {
@@ -49,11 +56,11 @@ module.exports = async (kit) => {
         const button = lines(page).getByRole("button");
         await tap(button);
         await waitFor(page, "No song is left here");
-        assert.deepEqual((await record(page))[what], []);
+        assert.deepEqual(await held(), []);
         assert.equal(await button.getAttribute("aria-label"), `Put back ${all[0].title}`);
         await tap(button);
         await waitFor(page, "1 song");
-        assert.deepEqual((await record(page))[what], all);
+        assert.deepEqual(await held(), all);
         continue;
       }
       if (count === 30) {
@@ -74,10 +81,10 @@ module.exports = async (kit) => {
         assert.equal(await button.innerText(), "Put back");
         unmoved(before, await places(page));
         assert.equal(await page.evaluate(() => scrollY), height);
-        assert.deepEqual((await record(page))[what].map((s) => s.id), all.filter((_, i) => i !== 14).map((s) => s.id));
+        assert.deepEqual((await held()).map((s) => s.id), all.filter((_, i) => i !== 14).map((s) => s.id));
         await tap(button);
         await waitFor(page, say(30));
-        assert.deepEqual((await record(page))[what], all, "it did not go back to where it stood");
+        assert.deepEqual(await held(), all, "it did not go back to where it stood");
         unmoved(before, await places(page));
         // Taken out for good: the next visit does not know it any more
         await tap(button);
@@ -112,9 +119,9 @@ module.exports = async (kit) => {
       const now = await top(id);
       assert(Math.abs(now - was) < 2, `${what}: the line is at ${now}, and was at ${was}`);
     };
-    for (const what of ["likes", "lately"]) {
+    for (const what of ["likes", "history"]) {
       const all = kept(120);
-      await visit(page, base, { [what]: all }, `/?my=${what}`);
+      await visit(page, base, what === "likes" ? { likes: all } : { lately: all, seen: all }, `/?my=${what}`);
       await lines(page).first().waitFor();
       for (const count of [48, 72]) {
         await tap(page.getByRole("button", { name: "More songs" }));
@@ -129,7 +136,7 @@ module.exports = async (kit) => {
       assert.equal(await page.evaluate(() => scrollY), 0);
       await page.goBack();
       await lines(page).first().waitFor();
-      assert.equal(await title(page).innerText(), what === "likes" ? "Liked songs" : "Lately opened");
+      assert.equal(await title(page).innerText(), what === "likes" ? "Liked songs" : "History");
       if (what === "likes") {
         await stands(above.id, was, "Back");
         await page.goForward();
@@ -174,7 +181,7 @@ module.exports = async (kit) => {
     const texts = () => page.locator(".thing").evaluateAll((all) => all.map((a) => a.textContent.trim()));
     const houses = await texts();
     assert.match(houses[0], /^Liked songs 30 songs/);
-    assert.match(houses[1], /^Lately opened 20 songs/);
+    assert.match(houses[1], /^History 20 songs/);
     assert(houses.includes("Monsoon <i>evenings</i> 6 songs"), houses.join(" | "));
     assert(houses.includes("Empty No songs yet"));
     await fine(v, "your songs, light");
@@ -206,10 +213,10 @@ module.exports = async (kit) => {
     assert.equal(await page.evaluate(() => scrollY), 0);
     assert.equal(await page.evaluate(() => document.activeElement.id), "title");
     // The other tab lets go of them too, and does not write them again
-    await second.getByText("No song lives here yet.").waitFor();
+    await second.getByText("Nothing is here yet.").waitFor();
     await second.close({ runBeforeUnload: true });
     assert.equal(await page.evaluate(() => localStorage.length), 0, "the other tab has written");
-    await page.getByText("Your house is ready, but still empty.").waitFor();
+    await page.getByText("Nothing is here yet.").waitFor();
     assert.equal(await page.getByRole("button", { name: /^(Save a copy|Delete everything)/ }).count(), 0);
     await fine(v, "your songs, empty");
 
@@ -289,7 +296,7 @@ module.exports = async (kit) => {
       await visit(page, base, songs, `/?my=${what}`);
       const words = await page.locator("main").innerText();
       if (!on) assert.doesNotMatch(words, /\bplay|YouTube|queue/i);
-      if (what === "lately") assert.equal(await title(page).innerText(), on ? "Lately played" : "Lately opened");
+      if (what === "lately") assert.equal(await title(page).innerText(), "History"); // its old address
     }
   }, { sizes: [SIZES[0]], sites: BOTH });
 
@@ -310,7 +317,7 @@ module.exports = async (kit) => {
     await sleep(500);
     assert.equal(await page.evaluate(() => localStorage.length), 0);
     await page.reload();
-    await page.getByText("Your house is ready, but still empty.").waitFor();
+    await page.getByText("Nothing is here yet.").waitFor();
   }, { sites: [FULL] });
 
   await test("35bg", "deleting everything also forgets the last finds of the search box", async ({ page, base, tap }) => {

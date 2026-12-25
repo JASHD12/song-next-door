@@ -12,6 +12,8 @@ const LISTS = 10;
 const BLOCK = 10, TURNS = 9;
 /** So many songs by one main singer or from one film: at first, and if there are too few */
 const EACH = [2, 4, BLEND];
+/** So many while a start song looks for songs in its own language: one that only has songs in another one would tip the mix over */
+const HOME = 6;
 /** So many songs of a language are called popular, as in mixes.ts */
 const KNOWN = 500;
 
@@ -65,7 +67,11 @@ function fits({ shop }: Library, from: number[]): Fit[] {
   return found.sort((a, b) => b.weakest - a.weakest || b.sum - a.sum || a.row - b.row);
 }
 
-/** The songs of the mix of these start songs, each with the start song that brings it. Fewer than BLEND only if there are no more. */
+/**
+ * The songs of the mix of these start songs, each with the start song that brings it. Fewer than BLEND only if there are no more.
+ * If the start songs have different languages, each brings songs in its own. People who play Hindi songs beside a Tamil one are many, so by
+ * the fit alone "Kabira" and "Munbe Vaa" gave 29 Hindi songs and one Tamil one.
+ */
 export function blend(lib: Library, from: number[]): Pick[] {
   const { shop } = lib;
   const all = fits(lib, from);
@@ -73,10 +79,14 @@ export function blend(lib: Library, from: number[]): Pick[] {
   const titles = new Set(from.map((row) => shop.base(row)));
   const films = new Map<number, number>();
   const singers = new Map<number, number>();
+  const spoken = from.map((row) => shop.song(row).language);
+  /** Their languages, if there are several, and how many songs of the mix each has for one start song. A song without a language belongs nowhere */
+  const homes = new Set(spoken.filter(Boolean)).size > 1 ? [...new Set(spoken.filter(Boolean))] : [];
+  const share = (code: string) => out.filter(({ row }) => shop.song(row).language === code).length / spoken.filter((other) => other === code).length;
   let each = 0;
-  const may = (row: number) => {
+  const may = (row: number, most = each) => {
     const { film, singers: [singer = -1] } = shop.song(row);
-    return !titles.has(shop.base(row)) && (film < 0 || (films.get(film) ?? 0) < each) && (singer < 0 || (singers.get(singer) ?? 0) < each);
+    return !titles.has(shop.base(row)) && (film < 0 || (films.get(film) ?? 0) < most) && (singer < 0 || (singers.get(singer) ?? 0) < most);
   };
   const add = (pick: Pick) => {
     const { film, singers: [singer = -1] } = shop.song(pick.row);
@@ -85,33 +95,59 @@ export function blend(lib: Library, from: number[]): Pick[] {
     singers.set(singer, (singers.get(singer) ?? 0) + 1);
     out.push(pick);
   };
+  const known = new Map([...new Set(spoken)].map((code) => [code, shop.popular(code)]));
+  /** The best-known song of a language that may still come */
+  const popular = (code: string, most?: number): Pick | null => {
+    const row = known.get(code)?.slice(0, KNOWN).find((row) => may(row, most));
+    return row === undefined ? null : { row, reason: POPULAR, because: -1 };
+  };
   for (each of EACH) {
     for (let more = true; more && out.length < BLEND;) {
       more = false;
-      // First what each start song brings, then the best of all. They stand in the order of their fit again.
+      // First what each start song brings, then the best of all. They stand in the order of their fit again. Of several languages: in turns.
       const block: { pick: Pick; at: number }[] = [];
-      const room = Math.min(BLOCK, BLEND - out.length);
-      const take = (i: number | null): boolean => {
-        const at = all.findIndex(({ row, ties }) => (i === null || ties[i]) && may(row));
-        const fit = all[at];
-        if (!fit) return false;
-        const by = i ?? fit.ties.reduce((best, tie, k) => ((tie?.fit ?? 0) > (fit.ties[best]?.fit ?? 0) ? k : best), 0);
-        const pick = { row: fit.row, reason: fit.ties[by]!.reason, because: from[by]! };
+      const begin = out.length;
+      const room = Math.min(BLOCK, BLEND - begin);
+      const put = (pick: Pick, at: number): boolean => {
         add(pick);
-        out.pop(); // its place in the mix comes with the whole block
         block.push({ pick, at });
         return (more = true);
       };
+      const take = (i: number | null): boolean => {
+        /** The language in which this song has to be: that of the start song, or the one that has too few so far. "": any */
+        const home = !homes.length ? "" : i === null ? homes.reduce((least, code) => (share(code) < share(least) ? code : least)) : spoken[i]!;
+        const find = (code: string, most?: number) => all.findIndex(({ row, ties }) => (i === null || ties[i]) && (!code || shop.song(row).language === code) && may(row, most));
+        let at = find(home);
+        if (at < 0 && home) {
+          at = find(home, HOME);
+          const pick = at < 0 && popular(home, HOME);
+          if (pick) return put(pick, all.length);
+          if (at < 0) at = find("");
+        }
+        const fit = all[at];
+        if (!fit) return false;
+        const by = i ?? fit.ties.reduce((best, tie, k) => ((tie?.fit ?? 0) > (fit.ties[best]?.fit ?? 0) ? k : best), 0);
+        return put({ row: fit.row, reason: fit.ties[by]!.reason, because: from[by]! }, at);
+      };
       for (let turn = 0; turn < Math.max(2, Math.floor(TURNS / from.length)); turn++) from.forEach((_, i) => { if (block.length < room) take(i); });
       while (block.length < room && take(null));
-      out.push(...block.sort((a, b) => a.at - b.at).map(({ pick }) => pick));
+      out.splice(begin, block.length, ...(homes.length ? block : block.sort((a, b) => a.at - b.at)).map(({ pick }) => pick));
     }
   }
   each = BLEND;
-  const lists = [...new Set(from.map((row) => shop.song(row).language))].map((code) => shop.popular(code));
-  for (let i = 0; i < KNOWN && out.length < BLEND; i++) for (const rows of lists) {
-    const row = rows[i];
-    if (row !== undefined && out.length < BLEND && may(row)) add({ row, reason: POPULAR, because: -1 });
+  for (let more = true; more && out.length < BLEND;) {
+    more = false;
+    for (const code of known.keys()) {
+      const pick = out.length < BLEND && popular(code);
+      if (pick) more = (add(pick), true);
+    }
   }
   return out;
+}
+
+/** What a mix is made up of: how many songs in which language, most first. "" for those of which we do not know it */
+export function madeOf({ shop }: Library, songs: Pick[]): [code: string, songs: number][] {
+  const all = new Map<string, number>();
+  for (const { row } of songs) all.set(shop.song(row).language, (all.get(shop.song(row).language) ?? 0) + 1);
+  return [...all].sort((a, b) => b[1] - a[1]);
 }

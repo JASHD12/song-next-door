@@ -1,6 +1,6 @@
 // What the page says about a song, and why it is on a card.
 import type { Library } from "./library.ts";
-import { type Card, FANS, FILM, PLAYED, POPULAR, SINGER, WORLD } from "./rank.ts";
+import { type Card, FANS, FILM, PLAYED, POPULAR, SINGER, type Song, WORLD } from "./rank.ts";
 
 export interface Facts {
   title: string;
@@ -32,6 +32,16 @@ export function factsOf(lib: Library, row: number): Facts {
 
 export const languageName = (lib: Library, code: string): string => (code ? (lib.file.languages[code] ?? "") : "");
 
+/**
+ * The singers in the order in which a line names them: the main one, and beside it the one whom the reason names, if that is another one.
+ * Otherwise nobody could see why "Also by Alka Yagnik" stands at a song that shows only Sonu Nigam.
+ */
+export function heardIn({ singers }: Facts, reason: string): string[] {
+  const [main, ...others] = singers;
+  const other = others.find((name) => /[Bb]y (.+?)(, like .+)?$/.exec(reason)?.[1] === name);
+  return main && other ? [`${main}, ${other}`] : singers;
+}
+
 /** What stands under a title in every list: film or album, main singer, year. An album that is only named after its song says nothing new. */
 export function shortFacts(f: Facts): string[] {
   const film = f.filmKind === "Film" || f.film !== f.title ? f.film : "";
@@ -43,11 +53,12 @@ export function shortFacts(f: Facts): string[] {
  * same colour, unless the reason says it already. The language is only named when it is another one.
  */
 export function nextFacts(f: Facts, here: Facts | undefined, reason: string): string[] {
+  const facts = { ...f, singers: heardIn(f, reason) };
   if (here && f.film && f.film === here.film && f.filmKind === here.filmKind) {
-    const others = shortFacts({ ...f, film: "" });
+    const others = shortFacts({ ...facts, film: "" });
     return reason === sameFilm(f) ? others : [sameFilm(f), ...others];
   }
-  return f.language && f.language !== here?.language ? [...shortFacts(f), f.language] : shortFacts(f);
+  return f.language && f.language !== here?.language ? [...shortFacts(facts), f.language] : shortFacts(facts);
 }
 
 const sameFilm = (f: Facts) => `Same ${f.filmKind.toLowerCase()}: ${f.film}`;
@@ -70,8 +81,16 @@ export const buttonLanguages = (lib: Library, least = 20): [code: string, name: 
   });
 
 /** Apple's chart that a new song is from. Its chart for Hindi is of Bollywood songs only. */
-const latelyOn = (lib: Library, chart?: string) =>
+export const latelyOn = (lib: Library, chart?: string) =>
   chart ? `Lately on Apple's chart of ${chart === "hi" ? "Bollywood" : languageName(lib, chart)} songs` : "Lately on Apple's India chart";
+
+/** What two songs have in common when nothing else is known: "" where it is not the same, or where we do not know it. */
+export function common(lib: Library, a: Song, b: Song): { language: string; decade: string } {
+  const decade = (s: Song) => Math.floor(s.year / 10) * 10;
+  return { language: a.language === b.language ? languageName(lib, a.language) : "", decade: a.year && b.year && decade(a) === decade(b) ? `${decade(a)}s` : "" };
+}
+/** For a song that is there because it may fit, while nobody that we count has played both often enough */
+export const GUESSED = "Only our guess";
 
 /** Why a song is on a card: exactly the reason that the ranking gave, in the words of section 7.4 of HANDOVER.md. */
 export function reasonText(lib: Library, card: Card): string {
@@ -91,7 +110,9 @@ export function reasonText(lib: Library, card: Card): string {
   const language = languageName(lib, here.language);
   if (card.reason === POPULAR && here.language === WORLD) return "Popular international song";
   if (card.reason === POPULAR) return language ? `Popular in ${language}` : "Popular";
-  return "You might like this";
+  const both = because ? common(lib, because, here) : { language: "", decade: "" };
+  const same = [both.language && (here.language === WORLD ? "international" : `in ${both.language}`), both.decade && `from the ${both.decade}`].filter(Boolean);
+  return same.length ? `Also ${same.join(", also ")}` : GUESSED;
 }
 
 /**
