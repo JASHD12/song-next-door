@@ -51,6 +51,7 @@ module.exports = async (kit) => {
     const before = await places(page);
     assert.equal(await app(page).count(), 0);
     await tap(full(board(page)));
+    await panel(page).waitFor();
     assert.equal(await panel(page).locator(APPLE).count(), 0);
     assert.deepEqual(await which(page).locator("option").allTextContents(), ["Ask me each time", ...searches(songs[0]).map(([name]) => name)]);
     await which(page).selectOption("Spotify");

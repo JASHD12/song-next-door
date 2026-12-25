@@ -1,5 +1,6 @@
-// Loads parts.tsx: the panel, "Up next", the dock and the help for the keys. It comes by itself soon after the songs, or with the first tap or
-// key, so it is there before anybody needs it. If it is not, because the connection is slow or gone, the page says so. No button stays silent.
+// Loads parts.tsx: the panel, "Up next", the dock and the help for the keys. It is asked for as soon as the page is awake, so it does not hold up
+// the first picture, and is there before anybody needs it. If it is not, because the connection is slow or gone, the page says so. No button
+// stays silent.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { anew } from "./later.tsx";
 import type { Page } from "./page.ts";
@@ -7,8 +8,6 @@ import type { Page } from "./page.ts";
 let here: typeof import("./parts.tsx") | null = null;
 let coming: Promise<void> | null = null;
 
-/** The songs, their covers and the list of videos go first. So many milliseconds after the songs nothing else is on its way */
-const AFTER = 1500;
 /** A wait shorter than this needs no words: they would only flash up */
 const SHORT = 400;
 
@@ -23,22 +22,11 @@ function load(page: Page): Promise<void> {
 }
 const early = (page: Page) => load(page).catch(() => { /* whoever needs it asks again, and hears of it */ });
 
-/** Is this the search box? While somebody types there, the time belongs to the letters */
-const types = (place: EventTarget | null) => place instanceof Element && place.matches("input");
-
 export function useLate(page: Page): void {
   useEffect(() => {
-    if (page.songs !== "open") return;
-    const soon = setInterval(() => {
-      if (types(document.activeElement)) return;
-      clearInterval(soon);
-      void early(page);
-    }, AFTER);
-    return () => clearInterval(soon);
-  }, [page.songs]);
-  useEffect(() => {
-    // A finger goes down a tenth of a second before the tap counts. That is most of the way for a file as small as this.
-    const sign = ({ target }: Event) => { if (!types(target)) void early(page); };
+    void early(page);
+    // If that did not work, every tap and key tries again. A finger goes down a tenth of a second before the tap counts.
+    const sign = () => void early(page);
     for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, sign, { passive: true });
     return () => { for (const kind of ["pointerdown", "keydown"]) removeEventListener(kind, sign); };
   }, []);

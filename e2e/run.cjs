@@ -219,7 +219,10 @@ const full = (part) => part.getByRole("button", { name: /^(Full song|Open in app
 const otherApps = full; // on a site without full songs
 const panel = (page) => page.getByRole("dialog");
 // All links of the panel but the two to pages of our own, "Mix with another song" and "Way to another song": test 83 looks at those
-const links = (page) => panel(page).locator("a:not(.on > a)").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
+const links = async (page) => {
+  await panel(page).waitFor(); // the file with the panel may still be on its way
+  return panel(page).locator("a:not(.on-to > a)").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
+};
 /** The addresses of section 7.6 */
 const searches = ({ name, singer }) => {
   const text = encodeURIComponent(`${name} ${singer}`);
@@ -341,7 +344,7 @@ async function pageTests() {
     await page.goto(base);
     await ready(page);
     assert.equal(await houses(page).count(), 6);
-    assert.equal(await page.getByRole("link", { name: "Other" }).count(), 0);
+    assert.equal(await page.locator(".languages").getByRole("link", { name: "Other" }).count(), 0);
     assert.deepEqual(await page.locator(".languages a > :last-child").allInnerTexts(), ["Hindi", "Tamil", "Punjabi", "Telugu", "Malayalam", "Urdu", "Bengali", "Kannada", "Haryanvi", "Marathi", "English", "International"]);
     const tamil = page.getByRole("link", { name: "தமிழ் Tamil", exact: true });
     await tamil.scrollIntoViewIfNeeded();
