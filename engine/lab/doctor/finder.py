@@ -7,8 +7,10 @@ version with the same title and singer has another length than the song in Music
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
+from difflib import SequenceMatcher
+from pathlib import Path
 
 from nextsong import check
 from nextsong.apple import _LATER_ALBUM, later
@@ -19,8 +21,8 @@ from nextsong.wikidata import Released
 
 from .facts import Known, Played, Song, Track, shared
 
-RECORDING, YEAR, FILM, DOUBLE = "recording", "year", "film", "double"
-KINDS = (RECORDING, YEAR, FILM, DOUBLE)
+RECORDING, YEAR, FILM, DOUBLE, LANGUAGE, SINGER, COVER = "recording", "year", "film", "double", "language", "singer", "cover"
+LATER = 5  # years between a song and its cover
 NEAR = 4.0  # seconds: two files of the same recording differ so much
 FAR, PART = 15.0, 0.07  # another recording: more seconds than this, and more than this part of the length
 TINY = 60  # seconds: a clip or a teaser, no song
@@ -157,10 +159,103 @@ def doubles(known: Known) -> list[Finding]:
     return out
 
 
+def beginnings(known: Known) -> list[Finding]:
+    """ "Lag Ja Gale Se" and "Lag Ja Gale Se Phir": one name goes on where the other ends, and all else is the same."""
+    films: dict[str, list[Song]] = defaultdict(list)
+    for s in known.songs:
+        if s.film:
+            films[fold(s.film)].append(s)
+    out = []
+    for some in films.values():
+        for i, b in enumerate(some):
+            for a in some[:i]:
+                x, y = (fold(split_title(s.title)[0]) for s in (a, b))
+                s, t = known.tracks.get(a.number), known.tracks.get(b.number)
+                if x == y or min(len(x), len(y)) < 8 or not (x.startswith(y) or y.startswith(x)) or not s or not t or not s.seconds:
+                    continue
+                if abs(s.seconds - t.seconds) <= 1 and shared(a.singers, b.singers) and split_title(a.title)[1] == split_title(b.title)[1]:
+                    out.append(Finding(b.row, DOUBLE, ("the same length", "the same film or album"), a.row))
+    return out
+
+
+def language_sources(song: Song, known: Known, usual: dict[str, Counter]) -> list[tuple[str, str]]:
+    """(who says it, language). The other songs of the lead singer count if nearly all are in one language."""
+    out = [(who, code) for code, who in [known.spoken.get(song.row, ("", ""))] if code]
+    if song.number in known.genres:
+        out.append(("Apple", known.genres[song.number]))
+    for name in song.singers[:1]:
+        others = usual[name] - Counter([song.language])
+        top = others.most_common(1)
+        if top and sum(others.values()) >= 5 and top[0][1] >= 0.85 * sum(others.values()):
+            out.append(("the singer's other songs", top[0][0]))
+    return out
+
+
+def habits(known: Known) -> dict[str, Counter]:
+    usual: dict[str, Counter] = defaultdict(Counter)
+    for s in known.songs:
+        for name in s.singers:
+            usual[name][s.language] += 1
+    return usual
+
+
+def languages(known: Known) -> list[Finding]:
+    """Somebody with a source of their own names another language than we do."""
+    usual, out, told = habits(known), [], claims()
+    for s in known.songs:
+        if s.language in ("", "wo", "en", "cl"):
+            continue
+        said = language_sources(s, known, usual)
+        if s.number in told and told[s.number][0] != s.language:
+            said.append(("somebody", told[s.number][0]))
+        if any(code != s.language for who, code in said if who != "the singer's other songs"):
+            out.append(Finding(s.row, LANGUAGE, tuple(f"{who}: {code}" for who, code in said)))
+    return out
+
+
+CLAIMS = Path(__file__).with_name("claims.tsv")
+
+
+def claims(file: Path = CLAIMS) -> dict[int, tuple[str, str]]:
+    """What people told us: number -> (language, why)."""
+    rows = (r.split("\t") for r in file.read_text(encoding="utf8").splitlines() if r and not r.startswith("#"))
+    return {int(number): (code, why) for number, code, why in rows}
+
+
+def twins(song: Song) -> list[tuple[str, str]]:
+    """One person twice in the credit of one song: "Sapna Awasti, Sapna Awasthi". The second is the one to take out."""
+    out = []
+    for i, b in enumerate(song.singers):
+        for a in song.singers[:i]:
+            x, y = fold(a), fold(b)
+            if min(len(x), len(y)) >= 6 and (bones(x) == bones(y) and SequenceMatcher(None, x, y).ratio() >= 0.85):
+                out.append((a, b))
+    return out
+
+
+def covers(song: Song, known: Known) -> list[str]:
+    """A new recording of an old song that stands with the year of the old one: a remix by Sanam cannot be from 1964."""
+    track = known.tracks.get(song.number)
+    if not track or not song.year or song.language == "wo" or track.year < song.year + LATER:
+        return []
+    said = bool(split_title(song.title)[1] or later(song.title)) and bool(split_title(track.title)[1] or later(track.title))
+    mine = [p.year for p in known.heard(song) if p.year and p.seconds and abs(p.seconds - track.seconds) <= NEAR]
+    out = ["its title says that it is a later version"] if said else []
+    if mine and min(mine) >= song.year + LATER and abs(min(mine) - track.year) <= YEARS and (said or not split_title(song.title)[1]):
+        out.append("two sources name a later year")
+    return out
+
+
 def find(known: Known, released: Released | None = None) -> list[Finding]:
     out = []
     for song in known.songs:
-        for kind, why in ((RECORDING, recording(song, known)), (YEAR, year(song, known, released)), (FILM, film(song, known))):
+        for kind, why in (
+            (RECORDING, recording(song, known)),
+            (YEAR, year(song, known, released)),
+            (FILM, film(song, known)),
+            (COVER, covers(song, known)),
+            (SINGER, [f"{a} and {b}" for a, b in twins(song)]),
+        ):
             if why:
                 out.append(Finding(song.row, kind, tuple(why)))
-    return sorted(out + doubles(known), key=lambda f: (f.row, f.kind))
+    return sorted(out + doubles(known) + beginnings(known) + languages(known), key=lambda f: (f.row, f.kind))

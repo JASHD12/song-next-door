@@ -23,17 +23,18 @@ from nextsong.wikidata import Released
 from . import answers as said
 from . import collect as ask
 from . import split as test
-from .facts import KEPT, SITE, Known, played_in, songs_of, tracks_in
+from .facts import HOME, KEPT, SITE, Known, genres_in, played_in, songs_of, spoken_in, tracks_in
 from .finder import find
 from .page import cases_file, page
 from .researcher import Researcher
 from .sceptic import Word
 from .trial import blind, trial
 from .work import run
-from .writer import write
+from .writer import same_person, write
 
 NOW, BEFORE, HEARD = KEPT / "apple.jsonl", KEPT / "apple-before.jsonl", KEPT / "recordings.jsonl"
 PAGE, CASES, RESULTS = KEPT / "page.html", KEPT / "cases.json", Path(__file__).with_name("results.json")
+NAMES, MOST_NAMES = KEPT / "names.tsv", 10  # pairs of singers' names: all in the file, the best known on the page
 EACH = 6  # recordings of one song that we ask about, the most played first
 
 
@@ -58,9 +59,20 @@ def _collect(folder: Path) -> None:
         ask.apple_records((s[0] for s in test.before()["songs"]), BEFORE, log)
 
 
+def _spoken(version: str, body: dict) -> dict[int, tuple[str, str]]:
+    """Languages from the music graph, which is made for one version of the list. Without it the doctor asks about fewer languages."""
+    file = HOME / "ask" / version / "graph.json"
+    file = file if file.exists() else KEPT / "graph.json"
+    graph = json.loads(file.read_text(encoding="utf8")) if file.exists() else {}
+    if graph.get("data") != version:
+        log("no music graph for this list: languages are only compared with Apple and with what people told us")
+        return {}
+    return spoken_in(graph, body["languages"])
+
+
 def _page(folder: Path, offline: bool) -> None:
     version, body = _list()
-    known = Known(songs_of(body, _listened(folder)), tracks_in(NOW), played_in(HEARD))
+    known = Known(songs_of(body, _listened(folder)), tracks_in(NOW), played_in(HEARD), _spoken(version, body), genres_in(NOW))
     findings = find(known, Released.read(folder / "raw/films.tsv"))
     log(f"finder: {len(findings)} suspicions, {dict(Counter(f.kind for f in findings))}")
     researcher = Researcher(known, KEPT, offline, log)
@@ -69,9 +81,20 @@ def _page(folder: Path, offline: bool) -> None:
     fixes, there = corrections.load(), {s.number for s in known.songs}
     # Two suspicions about one song would ask twice. A wrong recording explains a wrong year and a wrong film.
     wrong = {c.song.row for c, o in done if o.word in (Word.LIKELY, Word.MAYBE) and c.finding.kind == "recording"}
-    asked = [p for c, o in done if c.finding.kind in ("recording", "double") or c.song.row not in wrong if (p := write(c, o, fixes, there))]
+    asked = [
+        p
+        for c, o in done
+        if c.finding.kind != "singer" and (c.finding.kind in ("recording", "double", "language") or c.song.row not in wrong)
+        if (p := write(c, o, fixes, there, body["languages"]))
+    ]
+    pairs = same_person(done)
+    NAMES.write_text("".join(f"{p.title}\t{p.singer}\n" for p in pairs), encoding="utf8")
+    asked += pairs[:MOST_NAMES]
+    log(f"{len(pairs)} pairs of names that look like one singer, all in {NAMES}")
     PAGE.write_text(page(asked, version), encoding="utf8")
     CASES.write_text(cases_file(asked, version), encoding="utf8")
+    still = [f"{c.song.title} ({', '.join(c.song.singers[:2])})" for c, o in done if o.word == Word.OPEN]
+    log(f"{len(still)} suspicions stay open, because Apple's search did not answer: {'; '.join(still[:10])}")
     log(f"{len(asked)} cases for the owner: {dict(Counter((p.kind, p.word) for p in asked))}, {sum(bool(p.line) for p in asked)} with a line\n{PAGE}")
 
 
@@ -90,7 +113,8 @@ def _answers(file: Path, change: bool) -> None:
 
 def _trial(folder: Path, offline: bool) -> None:
     body = test.before()
-    known = Known(songs_of(body, _listened(folder)), tracks_in(BEFORE), played_in(HEARD))
+    version, _ = _list()
+    known = Known(songs_of(body, _listened(folder)), tracks_in(BEFORE), played_in(HEARD), _spoken(version, body), genres_in(BEFORE))
     some = test.split(body, known.tracks)
     films = Released.read(folder / "raw/films.tsv")
     made = trial(

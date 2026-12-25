@@ -12,14 +12,25 @@ from collections.abc import Iterable
 from .writer import Proposal
 
 GROUP = 10
-NAMES = {"recording": "Wrong recording", "year": "Wrong year", "film": "Wrong film", "double": "Twice in the list"}
+NAMES = {
+    "recording": "Wrong recording",
+    "year": "Wrong year",
+    "film": "Wrong film",
+    "double": "Twice in the list",
+    "language": "Wrong language",
+    "cover": "Year of the old song",
+    "singer": "One singer or two",
+}
 ASKED = {
     "recording": "Is another recording right?",
     "year": "Is the other year right?",
     "film": "Is the film wrong?",
     "double": "Are these the same recording?",
+    "language": "Is the other language right?",
+    "cover": "Is the later year right?",
+    "singer": "Are these one person?",
 }
-_ORDER = {"recording": 0, "double": 1, "film": 2, "year": 3}
+_ORDER = {"recording": 0, "language": 1, "cover": 2, "double": 3, "film": 4, "singer": 5, "year": 6}
 
 STYLE = """
 :root{color-scheme:light dark;--ink:#1d1b1a;--soft:#5d5753;--back:#faf7f4;--card:#fff;--line:#d9d1ca;--strong:#8a2f1f;--on:#fff}

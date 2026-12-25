@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from .facts import Known
-from .finder import Finding, same_recording
+from .finder import COVER, LANGUAGE, SINGER, Finding, same_recording
 from .model import Ask, second_sceptic
 from .researcher import Case, Researcher
 from .sceptic import Opinion, judge, quick
@@ -22,12 +22,15 @@ def run(findings: Iterable[Finding], researcher: Researcher, ask: Ask | None = N
     known, out, todo = researcher.known, [], []
     for f in findings:
         case = first_look(f, known)
-        said = quick(case)
+        # No question to a service helps with these three: all that is known lies here
+        said = judge(case) if f.kind in (LANGUAGE, COVER, SINGER) else quick(case)
         if said:
             out.append((case, said))
         else:
             todo.append(f)
     researcher.prepare(todo)
+    # Apple answers few searches in an hour. So the cases with the most against them come first, then the best known songs.
+    todo.sort(key=lambda f: (-len(f.why), f.why == ("another length",), -known.songs[f.row].listeners))
     for f in todo:
         case = researcher.research(f)
         said = judge(case)

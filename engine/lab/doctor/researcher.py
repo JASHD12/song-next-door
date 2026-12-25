@@ -25,6 +25,7 @@ from .facts import Known, Played, Song, Track, alike, shared, track_of
 from .finder import DOUBLE, FILM, RECORDING, YEAR, Finding, album_says, lengths, more, same_recording
 
 CLOSE = 5.0  # seconds between the recording that people played and the one that we propose
+PATIENCE = 3  # so many searches without an answer, and this run asks no more
 MUSICBRAINZ = "https://musicbrainz.org/ws/2/recording"
 TOGETHER = 8  # songs in one question to MusicBrainz, whose search is often too busy to answer
 FILMS = 60  # films in one question to Wikidata
@@ -84,6 +85,7 @@ class Researcher:
         self.records, self.shelves = Kept(folder / "apple-records.jsonl"), Kept(folder / "apple-shelves.jsonl")
         self.titled: dict[str, dict[int, Track]] | None = None  # what the shelves hold, by title
         self.apple, self.open = Search(log), Open(log)
+        self.refused = 0  # searches in a row without an answer
         self.silent: dict[str, int] = {}
 
     def _shelves(self, songs: list[Song]) -> None:
@@ -118,8 +120,11 @@ class Researcher:
 
     def tracks(self, words: str) -> list[Track] | None:
         """None: no answer."""
-        if words not in self.searches.answers and not self.offline:
+        if words not in self.searches.answers and not self.offline and self.refused < PATIENCE:
             got = self._try("Apple", partial(self.apple.ask, "search", term=words, entity="song", media="music", limit=100))
+            self.refused = 0 if got is not None else self.refused + 1
+            if self.refused == PATIENCE:
+                self.log("Apple's search wants a long pause: the rest stays open until the next run")
             if got is not None:
                 self.searches.keep(words, [{k: a.get(k) for k in APPLE} for a in got if a.get("trackId") and a.get("isStreamable", True)])
         return [track_of(a) for a in self.searches.answers[words]] if words in self.searches.answers else None

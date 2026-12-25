@@ -13,6 +13,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from nextsong.apple import CERTAIN
 from nextsong.lines import json_lines
 from nextsong.search import fold
 from nextsong.titles import LISTED, singers
@@ -89,6 +90,8 @@ class Known:
     songs: list[Song]
     tracks: dict[int, Track] = field(default_factory=dict)
     played: dict[str, Played] = field(default_factory=dict)
+    spoken: dict[int, tuple[str, str]] = field(default_factory=dict)  # row -> (language, who says so) from open sources
+    genres: dict[int, str] = field(default_factory=dict)  # Apple's number -> the language that its genre surely names
 
     def heard(self, song: Song) -> list[Played]:
         return [self.played[m] for m in song.heard if m in self.played]
@@ -147,6 +150,24 @@ def played_in(file: Path) -> dict[str, Played]:
         if p:
             out[p.id] = p
     return out
+
+
+def spoken_in(graph: dict, languages: dict[str, str]) -> dict[int, tuple[str, str]]:
+    """What the music graph (ask/<version>/graph.json) knows from MusicBrainz' works and Wikidata's films. Its third source is
+    our own list, which cannot be a witness about itself."""
+    code = {name: short for short, name in languages.items()}
+    out = {}
+    for row, song in enumerate(graph["songs"]):
+        who, _ = graph["ways"][song[10]]
+        name = graph["languages"][song[9]]
+        if who in ("musicbrainz work", "wikidata film") and name in code:
+            out[row] = (code[name], "MusicBrainz" if who == "musicbrainz work" else "Wikidata")
+    return out
+
+
+def genres_in(file: Path) -> dict[int, str]:
+    lines = json_lines(file) if file.exists() else []
+    return {a["trackId"]: CERTAIN[g] for a in lines if "trackId" in a and (g := (a.get("primaryGenreName") or "").lower()) in CERTAIN}
 
 
 def shared(a: Iterable[str], b: Iterable[str]) -> set[str]:

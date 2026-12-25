@@ -55,7 +55,7 @@ def blind(known: Known, numbers: Collection[int]) -> Known:
     for s in known.songs:
         if s.number in numbers and s.number in tracks:
             tracks[s.number] = replace(tracks[s.number], title=s.title, credit=", ".join(s.singers), album=s.film, year=s.year)
-    return Known(known.songs, tracks, known.played)
+    return Known(known.songs, tracks, known.played, known.spoken, known.genres)
 
 
 def part(known: Known, numbers: Collection[int], released: Released | None) -> list:

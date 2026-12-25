@@ -6,7 +6,7 @@ import pytest
 
 from lab.doctor import answers, collect, finder, model, page, researcher, sceptic, split, trial, work, writer
 from lab.doctor.facts import Known, Played, Song, Track, alike, played_of, songs_of
-from lab.doctor.finder import DOUBLE, FILM, RECORDING, YEAR, Finding
+from lab.doctor.finder import COVER, DOUBLE, FILM, LANGUAGE, RECORDING, SINGER, YEAR, Finding
 from lab.doctor.researcher import Case, Proof, Researcher
 from lab.doctor.sceptic import Opinion, Word
 from nextsong.corrections import Fix, load
@@ -176,6 +176,41 @@ def test_wikidata_can_save_a_year():
     assert sceptic.judge(case(YEAR, song=changed(darr, year=2015), track=RIGHT, played=(old,), films=[("Q1", "Darr", 1991)])).word == Word.LIKELY
 
 
+def test_a_language_needs_two_who_agree_and_nobody_against():
+    def said(*why, ours="hi"):
+        return sceptic.judge(case(LANGUAGE, why, song=changed(SONG, language=ours)))
+
+    assert (said("MusicBrainz: bn", "the singer's other songs: bn").word, said("MusicBrainz: bn").word) == (Word.LIKELY, Word.MAYBE)
+    assert said("MusicBrainz: bn", "the singer's other songs: bn").language == "bn"
+    assert said("Wikidata: ta", "Apple: te", ours="te").word == Word.REFUTED  # a dubbed film
+    assert said("Apple: pa").word == said("MusicBrainz: ur").word == said("MusicBrainz: ta", "Apple: te").word == Word.REFUTED
+
+
+def test_a_remix_does_not_have_the_year_of_the_old_song():
+    remix = changed(SONG, title="Lag Ja Gale (Remix)", year=1964, heard=())
+    track = changed(TREND, title="Lag Ja Gale (ChillOut Mix)", year=2024, album="Lag Ja Gale (ChillOut Mix) - Single")
+    why = finder.covers(remix, known(remix, track))
+    said = sceptic.judge(case(COVER, why, song=remix, track=track, played=()))
+    assert (said.word, said.year) == (Word.MAYBE, 2024)
+    assert finder.covers(changed(SONG, year=1964), known(track=changed(RIGHT, number=1, year=2024))) == []  # only sold again
+
+
+def test_one_singer_in_two_spellings():
+    song = changed(SONG, singers=("Sapna Awasti", "Sapna Awasthi", "Shaan"))
+    assert finder.twins(song) == [("Sapna Awasti", "Sapna Awasthi")]
+    c = case(SINGER, ("Sapna Awasti and Sapna Awasthi",), song=song)
+    asked = writer.same_person([(c, sceptic.judge(c)), (c, sceptic.judge(c))])
+    assert [p.title for p in asked] == ["Sapna Awasti and Sapna Awasthi"] and "yes" in page.page(asked, "v1")
+    both = changed(REAL, names=("Sapna Awasti", "Sapna Awasthi"))
+    assert sceptic.judge(case(SINGER, ("Sapna Awasti and Sapna Awasthi",), song=song, played=(both,))).word == Word.REFUTED
+
+
+def test_one_name_goes_on_where_the_other_ends():
+    a, b = changed(SONG, title="Lag Ja Gale Se Phir"), changed(SONG, row=1, number=2, title="Lag Ja Gale Se", heard=())
+    some = Known([a, b], {1: changed(RIGHT, number=1), 2: changed(RIGHT, number=2)}, {})
+    assert [(f.row, f.other) for f in finder.beginnings(some)] == [(1, 0)]
+
+
 def test_a_film_that_listeners_name_stays():
     song = changed(SONG, film="Jhoomo Re", film_sure=True)
     assert sceptic.judge(case(FILM, ("another film",), song=song)).word == Word.REFUTED
@@ -276,6 +311,15 @@ def test_only_a_yes_changes_the_list(tmp_path):
     answers.accept(got, cases, tmp_path, write=True)
     assert target.read_text() == f"# first line\n{some[0].line}\n"
     assert answers.counted(got, cases) == {("recording", "likely", "yes"): 1, ("recording", "maybe", "yes"): 1}
+
+
+def test_two_answers_about_one_song_make_one_line(tmp_path):
+    word = Opinion(Word.MAYBE, "a doubt", language="bn")
+    some = [proposals()[0], writer.write(case(LANGUAGE, ("MusicBrainz: bn",)), word, [], {1})]
+    target = tmp_path / "corrections.tsv"
+    target.write_text("", encoding="utf8")
+    answers.accept({p.id: "yes" for p in some}, json.loads(page.cases_file(some, "v1")), tmp_path, write=True)
+    assert load(target) == [Fix("Saiyyan", "Kailash Kher", 1, RIGHT.number, year=2007, language="bn")]
 
 
 def test_a_line_that_clashes_changes_nothing(tmp_path):

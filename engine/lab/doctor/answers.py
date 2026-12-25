@@ -35,6 +35,13 @@ def counted(answers: dict[str, str], cases: dict) -> Counter:
     return Counter((by_id[i]["kind"], by_id[i]["word"], word) for i, word in answers.items())
 
 
+def _together(there: str, new: str) -> str:
+    """Each field of the new line, and where that is empty, what stood there before."""
+    a, b = there.split("\t"), new.split("\t")
+    why = a[10] if b[10] in a[10] else f"{a[10]}, {b[10]}"
+    return "\t".join([*(y or x for x, y in zip(a[:10], b[:10], strict=True)), why])
+
+
 def accept(answers: dict[str, str], cases: dict, folder: Path = HERE, write: bool = False) -> tuple[list[dict], list[dict]]:
     """(cases that go into a list, cases with a yes that need somebody's hands). write: put them there.
 
@@ -51,9 +58,10 @@ def accept(answers: dict[str, str], cases: dict, folder: Path = HERE, write: boo
         file = folder / name
         lines = file.read_text(encoding="utf8").splitlines()
         for c in mine:
-            at = next((i for i, line in enumerate(lines) if c["instead"] and not line.startswith("#") and line.split("\t")[2:3] == [c["instead"]]), None)
+            # A song has one line. Two answers about it, or an answer after an earlier correction, come together in that line.
+            at = next((i for i, line in enumerate(lines) if name == FIXES and not line.startswith("#") and line.split("\t")[2:3] == [c["line"].split("\t")[2]]), None)
             if at is not None:
-                lines[at] = c["line"]
+                lines[at] = _together(lines[at], c["line"])
             elif c["instead"]:
                 raise ValueError(f"the line to replace is gone: {c['title']}")
             elif c["line"] not in lines:

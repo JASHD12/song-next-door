@@ -6,6 +6,8 @@ Foreign songs have hand-made lists of their own, world_numbers.tsv and world_yea
 from __future__ import annotations
 
 import hashlib
+from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from nextsong.corrections import Fix
@@ -14,13 +16,18 @@ from nextsong.titles import film_name, plain
 from nextsong.wikidata import FAR as FILM_FAR
 
 from .facts import Song, Track, alike, shared
-from .finder import DOUBLE, FILM, RECORDING, YEAR, YEARS
+from .finder import COVER, DOUBLE, FILM, LANGUAGE, RECORDING, SINGER, YEAR, YEARS, claims
 from .researcher import Case, Proof
 from .sceptic import Opinion, Word
 
 FIXES, NUMBERS, YEARS_FILE = "corrections.tsv", "world_numbers.tsv", "world_years.tsv"
 FOREIGN = "wo"
-WHY = {RECORDING: "a later or other version stood here", YEAR: "the year was not the one of this recording"}
+WHY = {
+    RECORDING: "a later or other version stood here",
+    YEAR: "the year was not the one of this recording",
+    COVER: "the year was not the one of this recording",
+    LANGUAGE: "it is sung in another language",
+}
 
 
 @dataclass(frozen=True)
@@ -97,11 +104,11 @@ def _without(case: Case, right: Track) -> str:
     return ", ".join(n for n in case.song.singers if case.track and shared([n], [case.track.credit]) and not shared([n], real) and not alike([n], real))
 
 
-def write(case: Case, opinion: Opinion, fixes: list[Fix], there: set[int]) -> Proposal | None:
-    """there: the numbers of all songs on the site. None: nothing to ask."""
+def write(case: Case, opinion: Opinion, fixes: list[Fix], there: set[int], names: dict[str, str] | None = None) -> Proposal | None:
+    """there: the numbers of all songs on the site. names: of the languages. None: nothing to ask."""
     if opinion.word in (Word.REFUTED, Word.OPEN):
         return None
-    song, kind = case.song, case.finding.kind
+    song, kind, names, language = case.song, case.finding.kind, names or {}, ""
     right = next((t for t in case.found if t.number == opinion.number), None)
     doubt = opinion.why
     now, then, film, year, without, explicit = "", "", "", 0, "", ""
@@ -114,15 +121,17 @@ def write(case: Case, opinion: Opinion, fixes: list[Fix], there: set[int]) -> Pr
             explicit = "" if right.explicit == song.explicit else str(int(right.explicit))
         else:
             then = "nothing yet: we did not find the right recording. A yes puts it on the list of songs that somebody has to look for"
-    elif kind == YEAR:
+    elif kind in (YEAR, COVER):
         now, then, year = f"year {song.year}", f"year {opinion.year}", opinion.year
     elif kind == FILM:
         now, then = f"from the film “{song.film}”", "from no film, or from another one"
+    elif kind == LANGUAGE:
+        now, then, language = names.get(song.language, song.language), names.get(opinion.language, opinion.language), opinion.language
     elif case.other:
         now = f"two rows: “{case.other.title}” ({case.other.film or 'no film'}, {case.other.year}) and “{song.title}” ({song.film or 'no film'}, {song.year})"
         then = "one song. A yes puts it on the list for the next full build, because no row may move now"
     file = line = instead = ""
-    if right or (kind == YEAR and year):
+    if right or language or (kind in (YEAR, COVER) and year):
         number = right.number if right else song.number
         why = WHY[kind]
         if song.language == FOREIGN:
@@ -140,12 +149,12 @@ def write(case: Case, opinion: Opinion, fixes: list[Fix], there: set[int]) -> Pr
                     before.called,
                     film or before.film,
                     year or before.year,
-                    before.language,
+                    language or before.language,
                     explicit or before.explicit,
                     without or before.without,
                 )
             else:
-                fix = Fix(song.title, _name(song, fixes), song.number, number, "", film, year, "", explicit, without)
+                fix = Fix(song.title, _name(song, fixes), song.number, number, "", film, year, language, explicit, without)
             line = as_line(fix, why)
     key = hashlib.sha256("\t".join((kind, str(song.number), str(case.other.number if case.other else 0), line)).encode()).hexdigest()[:12]
     listen_now = listen(song.number) if case.track else ""
@@ -154,6 +163,26 @@ def write(case: Case, opinion: Opinion, fixes: list[Fix], there: set[int]) -> Pr
         listen_now, listen(right.number) if right else listen(case.other.number) if case.other else "",
         tuple(proofs(case, right)), doubt, file, line, instead, right.number if right else 0, year, song.number,
     )  # fmt: skip
+
+
+def same_person(done: Iterable[tuple[Case, Opinion]]) -> list[Proposal]:
+    """One question for each pair of names, however many songs have both. The best known pairs first."""
+    pairs: dict[tuple[str, ...], list[Case]] = defaultdict(list)
+    for case, opinion in done:
+        if case.finding.kind == SINGER and opinion.word == Word.LIKELY:
+            for pair in case.finding.why:
+                pairs[tuple(pair.split(" and ", 1))].append(case)
+    out = []
+    for (a, b), cases in sorted(pairs.items(), key=lambda x: -sum(c.song.listeners for c in x[1])):
+        first, key = cases[0].song, hashlib.sha256(f"singer\t{a}\t{b}".encode()).hexdigest()[:12]
+        songs = ", ".join(f"“{c.song.title}”" for c in cases[:3])
+        text = f"Both names stand beside each other at {songs}" + (f" and {len(cases) - 3} more songs" if len(cases) > 3 else "")
+        proof = [Proof(text)] + [Proof(f"MusicBrainz names for “{p.title}”: {', '.join(p.names)}", p.link) for p in cases[0].played[:1]]
+        then = "one singer. A yes puts the pair on the list for the next full build"
+        out.append(
+            Proposal(key, SINGER, "likely", first.row, f"{a} and {b}", first.title, "two singers", then, proof=tuple(proof), doubt="two people can have nearly the same name")
+        )
+    return out
 
 
 def proofs(case: Case, right: Track | None) -> list[Proof]:
@@ -176,6 +205,19 @@ def proofs(case: Case, right: Track | None) -> list[Proof]:
         out.append(Proof(f"Apple dates the recording to {case.track.year}", apple=True))
     if kind == FILM and case.track:
         out.append(Proof(f"Apple has it on “{case.track.album}”", apple=True))
+    if kind == LANGUAGE:
+        told = claims().get(case.song.number)
+        for who, _ in (w.split(": ") for w in case.finding.why):
+            if who == "somebody" and told:
+                out.append(Proof(told[1]))
+            elif who == "Apple":
+                out.append(Proof("Apple's genre names the other language", apple=True))
+            elif who in ("MusicBrainz", "Wikidata"):
+                out.append(Proof(f"{who} names the other language for {'the words of the song' if who == 'MusicBrainz' else 'the film'}"))
+            else:
+                out.append(Proof("Nearly all other songs of this singer in our list are in the other language"))
+    if kind == COVER and case.track:
+        out.append(Proof(f"Apple: “{case.track.title}” by {case.track.credit}, {case.track.year}", apple=True))
     if kind == DOUBLE:
         out.append(Proof("What the two share: " + ", ".join(case.finding.why), apple=True))
     return out

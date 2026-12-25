@@ -14,7 +14,7 @@ from nextsong.search import fold
 from nextsong.titles import film_name, split_title
 
 from .facts import alike, shared
-from .finder import DOUBLE, FILM, NEAR, RECORDING, YEAR, YEARS, apart, more
+from .finder import COVER, DOUBLE, FILM, LANGUAGE, NEAR, RECORDING, SINGER, YEAR, YEARS, apart, more
 from .researcher import Case, better, fits, lead
 
 FAR = 3  # years: with one source only, a smaller difference is no proof
@@ -33,6 +33,7 @@ class Opinion:
     why: str
     number: int = 0  # the right number at Apple, if one was found
     year: int = 0  # the right year
+    language: str = ""  # the right language
 
 
 def _no(why: str) -> Opinion:
@@ -79,7 +80,7 @@ def quick(case: Case) -> Opinion | None:
 
 
 def judge(case: Case) -> Opinion:
-    return quick(case) or {RECORDING: _recording, YEAR: _year, FILM: _film, DOUBLE: _double}[case.finding.kind](case)
+    return quick(case) or {RECORDING: _recording, YEAR: _year, FILM: _film, DOUBLE: _double, LANGUAGE: _language, COVER: _cover, SINGER: _singer}[case.finding.kind](case)
 
 
 def _recording(case: Case) -> Opinion:
@@ -162,3 +163,50 @@ def _double(case: Case) -> Opinion:
     if case.other and case.song.film_sure and case.other.film_sure and fold(case.song.film) != fold(case.other.film):
         return Opinion(Word.MAYBE, "they stand with two different films")
     return Opinion(Word.LIKELY, "two recordings can be equally long")
+
+
+_ONE_TONGUE = {"hi", "ur"}  # sung alike: only the script tells them apart
+_OPEN = ("MusicBrainz", "Wikidata")
+
+
+def _language(case: Case) -> Opinion:
+    ours, said = case.song.language, [tuple(w.split(": ")) for w in case.finding.why]
+    if any(code == ours for _, code in said):
+        return _no("another source has our language: many films were made in several")
+    others = {code for _, code in said}
+    if len(others) > 1:
+        return _no("the sources name different languages")
+    code = others.pop()
+    if {code, ours} == _ONE_TONGUE:
+        return _no("Hindi and Urdu songs sound alike")
+    who = {w for w, _ in said}
+    if who & set(_OPEN) and len(who) > 1:
+        return Opinion(Word.LIKELY, "a film can have songs in more than one language", language=code)
+    if who & {*_OPEN, "somebody"}:
+        return Opinion(Word.MAYBE, "only one source names this language, and a film can have songs in more than one", language=code)
+    return _no("only Apple's genre speaks against it")
+
+
+def _cover(case: Case) -> Opinion:
+    track, why = case.track, case.finding.why
+    if not track:
+        return _no("nothing to compare with")
+    _, sure = film_name(track.title, track.album)
+    said = "its title says that it is a later version" in why
+    if not said and sure and "single" not in track.album.lower():
+        return _no("it is from the soundtrack, which was only sold again later")
+    if not said and any(p.year and abs(p.year - case.song.year) <= YEARS for p in case.played):
+        return _no("MusicBrainz knows it from our year too")
+    word = Word.LIKELY if len(why) > 1 else Word.MAYBE
+    return Opinion(word, "an old recording can be sold again under a new name", year=track.year)
+
+
+def _singer(case: Case) -> Opinion:
+    """Two spellings, or two people? If one source names both beside each other, they are two."""
+    for pair in case.finding.why:
+        a, b = (fold(n) for n in pair.split(" and ", 1))
+        for names in [p.names for p in case.played] + ([(case.track.credit,)] if case.track else []):
+            both = shared(names, names)
+            if a in both and b in both:
+                return _no("one source names both of them for this song")
+    return Opinion(Word.LIKELY, "two people can have nearly the same name")
