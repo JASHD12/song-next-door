@@ -5,7 +5,7 @@ import { SongArt } from "./art.tsx";
 import { Chosen } from "./chosen.tsx";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type OwnList, type Saved } from "./mine.ts";
-import { fileOf, restore } from "./copy.ts";
+import { restore, saveCopy } from "./copy.ts";
 import { Mixes } from "./mix.tsx";
 import { listName } from "./add-to-list.tsx";
 import type { Page } from "./page.ts";
@@ -121,16 +121,6 @@ function NewList({ page, own }: { page: Page; own: Own }) {
   );
 }
 
-/** The file for a new phone. The day stands in its name, so that the visitor finds the latest one. */
-function save(own: Own): void {
-  const url = URL.createObjectURL(new Blob([fileOf(own)], { type: "application/json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `song-next-door-${new Date().toLocaleDateString("sv-SE")}.json`; // Swedish dates look like 2026-12-24
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000); // some browsers ask first where to put it
-}
-
 /** Quietly at the end: take it all along, bring it back, or delete it. done: the page is another one now, and says this at its top. */
 function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boolean; done: (says: string) => void }) {
   const [says, say] = useState("");
@@ -162,9 +152,10 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
     <section class="copies" aria-labelledby="copies">
       <h2 id="copies">Keep a copy</h2>
       {filled && <p>All this is only in this browser. It goes when you clear the browser's data or close a private window, and Safari deletes it after seven days of use without a tap on this site.</p>}
-      <p>{filled ? "Another browser or a new phone does not have it. Save a copy, send the file there, and bring it back." : "If you have saved a copy of your songs, bring it back here."}</p>
+      <p>{filled ? "Another browser or a new phone does not have it. Take your songs along with a link or a code. Or save a copy as a file, send it there, and bring it back." : "If you have saved a copy of your songs, bring it back here."}</p>
       <div class="steps">
-        {filled && <button type="button" class="button" onClick={() => { save(own); say("The copy is saved. Look among your downloads."); }}>Save a copy</button>}
+        {filled && <a class="button strong" {...page.link(myPage("along"))}>Take my songs along</a>}
+        {filled && <button type="button" class="button" onClick={() => { saveCopy(own); say("The copy is saved. Look among your downloads."); }}>Save a copy</button>}
         <button type="button" class="button" onClick={() => file.current?.click()}>Bring back a copy</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => void back(e.currentTarget)} />
         {(filled || may === "yes" || agreed > 0) && <button ref={remove} type="button" class="button" aria-expanded={sure} onClick={() => ask(!sure)}>Delete everything on this device</button>}

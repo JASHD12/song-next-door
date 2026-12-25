@@ -5,25 +5,23 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { OwnPages as Pages } from "./own-pages.tsx";
 
 type Draws = typeof Pages;
-/** The files, by the page that needs them: see My in address.ts. All others are in "own" */
+/** The files, by the page that needs them: see My in address.ts. All other pages are in the first one, "" */
 const FILES: Record<string, () => Promise<Draws>> = {
-  own: () => import("./own-pages.tsx").then((file) => file.OwnPages),
+  "": () => import("./own-pages.tsx").then((file) => file.OwnPages),
   numbers: () => import("./numbers.tsx").then((file) => file.Numbers),
   taste: () => import("./taste.tsx").then((file) => file.Taste),
   bring: () => import("./bring.tsx").then((file) => file.Bring),
+  along: () => import("./along-page.tsx").then((file) => file.Along),
 };
-const fileOf = (what: string) => (what in FILES ? what : "own");
-const here = new Map<string, Draws>();
-const coming = new Map<string, Promise<void>>();
+const fileOf = (what: string) => (FILES[what] ? what : "");
+const here: Record<string, Draws> = {};
+const coming: Record<string, Promise<void>> = {};
 
 /** Loads the file of a page once, unless loading failed. */
 export function ownPages(what = ""): Promise<void> {
   const name = fileOf(what);
-  let file = coming.get(name);
-  if (!file) {
-    coming.set(name, (file = FILES[name]!().then((draws) => { here.set(name, draws); })));
-    file.catch(() => coming.delete(name));
-  }
+  const file = (coming[name] ??= FILES[name]!().then((draws) => { here[name] = draws; }));
+  file.catch(() => { delete coming[name]; });
   return file;
 }
 
@@ -63,7 +61,7 @@ export function OwnPages(all: Parameters<Draws>[0]) {
   // Also when the file came just after this was drawn: then nothing else would draw the page again. And once more when the next page needs another file.
   useEffect(() => { if (place.current) load(false); }, [fileOf(what)]);
 
-  const Here = here.get(fileOf(what));
+  const Here = here[fileOf(what)];
   if (Here) return <Here {...all} />;
   return (
     <div class="notice" id="title" tabIndex={-1} role="status" ref={place}>
