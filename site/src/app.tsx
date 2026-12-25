@@ -1,8 +1,7 @@
 // The whole page. The build draws it too, into every page of the site, so that something is there before this script is:
 // see tools/song-pages.ts. What it draws first must therefore depend on nothing but page.view and page.cards.
 import { type ComponentChildren, Fragment } from "preact";
-import { useLayoutEffect, useReducer } from "preact/hooks";
-import { myPage } from "./address.ts";
+import { useLayoutEffect, useReducer, useRef } from "preact/hooks";
 import { Cards } from "./cards.tsx";
 import { Dock } from "./dock.tsx";
 import { placed } from "./folder.ts";
@@ -10,6 +9,8 @@ import { Keep } from "./keep.tsx";
 import { KeysHelp, KeysLink, useKeys } from "./keys.tsx";
 import { OwnPages } from "./later.tsx";
 import { SongList } from "./list.tsx";
+import { Nav } from "./nav.tsx";
+import type { Own } from "./mine.ts";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
@@ -48,8 +49,8 @@ export function App({ page }: { page: Page }) {
         <a class="brand" {...page.link("/")}><Brand /></a>
         {start && <h1 id="title" tabIndex={-1}><Sentences text={LINE} /></h1>}
         <Search key={page.forgotten} page={page} />
-        <Yours {...page.link(myPage("songs"))} here={view.at === "my"} />
       </header>
+      <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" ? "" : view.what.startsWith("mix") ? "mixes" : "yours"} />
       <main>
         {songs === "failed" && view.at !== "song" && <NoSongs page={page} />}
         {view.at === "song" ? (
@@ -65,7 +66,7 @@ export function App({ page }: { page: Page }) {
           lib && own && <OwnPages page={page} lib={lib} own={own} view={view} />
         ) : songs !== "failed" && <p class="notice" role="status">{view.chart ? "Looking for this song…" : "Loading songs…"}</p>}
       </main>
-      <Foot apart={listening?.open || own?.asks || own?.mine.may === "no"}><KeysLink page={page} /></Foot>
+      <Foot apart={listening?.open || own?.asks || own?.mine.may === "no"} light={page.awake && own?.mine.light}><KeysLink page={page} /><Theme own={page.awake ? own : null} /></Foot>
       {page.panel && <Panel key={page.panel.row} page={page} song={page.panel} />}
       {lib && listening?.listed && <UpNext page={page} lib={lib} listening={listening} />}
       {listening && playing && <Dock page={page} listening={listening} song={playing} />}
@@ -93,17 +94,28 @@ export const Brand = () => (
   </>
 );
 
-/** Quietly at the end of the top row, on every page: the way to what the visitor keeps on this device. In two lines on phones, like the name of the site. */
-export const Yours = ({ here = false, ...link }: { href: string; onClick?: (e: MouseEvent) => void; here?: boolean }) => (
-  <a class="yours" {...link} aria-current={here ? "page" : undefined}><span>Your</span> <span>songs</span></a>
-);
+/** Dark is the standard. The class is what style.css goes by; public/theme.js sets it before the first drawing. */
+function Theme({ own }: { own: Own | null }) {
+  const light = own?.mine.light === true;
+  const was = useRef<boolean>();
+  useLayoutEffect(() => {
+    if (!own) return; // while it is the page that the build has drawn
+    const before = was.current;
+    was.current = light;
+    if (before === undefined || before === light) return; // public/theme.js has seen to the first one
+    document.documentElement.classList.toggle("light", light);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#fbf8f3" : "#100d1f");
+  }, [own, light]);
+  return <button type="button" class="theme" aria-pressed={light} onClick={() => own?.setLight(!light)}>Light</button>;
+}
 
-/** apart: a song plays in the dock, or likes are not stored (yet), and they would be gone with this page. So our other pages open in a tab of their own. children: what only a page with a script has. */
-export const Foot = ({ apart = false, children }: { apart?: boolean | undefined; children?: ComponentChildren }) => {
+/** apart: a song plays in the dock, or likes are not stored (yet), and they would be gone with this page. So our other pages open in a tab of their own. light: they have no script, and learn from the link that the visitor wants light colours. children: what only a page with a script has. */
+export const Foot = ({ apart = false, light = false, children }: { apart?: boolean | undefined; light?: boolean | undefined; children?: ComponentChildren }) => {
   const target = apart ? "_blank" : undefined;
+  const to = (page: string) => placed(page) + (light ? "?light" : "");
   return (
     <footer class="foot">
-      <nav aria-label="Pages of this site"><a href={placed("/about")} target={target}>About</a> <a href={placed("/privacy")} target={target}>Privacy</a> <a href={placed("/terms")} target={target}>Terms</a></nav>
+      <nav aria-label="Pages of this site"><a href={to("/about")} target={target}>About</a> <a href={to("/privacy")} target={target}>Privacy</a> <a href={to("/terms")} target={target}>Terms</a></nav>
       {children}
       <p>{FULL ? "Free. No login, no adverts of our own." : "Free. No login, no adverts."}</p>
     </footer>

@@ -1,6 +1,7 @@
 // How a song looks: on screen, and as a line in a list.
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
+import { langOf, SongArt } from "./art.tsx";
 import { Cover, Listen } from "./apple-parts.tsx";
 import { FullSong, More } from "./dock.tsx";
 import { placed } from "./folder.ts";
@@ -22,8 +23,17 @@ export function Row({ facts, explicit }: { facts: ComponentChildren[]; explicit:
   return <>{all.map((fact, i) => <span key={i}>{i > 0 && <i> · </i>}{fact}</span>)}</>;
 }
 
-/** A song in a list. */
-export const SongLine = ({ facts }: { facts: Facts }) => <span><span class="name">{facts.title}</span> <span class="facts"><Row facts={shortFacts(facts)} explicit={facts.explicit} /></span></span>;
+/** The line of a song in every list, about 60 pixels high. n: its place. why: the reason why it is there.. */
+export const SongRow = ({ page, song, n, why }: { page: Page; song: Shown; n?: number | undefined; why?: string | undefined }) => (
+  <a class="line" {...page.link(song.page)}>
+    {n && <span class="place" aria-hidden="true">{n}</span>}
+    {page.listening?.now === song.row ? <span class={`art now c${song.colour}`}><b>Playing now</b></span> : <SongArt song={song} />}
+    <span><SongLine facts={song.facts} />{why && <> <span class="why">{why}</span></>}</span>
+  </a>
+);
+
+/** A song in a list: title and facts. */
+export const SongLine = ({ facts }: { facts: Facts }) => <span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class="facts"><Row facts={shortFacts(facts)} explicit={facts.explicit} /></span></span>;
 
 function Share({ song }: { song: Shown }) {
   const [said, say] = useState("");

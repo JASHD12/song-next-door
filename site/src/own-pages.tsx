@@ -4,7 +4,7 @@ import { numberOf } from "./address.ts";
 import { Bring } from "./bring.tsx";
 import type { Library } from "./library.ts";
 import type { Own } from "./mine.ts";
-import { MixPage } from "./mix.tsx";
+import { MixesPage, MixPage } from "./mix.tsx";
 import { Numbers } from "./numbers.tsx";
 import { OwnListPage } from "./own-list.tsx";
 import type { Page, View } from "./page.ts";
@@ -22,5 +22,6 @@ export function OwnPages({ view, ...all }: { page: Page; lib: Library; own: Own;
   if (what === "numbers") return <Numbers {...all} />;
   if (what === "taste") return <Taste {...all} />;
   if (what === "bring") return <Bring {...all} />;
+  if (what === "mixes") return <MixesPage {...all} />;
   return what.startsWith("mix-") ? <MixPage key={what} {...all} number={numberOf(what)} /> : <OwnListPage key={what} {...all} id={numberOf(what)} />;
 }

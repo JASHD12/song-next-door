@@ -59,6 +59,8 @@ export interface Mine {
   going?: Going;
   /** The music app that "Full song" opens: a name from apps.ts, which does not follow names that it does not know. Missing: the panel asks. Kept only after a yes */
   usual?: string;
+  /** The visitor has switched to light colours. Missing: dark, the standard. public/theme.js reads it before the page is drawn */
+  light?: true;
 }
 type Player = Pick<Mine, "agreed" | "keep" | "small">;
 
@@ -110,7 +112,7 @@ export function readMine(text: string | null): Mine {
   const may = x.may === "yes" ? "yes" : "";
   const going = may && readGoing(x.going, { song: songFrom, line: tidy });
   const usual = may && tidy(x.usual, MOST.name);
-  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }) };
+  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }), ...(may && x.light === true && { light: true as const }) };
 }
 
 export const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);
@@ -202,6 +204,14 @@ export class Own {
       const { usual = "", ...rest } = mine;
       return usual === app ? mine : { ...rest, ...(app && { usual: app }) };
     });
+  }
+
+  /** Light colours, or dark ones. Like the short cuts: kept only after a yes, and until the page is closed without one */
+  setLight(on: boolean): void {
+    this.change((mine) => {
+      const { light = false, ...rest } = mine;
+      return light === on ? mine : { ...rest, ...(on && { light: true as const }) };
+    }, true);
   }
 
   liked(id: number): boolean { return has(this.now.likes, id); }

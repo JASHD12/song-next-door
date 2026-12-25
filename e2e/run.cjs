@@ -71,6 +71,17 @@ async function visitor(site, size, mode, how) {
   const calls = await fakeApple(context, site.base, mode);
   const tubes = await fakeYouTube(context, how); // after Apple's, which takes every address that nobody else wants
   const page = await context.newPage();
+  // Dark is the standard for everybody, whatever the phone says, and "Light" is a switch on the page. So this kit takes `colorScheme` for that switch.
+  const { emulateMedia } = page;
+  let light = false;
+  const paint = () => page.evaluate((on) => document.documentElement.classList.toggle("light", on), light);
+  page.emulateMedia = async ({ colorScheme, ...others }) => {
+    await emulateMedia.call(page, others);
+    if (!colorScheme) return;
+    light = colorScheme === "light";
+    await paint();
+  };
+  page.on("domcontentloaded", () => { if (light) paint().catch(() => {}); });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
