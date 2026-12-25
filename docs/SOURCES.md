@@ -115,6 +115,30 @@ Read at the source on 24 December 2026, for `docs/ML-PLAN.md`.
 
 **Found by research helpers, not read a second time:** the prices for labelling (₹45 to ₹130 with the smallest language models, ₹890 to ₹2,560 with middle ones, ₹1,780 to ₹5,130 with large ones); the cost of 100,000 visitors a month; the gain expected from a blend; that nobody offers open mood labels for Indian songs; and how many Indian films the open lists know (Wikidata films with a composer: Kannada 1,539, Bengali 1,016, Marathi 175, Bhojpuri 6).
 
+## Moods and occasions, step 5 of the ML plan
+
+Read on 24 December 2026, without an account.
+
+| Fact | Source |
+|---|---|
+| Pro includes $2.00 a month, for all of Hugging Face's computing together, not only for language models. It is used up before anything else | [Prices of Inference Providers](https://huggingface.co/docs/inference-providers/en/pricing), [Pro](https://huggingface.co/docs/hub/en/pro) |
+| Beyond that one pays with credits bought before. At a balance of $0 Inference Providers stop, unless "automatic recharge" is switched on. Cards from India are not accepted for this at the moment | [Billing](https://huggingface.co/docs/hub/en/billing) |
+| Only organisations are said to have a spending limit. We found none for a single person, so our own counter has to stop | [Prices of Inference Providers](https://huggingface.co/docs/inference-providers/en/pricing) |
+| Hugging Face adds nothing to the provider's price | the same page |
+| Prices for each model and provider. A public list, no key needed | [List of models](https://router.huggingface.co/v1/models) |
+| `name:provider` goes to that provider only, or fails. Without it another one may take over, at another price. OpenRouter carries out the routing | [Routing](https://huggingface.co/docs/inference-providers/en/routing) |
+| Hugging Face stores neither question nor answer, and keeps logs without user data for up to 30 days | [Security](https://huggingface.co/docs/inference-providers/en/security) |
+| OpenRouter stores no prompts unless one agrees, apart from checks for abuse. It samples a few without a name, to sort them by topic | [Data collection](https://openrouter.ai/docs/guides/privacy/data-collection) |
+| DeepInfra does not store, log or train on questions and answers to open models | [Data privacy](https://deepinfra.com/docs/data), [terms](https://deepinfra.com/terms) |
+
+| Model at DeepInfra | Licence | $ per million tokens, read / written | 200 songs | All 12,634 |
+|---|---|---|---|---|
+| Small: [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) | [Apache 2.0](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE) | 0.06 / 0.36 | $0.002 to $0.004 | $0.15 to $0.25 |
+| Medium: [gemma-4-31B-it](https://huggingface.co/google/gemma-4-31B-it) | [Apache 2.0](https://ai.google.dev/gemma/docs/gemma_4_license) | 0.20 / 0.40 | $0.006 to $0.010 | $0.35 to $0.65 |
+| Large: [DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | [MIT](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/LICENSE) | 0.098 / 0.294 | $0.003 to $0.005 | $0.18 to $0.34 |
+
+The costs come from our real questions, counted with each model's own tokenizer, ten songs in a call, three tags for every song, no answer asked for twice. The higher number also counts the description of the answer's form, because we do not know if the provider charges it. Neither licence sets a condition for what a model writes, so we may keep the tags and show them. That is our reading, not a lawyer's.
+
 ## Others who do something similar
 
 [Gaana](https://apps.apple.com/us/app/id585270521) recommends songs inside its own app. [Spotalike](https://spotalike.com/en) makes lists of similar songs in general. [reZonance](https://github.com/rezonance-india/rezonance) is a hobby project. In three web searches we found no public website made for Indian songs. That is not proof that there is none.
