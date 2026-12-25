@@ -12,6 +12,7 @@ import type { Front, Gone, Page, Shown, View } from "./page.ts";
 import { Shelf } from "./shelf.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, Row } from "./song.tsx";
+import { Mark, Thing, WAYS } from "./thing.tsx";
 import { shortFacts } from "./words.ts";
 
 /** The names of the languages in their own letters, by the codes of songs.json */
@@ -53,7 +54,11 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
       <Quick page={page} songs={view.songs} home={home} />
       {home && front && <Covers page={page} id="starters" title="Songs to start with" songs={front.starters} />}
       {home && front && <Why page={page} how={front.how} />}
-      {/* Here comes the row "More ways to find a song" */}
+      {home && front && (
+        <Shelf id="ways" title="More ways to find a song" kind="paths">
+          {[...WAYS, ALONG].map(([what, name, says, sign, colour]) => <li key={what}><Thing page={page} what={what} name={name} says={says} picture={<Mark sign={sign} colour={colour} />} /></li>)}
+        </Shelf>
+      )}
       {home && front && <Lately page={page} popular={front.popular} />}
       {view.times.length > 0 && (
         <section aria-labelledby="times">
@@ -79,6 +84,9 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
     </>
   );
 }
+
+/** Not a way to a song, but the last tile of that row: nobody would look for it. It makes a copy, so its line promises no more */
+const ALONG: (typeof WAYS)[number] = ["along", "Take my songs along", "To your other phone or laptop, without a login", "bring", 5];
 
 /** Its name in its own letters, and in English */
 const Language = ({ code, name }: { code: string; name: string }) => <>{OWN[code] && <><span lang={WEB[code] ?? code}>{OWN[code]}</span> </>}<span>{name}</span></>;

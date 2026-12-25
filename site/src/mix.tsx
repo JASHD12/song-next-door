@@ -12,6 +12,7 @@ import { Shelf } from "./shelf.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, SongRow } from "./song.tsx";
 import { useStay } from "./stay.ts";
+import { WAYS } from "./thing.tsx";
 import { COLOURS } from "./wall.ts";
 
 /** A mix keeps its colour. */
@@ -41,10 +42,7 @@ export function MixPage({ page, lib, own, number }: { page: Page; lib: Library; 
 /** The other ways to songs that this page leads to */
 const Ways = ({ page }: { page: Page }) => (
   <ul class="ways">
-    <li><Thing page={page} what="today" name="Ten for today" says="Ten songs a day, from the songs that you like" picture={<Mark sign="sun" colour={1} />} kind="flat" /></li>
-    <li><Thing page={page} what="finder" name="Song finder" says="Choose language, years, singer and how well known" picture={<Mark sign="find" colour={3} />} kind="flat" /></li>
-    <li><Thing page={page} what="blend" name="Mix songs" says="Choose 2 to 5 songs, get 30 that fit them all" picture={<Mark sign="blend" colour={4} />} kind="flat" /></li>
-    <li><Thing page={page} what="way" name="From song to song" says="Choose two songs, see how one leads to the other" picture={<Mark sign="way" colour={2} />} kind="flat" /></li>
+    {WAYS.map(([what, name, says, sign, colour]) => <li key={what}><Thing page={page} what={what} name={name} says={says} picture={<Mark sign={sign} colour={colour} />} kind="flat" /></li>)}
   </ul>
 );
 
