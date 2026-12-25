@@ -13,7 +13,7 @@ export const SERVER = import.meta.env.VITE_SERVER !== "off";
 /** Where visitors can write: a public web address, or a mailbox made for this. Never the owner's own mailbox. */
 export const CONTACT = "https://github.com/JASHD12/song-next-door/issues";
 /** The site's own address, such as https://song-next-door.example.workers.dev. Sharing pictures need it. */
-export const ADDRESS = "https://song-next-door.song-nextdoor.workers.dev";
+export const ADDRESS = "https://listen.song-nextdoor.workers.dev";
 /** Songs to start with (Apple song numbers). A number that songs.json does not have is left out. */
 export const EXAMPLES = [
   1635014240, // Kesariya

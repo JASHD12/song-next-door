@@ -5,7 +5,7 @@ import { Platform } from "react-native";
 export const NAME = "Song Next Door";
 export const LINE = "Pick a song you love. Get the next one.";
 export const CONTACT = "https://github.com/JASHD12/song-next-door/issues";
-export const ADDRESS = "https://song-next-door.song-nextdoor.workers.dev";
+export const ADDRESS = "https://listen.song-nextdoor.workers.dev";
 export const EXAMPLES = [1635014240, 1073359419, 6840976922, 1338741073, 1594544794, 1502968258];
 
 /** A test build: it has the self-check page, and EXPO_PUBLIC_SITE may name a computer that stands in for the site */
