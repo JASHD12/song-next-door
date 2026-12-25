@@ -1,5 +1,5 @@
-// The colours of the street, by day and by night, and the few measures that all pages share. The colours are the website's:
-// theme.test.ts compares them with site/src/style.css.
+// The colours of the street, by day and by night, and the few measures that all pages share. The colours are those of
+// the website before its new look, until the app gets that look too: theme.test.ts compares them with src/test/look-before.css.
 import { useColorScheme, useWindowDimensions } from "react-native";
 import type { Theme } from "../contracts.ts";
 

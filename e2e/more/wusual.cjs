@@ -5,7 +5,7 @@ module.exports = async (kit) => {
   const { test, fine, sleep, board, cards, cardOf, dealt, covered, hear, stop, panel, links, searches, songsHere, places, unmoved, more, dock, full, playable, agree, build, otherBuild, says, songPages, APPLE, BOTH, FULL, SIZES, TUM_HI_HO } = kit;
   const KEY = "song-next-door";
   const SERVICE = /youtube|spotify|amazon|saavn|apple music/i;
-  const app = (part) => part.getByRole("link", { name: "Full song (opens in a new tab)", exact: true });
+  const app = (part) => part.getByRole("link", { name: "Open in app (opens in a new tab)", exact: true });
   const which = (page) => page.getByRole("combobox", { name: "Which app do you use?" });
   const record = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), KEY);
   const close = (page, tap) => tap(panel(page).getByRole("button", { name: "Close" }));
@@ -56,7 +56,7 @@ module.exports = async (kit) => {
     await which(page).selectOption("Spotify");
     assert.equal(await page.locator(".keep").count(), 0, "a question came");
     await close(page, tap);
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Full song (opens in a new tab)");
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Open in app (opens in a new tab)");
 
     // The same words in the same places, and nothing moves.
     unmoved(before, (await places(page)).filter(({ what }) => !/^SPAN " \(opens in a/.test(what)));
@@ -123,7 +123,7 @@ module.exports = async (kit) => {
     await page.goto(`${base}/?my=songs`);
     const chosen = page.getByRole("region", { name: "Your music app" });
     await chosen.waitFor();
-    assert.match(await chosen.innerText(), /“Full song” opens Spotify\./);
+    assert.match(await chosen.innerText(), /Full songs open in Spotify\./);
     await fine(v, "Your songs");
     assert.equal(await page.locator(APPLE).count(), 0);
     assert.doesNotMatch(await page.locator("main").innerText(), LASTS);
@@ -136,9 +136,9 @@ module.exports = async (kit) => {
     assert.equal(await record(page), null);
     await page.locator("input[type=file]").setInputFiles(file);
     await says(page, "Your copy is back: 1 song and your music app.");
-    assert.match(await chosen.innerText(), /“Full song” opens Spotify\..*Your choice lasts until you close this page\./s);
+    assert.match(await chosen.innerText(), /Full songs open in Spotify\..*Your choice lasts until you close this page\./s);
     await tap(chosen.getByRole("button", { name: "Ask me each time" }));
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), "“Full song” asks you each time again.");
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "We ask you each time again.");
     assert.equal(await chosen.getByRole("button").count(), 0);
   });
 
@@ -173,10 +173,13 @@ module.exports = async (kit) => {
   await test("59d", "on a site with full songs a song plays here until an app is chosen. Then the app comes first, and the panel says so", async ({ page, tap, base, tubes }) => {
     await visit(page, `${base}/?song=${TUM_HI_HO}`);
     await board(page).locator("button:not([aria-haspopup])", { hasText: "Full song" }).waitFor();
+    // The words say what a tap does
+    const says = await cards(page).evaluateAll((all) => all.map((c) => [Number(c.querySelector("h3").id.replace("song-", "")), c.querySelector(".full").textContent]));
+    for (const [row, words] of says) assert.equal(words, kit.hasVideo(row) ? "Full song" : "Open in app");
     const [row] = await playable(page);
     await tap(more(board(page)));
     assert.equal(await which(page).locator("option").first().textContent(), "Play here, or ask me");
-    assert.match(await panel(page).innerText(), /“Full song” opens it with one tap, instead of playing here\./);
+    assert.match(await panel(page).innerText(), /full songs open there with one tap, instead of playing here\./);
     await which(page).selectOption("Spotify");
     await close(page, tap);
     assert.match(await opens(page, () => tap(app(cardOf(page, row)))), /^https:\/\/open\.spotify\.com\/search\//);

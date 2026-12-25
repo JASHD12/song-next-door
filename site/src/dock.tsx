@@ -17,7 +17,8 @@ interface Button { page: Page; song: Shown; /** The id of the title it belongs t
 
 /**
  * "Full song": a link to the visitor's usual app if they have chosen one. If not, it plays here if the song has a video, and otherwise opens
- * the other apps. It always looks the same, because the list of videos comes after the page. It names no service, not even the chosen one and
+ * the other apps. Its words say which of the two it does: "Full song" here, "Open in app" elsewhere. It is as wide with both, because the list
+ * of videos comes after the page. It names no service, not even the chosen one and
  * not for a screen reader, because Apple's cover may stand beside it: the dock and the panel do.
  */
 export function FullSong({ page, song, described }: Button) {
@@ -26,9 +27,10 @@ export function FullSong({ page, song, described }: Button) {
   useKept(at, () => at.current?.focus());
   const { title, singers } = song.facts;
   const usual = page.awake && usualLink(page.own?.mine.usual, title, singers[0] ?? "");
-  if (usual) return <a class="full" ref={at} href={usual} target="_blank" rel="noopener" aria-describedby={described} onClick={() => page.away(song)}>Full song<span class="unseen"> (opens in a new tab)</span></a>;
+  if (usual) return <a class="full" ref={at} href={usual} target="_blank" rel="noopener" aria-describedby={described} onClick={() => page.away(song)}>Open in app<span class="unseen"> (opens in a new tab)</span></a>;
   const here = Boolean(page.listening?.videoOf(song.row));
-  return <button type="button" class="full" ref={at} aria-haspopup={here ? undefined : "dialog"} aria-describedby={described} onClick={() => page.full(song)}>Full song</button>;
+  const says = here || page.listening && !page.listening.videos ? "Full song" : "Open in app";
+  return <button type="button" class="full" ref={at} aria-haspopup={here ? undefined : "dialog"} aria-describedby={described} onClick={() => page.full(song)}>{says}</button>;
 }
 
 /** What else there is to do with a song: the visitor's own lists, and the other apps, for songs whose "Full song" plays here */
