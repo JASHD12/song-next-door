@@ -187,6 +187,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `worker/migrations/0002_wrong_videos.sql`, `0003_language_charts.sql`, `0004_watchman.sql` | The tables of 8.5, of the charts by language (8.3), and of 8.6 | The same. The owner's guide holds all of them as text to paste, so a new table belongs there too |
 | `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
+| `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Never tried at Cloudflare |
 | `worker/src/mcp/`, `tools/ask/mcp-files.ts`, `worker/migrations/0006_programs.sql` | The doors for other programs, `/mcp` and `/a2a`: `docs/AI.md`, section 10 | Built, switched off |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is the owner's |
 | `HANDOVER-APP.md` | Everything about the phone app | Keep it correct |

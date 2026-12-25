@@ -100,11 +100,14 @@ def main() -> None:
     p.add_argument("--half", choices=golden.HALVES, default="tuning")
     p.add_argument("--why", default="")
     p.add_argument("--out", type=Path)
+    p.add_argument("--asked", action="store_true", help="score: only the wishes that the first file has, tuning half only")
     p.add_argument("--each", action="store_true", help="also show each wish that went wrong, tuning half only")
     args = p.parse_args()
     need = {"score": (1, 2), "requests": (1, 1), "suits": (1, 1), "agree": (1, 2)}.get(args.command, (0, 0))
     if not need[0] <= len(args.files) <= need[1]:
         p.error(f"{args.command} takes {need[0]} to {need[1]} files")
+    if args.asked and (args.command != "score" or args.half != "tuning"):
+        p.error("--asked is for score, and only on the tuning half")
     wishes = golden.read()
     if args.command == "wishes":
         for w in mine(wishes, args, "wishes", "-"):
@@ -129,6 +132,10 @@ def main() -> None:
     elif args.command == "score":
         read = [score.read(f, facts.version) for f in args.files]
         chosen = mine(wishes, args, "score", " / ".join(name for name, _ in read))
+        if args.asked:
+            first = read[0][1].keys()
+            chosen = [w for w in chosen if w["n"] in first]
+            read = [read[0], *((name, {n: a for n, a in answers.items() if n in first}) for name, answers in read[1:])]
         sheets = [score.judge(name, answers, chosen, facts) for name, answers in read]
         both = score.compare(*sheets) if len(sheets) == 2 else None
         numbers = {"data": facts.version, "half": args.half, "systems": [score.summary(s) for s in sheets], "between": both}
