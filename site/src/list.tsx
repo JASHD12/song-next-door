@@ -22,14 +22,14 @@ const HIGH = 0.5;
 export function SongList({ page, list }: { page: Page; list: List }) {
   const { title, songs, all, order, about, near, rows, seed } = list;
   // Worked out once: the address may change before this page does.
-  const { colour, year, form, says } = useMemo(() => faceOf(page.lib, asked(location), list), [rows]);
+  const { colour, year, id, form, says } = useMemo(() => faceOf(page.lib, asked(location), list), [rows]);
   // "Songs by" stands small above the name
   const [, kind = "", name = title] = /^(Songs (?:by|from) )(.+)$/.exec(title) ?? [];
   return (
     <section class={`list songs c${colour}`} aria-labelledby="title">
       <p class="stay" aria-hidden="true"><span>{title}</span></p>
       <div class="board">
-        <Art colour={colour} year={year} form={form}>{says}</Art>
+        <Art colour={colour} year={year} id={id} form={form}>{says}</Art>
         <div class="who">
           <h1 id="title" tabIndex={-1}>{kind && <span class="kind">{kind}</span>}<span class={`sign ${sign(name, HIGH)}`}>{name}</span></h1>
           <p>{all === 1 ? "1 song" : `${all.toLocaleString("en-IN")} songs, ${order}`}</p>
@@ -46,7 +46,7 @@ export function SongList({ page, list }: { page: Page; list: List }) {
 }
 
 /** The tile of a list: a colour, the pattern of a time, a form, and what stands on it. what: the address that asks for this list. */
-function faceOf(lib: Library | null, what: Asked, { songs }: List): { colour: number; year: number | string; form: "round" | "arch" | "script" | ""; says: string } {
+function faceOf(lib: Library | null, what: Asked, { songs }: List): { colour: number; year: number | string; id?: number | undefined; form: "round" | "arch" | "script" | ""; says: string } {
   const codes = Object.keys(lib?.file.languages ?? {});
   if (what && "language" in what) {
     const code = codes.find((code) => lib?.file.languages[code] === what.language) ?? "";
@@ -60,7 +60,7 @@ function faceOf(lib: Library | null, what: Asked, { songs }: List): { colour: nu
   const [first] = songs;
   const singer = what && "singer" in what;
   const film = what && "film" in what;
-  return { colour: first?.colour ?? 0, year: singer || film ? first?.facts.year ?? 0 : 0, form: singer ? "round" : "", says: singer ? letterOf(what.singer) : film ? letterOf(what.film) : what && "find" in what ? letterOf(what.find) : "♪" };
+  return { colour: first?.colour ?? 0, year: singer || film ? first?.facts.year ?? 0 : 0, id: first?.id, form: singer ? "round" : "", says: singer ? letterOf(what.singer) : film ? letterOf(what.film) : what && "find" in what ? letterOf(what.find) : "♪" };
 }
 
 /** From a language to its decades, and from a decade to those beside it and back to the language */

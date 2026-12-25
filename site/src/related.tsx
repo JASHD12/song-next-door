@@ -34,7 +34,7 @@ export function Related({ page, lib, what }: { page: Page; lib: Library; what: W
     const all = here ? related(lib, what) : null;
     // Each in the colour and with the pattern of its best-known song, as on its own page
     const songs = page.painted(all?.map(({ of }) => lib.shop.rowOf.get(of) ?? 0) ?? []);
-    return all?.map((one, i) => ({ ...one, colour: songs[i]?.colour ?? 0, year: songs[i]?.facts.year ?? 0 }));
+    return all?.map((one, i) => ({ ...one, colour: songs[i]?.colour ?? 0, year: songs[i]?.facts.year ?? 0, id: one.of }));
   }, [here]);
 
   if (found?.length === 0) return null;
@@ -43,10 +43,10 @@ export function Related({ page, lib, what }: { page: Page; lib: Library; what: W
   return (
     <div class="nearby" ref={place}>
       <Shelf id="nearby" title={title} kind="kin">
-        {found?.map(({ name, of, songs, because, colour, year }) => (
+        {found?.map(({ name, of, songs, because, colour, year, id }) => (
           <li key={name}>
             <a {...page.link(singer ? singerList(name) : filmList(name, of))}>
-              <Art colour={colour} year={year} form={singer ? "round" : ""}>{letterOf(name)}</Art>
+              <Art colour={colour} year={year} id={id} form={singer ? "round" : ""}>{letterOf(name)}</Art>
               <span><span class="name">{name}</span>{" "}
                 {because && <span class="why">{because}</span>}{" "}
                 <span class="many">{songs === 1 ? "1 song" : `${songs} songs`}</span></span>

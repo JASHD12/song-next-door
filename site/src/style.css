@@ -42,10 +42,10 @@
 }
 /* The six colours. --wall: the ground on which --on-wall is read. --foot: a little stronger, for buttons on it */
 .light .c0 { --wall: #ffb3c6; --foot: #ff8fab; }
-.light .c1 { --wall: #ffa766; --foot: #f98d48; }
+.light .c1 { --wall: #ff9b55; --foot: #f5813a; }
 .light .c2 { --wall: #bddb82; --foot: #a3c95f; }
-.light .c3 { --wall: #7cc0ec; --foot: #58abe0; }
-.light .c4 { --wall: #6ecfb0; --foot: #48bb98; }
+.light .c3 { --wall: #6bb8ea; --foot: #4ba3dd; }
+.light .c4 { --wall: #5ecaa8; --foot: #3fb591; }
 .light .c5 { --wall: #cbb0f2; --foot: #b491e8; }
 .c0 { --wall: #842a56; --foot: #9e3d6c; }
 .c1 { --wall: #843a11; --foot: #9b4c1d; }
@@ -103,6 +103,8 @@ main > section > h2 { padding-block: 2rem .75rem; }
 .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .art b { position: absolute; inset: auto auto 7cqi 8cqi; font: 800 56cqi/.74 var(--poster); font-stretch: 100%; white-space: nowrap; }
 .art.round { border-radius: 50%; }
+.art.round b { inset: auto 0 20cqi; font-size: 46cqi; text-align: center; }
+.art.round svg { opacity: .45; }
 .art.arch { border-radius: 999px 999px 0 0; aspect-ratio: 4 / 5; }
 
 /* A house: its front with the name, then what there is to hear, and at the foot its buttons */
@@ -157,24 +159,26 @@ main > section > h2 { padding-block: 2rem .75rem; }
 .mark { width: .85em; height: .85em; background: currentcolor; clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
 
 /* Shelf: a row of tiles that scrolls sideways, <Shelf> in shelf.tsx. A kind of tiles sets --tile, the width of one */
-.shelf { margin-top: 2rem; }
-.shelf .head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding: 0 var(--pad) .75rem; }
+.shelf { position: relative; margin-top: 2rem; }
+.shelf .head { padding: 0 var(--pad) .75rem; }
 .shelf h2 { padding: 0; }
-.shelf h2 a { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; margin-block: -.6rem; text-decoration: none; }
+.shelf h2 a { padding-block: .6rem; text-decoration: none; } /* 44 pixels to tap, and the line stays as high as without a link */
 .shelf .head p { margin-top: .25rem; color: var(--quiet); font-size: .95rem; }
+.shelf .head p a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-block: -.6rem; }
 .chevron { flex: none; fill: none; stroke: currentcolor; stroke-width: 2.5; }
-h2 .chevron { color: var(--quiet); }
+h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--quiet); }
 .row {
   display: grid; grid-auto-flow: column; grid-auto-columns: var(--tile, 9.5rem); gap: .75rem; padding: .25rem var(--pad); margin-block: -.25rem;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); scrollbar-width: none;
 }
 .row::-webkit-scrollbar { display: none; }
 .row > li { min-width: 0; scroll-snap-align: start; }
-.arrows { display: none; gap: .5rem; }
+/* They come when the row has been measured, and lie where nothing has to make room for them */
+.arrows { position: absolute; inset: -.6rem var(--pad) auto auto; display: none; gap: .5rem; background: var(--page); }
 .arrows button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); }
 .arrows .back .chevron { transform: scaleX(-1); }
 .arrows [aria-disabled] { color: color-mix(in srgb, var(--ink) 35%, transparent); cursor: default; }
-@media (hover: hover) and (pointer: fine) { .arrows { display: flex; } .shelf .head { min-height: 3.5rem; } } /* room for them, before we know if they are needed */
+@media (hover: hover) and (pointer: fine) { .arrows { display: flex; } }
 .shelf:focus-within .arrows { display: flex; }
 
 /* The top of the page stays: the door leads home */
@@ -229,6 +233,11 @@ h2 .chevron { color: var(--quiet); }
 .theme::before { content: ""; width: 2.25rem; height: 1.25rem; border: 1px solid var(--edge); border-radius: 1rem; background: radial-gradient(circle at .6rem 50%, var(--ink) .38rem, transparent .42rem); }
 .theme[aria-pressed="true"]::before { background: radial-gradient(circle at 1.6rem 50%, var(--on-yellow) .38rem, transparent .42rem) var(--yellow); }
 
+/* The tile that was tapped grows into the stage: grow.ts. Taps go through the pictures of it */
+::view-transition { pointer-events: none; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .2s; }
+/* What is hidden in a row that scrolls must not make the page wider */
+:is(.row, .languages, .times ul) { position: relative; }
 /* Movement. Only as an answer to the visitor, only what the browser can do without drawing anew, and only for those who have not switched it off */
 @keyframes turn { to { transform: rotate(1turn); } }
 /* Takes no tap for the first half of that time: it could be the second one of a double tap on "Full song", which stood in the same place */
@@ -260,7 +269,6 @@ h2 .chevron { color: var(--quiet); }
   .nav ul { display: block; height: auto; margin-top: 7.5rem; }
   .nav a { min-height: 4.5rem; font-size: .8rem; }
   .brand { position: fixed; z-index: 2; inset: 0 auto auto 0; width: var(--rail); min-height: 7rem; flex-direction: column; justify-content: center; gap: .4rem; font-size: 1.1rem; text-align: center; }
-  .front { padding-top: 1.1rem; }
   .wall .choices > :is(button, a) { min-height: 3rem; }
   .houses { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; }
   .house .facts { font-size: .95rem; }
@@ -271,7 +279,7 @@ h2 .chevron { color: var(--quiet); }
 @media (min-width: 100rem) {
   :root { --rail: 13rem; }
   .nav ul { margin-top: 5.5rem; padding-inline: .75rem; }
-  .nav a { display: flex; justify-content: start; gap: .9rem; min-height: 3.25rem; padding-inline: .75rem; border-radius: var(--r); font-size: 1rem; }
+  .nav a { display: flex; align-items: center; justify-content: start; gap: .9rem; min-height: 3.25rem; padding-inline: .75rem; border-radius: var(--r); font-size: 1rem; }
   .nav [aria-current] { background: var(--soft); }
   .brand { flex-direction: row; justify-content: start; min-height: 5rem; padding-inline-start: 1.25rem; font-size: 1.35rem; text-align: start; }
 }
@@ -288,7 +296,6 @@ h2 .chevron { color: var(--quiet); }
   .nav ul, :root:has(.dock) .nav ul { display: grid; grid-template-columns: 1fr 1fr; height: auto; padding: 0; }
   :root:has(.dock) .nav li:nth-child(-n + 2) { display: grid; }
   .nav a { min-height: 4rem; font-size: .9rem; white-space: normal; text-align: center; }
-  .shelf .head { flex-wrap: wrap; }
   .foot nav { flex: 0 1 auto; }
 }
 
@@ -299,58 +306,87 @@ h2 .chevron { color: var(--quiet); }
   .top:not(.start) .search { position: static; }
   .top:not(.start) :is(.found, .before) { inset-inline: var(--pad); }
 }
-/* On the start view the site speaks, in yellow, and the search is a part of what it says */
-.start { position: relative; display: grid; grid-template: "brand brand" auto "says says" auto "search search" auto / 1fr auto; align-items: stretch; gap: .5rem; padding-bottom: 1rem; }
-.start .brand { grid-area: brand; }
-.start h1 { grid-area: says; }
-.start h1 { font: 800 clamp(2rem, 11vw, 4.75rem)/.94 var(--poster); font-stretch: 75%; text-wrap: balance; }
+/* The site speaks first, under a sky with the light of an open door */
+.start { position: relative; flex-wrap: wrap; gap: .75rem; padding-bottom: 1.25rem; background: radial-gradient(120% 130% at 85% -10%, #4a2f86 0, #2b1d5c 38%, transparent 75%); }
+.light .start { background: radial-gradient(120% 130% at 85% -10%, #ffd98a 0, #ffe9c6 40%, transparent 75%); }
+.start > :not(.lane) { flex: 1 0 100%; }
+.start h1 { font: 800 clamp(2.25rem, 11.5vw, 5.5rem)/.94 var(--poster); font-stretch: 75%; text-wrap: balance; }
 .start h1 span { display: block; }
-.start .search { grid-area: search; margin-top: .25rem; }
-.start .search input { height: 3.25rem;  }
-.languages { padding-inline: var(--pad); display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: var(--gap); }
-.languages a { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 4rem; padding: .4rem .75rem; background: var(--soft); text-decoration: none; line-height: 1.35; white-space: nowrap; }
-.languages a > :first-child { font-weight: 700; font-size: 1.1rem; }
-/* A name without letters of its own stands alone, and "International" is too long for a wall in the usual letters */
-.languages a > :only-child, .taste .choose button > :only-child { font-family: var(--poster); font-stretch: 75%; font-weight: 800; }
-.languages a > :nth-child(2) { color: var(--quiet); font-size: .88rem; }
-@media (min-width: 72rem) {
-  .start { grid-template: "brand brand" auto "says search" auto / auto minmax(24rem, 34rem); align-items: end; gap: .75rem 2rem; padding-bottom: 1.75rem; }
-  .start .search input { height: 4rem; font-size: 1.2rem; }
-}
-/* "Or go back in time": a house for each language, with a painted door for each of its decades, all on one street */
-.times { display: grid; gap: var(--gap); padding-inline: var(--pad); }
-.times > li { container-type: normal; display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; padding: .55rem var(--pad) 0; border-radius: var(--R); overflow: hidden; }
-.times h3 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; line-height: 1.35; }
-.times h3 > :first-child { font-weight: 700; font-size: 1.15rem; }
-.times ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: .4rem; }
-.times a { position: relative; display: block; text-decoration: none; }
-/* Its frame has round corners at the top. The link itself has none: it can be tapped up to its edges */
-.times a > span { display: grid; place-items: center; height: 3.9rem; padding-top: .5rem; border: .2rem solid var(--on-wall); border-bottom: 0; border-radius: 9rem 9rem 0 0; background: var(--foot); font: 800 1.2rem/1 var(--poster); font-stretch: 75%; white-space: nowrap; }
-/* The way to the songs of the chart. Its room is there before we know them */
-.chart { min-height: calc(3.25rem + var(--gap)); padding-top: var(--gap); }
-.chart a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.25rem; padding: .3rem var(--pad); background: var(--soft); font-weight: 700; text-decoration: none; }
+.start h1 span + span { color: var(--yellow); }
+.light .start h1 span + span { color: #a3246b; }
+.start .search input { height: 3.5rem; padding-inline-start: 1.25rem; font-size: 1.1rem; background: var(--ink); border-color: transparent; color: var(--page); }
+.start .search input::placeholder { color: color-mix(in srgb, var(--page) 70%, var(--ink)); }
+.light .start .search input { background: #fff; border-color: var(--edge); color: var(--ink); }
+.light .start .search input::placeholder { color: var(--quiet); }
+.lane { display: none; }
+/* Languages: two rows to push on phones, all in sight where there is room */
+.languages { min-width: 0; display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: start; gap: .5rem; padding: .25rem var(--pad); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); scrollbar-width: none; }
+.languages::-webkit-scrollbar { display: none; }
+.languages li { scroll-snap-align: start; }
+.languages a { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); text-decoration: none; white-space: nowrap; }
+.languages a > :first-child { font-weight: 650; }
+.languages a > :nth-child(2) { color: var(--quiet); font-size: .9rem; }
+.taste .choose button > :only-child { font-family: var(--poster); font-stretch: 75%; font-weight: 800; }
+/* Quick tiles: small and close together */
+.houses.quick { gap: .5rem; }
+.quick a { display: flex; align-items: center; gap: .65rem; min-height: 3.75rem; padding: 0; border-radius: var(--r); overflow: hidden; line-height: 1.2; text-decoration: none; }
+.quick a > :last-child { min-width: 0; padding: .25rem .5rem .25rem 0; }
+.quick .art { width: 3.75rem; border-radius: 0; }
+.quick .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 650; font-size: .95rem; }
+.quick .facts { display: block; margin: 0; clip-path: none; overflow: hidden; font-size: .8rem; opacity: .85; text-overflow: ellipsis; white-space: nowrap; }
+/* Tiles on the shelves: a picture, and below it two short lines of the same height on every tile */
+.row a { display: block; text-decoration: none; }
+.row :is(.name, .facts) { display: block; margin: 0; clip-path: none; overflow: hidden; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.row .name { margin-top: .6rem; font-weight: 650; }
+.row .facts { min-height: 1.35em; color: var(--quiet); font-size: .9rem; }
+.covers { --tile: 10rem; }
+.tiles { --tile: 8.5rem; }
+.faces { --tile: 6.5rem; text-align: center; }
+.posters { --tile: 9.5rem; }
+/* A song with its cover, and Apple's badge and credit right below. It is as high without them */
+.tune .cover { display: block; width: 100%; }
+.with { display: grid; grid-template: "clip badge" 2.75rem "courtesy courtesy" 1rem / 2.75rem 1fr; gap: 0 .6rem; align-items: center; margin-top: .4rem; }
+.with .clip { width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; }
+.with .badge { height: 2.75rem; margin: 0; padding: .625rem 0; }
+.with .badge img { height: 24px; }
+.with .courtesy { color: var(--quiet); font-size: .75rem; }
+.row .with.next { display: flex; align-items: center; gap: .15rem; height: 3.75rem; padding-bottom: 1rem; color: var(--quiet); font-size: .9rem; font-weight: 600; }
+.wait .head { visibility: hidden; }
+.wait .art { background: var(--card); }
+/* A film: its name fills the poster like a painted one */
+.row .poster { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 3 / 4; padding: .75rem; border-radius: var(--r); overflow: hidden; --beside: 1.5rem; }
+.poster .art { position: absolute; inset: 0 0 auto; border-radius: 0; background: none; }
+.poster .sign, .poster .facts { position: relative; }
+.poster .facts { color: inherit; margin-top: .35rem; }
+/* One real song and the next one, joined by the reason */
+.how ol { display: grid; gap: .5rem; padding-inline: var(--pad); min-height: 13.5rem; }
+.step { display: block; margin-bottom: .4rem; color: var(--quiet); font-size: .9rem; }
+.how a { display: flex; align-items: center; gap: .75rem; border-radius: var(--r); overflow: hidden; line-height: 1.3; text-decoration: none; }
+.how a > :last-child { min-width: 0; padding: .4rem .5rem .4rem 0; }
+.how .art { width: 4.5rem; border-radius: 0; }
+.how .name { display: block; font: 800 1.4rem/1.05 var(--poster); font-stretch: 88%; }
+.how .facts { display: block; font-size: .9rem; }
+.how li { position: relative; }
+.how li + li { padding-inline-start: 1.5rem; }
+/* The line from the one to the other */
+.how li + li::before { content: ""; position: absolute; inset: -.5rem auto 2.25rem .5rem; width: 1rem; border: solid var(--yellow); border-width: 0 0 2px 2px; border-end-start-radius: var(--r); }
+.light .how li + li::before { border-color: var(--edge); }
+.how .why { width: fit-content; margin: 0 0 .4rem; color: var(--lamp); }
+/* A door for each decade, and a row of them for each language */
+.times { display: grid; gap: 1.25rem; }
+.times li { min-width: 0; }
+.times h3 { padding-inline: var(--pad); color: var(--quiet); }
+.times h3 > :first-child { color: var(--ink); font-weight: 650; font-size: 1.1rem; }
+.times ul { display: grid; grid-auto-flow: column; grid-auto-columns: 4.75rem; justify-content: start; gap: .5rem; padding: .4rem var(--pad) .25rem; overflow-x: auto; scrollbar-width: none; }
+.times ul::-webkit-scrollbar { display: none; }
+.times a { display: block; text-align: center; text-decoration: none; font: 800 1.15rem/1.9rem var(--poster); font-stretch: 75%; }
 :is(.chart, .near) svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentcolor; stroke-width: 3; }
 @media (hover: hover) {
-  .times a:hover > span { background: var(--on-wall); color: var(--wall); }
-  :is(.chart, .near) a:hover { background: var(--ink); color: var(--page); }
+  .languages a:hover { border-color: var(--ink); }
+  .times a:hover { color: var(--lamp); }
+  .row a:hover .name { text-decoration: underline; }
+  .near a:hover { background: var(--ink); color: var(--page); }
 }
-@media (min-width: 44rem) {
-  .times { grid-template-columns: 1fr 1fr; }
-}
-@media (min-width: 72rem) {
-  /* All doors side by side: a house is as wide as its doors need */
-  .times { display: flex; flex-wrap: wrap; }
-  .times > li { flex: 1 1 auto; padding-top: 1rem; }
-  .times ul { display: flex; }
-  .times ul > li { flex: 1 1 2.9rem; max-width: 5rem; }
-  .times a > span { height: 4.5rem; }
-}
-@media (min-width: 72rem) {
-  .languages { grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); } /* no hole at the end of a row that has room for all */
-}
-/* The quiet line below the languages */
-.or { padding-inline: var(--pad); }
-.or a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .15em; }
 /* "Where you stopped" on the start view: the song, and what to do with it beside it, or below it on a phone */
 .going > div { display: flex; flex-wrap: wrap; align-items: center; }
 .going .line { flex: 1 1 18rem; width: auto; min-width: 0; }
@@ -362,104 +398,151 @@ h2 .chevron { color: var(--quiet); }
 @media (min-width: 44rem) {
   .going p { flex-grow: 0; }
 }
+.going > div { margin-inline: var(--pad); border-radius: var(--R); background: var(--card); overflow: hidden; }
+@media (min-width: 44rem) {
+  .languages { display: flex; flex-wrap: wrap; }
+  .how ol { max-width: 36rem; }
+  .times { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 72rem) {
+  .start { flex-flow: column nowrap; align-items: flex-start; padding-block: 2.5rem 1.75rem; margin-bottom: 1.25rem; }
+  .start > :not(.lane) { flex: none; width: min(40rem, 58%); }
+  .start h1 { font-size: min(5.75rem, 6.2vw); white-space: nowrap; }
+  .start .search input { height: 4rem; padding-inline-start: 1.5rem; font-size: 1.2rem; }
+  .lane { position: absolute; inset: auto var(--pad) 0 auto; display: flex; align-items: flex-end; gap: .75rem; width: 37%; height: 15rem; }
+  .lane .art { flex: 1; }
+  .lane .art { aspect-ratio: auto; height: 62%; }
+  .lane .art:nth-child(3n + 2) { height: 100%; }
+  .lane .art:nth-child(3n) { height: 80%; }
+  /* Side by side, and the reason stands on the line between them */
+  .how ol { grid-template-columns: 1fr 1fr; gap: 17rem; max-width: none; min-height: 6.5rem; }
+  .how li + li { padding: 0; }
+  .how li + li::before { inset: auto 100% 2.2rem auto; width: 17rem; height: 0; border-width: 0 0 2px; border-radius: 0; }
+  .how .why { position: absolute; inset: auto calc(100% + .5rem) 2.5rem auto; width: 16rem; margin: 0; text-align: center; font-size: 1rem; }
+  .times ul { grid-auto-columns: minmax(3.25rem, 6rem); justify-content: stretch; }
+  .covers { --tile: 11.5rem; }
+  .tiles { --tile: 10rem; }
+  .faces { --tile: 8rem; }
+  .posters { --tile: 12rem; }
+  .houses.quick { grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .quick a, .quick .art { min-height: 4.5rem; }
+  .quick .art { width: 4.5rem; }
+  .quick .name { font-size: 1.05rem; }
+  .quick .facts { font-size: .9rem; }
+}
 @media (max-width: 19.99rem) {
   .top:not(.start) { flex-wrap: wrap; }
   .top:not(.start) .search { order: 1; flex-basis: 100%; }
+  .languages { display: flex; flex-wrap: wrap; }
+  .houses.quick { grid-template-columns: 1fr; }
 }
 
 /* ==================== Song page and cards ==================== */
 /* The stage, the path of next songs, and everything from Apple */
-.song .facts a { padding-block: .125rem; }
-.hear { display: flex; align-items: flex-start; gap: .75rem; padding: .5rem var(--pad); }
+/* The song on screen stands on a stage in the colour of its film, which fades into the night below */
+.song { display: grid; grid-template: "cover front" 1fr "hear hear" auto "choices choices" auto / var(--cover) minmax(0, 1fr); gap: .6rem .75rem; padding: .5rem var(--pad) 1rem; --cover: 8.25rem; --beside: calc(2 * var(--pad) + var(--cover) + .75rem); background: radial-gradient(90% 80% at 20% 0, var(--foot), transparent), linear-gradient(var(--wall), var(--deep) 75%, var(--page)); }
+/* Its pattern as a scenery at the side, where there is room */
+.song { position: relative; overflow: hidden; }
+.song > .art { display: none; }
+.song > .cover { grid-area: cover; width: 100%; box-shadow: var(--shade); }
+.song .front { grid-area: front; align-self: center; padding: 0; }
+.song .sign { padding-bottom: .06em; }
+.song .hear { grid-area: hear; padding: 0; }
+.song .choices { grid-area: choices; padding: 0; }
+.song .facts { margin-top: .4rem; line-height: 1.5; font-size: .95rem; }
+.song .facts a { padding-block: .2rem; }
+.song .listen { grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: 0 .75rem; }
+.hear { display: flex; align-items: flex-start; padding: .6rem var(--pad); }
 .hear:empty { padding: 0; }
 .wall .choices > .go { flex: 0 0 3.75rem; }
 .go svg { fill: none; stroke: currentcolor; stroke-width: 3; }
-.wall .choices > .dots, .wall .choices > .dots + .go { flex: 0 0 3rem; }
+.wall .choices > .dots, .wall .choices > .dots + .go { flex: 0 0 2.75rem; }
 .dots svg { fill: currentcolor; }
 .said { flex-basis: 100%; }
-/* The song on screen */
-.song .facts { margin-top: .3rem; line-height: 1.5; }
-/* From Apple. The room is there before Apple answers */
-.cover {
-  flex: none; width: 5.5rem; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; display: grid; place-items: center;
-  background: var(--foot); color: var(--wall); font: 800 3rem/1 var(--poster);
-}
+/* From Apple, whole and square, with nothing on it. Our own tile keeps the place until Apple answers */
+.cover { flex: none; display: block; width: 5.5rem; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; }
 .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.listen { flex: 1; display: grid; grid-template: "clip clip" 3rem "badge courtesy" 2.125rem / auto 1fr; gap: .4rem .5rem; align-content: start; }
+.listen { flex: 1; display: grid; grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: 0 .75rem; align-content: start; }
 .clip {
   grid-area: clip; position: relative; display: flex; align-items: center; justify-content: center; gap: .55rem; padding: 0 .75rem; border: 0; border-radius: var(--r); overflow: hidden;
   background: var(--yellow); color: var(--on-yellow); font-weight: 700; font-size: 1.05rem; white-space: nowrap;
 }
 .on .mark { clip-path: none; border-radius: .1em; }
-.waiting .mark { background: none; border: .16em solid currentcolor; border-right-color: transparent; border-radius: 50%; animation: turn 1s linear infinite; }
+.waiting .mark { background: none; border: .16em solid currentcolor; border-right-color: transparent; border-radius: 50%; }
 /* Apple's badge as it is, with a little room above and below that can be tapped too */
 .badge { grid-area: badge; display: block; width: fit-content; height: 2.75rem; margin-top: -.3rem; padding-top: .3rem; border-radius: .3rem; }
 .badge img { display: block; width: auto; height: 34px; aspect-ratio: 140.62 / 41; } /* its exact shape, also before the file is there */
 .courtesy { grid-area: courtesy; align-self: center; font-size: .75rem; line-height: 1rem; pointer-events: none; }
-.street h2 { padding-block: .4rem .3rem; scroll-margin-top: 3.5rem; }
-.cards { display: grid; gap: var(--gap); }
-.card { display: flex; flex-direction: column; }
-.card .front { flex: 1; position: relative; }
+/* The next songs: a path that begins at the stage. On each join stands the reason for the song after it */
+.street { padding-inline: .5rem; }
+.street h2 { padding: .25rem .5rem 0; scroll-margin-top: 3.5rem; }
+.cards { display: grid; gap: 1.75rem .75rem; padding-top: 1.6rem; }
+.card { position: relative; display: flex; flex-direction: column; border-radius: var(--R); --pad: .75rem; }
+.card::before { content: ""; position: absolute; inset: -1.75rem auto 100% 2rem; width: 2px; background: var(--rim); }
+.card .front { flex: 1; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 .75rem; align-items: start; padding-top: 0; --beside: calc(2 * var(--pad) + 6.25rem); }
+.card .front > div:last-child { display: contents; }
+.card .cover { grid-row: 2 / 4; }
 .card .sign a { text-decoration: none; }
 /* The whole front leads to the song: this lies over all of it, and a tap goes through what lies higher still, such as the facts with their cut-off margin */
 .card .sign a::after { content: ""; position: absolute; inset: 0; }
 .card .front :is(.cover, .facts, .reason) { pointer-events: none; }
-.card .facts { margin-top: .2rem; }
-.reason { display: grid; font-weight: 600; }
+.card .facts { margin-top: .3rem; }
+/* It lies on the line between two songs. Its room is that of the longest of its three texts */
+.reason { grid-area: 1 / 1 / 2 / 3; display: grid; margin: -.85rem 0 .6rem; font-weight: 600; }
+.reason > span { place-self: start; padding: .2rem .8rem; border: 1px solid var(--rim); border-radius: 1rem; background: var(--page); color: var(--tint); }
+.reason::before, .reason::after { padding: .2rem .8rem; border: 1px solid; }
 .reason > span, .reason::before, .reason::after { grid-area: 1 / 1; }
 .reason::before { content: attr(data-liked); visibility: hidden; }
 .reason::after { content: attr(data-skipped); visibility: hidden; }
 .reason, .card .facts { font-size: .9rem; line-height: 1.3; }
-.large .reason, .large .facts { font-size: 1rem; line-height: 1.35; }
+.large { --rim: var(--glow); }
+.large .facts { font-size: 1rem; line-height: 1.35; }
 .large .cover { width: 7rem; }
-.large .listen { grid-template: "clip" 3rem "badge" 2.125rem "courtesy" 1rem / 1fr; }
-.large .courtesy { margin-top: -.25rem; }
-.card:not(.large):has(.cover) { --beside: calc(2 * var(--pad) + 6.25rem); }
-.card:not(.large) .front:has(.cover) { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; align-items: start; }
-.card:not(.large) .listen { grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: .15rem .75rem; }
+.large .front { --beside: calc(2 * var(--pad) + 7.75rem); }
+.card:not(.large) .clip { background: var(--on-wall); color: var(--wall); }
+.card .choices > :nth-child(3) { flex: 1.5 1 0; }
 .vote[aria-disabled] { cursor: default; }
 .liked .vote:first-child, .skipped .vote + .vote { background: var(--on-wall) !important; color: var(--wall) !important; }
 .liked .vote + .vote, .skipped .vote:first-child { color: color-mix(in srgb, var(--on-wall) 45%, var(--wall)) !important; }
 .card.skipped { background: color-mix(in srgb, var(--wall) 45%, var(--page)); }
 .skipped .cover { opacity: .5; }
 .skipped .sign, .skipped .facts { opacity: .75; }
-.card.empty { min-height: 14rem; background: var(--soft); padding: var(--pad); color: var(--quiet); }
-.more { display: block; width: 100%; min-height: 3.25rem; margin-top: var(--gap); border: 0; background: var(--yellow); color: var(--on-yellow); font: 800 1.6rem/1 var(--poster); font-stretch: 125%; }
-.hint { margin: .4rem var(--pad) 0; color: var(--quiet); text-align: center; font-size: .9rem; }
+.card.empty { min-height: 14rem; background: var(--card); padding: var(--pad); color: var(--quiet); }
+.more { display: block; width: min(100%, 24rem); margin-inline: auto; min-height: 3.25rem; margin-top: 1.25rem; border: 0; border-radius: var(--r); background: var(--yellow); color: var(--on-yellow); font: 800 1.5rem/1 var(--poster); }
+.hint { margin: .5rem 0 0; color: var(--quiet); text-align: center; font-size: .9rem; }
 @media (max-width: 22rem) {
-  .wall .choices > .dots, .wall .choices > .dots + .go { flex-basis: 2.75rem; }
-  .card .choices:has(.dots) { font-size: .9rem; }
+  .card .choices { gap: .35rem; }
+  .card .choices:has(.dots) { font-size: .85rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .waiting .mark { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .waiting .mark { animation: turn 1s linear infinite; }
 }
 @media (hover: hover) {
   .card .front:hover .sign a { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .06em; } /* so high that the line below stays free */
 }
 @media (min-width: 44rem) {
-  /* Tablets: the four smaller houses in pairs */
+  .street { padding-inline: var(--pad); }
+  .street h2 { padding-inline: 0; }
+  .song { grid-template: "cover front" 1fr "cover hear" auto "cover choices" auto / var(--cover) minmax(0, 1fr); gap: .75rem 1.5rem; padding-block: 1.25rem 2rem; --cover: 14rem; --beside: calc(100cqi - min(28rem, 100cqi - 2 * var(--pad) - var(--cover) - 1.5rem)); }
+  .song .front { align-self: end; }
+  .song .facts { font-size: 1.05rem; }
+  .song :is(.listen, .choices) { max-width: 32rem; }
+  /* Tablets: the four smaller ones in pairs */
   .cards { grid-template-columns: 1fr 1fr; }
   .card.large { grid-column: 1 / -1; }
 }
 @media (min-width: 72rem) {
-  .hear { gap: 1rem; padding-bottom: 1.1rem; }
-  /* A low wall across the window: title, facts, and what there is to hear */
-  .song { display: grid; grid-template-columns: 1fr 26rem; --title: min(30rem, 100cqi - 2 * var(--pad) - 45rem); --beside: calc(100cqi - var(--title)); }
-  .song .front { display: grid; grid-template-columns: var(--title) 1fr; gap: 2rem; align-items: center; padding-block: 1rem; } /* at least 17rem are left for the facts */
-  .song .facts { margin-top: 0; font-size: 1.1rem; line-height: 1.6; }
-  .song .hear { padding-block: 1rem; }
-  .song .cover { width: 8rem; }
-  .song .choices { grid-column: 1 / -1; justify-content: flex-end; gap: 0; background: var(--foot); }
-  .song .choices > :is(button, a) { flex: 0 0 13rem; border-inline-start: var(--gap) solid var(--wall); }
-  .wall.song .choices > .dots { flex-basis: 4.5rem; }
-  .cards { grid-template-columns: 1.3fr 1fr 1fr; }
-  .card.large { grid-area: 1 / 1 / 3 / 2; }
-  /* It is there before the four beside it, and grows with them. Only its buttons go down then, not what can be read */
-  .large .front { flex: none; }
-  .large .hear { flex: 1; }
+  .song { --cover: 18rem; --beside: calc(100cqi - 32rem); padding-block: 1.5rem 2.5rem; column-gap: 2rem; }
+  .cards { grid-template-columns: 1.15fr 1fr 1fr; gap: 1.75rem 1rem; }
+  .card.large { grid-area: 1 / 1 / 3 / 2; --pad: 1.25rem; }
+  /* It is there before the four beside it, and grows with them */
+  .large .front { grid-template: auto auto auto 1fr / 1fr; --beside: calc(2 * var(--pad)); }
+  .large .reason { grid-area: auto; }
+  .large .cover { grid-row: auto; order: 0; width: min(100%, 15rem); margin-bottom: .75rem; }
+  .large :is(.reason) { order: -1; }
   .card.empty { min-height: 16.25rem; }
-  .large .reason, .large .facts { font-size: 1.1rem; }
-  .large .cover { width: min(16rem, 100cqi - 2 * var(--pad) - 12rem); } /* room for the badge beside it */
+  .large .facts { font-size: 1.1rem; }
+  .song > .art { position: absolute; inset: 0 0 auto auto; display: block; width: 26rem; background: none; opacity: .5; mask-image: linear-gradient(200deg, #000 20%, transparent 75%); -webkit-mask-image: linear-gradient(200deg, #000 20%, transparent 75%); }
 }
 
 /* ==================== Lists, films and singers ==================== */
@@ -486,10 +569,9 @@ h2 .chevron { color: var(--quiet); }
 .songs :is(.near, .play-all) { grid-column: 1 / -1; }
 .songs .play-all { padding: 0; background: none; }
 .songs > .board > .art { box-shadow: var(--shade); }
-/* A name on a tile is smaller than a letter. In a circle the letter stands further in */
+/* A name on a tile is smaller than a letter. */
 .art.script b { font-size: 25cqi; line-height: 1.25; }
 .art.arch b { font-size: 44cqi; }
-.art.round b { inset: auto auto 17cqi 20cqi; font-size: 48cqi; }
 /* The name stays in sight: this bar lies behind the head, and comes out when the head has gone up */
 .stay { position: sticky; top: 3.5rem; z-index: 1; display: flex; align-items: center; height: 2.5rem; margin-bottom: -2.5rem; padding-inline: var(--pad); background: color-mix(in srgb, var(--wall) 70%, var(--page)); color: var(--on-wall); font: 800 1.15rem/1 var(--poster); font-stretch: 88%; }
 .stay span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
