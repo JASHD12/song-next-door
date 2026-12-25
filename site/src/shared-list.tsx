@@ -7,9 +7,10 @@ import { inTurns, readLink } from "./list-link.ts";
 import { MOST, type Own, rowsOf, saved } from "./mine.ts";
 import { listName } from "./add-to-list.tsx";
 import type { Page } from "./page.ts";
-import { Plate, PlayAll } from "./play-all.tsx";
+import { Front, Head } from "./pieces.tsx";
+import { PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
-import { ROOM, SongLine } from "./song.tsx";
+import { ROOM, SongRow } from "./song.tsx";
 import { COLOURS } from "./wall.ts";
 
 /** So long we wait for the songs of the chart if the list has one that we do not know. The same as in page.ts */
@@ -23,7 +24,7 @@ export function SharedList({ page, lib, own }: { page: Page; lib: Library; own: 
   if (list) return <TheList key={hash} page={page} lib={lib} own={own} list={list} />;
   return (
     <section class="list" aria-labelledby="title">
-      <div class="board"><h1 id="title" tabIndex={-1}>This link does not work</h1></div>
+      <Head title="This link does not work" colour={5} />
       <WayOn page={page} text="A list stands in its link, and a part of this one is missing or not as it was. Ask for the whole link once more. Or start with a song of your own:" />
     </section>
   );
@@ -92,9 +93,11 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
     if (copy) tapped.current = false;
   });
 
+  const colour = (list.songs[0]?.id ?? 0) % COLOURS;
   return (
     <section class="list shared" aria-labelledby="title">
-      <div class={`wall c${(list.songs[0]?.id ?? 0) % COLOURS}`}>
+      <div class={`mast wall c${colour}`}>
+        <Front songs={songs.slice(0, 12)} colour={colour} />
         <div class="front">
           <h1 id="title" class={`sign ${sign(name, ROOM.song)}`} tabIndex={-1}><bdi>{name}</bdi></h1>
           <p>A list that somebody shared with you</p>
@@ -114,13 +117,7 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
           <ol class="lines">
             {songs.map((song, i) => (
               <li key={song.id}>
-                <a class="line" {...page.link(song.page)}>
-                  <Plate page={page} song={song} n={i + 1} />
-                  <span>
-                    <SongLine facts={song.facts} />
-                    {mixed && (both.has(song.row) || !theirs.has(song.row)) && <span class="why">{both.has(song.row) ? "In both" : "From your likes"}</span>}
-                  </span>
-                </a>
+                <SongRow page={page} song={song} n={i + 1} why={!mixed ? undefined : both.has(song.row) ? "In both" : theirs.has(song.row) ? undefined : "From your likes"} />
               </li>
             ))}
           </ol>

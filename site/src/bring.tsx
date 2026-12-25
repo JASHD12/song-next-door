@@ -7,6 +7,8 @@ import type { Library } from "./library.ts";
 import { MOST, type Own, saved } from "./mine.ts";
 import { listName } from "./add-to-list.tsx";
 import type { Page, Shown } from "./page.ts";
+import { SongArt } from "./art.tsx";
+import { Head } from "./pieces.tsx";
 import { SongLine } from "./song.tsx";
 import { useStay } from "./stay.ts";
 
@@ -39,11 +41,10 @@ export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }
 
   return (
     <section class="list bring" aria-labelledby="title">
-      <div class="board">
-        <h1 id="title" tabIndex={-1}>Bring your songs</h1>
+      <Head title="Bring your songs" colour={2}>
         <p>Paste a list from another app, or open a file. You get the songs that we have as a list of your own.</p>
         <p>Your text stays on this device. It is never sent.</p>
-      </div>
+      </Head>
       {step.at === "asking" && <Ask text={text} says={step.says} look={look} fail={(says) => go({ at: "asking", says })} />}
       {step.at === "looking" && <p class="notice" role="status">Looking for {count(step.songs)}…</p>}
       {step.at === "found" && <Result page={page} own={own} name={step.name} found={step.found} cut={step.cut} again={() => { place.current = { at: "paste" }; go({ at: "asking", says: "" }); }} />}
@@ -166,7 +167,7 @@ const In = ({ songs }: { songs: Shown[] }) => useMemo(() => (
   <section aria-labelledby="in">
     <h2 id="in">In your new list</h2>
     <ol class="lines">
-      {songs.map((song, i) => <li key={song.id}><span class="line"><span class={`number wall c${song.colour}`} aria-hidden="true">{i + 1}</span> <SongLine facts={song.facts} /></span></li>)}
+      {songs.map((song, i) => <li key={song.id}><span class="line"><span class="place" aria-hidden="true">{i + 1}</span> <SongArt song={song} /> <SongLine facts={song.facts} /></span></li>)}
     </ol>
   </section>
 ), [songs]);
