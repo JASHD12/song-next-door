@@ -5,12 +5,11 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Art, letterOf } from "./art.tsx";
 import { filmList, singerList } from "./address.ts";
 import type { Library } from "./library.ts";
+import { empty, nextDoor } from "./nearby.tsx";
 import type { Page } from "./page.ts";
 import { related, seedsOf, type Whose } from "./related.ts";
 import { Shelf } from "./shelf.tsx";
 
-/** So many tiles have their room before we know them. Hardly any singer or film has fewer */
-const HOUSES = [0, 1, 2, 3, 4, 5, 6, 7];
 /** So far below the window is near enough, in pixels */
 const NEAR = 600;
 /** After so many milliseconds what the songs themselves say has to do */
@@ -39,10 +38,9 @@ export function Related({ page, lib, what }: { page: Page; lib: Library; what: W
 
   if (found?.length === 0) return null;
   const singer = "singer" in what;
-  const title = singer ? "Singers next door" : lib.file.films[lib.shop.song(seeds[0] ?? 0).film]?.[1] === 1 ? "Films next door" : "Films and albums next door";
   return (
     <div class="nearby" ref={place}>
-      <Shelf id="nearby" title={title} kind="kin">
+      <Shelf id="nearby" title={nextDoor(lib, what)} kind="kin">
         {found?.map(({ name, of, songs, because, colour, year, id }) => (
           <li key={name}>
             <a {...page.link(singer ? singerList(name) : filmList(name, of))}>
@@ -52,7 +50,7 @@ export function Related({ page, lib, what }: { page: Page; lib: Library; what: W
                 <span class="many">{songs === 1 ? "1 song" : `${songs} songs`}</span></span>
             </a>
           </li>
-        )) ?? HOUSES.map((n) => <li key={n} class="empty" aria-hidden="true">{n === 0 && near && "Looking next door…"}</li>)}
+        )) ?? empty(near)}
       </Shelf>
     </div>
   );

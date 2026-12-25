@@ -1,0 +1,11 @@
+/* "Take my songs along": the code and the link, side by side where there is room. Comes with along-page.tsx, after style.css */
+.two-ways { display: grid; gap: 1.5rem; max-width: 60rem; padding: 1rem var(--pad) 2rem; }
+.two-ways section { min-width: 0; }
+.two-ways h2 { padding: 0; }
+.two-ways p { margin: .35rem 0 .75rem; }
+.two-ways .steps { margin-bottom: 1rem; }
+.two-ways input { display: block; width: 100%; height: 2.75rem; }
+.qr { display: block; width: 100%; max-width: 24rem; border-radius: var(--r); }
+@media (min-width: 44rem) {
+  .two-ways { grid-template-columns: 1fr 1fr; }
+}

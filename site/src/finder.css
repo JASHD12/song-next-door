@@ -1,0 +1,29 @@
+/* Song finder and ten for today. Comes with finder.tsx and today.tsx, after style.css */
+.ask-for { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem .75rem; padding: .5rem var(--pad) 0; }
+.ask-for .whole { grid-column: 1 / -1; }
+.ask-for .usual { padding: 0; }
+.ask-for select { margin-bottom: 0; }
+.ask-for .within { margin: 0; }
+.ask-for :is(.within input, .steps) { margin-top: .25rem; }
+.ask-for .button { min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; }
+.quiet { color: var(--quiet); font-size: .9rem; font-weight: 400; }
+.steps + .quiet { margin-top: .4rem; }
+.ask-for .had { gap: .5rem; }
+.ask-for :is([aria-pressed="true"], .had) { background: var(--ink); color: var(--page); }
+/* No song fits: the way out stands where "Surprise me" was, so it is in sight on every phone */
+.onward.shut { flex-wrap: wrap; }
+.shut p { flex-basis: 100%; }
+.shut .ahead { flex: 1; }
+.trouble { flex-basis: 100%; padding: 0 var(--pad) .6rem; font-weight: 600; }
+@media (min-width: 44rem) {
+  .ask-for { grid-template-columns: repeat(4, 1fr); }
+  .ask-for .usual { grid-column: auto; }
+  .ask-for .check { width: fit-content; }
+  .shut .ahead { flex: none; }
+}
+@media (min-width: 72rem) {
+  .ask-for .whole:nth-child(4) { grid-column: 4; grid-row: 1; }
+}
+@media (max-width: 19.99rem) {
+  .ask-for { grid-template-columns: minmax(0, 1fr); }
+}
