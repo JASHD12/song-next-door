@@ -234,7 +234,7 @@ module.exports = async (kit) => {
     await search(page).pressSequentially("t");
     assert.equal(await before(page).count(), 0);
     await search(page).fill("");
-    await tap(before(page).getByRole("button", { name: /Tum Hi Ho/ }));
+    await tap(before(page).getByRole("button", { name: /^Tum Hi Ho/ }));
     await shows(page, "Tum Hi Ho");
   }, { sites: [PLAIN, FULL] });
 

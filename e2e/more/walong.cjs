@@ -192,7 +192,7 @@ module.exports = async (kit) => {
       await looks({ page: other, size: v.size }, "a broken link");
       // Its # became %23 on its way: it works all the same.
       await other.goto(link.replace("#", "%23"));
-      await button(other, ADD).waitFor();
+      await button(other, KEEP).waitFor();
       assert.equal(await other.evaluate(() => location.href), `${base}/?my=along`);
       const text = "20";
       const sum = [...text].reduce((left, sign) => left * 36 + parseInt(sign, 36), 0).toString(36).toUpperCase().padStart(5, "0");
@@ -249,7 +249,7 @@ module.exports = async (kit) => {
     assert.equal(await page.evaluate(() => window.copied), link);
     await second(v, null, async ({ page: other }) => {
       await other.goto(link);
-      await button(other, ADD).waitFor();
+      await button(other, KEEP).waitFor();
       for (const letters of ["", "200%"]) {
         for (const one of [page, other]) {
           await one.setViewportSize({ width: 320, height: 640 });
