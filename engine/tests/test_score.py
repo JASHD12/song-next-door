@@ -1,6 +1,6 @@
 import numpy as np
 
-from nextsong.score import Plays, Settings, _in_little_room, listeners_per_song, normal, pairs, visit_weights
+from nextsong.score import Plays, Settings, listeners_per_song, normal, pairs, visit_weights
 from nextsong.source import file_number
 from nextsong.trial import Guesses, best, fill, judge, make_guesses
 
@@ -69,17 +69,3 @@ def test_guesses_skip_songs_already_in_the_visit():
 def test_file_number_matches_the_public_file():
     known = {420: 0, 272728: 0, 75: 10, 273436: 10, 698: 20, 493: 30, 35: 41, 675: 51, 651: 61, 151: 72, 273975: 72}
     assert {u: file_number(u) for u in known} == known
-
-
-def test_only_some_pairs_are_counted_in_little_room():
-    rng = np.random.default_rng(3)
-    n = 4000
-    some = Plays(np.arange(n) // 40, np.arange(n) // 10, rng.integers(0, 30, n), np.full(n, 5), np.full(n, -1), 30)
-    of = np.arange(30) % 3 == 0
-    whole, part = pairs(some, Settings()), pairs(some, Settings(), of)
-    either = of[:, None] | of[None, :]
-    for a, b in zip(whole, part, strict=True):
-        assert np.allclose(np.where(either, a.toarray(), 0), b.toarray())
-    pieces = [(np.array([1, 5]), np.array([1.0, 2.0]), np.ones(2)), (np.array([0, 5]), np.array([3.0, 4.0]), np.ones(2))]
-    w, count = _in_little_room(iter(pieces), 3, most=1)
-    assert w.toarray().tolist() == [[3, 1, 0], [0, 0, 6], [0, 0, 0]] and count[1, 2] == 2

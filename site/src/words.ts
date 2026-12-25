@@ -1,6 +1,6 @@
 // What the page says about a song, and why it is on a card.
 import type { Library } from "./library.ts";
-import { type Card, FANS, FILM, PLAYED, POPULAR, SINGER, WORLD } from "./rank.ts";
+import { type Card, FANS, FILM, PLAYED, POPULAR, SINGER } from "./rank.ts";
 
 export interface Facts {
   title: string;
@@ -89,7 +89,6 @@ export function reasonText(lib: Library, card: Card): string {
     if (card.reason === FANS && theirs && mine) return `Fans of ${theirs} also play ${mine}`;
   }
   const language = languageName(lib, here.language);
-  if (card.reason === POPULAR && here.language === WORLD) return "Popular international song";
   if (card.reason === POPULAR) return language ? `Popular in ${language}` : "Popular";
   return "You might like this";
 }

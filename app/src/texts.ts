@@ -49,7 +49,7 @@ export const HOME = {
   next: "Your next songs",
   nextAfter: (title: string) => `Next after ${title}`,
   examples: "Try one of these",
-  best: (language: string) => (language === "International" ? "Best known international songs" : `Best known in ${language}`),
+  best: (language: string) => `Best known in ${language}`,
   allOf: (language: string) => `All ${language} songs`,
   chart: "Lately on Apple's India chart",
   selfCheck: "Self-check",
@@ -337,25 +337,24 @@ export const SETTINGS = {
 } as const;
 
 export const ABOUT = {
-  what: "Pick a song you love, Indian or international. The app shows five that go with it, each with its reason.",
+  what: "Pick an Indian song you love. The app shows five that go with it, each with its reason.",
   /** With clips switched on, and without */
   clip: "Hear a short clip, then open the full song in the music app you already use.",
   noClip: "Open the full song in the music app you already use.",
   free: "It is free, without login or adverts. Every song is a painted house, and songs from the same film have the same colour.",
   songs: "Where the songs come from",
-  known: "The app knows 14,634 songs: the 12,000 Indian songs best known among the members of ListenBrainz who play a lot of them, 634 more in languages that had few, and 2,000 international songs that the same people play. Titles, films and years come from open data and from Apple. Many songs are still missing.",
+  known: "The app knows 12,634 songs: the 12,000 best known among the members of ListenBrainz, and 634 more in languages that had few. Titles, films and years come from open data and from Apple. Many songs are still missing.",
   /** Only if our website has an address */
   chart: "New songs of Apple's India chart come along every day.",
   /** Only while the player is on */
   artists: "Full songs play here only if everybody who owns them has agreed in writing.",
   picks: "How we find the next one",
-  learned: "We learned from 6.6 million plays of Indian songs and 15.9 million of international ones, by 2,382 members of ListenBrainz, who share their listening publicly. Two songs are close when many different people play them within five songs of each other.",
+  learned: "We learned from 6.6 million plays by 2,382 members of ListenBrainz, who share their listening publicly. Two songs are close when many different people play them within five songs of each other.",
   clues: "For songs with few listeners, the same film, singers and language help.",
   visit: "The last five songs you opened or liked count, the newest most. After a skip, that singer and film come up less.",
-  sides: "After an Indian song come only Indian songs. After an international song come mostly international ones.",
   chance: "One of the five is a well-known song in the same language, drawn by chance. We compare our own picks with it.",
   offline: "Without a connection, your phone finds songs by itself: from the same film, by the same singer, or popular in the same language.",
-  tested: "We tested it with Indian songs, on 262 people it had never seen. In about 1 of 8 cases, the song they really played next was among our five. With five popular songs by the same singer it was 1 of 20. International songs had a test of their own: there our picks were ahead of the same artist too, but by less. This shows what people play, not if they like our picks.",
+  tested: "We tested it on 262 people it had never seen. In about 1 of 8 cases, the song they really played next was among our five. With five popular songs by the same singer it was 1 of 20. This shows what people play, not if they like our picks.",
   weaker: "Hindi, Punjabi and Tamil songs are strong. Other languages have fewer listeners, so their picks are weaker.",
   thanks: "Thanks to",
   data: "ListenBrainz and MusicBrainz by the MetaBrainz Foundation, and Wikidata, for open data",
@@ -387,7 +386,7 @@ export const CLIPS = {
   askEachTime: "Ask me each time",
   // Section 7.5 of HANDOVER-APP.md, word for word. A test compares them
   question: "May the app tell us which picks you like?",
-  why: "If you say yes, it sends us the song when you like or skip a pick, play its clip or open it. We learn if our picks are good. We cannot tell who you are, and we delete it after 180 days.",
+  why: "If you say yes, it sends us the song when you like or skip a pick, play its clip or open it. We learn if our picks are good. We cannot tell who you are, and we delete it after 180 days. It also asks us for new songs in the languages you chose.",
   yes: "Yes, send it",
   no: "No, keep it on my phone",
   // The phone could not write the answer down. A no counts all the same until the app is closed

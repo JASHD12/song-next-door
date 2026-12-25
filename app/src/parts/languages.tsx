@@ -10,9 +10,6 @@ export const OWN_NAMES: Record<string, string> = {
   hi: "हिन्दी", ta: "தமிழ்", pa: "ਪੰਜਾਬੀ", te: "తెలుగు", ml: "മലയാളം", ur: "اردو", bn: "বাংলা", hr: "हरियाणवी", kn: "ಕನ್ನಡ", mr: "मराठी", gu: "ગુજરાતી", or: "ଓଡ଼ିଆ", as: "অসমীয়া", bh: "भोजपुरी", ra: "राजस्थानी",
 };
 
-/** For a name without letters of its own: "International" is too long for a house in the usual size, and may not break */
-export const ALONE = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 };
-
 /** The codes that the listener has chosen, the first choice first. The setting `languages` holds them with commas between them: "hi,ta" */
 export function chosenLanguages(store: Pick<Store, "setting">): string[] {
   const codes = new Set((store.setting("languages") ?? "").split(","));
@@ -42,7 +39,7 @@ export function Languages({ value, onChange }: { value: string[]; onChange: (cod
             style={({ pressed }) => [styles.house, { flexBasis: least, backgroundColor: ground, opacity: pressed ? 0.8 : 1 }]}
           >
             <View style={styles.tick}>{on && <Icon name="check" size={20} colour={paint} />}</View>
-            <Text maxFontSizeMultiplier={2} {...(own ? {} : ALONE)} style={[styles.own, !own && styles.alone, { color: paint }]}>{own ?? name}</Text>
+            <Text maxFontSizeMultiplier={2} style={[styles.own, { color: paint }]}>{own ?? name}</Text>
             {own && <Text maxFontSizeMultiplier={2} style={[styles.name, { color: paint }]}>{name}</Text>}
           </Pressable>
         );
@@ -59,5 +56,4 @@ const styles = StyleSheet.create({
   /** With the phone's largest letters, Hindi, Tamil and Punjabi stand out of their line. Android would cut them off there */
   own: { fontSize: 20, lineHeight: 30, fontWeight: "700", overflow: "visible" },
   name: { fontSize: 14, lineHeight: 19 },
-  alone: { fontSize: 14 },
 });

@@ -26,11 +26,12 @@ export function SongPage() {
   const what = asked({ pathname: `/song/${first(params.id)}`, search: "" });
   const id = what && "song" in what && Number.isSafeInteger(what.song) ? what.song : 0;
   // Without a word about where it was opened, it was a link
-  return id ? <Song key={id} id={id} from={WAYS.find((way) => way === first(params.from)) ?? "link"} /> : <Gone />;
+  return id ? <Song key={id} id={id} chart={first(params.chart)} from={WAYS.find((way) => way === first(params.from)) ?? "link"} /> : <Gone />;
 }
 
-function Song({ id, from }: { id: number; from: From }) {
-  const { row, song, late } = useSong(`a:${id}`);
+/** chart: the language whose chart has the song, if a link says so */
+function Song({ id, chart, from }: { id: number; chart: string; from: From }) {
+  const { row, song, late } = useSong(`a:${id}`, chart);
   // An old link can have a number that was wrong. Then the song has another one now, and Apple is asked about that
   if (song) return <Known id={Number(song.key.slice(2))} song={song} row={row} late={late} from={from} />;
   return song === null && !late ? <Gone /> : <Looking quiet={song === undefined} />;

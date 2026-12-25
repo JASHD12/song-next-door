@@ -41,6 +41,7 @@ export const PRIVACY: Part[] = [
         "a random number, new at every start of the app and with every new visit",
       ],
       "This shows us if our picks are good. We cannot tell who you are. It lies in our own database at Cloudflare. We give it to nobody, and we delete it after 180 days.",
+      "With a yes, the app also asks our website for Apple's charts of the languages that you chose. So our website hears these languages. We do not store them.",
       "You can change your answer in Settings at any time. After a no, nothing more is sent.",
     ],
   },
@@ -49,9 +50,10 @@ export const PRIVACY: Part[] = [
     text: [
       "Whoever sends something to your phone sees its internet address. For this app, these are two:",
       [
-        "Our own website. From there come new song lists, the next songs, new songs of Apple's India chart, and the word if clips are switched on. Cloudflare runs it. It sees which files the app asks for, and uses your internet address to deliver them and to stop abuse. We do not store it.",
+        "Our own website. From there come new song lists, the next songs, new songs of Apple's charts for India, and the word if clips are switched on. Cloudflare runs it. It sees which files the app asks for, and uses your internet address to deliver them and to stop abuse. We do not store it.",
         "Apple, but only while clips are switched on and the page of a song is open. The app then asks Apple for the clips and covers of that song and of the songs on its cards, so Apple sees which songs these are. The app saves no clip and no cover on your phone.",
       ],
+      "If a link names Apple's chart of a language, the app asks our website for that chart, but not for the song. This is so without a yes too, because you opened the link.",
       "Everything that the app loads or sends travels encrypted.",
       "When you open a full song in another app or on a web page, it learns which song you want. Then its own rules apply.",
     ],

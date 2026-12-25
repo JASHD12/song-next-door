@@ -16,7 +16,7 @@ Prepared 23 December 2026, brought up to date on 24 December 2026, when website 
 
 ## 1. The job
 
-Build a free website for people who like Indian songs, and the international ones that they play too. A visitor picks a song. The site shows the song that people often play next, and four more, each with a short reason. They tap to hear a 30-second clip from Apple, play the full song in YouTube's player on the page, or open it in the app they already use. The next song can start by itself. Likes and playlists stay on their own device. No login, no adverts of ours, no payment.
+Build a free website for people who like Indian songs. A visitor picks a song. The site shows the song that people often play next, and four more, each with a short reason. They tap to hear a 30-second clip from Apple, play the full song in YouTube's player on the page, or open it in the app they already use. The next song can start by itself. Likes and playlists stay on their own device. No login, no adverts of ours, no payment.
 
 **What matters most, in this order**
 1. The picks and reasons are true. We show only what we measured.
@@ -92,7 +92,6 @@ Build a free website for people who like Indian songs, and the international one
 3. A phone app is allowed. It plays in full only songs whose owners have agreed in writing, and it has no YouTube player. Its plan is `HANDOVER-APP.md`.
 4. Likes, lists and a memory of the listener's taste are allowed, but only on their own phone. Nothing is kept there before they say yes, it is never sent to us, and one tap deletes it. There is one store for all of it: `site/src/mine.ts`.
 5. A language model may label the 12,000 songs once with moods and occasions, for ₹3,000 at most and only with the owner's own key. People check 200 songs first. It writes no text for the site.
-6. International songs belong on the site: the best known ones among our listeners, if they pass their own test and take nothing from the picks of Indian songs (`docs/RESULTS.md`, "International songs"). "Forever" by HUGEL and Diplo is there because the owner asked for it.
 
 **Not confirmed by the owner yet:** how points 1 and 2 fit together. That day the owner approved "no own player" in the plan for ML, and YouTube's player on the page in the plan for full songs. We read "own player" as one that streams songs itself. Then both hold.
 
@@ -131,7 +130,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/src/settings.ts` | Name, switches, example songs, contact | Add to it, keep the names |
 | `site/.env.without-clips`, `.env.without-full-songs` | The switches of the owner's two emergency builds (section 9) | Built |
 | `site/.env.pages`, `site/src/folder.ts`, `test-copy.css`, `tools/test-copy.ts` | The test copy for GitHub Pages (section 9): its switches and its folder, which is named only there; the one place that adds the folder to an address and takes it away; what its files need | Built. **Every address that goes to the browser past `page.link()` needs `placed()`,** or it leads out of the folder. Not in `address.ts`, which the app uses |
-| `site/index.html`, `site/src/draw.tsx`, `tools/song-pages.ts` | The empty page, and the build step that draws the start page and 14,634 song pages with the same code as the browser. About 6 seconds. It gets the switches from `vite.config.ts`, because it reads no `.env` file | Built. Browser test 3d compares what the build drew with what the script begins with |
+| `site/index.html`, `site/src/draw.tsx`, `tools/song-pages.ts` | The empty page, and the build step that draws the start page and 12,634 song pages with the same code as the browser. About 6 seconds. It gets the switches from `vite.config.ts`, because it reads no `.env` file | Built. Browser test 3d compares what the build drew with what the script begins with |
 | `site/src/page.ts`, `memory.ts`, `files.ts`, `events.ts` | What is on the page and what a tap does; the visit; loading; telling the server about taps | Built |
 | `site/src/kept.ts`, `stay.ts`, `place.ts` | The reading position: when a part goes by itself, when a tap changes its own list, and when the visitor comes back to a page | Built |
 | `site/src/address.ts`, `lists.ts`, `lost.ts`, `find-names.ts` | All addresses; the lists; the way from an old address of a song to today's, and from a shared list with `%23` to its `#`; films and singers in the search. `DAYS` in `lists.ts` must equal `KEEP_SONGS` in `worker/src/chart.ts` | Built |
@@ -155,6 +154,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/about.html`, `privacy.html`, `app-privacy.html`, `terms.html`, `404.html`, `tools/pages.ts` | The plain pages. The build puts in head, foot, contact and address, and the parts about clips and full songs only when these are switched on | Built |
 | `tools/app-privacy-copy.ts` | The app's privacy text. A copy of `app/src/privacy-text.ts` | Never edit. After a change there: `cp app/src/privacy-text.ts tools/app-privacy-copy.ts` |
 | `tools/app-files.ts`, `video-list.ts` | What the site tells the app (section 5); keeps a list of videos off the site that may not be used | Built |
+| `site/public/asked.js` | Keeps the start page out of sight while its address asks for another page (7.3) | Built |
 | `site/public/icon.svg`, `icon-192.png`, `icon-512.png`, `touch-icon.png`, `sharing.png`, `manifest.webmanifest` | The sign of the site, the sharing picture, and what a phone needs for its home screen. `node tools/pictures.cjs` draws the PNG files again | Built |
 | `site/public/_headers` | Security and caching | Final, unless a browser test shows a fault |
 | `site/public/apple-music-badge.svg` | Apple's own badge file | Never change or redraw it |
@@ -192,7 +192,7 @@ To see full songs without a Google key, write a small `site/public/data/videos.j
 `site/src/types.ts` has the exact types.
 
 - **`/data/version.json`** → `{"version": "…"}`. Browsers keep it for five minutes. Everything else sits under `/data/<version>/` and never changes, so a page never mixes two versions. The engine keeps the version before the newest one for visitors who still have it open.
-- **`/data/<version>/songs.json`** (1,055 KB, 435 KB compressed): 14,634 songs, 7,732 films and albums, 5,729 singers. The first 12,000 are the best known Indian ones; the 634 behind them belong to languages that have few; the last 2,000 are the international ones, best known first. Those have `"wo"` ("International") in the place of the language, although it is none. `clues` holds the learned factors for chart songs, in thousandths. Films and singers are lists; each song points to places in them. Year 0 means unknown. Language `""` means "Other".
+- **`/data/<version>/songs.json`** (910 KB, 378 KB compressed): 12,634 songs, 6,707 films and albums, 4,803 singers. The first 12,000 are the best known; the 634 behind them belong to languages that have few. `clues` holds the learned factors for chart songs, in thousandths. Films and singers are lists; each song points to places in them. Year 0 means unknown. Language `""` means "Other".
   - **`moved`**, `[[old number, number now, old title if it changed], …]`: 142 songs had a wrong Apple number until 24 December 2026, and links, likes, lists and saved files may still hold it. `Shop.rowOf` (`rank.ts`) finds a song by both numbers, `mine.ts` reads the visitor's record and files through this list (`moved.ts`), the app does the same (`HANDOVER-APP.md`, 6.2), and `tools/song-pages.ts` writes the song's page at its old address too. An old number is another real song at Apple, so never show Apple's answer to one, and leave it out of the charts.
   - **Numbers from 900001 to 999999 are ours:** 15 songs that Apple does not have in India, or only as another recording. Nobody asks Apple about them (`ownNumber` in `apple.ts`), so they show no cover, clip or badge.
 - **`/data/<version>/next/<n>.json`** (about 25 KB compressed), where n is the Apple song number modulo 256: the 100 best next songs of each song, as `[row, score, reason]`.
@@ -208,7 +208,7 @@ To see full songs without a Google key, write a small `site/public/data/videos.j
 | `keys` | If letter keys are on |
 
   A song is `{id, title, singer, at}`, and `chart` when it came with the chart of a language, with title and singer as text, so it can be shown before `songs.json` is there. Every tab reads the record before it writes, and follows the browser's `storage` event. "Save a copy" writes the same as `song-next-door-<date>.json`. Bringing it back only adds.
-- **The link of a shared list** is `/list#<code>` (`list-link.ts`). What stands behind the `#` never reaches a server. Some programs write it as `%23`: then our server gets the whole path and answers "Page not found", and that page repairs the address in the browser (`mended` in `address.ts`, `lost.ts`). We do not store it, and the Privacy page says so. The code has only letters and digits: `a` for this way of writing, the length of the name, name and Apple song numbers in groups of six, a check sum of four. A link holds the first 200 songs, about 1,300 letters. **Old links must open forever.** A new way of writing gets a new first letter.
+- **The link of a shared list** is `/list#<code>` (`list-link.ts`). What stands behind the `#` never reaches a server. Some programs write it as `%23`: then our server gets the whole path and answers "Page not found", and that page repairs the address in the browser (`mended` in `address.ts`, `lost.ts`). We do not store it, and the Privacy page says so. The code has only letters and digits: `a` for this way of writing, the length of the name, name and Apple song numbers in groups of six, a check sum of four. A link holds the first 200 songs, about 1,300 letters. **Old links must open forever.** A new way of writing gets a new first letter. If songs are from Apple's chart of a language, the code begins with `b` instead of `a` and names those languages too.
 - **`/app.json`** → `{"clips": {"android": false, "ios": false}, "oldest": {"android": 1, "ios": 1}}`: if the app may offer clips, and the oldest build that still counts. It comes from `APP_CLIPS` and `APP_OLDEST` in `settings.ts`. Browsers keep it for five minutes.
 - **`/.well-known/assetlinks.json`** and **`apple-app-site-association`** let the app open `/song/…` and `/list`. The build writes them only when `APP_FINGERPRINTS` or `APP_TEAM` in `settings.ts` is filled in. Both are empty today. Variables that begin with `VITE_APP_` replace these settings, only for tries. The launch check refuses while one is set.
 
@@ -236,19 +236,16 @@ five(lib.shop, visit, skipped, shown, Math.random()); // the five cards
 **Add the chart songs in pieces of 20,** each song once, with a short rest after each piece, as for `openLibrary`. All 200 at once would block a cheap phone for about half a second. The result is the same.
 
 **How it picks,** so that you can explain it on the About page:
-- It learned from 6.6 million plays of Indian songs and 15.9 million of international ones, by 2,382 members of [ListenBrainz](https://listenbrainz.org), who share their listening history publicly.
+- It learned from 6.6 million plays by 2,382 members of [ListenBrainz](https://listenbrainz.org), who share their listening history publicly.
 - Two songs are close if many different people play them within five songs of each other. One person counts at most twice for a pair.
 - Songs from the chart have no plays yet. Their picks start from film, singers and language; then a small learned table raises songs in the same language and from about the same years (`engine/nextsong/chart.py`).
 - Clues from the song itself fill the gaps: same film, shared singers, same language. The fewer listeners a song has, the more the clues count.
 - "Often played with" is only said when at least three different listeners did it, and "Fans of … also play …" only when at least five play both.
 - The last five songs of the visit count, the newest most.
 - The engine never picks more than two songs from one film or two by one main singer in one set. Two versions of the same song never appear together.
-- **International songs** (`WORLD` in `rank.ts`) never follow an Indian one, not even as a clue or a song drawn by chance. After an international song mostly international ones come. Of the last songs only those on the same side as the newest count (`counting`). So nothing changes for somebody who listens to Indian songs. A song of Apple's chart is international if we know one of its singers from international songs and none from Indian ones (`incoming.ts`).
 - Of the five cards, the first three are the engine's best. The fourth is a chart song in the same language, or the engine's fourth. The last is one of the 50 best-known songs in that language, drawn at random: a fair comparison for the engine.
 
 `docs/RESULTS.md` has the test and the numbers.
-
-**International songs again.** `python -m nextsong world` makes them from the public listening files in `raw/` and Apple's search (about 50 minutes, up to 5.6 GB of memory; a stopped run goes on where it was), puts them behind the songs that are there and stops if any list of an Indian song would change. It takes a version without them. `world_titles.tsv` mends titles and leaves songs out, `world_names.tsv` holds new names of artists, `world_numbers.tsv` and `world_years.tsv` Apple's numbers and the years chosen by hand, `world_asked.tsv` the songs that somebody asked for. Apple's number, year and album only go on the page, never into the learning.
 
 **Wrong songs.** Matching by title and singer alone once took a lofi version called "Maahi" for "Mahiya". `Matcher.find` in `engine/nextsong/apple.py` is stricter now, and what was wrong stands in `engine/nextsong/corrections.tsv`, one line per song with the reason.
 - To mend another song: find the right number at Apple by hand (same recording: title, singers, film, length), add a line, run `python -m nextsong correct` in `engine/`, then `npm run data` in `app/`, and name the new version in `tools/engines.ts`. No song changes its row, and its list of next songs stays, because it comes from people who played the real song. A line that is online stays in the file forever, for old links.
@@ -305,7 +302,8 @@ The page keeps four things in memory: the song on screen, `visit`, `skipped` and
 - Nothing on the page moves by itself. Only a tap on "Five more", which stands below the cards, takes the page up to the first new card.
 - **Taps on the song on screen itself** (Like, clip, badge, other apps, share) are never sent to the server.
 - **Addresses:** a song is at `/song/<its title>-<Apple song number>`, for example `/song/tum-hi-ho-1073359419`. Only the number counts: an old title in the address leads to the right page (`lost.ts` on the "not found" page). Links of the first kind, `/?song=<number>`, keep working and turn into the new address. Chart songs have no page of their own and keep that kind. Lists are at `/?language=Tamil`, `/?best=hi-1990`, `/?chart=india`, `/?find=<text>`, `/?singer=<name>` and `/?film=<name>&of=<number of one of its songs>`, because 275 film names belong to more than one film. Own pages are at `/?my=` with `songs`, `likes`, `lately`, `numbers`, `taste`, `bring`, `mix-<n>` or `list-<n>`, a shared list at `/list#…`. `address.ts` has them all. Picking a song or a list adds a step to the browser's history. Back and Forward do not.
-- **A song from the chart of a language** has the link `/?song=<number>&chart=kn`. Then wait for that chart instead of `/api/new`. Kept songs remember this language, so that they stay a link before the chart is loaded. Never load a chart because of what the visitor keeps: rule 6.
+- **A song from the chart of a language** has the link `/?song=<number>&chart=kn`. Then wait for that chart instead of `/api/new`. Kept songs remember this language, so that they stay a link before the chart is loaded. Never load a chart because of what the visitor keeps: rule 6. A shared list is different: its link names the languages, and only if a song in it is missing here does the page ask for those charts, by language and never by song (`shared-list.tsx`).
+- **Whatever stands behind the `?`** has the file of the start page. `site/public/asked.js`, which only that file loads, keeps all but the name of the site out of sight until our script has drawn the right page. If the script cannot come, the start page shows. A new word in `asked()` belongs there too; a unit test compares some, not new ones.
 - **A number that `songs.json` does not have** may be a chart song: wait for `/api/new`, three seconds at most. If it is still unknown, show the start view with "We don't have this song any more." The address stays, so that a reload can still find a chart song later.
 - **"Share"** uses the phone's own share window (`navigator.share`). Without one, it copies the link and says "Link copied".
 - **The page title** is "<song title> | Song Next Door". Lists put their own title there. A shared link of a song shows "<song title> by <main singer>" and "Songs next door:" with the three best picks; other pages show the site's name and line. The picture is always the same one, made for the site, never a song cover. That picture needs the site's full address, `ADDRESS` in `settings.ts`. The owner knows it only after the first deploy. While it is empty, leave the picture out.
@@ -558,7 +556,6 @@ Put the sums in one function without network or files, and test it with made-up 
 | Bhojpuri and Gujarati on the start view, and the 634 songs added for thin languages | People who know the songs |
 | The list of videos after 30 days without a deploy (7.11): a deploy every month, or our server hands the list out and stops by itself | The owner's choice |
 | The open steps of `docs/ML-PLAN.md`. Step 4 there can begin: likes are there now | Its own gates |
-| Songs from the charts by language in a list that somebody shares (`docs/NOTES.md`) | Nobody |
 | Known small faults, at the top of `docs/NOTES.md` | Nobody |
 
 One step at a time. After each: run `npm run check`, commit locally, and write the owner three lines: what works now, what you did not check, what comes next. If nobody reads along, collect them in `docs/NOTES.md`.
@@ -640,7 +637,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 35, 35c to 35i, 35k | Likes: the question, a reload, taking back (35), no answer (35c), two tabs (35d), no store (35e) and a full one (35i), the keyboard and axe (35f), the question beside dock and panels (35g), a song heard to its end is lately played (35h), Privacy read before the answer (35k) |
 | 35b, 35bb to 35bg | The page "Your songs", a copy as a file, deleting everything |
 | 36 to 36e | Own lists: make, rename, sort, delete, 500 songs, playing in order |
-| 37 to 37h | A shared list opens in the same order, its name is only text, and neither our server nor YouTube hears of it. Keeping, mixing, broken links, late chart songs, the drawn page, a link with `%23` |
+| 37 to 37i | A shared list opens in the same order, its name is only text, and neither our server nor YouTube hears of it. Keeping, mixing, broken links, late chart songs, the drawn page, a link with `%23`, songs from the chart of a language (37i) |
 | 38 to 38g | Decades and the chart |
 | 39 to 39e | "Play all", "Shuffle" and the queue of a list |
 | 40 to 40e | Mixes |
@@ -664,9 +661,8 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 58 to 58e | The test copy for GitHub Pages, from a file server that answers as GitHub does: a walk through it (58), all kinds of addresses (58b), a shared list (58c), what the plain pages say (58d), all its files (58e, once). They fail if anything leaves the folder or is sent |
 | 59 to 59e | One usual app for "Full song": chosen, changed and taken back (59), kept or not (59b), keyboard, middle click and large letters (59c), with full songs (59d), without clips (59e). No test opens the real app: the link leads to a page of ours at the last moment |
 | 60 to 60c | Songs whose Apple number was corrected: old addresses (60), likes and lists (60b), shared lists (60c) |
-| 64, 64b | International songs: the tile, its list and a decade (64), "Forever" is found and followed by mostly international songs (64b) |
 
-With a letter: 2b lists of languages and Back, 2c lists of films and singers, 2d "Your songs" in the head of every page, 3b a song page before the songs are loaded, 3c the same when loading fails, 3d what the build drew equals what the script begins with, 4b "Share", 11b nothing moves when Apple answers, 11c covers when Apple drops the sharper ones, 16b an address without https, 17b our own server down, 17c a search before the chart songs have come, 17d the chart of the language on screen, 17e a kept song from such a chart, 18b About, Privacy and Terms.
+With a letter: 2b lists of languages and Back, 2c lists of films and singers, 2d "Your songs" in the head of every page, 3b a song page before the songs are loaded, 3c the same when loading fails, 3d what the build drew equals what the script begins with, 4b "Share", 4c no start page for a moment at an address that asks for something else, 11b nothing moves when Apple answers, 11c covers when Apple drops the sharper ones, 16b an address without https, 17b our own server down, 17c a search before the chart songs have come, 17d the chart of the language on screen, 17e a kept song from such a chart, 18b About, Privacy and Terms.
 
 Every test also fails on any call to an unknown address, any error in the console and any sideways scrolling. Keep it that way.
 

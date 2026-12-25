@@ -26,7 +26,7 @@ export function SharedPage() {
   const link = String(text ?? "");
   const list = useMemo(() => readLink(link), [link]);
   // Another link can come while this page is open. Then it is another list, with nothing kept yet
-  if (list) return <TheList key={link} name={list.name || SHARE.nameless} ids={list.songs.map(({ id }) => id)} />;
+  if (list) return <TheList key={link} name={list.name || SHARE.nameless} ids={list.songs.map(({ id }) => id)} charts={list.charts ?? []} />;
   return <Screen title={SHARE.broken} back><WayOn text={SHARE.askAgain} /></Screen>;
 }
 
@@ -38,7 +38,7 @@ const WayOn = ({ text }: { text: string }) => (
   </View>
 );
 
-function TheList({ name, ids }: { name: string; ids: number[] }) {
+function TheList({ name, ids, charts }: { name: string; ids: number[]; charts: string[] }) {
   const { songs, store } = useApp();
   useWatch(songs);
   const { lib } = songs;
@@ -55,7 +55,7 @@ function TheList({ name, ids }: { name: string; ids: number[] }) {
     let gone = false;
     const there = (id: number) => songs.rowOf(`a:${id}`) !== undefined;
     const late = ids.filter((id) => !there(id));
-    void Promise.all(late.map((id) => songs.wait(id).catch(() => undefined))).then(() => { if (!gone) setKnown(ids.filter(there)); });
+    void Promise.all(late.map((id) => songs.wait(id, charts).catch(() => undefined))).then(() => { if (!gone) setKnown(ids.filter(there)); });
     return () => { gone = true; };
   }, [ids.join(), open, songs]);
 

@@ -12,7 +12,7 @@ Prepared 24 December 2026, for Android first and iPhone second. Read `HANDOVER.m
 
 Build a free app for people who like Indian songs. It feels like a full music app: search, playlists, likes, a player, picks for you. Two kinds of songs are in it, and they are never mixed up:
 
-- **Listed songs:** the 14,634 songs of the website, 2,000 of them international, plus Apple's chart songs. The app plays Apple's 30-second clip after a tap. The full song opens in the music app that the listener already uses.
+- **Listed songs:** the 12,634 film and pop songs of the website, plus Apple's chart songs. The app plays Apple's 30-second clip after a tap. The full song opens in the music app that the listener already uses.
 - **Artist songs:** full songs from artists who gave us written permission. Only these play in full inside the app, with the screen off too.
 
 No login, no adverts, no payment.
@@ -196,7 +196,7 @@ src/app/(tabs)/(library)/…                          library, liked, history, n
 
 **Links.** The website's addresses have one meaning, and `asked` in its `address.ts` knows it. The app uses the same function for links from outside and for the names on the song page (`moreOf`): see `src/links.ts` and `src/app/+native-intent.tsx`. A page that only the website has opens in the browser, but never `/list` or an address below `/song/`: the browser would send it straight back. `/?find=…`, the website's page of all finds, opens Home. A shared playlist whose `#` a program has written as `%23` opens too (`mended` in `address.ts`). The same address twice within five seconds opens once. A link that opened the app has its tab's first page behind it (`anchor` in the layouts).
 
-**Sharing** sends `ADDRESS` with `songPage(title, id)`, for example `/song/tum-hi-ho-1073359419`. Chart songs and songs that have left our list have no page on the website: `songLink(id)`. Liked songs and playlists travel inside the link itself, the first 200 listed songs at most, at `/list#<code>`, and nothing goes to our server. Artist songs are not in such a link.
+**Sharing** sends `ADDRESS` with `songPage(title, id)`, for example `/song/tum-hi-ho-1073359419`. Chart songs and songs that have left our list have no page on the website: `songLink(id, chart)`. Liked songs and playlists travel inside the link itself, the first 200 listed songs at most, at `/list#<code>`, and nothing goes to our server. Artist songs are not in such a link.
 
 **Fonts.** A phone app cannot set how wide the letters of a font are, and phones do not read `.woff2`. So `tools/fonts.py` cuts the website's title font into three files, 49 KB each. `src/parts/sign.tsx` paints a title in the letters that `sign.ts` chooses.
 
@@ -204,7 +204,7 @@ src/app/(tabs)/(library)/…                          library, liked, history, n
 
 | Trap | What to do |
 |---|---|
-| Opening the real 14,634 songs in Jest takes seconds and can pass its limit of five | Open them once for each test file, with a limit of 60 seconds. Tests that need no real song take the nine made-up ones of `site/test/small.ts` |
+| Opening the real 12,634 songs in Jest takes seconds and can pass its limit of five | Open them once for each test file, with a limit of 60 seconds. Tests that need no real song take the nine made-up ones of `site/test/small.ts` |
 | Node cannot load `rank.ts` by itself ("parameter property is not supported") | Tools read the data files, and tests compare the result with the website's functions |
 | `site/src/settings.ts` cannot be imported outside Vite | Read it as text, as `src/rules.test.ts` does |
 | A normal build must not hold test code | Write `process.env.EXPO_PUBLIC_TEST` out in full. `tools/look.mjs` checks the result |
@@ -279,6 +279,7 @@ CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 | `send`, `question` | `yes` or `no` to section 7.5, missing: not asked; when the question was passed over |
 | `visit` | `{"songs": [Apple song numbers, newest last, 50 at most], "tap": time of the last tap in the app}` |
 | `list`, `chart` | Version and day of the song list in the cache folder; the last answer of `/api/new` with its time |
+| `charts` | The last answers of `/api/new?chart=…` for the chosen languages, each with its time |
 | `save_data`, `player` | `yes`; the queue, its place and its modes |
 | `send_plays` | Kept free for section 9.4. Nothing uses it yet |
 
@@ -338,7 +339,12 @@ If a list cannot be loaded within five seconds, the app works out a stand-in for
 ### 6.5 Chart songs
 The app asks `/api/new` in the background, once per start and again after six hours. After no answer, the next search or song page asks again, but not before five minutes have passed. It keeps the last answer and uses it for 30 days when there is no connection. `addChart` adds the songs, 20 at a time, with a rest in between. A link to an unknown song waits for them, three seconds at most.
 
-The website also gets the charts of 14 languages (`/api/new?chart=kn`, sections 7.1 and 8.2 of `HANDOVER.md`). The app does not yet: section 15.
+**The charts by language** (`/api/new?chart=kn`, section 8.2 of `HANDOVER.md`):
+- After India's chart the app asks for those of the chosen languages, one after the other. **Only after a yes to the question of section 7.5,** because a chosen language says something about the listener. Without a chosen language there is no call.
+- Six hours and five minutes count here too, for each language. A new start within six hours takes the kept answer and does not ask.
+- A link may name a chart: `/?song=<number>&chart=kn`, or a shared list (`readLink(…).charts`). Then `songs.wait(id, charts)` loads it, also without a yes, because the listener opened that link. Our server hears the language, never the song. Such an answer is not kept.
+- `lib.charts` knows which chart a song came with. `share.ts` and `share-list.tsx` name it in links. The library does not keep it: for a song that is not in our list now, the link of a list names the song's own language, and the link of a single song names none.
+- Home does not show these songs under "Lately on Apple's India chart". Search and the cards have them.
 
 ### 6.6 The visit
 - As on the website, the visit is the songs that the listener opened, or liked on a card, newest last, and the last five count. Unlike there, **it is saved** and survives a restart. Only listed songs are in it: the engine does not know artist songs.
@@ -427,11 +433,12 @@ A vote on a card cannot be taken back, as on the website. The song itself can be
 Apple wants a clear yes, even for data that names nobody. Both buttons look the same, and nothing is chosen beforehand:
 
 > **May the app tell us which picks you like?**
-> If you say yes, it sends us the song when you like or skip a pick, play its clip or open it. We learn if our picks are good. We cannot tell who you are, and we delete it after 180 days.
+> If you say yes, it sends us the song when you like or skip a pick, play its clip or open it. We learn if our picks are good. We cannot tell who you are, and we delete it after 180 days. It also asks us for new songs in the languages you chose.
 > **[Yes, send it]  [No, keep it on my phone]**
 
 - No answer means no. It can be changed in Settings at any time, and a no counts from that moment on.
 - With a yes, send the same body as the website to `POST /api/event` (section 8.1 of `HANDOVER.md`), and ignore the answer (`src/apple/votes.ts`). `sid` is new at every start of the app and with every new visit, and is never stored. The server accepts calls without an `Origin` header, as an app sends them.
+- With a yes, the app also asks for Apple's charts of the chosen languages (6.5). The server stores nothing of that.
 - The report then counts votes from the website and the app together.
 
 ### 7.6 "Open the full song"
@@ -643,7 +650,7 @@ The folder, the icons, the scripts and the checks are made. What still counts:
 | Job | What it does |
 |---|---|
 | Website, Browser tests | The website's checks. The browser tests run in four parts |
-| App | Types, the test of `release-check`, the self-check with its 1,110 examples, the code for both phones as a normal and as a test build |
+| App | Types, the test of `release-check`, the self-check with its 1,109 examples, the code for both phones as a normal and as a test build |
 | App tests | All Jest tests, in three parts |
 | Engine | The recommender's own tests |
 
@@ -694,7 +701,7 @@ Tests without a number: mixes, numbers, decades, ideas and next door (`mixes/`, 
 2. J: `BUILT_IN` equals `version.json`, and `LANGUAGES` what `buttonLanguages` gives. Name, line, contact, address and examples in the app equal those in `site/src/settings.ts`.
 3. J and E: `npx expo config --type introspect --json` asks for no permission outside section 4.4. The finished APK shows the whole list (`aapt2 dump permissions`), because packages add their own. `package.json` holds only packages from a list in the test, so that nobody adds one unseen.
 4. J: `assets/apple-music-badge.svg` is byte for byte the website's file. In `src/`, only `shared.ts`, `data.ts` and tests read files outside `app/`.
-5. E: the app starts on Android and iPhone, and the self-check page ends with "0 wrong of 1110". J: the same code gives 0 wrong.
+5. E: the app starts on Android and iPhone, and the self-check page ends with "0 wrong of 1109". J: the same code gives 0 wrong.
 6. H: the numbers of a cheap phone.
 
 **Step 2**
@@ -814,7 +821,7 @@ All sources are in `docs/SOURCES.md`.
 - **App links** on a `workers.dev` address, and if Cloudflare serves the folder `/.well-known/`.
 - **A computer that stands in for the site** (section 4.7).
 - **Words and tune of artist songs** (section 10). It decides if step 6 can happen at all, and at what price.
-- **Open: the charts by language in the app.** The server and the shared code (`charts.ts`, `addChart` with a language) are ready. Still to build in `songs.ts`: ask once for the language of the song page, keep the answer for days without a connection as with `/api/new`, and wait for that chart when a link names it (`/?song=<number>&chart=kn`; until then `links.ts` reads only the number, and the app says that it does not have the song). `share.ts` must then name the chart too. The privacy text of the app must name these charts before it ships.
+- **Open: the chart of the language of the song page in the app.** The website asks for it with every song. The app asks only for chosen languages, after a yes (6.5). So whoever said no gets such songs only from links.
 - **The law in general.** This is research, not legal advice. No lawyer has read the privacy text.
 
 **Open questions, where the code and a rule do not fully meet**

@@ -29,9 +29,10 @@ export interface Playlist { id: number; name: string; /** Milliseconds */ made: 
 /**
  * The names in the table `settings`. "welcome": "done" after the first start. "question": the time of the last "No answer" to section 7.5.
  * "languages": codes with commas between them, the first choice first, "hi,ta". Read and write them with chosenLanguages(store) and keepLanguages(store, codes) of src/parts/languages.tsx
+ * "charts": the last answers about the charts of chosen languages: see lastCharts() in src/songs/songs.ts
  * "save_data": "yes" while it is switched on in Settings, otherwise missing
  */
-export type Setting = "welcome" | "languages" | "usual_app" | "visit" | "list" | "chart" | "send" | "send_plays" | "question" | "save_data" | "player";
+export type Setting = "welcome" | "languages" | "usual_app" | "visit" | "list" | "chart" | "charts" | "send" | "send_plays" | "question" | "save_data" | "player";
 
 export interface Store extends Watched {
   /**
@@ -120,8 +121,11 @@ export interface Songs extends Watched {
   rowOf(key: Key): number | undefined;
   keyOf(row: number): Key;
   kept(row: number): Kept;
-  /** The row of the song with this Apple number. Chart songs come late, so it waits for them, three seconds at most. undefined: we do not have it */
-  wait(id: number): Promise<number | undefined>;
+  /**
+   * The row of the song with this Apple number. Chart songs come late, so it waits for them, three seconds at most. undefined: we do not have it.
+   * charts: the languages whose chart may have it, if a link names some. Those are loaded too
+   */
+  wait(id: number, charts?: string[]): Promise<number | undefined>;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

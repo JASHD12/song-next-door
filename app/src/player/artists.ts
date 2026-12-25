@@ -26,7 +26,7 @@ const MOST = 5_000_000;
 /** Songs that `find` gives at most */
 const FOUND = 10;
 /** The language codes of songs.json, "" for others. A test compares them. LANGUAGES of data.ts only has those with many songs */
-export const CODES = ["hi", "ta", "pa", "te", "ml", "ur", "bn", "kn", "hr", "mr", "en", "bh", "gu", "cl", "as", "ra", "wo", "or", ""];
+export const CODES = ["hi", "ta", "pa", "te", "ml", "ur", "bn", "kn", "hr", "mr", "en", "bh", "gu", "cl", "as", "ra", "or", ""];
 
 const isText = (value: unknown): value is string => typeof value === "string" && value.trim() !== "" && value.length <= 300;
 const isNumber = (value: unknown, from: number, to: number): value is number => typeof value === "number" && value >= from && value <= to;

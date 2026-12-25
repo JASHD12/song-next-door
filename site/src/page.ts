@@ -15,7 +15,7 @@ import { Player } from "./player.ts";
 import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { renumber } from "./moved.ts";
-import { type Card, counting, type Pick, picks } from "./rank.ts";
+import { type Card, NEWEST, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
 import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
@@ -342,7 +342,7 @@ export class Page {
     if (!lib || !listening) return [];
     if (listening.radio) return this.fromRadio(lib, listening.radio, without, most);
     const { visit } = choose(this.memory, row);
-    await this.files.next(lib, counting(lib.shop, visit)).catch(() => { /* then popular songs follow */ });
+    await this.files.next(lib, visit.slice(-NEWEST)).catch(() => { /* then popular songs follow */ });
     return picks(lib.shop, visit, this.memory.skipped, without, FAR).filter((p) => listening.videoOf(p.row)).slice(0, most);
   }
 
@@ -629,7 +629,7 @@ export class Page {
   }
 
   /** Adds the songs of Apple's chart of one language to search and picks. The cards on the page stay as they are. */
-  private async language(lib: Library, code: string, song?: number): Promise<void> {
+  async language(lib: Library, code: string, song?: number): Promise<void> {
     if (!await this.files.language(lib, code, song)) return;
     this.charted++;
     this.changed();
@@ -644,7 +644,7 @@ export class Page {
       this.apple?.want([]); // nobody waits for the covers of the cards before
     }
     this.street = "loading";
-    const missing = counting(lib.shop, this.memory.visit).filter((row) => !lib.shop.next.has(row));
+    const missing = this.memory.visit.slice(-NEWEST).filter((row) => !lib.shop.next.has(row));
     if (missing.length) {
       this.changed();
       const came = await this.files.next(lib, missing).then(() => true, () => false);

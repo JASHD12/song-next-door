@@ -59,6 +59,9 @@ table.unseen { font-size: 1px; } /* a table is never narrower than its words, an
 .top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .75rem; padding: .375rem var(--pad); background: var(--page); }
 .brand { display: flex; align-items: center; gap: .45rem; min-height: 2.75rem; color: inherit; text-decoration: none; font: 800 1.1rem/.95 var(--poster); font-stretch: 75%; white-space: nowrap; }
 .brand span span { display: block; }
+/* The build drew the start page, and the address asks for another one: see public/asked.js */
+.asked #app { visibility: hidden; }
+.asked .brand { visibility: visible; color: var(--ink); }
 .brand svg { fill: currentcolor; }
 .brand .room { fill: var(--yellow); }
 .brand .leaf { fill: #ff8fab; }
@@ -202,8 +205,6 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .languages { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: var(--gap); }
 .languages a { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 4rem; padding: .4rem .75rem; background: var(--soft); text-decoration: none; line-height: 1.35; white-space: nowrap; }
 .languages a > :first-child { font-weight: 700; font-size: 1.1rem; }
-/* A name without letters of its own stands alone, and "International" is too long for a wall in the usual letters */
-.languages a > :only-child, .taste .choose button > :only-child { font-family: var(--poster); font-stretch: 75%; font-weight: 800; }
 .languages a > :nth-child(2) { color: var(--quiet); font-size: .88rem; }
 
 /* A list of songs */

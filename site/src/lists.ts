@@ -3,7 +3,7 @@
 import { type Asked, bestList, filmList, languageList, type My, singerList } from "./address.ts";
 import { fold } from "./fold.ts";
 import type { Library } from "./library.ts";
-import { baseTitle, type Song, WORLD } from "./rank.ts";
+import { baseTitle, type Song } from "./rank.ts";
 import type { ChartSong } from "./types.ts";
 import { buttonLanguages, languageName } from "./words.ts";
 
@@ -136,8 +136,8 @@ export function chartRows({ shop, places }: Library, all: ChartSong[]): number[]
  * wrong year, would stretch the time by decades. And with fewer songs the list itself says it at a glance.
  */
 const SPARE = 5;
-/** They stand among the languages of songs.json, but are none: classical music and international songs */
-const NO_LANGUAGE = new Set(["cl", WORLD]);
+/** It stands among the languages of songs.json, but is none */
+const CLASSICAL = "cl";
 
 /**
  * From when to when most of these songs are, and in which languages: "Mostly from 1992 to 2017, in Tamil and Hindi".
@@ -158,7 +158,7 @@ export function spanOf(songs: Pick<Song, "year" | "language">[], nameOf: (code: 
 
   // The fewest languages with enough songs in them, the largest first
   const counts = new Map<string, number>();
-  for (const { language } of songs) if (nameOf(language) && !NO_LANGUAGE.has(language)) counts.set(language, (counts.get(language) ?? 0) + 1);
+  for (const { language } of songs) if (nameOf(language) && language !== CLASSICAL) counts.set(language, (counts.get(language) ?? 0) + 1);
   const names: string[] = [];
   let inThem = 0;
   for (const [code, count] of [...counts].sort((a, b) => b[1] - a[1])) {

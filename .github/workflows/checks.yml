@@ -114,10 +114,10 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:tools
       # Every example of check/, with the code that the app runs. The number is written out, so that examples cannot go missing unseen. Whoever adds some changes it here.
-      - name: Self-check, 0 wrong of 1110
+      - name: Self-check, 0 wrong of 1109
         run: |
           npx jest --ci --runInBand src/selfcheck 2>&1 | tee "$RUNNER_TEMP/self-check.txt"
-          grep --line-regexp "0 wrong of 1110" "$RUNNER_TEMP/self-check.txt"
+          grep --line-regexp "0 wrong of 1109" "$RUNNER_TEMP/self-check.txt"
       - run: npm run export
       - run: node tools/release-check.mjs --code dist/_expo/static/js/*/*.hbc
       # The build for trying out has more in it: the self-check page and the player
