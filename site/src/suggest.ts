@@ -70,7 +70,7 @@ export function suggest(lib: Library, rows: number[], without: number[], luck: n
         continue;
       }
       old.sum += points;
-      // Each reason is true. The first one in the order of section 7.4 of HANDOVER.md says most, and "You might like this" least.
+      // Each reason is true. The first one in the order of section 7.4 of HANDOVER.md says most, and the last one, a guess, least.
       const { reason } = old.pick;
       if (points && (pick.reason < reason || (pick.reason === reason && points > old.points))) Object.assign(old, { pick, points });
     }

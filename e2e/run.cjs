@@ -167,7 +167,7 @@ const dealt = async (page, before = []) => {
 /** Where these parts of the page are, to see if something moves. */
 const places = (page, parts = "main *, footer") => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => {
   // The words of a reason lie in a box of their own size, which a tap changes. The room around them is measured
-  const { x, y, width, height } = (e.matches(".reason > span") ? e.parentElement : e).getBoundingClientRect();
+  const { x, y, width, height } = (e.closest(".reason") ?? e).getBoundingClientRect();
   return { what: `${e.tagName} "${e.textContent.slice(0, 30)}"`, at: [x, y + scrollY, width, height] };
 }), parts);
 /** The same places as before? A text may change, such as "Like" to "Liked". The browser itself is only exact to some thousandths of a pixel. */
@@ -175,7 +175,7 @@ const unmoved = (before, now) => {
   const moved = now.map(({ what, at }, i) => ({ what, at, was: before[i]?.at ?? [] })).filter(({ at, was }) => !at.every((n, k) => Math.abs(n - was[k]) < 0.02)).slice(0, 5).map(({ what, at, was }) => `${what} is now at ${at}, and was at ${was}`);
   assert(!moved.length && now.length === before.length, `something moved, came or went (${before.length} parts before, ${now.length} now):\n${moved.join("\n")}`);
 };
-const REASON = /^(Often played with .|Same film: .|Same album: .|Also by .|Fans of .+ also play .|Popular( in .+| international song)?$|You might like this$|Lately on Apple's (India chart|chart of .+ songs))/;
+const REASON = /^(You liked .+\. )?(Often played with .|Same (film|album): .|Same (film|album) as .|Also by .|Fans of .+ also play .|Popular( in .+| international song)?$|Also (in .|international|from the \d{4}s)|(In .+|International|From the \d{4}s), like .|Only our guess$|Lately on Apple's (India chart|chart of .+ songs))/;
 const here = (page) => page.evaluate(() => location.pathname + location.search);
 /** The way from a card to its song */
 const door = (card) => card.locator("h3 a");
@@ -754,11 +754,13 @@ async function pageTests() {
     assert.equal(await title(page).innerText(), "Tum Hi Ho");
   }, { sites: BOTH });
 
-  await test(8, "a tap anywhere on the front of a house, or on its arrow, puts that song on screen, with new cards, and Back returns", async ({ page, tap }) => {
+  await test(8, "a tap anywhere on the front of a house, or on its arrow, puts that song on screen, with new cards, and Back returns to the same five at the same place", async ({ page, tap }) => {
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     const before = await dealt(page);
     const card = cards(page).nth(4);
     const [id, name] = [before[4], await card.locator("h3").innerText()];
+    await card.scrollIntoViewIfNeeded();
+    const height = await page.evaluate(() => scrollY);
     await tap(card.locator(".front")); // in the middle of it
     await shows(page, name);
     const after = await dealt(page, before);
@@ -773,8 +775,8 @@ async function pageTests() {
     await shows(page, name);
     await page.goBack();
     await shows(page, "Tum Hi Ho");
-    assert.equal((await dealt(page, [...before, ...after])).length, 5);
-    assert.equal(await page.evaluate(() => scrollY), 0, "five new songs begin at the top");
+    assert.deepEqual(await dealt(page), before, "Back brings other songs");
+    assert.equal(await page.evaluate(() => scrollY), height, "Back leads to another place");
   });
 
   await test(9, "names are shown as text, never as page code", async ({ page, tap }) => {
@@ -1827,7 +1829,7 @@ async function lookTests() {
         const link = front.querySelector("h3 a");
         for (let y = top + 2; y < bottom - 1; y += 8) for (let x = left + 2; x < right - 1; x += 8) {
           const hit = document.elementFromPoint(x, y);
-          if (!link.contains(hit)) bad.push(`front of ${link.textContent}: ${hit?.tagName} ${hit?.className}`);
+          if (!link.contains(hit) && !hit?.closest(".reason button")) bad.push(`front of ${link.textContent}: ${hit?.tagName} ${hit?.className}`);
         }
       }
       return [...new Set(bad)];
@@ -2030,7 +2032,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wmix", "wfind", "walong"];
+const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wmix", "wfind", "walong", "wwhy"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,

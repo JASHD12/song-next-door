@@ -3,7 +3,7 @@
 import { useLayoutEffect, useMemo } from "preact/hooks";
 import { bestList, chartList, filmList, languageList, myPage, singerList } from "./address.ts";
 import { CoverTile } from "./apple-parts.tsx";
-import { Art, langOf, letterOf, SongArt } from "./art.tsx";
+import { Art, dividable, langOf, letterOf, SongArt } from "./art.tsx";
 import { placed } from "./folder.ts";
 import { GoingOn, Room } from "./going-on.tsx";
 import { CHART, type Times } from "./lists.ts";
@@ -70,7 +70,7 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
         <>
           <Shelf id="singers" title="Singers" kind="faces" says={<a {...page.link(myPage("taste"))}>Or start with singers you like</a>}>
             {front.singers.map(({ name, colour }) => (
-              <li key={name}><a {...page.link(singerList(name))}><Art colour={colour} form="round">{letterOf(name)}</Art><span class="name">{name}</span></a></li>
+              <li key={name}><a {...page.link(singerList(name))}><Art colour={colour} form="round">{letterOf(name)}</Art><span class="name">{dividable(name)}</span></a></li>
             ))}
           </Shelf>
           <Shelf id="world" title="International" kind="tiles" to={page.link(languageList("International"))}>

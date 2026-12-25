@@ -9,7 +9,7 @@ import { KeysLink, useKeys } from "./keys.tsx";
 import { Late, useLate } from "./late.tsx";
 import { OwnPages } from "./later.tsx";
 import { SongList } from "./list.tsx";
-import { Nav } from "./nav.tsx";
+import { Light, Nav } from "./nav.tsx";
 import type { Own } from "./mine.ts";
 import type { Page } from "./page.ts";
 import { Search } from "./search-box.tsx";
@@ -27,17 +27,18 @@ export function App({ page }: { page: Page }) {
     const title = view.at === "song" ? view.song.facts.title : view.at === "list" ? view.title : view.at === "my" || view.at === "shared" ? document.querySelector("h1")?.textContent : "";
     document.title = title ? `${title} | ${NAME}` : NAME;
   });
+  const light = useLight(page.awake ? own : null);
   useKeys(page);
   useLate(page);
 
   // After a choice: up to the song or the new cards, and the reading position with it. Never without a choice.
   useLayoutEffect(() => {
-    const { at, count } = page.look;
+    const { at, count, quiet } = page.look;
     if (!count) return;
     const place = document.getElementById(at === "cards" ? "next" : "title");
     if (at === "cards") place?.scrollIntoView();
     else scrollTo(0, at);
-    place?.focus({ preventScroll: true });
+    if (!quiet) place?.focus({ preventScroll: true });
   }, [page.look.count]);
 
   const start = view.at === "start";
@@ -52,7 +53,7 @@ export function App({ page }: { page: Page }) {
         <Search key={page.forgotten} page={page} />
         {start && <p class="free">Free. No login.</p>}
       </header>
-      <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" ? "" : /^(mix|finder|today|blend|way)/.test(view.what) ? "mixes" : "yours"} />
+      <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" ? "" : /^(mix|finder|today|blend|way)/.test(view.what) ? "mixes" : "yours"}>{light}</Nav>
       <main>
         {songs === "failed" && view.at !== "song" && <NoSongs page={page} />}
         {view.at === "song" ? (
@@ -68,7 +69,7 @@ export function App({ page }: { page: Page }) {
           lib && own && <OwnPages page={page} lib={lib} own={own} view={view} />
         ) : songs !== "failed" && <p class="notice" role="status">{view.chart ? "Looking for this song…" : "Loading songs…"}</p>}
       </main>
-      <Foot apart={listening?.open || own?.asks || own?.mine.may === "no"} light={page.awake && own?.mine.light}><KeysLink page={page} /><Theme own={page.awake ? own : null} /></Foot>
+      <Foot apart={listening?.open || own?.asks || own?.mine.may === "no"} light={page.awake && own?.mine.light}><KeysLink page={page} />{light}</Foot>
       <Late page={page} />
       {own?.asks && <Keep own={own} />}
     </>
@@ -93,8 +94,11 @@ export const Brand = () => (
   </>
 );
 
-/** Dark is the standard. The class is what style.css goes by; public/theme.js sets it before the first drawing. */
-function Theme({ own }: { own: Own | null }) {
+/**
+ * Dark is the standard. The class is what style.css goes by; public/theme.js sets it before the first drawing. Returns the switch. It stands in the
+ * menu, and on small windows at the end of the page while a full song plays, because the menu has no room for it then: style.css shows one of them.
+ */
+function useLight(own: Own | null) {
   const light = own?.mine.light === true;
   const was = useRef<boolean | undefined>(undefined);
   useLayoutEffect(() => {
@@ -105,7 +109,7 @@ function Theme({ own }: { own: Own | null }) {
     document.documentElement.classList.toggle("light", light);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#fbf8f3" : "#100d1f");
   }, [own, light]);
-  return <button type="button" class="theme" aria-pressed={light} onClick={() => own?.setLight(!light)}>Light</button>;
+  return <Light on={light} turn={() => own?.setLight(!light)} />;
 }
 
 /** apart: a song plays in the dock, or likes are not stored (yet), and they would be gone with this page. So our other pages open in a tab of their own. light: they have no script, and learn from the link that the visitor wants light colours. children: what only a page with a script has. */
