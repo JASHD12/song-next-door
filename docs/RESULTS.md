@@ -277,6 +277,103 @@ The settings were chosen on the other half: EmbeddingGemma 2 for the meaning, {'
 | vectors-256-8.bin | 3.81 MB | 2.92 MB |
 <!-- ask: end -->
 
+<!-- graph: written by python -m assistant.graph report -->
+## The music graph
+
+Written by `python -m assistant.graph report` from `graph-results.json` and `engine/assistant/graph/checked.tsv`.
+
+It links 14,634 songs with 3,327 films and 9,131 people, with years and languages, from Wikidata and MusicBrainz' core data (both CC0). Each link says where it comes from and, for these two sources, under which number.
+
+**Composers.** Today 9,552 songs name no composer. For 4,200 of them (44%) the graph knows one; 5,352 stay without. In all, 9,230 of 14,634 songs have one now, 63% instead of 35%.
+
+**What is known, by language.** A film is also a series or a game with a soundtrack. "All voices known": Wikidata states for every singer of the song if it is a woman or a man.
+
+| Language | Songs | Composer today | Composer now | Film | Year | A singer with an item | All voices known | Lyricist |
+|---|---|---|---|---|---|---|---|---|
+| All | 14,634 | 35% | 63% | 50% | 84% | 72% | 48% | 22% |
+| Hindi | 6,210 | 37% | 61% | 56% | 86% | 71% | 51% | 33% |
+| English | 1,853 | 0% | 91% | 23% | 93% | 98% | 56% | 29% |
+| Tamil | 1,752 | 81% | 94% | 96% | 94% | 83% | 59% | 16% |
+| Not known | 1,363 | 12% | 21% | 22% | 58% | 50% | 32% | 2% |
+| Punjabi | 1,177 | 28% | 38% | 5% | 87% | 59% | 42% | 12% |
+| Telugu | 575 | 57% | 94% | 98% | 95% | 85% | 59% | 20% |
+| Malayalam | 490 | 57% | 69% | 80% | 77% | 61% | 37% | 7% |
+| Urdu | 431 | 21% | 27% | 6% | 60% | 48% | 25% | 3% |
+| Kannada | 234 | 56% | 80% | 89% | 79% | 74% | 42% | 7% |
+| Bengali | 208 | 5% | 29% | 28% | 58% | 73% | 34% | 10% |
+| Haryanvi | 161 | 0% | 0% | 1% | 38% | 1% | 0% | 0% |
+| Marathi | 106 | 19% | 72% | 87% | 92% | 89% | 64% | 54% |
+| Others | 74 | 1% | 43% | 18% | 70% | 68% | 46% | 38% |
+
+**Where the links come from**
+
+| Link | Where from | Songs |
+|---|---|---|
+| film | musicbrainz release-group: the recording is on this soundtrack | 6,039 |
+| film | listenbrainz: named in listeners' files | 1,274 |
+| singers | musicbrainz recording: credited on the recording | 11,154 |
+| singers | listenbrainz: named in listeners' files | 3,480 |
+| composers | musicbrainz work: the work names its composer or lyricist | 3,558 |
+| composers | wikidata film: a composer of the film who is also credited for the song | 1,889 |
+| composers | musicbrainz work: the work names a writer, without saying of music or words | 1,264 |
+| composers | musicbrainz recording: credited on the recording, and in our list of composers | 943 |
+| composers | listenbrainz: named in listeners' files, and in our list of composers | 829 |
+| composers | wikidata film: the only composer of the film | 713 |
+| composers | musicbrainz work: the work of another recording with this title and these singers | 34 |
+| year | musicbrainz recording: first release that is known | 6,615 |
+| year | wikidata film: first shown | 5,634 |
+| language | song next door: our own list of songs and singers by language | 10,689 |
+| language | musicbrainz work: language of the words | 2,022 |
+| language | wikidata film: language of the film | 560 |
+
+**How good are the indirect ways?** For some songs MusicBrainz names the composer of the very song (its "work"). There one can see what the other ways would have said:
+
+| Way | Songs to compare | The same people | At least one the same |
+|---|---|---|---|
+| a composer of the film who is also credited for the song | 1,166 | 97% | 98% |
+| credited on the recording, and in our list of composers | 252 | 85% | 91% |
+| named in listeners' files, and in our list of composers | 314 | 87% | 90% |
+| the only composer of the film | 521 | 90% | 90% |
+| the work names a writer, without saying of music or words | 63 | 33% | 57% |
+| the soundtrack is credited to this composer | 106 | 74% | 76% |
+
+The soundtrack's credit is wrong too often and is not used alone. The low numbers of the writer come from works that name both a writer and a composer, who are then mostly two people; how often a writer who stands alone made the music cannot be seen here.
+
+Years: 5,171 songs have both the year of their film and a first release at MusicBrainz. In 96% they are at most a year apart, for films before 1990 in 93%. 6,615 songs have only such a first release as their year, so among old songs without a film some are really older.
+
+### Sixty questions of one, two and three steps
+
+The questions are made from the graph itself. So the first line of the table shows only that the tool works: it gave the right answer to 60 of 60. The other lines show what a search without steps finds. The mark is the share of right songs among the first ten (or among as many as there are); questions for a name are left out, which leaves 13, 20, 20 for one, two and three steps.
+
+| Search | One step | Two steps | Three steps |
+|---|---|---|---|
+| Graph, with the steps given | 100% | 100% | 100% |
+| Words | 50% | 45% | 25% |
+| Words, texts with the graph's film, composer and year | 54% | 51% | 48% |
+| Meaning (Qwen3-Embedding-0.6B) | 23% | 19% | 17% |
+| Meaning (embeddinggemma-2) | 44% | 31% | 18% |
+
+The steps were given to the tool. If a language model finds the right steps for a visitor's words is another question, and not measured here.
+
+### Thirty answers looked up again
+
+Thirty songs from answers to these questions, drawn with a fixed seed, were checked link by link on the live pages of the single film, person and recording at Wikidata and MusicBrainz, and in the film's article in the English Wikipedia, because an error of a source cannot be seen in the source itself. A language model read the pages, no person.
+
+**29 of 30 are right, 1 wrong (3%).** 0 could not be decided.
+
+| Kind of error | Answers | Which |
+|---|---|---|
+| two versions of a song mixed | 1 | Kehdoon Tumhen: three of the singers shown are of a much later version, film and year are of the first; the composer is right |
+
+Most of these links are the strong ones. For the indirect ways the comparison above says more. Where they differ from the work, one sees these kinds of error (examples looked at by hand, not counted): one song of a film by a guest ("Lungi Dance"); a remake or an old tune, where the film's composer stands for the first one ("Aap Jaisa Koi"); one of several composers of a film missing at Wikidata; the composer of the score taken for that of the songs; a composer who only sang ("Dhoom Again"); one member instead of the group ("Kaal Dhamaal"); and works at MusicBrainz that are wrong themselves ("Jhalak Dikhla Ja" of 2006 with the composer of a later remake).
+
+With thirty answers this is a rough number. The questions start from the 6,000 best-known songs, and less known songs have thinner data.
+
+### Size
+
+`graph.json` has 1.05 MB (0.29 MB packed) and is all that the steps need. `graph-numbers.json` has 1.54 MB (0.78 MB packed) and is only read for the sources of the answers shown.
+<!-- graph: end -->
+
 ## What these numbers do not show
 
 - **If people like the picks.** A song that somebody did not play next may still have been a good pick. That needs `TASTE-TEST.md` and, later, live ratings.
