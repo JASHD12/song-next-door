@@ -170,7 +170,7 @@ module.exports = async (kit) => {
     await fine(v, "Up next with a list");
     await tap(show);
     assert.equal(await lines.count(), 60);
-    assert((await focus(page)).startsWith(songs[31].name), "the reading position is not at the first new song");
+    assert.equal(await page.evaluate(() => document.activeElement.querySelector(".name")?.textContent), songs[31].name, "the reading position is not at the first new song");
     assert.deepEqual(await queued(page), names(songs.slice(1, 61)));
     await inSight(page, "Up next with 60 songs");
     const [above, under] = await Promise.all([upNext(page).boundingBox(), dock(page).boundingBox()]);
