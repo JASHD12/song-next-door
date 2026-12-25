@@ -385,18 +385,20 @@ def label(*words: str) -> None:
         sheet = label_sheet.of_text(folder, texts[0])
         print(label_sheet.report(sheet, [label_sheet.read_result(t, sheet) for t in texts]))
         return
-    body, _ = extend.read(SITE / json.loads((SITE / "version.json").read_text())["version"])
+    version = json.loads((SITE / "version.json").read_text())["version"]
+    body, _ = extend.read(SITE / version)
+    facts_file = folder / f"facts-{version}.jsonl"  # one for each list of songs; the older ones stay
     if what == "facts" and len(rest) == 2:
         rows = lb.open_facts(body, list(json_lines(Path(rest[0]))), Path(rest[1]))
-        (folder / "facts.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf8")
+        facts_file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf8")
         log(f"{len(rows):,} songs, " + ", ".join(f"{sum(k in r for r in rows):,} with {k}" for k in ("singers", "film", "year", "language")))
         return
     models = [m for m in lb.MODELS if not rest or m.short in rest]
-    if what not in ("cost", "trial", "page") or len(models) < len(rest):
+    if what not in ("cost", "trial", "page", "all") or len(models) < len(rest):
         sys.exit(f"{lb.__doc__}\nModels: {', '.join(m.short for m in lb.MODELS)}")
-    facts = list(json_lines(folder / "facts.jsonl"))
+    facts = list(json_lines(facts_file))
     if [f["id"] for f in facts] != [s[0] for s in body["songs"]]:
-        sys.exit("facts.jsonl belongs to other songs: run the step 'label facts' again")
+        sys.exit(f"{facts_file.name} belongs to other songs: run the step 'label facts' again")
     rows, tags = lb.sample(body["songs"]), lb.tags()
     songs = [facts[r] for r in rows]
     if what == "cost":
@@ -405,6 +407,16 @@ def label(*words: str) -> None:
                 asks = [lb.request(m, some[i : i + lb.EACH], tags) for i in range(0, len(some), lb.EACH)]
                 top = sum(lb.most_tokens(a) for a in asks)
                 print(f"{m.name:40s} {name:12s} at most {m.cost(top, len(asks) * lb.ANSWER):7.4f} dollars, {len(asks):,} calls, each at its longest")
+        return
+    if what == "all":
+        purse = lb.Purse(folder / "spent.jsonl")
+        both = [m for m in lb.MODELS if m.short in lb.PAIR]
+        try:
+            lb.check_prices(both, lb.prices())
+            lb.ask_all(both, facts, tags, folder, purse, log=log)
+        except lb.Stop as why:
+            log(f"stopped: {why}")
+        log("used so far: {:,} tokens, {:.4f} dollars at most".format(*purse.spent))
         return
     if what == "trial":
         purse = lb.Purse(folder / "spent.jsonl", lb.TRIAL_MONEY)

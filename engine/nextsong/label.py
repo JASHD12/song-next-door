@@ -1,10 +1,11 @@
 """A language model picks moods, occasions and kinds for our songs, once, from the fixed list in tags.tsv.
 
-Step 5 of docs/ML-PLAN.md: first 200 songs, which people check, then all. The owner decided it on 24 December 2026, for
-3,000 rupees at most. The limits here are far stricter: only what the owner's Pro plan at Hugging Face includes anyway.
+Step 5 of docs/ML-PLAN.md: first 200 songs, then all. On 25 December 2026 the owner allowed 1 dollar for everything, trial
+included. The purse below keeps to that, whatever is asked for.
 
     python -m nextsong label facts <clean songs> <films>   what the model may read about each song -> facts.jsonl
     python -m nextsong label cost                          what it would cost at most; asks nobody
+    python -m nextsong label all                           asks two models about every song; can be stopped and started again
     python -m nextsong label trial [model ...]             asks about the 200 songs of the sample
     python -m nextsong label page [model ...]              the page for the person who checks them
     python -m nextsong label result <file> [file ...]      reads what the page copied: is gate 1 passed?
@@ -29,8 +30,10 @@ import urllib.error
 import urllib.request
 from collections import defaultdict
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from threading import Lock
 
 from .lines import json_lines
 from .search import fold
@@ -51,9 +54,11 @@ SEED, SAMPLE = 20261224, 200
 
 # The Pro plan includes 2 dollars a month for all of Hugging Face's computing. Nobody can raise this from the command line.
 INCLUDED = 2.00
-MOST_MONEY = 1.50  # dollars, for all calls ever made with one folder
+MOST_MONEY = 1.00  # dollars, for all calls ever made with one folder. The owner's limit
 MOST_TOKENS = 12_000_000
 TRIAL_MONEY = 0.15  # dollars, for the 200 songs with all models together
+CAUTION = 1.15  # the forecast is taken so much higher, for answers that must be asked for twice
+CALLS = 3  # at the same time to one model
 
 
 @dataclass(frozen=True)
@@ -90,6 +95,11 @@ MODELS = (
     Model("google/gemma-4-31B-it", "deepinfra", 0.20, 0.40),  # medium. Apache 2.0
     Model("deepseek-ai/DeepSeek-V4.1-Flash-1214", "deepinfra", 0.098, 0.294, _QUICK),  # large. MIT
 )
+
+
+# These two label all songs, and a tag counts if both name it. In the trial they agreed most: 0.74 of their tags, the other
+# pairs 0.65 and 0.66. DeepSeek said "not sure" most often (63 of 200 songs), Gemma least (28).
+PAIR = ("gemma-4-31b-it", "deepseek-v4.1-flash-1214")
 
 
 class Stop(Exception):
@@ -279,6 +289,7 @@ class Purse:
         if not (0 < money <= MOST_MONEY < INCLUDED) or not 0 < tokens <= MOST_TOKENS:
             raise ValueError(f"the limit is {MOST_MONEY} dollars and {MOST_TOKENS:,} tokens at most")
         self.file, self.money, self.tokens = file, money, tokens
+        self.lock, self.closed = Lock(), False
         self.calls: dict[int, tuple[int, float]] = {}
         for line in json_lines(file) if file.exists() else ():
             self.calls[line["call"]] = (line["tokens"], line["dollars"])
@@ -295,6 +306,12 @@ class Purse:
             out.write(json.dumps({"call": call, "tokens": tokens, "dollars": round(dollars, 9), "what": what}) + "\n")
 
     def take(self, tokens: int, dollars: float, what: str) -> int:
+        with self.lock:  # several calls at once must not each see room for themselves only
+            return self._take(tokens, dollars, what)
+
+    def _take(self, tokens: int, dollars: float, what: str) -> int:
+        if self.closed:
+            raise Stop("another call has stopped everything")
         had, paid = self.spent
         if had + tokens > self.tokens or paid + dollars > self.money:
             raise Stop(f"the limit is near: {paid:.4f} of {self.money} dollars and {had:,} of {self.tokens:,} tokens are used, so no further call")
@@ -303,7 +320,8 @@ class Purse:
         return call
 
     def settle(self, call: int, tokens: int, dollars: float) -> None:
-        self._write(call, tokens, dollars, "settled")
+        with self.lock:
+            self._write(call, tokens, dollars, "settled")
 
 
 # ---- Asking
@@ -431,6 +449,55 @@ def ask(
             if bad == 3:
                 raise Stop("three groups of songs in a row brought no good answer")
     return {s["id"]: answers.got[key[s["id"]]] for s in songs if key[s["id"]] in answers.got}
+
+
+def forecast(model: Model, songs: list[dict], all_tags: list[Tag], folder: Path) -> float:
+    """What the songs without an answer will probably cost: what this model's calls did cost so far, for each song.
+
+    Every call of the trial had ten songs. A call that was never settled counts in full, so this errs upwards."""
+    paid: dict[int, float] = {}
+    mine: set[int] = set()
+    for line in json_lines(folder / "spent.jsonl") if (folder / "spent.jsonl").exists() else ():
+        paid[line["call"]] = line["dollars"]
+        if line["what"] == model.short:
+            mine.add(line["call"])
+    answers = Answers(folder, model)
+    if not answers.got or not mine:
+        raise Stop(f"{model.name} has no trial to count with")
+    open_ = sum(about(model, s, all_tags) not in answers.got for s in songs)
+    return open_ * math.fsum(paid[c] for c in mine) / len(answers.got)
+
+
+def ask_all(models: list[Model], songs: list[dict], all_tags: list[Tag], folder: Path, purse: Purse, send: Post = post, rest=time.sleep, log=print) -> None:
+    """All songs, several calls at once. Asks nothing if the forecast passes the limit. The first Stop ends every call."""
+    parts = [(m, forecast(m, songs, all_tags, folder)) for m in models]
+    whole = purse.spent[1] + CAUTION * math.fsum(x for _, x in parts)
+    for m, x in parts:
+        log(f"forecast for {m.name}: {x:.3f} dollars")
+    log(f"with what is spent already and {CAUTION - 1:.0%} more for safety: {whole:.3f} of {purse.money:.2f} dollars")
+    if whole > purse.money:
+        raise Stop("the forecast is higher than the limit, so nothing was asked")
+
+    def work(job: tuple[Model, list[dict]]) -> None:
+        try:
+            ask(job[0], job[1], all_tags, folder, purse, send, rest, log)
+        except Stop:
+            purse.closed = True
+            raise
+
+    jobs = []
+    for m in models:
+        got = Answers(folder, m).got
+        open_ = [s for s in songs if about(m, s, all_tags) not in got]
+        size = max(EACH, math.ceil(len(open_) / CALLS / EACH) * EACH)
+        jobs += [(m, open_[i : i + size]) for i in range(0, len(open_), size)]
+    if not jobs:
+        return
+    with ThreadPoolExecutor(len(jobs)) as team:
+        said = [team.submit(work, j) for j in jobs]
+    wrong = [e for f in said if (e := f.exception())]
+    if wrong:
+        raise next((e for e in wrong if "another call" not in str(e)), wrong[0])
 
 
 # ---- The sample

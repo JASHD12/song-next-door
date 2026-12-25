@@ -274,6 +274,55 @@ def test_nobody_can_set_a_limit_above_what_pro_includes(tmp_path):
             lb.Purse(tmp_path / "s.jsonl", money, tokens)
 
 
+def test_the_owners_limit_is_one_dollar_for_everything_ever_spent(tmp_path):
+    assert lb.MOST_MONEY == 1.0
+    lb.Purse(tmp_path / "s.jsonl").take(10, 0.9, "x")
+    with pytest.raises(lb.Stop, match="limit"):
+        lb.Purse(tmp_path / "s.jsonl").take(10, 0.11, "x")
+
+
+def quiet(*_):
+    pass
+
+
+def test_the_forecast_comes_from_the_trial_and_stops_the_run(tmp_path):
+    with pytest.raises(lb.Stop, match="no trial"):
+        lb.forecast(SMALL, songs(30), TAGS, tmp_path)
+    run(tmp_path, Server(reply([["sad"]] * 10, cost=0.02)), 10)
+    assert lb.forecast(SMALL, songs(30), TAGS, tmp_path) == pytest.approx(0.04)
+    server = Server()
+    purse = lb.Purse(tmp_path / "spent.jsonl")
+    with pytest.raises(lb.Stop, match="forecast"):
+        lb.ask_all([SMALL], songs(600), TAGS, tmp_path, purse, server, quiet, quiet)
+    assert not server.bodies
+
+
+def test_all_songs_are_asked_once_and_a_second_run_goes_on(tmp_path):
+    run(tmp_path, Server(), 10)
+    server, purse = Server(), lb.Purse(tmp_path / "spent.jsonl")
+    lb.ask_all([SMALL], songs(95), TAGS, tmp_path, purse, server, quiet, quiet)
+    asked = [t["title"] for b in server.bodies for t in json.loads(b["messages"][1]["content"]).values()]
+    assert sorted(asked) == sorted(s["title"] for s in songs(95)[10:])
+    assert len(lb.Purse(tmp_path / "spent.jsonl").calls) == 10  # every call has its own number
+    assert lb.Purse(tmp_path / "spent.jsonl").spent[1] == pytest.approx(purse.spent[1])
+    again = Server()
+    lb.ask_all([SMALL], songs(95), TAGS, tmp_path, purse, again, quiet, quiet)
+    assert not again.bodies
+
+
+def test_one_refusal_stops_all_calls(tmp_path):
+    run(tmp_path, Server(), 10)
+    bodies = []
+
+    def refuse(body):
+        bodies.append(body)
+        return 402, {}, {"said": "no"}
+
+    with pytest.raises(lb.Stop, match="402"):
+        lb.ask_all([SMALL], songs(900), TAGS, tmp_path, lb.Purse(tmp_path / "spent.jsonl"), refuse, quiet, quiet)
+    assert len(bodies) <= lb.CALLS
+
+
 def test_a_higher_price_or_a_missing_model_stops_it():
     m = SMALL
     lb.check_prices([m], {f"{m.name}:{m.provider}": (m.into, m.out)})
