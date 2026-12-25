@@ -24,6 +24,7 @@ class Word(StrEnum):
     LIKELY = "likely"
     MAYBE = "maybe"
     REFUTED = "refuted"
+    OPEN = "open"  # a service did not answer: look again later
 
 
 @dataclass(frozen=True)
@@ -89,6 +90,8 @@ def _recording(case: Case) -> Opinion:
         sure = _version(case) or (not ours and _names_film(case, right)) or (linked and not ours)
         doubt = "MusicBrainz' recording was found by title and singer, nobody has compared the sound"
         return Opinion(Word.LIKELY if sure else Word.MAYBE, doubt, right.number)
+    if not case.searched:
+        return Opinion(Word.OPEN, "Apple's search did not answer")
     if _version(case) or "an album of versions" in why:
         same = [t for t in case.found if fits(case.song, t)]
         if same and not real:

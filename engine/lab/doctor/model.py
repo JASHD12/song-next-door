@@ -57,7 +57,7 @@ def read(case: Case, ask: Ask) -> Reading | None:
 
 def second_sceptic(case: Case, opinion: Opinion, ask: Ask) -> Opinion:
     """The plain sceptic's opinion after a model has read the open facts."""
-    if opinion.word == Word.REFUTED or case.finding.kind not in (RECORDING, YEAR):
+    if opinion.word in (Word.REFUTED, Word.OPEN) or case.finding.kind not in (RECORDING, YEAR):
         return opinion
     said = read(case, ask)
     if not said:

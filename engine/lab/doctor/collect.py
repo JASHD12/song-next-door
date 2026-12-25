@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import json
 import time
 import urllib.error
@@ -9,6 +10,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Iterable
 from pathlib import Path
+from typing import TextIO
 
 from nextsong.apple import PAUSE, Apple
 from nextsong.corrections import OWN
@@ -19,6 +21,18 @@ BATCH = 200  # songs in one call to Apple
 RECORDINGS = 100  # recordings in one call to ListenBrainz
 REST = 1.5  # seconds between two calls to the services that live from donations
 APPLE = ("trackId", "trackName", "artistName", "collectionName", "releaseDate", "trackTimeMillis", "trackExplicitness", "isStreamable", "primaryGenreName")
+
+
+def alone(folder: Path) -> TextIO:
+    """Holds the lock of the folder: two runs at once would ask Apple more often than it allows. Keep what it returns."""
+    folder.mkdir(parents=True, exist_ok=True)
+    lock = (folder / "lock").open("w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        lock.close()
+        raise SystemExit("another run of the doctor is asking already") from None
+    return lock
 
 
 class Search(Apple):

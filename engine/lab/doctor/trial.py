@@ -63,7 +63,7 @@ def part(known: Known, numbers: Collection[int], released: Released | None) -> l
 
 
 def numbers(done: list[tuple[Case, Opinion]]) -> set[int]:
-    return {c.song.number for c, o in done if o.word != Word.REFUTED}
+    return {c.song.number for c, o in done if o.word in (Word.LIKELY, Word.MAYBE)}
 
 
 def trial(researcher: Researcher, split: Split, fixes: list[Fix], blindly: Researcher, released: Released | None = None) -> dict:
@@ -74,7 +74,7 @@ def trial(researcher: Researcher, split: Split, fixes: list[Fix], blindly: Resea
     done = run(findings, researcher)
     left = numbers(done)
     likely = {c.song.number for c, o in done if o.word == Word.LIKELY}
-    same = {c.song.number for c, o in done if o.word != Word.REFUTED and c.song.number in by_old and right_answer(c, o, by_old[c.song.number])}
+    same = {c.song.number for c, o in done if o.word in (Word.LIKELY, Word.MAYBE) and c.song.number in by_old and right_answer(c, o, by_old[c.song.number])}
 
     def row(found: Collection[int]) -> dict:
         groups = {"wrong": wrong, "wrong recordings": split.recordings, "wrong years and films": split.facts}
@@ -95,5 +95,6 @@ def trial(researcher: Researcher, split: Split, fixes: list[Fix], blindly: Resea
             "rules and sceptic": share(numbers(run(unseen, blindly)), split.recordings),
             "length known at MusicBrainz": len(known),
         },
+        "not researched, because a service did not answer": sum(o.word == Word.OPEN for _, o in done),
         "several agents with a model": "not tested: no model has been used",
     }

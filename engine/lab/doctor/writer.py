@@ -99,7 +99,7 @@ def _without(case: Case, right: Track) -> str:
 
 def write(case: Case, opinion: Opinion, fixes: list[Fix], there: set[int]) -> Proposal | None:
     """there: the numbers of all songs on the site. None: nothing to ask."""
-    if opinion.word == Word.REFUTED:
+    if opinion.word in (Word.REFUTED, Word.OPEN):
         return None
     song, kind = case.song, case.finding.kind
     right = next((t for t in case.found if t.number == opinion.number), None)

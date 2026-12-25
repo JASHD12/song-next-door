@@ -68,7 +68,7 @@ def _page(folder: Path, offline: bool) -> None:
     log(f"sceptic: {dict(Counter(str(o.word) for _, o in done))}, services that did not answer: {researcher.silent or 'none'}")
     fixes, there = corrections.load(), {s.number for s in known.songs}
     # Two suspicions about one song would ask twice. A wrong recording explains a wrong year and a wrong film.
-    wrong = {c.song.row for c, o in done if o.word != Word.REFUTED and c.finding.kind == "recording"}
+    wrong = {c.song.row for c, o in done if o.word in (Word.LIKELY, Word.MAYBE) and c.finding.kind == "recording"}
     asked = [p for c, o in done if c.finding.kind in ("recording", "double") or c.song.row not in wrong if (p := write(c, o, fixes, there))]
     PAGE.write_text(page(asked, version), encoding="utf8")
     CASES.write_text(cases_file(asked, version), encoding="utf8")
@@ -105,6 +105,7 @@ def main(words: list[str]) -> None:
     if len(rest) != 2 or rest[0] not in ("collect", "page", "answers", "trial") or flags - {"--offline", "--write"}:
         sys.exit(__doc__)
     step, place = rest[0], Path(rest[1])
+    lock = None if step == "answers" or "--offline" in flags else ask.alone(KEPT)
     if step == "collect":
         _collect(place)
     elif step == "page":
@@ -113,6 +114,8 @@ def main(words: list[str]) -> None:
         _answers(place, "--write" in flags)
     else:
         _trial(place, "--offline" in flags)
+    if lock:
+        lock.close()
 
 
 if __name__ == "__main__":

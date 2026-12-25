@@ -8,14 +8,16 @@ from __future__ import annotations
 
 import json
 import re
+from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 
 from nextsong.apple import later
+from nextsong.corrections import OWN
 from nextsong.lines import json_lines
-from nextsong.search import fold
+from nextsong.search import bones, fold
 from nextsong.titles import plain, roles, split_title
 
 from .collect import APPLE, Open, Search
@@ -46,6 +48,7 @@ class Case:
     played: list[Played] = field(default_factory=list)  # recordings of our song in MusicBrainz, the most played first
     found: list[Track] = field(default_factory=list)  # what Apple's search has under this title
     films: list[tuple[str, str, int]] = field(default_factory=list)  # Wikidata: (number of the entry, name, year)
+    searched: bool = True  # False: Apple's search did not answer, so "nothing better found" means nothing
     other: Song | None = None
     other_track: Track | None = None
 
@@ -77,15 +80,48 @@ class Researcher:
     def __init__(self, known: Known, folder: Path, offline: bool = False, log=print) -> None:
         self.known, self.offline, self.log = known, offline, log
         self.searches, self.recordings, self.films = (Kept(folder / f"{name}.jsonl") for name in ("searches", "mb-searches", "wikidata"))
+        self.records, self.shelves = Kept(folder / "apple-records.jsonl"), Kept(folder / "apple-shelves.jsonl")
+        self.titled: dict[str, dict[int, Track]] | None = None  # what the shelves hold, by title
         self.apple, self.open = Search(log), Open(log)
         self.silent: dict[str, int] = {}
 
-    def tracks(self, words: str) -> list[Track]:
+    def _shelves(self, songs: list[Song]) -> None:
+        """Up to 200 songs of each singer and the albums that hold other songs of the film. Apple answers this kind of question
+        far more readily than a search, and for several singers at once."""
+        by_film: dict[str, list[int]] = defaultdict(list)
+        for s in self.known.songs:
+            by_film[fold(s.film)].append(s.number)
+        beside = {n for s in songs for f in s.heard_films[:3] if f for n in by_film.get(fold(f), [])[:5]}
+        for some in _parts([n for n in dict.fromkeys([*(s.number for s in songs), *sorted(beside)]) if n not in OWN and str(n) not in self.records.answers], 200):
+            got = self._try("Apple", partial(self.apple.ask, "lookup", id=",".join(map(str, some))))
+            found = {a["trackId"]: [a.get("artistId") or 0, a.get("collectionId") or 0] for a in got or () if a.get("trackId")}
+            for n in some if got is not None else ():
+                self.records.keep(str(n), found.get(n, []))
+        artists = [r[0] for s in songs if (r := self.records.answers.get(str(s.number)))]
+        albums = [r[1] for n in sorted(beside) if (r := self.records.answers.get(str(n)))]
+        for what, ids, size in (("artist", artists, 3), ("album", albums, 8)):
+            for some in _parts([i for i in dict.fromkeys(ids) if i and f"{what} {i}" not in self.shelves.answers], size):
+                got = self._try("Apple", partial(self.apple.ask, "lookup", id=",".join(map(str, some)), entity="song", limit=200))
+                songs_ = [{k: a.get(k) for k in APPLE} for a in got or () if a.get("trackId") and a.get("isStreamable", True)]
+                for at, i in enumerate(some) if got is not None else ():
+                    self.shelves.keep(f"{what} {i}", [] if at else songs_)  # the answer names no order, so the first one holds all
+
+    def shelved(self, song: Song) -> list[Track]:
+        """Songs of nearly this title from the shelves."""
+        if self.titled is None:
+            self.titled = defaultdict(dict)
+            for answer in self.shelves.answers.values():
+                for a in answer:
+                    self.titled[bones(fold(split_title(a["trackName"] or "")[0]))][a["trackId"]] = track_of(a)
+        return list(self.titled.get(bones(fold(split_title(song.title)[0])), {}).values())
+
+    def tracks(self, words: str) -> list[Track] | None:
+        """None: no answer."""
         if words not in self.searches.answers and not self.offline:
             got = self._try("Apple", partial(self.apple.ask, "search", term=words, entity="song", media="music", limit=100))
             if got is not None:
                 self.searches.keep(words, [{k: a.get(k) for k in APPLE} for a in got if a.get("trackId") and a.get("isStreamable", True)])
-        return [track_of(a) for a in self.searches.answers.get(words, [])]
+        return [track_of(a) for a in self.searches.answers[words]] if words in self.searches.answers else None
 
     def prepare(self, findings: Iterable[Finding]) -> None:
         """Asks MusicBrainz and Wikidata about many songs at once, before `research` looks at them one by one."""
@@ -94,6 +130,7 @@ class Researcher:
         films = [s.film for f, s in songs if f.kind in (YEAR, FILM) and s.film_sure and s.film]
         if self.offline:
             return
+        self._shelves([s for f, s in songs if f.kind == RECORDING])
         for some in _parts([p for p in dict.fromkeys(pairs) if "\t".join(p) not in self.recordings.answers], TOGETHER):
             query = " OR ".join(f"(recording:{_quoted(title)} AND artist:{_quoted(name)})" for title, name in some)
             got = self._try("MusicBrainz", partial(self.open.ask, MUSICBRAINZ, query=query, fmt="json", limit=100))
@@ -128,11 +165,14 @@ class Researcher:
             case.played += [p for p in more if p.id not in seen and same_recording(song, p) and shared(p.names, song.singers)]
         if finding.kind == RECORDING:
             linked = {n for p in case.played for n in p.apple}
+            real = [p.seconds for p in case.played if p.seconds]
+            case.found = [t for t in self.shelved(song) if t.number != song.number]
             for words in [f"{base} {singer(song)}"] + ([f"{base} {song.heard_films[0]}"] if song.heard_films else []):
-                there = {t.number for t in case.found}
-                case.found += [t for t in self.tracks(words) if t.number != song.number and t.number not in there]
-                if better(case, [p.seconds for p in case.played if p.seconds]):
+                if better(case, real):
                     break
+                there, more = {t.number for t in case.found} | {song.number}, self.tracks(words)
+                case.searched &= more is not None
+                case.found += [t for t in more or () if t.number not in there]
             case.found.sort(key=lambda t: t.number not in linked)
         if finding.kind in (YEAR, FILM) and song.film_sure and song.film:
             case.films = [(i, name, year) for i, name, year in self.films.answers.get(song.film, [])]

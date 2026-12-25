@@ -4,7 +4,7 @@ import urllib.request
 
 import pytest
 
-from lab.doctor import answers, finder, model, page, researcher, sceptic, split, trial, work, writer
+from lab.doctor import answers, collect, finder, model, page, researcher, sceptic, split, trial, work, writer
 from lab.doctor.facts import Known, Played, Song, Track, alike, played_of, songs_of
 from lab.doctor.finder import DOUBLE, FILM, RECORDING, YEAR, Finding
 from lab.doctor.researcher import Case, Proof, Researcher
@@ -67,6 +67,14 @@ def test_two_spellings_of_one_person():
     assert not alike(["Kishore Kumar"], ["Amit Kumar"]) and not alike(["KK"], ["KK Singh"])
 
 
+def test_two_runs_at_once_are_refused(tmp_path):
+    lock = collect.alone(tmp_path)
+    with pytest.raises(SystemExit, match="already"):
+        collect.alone(tmp_path)
+    lock.close()
+    collect.alone(tmp_path).close()
+
+
 # --- finder
 
 
@@ -124,6 +132,12 @@ def test_a_better_recording_is_likely_and_a_length_alone_is_refuted():
     plain = changed(TREND, title="Saiyyan", album="Jhoomo Re", seconds=300)
     assert sceptic.judge(case(track=plain, found=())).word == Word.REFUTED
     assert sceptic.judge(case(track=plain)).word == Word.MAYBE
+
+
+def test_no_answer_is_not_a_refutation():
+    c = case(track=changed(TREND, title="Saiyyan", album="Jhoomo Re"), found=())
+    c.searched = False
+    assert sceptic.judge(c).word == Word.OPEN and writer.write(c, sceptic.judge(c), [], {1}) is None
 
 
 def test_the_better_one_must_be_the_same_version_by_the_same_singer():
