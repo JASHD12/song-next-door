@@ -6,6 +6,7 @@ import type { Library } from "./library.ts";
 import type { Listening } from "./listening.ts";
 import type { Page, Shown } from "./page.ts";
 import type { Entry, Repeat } from "./queue.ts";
+import { useOnRoot } from "./on-root.ts";
 import { Sheet } from "./sheet.tsx";
 import { SleepTimer } from "./sleep.tsx";
 import { SongLine } from "./song.tsx";
@@ -18,6 +19,7 @@ const SOME = 30;
 
 /** song: the one in the dock */
 export function UpNext({ page, lib, listening, song }: { page: Page; lib: Library; listening: Listening; song: Shown }) {
+  useOnRoot("queued");
   const { looking, mine, queue } = listening;
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLOListElement>(null);

@@ -12,6 +12,31 @@ const data = new URL("../public/data/", import.meta.url);
 const version = readdirSync(data).find((name) => !name.includes("."));
 const { songs } = JSON.parse(readFileSync(new URL(`${version}/songs.json`, data), "utf8")) as SongFile;
 
+/** What stands before a :has() and hangs on a part of the page that every letter typed into the search changes: the whole page, or what each line of a list has */
+const DEAR = /^(:|(html|body|main|\*|#app|\.(line|facts|name|found))(?![\w-]))/;
+/** The simple selectors with :has() in this style sheet that the browser would work out anew with every letter */
+const dear = (sheet: string): string[] => [...sheet.replace(/\/\*[^]*?\*\//g, "").matchAll(/([^{};]+)\{/g)].flatMap(([, rule = ""]) => {
+  const all = [""];
+  let depth = 0;
+  for (const c of rule.trim()) {
+    if (c === "(") depth++;
+    if (c === ")") depth--;
+    if (!depth && /[\s,>+~]/.test(c)) all.push("");
+    else all[all.length - 1] += c;
+  }
+  return all.filter((one) => one.includes(":has(") && !rule.trim().startsWith("@") && DEAR.test(one));
+});
+describe("no :has() makes typing slow: classes on <html> say what is on the page, see on-root.ts", () => {
+  const folder = new URL("../src/", import.meta.url);
+  for (const name of readdirSync(folder).filter((name) => name.endsWith(".css"))) it(name, () => expect(dear(readFileSync(new URL(name, folder), "utf8"))).toEqual([]));
+  it("the look for them finds what it must, and leaves the others alone", () => {
+    const bad = ["html:has(.stay)", ":root:has(.dock)", "body:has(.queue)", "#app:has(.keep)", "main:has(> .notice)", "html.light:not(:has(.keep))", ".facts:has(.explicit)", ":has(.x)", "*:has(b)"];
+    expect(dear(bad.map((one) => `${one} .a > b { top: 0; }`).join("\n"))).toEqual(bad);
+    expect(dear("@media (min-width: 1rem) { a, html:has(.a > b, i) p { top: 0; } }")).toEqual(["html:has(.a > b, i)"]);
+    expect(dear(".card .choices:has(.dots) { top: 0; } main .shared:not(:has(> ol)) { top: 0; } /* html:has(b) { */")).toEqual([]);
+  });
+});
+
 describe("a title on its wall", () => {
   const read = (classes: string) => { const [, stretch, size] = /^w(\d+) s([\d-]+)$/.exec(classes) ?? []; return { stretch: Number(stretch), size: Number(size?.replace("-", ".")) }; };
   it("short ones get wide letters, long ones narrow and smaller ones", () => {
