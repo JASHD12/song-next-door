@@ -11,7 +11,7 @@ import { pretendApp } from "../test/pretend.tsx";
 import { ABOUT } from "../texts.ts";
 import { AboutPage } from "./about.tsx";
 
-const { data, site } = JSON.parse(readFileSync(path.join(__dirname, "../../../docs/results.json"), "utf8"));
+const { data, international, site } = JSON.parse(readFileSync(path.join(__dirname, "../../../docs/results.json"), "utf8"));
 
 async function open(changes: Parameters<typeof pretendApp>[0] = {}) {
   const app = await pretendApp(changes);
@@ -22,7 +22,7 @@ async function open(changes: Parameters<typeof pretendApp>[0] = {}) {
 it("its numbers are those of docs/results.json and of the built-in songs", () => {
   const times = (percent: number) => `1 of ${Math.round(100 / percent)}`;
   expect(ABOUT.known).toContain(`knows ${builtIn().songs.length.toLocaleString("en-IN")} songs`);
-  expect(ABOUT.learned).toContain(`from ${(data.plays / 1e6).toFixed(1)} million plays by ${data.listeners.toLocaleString("en-IN")} members`);
+  expect(ABOUT.learned).toContain(`from ${(data.plays / 1e6).toFixed(1)} million plays of Indian songs and ${(international.plays / 1e6).toFixed(1)} million of international ones, by ${data.listeners.toLocaleString("en-IN")} members`);
   expect(ABOUT.tested).toContain(`on ${data.strangers} people`);
   expect(ABOUT.tested).toContain(`In about ${times(site["Song Next Door"].right)} cases`);
   expect(ABOUT.tested).toContain(`by the same singer it was ${times(site["same singer"].right)}.`);

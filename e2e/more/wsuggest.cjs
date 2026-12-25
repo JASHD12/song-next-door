@@ -31,6 +31,7 @@ module.exports = async (kit) => {
     if (played) return those.some((song) => song[1] === played);
     if (also) return by.some((k) => singers[k] === also) && those.some((song) => song[3].some((k) => singers[k] === also));
     if (fans) return singers[by[0]] === fans[2] && those.some((song) => singers[song[3][0]] === fans[1]);
+    if (why === "Popular international song") return language === "wo";
     return popular ? languages[language] === popular : ["Popular", "You might like this"].includes(why);
   };
 

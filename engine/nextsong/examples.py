@@ -21,6 +21,7 @@ CHART = [
     Incoming(5, "Test Song Five", "A. R. Rahman", "Rockstar", 2026, "Pop", False),
     Incoming(6, "Test Song Six", "Foreign Singer", "Test Song Six - Single", 2026, "Pop", False),
     Incoming(7, "Kesariya (Remastered)", "Pritam, Arijit Singh & Amitabh Bhattacharya", "Best of 2022", 2022, "Bollywood", False),  # not new
+    Incoming(8, "Test Song Eight", "Dua Lipa & Foreign Singer", "Test Song Eight - Single", 2026, "Dance", False),  # international by its singer
 ]  # fmt: skip
 
 
