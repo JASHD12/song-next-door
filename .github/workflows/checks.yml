@@ -1,0 +1,173 @@
+# The automatic checks on GitHub's machines, for the website and the app. HANDOVER-APP.md, section 12, "Step 1 in detail".
+#
+# Looked up on 24 December 2026:
+# - Machines: "ubuntu-latest" is Ubuntu 26.04 today. Its name is written out here, so that it changes only when we want it to.
+#   https://github.com/actions/runner-images (images/ubuntu/Ubuntu2604-Readme.md)
+# - Actions: only GitHub's own, each at the commit of its newest version, from "git ls-remote --tags https://github.com/actions/<name>".
+#   A version can be moved to other code later, a commit cannot.
+#
+# Not here: the app on a phone. The owner starts that when it is wanted, on a computer with Android Studio, or a Mac with Xcode. It costs nothing and needs no account.
+# In the folder app/, after "npm ci". The old folder goes first, because it may come from a build without EXPO_PUBLIC_TEST:
+#   rm -rf android && EXPO_PUBLIC_TEST=1 npm run android -- --variant release   (on the phone at the cable, or an emulator)
+#   node tools/release-check.mjs --test android/app/build/outputs/apk/release/app-release.apk
+#   rm -rf ios && EXPO_PUBLIC_TEST=1 npm run ios -- --configuration Release     (in the simulator)
+# The builds for the stores need accounts and keys: app/store/release.md.
+name: Checks
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+# A new push stops the older run of the same branch
+concurrency:
+  group: checks-${{ github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # No tool reports home. HANDOVER.md, section 4
+  WRANGLER_SEND_METRICS: "false"
+  WRANGLER_SEND_ERROR_REPORTS: "false"
+  CLOUDFLARE_CF_FETCH_ENABLED: "false"
+  EXPO_NO_TELEMETRY: "1"
+
+defaults:
+  run:
+    shell: bash # with "pipefail", so that a mistake in front of a pipe counts too
+
+jobs:
+  # "npm run check" of the website in pieces: everything but the browser tests here, and those in the next job
+  website:
+    name: Website
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run dryrun
+
+  browser:
+    name: Browser tests ${{ matrix.part }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    continue-on-error: true
+    strategy:
+      fail-fast: false # one run shows what is wrong in every part
+      matrix:
+        part: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # The pages use the phone's own font. This machine's is wider than any phone's, and test 21 measures how long a page is on a phone: so it gets Android's.
+      - run: |
+          sudo apt-get install --yes --no-install-recommends fonts-roboto-unhinted
+          mkdir -p ~/.config/fontconfig
+          cp .github/fonts.conf ~/.config/fontconfig/fonts.conf
+          fc-match system-ui | grep Roboto
+      - run: node .github/browser-tests.mjs "$PART"
+        env:
+          PART: ${{ matrix.part }}
+
+  # "npm run check" of the app in pieces: everything but the tests here, and those in the next job. app/ has its own packages, those of the website are not needed.
+  app:
+    name: App
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run data
+      - run: npm run typecheck
+      - run: npm run test:tools
+      # Every example of check/, with the code that the app runs. The number is written out, so that examples cannot go missing unseen. Whoever adds some changes it here.
+      - name: Self-check, 0 wrong of 1110
+        run: |
+          npx jest --ci --runInBand src/selfcheck 2>&1 | tee "$RUNNER_TEMP/self-check.txt"
+          grep --line-regexp "0 wrong of 1110" "$RUNNER_TEMP/self-check.txt"
+      - run: npm run export
+      - run: node tools/release-check.mjs --code dist/_expo/static/js/*/*.hbc
+      # The build for trying out has more in it: the self-check page and the player
+      - name: The code of a test build
+        run: npm run expo -- export --platform android --output-dir dist-test
+        env:
+          EXPO_PUBLIC_TEST: "1"
+
+  # In parts, because one machine alone needs three times as long.
+  # --runInBand: with several processes on one machine, a failed comparison of drawn elements is sent between them whole, and takes all memory.
+  app-tests:
+    name: App tests ${{ matrix.part }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
+    defaults:
+      run:
+        shell: bash
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run data
+      - run: npx jest --ci --runInBand --shard="$PART"
+        env:
+          PART: ${{ matrix.part }}
+
+  engine:
+    name: Engine
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13" # the one that the engine was built with
+          cache: pip
+          cache-dependency-path: engine/requirements.txt
+      - run: make -C engine test
