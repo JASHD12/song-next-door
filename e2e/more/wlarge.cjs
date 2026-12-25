@@ -36,7 +36,8 @@ module.exports = async (kit) => {
     // A phone makes its window wider when something on the page is, so innerWidth would not tell
     if (document.documentElement.scrollWidth > wide) out.push(`the page is ${document.documentElement.scrollWidth} wide`);
     for (const e of [...document.querySelectorAll("a, button, input, textarea")].filter(seen)) {
-      const { left, right } = e.getBoundingClientRect();
+      let { left, right } = e.getBoundingClientRect();
+      if (e.closest(".row, .times ul")) [left, right] = [0, right - left]; // a row that scrolls brings it into the window, if it is not too wide
       if (left < -1 || right > wide + 1) out.push(`${says(e)} from ${Math.round(left)} to ${Math.round(right)}`);
     }
     for (const e of [...document.querySelectorAll("li .line .name")].filter(seen)) {
@@ -55,7 +56,10 @@ module.exports = async (kit) => {
       const mark = e.querySelector(".mark")?.getBoundingClientRect().left ?? wide;
       if (words.getClientRects().length > 1 || mark < e.getBoundingClientRect().left + 2) out.push(`${says(e)} does not fit into its button`);
     }
-    for (const e of [...document.querySelectorAll(".house .facts")].filter(seen)) if (e.clientWidth < 100) out.push(`${says(e)} has ${e.clientWidth}`);
+    for (const e of [...document.querySelectorAll(".house .facts, .song .sign, .song .facts, .card .sign, .card .facts, .quick .name, .how .name")].filter(seen)) {
+      const { offsetWidth } = e.closest(":is(.quick, .how) span:has(> .name)") ?? e; // the room for the words, not the words
+      if (offsetWidth < 100) out.push(`${says(e)} has ${offsetWidth}`);
+    }
     return out.slice(0, 6);
   }, page.viewportSize().width);
 
