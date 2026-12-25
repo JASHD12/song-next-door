@@ -25,10 +25,10 @@ ENVIRONMENT = _THREADS | {
 }
 
 
-def small() -> None:
+def small(module: str = "lab") -> None:
     """Starts Python once more if the settings are missing: the libraries read them only when they are loaded."""
     if any(os.environ.get(k) != v for k, v in ENVIRONMENT.items()):
-        os.execve(sys.executable, [sys.executable, "-m", "lab", *sys.argv[1:]], os.environ | ENVIRONMENT)
+        os.execve(sys.executable, [sys.executable, "-m", module, *sys.argv[1:]], os.environ | ENVIRONMENT)
     if os.nice(0) < 10:
         os.nice(10)
 

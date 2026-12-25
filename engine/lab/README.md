@@ -49,9 +49,37 @@ Only the owner decides what goes online. Then: `python -m lab models use <name> 
 ## For the next steps
 
 - **Sound facts:** another data set. Lay the files into `$LAB_DATA/<name>/` as `plays.parquet` and `songs.jsonl`, or teach `data.py` a second kind, and write it down with `python -m lab data --add <name> <source> <licence>`. Count first how many songs have sound facts, for each language: that is an experiment without a gate on listeners, so give it a family of its own.
-- **Transformer:** its packages go into a requirements file of its own, so that these tests stay small. Train inside each turn, on `learners` before `until` only. Fix the random seed in `settings`, and run three seeds: if they disagree more than the lead, there is no lead. Its rivals are today's engine and `rivals.nearest_visits`.
 - **Confidence:** learn the levels on May and June, test them on July. The result is a share that comes true ("8 of 10"), so the lead for the gate is the distance to today's fixed words.
 - **Drift:** compare months of the same data set. It judges no idea, so it needs no gate.
+
+## The sequence model and the vectors for new songs
+
+Two experiments need PyTorch. The other ones, and the tests, run without it.
+
+```bash
+lab/.venv/bin/pip install --require-hashes -r lab/requirements-seq.txt      # for the processor, 1 GB on the disk
+export LAB_SEQ=/path/with/room LAB_MOST_GB=4                                 # what was trained is kept here, outside git
+lab/.venv/bin/python -m lab.seq_run practice epochs=12                      # tries settings, never on the tuning months
+lab/.venv/bin/python -m lab.seq_run 1                                       # trains the model of one turn, 1 to 5
+lab/.venv/bin/python -m lab run sequence                                    # takes the trained ones, trains what is missing
+```
+
+- `seq_data.py` makes the turns, `seq_model.py` is the model, `seq_exam.py` the test, `seq_run.py` trains and asks. A training that was stopped goes on where it was.
+- **Settings are chosen in the practice:** learners play the strangers there, in months before May. So it costs no idea on the tuning months. Every practice run stands in `docs/lab-sequence-practice.json`, also the bad ones.
+- `new_songs.py` needs three folders more: `LAB_TEXTS` (`texts-without.json`: the texts of the songs without moods), `LAB_VECTORS` (their vectors, made with `assistant.vectors.Kept`), and `SONG_SOUND`.
+- The same seed gives the same model only on the same machine with the same version of PyTorch. On another one `lab all` may find small differences.
+
+### On a graphics card
+
+Nothing here needs one, and nobody has tried it. It is prepared for a larger model:
+
+```bash
+docker build -f engine/lab/Dockerfile --target card -t song-next-door-card .
+docker run --rm --gpus all --network none --user "$(id -u):$(id -g)" -e LAB_SEQ=/runs/seq -e LAB_MOST_GB=30 \
+  -v "$LAB_DATA:/data:ro" -v "$PWD/engine/lab/runs:/runs" song-next-door-card train 1 device=cuda size=256 blocks=4 heads=8 epochs=30
+```
+
+Do this for the turns 1 to 5. The settings are part of the name under which a model is kept, `device` is not. So put the same ones into `experiments/sequence.py`, and `lab run sequence` then takes these models on any machine. Listening data on a rented machine: the data is CC0, but the machine is somebody else's. Delete it afterwards.
 
 ## On another machine
 

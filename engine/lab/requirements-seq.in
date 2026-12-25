@@ -1,0 +1,3 @@
+# Only for the experiments "sequence" and "newborn", on top of requirements.txt. For the processor: about 200 MB, no graphics card needed.
+# The newest version on 25 December 2026. "+cpu" comes from PyTorch's own index; the wheel of the same number at PyPI is for graphics cards.
+torch==2.16.0+cpu
