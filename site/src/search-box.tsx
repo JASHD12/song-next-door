@@ -1,5 +1,6 @@
 // The search box, always at the top. Results lie over the page, so that nothing below them moves: songs first, then films and singers,
 // each with a tile of our own: a square for a song or a film, a round one for a singer.
+import { render } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { findList, languageList, LONGEST, myPage } from "./address.ts";
 import { Art, langOf, letterOf } from "./art.tsx";
@@ -70,14 +71,19 @@ export function Search({ page }: { page: Page }) {
     };
   }, []);
 
-  // Films and singers are read in small pieces, so that the page can answer taps in between. Then one search that nobody sees: the
-  // first one takes twice as long as all others, because the browser gets its code ready. So the first letters do not wait for that.
+  // Films and singers are read in small pieces, so that the page can answer taps in between. Then one search that nobody sees, with
+  // its list: the first one takes twice as long as all others, because the browser gets its code, letters and tiles ready. So the first letters do not wait for that.
   useEffect(() => {
     if (!lib) return;
     let timer = setTimeout(function next() { timer = learnNames(lib, 500) ? setTimeout(() => {
       const rows = lib.index.find(FIRST, SONGS);
-      findNames(lib, FIRST, rows);
-      for (const row of rows) Line({ name: factsOf(lib, row).title, facts: [], text: FIRST, colour: 0 });
+      const trial = document.createElement("div");
+      trial.className = "unseen";
+      box.current?.append(trial);
+      render(<div class="found"><div class="kinds"><ul>{songLines(rows)}</ul><ul class="others">{nameLines(inOrder(findNames(lib, FIRST, rows)))}</ul></div></div>, trial);
+      trial.getBoundingClientRect(); // makes the browser work out how it looks
+      render(null, trial);
+      trial.remove();
     }) : setTimeout(next); });
     return () => clearTimeout(timer);
   }, [lib, charted]);
@@ -113,21 +119,21 @@ export function Search({ page }: { page: Page }) {
 
   // All the room below the box, down to the phone's keyboard or to what stands at the bottom of the window. No style sheet knows how high a
   // keyboard is. Where the box stands low, as on the start view, it goes up first: else three songs would have room.
-  const over = there || before;
   useLayoutEffect(() => {
     const view = window.visualViewport;
     const at = input.current;
-    if (!over || !at) return;
+    if (!(there || before) || !at) return;
     const { top, bottom } = at.getBoundingClientRect();
     if (innerWidth < 704 && bottom > innerHeight / 5) scrollBy({ top: top - 12, behavior: "instant" });
+    const list = box.current?.querySelector<HTMLElement>(".found, .before");
+    // Straight on the list: a custom property on the box would make the browser work out the look of every line again
     const fit = () => {
-      box.current?.style.setProperty("--from", `${at.getBoundingClientRect().bottom}px`);
-      box.current?.style.setProperty("--board", `${view ? Math.max(0, innerHeight - view.height * view.scale) : 0}px`);
+      if (list) list.style.maxHeight = `calc(100dvh - ${list.getBoundingClientRect().top}px - max(var(--low), ${view ? Math.max(0, innerHeight - view.height * view.scale) : 0}px) - .5rem)`;
     };
     fit();
     view?.addEventListener("resize", fit);
     return () => view?.removeEventListener("resize", fit);
-  }, [over]);
+  }, [there, before]);
 
   const close = () => {
     if (input.current) input.current.value = "";

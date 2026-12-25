@@ -8,6 +8,7 @@ import { placed } from "./folder.ts";
 import type { Listening } from "./listening.ts";
 import type { Page, Shown } from "./page.ts";
 import { coming, type Queue } from "./queue.ts";
+import { FULL } from "./settings.ts";
 import { leftOf, Moon } from "./sleep.tsx";
 import { Row } from "./song.tsx";
 import { useKept } from "./kept.ts";
@@ -29,7 +30,7 @@ export function FullSong({ page, song, described }: Button) {
   const usual = page.awake && usualLink(page.own?.mine.usual, title, singers[0] ?? "");
   if (usual) return <a class="full" ref={at} href={usual} target="_blank" rel="noopener" aria-describedby={described} onClick={() => page.away(song)}>Open in app<span class="unseen"> (opens in a new tab)</span></a>;
   const here = Boolean(page.listening?.videoOf(song.row));
-  const says = here || page.listening && !page.listening.videos ? "Full song" : "Open in app";
+  const says = here || FULL && !page.listening?.videos ? "Full song" : "Open in app";
   return <button type="button" class="full" ref={at} aria-haspopup={here ? undefined : "dialog"} aria-describedby={described} onClick={() => page.full(song)}>{says}</button>;
 }
 

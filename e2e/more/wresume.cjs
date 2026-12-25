@@ -170,7 +170,10 @@ module.exports = async (kit) => {
       assert.equal(await line(page), "Go on with Tum Hi Ho");
       assert.equal(await going(page).locator("button").count(), 1);
       // "Often played with Kesariya", the reason in "Why use this beside your music app?", is about listening, not about our player
-      assert.doesNotMatch((await page.locator("main").innerText()).replace(/^Often played with .+$/gm, ""), /play|queue|youtube/i);
+      // Nor are the two sentences that say what the site is for and how it was tested. They are left out word by word, nothing else is.
+      let words = (await page.locator("main").innerText()).replace(/^Often played with .+$/gm, "");
+      for (const about of ["Stuck on the same playlist? We find songs that fit, tell you why, and your own music app plays them.", "the song that people really played next was among our five"]) words = words.replace(about, "");
+      assert.doesNotMatch(words, /play|queue|youtube/i);
     }
     await page.goto(`${base}/?my=songs`);
     await tap(page.getByRole("button", { name: "Delete everything on this device" }));
