@@ -1,6 +1,7 @@
 // How titles are painted on their walls, and which colour a wall gets. Section 7.7 of HANDOVER.md.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { dividable } from "../src/art.tsx";
 import { sign } from "../src/sign.ts";
 import { ROOM } from "../src/song.tsx";
 import type { SongFile } from "../src/types.ts";
@@ -56,4 +57,10 @@ describe("the colour of a wall", () => {
     expect(Math.max(...colours)).toBe(COLOURS - 1);
     for (let c = 0; c < COLOURS; c++) expect(css.split(`.c${c} { --wall:`)).toHaveLength(3); // by day and by night
   });
+});
+
+it("a long name may be divided near its middle, where it can be spoken, and a short one never", () => {
+  const seen = (name: string) => dividable(name).replaceAll("\u00ad", "-");
+  expect(["S. P. Balasubrahmanyam", "Anirudh Ravichander", "M.S. Subbulakshmi", "Radha Vishwanathan", "Arijit Singh", "Sukhwinder Singh"].map(seen)).toEqual(
+    ["S. P. Balasubrah-manyam", "Anirudh Ravichan-der", "M.S. Subbu-lakshmi", "Radha Vishwa-nathan", "Arijit Singh", "Sukhwinder Singh"]);
 });

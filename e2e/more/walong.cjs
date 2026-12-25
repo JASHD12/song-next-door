@@ -219,7 +219,7 @@ module.exports = async (kit) => {
       assert(long.length <= 4000, `the link has ${long.length} signs`);
       await second(v, { likes: [] }, async ({ page: other, tap }) => {
         await other.goto(long);
-        await tap(button(other, KEEP));
+        await tap(button(other, ADD));
         await shows(other, "Your songs are here");
         const came = ids((await stored(other)).likes);
         assert(count === 300 ? came.length === 300 : came.length > 500 && came.length < 1500, `${came.length} came`);

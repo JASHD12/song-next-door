@@ -58,6 +58,7 @@ module.exports = async (kit) => {
     assert.equal(await play(page).count(), 0, "we cannot know yet if there is something to play");
     await page.evaluate(() => document.fonts.ready);
     while (!come) await sleep(20);
+    await page.waitForFunction(() => document.querySelector(".tune .badge") && !document.querySelector(".tune .next")); // the covers are there. That they move nothing is test 61d
     const was = await places(page);
     come();
     await play(page).waitFor();
@@ -140,7 +141,7 @@ module.exports = async (kit) => {
     }
   }, on);
 
-  await test("51d", "a visit goes on after a reload: the first card stays the one for the song on screen, the others count the songs of before, until everything is deleted", async ({ page, tubes, tap, base }) => {
+  await test("51d", "a visit goes on when a page is opened anew: the first card stays the one for the song on screen, the others count the songs of before, until everything is deleted", async ({ page, tubes, tap, base }) => {
     const tamil = file.songs.flatMap(([, , , , , language], row) => (language === "ta" ? [row] : [])).slice(0, 4).map(songAt);
     const others = async () => (await dealt(page)).slice(1).map((id) => file.songs[Number(id.replace("song-", ""))][5]);
     // At first a visit of yesterday: it is over.
@@ -154,7 +155,7 @@ module.exports = async (kit) => {
       localStorage.setItem(key, record);
       Storage.prototype.setItem = () => {}; // so that this page, which may still have something to write, does not replace it
     }, [KEPT, JSON.stringify({ may: "yes", going: { queue: queue(), visit: visit(tamil) } })]);
-    await page.reload();
+    await page.goto(base + kit.songPages.get(TUM_HI_HO)); // opened anew: a reload would bring the same five
     const langs = await others();
     assert(langs.includes("ta"), `the visit of before does not count: ${langs}`);
     assert.equal((await dealt(page))[0], first);
