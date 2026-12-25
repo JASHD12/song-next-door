@@ -24,7 +24,7 @@ module.exports = async (kit) => {
     await page.getByRole("link", { name: "Mix songs" }).focus();
     await page.keyboard.press("Enter");
     await shows(page, "Mix songs");
-    await says(page, "Choose two to five songs. You get 30 that fit them all.");
+    await says(page, "Choose two to five songs. You get 30 that go with them.");
     await says(page, "Or take one of these:");
     assert.equal(await page.locator(".pick .line").count(), 5);
     await fine(v, "nothing chosen");
