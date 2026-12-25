@@ -100,6 +100,10 @@ class Turn(world_gate.Turn):
         for r in self.popular:
             for k in self.now.songs[r].singers[:1]:
                 self.by_artist[k].append(r)
+        self.also(engine, made)
+
+    def also(self, engine, made: Site) -> None:
+        """For an experiment that needs more than the shipped lists. The engine is large and gone after this."""
 
     def without_rule(self, visits: list[list[int]]) -> list[list[int]]:
         """The picks as they were before the rule that Indian songs of the visit do not count after a foreign one."""
