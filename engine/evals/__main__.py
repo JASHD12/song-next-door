@@ -10,6 +10,8 @@
     suits   FILE [--half]        the judge's marks for one system: lines of {n, id, mark}
     sheet                        draws the 50 cases for the judge, once
     agree   FILE [FILE]          a judge's marks {case, mark} against sheet-ai.jsonl, or another file
+    pairs                        draws the page "Which answer is better?" and its key, once (taps/README.md)
+    taps    FILE                 the page's file: how steady the person is, and if the taps agree with our code and the judge
 
 --half check is for the end of a step. It needs --why, is written into looks.tsv, and shows no single wish.
 """
@@ -22,7 +24,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from . import golden, judge, rivals, score
+from . import golden, judge, rivals, score, taps
 from .facts import REPO, Facts, load
 
 REPORT = REPO / "docs/ask-exam.json"
@@ -95,7 +97,7 @@ def mine(wishes: list[dict], args, command: str, system: str) -> list[dict]:
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="python -m evals", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=("check", "draw", "wishes", "score", "rivals", "report", "requests", "suits", "sheet", "agree"))
+    p.add_argument("command", choices=("check", "draw", "wishes", "score", "rivals", "report", "requests", "suits", "sheet", "agree", "pairs", "taps"))
     p.add_argument("files", nargs="*", type=Path)
     p.add_argument("--half", choices=golden.HALVES, default="tuning")
     p.add_argument("--why", default="")
@@ -103,11 +105,21 @@ def main() -> None:
     p.add_argument("--asked", action="store_true", help="score: only the wishes that the first file has, tuning half only")
     p.add_argument("--each", action="store_true", help="also show each wish that went wrong, tuning half only")
     args = p.parse_args()
-    need = {"score": (1, 2), "requests": (1, 1), "suits": (1, 1), "agree": (1, 2)}.get(args.command, (0, 0))
+    need = {"score": (1, 2), "requests": (1, 1), "suits": (1, 1), "agree": (1, 2), "taps": (1, 1)}.get(args.command, (0, 0))
     if not need[0] <= len(args.files) <= need[1]:
         p.error(f"{args.command} takes {need[0]} to {need[1]} files")
     if args.asked and (args.command != "score" or args.half != "tuning"):
         p.error("--asked is for score, and only on the tuning half")
+    if args.command == "taps":
+        key = taps.read_key()
+        try:
+            numbers = taps.count(taps.read(args.files[0], key), key, taps.judge_marks())
+        except ValueError as e:
+            sys.exit(f"{args.files[0].name}: {e}.")
+        taps.show(numbers)
+        if args.out:
+            args.out.write_text(json.dumps(numbers, indent=1) + "\n", encoding="utf-8")
+        return
     wishes = golden.read()
     if args.command == "wishes":
         for w in mine(wishes, args, "wishes", "-"):
@@ -174,6 +186,12 @@ def main() -> None:
         cases, key = judge.draw(facts, wishes)
         judge.save(cases, judge.SHEET)
         judge.save(key, judge.KEY)
+    elif args.command == "pairs":
+        if taps.KEY.exists():
+            sys.exit("The pairs are there. Taps belong to them, so they are not drawn again.")
+        page, key = taps.make(facts, wishes, taps.kept(facts.version))
+        judge.save(key, taps.KEY)
+        taps.PAGE.write_text(taps.html(page), encoding="utf-8")
 
 
 if __name__ == "__main__":
