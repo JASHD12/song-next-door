@@ -49,7 +49,7 @@ module.exports = async (kit) => {
     context.on("request", (q) => { if (q.url().startsWith(server.origin) && !inFolder(server.origin, q.url()) || !["GET", "HEAD"].includes(q.method())) outside.push(`${q.method()} ${q.url()}`); });
     /** Everything that this page names is in the folder too. */
     const links = async () => {
-      const all = await page.evaluate(() => [...document.querySelectorAll("[href], [src]")].map((e) => e.href || e.src));
+      const all = await page.evaluate(() => [...document.querySelectorAll("[href], [src]")].map((e) => (e.href?.animVal !== undefined ? new URL(e.href.animVal, location.href).href : e.href || e.src)));
       assert(all.length > 5, "the page has no links");
       assert.deepEqual(all.filter((address) => address.startsWith(server.origin) && !inFolder(server.origin, address)), [], `links out of the folder at ${page.url()}`);
     };

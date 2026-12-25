@@ -67,11 +67,16 @@ function allFacts(page: Page, f: Facts, more: Lists): ComponentChildren[] {
   ].filter(Boolean);
 }
 
+/** So many letters of film and singers have room beside the cover */
+const MUCH = 58;
+
 /** The song on screen: low, so that the next one is in sight. */
 export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; more: Lists }) {
   const { facts } = song;
+  // Many names stand below the cover on a phone, not beside it: so the next song stays in sight.
+  const much = [facts.film, ...facts.singers].join(" · ").length > MUCH;
   return (
-    <section class={`board song wall c${song.colour}`} aria-labelledby="title">
+    <section class={`board song wall c${song.colour} ${much ? "much" : ""}`} aria-labelledby="title">
       <Art colour={song.colour} year={facts.year} id={song.id} />
       <Cover page={page} song={song} />
       <div class="front">
