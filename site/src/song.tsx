@@ -1,7 +1,7 @@
 // How a song looks: on screen, and as a line in a list.
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
-import { langOf, SongArt } from "./art.tsx";
+import { Art, langOf, SongArt } from "./art.tsx";
 import { Cover, Listen } from "./apple-parts.tsx";
 import { FullSong, More } from "./dock.tsx";
 import { placed } from "./folder.ts";
@@ -12,8 +12,8 @@ import { share } from "./share.ts";
 import { sign } from "./sign.ts";
 import { type Facts, shortFacts } from "./words.ts";
 
-/** How high a title may be, as a part of its width: on the wall of the song on screen, of the next song, of the four smaller ones, and on a house of the start view */
-export const ROOM = { song: 0.17, next: 0.28, small: 0.21, house: 0.38 };
+/** How high a title may be, as a part of its width: on the wall of the song on screen, of the next song, of the four smaller ones, on a house, and on the poster of a film */
+export const ROOM = { song: 0.38, next: 0.28, small: 0.28, house: 0.38, poster: 0.38 };
 
 const Explicit = () => <span class="explicit">Explicit</span>;
 
@@ -69,14 +69,13 @@ export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; mo
   const { facts } = song;
   return (
     <section class={`board song wall c${song.colour}`} aria-labelledby="title">
+      <Art colour={song.colour} year={facts.year} id={song.id} />
+      <Cover page={page} song={song} />
       <div class="front">
         <h1 id="title" class={`sign ${sign(facts.title, ROOM.song)}`} tabIndex={-1}>{facts.title}</h1>
         <p class="facts"><Row facts={allFacts(page, facts, more)} explicit={facts.explicit} /></p>
       </div>
-      <div class="hear">
-        <Cover page={page} song={song} />
-        <Listen page={page} song={song} described="title" />
-      </div>
+      <div class="hear"><Listen page={page} song={song} described="title" /></div>
       <div class="choices">
         <FullSong page={page} song={song} />
         <Like page={page} song={song} />

@@ -858,20 +858,16 @@ async function pageTests() {
       };
     }));
     assert.deepEqual(parts, songs.map(({ id }) => ({
-      cover: `https://is1-ssl.mzstatic.com/image/thumb/Music/test/${id}/264x264bb.webp`, whole: true, clip: "Hear a clip",
+      cover: `https://is1-ssl.mzstatic.com/image/thumb/Music/test/${id}/400x400bb.webp`, whole: true, clip: "Hear a clip",
       link: `https://music.apple.com/in/album/test-song/2?i=${id}&uo=4`, badge: "/apple-music-badge.svg", alt: "Listen on Apple Music", high: true, shape: true, seen: 1, filter: "",
       words: true,
     })));
     assert.deepEqual(lookups(calls), [songs.map((s) => s.id)], "one call for all six songs");
-    // The start view has no covers, so it needs no call.
-    await page.goto(base);
-    await ready(page);
-    assert.equal(lookups(calls).length, 1);
-    assert.equal(await page.locator(APPLE).count(), 0);
+    // The covers of the start view: tests 61 and 61 with a letter in more/wlook.cjs.
   });
 
   await test("11c", "if Apple ever drops the sharper covers, those that it names itself are shown", async ({ page }) => {
-    await page.route("**/264x264bb.webp", (route) => route.fulfill({ status: 404, body: "" }));
+    await page.route("**/400x400bb.webp", (route) => route.fulfill({ status: 404, body: "" }));
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     await covered(page);
     await page.waitForFunction(() => { const all = [...document.querySelectorAll(".cover img")]; return all.length === 6 && all.every((img) => img.complete && img.naturalWidth); });
@@ -2010,7 +2006,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world"];
+const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,
