@@ -151,11 +151,12 @@ module.exports = async (kit) => {
     const songs = [0, 1, 2].map((row) => ({ id: kit.songAt(row).id, title: kit.songAt(row).name, singer: kit.songAt(row).singer, at: Date.now() - 1000 }));
     await page.addInitScript((songs) => localStorage.setItem("song-next-door", JSON.stringify({ may: "yes", likes: songs, lately: songs, going: { visit: { at: Date.now(), songs, quiet: false } } })), songs);
     let come;
-    await page.route("**/data/songs*.json", async (route) => { await new Promise((done) => { come = done; }); await route.continue(); });
+    await page.route("**/songs.json", async (route) => { await new Promise((done) => { come = done; }); await route.continue(); });
     await page.goto(base);
     await page.waitForFunction(() => document.querySelector(".quick"));
     const tops = () => page.evaluate(() => ["#languages", ".languages", "#examples", ".quick", ".short"].map((s) => document.querySelector(s).getBoundingClientRect().top + scrollY));
-    while (!come) await kit.sleep(20);
+    for (let i = 0; !come && i < 500; i++) await kit.sleep(20);
+    assert(come, "the page asks for the list of songs");
     await page.evaluate(() => document.fonts.ready);
     const was = await tops();
     come();

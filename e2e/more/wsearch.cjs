@@ -25,6 +25,7 @@ module.exports = async (kit) => {
   await test(45, "arij finds Arijit Singh and his songs, aashiqui the film, and each says what it is", async (v) => {
     const { page, tap } = v;
     await start(v);
+    await page.waitForFunction(() => document.querySelector(".tune .badge") && !document.querySelector(".tune .next")); // the covers are there. That they move nothing is test 61d
     const still = await places(page);
     await search(page).pressSequentially("arij");
     const arijit = names(page).filter({ hasText: "Arijit Singh" });
