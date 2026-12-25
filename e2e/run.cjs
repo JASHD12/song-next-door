@@ -141,6 +141,13 @@ const BOTH = [PLAIN, FULL];
 const search = (page) => page.getByRole("searchbox");
 const results = (page) => page.locator(".found button");
 const title = (page) => page.locator("h1");
+/** The text of a part as a screen reader has it, one line for each piece: without our drawn tiles, whose letter only repeats the name beside it */
+const seen = async (part) => {
+  const [text, letters] = [await part.innerText(), await part.locator(".art[aria-hidden=true]").allInnerTexts()];
+  const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
+  for (const letter of letters) if (letter && lines.includes(letter)) lines.splice(lines.indexOf(letter), 1);
+  return lines.join("\n");
+};
 /** Waits until this text stands on the page. */
 const says = (page, text) => page.getByText(text, { exact: true }).first().waitFor();
 /** Above the six tiles of the start view. Whoever has opened a song finds it there, before the examples */
@@ -931,7 +938,7 @@ async function pageTests() {
       assert.equal(await page.evaluate(() => document.querySelector("audio").paused), true);
       assert.equal(await page.locator(".clip.on").count(), 0);
       assert.deepEqual(await links(page), searches(songs[n]));
-      assert.deepEqual((await panel(page).innerText()).split("\n").filter(Boolean).slice(0, 2), [songs[n].name, songs[n].singer]);
+      assert.deepEqual((await seen(panel(page))).split("\n").slice(0, 2), [songs[n].name, songs[n].singer]);
       assert.equal(await panel(page).locator(`img, audio, video, ${APPLE}`).count(), 0);
       assert.doesNotMatch(await panel(page).innerText(), /apple|itunes/i);
       // Nor does a cover show beside it: what lies behind the panel is filled completely.
@@ -2024,7 +2031,7 @@ const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wpl
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,
   SIZES, SMALL_PHONE, PLAIN, FULL, BOTH, PAGES, TUM_HI_HO, KESARIYA, NOBODY, APPLE, LASTING, REASON, CHART_SONG,
-  search, results, title, says, ready, houses, cards, dealt, places, unmoved, here, door, shows, songAt, songsHere,
+  search, results, title, seen, says, ready, houses, cards, dealt, places, unmoved, here, door, shows, songAt, songsHere,
   lookups, clips, hear, stop, board, covered, full, otherApps, panel, links, searches,
   sql, more, dock, upNext, cardOf, playable, openSong, agree, plays, inSight, coming, lineUp, hasVideo, videoOf, videoList,
   /** songs.json, and the address of each song's page by Apple's number */
