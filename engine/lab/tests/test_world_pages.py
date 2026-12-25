@@ -1,5 +1,8 @@
 """The lab's way to make the pages, against the engine's own."""
 
+import threading
+from concurrent.futures.process import BrokenProcessPool
+
 import numpy as np
 from small import made_up
 
@@ -46,3 +49,20 @@ def test_without_the_rule_indian_songs_of_the_visit_bring_picks_too():
     alone, mixed = turn.without_rule([[foreign], [0, 1, foreign]])
     assert alone == [p.row for p in world_gate.picks(turn.now, [foreign])]
     assert mixed != alone and any(r < turn.n for r in mixed)
+
+
+def test_a_worker_that_is_stopped_ends_the_run(lab, monkeypatch):
+    """limits.guard ends the worker hard. A multiprocessing.Pool would wait for its answer for ever."""
+    monkeypatch.setenv("LAB_MOST_GB", "0.001")
+    said = []
+
+    def ask():
+        try:
+            world_pages.all_before("world", str(lab / "site/public/data/small/songs.json"), 300)
+        except BrokenProcessPool as e:
+            said.append(e)
+
+    waits = threading.Thread(target=ask, daemon=True)
+    waits.start()
+    waits.join(30)
+    assert not waits.is_alive() and said
