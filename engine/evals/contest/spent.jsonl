@@ -4417,3 +4417,1243 @@
 {"call": 2192, "tokens": 1225, "dollars": 9.72e-05, "what": "settled"}
 {"call": 2193, "tokens": 1213, "dollars": 9.618e-05, "what": "settled"}
 {"call": 2194, "tokens": 1216, "dollars": 9.606e-05, "what": "settled"}
+{"call": 2195, "tokens": 6923, "dollars": 0.000493327, "what": "gemma31 several/words+meaning+played 2"}
+{"call": 2196, "tokens": 6925, "dollars": 0.000493465, "what": "gemma31 several/words+meaning+played 3"}
+{"call": 2197, "tokens": 6924, "dollars": 0.000493396, "what": "gemma31 several/words+meaning+played 4"}
+{"call": 2198, "tokens": 6938, "dollars": 0.000494362, "what": "gemma31 several/words+meaning+played 5"}
+{"call": 2195, "tokens": 1676, "dollars": 0.000119232, "what": "settled"}
+{"call": 2197, "tokens": 1681, "dollars": 0.000119669, "what": "settled"}
+{"call": 2198, "tokens": 1677, "dollars": 0.000119255, "what": "settled"}
+{"call": 2196, "tokens": 1673, "dollars": 0.000118933, "what": "settled"}
+{"call": 2199, "tokens": 1422, "dollars": 0.000102258, "what": "gemma31 several/words+meaning+played 2"}
+{"call": 2200, "tokens": 1430, "dollars": 0.00010281, "what": "gemma31 several/words+meaning+played 4"}
+{"call": 2201, "tokens": 1423, "dollars": 0.000102327, "what": "gemma31 several/words+meaning+played 3"}
+{"call": 2202, "tokens": 1413, "dollars": 0.000101637, "what": "gemma31 several/words+meaning+played 5"}
+{"call": 2199, "tokens": 262, "dollars": 1.886e-05, "what": "settled"}
+{"call": 2203, "tokens": 6928, "dollars": 0.000493672, "what": "gemma31 several/words+meaning+played 9"}
+{"call": 2201, "tokens": 262, "dollars": 1.886e-05, "what": "settled"}
+{"call": 2204, "tokens": 6941, "dollars": 0.000494569, "what": "gemma31 several/words+meaning+played 11"}
+{"call": 2202, "tokens": 256, "dollars": 1.8308e-05, "what": "settled"}
+{"call": 2200, "tokens": 260, "dollars": 1.8584e-05, "what": "settled"}
+{"call": 2205, "tokens": 6952, "dollars": 0.000495328, "what": "gemma31 several/words+meaning+played 18"}
+{"call": 2203, "tokens": 1673, "dollars": 0.000118887, "what": "settled"}
+{"call": 2206, "tokens": 6996, "dollars": 0.000498364, "what": "gemma31 several/words+meaning+played 19"}
+{"call": 2207, "tokens": 6953, "dollars": 0.000495397, "what": "gemma31 several/words+meaning+played 21"}
+{"call": 2204, "tokens": 1683, "dollars": 0.000119853, "what": "settled"}
+{"call": 2208, "tokens": 7013, "dollars": 0.000499537, "what": "gemma31 several/words+meaning+played 22"}
+{"call": 2205, "tokens": 1680, "dollars": 0.0001196, "what": "settled"}
+{"call": 2206, "tokens": 1684, "dollars": 0.000119876, "what": "settled"}
+{"call": 2209, "tokens": 3796, "dollars": 0.000264684, "what": "gemma31 several/words+meaning+played 18"}
+{"call": 2210, "tokens": 1422, "dollars": 0.000102258, "what": "gemma31 several/words+meaning+played 19"}
+{"call": 2207, "tokens": 1674, "dollars": 0.000118956, "what": "settled"}
+{"call": 2211, "tokens": 1441, "dollars": 0.000103569, "what": "gemma31 several/words+meaning+played 21"}
+{"call": 2210, "tokens": 260, "dollars": 1.863e-05, "what": "settled"}
+{"call": 2209, "tokens": 988, "dollars": 6.9736e-05, "what": "settled"}
+{"call": 2212, "tokens": 6933, "dollars": 0.000494017, "what": "gemma31 several/words+meaning+played 23"}
+{"call": 2208, "tokens": 1681, "dollars": 0.000119393, "what": "settled"}
+{"call": 2213, "tokens": 1430, "dollars": 0.00010281, "what": "gemma31 several/words+meaning+played 18"}
+{"call": 2214, "tokens": 1413, "dollars": 0.000101637, "what": "gemma31 several/words+meaning+played 22"}
+{"call": 2214, "tokens": 257, "dollars": 1.8423e-05, "what": "settled"}
+{"call": 2211, "tokens": 263, "dollars": 1.8883e-05, "what": "settled"}
+{"call": 2212, "tokens": 1676, "dollars": 0.000119278, "what": "settled"}
+{"call": 2215, "tokens": 6928, "dollars": 0.000493672, "what": "gemma31 several/words+meaning+played 25"}
+{"call": 2216, "tokens": 6928, "dollars": 0.000493672, "what": "gemma31 several/words+meaning+played 27"}
+{"call": 2217, "tokens": 6930, "dollars": 0.00049381, "what": "gemma31 several/words+meaning+played 29"}
+{"call": 2213, "tokens": 259, "dollars": 1.8469e-05, "what": "settled"}
+{"call": 2218, "tokens": 6929, "dollars": 0.000493741, "what": "gemma31 several/words+meaning+played 32"}
+{"call": 2215, "tokens": 1682, "dollars": 0.000119738, "what": "settled"}
+{"call": 2216, "tokens": 1677, "dollars": 0.000119209, "what": "settled"}
+{"call": 2219, "tokens": 1428, "dollars": 0.000102672, "what": "gemma31 several/words+meaning+played 25"}
+{"call": 2217, "tokens": 1682, "dollars": 0.000119738, "what": "settled"}
+{"call": 2220, "tokens": 1448, "dollars": 0.000104052, "what": "gemma31 several/words+meaning+played 27"}
+{"call": 2221, "tokens": 1429, "dollars": 0.000102741, "what": "gemma31 several/words+meaning+played 29"}
+{"call": 2218, "tokens": 1679, "dollars": 0.000119439, "what": "settled"}
+{"call": 2220, "tokens": 264, "dollars": 1.8906e-05, "what": "settled"}
+{"call": 2222, "tokens": 1419, "dollars": 0.000102051, "what": "gemma31 several/words+meaning+played 32"}
+{"call": 2219, "tokens": 265, "dollars": 1.9159e-05, "what": "settled"}
+{"call": 2221, "tokens": 265, "dollars": 1.9159e-05, "what": "settled"}
+{"call": 2223, "tokens": 6918, "dollars": 0.000492982, "what": "gemma31 several/words+meaning+played 33"}
+{"call": 2222, "tokens": 260, "dollars": 1.8722e-05, "what": "settled"}
+{"call": 2224, "tokens": 6947, "dollars": 0.000494983, "what": "gemma31 several/words+meaning+played 35"}
+{"call": 2225, "tokens": 6927, "dollars": 0.000493603, "what": "gemma31 several/words+meaning+played 34"}
+{"call": 2226, "tokens": 6940, "dollars": 0.0004945, "what": "gemma31 several/words+meaning+played 36"}
+{"call": 2225, "tokens": 1676, "dollars": 0.00011914, "what": "settled"}
+{"call": 2227, "tokens": 1449, "dollars": 0.000104121, "what": "gemma31 several/words+meaning+played 34"}
+{"call": 2227, "tokens": 264, "dollars": 1.8952e-05, "what": "settled"}
+{"call": 2228, "tokens": 6941, "dollars": 0.000494569, "what": "gemma31 several/words+meaning+played 39"}
+{"call": 2223, "tokens": 1674, "dollars": 0.000119002, "what": "settled"}
+{"call": 2229, "tokens": 1448, "dollars": 0.000104052, "what": "gemma31 several/words+meaning+played 33"}
+{"call": 2226, "tokens": 1691, "dollars": 0.000120543, "what": "settled"}
+{"call": 2230, "tokens": 1465, "dollars": 0.000105225, "what": "gemma31 several/words+meaning+played 36"}
+{"call": 2229, "tokens": 263, "dollars": 1.8837e-05, "what": "settled"}
+{"call": 2231, "tokens": 6953, "dollars": 0.000495397, "what": "gemma31 several/words+meaning+played 40"}
+{"call": 2230, "tokens": 270, "dollars": 1.9412e-05, "what": "settled"}
+{"call": 2232, "tokens": 6953, "dollars": 0.000495397, "what": "gemma31 several/words+meaning+played 43"}
+{"call": 2228, "tokens": 1689, "dollars": 0.000120405, "what": "settled"}
+{"call": 2233, "tokens": 1456, "dollars": 0.000104604, "what": "gemma31 several/words+meaning+played 39"}
+{"call": 2233, "tokens": 265, "dollars": 1.8975e-05, "what": "settled"}
+{"call": 2234, "tokens": 6945, "dollars": 0.000494845, "what": "gemma31 several/words+meaning+played 45"}
+{"call": 2231, "tokens": 1688, "dollars": 0.000120198, "what": "settled"}
+{"call": 2235, "tokens": 1441, "dollars": 0.000103569, "what": "gemma31 several/words+meaning+played 40"}
+{"call": 2232, "tokens": 1682, "dollars": 0.000119692, "what": "settled"}
+{"call": 2236, "tokens": 6952, "dollars": 0.000495328, "what": "gemma31 several/words+meaning+played 47"}
+{"call": 2234, "tokens": 1684, "dollars": 0.000119784, "what": "settled"}
+{"call": 2235, "tokens": 266, "dollars": 1.9136e-05, "what": "settled"}
+{"call": 2237, "tokens": 1450, "dollars": 0.00010419, "what": "gemma31 several/words+meaning+played 45"}
+{"call": 2238, "tokens": 7000, "dollars": 0.00049864, "what": "gemma31 several/words+meaning+played 48"}
+{"call": 2237, "tokens": 266, "dollars": 1.909e-05, "what": "settled"}
+{"call": 2239, "tokens": 7027, "dollars": 0.000500503, "what": "gemma31 several/words+meaning+played 49"}
+{"call": 2236, "tokens": 1699, "dollars": 0.000121141, "what": "settled"}
+{"call": 2240, "tokens": 7029, "dollars": 0.000500641, "what": "gemma31 several/words+meaning+played 50"}
+{"call": 2238, "tokens": 1687, "dollars": 0.000120175, "what": "settled"}
+{"call": 2241, "tokens": 1439, "dollars": 0.000103431, "what": "gemma31 several/words+meaning+played 48"}
+{"call": 2240, "tokens": 1692, "dollars": 0.000120566, "what": "settled"}
+{"call": 2242, "tokens": 6996, "dollars": 0.000498364, "what": "gemma31 several/words+meaning+played 54"}
+{"call": 2241, "tokens": 264, "dollars": 1.8906e-05, "what": "settled"}
+{"call": 2224, "tokens": 1690, "dollars": 0.00012052, "what": "settled"}
+{"call": 2243, "tokens": 6977, "dollars": 0.000497053, "what": "gemma31 several/words+meaning+played 55"}
+{"call": 2244, "tokens": 1465, "dollars": 0.000105225, "what": "gemma31 several/words+meaning+played 35"}
+{"call": 2239, "tokens": 1691, "dollars": 0.000120589, "what": "settled"}
+{"call": 2245, "tokens": 1456, "dollars": 0.000104604, "what": "gemma31 several/words+meaning+played 49"}
+{"call": 2244, "tokens": 270, "dollars": 1.9412e-05, "what": "settled"}
+{"call": 2242, "tokens": 1679, "dollars": 0.000119393, "what": "settled"}
+{"call": 2246, "tokens": 6964, "dollars": 0.000496156, "what": "gemma31 several/words+meaning+played 58"}
+{"call": 2247, "tokens": 1460, "dollars": 0.00010488, "what": "gemma31 several/words+meaning+played 54"}
+{"call": 2245, "tokens": 263, "dollars": 1.8745e-05, "what": "settled"}
+{"call": 2243, "tokens": 1687, "dollars": 0.000120083, "what": "settled"}
+{"call": 2248, "tokens": 6942, "dollars": 0.000494638, "what": "gemma31 several/words+meaning+played 62"}
+{"call": 2249, "tokens": 7018, "dollars": 0.000499882, "what": "gemma31 several/words+meaning+played 60"}
+{"call": 2247, "tokens": 264, "dollars": 1.8814e-05, "what": "settled"}
+{"call": 2250, "tokens": 6942, "dollars": 0.000494638, "what": "gemma31 several/words+meaning+played 63"}
+{"call": 2246, "tokens": 1678, "dollars": 0.00011937, "what": "settled"}
+{"call": 2251, "tokens": 1441, "dollars": 0.000103569, "what": "gemma31 several/words+meaning+played 58"}
+{"call": 2249, "tokens": 1687, "dollars": 0.000120129, "what": "settled"}
+{"call": 2251, "tokens": 258, "dollars": 1.8354e-05, "what": "settled"}
+{"call": 2252, "tokens": 6946, "dollars": 0.000494914, "what": "gemma31 several/words+meaning+played 64"}
+{"call": 2250, "tokens": 1691, "dollars": 0.000120451, "what": "settled"}
+{"call": 2248, "tokens": 1691, "dollars": 0.000120589, "what": "settled"}
+{"call": 2253, "tokens": 6937, "dollars": 0.000494293, "what": "gemma31 several/words+meaning+played 65"}
+{"call": 2254, "tokens": 6950, "dollars": 0.00049519, "what": "gemma31 several/words+meaning+played 68"}
+{"call": 2255, "tokens": 1471, "dollars": 0.000105639, "what": "gemma31 several/words+meaning+played 62"}
+{"call": 2255, "tokens": 276, "dollars": 2.0056e-05, "what": "settled"}
+{"call": 2256, "tokens": 6940, "dollars": 0.0004945, "what": "gemma31 several/words+meaning+played 74"}
+{"call": 2252, "tokens": 1684, "dollars": 0.000119922, "what": "settled"}
+{"call": 2257, "tokens": 1454, "dollars": 0.000104466, "what": "gemma31 several/words+meaning+played 64"}
+{"call": 2253, "tokens": 1683, "dollars": 0.000119761, "what": "settled"}
+{"call": 2258, "tokens": 6929, "dollars": 0.000493741, "what": "gemma31 several/words+meaning+played 75"}
+{"call": 2254, "tokens": 1697, "dollars": 0.000120911, "what": "settled"}
+{"call": 2259, "tokens": 1445, "dollars": 0.000103845, "what": "gemma31 several/words+meaning+played 68"}
+{"call": 2257, "tokens": 269, "dollars": 1.9435e-05, "what": "settled"}
+{"call": 2260, "tokens": 6951, "dollars": 0.000495259, "what": "gemma31 several/words+meaning+played 77"}
+{"call": 2256, "tokens": 1689, "dollars": 0.000120405, "what": "settled"}
+{"call": 2261, "tokens": 6962, "dollars": 0.000496018, "what": "gemma31 several/words+meaning+played 79"}
+{"call": 2259, "tokens": 269, "dollars": 1.9435e-05, "what": "settled"}
+{"call": 2262, "tokens": 6949, "dollars": 0.000495121, "what": "gemma31 several/words+meaning+played 82"}
+{"call": 2258, "tokens": 1679, "dollars": 0.000119531, "what": "settled"}
+{"call": 2263, "tokens": 1440, "dollars": 0.0001035, "what": "gemma31 several/words+meaning+played 75"}
+{"call": 2261, "tokens": 1688, "dollars": 0.000120106, "what": "settled"}
+{"call": 2260, "tokens": 1685, "dollars": 0.000119991, "what": "settled"}
+{"call": 2264, "tokens": 1449, "dollars": 0.000104121, "what": "gemma31 several/words+meaning+played 79"}
+{"call": 2265, "tokens": 1471, "dollars": 0.000105639, "what": "gemma31 several/words+meaning+played 77"}
+{"call": 2262, "tokens": 1690, "dollars": 0.000120428, "what": "settled"}
+{"call": 2266, "tokens": 1451, "dollars": 0.000104259, "what": "gemma31 several/words+meaning+played 82"}
+{"call": 2263, "tokens": 265, "dollars": 1.9021e-05, "what": "settled"}
+{"call": 2264, "tokens": 268, "dollars": 1.9274e-05, "what": "settled"}
+{"call": 2267, "tokens": 6970, "dollars": 0.00049657, "what": "gemma31 several/words+meaning+played 83"}
+{"call": 2268, "tokens": 7010, "dollars": 0.00049933, "what": "gemma31 several/words+meaning+played 84"}
+{"call": 2265, "tokens": 270, "dollars": 1.9366e-05, "what": "settled"}
+{"call": 2266, "tokens": 272, "dollars": 1.9734e-05, "what": "settled"}
+{"call": 2269, "tokens": 6970, "dollars": 0.00049657, "what": "gemma31 several/words+meaning+played 88"}
+{"call": 2270, "tokens": 6954, "dollars": 0.000495466, "what": "gemma31 several/words+meaning+played 92"}
+{"call": 2267, "tokens": 1680, "dollars": 0.000119508, "what": "settled"}
+{"call": 2271, "tokens": 1423, "dollars": 0.000102327, "what": "gemma31 several/words+meaning+played 83"}
+{"call": 2268, "tokens": 1692, "dollars": 0.000120658, "what": "settled"}
+{"call": 2272, "tokens": 1465, "dollars": 0.000105225, "what": "gemma31 several/words+meaning+played 84"}
+{"call": 2269, "tokens": 1682, "dollars": 0.000119738, "what": "settled"}
+{"call": 2270, "tokens": 1698, "dollars": 0.000121072, "what": "settled"}
+{"call": 2273, "tokens": 1471, "dollars": 0.000105639, "what": "gemma31 several/words+meaning+played 88"}
+{"call": 2271, "tokens": 259, "dollars": 1.8515e-05, "what": "settled"}
+{"call": 2274, "tokens": 1446, "dollars": 0.000103914, "what": "gemma31 several/words+meaning+played 92"}
+{"call": 2275, "tokens": 6951, "dollars": 0.000495259, "what": "gemma31 several/words+meaning+played 93"}
+{"call": 2272, "tokens": 270, "dollars": 1.9366e-05, "what": "settled"}
+{"call": 2273, "tokens": 271, "dollars": 1.9481e-05, "what": "settled"}
+{"call": 2276, "tokens": 6947, "dollars": 0.000494983, "what": "gemma31 several/words+meaning+played 95"}
+{"call": 2274, "tokens": 269, "dollars": 1.9435e-05, "what": "settled"}
+{"call": 2277, "tokens": 6946, "dollars": 0.000494914, "what": "gemma31 several/words+meaning+played 96"}
+{"call": 2278, "tokens": 6919, "dollars": 0.000493051, "what": "gemma31 several/words+meaning+played 97"}
+{"call": 2275, "tokens": 1687, "dollars": 0.000120083, "what": "settled"}
+{"call": 2279, "tokens": 1457, "dollars": 0.000104673, "what": "gemma31 several/words+meaning+played 93"}
+{"call": 2276, "tokens": 1692, "dollars": 0.000120658, "what": "settled"}
+{"call": 2277, "tokens": 1686, "dollars": 0.000120106, "what": "settled"}
+{"call": 2280, "tokens": 1454, "dollars": 0.000104466, "what": "gemma31 several/words+meaning+played 95"}
+{"call": 2281, "tokens": 1451, "dollars": 0.000104259, "what": "gemma31 several/words+meaning+played 96"}
+{"call": 2278, "tokens": 1675, "dollars": 0.000119163, "what": "settled"}
+{"call": 2279, "tokens": 274, "dollars": 1.9918e-05, "what": "settled"}
+{"call": 2282, "tokens": 1443, "dollars": 0.000103707, "what": "gemma31 several/words+meaning+played 97"}
+{"call": 2280, "tokens": 270, "dollars": 1.9504e-05, "what": "settled"}
+{"call": 2283, "tokens": 6924, "dollars": 0.000493396, "what": "gemma31 several/words+meaning+played 98"}
+{"call": 2281, "tokens": 270, "dollars": 1.9504e-05, "what": "settled"}
+{"call": 2284, "tokens": 6940, "dollars": 0.0004945, "what": "gemma31 several/words+meaning+played 99"}
+{"call": 2285, "tokens": 6956, "dollars": 0.000495604, "what": "gemma31 several/words+meaning+played 101"}
+{"call": 2282, "tokens": 266, "dollars": 1.909e-05, "what": "settled"}
+{"call": 2286, "tokens": 6930, "dollars": 0.00049381, "what": "gemma31 several/words+meaning+played 104"}
+{"call": 2283, "tokens": 1674, "dollars": 0.000119048, "what": "settled"}
+{"call": 2287, "tokens": 1446, "dollars": 0.000103914, "what": "gemma31 several/words+meaning+played 98"}
+{"call": 2284, "tokens": 1679, "dollars": 0.000119485, "what": "settled"}
+{"call": 2285, "tokens": 1683, "dollars": 0.000119669, "what": "settled"}
+{"call": 2287, "tokens": 264, "dollars": 1.8906e-05, "what": "settled"}
+{"call": 2288, "tokens": 1476, "dollars": 0.000105984, "what": "gemma31 several/words+meaning+played 99"}
+{"call": 2289, "tokens": 1447, "dollars": 0.000103983, "what": "gemma31 several/words+meaning+played 101"}
+{"call": 2286, "tokens": 1674, "dollars": 0.000119002, "what": "settled"}
+{"call": 2290, "tokens": 6965, "dollars": 0.000496225, "what": "gemma31 several/words+meaning+played 107"}
+{"call": 2291, "tokens": 1434, "dollars": 0.000103086, "what": "gemma31 several/words+meaning+played 104"}
+{"call": 2289, "tokens": 266, "dollars": 1.9136e-05, "what": "settled"}
+{"call": 2291, "tokens": 262, "dollars": 1.8722e-05, "what": "settled"}
+{"call": 2288, "tokens": 271, "dollars": 1.9435e-05, "what": "settled"}
+{"call": 2292, "tokens": 6942, "dollars": 0.000494638, "what": "gemma31 several/words+meaning+played 108"}
+{"call": 2290, "tokens": 1678, "dollars": 0.000119324, "what": "settled"}
+{"call": 2293, "tokens": 6989, "dollars": 0.000497881, "what": "gemma31 several/words+meaning+played 109"}
+{"call": 2294, "tokens": 6955, "dollars": 0.000495535, "what": "gemma31 several/words+meaning+played 111"}
+{"call": 2295, "tokens": 4805, "dollars": 0.000334305, "what": "gemma31 several/words+meaning+played 107"}
+{"call": 2292, "tokens": 1676, "dollars": 0.000119232, "what": "settled"}
+{"call": 2296, "tokens": 4933, "dollars": 0.000343137, "what": "gemma31 several/words+meaning+played 108"}
+{"call": 2294, "tokens": 1677, "dollars": 0.000119301, "what": "settled"}
+{"call": 2293, "tokens": 1680, "dollars": 0.000119508, "what": "settled"}
+{"call": 2297, "tokens": 1436, "dollars": 0.000103224, "what": "gemma31 several/words+meaning+played 111"}
+{"call": 2298, "tokens": 1475, "dollars": 0.000105915, "what": "gemma31 several/words+meaning+played 109"}
+{"call": 2296, "tokens": 1395, "dollars": 9.7589e-05, "what": "settled"}
+{"call": 2299, "tokens": 1448, "dollars": 0.000104052, "what": "gemma31 several/words+meaning+played 108"}
+{"call": 2297, "tokens": 262, "dollars": 1.8768e-05, "what": "settled"}
+{"call": 2300, "tokens": 7002, "dollars": 0.000498778, "what": "gemma31 several/words+meaning+played 113"}
+{"call": 2298, "tokens": 271, "dollars": 1.9481e-05, "what": "settled"}
+{"call": 2301, "tokens": 6935, "dollars": 0.000494155, "what": "gemma31 several/words+meaning+played 117"}
+{"call": 2295, "tokens": 1333, "dollars": 9.3311e-05, "what": "settled"}
+{"call": 2299, "tokens": 268, "dollars": 1.932e-05, "what": "settled"}
+{"call": 2302, "tokens": 1447, "dollars": 0.000103983, "what": "gemma31 several/words+meaning+played 107"}
+{"call": 2303, "tokens": 6949, "dollars": 0.000495121, "what": "gemma31 several/words+meaning+played 120"}
+{"call": 2300, "tokens": 1686, "dollars": 0.000120106, "what": "settled"}
+{"call": 2302, "tokens": 264, "dollars": 1.8906e-05, "what": "settled"}
+{"call": 2304, "tokens": 5087, "dollars": 0.000353763, "what": "gemma31 several/words+meaning+played 113"}
+{"call": 2305, "tokens": 6928, "dollars": 0.000493672, "what": "gemma31 several/words+meaning+played 122"}
+{"call": 2301, "tokens": 1677, "dollars": 0.000119209, "what": "settled"}
+{"call": 2306, "tokens": 1442, "dollars": 0.000103638, "what": "gemma31 several/words+meaning+played 117"}
+{"call": 2303, "tokens": 1685, "dollars": 0.000119807, "what": "settled"}
+{"call": 2304, "tokens": 1387, "dollars": 9.6761e-05, "what": "settled"}
+{"call": 2307, "tokens": 1440, "dollars": 0.0001035, "what": "gemma31 several/words+meaning+played 120"}
+{"call": 2308, "tokens": 1456, "dollars": 0.000104604, "what": "gemma31 several/words+meaning+played 113"}
+{"call": 2306, "tokens": 268, "dollars": 1.9412e-05, "what": "settled"}
+{"call": 2309, "tokens": 6935, "dollars": 0.000494155, "what": "gemma31 several/words+meaning+played 123"}
+{"call": 2305, "tokens": 1681, "dollars": 0.000119715, "what": "settled"}
+{"call": 2307, "tokens": 265, "dollars": 1.9021e-05, "what": "settled"}
+{"call": 2308, "tokens": 270, "dollars": 1.9504e-05, "what": "settled"}
+{"call": 2310, "tokens": 1450, "dollars": 0.00010419, "what": "gemma31 several/words+meaning+played 122"}
+{"call": 2311, "tokens": 6949, "dollars": 0.000495121, "what": "gemma31 several/words+meaning+played 126"}
+{"call": 2312, "tokens": 6956, "dollars": 0.000495604, "what": "gemma31 several/words+meaning+played 128"}
+{"call": 2309, "tokens": 1680, "dollars": 0.000119462, "what": "settled"}
+{"call": 2310, "tokens": 270, "dollars": 1.955e-05, "what": "settled"}
+{"call": 2313, "tokens": 6965, "dollars": 0.000496225, "what": "gemma31 several/words+meaning+played 130"}
+{"call": 2314, "tokens": 6949, "dollars": 0.000495121, "what": "gemma31 several/words+meaning+played 131"}
+{"call": 2312, "tokens": 1691, "dollars": 0.000120543, "what": "settled"}
+{"call": 2315, "tokens": 1463, "dollars": 0.000105087, "what": "gemma31 several/words+meaning+played 128"}
+{"call": 2311, "tokens": 1683, "dollars": 0.000119669, "what": "settled"}
+{"call": 2316, "tokens": 1465, "dollars": 0.000105225, "what": "gemma31 several/words+meaning+played 126"}
+{"call": 2313, "tokens": 1691, "dollars": 0.000120405, "what": "settled"}
+{"call": 2317, "tokens": 1480, "dollars": 0.00010626, "what": "gemma31 several/words+meaning+played 130"}
+{"call": 2315, "tokens": 276, "dollars": 2.001e-05, "what": "settled"}
+{"call": 2314, "tokens": 1690, "dollars": 0.000120566, "what": "settled"}
+{"call": 2318, "tokens": 7021, "dollars": 0.000500089, "what": "gemma31 several/words+meaning+played 133"}
+{"call": 2316, "tokens": 268, "dollars": 1.9228e-05, "what": "settled"}
+{"call": 2319, "tokens": 1475, "dollars": 0.000105915, "what": "gemma31 several/words+meaning+played 131"}
+{"call": 2317, "tokens": 275, "dollars": 1.9895e-05, "what": "settled"}
+{"call": 2320, "tokens": 7041, "dollars": 0.000501469, "what": "gemma31 several/words+meaning+played 134"}
+{"call": 2321, "tokens": 7028, "dollars": 0.000500572, "what": "gemma31 several/words+meaning+played 136"}
+{"call": 2319, "tokens": 276, "dollars": 2.001e-05, "what": "settled"}
+{"call": 2318, "tokens": 1690, "dollars": 0.000120428, "what": "settled"}
+{"call": 2322, "tokens": 6943, "dollars": 0.000494707, "what": "gemma31 several/words+meaning+played 140"}
+{"call": 2320, "tokens": 1690, "dollars": 0.00012029, "what": "settled"}
+{"call": 2323, "tokens": 1453, "dollars": 0.000104397, "what": "gemma31 several/words+meaning+played 133"}
+{"call": 2324, "tokens": 1449, "dollars": 0.000104121, "what": "gemma31 several/words+meaning+played 134"}
+{"call": 2321, "tokens": 1690, "dollars": 0.000120382, "what": "settled"}
+{"call": 2325, "tokens": 1462, "dollars": 0.000105018, "what": "gemma31 several/words+meaning+played 136"}
+{"call": 2323, "tokens": 267, "dollars": 1.9159e-05, "what": "settled"}
+{"call": 2322, "tokens": 1685, "dollars": 0.000119899, "what": "settled"}
+{"call": 2326, "tokens": 6967, "dollars": 0.000496363, "what": "gemma31 several/words+meaning+played 142"}
+{"call": 2324, "tokens": 265, "dollars": 1.8929e-05, "what": "settled"}
+{"call": 2327, "tokens": 1455, "dollars": 0.000104535, "what": "gemma31 several/words+meaning+played 140"}
+{"call": 2328, "tokens": 6958, "dollars": 0.000495742, "what": "gemma31 several/words+meaning+played 144"}
+{"call": 2325, "tokens": 273, "dollars": 1.9665e-05, "what": "settled"}
+{"call": 2329, "tokens": 6920, "dollars": 0.00049312, "what": "gemma31 several/words+meaning+played 145"}
+{"call": 2326, "tokens": 1696, "dollars": 0.000120842, "what": "settled"}
+{"call": 2330, "tokens": 6940, "dollars": 0.0004945, "what": "gemma31 several/words+meaning+played 148"}
+{"call": 2329, "tokens": 1671, "dollars": 0.000118749, "what": "settled"}
+{"call": 2331, "tokens": 6938, "dollars": 0.000494362, "what": "gemma31 several/words+meaning+played 151"}
+{"call": 2328, "tokens": 1698, "dollars": 0.00012121, "what": "settled"}
+{"call": 2332, "tokens": 1483, "dollars": 0.000106467, "what": "gemma31 several/words+meaning+played 144"}
+{"call": 2327, "tokens": 275, "dollars": 2.0033e-05, "what": "settled"}
+{"call": 2333, "tokens": 6918, "dollars": 0.000492982, "what": "gemma31 several/words+meaning+played 152"}
+{"call": 2330, "tokens": 1676, "dollars": 0.000119094, "what": "settled"}
+{"call": 2334, "tokens": 6954, "dollars": 0.000495466, "what": "gemma31 several/words+meaning+played 153"}
+{"call": 2331, "tokens": 1672, "dollars": 0.000118818, "what": "settled"}
+{"call": 2332, "tokens": 279, "dollars": 2.0309e-05, "what": "settled"}
+{"call": 2335, "tokens": 6918, "dollars": 0.000492982, "what": "gemma31 several/words+meaning+played 155"}
+{"call": 2333, "tokens": 1671, "dollars": 0.000118749, "what": "settled"}
+{"call": 2336, "tokens": 6926, "dollars": 0.000493534, "what": "gemma31 several/words+meaning+played 158"}
+{"call": 2337, "tokens": 6950, "dollars": 0.00049519, "what": "gemma31 several/words+meaning+played 159"}
+{"call": 2335, "tokens": 1672, "dollars": 0.000118818, "what": "settled"}
+{"call": 2336, "tokens": 1675, "dollars": 0.000119071, "what": "settled"}
+{"call": 2337, "tokens": 1688, "dollars": 0.000120336, "what": "settled"}
+{"call": 2338, "tokens": 6939, "dollars": 0.000494431, "what": "gemma31 several/words+meaning+played 161"}
+{"call": 2339, "tokens": 6959, "dollars": 0.000495811, "what": "gemma31 several/words+meaning+played 165"}
+{"call": 2340, "tokens": 6937, "dollars": 0.000494293, "what": "gemma31 several/words+meaning+played 166"}
+{"call": 2338, "tokens": 1691, "dollars": 0.000120543, "what": "settled"}
+{"call": 2341, "tokens": 6988, "dollars": 0.000497812, "what": "gemma31 several/words+meaning+played 167"}
+{"call": 2339, "tokens": 1682, "dollars": 0.000119738, "what": "settled"}
+{"call": 2342, "tokens": 6945, "dollars": 0.000494845, "what": "gemma31 several/words+meaning+played 168"}
+{"call": 2340, "tokens": 1672, "dollars": 0.000118818, "what": "settled"}
+{"call": 2343, "tokens": 6925, "dollars": 0.000493465, "what": "gemma31 several/words+meaning+played 169"}
+{"call": 2341, "tokens": 1681, "dollars": 0.000119623, "what": "settled"}
+{"call": 2344, "tokens": 6931, "dollars": 0.000493879, "what": "gemma31 several/words+meaning+played 175"}
+{"call": 2342, "tokens": 1689, "dollars": 0.000120451, "what": "settled"}
+{"call": 2345, "tokens": 6934, "dollars": 0.000494086, "what": "gemma31 several/words+meaning+played 176"}
+{"call": 2343, "tokens": 1684, "dollars": 0.000119922, "what": "settled"}
+{"call": 2346, "tokens": 6983, "dollars": 0.000497467, "what": "gemma31 several/words+meaning+played 178"}
+{"call": 2344, "tokens": 1673, "dollars": 0.000118841, "what": "settled"}
+{"call": 2347, "tokens": 6975, "dollars": 0.000496915, "what": "gemma31 several/words+meaning+played 179"}
+{"call": 2345, "tokens": 1675, "dollars": 0.000118979, "what": "settled"}
+{"call": 2348, "tokens": 6925, "dollars": 0.000493465, "what": "gemma31 several/words+meaning+played 182"}
+{"call": 2347, "tokens": 1676, "dollars": 0.000119048, "what": "settled"}
+{"call": 2349, "tokens": 6935, "dollars": 0.000494155, "what": "gemma31 several/words+meaning+played 183"}
+{"call": 2348, "tokens": 1674, "dollars": 0.000118956, "what": "settled"}
+{"call": 2350, "tokens": 6937, "dollars": 0.000494293, "what": "gemma31 several/words+meaning+played 186"}
+{"call": 2349, "tokens": 1675, "dollars": 0.000119025, "what": "settled"}
+{"call": 2351, "tokens": 6966, "dollars": 0.000496294, "what": "gemma31 several/words+meaning+played 189"}
+{"call": 2350, "tokens": 1675, "dollars": 0.000118979, "what": "settled"}
+{"call": 2352, "tokens": 7060, "dollars": 0.00050278, "what": "gemma31 several/words+meaning+played 190"}
+{"call": 2346, "tokens": 1676, "dollars": 0.000119048, "what": "settled"}
+{"call": 2353, "tokens": 6993, "dollars": 0.000498157, "what": "gemma31 several/words+meaning+played 191"}
+{"call": 2334, "tokens": 1675, "dollars": 0.000119025, "what": "settled"}
+{"call": 2354, "tokens": 7064, "dollars": 0.000503056, "what": "gemma31 several/words+meaning+played 194"}
+{"call": 2352, "tokens": 1685, "dollars": 0.000119669, "what": "settled"}
+{"call": 2355, "tokens": 6998, "dollars": 0.000498502, "what": "gemma31 several/words+meaning+played 196"}
+{"call": 2351, "tokens": 1681, "dollars": 0.000119393, "what": "settled"}
+{"call": 2356, "tokens": 6961, "dollars": 0.000495949, "what": "gemma31 several/words+meaning+played 198"}
+{"call": 2353, "tokens": 1677, "dollars": 0.000119117, "what": "settled"}
+{"call": 2357, "tokens": 6965, "dollars": 0.000496225, "what": "gemma31 several/words+meaning+played 200"}
+{"call": 2354, "tokens": 1685, "dollars": 0.000119669, "what": "settled"}
+{"call": 2355, "tokens": 1693, "dollars": 0.000120313, "what": "settled"}
+{"call": 2358, "tokens": 1445, "dollars": 0.000103845, "what": "gemma31 several/words+meaning+played 196"}
+{"call": 2358, "tokens": 263, "dollars": 1.8883e-05, "what": "settled"}
+{"call": 2357, "tokens": 1686, "dollars": 0.000119784, "what": "settled"}
+{"call": 2356, "tokens": 1682, "dollars": 0.000119508, "what": "settled"}
+{"call": 2359, "tokens": 6923, "dollars": 0.0007603, "what": "gemma several/words+meaning+played 2"}
+{"call": 2360, "tokens": 6925, "dollars": 0.0007605, "what": "gemma several/words+meaning+played 3"}
+{"call": 2361, "tokens": 6924, "dollars": 0.0007604, "what": "gemma several/words+meaning+played 4"}
+{"call": 2362, "tokens": 6938, "dollars": 0.0007618, "what": "gemma several/words+meaning+played 5"}
+{"call": 2359, "tokens": 1181, "dollars": 0.0001337, "what": "settled"}
+{"call": 2360, "tokens": 1208, "dollars": 0.000142, "what": "settled"}
+{"call": 2363, "tokens": 1422, "dollars": 0.0001602, "what": "gemma several/words+meaning+played 2"}
+{"call": 2364, "tokens": 1423, "dollars": 0.0001603, "what": "gemma several/words+meaning+played 3"}
+{"call": 2364, "tokens": 213, "dollars": 2.47e-05, "what": "settled"}
+{"call": 2365, "tokens": 6928, "dollars": 0.0007608, "what": "gemma several/words+meaning+played 9"}
+{"call": 2363, "tokens": 212, "dollars": 2.46e-05, "what": "settled"}
+{"call": 2361, "tokens": 1185, "dollars": 0.0001345, "what": "settled"}
+{"call": 2366, "tokens": 6941, "dollars": 0.0007621, "what": "gemma several/words+meaning+played 11"}
+{"call": 2367, "tokens": 1430, "dollars": 0.000161, "what": "gemma several/words+meaning+played 4"}
+{"call": 2362, "tokens": 1183, "dollars": 0.0001341, "what": "settled"}
+{"call": 2368, "tokens": 1413, "dollars": 0.0001593, "what": "gemma several/words+meaning+played 5"}
+{"call": 2367, "tokens": 210, "dollars": 2.38e-05, "what": "settled"}
+{"call": 2369, "tokens": 6952, "dollars": 0.0007632, "what": "gemma several/words+meaning+played 18"}
+{"call": 2366, "tokens": 1188, "dollars": 0.000135, "what": "settled"}
+{"call": 2370, "tokens": 6996, "dollars": 0.0007676, "what": "gemma several/words+meaning+played 19"}
+{"call": 2365, "tokens": 1177, "dollars": 0.0001327, "what": "settled"}
+{"call": 2368, "tokens": 205, "dollars": 2.31e-05, "what": "settled"}
+{"call": 2371, "tokens": 6953, "dollars": 0.0007633, "what": "gemma several/words+meaning+played 21"}
+{"call": 2372, "tokens": 7013, "dollars": 0.0007693, "what": "gemma several/words+meaning+played 22"}
+{"call": 2370, "tokens": 1189, "dollars": 0.0001349, "what": "settled"}
+{"call": 2373, "tokens": 4291, "dollars": 0.0004411, "what": "gemma several/words+meaning+played 19"}
+{"call": 2369, "tokens": 1185, "dollars": 0.0001347, "what": "settled"}
+{"call": 2374, "tokens": 1456, "dollars": 0.0001636, "what": "gemma several/words+meaning+played 18"}
+{"call": 2372, "tokens": 1185, "dollars": 0.0001333, "what": "settled"}
+{"call": 2371, "tokens": 1178, "dollars": 0.0001328, "what": "settled"}
+{"call": 2375, "tokens": 1413, "dollars": 0.0001593, "what": "gemma several/words+meaning+played 22"}
+{"call": 2376, "tokens": 1441, "dollars": 0.0001621, "what": "gemma several/words+meaning+played 21"}
+{"call": 2374, "tokens": 213, "dollars": 2.39e-05, "what": "settled"}
+{"call": 2377, "tokens": 6933, "dollars": 0.0007613, "what": "gemma several/words+meaning+played 23"}
+{"call": 2373, "tokens": 1065, "dollars": 0.0001131, "what": "settled"}
+{"call": 2378, "tokens": 1422, "dollars": 0.0001602, "what": "gemma several/words+meaning+played 19"}
+{"call": 2375, "tokens": 206, "dollars": 2.34e-05, "what": "settled"}
+{"call": 2379, "tokens": 6928, "dollars": 0.0007608, "what": "gemma several/words+meaning+played 25"}
+{"call": 2378, "tokens": 211, "dollars": 2.43e-05, "what": "settled"}
+{"call": 2380, "tokens": 6928, "dollars": 0.0007608, "what": "gemma several/words+meaning+played 27"}
+{"call": 2376, "tokens": 213, "dollars": 2.45e-05, "what": "settled"}
+{"call": 2381, "tokens": 6930, "dollars": 0.000761, "what": "gemma several/words+meaning+played 29"}
+{"call": 2377, "tokens": 1181, "dollars": 0.0001339, "what": "settled"}
+{"call": 2382, "tokens": 6929, "dollars": 0.0007609, "what": "gemma several/words+meaning+played 32"}
+{"call": 2380, "tokens": 1182, "dollars": 0.0001334, "what": "settled"}
+{"call": 2383, "tokens": 1448, "dollars": 0.0001628, "what": "gemma several/words+meaning+played 27"}
+{"call": 2379, "tokens": 1187, "dollars": 0.0001347, "what": "settled"}
+{"call": 2384, "tokens": 1428, "dollars": 0.0001608, "what": "gemma several/words+meaning+played 25"}
+{"call": 2383, "tokens": 214, "dollars": 2.44e-05, "what": "settled"}
+{"call": 2385, "tokens": 6918, "dollars": 0.0007598, "what": "gemma several/words+meaning+played 33"}
+{"call": 2384, "tokens": 219, "dollars": 2.65e-05, "what": "settled"}
+{"call": 2386, "tokens": 6927, "dollars": 0.0007607, "what": "gemma several/words+meaning+played 34"}
+{"call": 2381, "tokens": 1186, "dollars": 0.0001346, "what": "settled"}
+{"call": 2382, "tokens": 1183, "dollars": 0.0001339, "what": "settled"}
+{"call": 2387, "tokens": 1429, "dollars": 0.0001609, "what": "gemma several/words+meaning+played 29"}
+{"call": 2388, "tokens": 1419, "dollars": 0.0001599, "what": "gemma several/words+meaning+played 32"}
+{"call": 2385, "tokens": 1178, "dollars": 0.0001328, "what": "settled"}
+{"call": 2389, "tokens": 1442, "dollars": 0.0001622, "what": "gemma several/words+meaning+played 33"}
+{"call": 2387, "tokens": 220, "dollars": 2.66e-05, "what": "settled"}
+{"call": 2390, "tokens": 6947, "dollars": 0.0007627, "what": "gemma several/words+meaning+played 35"}
+{"call": 2388, "tokens": 212, "dollars": 2.5e-05, "what": "settled"}
+{"call": 2391, "tokens": 6940, "dollars": 0.000762, "what": "gemma several/words+meaning+played 36"}
+{"call": 2389, "tokens": 210, "dollars": 2.36e-05, "what": "settled"}
+{"call": 2392, "tokens": 6941, "dollars": 0.0007621, "what": "gemma several/words+meaning+played 39"}
+{"call": 2386, "tokens": 1180, "dollars": 0.000133, "what": "settled"}
+{"call": 2393, "tokens": 1443, "dollars": 0.0001623, "what": "gemma several/words+meaning+played 34"}
+{"call": 2393, "tokens": 210, "dollars": 2.36e-05, "what": "settled"}
+{"call": 2394, "tokens": 6953, "dollars": 0.0007633, "what": "gemma several/words+meaning+played 40"}
+{"call": 2392, "tokens": 1193, "dollars": 0.0001361, "what": "settled"}
+{"call": 2395, "tokens": 1456, "dollars": 0.0001636, "what": "gemma several/words+meaning+played 39"}
+{"call": 2391, "tokens": 1234, "dollars": 0.0001478, "what": "settled"}
+{"call": 2390, "tokens": 1225, "dollars": 0.0001457, "what": "settled"}
+{"call": 2396, "tokens": 1465, "dollars": 0.0001645, "what": "gemma several/words+meaning+played 36"}
+{"call": 2395, "tokens": 216, "dollars": 2.46e-05, "what": "settled"}
+{"call": 2397, "tokens": 1465, "dollars": 0.0001645, "what": "gemma several/words+meaning+played 35"}
+{"call": 2398, "tokens": 6953, "dollars": 0.0007633, "what": "gemma several/words+meaning+played 43"}
+{"call": 2394, "tokens": 1192, "dollars": 0.0001354, "what": "settled"}
+{"call": 2399, "tokens": 1441, "dollars": 0.0001621, "what": "gemma several/words+meaning+played 40"}
+{"call": 2396, "tokens": 220, "dollars": 2.54e-05, "what": "settled"}
+{"call": 2397, "tokens": 220, "dollars": 2.54e-05, "what": "settled"}
+{"call": 2400, "tokens": 6945, "dollars": 0.0007625, "what": "gemma several/words+meaning+played 45"}
+{"call": 2401, "tokens": 6952, "dollars": 0.0007632, "what": "gemma several/words+meaning+played 47"}
+{"call": 2399, "tokens": 219, "dollars": 2.57e-05, "what": "settled"}
+{"call": 2402, "tokens": 7000, "dollars": 0.000768, "what": "gemma several/words+meaning+played 48"}
+{"call": 2398, "tokens": 1186, "dollars": 0.0001344, "what": "settled"}
+{"call": 2403, "tokens": 7027, "dollars": 0.0007707, "what": "gemma several/words+meaning+played 49"}
+{"call": 2400, "tokens": 1188, "dollars": 0.0001344, "what": "settled"}
+{"call": 2404, "tokens": 1450, "dollars": 0.000163, "what": "gemma several/words+meaning+played 45"}
+{"call": 2401, "tokens": 1234, "dollars": 0.0001466, "what": "settled"}
+{"call": 2404, "tokens": 217, "dollars": 2.51e-05, "what": "settled"}
+{"call": 2405, "tokens": 7029, "dollars": 0.0007709, "what": "gemma several/words+meaning+played 50"}
+{"call": 2402, "tokens": 1192, "dollars": 0.0001358, "what": "settled"}
+{"call": 2406, "tokens": 6996, "dollars": 0.0007676, "what": "gemma several/words+meaning+played 54"}
+{"call": 2407, "tokens": 1465, "dollars": 0.0001645, "what": "gemma several/words+meaning+played 48"}
+{"call": 2403, "tokens": 1195, "dollars": 0.0001365, "what": "settled"}
+{"call": 2408, "tokens": 6977, "dollars": 0.0007657, "what": "gemma several/words+meaning+played 55"}
+{"call": 2407, "tokens": 223, "dollars": 2.63e-05, "what": "settled"}
+{"call": 2409, "tokens": 6964, "dollars": 0.0007644, "what": "gemma several/words+meaning+played 58"}
+{"call": 2408, "tokens": 1192, "dollars": 0.0001352, "what": "settled"}
+{"call": 2410, "tokens": 1439, "dollars": 0.0001619, "what": "gemma several/words+meaning+played 55"}
+{"call": 2405, "tokens": 1196, "dollars": 0.0001362, "what": "settled"}
+{"call": 2406, "tokens": 1183, "dollars": 0.0001337, "what": "settled"}
+{"call": 2411, "tokens": 1460, "dollars": 0.000164, "what": "gemma several/words+meaning+played 54"}
+{"call": 2412, "tokens": 7018, "dollars": 0.0007698, "what": "gemma several/words+meaning+played 60"}
+{"call": 2409, "tokens": 1185, "dollars": 0.0001345, "what": "settled"}
+{"call": 2413, "tokens": 1441, "dollars": 0.0001621, "what": "gemma several/words+meaning+played 58"}
+{"call": 2410, "tokens": 215, "dollars": 2.45e-05, "what": "settled"}
+{"call": 2414, "tokens": 6942, "dollars": 0.0007622, "what": "gemma several/words+meaning+played 62"}
+{"call": 2411, "tokens": 214, "dollars": 2.4e-05, "what": "settled"}
+{"call": 2415, "tokens": 6942, "dollars": 0.0007622, "what": "gemma several/words+meaning+played 63"}
+{"call": 2413, "tokens": 211, "dollars": 2.41e-05, "what": "settled"}
+{"call": 2416, "tokens": 6946, "dollars": 0.0007626, "what": "gemma several/words+meaning+played 64"}
+{"call": 2414, "tokens": 1195, "dollars": 0.0001365, "what": "settled"}
+{"call": 2417, "tokens": 1471, "dollars": 0.0001651, "what": "gemma several/words+meaning+played 62"}
+{"call": 2412, "tokens": 1191, "dollars": 0.0001353, "what": "settled"}
+{"call": 2415, "tokens": 1195, "dollars": 0.0001359, "what": "settled"}
+{"call": 2418, "tokens": 6937, "dollars": 0.0007617, "what": "gemma several/words+meaning+played 65"}
+{"call": 2419, "tokens": 6950, "dollars": 0.000763, "what": "gemma several/words+meaning+played 68"}
+{"call": 2416, "tokens": 1188, "dollars": 0.000135, "what": "settled"}
+{"call": 2417, "tokens": 226, "dollars": 2.7e-05, "what": "settled"}
+{"call": 2420, "tokens": 1454, "dollars": 0.0001634, "what": "gemma several/words+meaning+played 64"}
+{"call": 2421, "tokens": 6940, "dollars": 0.000762, "what": "gemma several/words+meaning+played 74"}
+{"call": 2420, "tokens": 223, "dollars": 2.69e-05, "what": "settled"}
+{"call": 2422, "tokens": 6929, "dollars": 0.0007609, "what": "gemma several/words+meaning+played 75"}
+{"call": 2419, "tokens": 1202, "dollars": 0.000137, "what": "settled"}
+{"call": 2423, "tokens": 1473, "dollars": 0.0001653, "what": "gemma several/words+meaning+played 68"}
+{"call": 2418, "tokens": 1187, "dollars": 0.0001345, "what": "settled"}
+{"call": 2424, "tokens": 6951, "dollars": 0.0007631, "what": "gemma several/words+meaning+played 77"}
+{"call": 2421, "tokens": 1193, "dollars": 0.0001361, "what": "settled"}
+{"call": 2425, "tokens": 6962, "dollars": 0.0007642, "what": "gemma several/words+meaning+played 79"}
+{"call": 2422, "tokens": 1183, "dollars": 0.0001343, "what": "settled"}
+{"call": 2426, "tokens": 1440, "dollars": 0.000162, "what": "gemma several/words+meaning+played 75"}
+{"call": 2423, "tokens": 228, "dollars": 2.72e-05, "what": "settled"}
+{"call": 2427, "tokens": 6949, "dollars": 0.0007629, "what": "gemma several/words+meaning+played 82"}
+{"call": 2424, "tokens": 1188, "dollars": 0.0001348, "what": "settled"}
+{"call": 2428, "tokens": 1449, "dollars": 0.0001629, "what": "gemma several/words+meaning+played 77"}
+{"call": 2426, "tokens": 217, "dollars": 2.53e-05, "what": "settled"}
+{"call": 2429, "tokens": 6970, "dollars": 0.000765, "what": "gemma several/words+meaning+played 83"}
+{"call": 2428, "tokens": 218, "dollars": 2.54e-05, "what": "settled"}
+{"call": 2430, "tokens": 7010, "dollars": 0.000769, "what": "gemma several/words+meaning+played 84"}
+{"call": 2425, "tokens": 1222, "dollars": 0.000144, "what": "settled"}
+{"call": 2431, "tokens": 1449, "dollars": 0.0001629, "what": "gemma several/words+meaning+played 79"}
+{"call": 2427, "tokens": 1194, "dollars": 0.000136, "what": "settled"}
+{"call": 2431, "tokens": 219, "dollars": 2.55e-05, "what": "settled"}
+{"call": 2432, "tokens": 1451, "dollars": 0.0001631, "what": "gemma several/words+meaning+played 82"}
+{"call": 2433, "tokens": 6970, "dollars": 0.000765, "what": "gemma several/words+meaning+played 88"}
+{"call": 2429, "tokens": 1184, "dollars": 0.000134, "what": "settled"}
+{"call": 2434, "tokens": 1423, "dollars": 0.0001603, "what": "gemma several/words+meaning+played 83"}
+{"call": 2432, "tokens": 222, "dollars": 2.64e-05, "what": "settled"}
+{"call": 2435, "tokens": 6954, "dollars": 0.0007634, "what": "gemma several/words+meaning+played 92"}
+{"call": 2430, "tokens": 1195, "dollars": 0.0001363, "what": "settled"}
+{"call": 2436, "tokens": 1440, "dollars": 0.000162, "what": "gemma several/words+meaning+played 84"}
+{"call": 2434, "tokens": 213, "dollars": 2.49e-05, "what": "settled"}
+{"call": 2436, "tokens": 215, "dollars": 2.47e-05, "what": "settled"}
+{"call": 2437, "tokens": 6951, "dollars": 0.0007631, "what": "gemma several/words+meaning+played 93"}
+{"call": 2433, "tokens": 1187, "dollars": 0.0001347, "what": "settled"}
+{"call": 2438, "tokens": 6947, "dollars": 0.0007627, "what": "gemma several/words+meaning+played 95"}
+{"call": 2439, "tokens": 5150, "dollars": 0.000527, "what": "gemma several/words+meaning+played 88"}
+{"call": 2435, "tokens": 1202, "dollars": 0.0001372, "what": "settled"}
+{"call": 2440, "tokens": 1446, "dollars": 0.0001626, "what": "gemma several/words+meaning+played 92"}
+{"call": 2439, "tokens": 1403, "dollars": 0.0001465, "what": "settled"}
+{"call": 2441, "tokens": 1471, "dollars": 0.0001651, "what": "gemma several/words+meaning+played 88"}
+{"call": 2437, "tokens": 1191, "dollars": 0.0001351, "what": "settled"}
+{"call": 2442, "tokens": 1457, "dollars": 0.0001637, "what": "gemma several/words+meaning+played 93"}
+{"call": 2441, "tokens": 229, "dollars": 2.77e-05, "what": "settled"}
+{"call": 2440, "tokens": 224, "dollars": 2.72e-05, "what": "settled"}
+{"call": 2438, "tokens": 1195, "dollars": 0.0001363, "what": "settled"}
+{"call": 2443, "tokens": 6946, "dollars": 0.0007626, "what": "gemma several/words+meaning+played 96"}
+{"call": 2442, "tokens": 226, "dollars": 2.74e-05, "what": "settled"}
+{"call": 2444, "tokens": 1429, "dollars": 0.0001609, "what": "gemma several/words+meaning+played 95"}
+{"call": 2445, "tokens": 6919, "dollars": 0.0007599, "what": "gemma several/words+meaning+played 97"}
+{"call": 2446, "tokens": 6924, "dollars": 0.0007604, "what": "gemma several/words+meaning+played 98"}
+{"call": 2444, "tokens": 220, "dollars": 2.68e-05, "what": "settled"}
+{"call": 2447, "tokens": 6940, "dollars": 0.000762, "what": "gemma several/words+meaning+played 99"}
+{"call": 2443, "tokens": 1191, "dollars": 0.0001357, "what": "settled"}
+{"call": 2448, "tokens": 1451, "dollars": 0.0001631, "what": "gemma several/words+meaning+played 96"}
+{"call": 2446, "tokens": 1176, "dollars": 0.0001326, "what": "settled"}
+{"call": 2449, "tokens": 1435, "dollars": 0.0001615, "what": "gemma several/words+meaning+played 98"}
+{"call": 2445, "tokens": 1179, "dollars": 0.0001335, "what": "settled"}
+{"call": 2450, "tokens": 4823, "dollars": 0.0004943, "what": "gemma several/words+meaning+played 97"}
+{"call": 2449, "tokens": 211, "dollars": 2.39e-05, "what": "settled"}
+{"call": 2451, "tokens": 6956, "dollars": 0.0007636, "what": "gemma several/words+meaning+played 101"}
+{"call": 2448, "tokens": 224, "dollars": 2.68e-05, "what": "settled"}
+{"call": 2452, "tokens": 6930, "dollars": 0.000761, "what": "gemma several/words+meaning+played 104"}
+{"call": 2450, "tokens": 1287, "dollars": 0.0001351, "what": "settled"}
+{"call": 2447, "tokens": 1215, "dollars": 0.0001435, "what": "settled"}
+{"call": 2453, "tokens": 1447, "dollars": 0.0001627, "what": "gemma several/words+meaning+played 97"}
+{"call": 2454, "tokens": 1476, "dollars": 0.0001656, "what": "gemma several/words+meaning+played 99"}
+{"call": 2453, "tokens": 216, "dollars": 2.48e-05, "what": "settled"}
+{"call": 2454, "tokens": 222, "dollars": 2.56e-05, "what": "settled"}
+{"call": 2455, "tokens": 6965, "dollars": 0.0007645, "what": "gemma several/words+meaning+played 107"}
+{"call": 2456, "tokens": 6942, "dollars": 0.0007622, "what": "gemma several/words+meaning+played 108"}
+{"call": 2452, "tokens": 1178, "dollars": 0.000133, "what": "settled"}
+{"call": 2451, "tokens": 1218, "dollars": 0.0001434, "what": "settled"}
+{"call": 2457, "tokens": 1434, "dollars": 0.0001614, "what": "gemma several/words+meaning+played 104"}
+{"call": 2458, "tokens": 1445, "dollars": 0.0001625, "what": "gemma several/words+meaning+played 101"}
+{"call": 2457, "tokens": 212, "dollars": 2.4e-05, "what": "settled"}
+{"call": 2459, "tokens": 6989, "dollars": 0.0007669, "what": "gemma several/words+meaning+played 109"}
+{"call": 2458, "tokens": 214, "dollars": 2.44e-05, "what": "settled"}
+{"call": 2455, "tokens": 1185, "dollars": 0.0001343, "what": "settled"}
+{"call": 2460, "tokens": 6955, "dollars": 0.0007635, "what": "gemma several/words+meaning+played 111"}
+{"call": 2461, "tokens": 4800, "dollars": 0.000492, "what": "gemma several/words+meaning+played 107"}
+{"call": 2456, "tokens": 1177, "dollars": 0.0001327, "what": "settled"}
+{"call": 2462, "tokens": 1433, "dollars": 0.0001613, "what": "gemma several/words+meaning+played 108"}
+{"call": 2462, "tokens": 210, "dollars": 2.36e-05, "what": "settled"}
+{"call": 2461, "tokens": 1264, "dollars": 0.0001324, "what": "settled"}
+{"call": 2463, "tokens": 1473, "dollars": 0.0001653, "what": "gemma several/words+meaning+played 107"}
+{"call": 2464, "tokens": 7002, "dollars": 0.0007682, "what": "gemma several/words+meaning+played 113"}
+{"call": 2459, "tokens": 1182, "dollars": 0.0001334, "what": "settled"}
+{"call": 2465, "tokens": 1463, "dollars": 0.0001643, "what": "gemma several/words+meaning+played 109"}
+{"call": 2460, "tokens": 1181, "dollars": 0.0001337, "what": "settled"}
+{"call": 2466, "tokens": 1439, "dollars": 0.0001619, "what": "gemma several/words+meaning+played 111"}
+{"call": 2463, "tokens": 218, "dollars": 2.46e-05, "what": "settled"}
+{"call": 2467, "tokens": 6935, "dollars": 0.0007615, "what": "gemma several/words+meaning+played 117"}
+{"call": 2465, "tokens": 219, "dollars": 2.53e-05, "what": "settled"}
+{"call": 2466, "tokens": 210, "dollars": 2.38e-05, "what": "settled"}
+{"call": 2468, "tokens": 6949, "dollars": 0.0007629, "what": "gemma several/words+meaning+played 120"}
+{"call": 2469, "tokens": 6928, "dollars": 0.0007608, "what": "gemma several/words+meaning+played 122"}
+{"call": 2464, "tokens": 1183, "dollars": 0.0001333, "what": "settled"}
+{"call": 2470, "tokens": 1435, "dollars": 0.0001615, "what": "gemma several/words+meaning+played 113"}
+{"call": 2467, "tokens": 1181, "dollars": 0.0001333, "what": "settled"}
+{"call": 2470, "tokens": 211, "dollars": 2.39e-05, "what": "settled"}
+{"call": 2471, "tokens": 1441, "dollars": 0.0001621, "what": "gemma several/words+meaning+played 117"}
+{"call": 2472, "tokens": 6935, "dollars": 0.0007615, "what": "gemma several/words+meaning+played 123"}
+{"call": 2471, "tokens": 219, "dollars": 2.59e-05, "what": "settled"}
+{"call": 2468, "tokens": 1189, "dollars": 0.0001343, "what": "settled"}
+{"call": 2473, "tokens": 6949, "dollars": 0.0007629, "what": "gemma several/words+meaning+played 126"}
+{"call": 2474, "tokens": 1440, "dollars": 0.000162, "what": "gemma several/words+meaning+played 120"}
+{"call": 2469, "tokens": 1186, "dollars": 0.000135, "what": "settled"}
+{"call": 2475, "tokens": 1451, "dollars": 0.0001631, "what": "gemma several/words+meaning+played 122"}
+{"call": 2474, "tokens": 219, "dollars": 2.59e-05, "what": "settled"}
+{"call": 2476, "tokens": 6956, "dollars": 0.0007636, "what": "gemma several/words+meaning+played 128"}
+{"call": 2472, "tokens": 1184, "dollars": 0.0001338, "what": "settled"}
+{"call": 2475, "tokens": 223, "dollars": 2.69e-05, "what": "settled"}
+{"call": 2477, "tokens": 6965, "dollars": 0.0007645, "what": "gemma several/words+meaning+played 130"}
+{"call": 2478, "tokens": 6949, "dollars": 0.0007629, "what": "gemma several/words+meaning+played 131"}
+{"call": 2473, "tokens": 1206, "dollars": 0.0001396, "what": "settled"}
+{"call": 2476, "tokens": 1195, "dollars": 0.0001361, "what": "settled"}
+{"call": 2479, "tokens": 4150, "dollars": 0.000427, "what": "gemma several/words+meaning+played 126"}
+{"call": 2480, "tokens": 7021, "dollars": 0.0007701, "what": "gemma several/words+meaning+played 133"}
+{"call": 2477, "tokens": 1198, "dollars": 0.0001366, "what": "settled"}
+{"call": 2479, "tokens": 1057, "dollars": 0.0001069, "what": "settled"}
+{"call": 2481, "tokens": 1440, "dollars": 0.000162, "what": "gemma several/words+meaning+played 130"}
+{"call": 2482, "tokens": 1468, "dollars": 0.0001648, "what": "gemma several/words+meaning+played 126"}
+{"call": 2478, "tokens": 1194, "dollars": 0.0001366, "what": "settled"}
+{"call": 2483, "tokens": 1475, "dollars": 0.0001655, "what": "gemma several/words+meaning+played 131"}
+{"call": 2481, "tokens": 211, "dollars": 2.39e-05, "what": "settled"}
+{"call": 2482, "tokens": 231, "dollars": 2.85e-05, "what": "settled"}
+{"call": 2483, "tokens": 223, "dollars": 2.59e-05, "what": "settled"}
+{"call": 2484, "tokens": 7041, "dollars": 0.0007721, "what": "gemma several/words+meaning+played 134"}
+{"call": 2485, "tokens": 6943, "dollars": 0.0007623, "what": "gemma several/words+meaning+played 140"}
+{"call": 2486, "tokens": 7028, "dollars": 0.0007708, "what": "gemma several/words+meaning+played 136"}
+{"call": 2480, "tokens": 1201, "dollars": 0.0001381, "what": "settled"}
+{"call": 2487, "tokens": 1479, "dollars": 0.0001659, "what": "gemma several/words+meaning+played 133"}
+{"call": 2487, "tokens": 224, "dollars": 2.62e-05, "what": "settled"}
+{"call": 2488, "tokens": 6967, "dollars": 0.0007647, "what": "gemma several/words+meaning+played 142"}
+{"call": 2484, "tokens": 1194, "dollars": 0.0001354, "what": "settled"}
+{"call": 2489, "tokens": 1449, "dollars": 0.0001629, "what": "gemma several/words+meaning+played 134"}
+{"call": 2485, "tokens": 1191, "dollars": 0.0001353, "what": "settled"}
+{"call": 2490, "tokens": 1466, "dollars": 0.0001646, "what": "gemma several/words+meaning+played 140"}
+{"call": 2486, "tokens": 1195, "dollars": 0.0001361, "what": "settled"}
+{"call": 2491, "tokens": 1486, "dollars": 0.0001666, "what": "gemma several/words+meaning+played 136"}
+{"call": 2489, "tokens": 220, "dollars": 2.56e-05, "what": "settled"}
+{"call": 2492, "tokens": 6958, "dollars": 0.0007638, "what": "gemma several/words+meaning+played 144"}
+{"call": 2490, "tokens": 236, "dollars": 2.96e-05, "what": "settled"}
+{"call": 2491, "tokens": 233, "dollars": 2.79e-05, "what": "settled"}
+{"call": 2493, "tokens": 6920, "dollars": 0.00076, "what": "gemma several/words+meaning+played 145"}
+{"call": 2494, "tokens": 6940, "dollars": 0.000762, "what": "gemma several/words+meaning+played 148"}
+{"call": 2488, "tokens": 1200, "dollars": 0.0001366, "what": "settled"}
+{"call": 2495, "tokens": 6938, "dollars": 0.0007618, "what": "gemma several/words+meaning+played 151"}
+{"call": 2492, "tokens": 1200, "dollars": 0.0001372, "what": "settled"}
+{"call": 2496, "tokens": 6918, "dollars": 0.0007598, "what": "gemma several/words+meaning+played 152"}
+{"call": 2493, "tokens": 1175, "dollars": 0.0001325, "what": "settled"}
+{"call": 2494, "tokens": 1180, "dollars": 0.000133, "what": "settled"}
+{"call": 2497, "tokens": 6954, "dollars": 0.0007634, "what": "gemma several/words+meaning+played 153"}
+{"call": 2498, "tokens": 6918, "dollars": 0.0007598, "what": "gemma several/words+meaning+played 155"}
+{"call": 2495, "tokens": 1176, "dollars": 0.0001326, "what": "settled"}
+{"call": 2499, "tokens": 6926, "dollars": 0.0007606, "what": "gemma several/words+meaning+played 158"}
+{"call": 2496, "tokens": 1176, "dollars": 0.0001326, "what": "settled"}
+{"call": 2500, "tokens": 6950, "dollars": 0.000763, "what": "gemma several/words+meaning+played 159"}
+{"call": 2497, "tokens": 1179, "dollars": 0.0001329, "what": "settled"}
+{"call": 2501, "tokens": 6939, "dollars": 0.0007619, "what": "gemma several/words+meaning+played 161"}
+{"call": 2498, "tokens": 1176, "dollars": 0.0001326, "what": "settled"}
+{"call": 2502, "tokens": 6959, "dollars": 0.0007639, "what": "gemma several/words+meaning+played 165"}
+{"call": 2499, "tokens": 1179, "dollars": 0.0001331, "what": "settled"}
+{"call": 2503, "tokens": 6937, "dollars": 0.0007617, "what": "gemma several/words+meaning+played 166"}
+{"call": 2500, "tokens": 1203, "dollars": 0.0001393, "what": "settled"}
+{"call": 2504, "tokens": 6988, "dollars": 0.0007668, "what": "gemma several/words+meaning+played 167"}
+{"call": 2501, "tokens": 1195, "dollars": 0.0001363, "what": "settled"}
+{"call": 2502, "tokens": 1186, "dollars": 0.0001346, "what": "settled"}
+{"call": 2505, "tokens": 6945, "dollars": 0.0007625, "what": "gemma several/words+meaning+played 168"}
+{"call": 2506, "tokens": 6925, "dollars": 0.0007605, "what": "gemma several/words+meaning+played 169"}
+{"call": 2503, "tokens": 1176, "dollars": 0.0001326, "what": "settled"}
+{"call": 2507, "tokens": 6931, "dollars": 0.0007611, "what": "gemma several/words+meaning+played 175"}
+{"call": 2504, "tokens": 1185, "dollars": 0.0001343, "what": "settled"}
+{"call": 2508, "tokens": 6934, "dollars": 0.0007614, "what": "gemma several/words+meaning+played 176"}
+{"call": 2505, "tokens": 1193, "dollars": 0.0001363, "what": "settled"}
+{"call": 2506, "tokens": 1188, "dollars": 0.000135, "what": "settled"}
+{"call": 2509, "tokens": 6983, "dollars": 0.0007663, "what": "gemma several/words+meaning+played 178"}
+{"call": 2510, "tokens": 6975, "dollars": 0.0007655, "what": "gemma several/words+meaning+played 179"}
+{"call": 2507, "tokens": 1177, "dollars": 0.0001325, "what": "settled"}
+{"call": 2511, "tokens": 6925, "dollars": 0.0007605, "what": "gemma several/words+meaning+played 182"}
+{"call": 2508, "tokens": 1179, "dollars": 0.0001327, "what": "settled"}
+{"call": 2512, "tokens": 6935, "dollars": 0.0007615, "what": "gemma several/words+meaning+played 183"}
+{"call": 2510, "tokens": 1180, "dollars": 0.0001328, "what": "settled"}
+{"call": 2509, "tokens": 1180, "dollars": 0.0001328, "what": "settled"}
+{"call": 2513, "tokens": 6937, "dollars": 0.0007617, "what": "gemma several/words+meaning+played 186"}
+{"call": 2514, "tokens": 6966, "dollars": 0.0007646, "what": "gemma several/words+meaning+played 189"}
+{"call": 2512, "tokens": 1179, "dollars": 0.0001327, "what": "settled"}
+{"call": 2515, "tokens": 7060, "dollars": 0.000774, "what": "gemma several/words+meaning+played 190"}
+{"call": 2511, "tokens": 1178, "dollars": 0.0001328, "what": "settled"}
+{"call": 2516, "tokens": 6993, "dollars": 0.0007673, "what": "gemma several/words+meaning+played 191"}
+{"call": 2514, "tokens": 1185, "dollars": 0.0001333, "what": "settled"}
+{"call": 2517, "tokens": 7064, "dollars": 0.0007744, "what": "gemma several/words+meaning+played 194"}
+{"call": 2513, "tokens": 1179, "dollars": 0.0001327, "what": "settled"}
+{"call": 2518, "tokens": 6998, "dollars": 0.0007678, "what": "gemma several/words+meaning+played 196"}
+{"call": 2515, "tokens": 1189, "dollars": 0.0001337, "what": "settled"}
+{"call": 2519, "tokens": 6961, "dollars": 0.0007641, "what": "gemma several/words+meaning+played 198"}
+{"call": 2516, "tokens": 1181, "dollars": 0.0001329, "what": "settled"}
+{"call": 2520, "tokens": 6965, "dollars": 0.0007645, "what": "gemma several/words+meaning+played 200"}
+{"call": 2517, "tokens": 1190, "dollars": 0.0001338, "what": "settled"}
+{"call": 2518, "tokens": 1197, "dollars": 0.0001349, "what": "settled"}
+{"call": 2521, "tokens": 1445, "dollars": 0.0001625, "what": "gemma several/words+meaning+played 196"}
+{"call": 2519, "tokens": 1186, "dollars": 0.0001336, "what": "settled"}
+{"call": 2520, "tokens": 1190, "dollars": 0.000134, "what": "settled"}
+{"call": 2521, "tokens": 218, "dollars": 2.58e-05, "what": "settled"}
+{"call": 2522, "tokens": 4962, "dollars": 0.00072464, "what": "qwen several/words+meaning+played 18"}
+{"call": 2523, "tokens": 4938, "dollars": 0.00072176, "what": "qwen several/words+meaning+played 25"}
+{"call": 2524, "tokens": 4937, "dollars": 0.00072164, "what": "qwen several/words+meaning+played 34"}
+{"call": 2525, "tokens": 4935, "dollars": 0.0007214, "what": "qwen several/words+meaning+played 3"}
+{"call": 2525, "tokens": 1193, "dollars": 0.00017394, "what": "settled"}
+{"call": 2522, "tokens": 1207, "dollars": 0.00017638, "what": "settled"}
+{"call": 2523, "tokens": 1201, "dollars": 0.00017642, "what": "settled"}
+{"call": 2526, "tokens": 1220, "dollars": 0.0001806, "what": "qwen several/words+meaning+played 3"}
+{"call": 2524, "tokens": 1195, "dollars": 0.0001738, "what": "settled"}
+{"call": 2527, "tokens": 1204, "dollars": 0.00017868, "what": "qwen several/words+meaning+played 18"}
+{"call": 2526, "tokens": 222, "dollars": 3.348e-05, "what": "settled"}
+{"call": 2528, "tokens": 1202, "dollars": 0.00017844, "what": "qwen several/words+meaning+played 25"}
+{"call": 2527, "tokens": 214, "dollars": 3.1e-05, "what": "settled"}
+{"call": 2529, "tokens": 1223, "dollars": 0.00018096, "what": "qwen several/words+meaning+played 34"}
+{"call": 2530, "tokens": 4963, "dollars": 0.00072476, "what": "qwen several/words+meaning+played 43"}
+{"call": 2531, "tokens": 5039, "dollars": 0.00073388, "what": "qwen several/words+meaning+played 50"}
+{"call": 2528, "tokens": 215, "dollars": 3.112e-05, "what": "settled"}
+{"call": 2529, "tokens": 218, "dollars": 3.148e-05, "what": "settled"}
+{"call": 2532, "tokens": 4952, "dollars": 0.00072344, "what": "qwen several/words+meaning+played 62"}
+{"call": 2533, "tokens": 4950, "dollars": 0.0007232, "what": "qwen several/words+meaning+played 74"}
+{"call": 2530, "tokens": 1201, "dollars": 0.00017566, "what": "settled"}
+{"call": 2534, "tokens": 1196, "dollars": 0.00017772, "what": "qwen several/words+meaning+played 43"}
+{"call": 2531, "tokens": 1239, "dollars": 0.00018174, "what": "settled"}
+{"call": 2535, "tokens": 1187, "dollars": 0.00017664, "what": "qwen several/words+meaning+played 50"}
+{"call": 2534, "tokens": 213, "dollars": 3.088e-05, "what": "settled"}
+{"call": 2532, "tokens": 1211, "dollars": 0.00017952, "what": "settled"}
+{"call": 2536, "tokens": 4980, "dollars": 0.0007268, "what": "qwen several/words+meaning+played 83"}
+{"call": 2535, "tokens": 209, "dollars": 3.002e-05, "what": "settled"}
+{"call": 2537, "tokens": 1245, "dollars": 0.0001836, "what": "qwen several/words+meaning+played 62"}
+{"call": 2533, "tokens": 1207, "dollars": 0.00017828, "what": "settled"}
+{"call": 2538, "tokens": 4957, "dollars": 0.00072404, "what": "qwen several/words+meaning+played 95"}
+{"call": 2539, "tokens": 4966, "dollars": 0.00072512, "what": "qwen several/words+meaning+played 101"}
+{"call": 2537, "tokens": 226, "dollars": 3.32e-05, "what": "settled"}
+{"call": 2540, "tokens": 4965, "dollars": 0.000725, "what": "qwen several/words+meaning+played 111"}
+{"call": 2536, "tokens": 1217, "dollars": 0.00017872, "what": "settled"}
+{"call": 2541, "tokens": 4526, "dollars": 0.00056592, "what": "qwen several/words+meaning+played 83"}
+{"call": 2539, "tokens": 1198, "dollars": 0.00017378, "what": "settled"}
+{"call": 2538, "tokens": 1212, "dollars": 0.00017926, "what": "settled"}
+{"call": 2542, "tokens": 4271, "dollars": 0.00053532, "what": "qwen several/words+meaning+played 101"}
+{"call": 2540, "tokens": 1213, "dollars": 0.000179, "what": "settled"}
+{"call": 2543, "tokens": 4088, "dollars": 0.00051336, "what": "qwen several/words+meaning+played 95"}
+{"call": 2541, "tokens": 1413, "dollars": 0.00018172, "what": "settled"}
+{"call": 2542, "tokens": 1277, "dollars": 0.00016464, "what": "settled"}
+{"call": 2544, "tokens": 1213, "dollars": 0.00017976, "what": "qwen several/words+meaning+played 111"}
+{"call": 2545, "tokens": 1223, "dollars": 0.00018096, "what": "qwen several/words+meaning+played 83"}
+{"call": 2543, "tokens": 1252, "dollars": 0.00016164, "what": "settled"}
+{"call": 2546, "tokens": 1187, "dollars": 0.00017664, "what": "qwen several/words+meaning+played 101"}
+{"call": 2544, "tokens": 230, "dollars": 3.862e-05, "what": "settled"}
+{"call": 2545, "tokens": 220, "dollars": 3.248e-05, "what": "settled"}
+{"call": 2547, "tokens": 1203, "dollars": 0.00017856, "what": "qwen several/words+meaning+played 95"}
+{"call": 2546, "tokens": 210, "dollars": 3.052e-05, "what": "settled"}
+{"call": 2548, "tokens": 4945, "dollars": 0.0007226, "what": "qwen several/words+meaning+played 123"}
+{"call": 2549, "tokens": 5031, "dollars": 0.00073292, "what": "qwen several/words+meaning+played 133"}
+{"call": 2547, "tokens": 215, "dollars": 3.112e-05, "what": "settled"}
+{"call": 2550, "tokens": 4968, "dollars": 0.00072536, "what": "qwen several/words+meaning+played 144"}
+{"call": 2551, "tokens": 4964, "dollars": 0.00072488, "what": "qwen several/words+meaning+played 153"}
+{"call": 2548, "tokens": 1207, "dollars": 0.00017866, "what": "settled"}
+{"call": 2549, "tokens": 1246, "dollars": 0.00018676, "what": "settled"}
+{"call": 2552, "tokens": 4969, "dollars": 0.00072548, "what": "qwen several/words+meaning+played 165"}
+{"call": 2550, "tokens": 1224, "dollars": 0.00018374, "what": "settled"}
+{"call": 2551, "tokens": 1203, "dollars": 0.00017362, "what": "settled"}
+{"call": 2553, "tokens": 1253, "dollars": 0.00018456, "what": "qwen several/words+meaning+played 133"}
+{"call": 2554, "tokens": 4941, "dollars": 0.00072212, "what": "qwen several/words+meaning+played 175"}
+{"call": 2555, "tokens": 4945, "dollars": 0.0007226, "what": "qwen several/words+meaning+played 183"}
+{"call": 2553, "tokens": 236, "dollars": 3.82e-05, "what": "settled"}
+{"call": 2556, "tokens": 5074, "dollars": 0.00073808, "what": "qwen several/words+meaning+played 194"}
+{"call": 2552, "tokens": 1212, "dollars": 0.00017698, "what": "settled"}
+{"call": 2555, "tokens": 1197, "dollars": 0.00017366, "what": "settled"}
+{"call": 2554, "tokens": 1190, "dollars": 0.00017206, "what": "settled"}
+{"call": 2556, "tokens": 1240, "dollars": 0.00017806, "what": "settled"}
+{"call": 2557, "tokens": 6949, "dollars": 0.000535844, "what": "glm several/words+meaning+played 3"}
+{"call": 2558, "tokens": 6976, "dollars": 0.000537478, "what": "glm several/words+meaning+played 18"}
+{"call": 2559, "tokens": 6952, "dollars": 0.000536026, "what": "glm several/words+meaning+played 25"}
+{"call": 2560, "tokens": 6951, "dollars": 0.000535966, "what": "glm several/words+meaning+played 34"}
+{"call": 2559, "tokens": 1168, "dollars": 9.9522e-05, "what": "settled"}
+{"call": 2560, "tokens": 1160, "dollars": 9.6661e-05, "what": "settled"}
+{"call": 2558, "tokens": 1171, "dollars": 9.8006e-05, "what": "settled"}
+{"call": 2557, "tokens": 1158, "dollars": 9.688e-05, "what": "settled"}
+{"call": 2561, "tokens": 1452, "dollars": 0.000118401, "what": "glm several/words+meaning+played 25"}
+{"call": 2562, "tokens": 1467, "dollars": 0.000119308, "what": "glm several/words+meaning+played 34"}
+{"call": 2563, "tokens": 3846, "dollars": 0.000253053, "what": "glm several/words+meaning+played 18"}
+{"call": 2564, "tokens": 1447, "dollars": 0.000118099, "what": "glm several/words+meaning+played 3"}
+{"call": 2562, "tokens": 204, "dollars": 1.7095e-05, "what": "settled"}
+{"call": 2561, "tokens": 204, "dollars": 1.7435e-05, "what": "settled"}
+{"call": 2565, "tokens": 6977, "dollars": 0.000537539, "what": "glm several/words+meaning+played 43"}
+{"call": 2564, "tokens": 202, "dollars": 1.7313e-05, "what": "settled"}
+{"call": 2563, "tokens": 1000, "dollars": 7.0006e-05, "what": "settled"}
+{"call": 2566, "tokens": 7053, "dollars": 0.000542137, "what": "glm several/words+meaning+played 50"}
+{"call": 2567, "tokens": 1480, "dollars": 0.000120095, "what": "glm several/words+meaning+played 18"}
+{"call": 2568, "tokens": 6966, "dollars": 0.000536873, "what": "glm several/words+meaning+played 62"}
+{"call": 2567, "tokens": 208, "dollars": 1.7676e-05, "what": "settled"}
+{"call": 2565, "tokens": 1168, "dollars": 9.8843e-05, "what": "settled"}
+{"call": 2568, "tokens": 1173, "dollars": 0.000100164, "what": "settled"}
+{"call": 2569, "tokens": 6964, "dollars": 0.000536752, "what": "glm several/words+meaning+played 74"}
+{"call": 2570, "tokens": 1446, "dollars": 0.000118038, "what": "glm several/words+meaning+played 43"}
+{"call": 2571, "tokens": 1495, "dollars": 0.000121002, "what": "glm several/words+meaning+played 62"}
+{"call": 2566, "tokens": 1206, "dollars": 0.0001025, "what": "settled"}
+{"call": 2572, "tokens": 1437, "dollars": 0.000117494, "what": "glm several/words+meaning+played 50"}
+{"call": 2571, "tokens": 216, "dollars": 1.9179e-05, "what": "settled"}
+{"call": 2573, "tokens": 6994, "dollars": 0.000538567, "what": "glm several/words+meaning+played 83"}
+{"call": 2569, "tokens": 1176, "dollars": 0.000101703, "what": "settled"}
+{"call": 2574, "tokens": 6971, "dollars": 0.000537176, "what": "glm several/words+meaning+played 95"}
+{"call": 2574, "tokens": 1179, "dollars": 0.000101545, "what": "settled"}
+{"call": 2573, "tokens": 1182, "dollars": 0.000100369, "what": "settled"}
+{"call": 2575, "tokens": 4392, "dollars": 0.000286086, "what": "glm several/words+meaning+played 95"}
+{"call": 2576, "tokens": 4798, "dollars": 0.000310649, "what": "glm several/words+meaning+played 83"}
+{"call": 2572, "tokens": 204, "dollars": 1.9132e-05, "what": "settled"}
+{"call": 2577, "tokens": 6980, "dollars": 0.00053772, "what": "glm several/words+meaning+played 101"}
+{"call": 2576, "tokens": 1344, "dollars": 9.0818e-05, "what": "settled"}
+{"call": 2578, "tokens": 1447, "dollars": 0.000118099, "what": "glm several/words+meaning+played 83"}
+{"call": 2578, "tokens": 205, "dollars": 1.8514e-05, "what": "settled"}
+{"call": 2579, "tokens": 6979, "dollars": 0.000537659, "what": "glm several/words+meaning+played 111"}
+{"call": 2575, "tokens": 1193, "dollars": 8.1683e-05, "what": "settled"}
+{"call": 2580, "tokens": 1453, "dollars": 0.000118461, "what": "glm several/words+meaning+played 95"}
+{"call": 2580, "tokens": 206, "dollars": 1.8234e-05, "what": "settled"}
+{"call": 2581, "tokens": 6959, "dollars": 0.000536449, "what": "glm several/words+meaning+played 123"}
+{"call": 2579, "tokens": 1173, "dollars": 9.8466e-05, "what": "settled"}
+{"call": 2581, "tokens": 1170, "dollars": 9.9643e-05, "what": "settled"}
+{"call": 2582, "tokens": 3826, "dollars": 0.000251843, "what": "glm several/words+meaning+played 111"}
+{"call": 2583, "tokens": 4704, "dollars": 0.000304962, "what": "glm several/words+meaning+played 123"}
+{"call": 2582, "tokens": 987, "dollars": 6.9219e-05, "what": "settled"}
+{"call": 2584, "tokens": 7045, "dollars": 0.000541652, "what": "glm several/words+meaning+played 133"}
+{"call": 2583, "tokens": 1293, "dollars": 8.7733e-05, "what": "settled"}
+{"call": 2585, "tokens": 1474, "dollars": 0.000119732, "what": "glm several/words+meaning+played 123"}
+{"call": 2585, "tokens": 210, "dollars": 1.8137e-05, "what": "settled"}
+{"call": 2584, "tokens": 1200, "dollars": 0.000101797, "what": "settled"}
+{"call": 2586, "tokens": 6982, "dollars": 0.000537841, "what": "glm several/words+meaning+played 144"}
+{"call": 2587, "tokens": 6978, "dollars": 0.000537599, "what": "glm several/words+meaning+played 153"}
+{"call": 2586, "tokens": 1183, "dollars": 0.000101787, "what": "settled"}
+{"call": 2588, "tokens": 6983, "dollars": 0.000537901, "what": "glm several/words+meaning+played 165"}
+{"call": 2588, "tokens": 1176, "dollars": 9.8648e-05, "what": "settled"}
+{"call": 2589, "tokens": 6955, "dollars": 0.000536207, "what": "glm several/words+meaning+played 175"}
+{"call": 2570, "tokens": 202, "dollars": 1.7313e-05, "what": "settled"}
+{"call": 2590, "tokens": 6959, "dollars": 0.000536449, "what": "glm several/words+meaning+played 183"}
+{"call": 2590, "tokens": 1164, "dollars": 9.7243e-05, "what": "settled"}
+{"call": 2591, "tokens": 7088, "dollars": 0.000544254, "what": "glm several/words+meaning+played 194"}
+{"call": 2589, "tokens": 1157, "dollars": 9.614e-05, "what": "settled"}
+{"call": 2577, "tokens": 1169, "dollars": 9.8903e-05, "what": "settled"}
+{"call": 2587, "tokens": 1171, "dollars": 9.7327e-05, "what": "settled"}
+{"call": 2592, "tokens": 5374, "dollars": 0.000345497, "what": "glm several/words+meaning+played 101"}
+{"call": 2592, "tokens": 1512, "dollars": 0.000100982, "what": "settled"}
+{"call": 2593, "tokens": 1479, "dollars": 0.000120034, "what": "glm several/words+meaning+played 101"}
+{"call": 2593, "tokens": 212, "dollars": 1.8937e-05, "what": "settled"}
+{"call": 2591, "tokens": 1206, "dollars": 9.9104e-05, "what": "settled"}
+{"call": 2594, "tokens": 6911, "dollars": 0.000743918, "what": "deepseek several/words+meaning+played 3"}
+{"call": 2595, "tokens": 6938, "dollars": 0.000746564, "what": "deepseek several/words+meaning+played 18"}
+{"call": 2596, "tokens": 6914, "dollars": 0.000744212, "what": "deepseek several/words+meaning+played 25"}
+{"call": 2597, "tokens": 6913, "dollars": 0.000744114, "what": "deepseek several/words+meaning+played 34"}
+{"call": 2594, "tokens": 1235, "dollars": 0.000140042, "what": "settled"}
+{"call": 2598, "tokens": 1409, "dollars": 0.000155722, "what": "deepseek several/words+meaning+played 3"}
+{"call": 2595, "tokens": 1240, "dollars": 0.000140336, "what": "settled"}
+{"call": 2597, "tokens": 1236, "dollars": 0.00014014, "what": "settled"}
+{"call": 2596, "tokens": 1244, "dollars": 0.000141904, "what": "settled"}
+{"call": 2599, "tokens": 1416, "dollars": 0.000156408, "what": "deepseek several/words+meaning+played 18"}
+{"call": 2600, "tokens": 1435, "dollars": 0.00015827, "what": "deepseek several/words+meaning+played 34"}
+{"call": 2601, "tokens": 1414, "dollars": 0.000156212, "what": "deepseek several/words+meaning+played 25"}
+{"call": 2598, "tokens": 207, "dollars": 2.4402e-05, "what": "settled"}
+{"call": 2602, "tokens": 6939, "dollars": 0.000746662, "what": "deepseek several/words+meaning+played 43"}
+{"call": 2599, "tokens": 217, "dollars": 2.7146e-05, "what": "settled"}
+{"call": 2603, "tokens": 7015, "dollars": 0.00075411, "what": "deepseek several/words+meaning+played 50"}
+{"call": 2601, "tokens": 213, "dollars": 2.597e-05, "what": "settled"}
+{"call": 2600, "tokens": 223, "dollars": 2.7734e-05, "what": "settled"}
+{"call": 2604, "tokens": 6928, "dollars": 0.000745584, "what": "deepseek several/words+meaning+played 62"}
+{"call": 2605, "tokens": 6926, "dollars": 0.000745388, "what": "deepseek several/words+meaning+played 74"}
+{"call": 2602, "tokens": 1244, "dollars": 0.000141708, "what": "settled"}
+{"call": 2606, "tokens": 1408, "dollars": 0.000155624, "what": "deepseek several/words+meaning+played 43"}
+{"call": 2603, "tokens": 1266, "dollars": 0.000144648, "what": "settled"}
+{"call": 2607, "tokens": 1399, "dollars": 0.000154742, "what": "deepseek several/words+meaning+played 50"}
+{"call": 2606, "tokens": 204, "dollars": 2.352e-05, "what": "settled"}
+{"call": 2605, "tokens": 1252, "dollars": 0.000143864, "what": "settled"}
+{"call": 2608, "tokens": 6956, "dollars": 0.000748328, "what": "deepseek several/words+meaning+played 83"}
+{"call": 2609, "tokens": 6933, "dollars": 0.000746074, "what": "deepseek several/words+meaning+played 95"}
+{"call": 2604, "tokens": 1249, "dollars": 0.000142786, "what": "settled"}
+{"call": 2610, "tokens": 1457, "dollars": 0.000160426, "what": "deepseek several/words+meaning+played 62"}
+{"call": 2607, "tokens": 226, "dollars": 3.0576e-05, "what": "settled"}
+{"call": 2611, "tokens": 6942, "dollars": 0.000746956, "what": "deepseek several/words+meaning+played 101"}
+{"call": 2608, "tokens": 1245, "dollars": 0.000141218, "what": "settled"}
+{"call": 2609, "tokens": 1253, "dollars": 0.000143374, "what": "settled"}
+{"call": 2610, "tokens": 237, "dollars": 3.087e-05, "what": "settled"}
+{"call": 2612, "tokens": 4746, "dollars": 0.000476868, "what": "deepseek several/words+meaning+played 83"}
+{"call": 2611, "tokens": 1245, "dollars": 0.000141806, "what": "settled"}
+{"call": 2613, "tokens": 4381, "dollars": 0.000441098, "what": "deepseek several/words+meaning+played 95"}
+{"call": 2614, "tokens": 6941, "dollars": 0.000746858, "what": "deepseek several/words+meaning+played 111"}
+{"call": 2615, "tokens": 1426, "dollars": 0.000157388, "what": "deepseek several/words+meaning+played 101"}
+{"call": 2612, "tokens": 1314, "dollars": 0.000132888, "what": "settled"}
+{"call": 2613, "tokens": 1199, "dollars": 0.000121618, "what": "settled"}
+{"call": 2616, "tokens": 1409, "dollars": 0.000155722, "what": "deepseek several/words+meaning+played 83"}
+{"call": 2617, "tokens": 1415, "dollars": 0.00015631, "what": "deepseek several/words+meaning+played 95"}
+{"call": 2615, "tokens": 208, "dollars": 2.3716e-05, "what": "settled"}
+{"call": 2618, "tokens": 6921, "dollars": 0.000744898, "what": "deepseek several/words+meaning+played 123"}
+{"call": 2616, "tokens": 217, "dollars": 2.7342e-05, "what": "settled"}
+{"call": 2614, "tokens": 1239, "dollars": 0.000140238, "what": "settled"}
+{"call": 2617, "tokens": 213, "dollars": 2.597e-05, "what": "settled"}
+{"call": 2619, "tokens": 7007, "dollars": 0.000753326, "what": "deepseek several/words+meaning+played 133"}
+{"call": 2620, "tokens": 6944, "dollars": 0.000747152, "what": "deepseek several/words+meaning+played 144"}
+{"call": 2621, "tokens": 6940, "dollars": 0.00074676, "what": "deepseek several/words+meaning+played 153"}
+{"call": 2618, "tokens": 1250, "dollars": 0.000143276, "what": "settled"}
+{"call": 2622, "tokens": 4745, "dollars": 0.00047677, "what": "deepseek several/words+meaning+played 123"}
+{"call": 2619, "tokens": 1259, "dollars": 0.000143766, "what": "settled"}
+{"call": 2622, "tokens": 1320, "dollars": 0.000133476, "what": "settled"}
+{"call": 2623, "tokens": 1439, "dollars": 0.000158662, "what": "deepseek several/words+meaning+played 133"}
+{"call": 2621, "tokens": 1239, "dollars": 0.000139846, "what": "settled"}
+{"call": 2624, "tokens": 1436, "dollars": 0.000158368, "what": "deepseek several/words+meaning+played 123"}
+{"call": 2620, "tokens": 1264, "dollars": 0.000145824, "what": "settled"}
+{"call": 2625, "tokens": 6945, "dollars": 0.00074725, "what": "deepseek several/words+meaning+played 165"}
+{"call": 2626, "tokens": 1469, "dollars": 0.000161602, "what": "deepseek several/words+meaning+played 144"}
+{"call": 2623, "tokens": 228, "dollars": 2.8812e-05, "what": "settled"}
+{"call": 2624, "tokens": 222, "dollars": 2.7244e-05, "what": "settled"}
+{"call": 2627, "tokens": 6917, "dollars": 0.000744506, "what": "deepseek several/words+meaning+played 175"}
+{"call": 2628, "tokens": 6921, "dollars": 0.000744898, "what": "deepseek several/words+meaning+played 183"}
+{"call": 2625, "tokens": 1240, "dollars": 0.000140336, "what": "settled"}
+{"call": 2629, "tokens": 7050, "dollars": 0.00075754, "what": "deepseek several/words+meaning+played 194"}
+{"call": 2626, "tokens": 245, "dollars": 3.2046e-05, "what": "settled"}
+{"call": 2628, "tokens": 1238, "dollars": 0.000139748, "what": "settled"}
+{"call": 2627, "tokens": 1231, "dollars": 0.000138866, "what": "settled"}
+{"call": 2629, "tokens": 1263, "dollars": 0.000142002, "what": "settled"}
+{"call": 2630, "tokens": 7490, "dollars": 0.0005625, "what": "gptoss120 several/words+meaning+played 3"}
+{"call": 2631, "tokens": 7517, "dollars": 0.00056385, "what": "gptoss120 several/words+meaning+played 18"}
+{"call": 2632, "tokens": 7493, "dollars": 0.00056265, "what": "gptoss120 several/words+meaning+played 25"}
+{"call": 2633, "tokens": 7492, "dollars": 0.0005626, "what": "gptoss120 several/words+meaning+played 34"}
+{"call": 2633, "tokens": 2026, "dollars": 0.0001455, "what": "settled"}
+{"call": 2632, "tokens": 2062, "dollars": 0.0001539, "what": "settled"}
+{"call": 2630, "tokens": 2061, "dollars": 0.00015485, "what": "settled"}
+{"call": 2631, "tokens": 2094, "dollars": 0.0001623, "what": "settled"}
+{"call": 2634, "tokens": 2015, "dollars": 0.00023875, "what": "gptoss120 several/words+meaning+played 34"}
+{"call": 2635, "tokens": 1994, "dollars": 0.0002377, "what": "gptoss120 several/words+meaning+played 25"}
+{"call": 2636, "tokens": 1996, "dollars": 0.0002378, "what": "gptoss120 several/words+meaning+played 18"}
+{"call": 2637, "tokens": 7518, "dollars": 0.0005639, "what": "gptoss120 several/words+meaning+played 43"}
+{"call": 2634, "tokens": 364, "dollars": 3.24e-05, "what": "settled"}
+{"call": 2638, "tokens": 7594, "dollars": 0.0005677, "what": "gptoss120 several/words+meaning+played 50"}
+{"call": 2635, "tokens": 386, "dollars": 3.83e-05, "what": "settled"}
+{"call": 2636, "tokens": 370, "dollars": 3.45e-05, "what": "settled"}
+{"call": 2639, "tokens": 7507, "dollars": 0.00056335, "what": "gptoss120 several/words+meaning+played 62"}
+{"call": 2640, "tokens": 7505, "dollars": 0.00056325, "what": "gptoss120 several/words+meaning+played 74"}
+{"call": 2637, "tokens": 2116, "dollars": 0.0001672, "what": "settled"}
+{"call": 2638, "tokens": 2100, "dollars": 0.0001614, "what": "settled"}
+{"call": 2641, "tokens": 1988, "dollars": 0.0002374, "what": "gptoss120 several/words+meaning+played 43"}
+{"call": 2642, "tokens": 2005, "dollars": 0.00023825, "what": "gptoss120 several/words+meaning+played 50"}
+{"call": 2639, "tokens": 2095, "dollars": 0.00016175, "what": "settled"}
+{"call": 2643, "tokens": 2037, "dollars": 0.00023985, "what": "gptoss120 several/words+meaning+played 62"}
+{"call": 2642, "tokens": 354, "dollars": 3.03e-05, "what": "settled"}
+{"call": 2644, "tokens": 7535, "dollars": 0.00056475, "what": "gptoss120 several/words+meaning+played 83"}
+{"call": 2640, "tokens": 2096, "dollars": 0.000162, "what": "settled"}
+{"call": 2641, "tokens": 408, "dollars": 4.4e-05, "what": "settled"}
+{"call": 2645, "tokens": 7512, "dollars": 0.0005636, "what": "gptoss120 several/words+meaning+played 95"}
+{"call": 2646, "tokens": 7521, "dollars": 0.00056405, "what": "gptoss120 several/words+meaning+played 101"}
+{"call": 2643, "tokens": 408, "dollars": 4.2e-05, "what": "settled"}
+{"call": 2647, "tokens": 7520, "dollars": 0.000564, "what": "gptoss120 several/words+meaning+played 111"}
+{"call": 2644, "tokens": 2156, "dollars": 0.0001772, "what": "settled"}
+{"call": 2647, "tokens": 2084, "dollars": 0.0001598, "what": "settled"}
+{"call": 2646, "tokens": 2086, "dollars": 0.0001595, "what": "settled"}
+{"call": 2645, "tokens": 2122, "dollars": 0.0001681, "what": "settled"}
+{"call": 2648, "tokens": 5352, "dollars": 0.0003996, "what": "gptoss120 several/words+meaning+played 83"}
+{"call": 2649, "tokens": 4460, "dollars": 0.000355, "what": "gptoss120 several/words+meaning+played 111"}
+{"call": 2650, "tokens": 6297, "dollars": 0.00044685, "what": "gptoss120 several/words+meaning+played 101"}
+{"call": 2651, "tokens": 4961, "dollars": 0.00038005, "what": "gptoss120 several/words+meaning+played 95"}
+{"call": 2649, "tokens": 1198, "dollars": 8.37e-05, "what": "settled"}
+{"call": 2650, "tokens": 1828, "dollars": 0.0001182, "what": "settled"}
+{"call": 2652, "tokens": 1979, "dollars": 0.00023695, "what": "gptoss120 several/words+meaning+played 111"}
+{"call": 2653, "tokens": 2013, "dollars": 0.00023865, "what": "gptoss120 several/words+meaning+played 101"}
+{"call": 2648, "tokens": 1658, "dollars": 0.0001337, "what": "settled"}
+{"call": 2654, "tokens": 2015, "dollars": 0.00023875, "what": "gptoss120 several/words+meaning+played 83"}
+{"call": 2652, "tokens": 354, "dollars": 3.13e-05, "what": "settled"}
+{"call": 2651, "tokens": 1563, "dollars": 0.00013655, "what": "settled"}
+{"call": 2655, "tokens": 7500, "dollars": 0.000563, "what": "gptoss120 several/words+meaning+played 123"}
+{"call": 2656, "tokens": 1995, "dollars": 0.00023775, "what": "gptoss120 several/words+meaning+played 95"}
+{"call": 2653, "tokens": 384, "dollars": 3.7e-05, "what": "settled"}
+{"call": 2657, "tokens": 7586, "dollars": 0.0005673, "what": "gptoss120 several/words+meaning+played 133"}
+{"call": 2654, "tokens": 407, "dollars": 4.275e-05, "what": "settled"}
+{"call": 2658, "tokens": 7523, "dollars": 0.00056415, "what": "gptoss120 several/words+meaning+played 144"}
+{"call": 2656, "tokens": 397, "dollars": 4.105e-05, "what": "settled"}
+{"call": 2659, "tokens": 7519, "dollars": 0.00056395, "what": "gptoss120 several/words+meaning+played 153"}
+{"call": 2655, "tokens": 2119, "dollars": 0.00016815, "what": "settled"}
+{"call": 2660, "tokens": 7524, "dollars": 0.0005642, "what": "gptoss120 several/words+meaning+played 165"}
+{"call": 2657, "tokens": 2154, "dollars": 0.0001757, "what": "settled"}
+{"call": 2661, "tokens": 2045, "dollars": 0.00024025, "what": "gptoss120 several/words+meaning+played 133"}
+{"call": 2659, "tokens": 2049, "dollars": 0.00015105, "what": "settled"}
+{"call": 2662, "tokens": 7496, "dollars": 0.0005628, "what": "gptoss120 several/words+meaning+played 175"}
+{"call": 2658, "tokens": 2226, "dollars": 0.0001933, "what": "settled"}
+{"call": 2663, "tokens": 2020, "dollars": 0.000239, "what": "gptoss120 several/words+meaning+played 144"}
+{"call": 2661, "tokens": 416, "dollars": 4.36e-05, "what": "settled"}
+{"call": 2660, "tokens": 2080, "dollars": 0.0001588, "what": "settled"}
+{"call": 2664, "tokens": 7500, "dollars": 0.000563, "what": "gptoss120 several/words+meaning+played 183"}
+{"call": 2665, "tokens": 7629, "dollars": 0.00056945, "what": "gptoss120 several/words+meaning+played 194"}
+{"call": 2663, "tokens": 370, "dollars": 3.33e-05, "what": "settled"}
+{"call": 2662, "tokens": 1981, "dollars": 0.00013445, "what": "settled"}
+{"call": 2664, "tokens": 2009, "dollars": 0.00014085, "what": "settled"}
+{"call": 2665, "tokens": 2013, "dollars": 0.00013965, "what": "settled"}
+{"call": 2666, "tokens": 8424, "dollars": 0.000665896, "what": "gemma31-think several/words+meaning+played 4"}
+{"call": 2667, "tokens": 8428, "dollars": 0.000666172, "what": "gemma31-think several/words+meaning+played 27"}
+{"call": 2668, "tokens": 8445, "dollars": 0.000667345, "what": "gemma31-think several/words+meaning+played 45"}
+{"call": 2669, "tokens": 8442, "dollars": 0.000667138, "what": "gemma31-think several/words+meaning+played 63"}
+{"call": 2666, "tokens": 1681, "dollars": 0.000119669, "what": "settled"}
+{"call": 2668, "tokens": 1684, "dollars": 0.000119784, "what": "settled"}
+{"call": 2669, "tokens": 1691, "dollars": 0.000120451, "what": "settled"}
+{"call": 2667, "tokens": 1677, "dollars": 0.000119209, "what": "settled"}
+{"call": 2670, "tokens": 2931, "dollars": 0.000275379, "what": "gemma31-think several/words+meaning+played 4"}
+{"call": 2671, "tokens": 2929, "dollars": 0.000275241, "what": "gemma31-think several/words+meaning+played 63"}
+{"call": 2672, "tokens": 2951, "dollars": 0.000276759, "what": "gemma31-think several/words+meaning+played 45"}
+{"call": 2673, "tokens": 4872, "dollars": 0.000407928, "what": "gemma31-think several/words+meaning+played 27"}
+{"call": 2670, "tokens": 260, "dollars": 1.8584e-05, "what": "settled"}
+{"call": 2672, "tokens": 266, "dollars": 1.909e-05, "what": "settled"}
+{"call": 2674, "tokens": 8510, "dollars": 0.00067183, "what": "gemma31-think several/words+meaning+played 84"}
+{"call": 2671, "tokens": 265, "dollars": 1.9159e-05, "what": "settled"}
+{"call": 2675, "tokens": 8430, "dollars": 0.00066631, "what": "gemma31-think several/words+meaning+played 104"}
+{"call": 2676, "tokens": 8449, "dollars": 0.000667621, "what": "gemma31-think several/words+meaning+played 126"}
+{"call": 2673, "tokens": 926, "dollars": 6.5182e-05, "what": "settled"}
+{"call": 2677, "tokens": 2949, "dollars": 0.000276621, "what": "gemma31-think several/words+meaning+played 27"}
+{"call": 2677, "tokens": 264, "dollars": 1.8906e-05, "what": "settled"}
+{"call": 2674, "tokens": 1692, "dollars": 0.000120658, "what": "settled"}
+{"call": 2675, "tokens": 1674, "dollars": 0.000119002, "what": "settled"}
+{"call": 2678, "tokens": 5831, "dollars": 0.000474099, "what": "gemma31-think several/words+meaning+played 84"}
+{"call": 2679, "tokens": 8420, "dollars": 0.00066562, "what": "gemma31-think several/words+meaning+played 145"}
+{"call": 2680, "tokens": 6237, "dollars": 0.000502113, "what": "gemma31-think several/words+meaning+played 104"}
+{"call": 2678, "tokens": 1188, "dollars": 8.349e-05, "what": "settled"}
+{"call": 2681, "tokens": 2966, "dollars": 0.000277794, "what": "gemma31-think several/words+meaning+played 84"}
+{"call": 2680, "tokens": 1318, "dollars": 9.2414e-05, "what": "settled"}
+{"call": 2679, "tokens": 1671, "dollars": 0.000118749, "what": "settled"}
+{"call": 2682, "tokens": 2935, "dollars": 0.000275655, "what": "gemma31-think several/words+meaning+played 104"}
+{"call": 2683, "tokens": 8437, "dollars": 0.000666793, "what": "gemma31-think several/words+meaning+played 166"}
+{"call": 2681, "tokens": 270, "dollars": 1.9366e-05, "what": "settled"}
+{"call": 2684, "tokens": 8437, "dollars": 0.000666793, "what": "gemma31-think several/words+meaning+played 186"}
+{"call": 2682, "tokens": 262, "dollars": 1.8722e-05, "what": "settled"}
+{"call": 2683, "tokens": 1672, "dollars": 0.000118818, "what": "settled"}
+{"call": 2684, "tokens": 1675, "dollars": 0.000118979, "what": "settled"}
+{"call": 2676, "tokens": 1683, "dollars": 0.000119669, "what": "settled"}
+{"call": 2685, "tokens": 5598, "dollars": 0.000458022, "what": "gemma31-think several/words+meaning+played 126"}
+{"call": 2685, "tokens": 1154, "dollars": 8.1144e-05, "what": "settled"}
+{"call": 2686, "tokens": 2966, "dollars": 0.000277794, "what": "gemma31-think several/words+meaning+played 126"}
+{"call": 2686, "tokens": 268, "dollars": 1.9228e-05, "what": "settled"}
+{"call": 2687, "tokens": 8424, "dollars": 0.0012104, "what": "gemma-think several/words+meaning+played 4"}
+{"call": 2688, "tokens": 8428, "dollars": 0.0012108, "what": "gemma-think several/words+meaning+played 27"}
+{"call": 2689, "tokens": 8445, "dollars": 0.0012125, "what": "gemma-think several/words+meaning+played 45"}
+{"call": 2690, "tokens": 8442, "dollars": 0.0012122, "what": "gemma-think several/words+meaning+played 63"}
+{"call": 2688, "tokens": 1181, "dollars": 0.0001333, "what": "settled"}
+{"call": 2691, "tokens": 4872, "dollars": 0.0007992, "what": "gemma-think several/words+meaning+played 27"}
+{"call": 2690, "tokens": 1195, "dollars": 0.0001359, "what": "settled"}
+{"call": 2692, "tokens": 2929, "dollars": 0.0006109, "what": "gemma-think several/words+meaning+played 63"}
+{"call": 2687, "tokens": 1185, "dollars": 0.0001345, "what": "settled"}
+{"call": 2693, "tokens": 2931, "dollars": 0.0006111, "what": "gemma-think several/words+meaning+played 4"}
+{"call": 2689, "tokens": 1188, "dollars": 0.0001344, "what": "settled"}
+{"call": 2694, "tokens": 2951, "dollars": 0.0006131, "what": "gemma-think several/words+meaning+played 45"}
+{"call": 2693, "tokens": 210, "dollars": 2.38e-05, "what": "settled"}
+{"call": 2692, "tokens": 219, "dollars": 2.65e-05, "what": "settled"}
+{"call": 2695, "tokens": 8510, "dollars": 0.001219, "what": "gemma-think several/words+meaning+played 84"}
+{"call": 2696, "tokens": 8430, "dollars": 0.001211, "what": "gemma-think several/words+meaning+played 104"}
+{"call": 2691, "tokens": 865, "dollars": 9.21e-05, "what": "settled"}
+{"call": 2697, "tokens": 2949, "dollars": 0.0006129, "what": "gemma-think several/words+meaning+played 27"}
+{"call": 2694, "tokens": 217, "dollars": 2.51e-05, "what": "settled"}
+{"call": 2698, "tokens": 8449, "dollars": 0.0012129, "what": "gemma-think several/words+meaning+played 126"}
+{"call": 2697, "tokens": 215, "dollars": 2.45e-05, "what": "settled"}
+{"call": 2699, "tokens": 8420, "dollars": 0.00121, "what": "gemma-think several/words+meaning+played 145"}
+{"call": 2695, "tokens": 1196, "dollars": 0.0001364, "what": "settled"}
+{"call": 2696, "tokens": 1179, "dollars": 0.0001331, "what": "settled"}
+{"call": 2700, "tokens": 5506, "dollars": 0.0008626, "what": "gemma-think several/words+meaning+played 84"}
+{"call": 2701, "tokens": 6237, "dollars": 0.0009357, "what": "gemma-think several/words+meaning+played 104"}
+{"call": 2700, "tokens": 993, "dollars": 0.0001061, "what": "settled"}
+{"call": 2702, "tokens": 2941, "dollars": 0.0006121, "what": "gemma-think several/words+meaning+played 84"}
+{"call": 2701, "tokens": 1257, "dollars": 0.0001321, "what": "settled"}
+{"call": 2699, "tokens": 1175, "dollars": 0.0001325, "what": "settled"}
+{"call": 2703, "tokens": 2935, "dollars": 0.0006115, "what": "gemma-think several/words+meaning+played 104"}
+{"call": 2704, "tokens": 8437, "dollars": 0.0012117, "what": "gemma-think several/words+meaning+played 166"}
+{"call": 2702, "tokens": 216, "dollars": 2.5e-05, "what": "settled"}
+{"call": 2705, "tokens": 8437, "dollars": 0.0012117, "what": "gemma-think several/words+meaning+played 186"}
+{"call": 2703, "tokens": 212, "dollars": 2.4e-05, "what": "settled"}
+{"call": 2698, "tokens": 1205, "dollars": 0.0001395, "what": "settled"}
+{"call": 2706, "tokens": 5651, "dollars": 0.0008771, "what": "gemma-think several/words+meaning+played 126"}
+{"call": 2706, "tokens": 1057, "dollars": 0.0001069, "what": "settled"}
+{"call": 2707, "tokens": 2969, "dollars": 0.0006149, "what": "gemma-think several/words+meaning+played 126"}
+{"call": 2704, "tokens": 1176, "dollars": 0.0001326, "what": "settled"}
+{"call": 2707, "tokens": 231, "dollars": 2.85e-05, "what": "settled"}
+{"call": 2705, "tokens": 1179, "dollars": 0.0001327, "what": "settled"}
+{"call": 2708, "tokens": 4891, "dollars": 0.00071612, "what": "qwen several/words+meaning+played 3"}
+{"call": 2709, "tokens": 4918, "dollars": 0.00071936, "what": "qwen several/words+meaning+played 18"}
+{"call": 2710, "tokens": 4894, "dollars": 0.00071648, "what": "qwen several/words+meaning+played 25"}
+{"call": 2711, "tokens": 4893, "dollars": 0.00071636, "what": "qwen several/words+meaning+played 34"}
+{"call": 2708, "tokens": 1199, "dollars": 0.00017656, "what": "settled"}
+{"call": 2712, "tokens": 1187, "dollars": 0.00017664, "what": "qwen several/words+meaning+played 3"}
+{"call": 2711, "tokens": 1197, "dollars": 0.00017442, "what": "settled"}
+{"call": 2710, "tokens": 1205, "dollars": 0.00017804, "what": "settled"}
+{"call": 2713, "tokens": 1173, "dollars": 0.00017496, "what": "qwen several/words+meaning+played 34"}
+{"call": 2712, "tokens": 225, "dollars": 3.308e-05, "what": "settled"}
+{"call": 2709, "tokens": 1211, "dollars": 0.000178, "what": "settled"}
+{"call": 2714, "tokens": 1158, "dollars": 0.00017316, "what": "qwen several/words+meaning+played 25"}
+{"call": 2715, "tokens": 1160, "dollars": 0.0001734, "what": "qwen several/words+meaning+played 18"}
+{"call": 2716, "tokens": 4919, "dollars": 0.00071948, "what": "qwen several/words+meaning+played 43"}
+{"call": 2713, "tokens": 215, "dollars": 3.036e-05, "what": "settled"}
+{"call": 2717, "tokens": 4995, "dollars": 0.0007286, "what": "qwen several/words+meaning+played 50"}
+{"call": 2714, "tokens": 215, "dollars": 3.074e-05, "what": "settled"}
+{"call": 2718, "tokens": 4908, "dollars": 0.00071816, "what": "qwen several/words+meaning+played 62"}
+{"call": 2715, "tokens": 229, "dollars": 3.812e-05, "what": "settled"}
+{"call": 2719, "tokens": 4906, "dollars": 0.00071792, "what": "qwen several/words+meaning+played 74"}
+{"call": 2716, "tokens": 1205, "dollars": 0.00017728, "what": "settled"}
+{"call": 2720, "tokens": 1152, "dollars": 0.00017244, "what": "qwen several/words+meaning+played 43"}
+{"call": 2719, "tokens": 1212, "dollars": 0.0001804, "what": "settled"}
+{"call": 2718, "tokens": 1215, "dollars": 0.00018114, "what": "settled"}
+{"call": 2721, "tokens": 1149, "dollars": 0.00017208, "what": "qwen several/words+meaning+played 74"}
+{"call": 2722, "tokens": 1201, "dollars": 0.00017832, "what": "qwen several/words+meaning+played 62"}
+{"call": 2717, "tokens": 1244, "dollars": 0.00018386, "what": "settled"}
+{"call": 2720, "tokens": 210, "dollars": 2.9e-05, "what": "settled"}
+{"call": 2723, "tokens": 1169, "dollars": 0.00017448, "what": "qwen several/words+meaning+played 50"}
+{"call": 2724, "tokens": 4936, "dollars": 0.00072152, "what": "qwen several/words+meaning+played 83"}
+{"call": 2722, "tokens": 223, "dollars": 3.132e-05, "what": "settled"}
+{"call": 2721, "tokens": 211, "dollars": 2.988e-05, "what": "settled"}
+{"call": 2725, "tokens": 4913, "dollars": 0.00071876, "what": "qwen several/words+meaning+played 95"}
+{"call": 2723, "tokens": 224, "dollars": 3.524e-05, "what": "settled"}
+{"call": 2726, "tokens": 4922, "dollars": 0.00071984, "what": "qwen several/words+meaning+played 101"}
+{"call": 2727, "tokens": 4921, "dollars": 0.00071972, "what": "qwen several/words+meaning+played 111"}
+{"call": 2724, "tokens": 1221, "dollars": 0.00018034, "what": "settled"}
+{"call": 2728, "tokens": 4482, "dollars": 0.00056064, "what": "qwen several/words+meaning+played 83"}
+{"call": 2725, "tokens": 1216, "dollars": 0.00018088, "what": "settled"}
+{"call": 2726, "tokens": 1207, "dollars": 0.0001779, "what": "settled"}
+{"call": 2729, "tokens": 4044, "dollars": 0.00050808, "what": "qwen several/words+meaning+played 95"}
+{"call": 2727, "tokens": 1211, "dollars": 0.00017762, "what": "settled"}
+{"call": 2730, "tokens": 4453, "dollars": 0.00055716, "what": "qwen several/words+meaning+played 101"}
+{"call": 2728, "tokens": 1418, "dollars": 0.00018384, "what": "settled"}
+{"call": 2731, "tokens": 3199, "dollars": 0.00040668, "what": "qwen several/words+meaning+played 111"}
+{"call": 2732, "tokens": 1179, "dollars": 0.00017568, "what": "qwen several/words+meaning+played 83"}
+{"call": 2729, "tokens": 1254, "dollars": 0.00016264, "what": "settled"}
+{"call": 2732, "tokens": 224, "dollars": 3.41e-05, "what": "settled"}
+{"call": 2730, "tokens": 1353, "dollars": 0.00017566, "what": "settled"}
+{"call": 2733, "tokens": 1159, "dollars": 0.00017328, "what": "qwen several/words+meaning+played 95"}
+{"call": 2731, "tokens": 932, "dollars": 0.00012552, "what": "settled"}
+{"call": 2734, "tokens": 1165, "dollars": 0.000174, "what": "qwen several/words+meaning+played 101"}
+{"call": 2735, "tokens": 4901, "dollars": 0.00071732, "what": "qwen several/words+meaning+played 123"}
+{"call": 2736, "tokens": 4987, "dollars": 0.00072764, "what": "qwen several/words+meaning+played 133"}
+{"call": 2733, "tokens": 213, "dollars": 2.974e-05, "what": "settled"}
+{"call": 2737, "tokens": 4924, "dollars": 0.00072008, "what": "qwen several/words+meaning+played 144"}
+{"call": 2734, "tokens": 211, "dollars": 2.874e-05, "what": "settled"}
+{"call": 2738, "tokens": 4920, "dollars": 0.0007196, "what": "qwen several/words+meaning+played 153"}
+{"call": 2736, "tokens": 1250, "dollars": 0.00018838, "what": "settled"}
+{"call": 2735, "tokens": 1208, "dollars": 0.00017878, "what": "settled"}
+{"call": 2737, "tokens": 1227, "dollars": 0.00018486, "what": "settled"}
+{"call": 2738, "tokens": 1208, "dollars": 0.00017574, "what": "settled"}
+{"call": 2739, "tokens": 1209, "dollars": 0.00017928, "what": "qwen several/words+meaning+played 133"}
+{"call": 2740, "tokens": 1175, "dollars": 0.0001752, "what": "qwen several/words+meaning+played 123"}
+{"call": 2741, "tokens": 4925, "dollars": 0.0007202, "what": "qwen several/words+meaning+played 165"}
+{"call": 2742, "tokens": 4897, "dollars": 0.00071684, "what": "qwen several/words+meaning+played 175"}
+{"call": 2739, "tokens": 246, "dollars": 4.282e-05, "what": "settled"}
+{"call": 2740, "tokens": 213, "dollars": 2.898e-05, "what": "settled"}
+{"call": 2743, "tokens": 4901, "dollars": 0.00071732, "what": "qwen several/words+meaning+played 183"}
+{"call": 2744, "tokens": 5030, "dollars": 0.0007328, "what": "qwen several/words+meaning+played 194"}
+{"call": 2742, "tokens": 1194, "dollars": 0.00017368, "what": "settled"}
+{"call": 2741, "tokens": 1216, "dollars": 0.0001786, "what": "settled"}
+{"call": 2743, "tokens": 1201, "dollars": 0.00017528, "what": "settled"}
+{"call": 2744, "tokens": 1244, "dollars": 0.00017968, "what": "settled"}
+{"call": 2745, "tokens": 8403, "dollars": 0.000664447, "what": "gemma31-think several/words+meaning+played 4"}
+{"call": 2746, "tokens": 8407, "dollars": 0.000664723, "what": "gemma31-think several/words+meaning+played 27"}
+{"call": 2747, "tokens": 8421, "dollars": 0.000665689, "what": "gemma31-think several/words+meaning+played 63"}
+{"call": 2748, "tokens": 8424, "dollars": 0.000665896, "what": "gemma31-think several/words+meaning+played 45"}
+{"call": 2746, "tokens": 1991, "dollars": 0.000155411, "what": "settled"}
+{"call": 2749, "tokens": 4851, "dollars": 0.000406479, "what": "gemma31-think several/words+meaning+played 27"}
+{"call": 2748, "tokens": 2163, "dollars": 0.000174961, "what": "settled"}
+{"call": 2750, "tokens": 2930, "dollars": 0.00027531, "what": "gemma31-think several/words+meaning+played 45"}
+{"call": 2747, "tokens": 2209, "dollars": 0.000180113, "what": "settled"}
+{"call": 2751, "tokens": 2908, "dollars": 0.000273792, "what": "gemma31-think several/words+meaning+played 63"}
+{"call": 2745, "tokens": 2351, "dollars": 0.000196811, "what": "settled"}
+{"call": 2752, "tokens": 6839, "dollars": 0.000543651, "what": "gemma31-think several/words+meaning+played 4"}
+{"call": 2750, "tokens": 778, "dollars": 7.8062e-05, "what": "settled"}
+{"call": 2753, "tokens": 8489, "dollars": 0.000670381, "what": "gemma31-think several/words+meaning+played 84"}
+{"call": 2751, "tokens": 736, "dollars": 7.3416e-05, "what": "settled"}
+{"call": 2754, "tokens": 8409, "dollars": 0.000664861, "what": "gemma31-think several/words+meaning+played 104"}
+{"call": 2749, "tokens": 2364, "dollars": 0.000230644, "what": "settled"}
+{"call": 2755, "tokens": 2928, "dollars": 0.000275172, "what": "gemma31-think several/words+meaning+played 27"}
+{"call": 2753, "tokens": 2435, "dollars": 0.000206195, "what": "settled"}
+{"call": 2756, "tokens": 5810, "dollars": 0.00047265, "what": "gemma31-think several/words+meaning+played 84"}
+{"call": 2754, "tokens": 2338, "dollars": 0.000195454, "what": "settled"}
+{"call": 2757, "tokens": 6216, "dollars": 0.000500664, "what": "gemma31-think several/words+meaning+played 104"}
+{"call": 2752, "tokens": 3236, "dollars": 0.000295044, "what": "settled"}
+{"call": 2758, "tokens": 2910, "dollars": 0.00027393, "what": "gemma31-think several/words+meaning+played 4"}
+{"call": 2755, "tokens": 760, "dollars": 7.6038e-05, "what": "settled"}
+{"call": 2759, "tokens": 8428, "dollars": 0.000666172, "what": "gemma31-think several/words+meaning+played 126"}
+{"call": 2758, "tokens": 611, "dollars": 5.9041e-05, "what": "settled"}
+{"call": 2760, "tokens": 8399, "dollars": 0.000664171, "what": "gemma31-think several/words+meaning+played 145"}
+{"call": 2760, "tokens": 2351, "dollars": 0.000197041, "what": "settled"}
+{"call": 2756, "tokens": 2713, "dollars": 0.000258957, "what": "settled"}
+{"call": 2761, "tokens": 8416, "dollars": 0.000665344, "what": "gemma31-think several/words+meaning+played 166"}
+{"call": 2762, "tokens": 2945, "dollars": 0.000276345, "what": "gemma31-think several/words+meaning+played 84"}
+{"call": 2757, "tokens": 2655, "dollars": 0.000246261, "what": "settled"}
+{"call": 2763, "tokens": 2914, "dollars": 0.000274206, "what": "gemma31-think several/words+meaning+played 104"}
+{"call": 2759, "tokens": 2236, "dollars": 0.000183356, "what": "settled"}
+{"call": 2764, "tokens": 5577, "dollars": 0.000456573, "what": "gemma31-think several/words+meaning+played 126"}
+{"call": 2762, "tokens": 788, "dollars": 7.9028e-05, "what": "settled"}
+{"call": 2765, "tokens": 8416, "dollars": 0.000665344, "what": "gemma31-think several/words+meaning+played 186"}
+{"call": 2761, "tokens": 2249, "dollars": 0.000185265, "what": "settled"}
+{"call": 2763, "tokens": 607, "dollars": 5.8489e-05, "what": "settled"}
+{"call": 2765, "tokens": 2450, "dollars": 0.000208196, "what": "settled"}
+{"call": 2764, "tokens": 2469, "dollars": 0.000232461, "what": "settled"}
+{"call": 2766, "tokens": 2945, "dollars": 0.000276345, "what": "gemma31-think several/words+meaning+played 126"}
+{"call": 2766, "tokens": 765, "dollars": 7.6475e-05, "what": "settled"}
+{"call": 2767, "tokens": 6411, "dollars": 0.00146852, "what": "qwen-think several/words+meaning+played 4"}
+{"call": 2768, "tokens": 6415, "dollars": 0.001469, "what": "qwen-think several/words+meaning+played 27"}
+{"call": 2769, "tokens": 6432, "dollars": 0.00147104, "what": "qwen-think several/words+meaning+played 45"}
+{"call": 2770, "tokens": 6429, "dollars": 0.00147068, "what": "qwen-think several/words+meaning+played 63"}
+{"call": 2770, "tokens": 1450, "dollars": 0.00029902, "what": "settled"}
+{"call": 2771, "tokens": 2680, "dollars": 0.0009258, "what": "qwen-think several/words+meaning+played 63"}
+{"call": 2767, "tokens": 1418, "dollars": 0.00028644, "what": "settled"}
+{"call": 2768, "tokens": 1479, "dollars": 0.0003158, "what": "settled"}
+{"call": 2772, "tokens": 2682, "dollars": 0.00092604, "what": "qwen-think several/words+meaning+played 4"}
+{"call": 2773, "tokens": 2700, "dollars": 0.0009282, "what": "qwen-think several/words+meaning+played 27"}
+{"call": 2769, "tokens": 1546, "dollars": 0.00034854, "what": "settled"}
+{"call": 2774, "tokens": 6497, "dollars": 0.00147884, "what": "qwen-think several/words+meaning+played 84"}
+{"call": 2771, "tokens": 494, "dollars": 0.00017176, "what": "settled"}
+{"call": 2775, "tokens": 6417, "dollars": 0.00146924, "what": "qwen-think several/words+meaning+played 104"}
+{"call": 2773, "tokens": 570, "dollars": 0.00020824, "what": "settled"}
+{"call": 2776, "tokens": 6436, "dollars": 0.00147152, "what": "qwen-think several/words+meaning+played 126"}
+{"call": 2772, "tokens": 593, "dollars": 0.00022164, "what": "settled"}
+{"call": 2777, "tokens": 6407, "dollars": 0.00146804, "what": "qwen-think several/words+meaning+played 145"}
+{"call": 2777, "tokens": 1567, "dollars": 0.00036284, "what": "settled"}
+{"call": 2778, "tokens": 6424, "dollars": 0.00147008, "what": "qwen-think several/words+meaning+played 166"}
+{"call": 2776, "tokens": 1666, "dollars": 0.0004074, "what": "settled"}
+{"call": 2779, "tokens": 4681, "dollars": 0.00115452, "what": "qwen-think several/words+meaning+played 126"}
+{"call": 2775, "tokens": 1928, "dollars": 0.0005422, "what": "settled"}
+{"call": 2780, "tokens": 4593, "dollars": 0.00114396, "what": "qwen-think several/words+meaning+played 104"}
+{"call": 2774, "tokens": 2229, "dollars": 0.00068016, "what": "settled"}
+{"call": 2781, "tokens": 5884, "dollars": 0.00129888, "what": "qwen-think several/words+meaning+played 84"}
+{"call": 2778, "tokens": 1791, "dollars": 0.00047104, "what": "settled"}
+{"call": 2782, "tokens": 6424, "dollars": 0.00147008, "what": "qwen-think several/words+meaning+played 186"}
+{"call": 2779, "tokens": 1936, "dollars": 0.00062258, "what": "settled"}
+{"call": 2783, "tokens": 2691, "dollars": 0.00092712, "what": "qwen-think several/words+meaning+played 126"}
+{"call": 2782, "tokens": 1515, "dollars": 0.00033456, "what": "settled"}
+{"call": 2783, "tokens": 412, "dollars": 0.00013076, "what": "settled"}
+{"call": 2781, "tokens": 2850, "dollars": 0.0009348, "what": "settled"}
+{"call": 2780, "tokens": 2395, "dollars": 0.0008802, "what": "settled"}
+{"call": 2784, "tokens": 2701, "dollars": 0.00092832, "what": "qwen-think several/words+meaning+played 84"}
+{"call": 2785, "tokens": 2665, "dollars": 0.000924, "what": "qwen-think several/words+meaning+played 104"}
+{"call": 2785, "tokens": 318, "dollars": 8.566e-05, "what": "settled"}
+{"call": 2784, "tokens": 471, "dollars": 0.00015912, "what": "settled"}
+{"call": 2786, "tokens": 1428, "dollars": 0.0001608, "what": "gemma several/words+meaning+played 4"}
+{"call": 2787, "tokens": 1446, "dollars": 0.0001626, "what": "gemma several/words+meaning+played 27"}
+{"call": 2788, "tokens": 1448, "dollars": 0.0001628, "what": "gemma several/words+meaning+played 45"}
+{"call": 2789, "tokens": 1426, "dollars": 0.0001606, "what": "gemma several/words+meaning+played 63"}
+{"call": 2786, "tokens": 210, "dollars": 2.38e-05, "what": "settled"}
+{"call": 2787, "tokens": 219, "dollars": 2.57e-05, "what": "settled"}
+{"call": 2788, "tokens": 216, "dollars": 2.48e-05, "what": "settled"}
+{"call": 2789, "tokens": 216, "dollars": 2.54e-05, "what": "settled"}
+{"call": 2790, "tokens": 1438, "dollars": 0.0001618, "what": "gemma several/words+meaning+played 84"}
+{"call": 2791, "tokens": 1432, "dollars": 0.0001612, "what": "gemma several/words+meaning+played 104"}
+{"call": 2792, "tokens": 1466, "dollars": 0.0001646, "what": "gemma several/words+meaning+played 126"}
+{"call": 2790, "tokens": 218, "dollars": 2.56e-05, "what": "settled"}
+{"call": 2791, "tokens": 212, "dollars": 2.4e-05, "what": "settled"}
+{"call": 2792, "tokens": 225, "dollars": 2.65e-05, "what": "settled"}
+{"call": 2793, "tokens": 8403, "dollars": 0.0012083, "what": "gemma-think several/words+meaning+played 4"}
+{"call": 2794, "tokens": 8407, "dollars": 0.0012087, "what": "gemma-think several/words+meaning+played 27"}
+{"call": 2795, "tokens": 8424, "dollars": 0.0012104, "what": "gemma-think several/words+meaning+played 45"}
+{"call": 2796, "tokens": 8421, "dollars": 0.0012101, "what": "gemma-think several/words+meaning+played 63"}
+{"call": 2794, "tokens": 1855, "dollars": 0.0003357, "what": "settled"}
+{"call": 2797, "tokens": 4851, "dollars": 0.0007971, "what": "gemma-think several/words+meaning+played 27"}
+{"call": 2793, "tokens": 1862, "dollars": 0.000338, "what": "settled"}
+{"call": 2798, "tokens": 2908, "dollars": 0.0006088, "what": "gemma-think several/words+meaning+played 4"}
+{"call": 2796, "tokens": 2083, "dollars": 0.0004027, "what": "settled"}
+{"call": 2799, "tokens": 2906, "dollars": 0.0006086, "what": "gemma-think several/words+meaning+played 63"}
+{"call": 2795, "tokens": 2507, "dollars": 0.0005305, "what": "settled"}
+{"call": 2800, "tokens": 2928, "dollars": 0.0006108, "what": "gemma-think several/words+meaning+played 45"}
+{"call": 2798, "tokens": 1052, "dollars": 0.0002768, "what": "settled"}
+{"call": 2801, "tokens": 8489, "dollars": 0.0012169, "what": "gemma-think several/words+meaning+played 84"}
+{"call": 2799, "tokens": 1258, "dollars": 0.0003386, "what": "settled"}
+{"call": 2802, "tokens": 8409, "dollars": 0.0012089, "what": "gemma-think several/words+meaning+played 104"}
+{"call": 2797, "tokens": 2395, "dollars": 0.0005515, "what": "settled"}
+{"call": 2803, "tokens": 2926, "dollars": 0.0006106, "what": "gemma-think several/words+meaning+played 27"}
+{"call": 2800, "tokens": 1295, "dollars": 0.0003489, "what": "settled"}
+{"call": 2804, "tokens": 8428, "dollars": 0.0012108, "what": "gemma-think several/words+meaning+played 126"}
+{"call": 2802, "tokens": 1921, "dollars": 0.0003563, "what": "settled"}
+{"call": 2805, "tokens": 6216, "dollars": 0.0009336, "what": "gemma-think several/words+meaning+played 104"}
+{"call": 2804, "tokens": 2489, "dollars": 0.0005251, "what": "settled"}
+{"call": 2806, "tokens": 6495, "dollars": 0.0009615, "what": "gemma-think several/words+meaning+played 126"}
+{"call": 2803, "tokens": 1353, "dollars": 0.0003665, "what": "settled"}
+{"call": 2807, "tokens": 8399, "dollars": 0.0012079, "what": "gemma-think several/words+meaning+played 145"}
+{"call": 2801, "tokens": 2949, "dollars": 0.0006629, "what": "settled"}
+{"call": 2808, "tokens": 8489, "dollars": 0.0012169, "what": "gemma-think several/words+meaning+played 84"}
+{"call": 2807, "tokens": 2247, "dollars": 0.0004543, "what": "settled"}
+{"call": 2809, "tokens": 8416, "dollars": 0.0012096, "what": "gemma-think several/words+meaning+played 166"}
+{"call": 2805, "tokens": 2783, "dollars": 0.0005903, "what": "settled"}
+{"call": 2810, "tokens": 2912, "dollars": 0.0006092, "what": "gemma-think several/words+meaning+played 104"}
+{"call": 2810, "tokens": 688, "dollars": 0.0001672, "what": "settled"}
+{"call": 2811, "tokens": 8416, "dollars": 0.0012096, "what": "gemma-think several/words+meaning+played 186"}
+{"call": 2809, "tokens": 2940, "dollars": 0.000662, "what": "settled"}
+{"call": 2812, "tokens": 8416, "dollars": 0.0012096, "what": "gemma-think several/words+meaning+played 166"}
+{"call": 2806, "tokens": 2870, "dollars": 0.000599, "what": "settled"}
+{"call": 2813, "tokens": 2945, "dollars": 0.0006125, "what": "gemma-think several/words+meaning+played 126"}
+{"call": 2808, "tokens": 2342, "dollars": 0.0004808, "what": "settled"}
+{"call": 2814, "tokens": 5485, "dollars": 0.0008605, "what": "gemma-think several/words+meaning+played 84"}
+{"call": 2812, "tokens": 2405, "dollars": 0.0005015, "what": "settled"}
+{"call": 2814, "tokens": 2516, "dollars": 0.0005636, "what": "settled"}
+{"call": 2813, "tokens": 1493, "dollars": 0.0004079, "what": "settled"}
+{"call": 2811, "tokens": 2852, "dollars": 0.000635, "what": "settled"}

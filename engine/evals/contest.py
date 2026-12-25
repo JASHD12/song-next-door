@@ -263,7 +263,7 @@ def rules(wishes: list[dict]) -> list[dict]:
     return out
 
 
-HINGLISH = {fold(w) for w in ("gaane gaana gane gana ke ka ki ko mein se wale wala wali chahiye sunao koi kuch jo hai aur ho nahi").split()}
+HINGLISH = set(map(fold, re.findall(r"\w+", "gaane gaana gane gana ke ka ki ko mein se wale wala wali chahiye sunao koi kuch jo hai aur ho nahi")))
 
 
 def vectors(texts: list[str]) -> list[str]:

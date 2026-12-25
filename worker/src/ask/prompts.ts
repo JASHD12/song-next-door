@@ -89,7 +89,7 @@ const names_ = (p: Plan) => ({ speech: p.speech, there: [...(p.singers.length ==
 export const hosting = (p: Plan, found: number): Question => ({
   system: `You tell a listener in a few words what kind of songs we found. Answer {"say": "..."} and nothing else. ${HOST_RULES}`,
   data: {
-    ...names_(p), found: found < 3 ? "few" : "enough",
+    ...names_(p), found: found < 3 ? "few" : "some",
     ...(p.languages.length ? { languages: spoken(p.languages) } : {}), ...(p.moods.length ? { moods: p.moods } : {}), ...(p.same.length ? { sameAsLike: p.same } : {}),
     ...(p.to && p.to < 2000 ? { time: "old" } : p.from >= 2015 ? { time: "new" } : {}), ...(p.known ? { known: p.known } : {}),
   },

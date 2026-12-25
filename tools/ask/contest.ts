@@ -30,12 +30,13 @@ export interface Answer { key: string; said: string | null; read: number; wrote:
 export interface Asking { key: string; asked: Input }
 
 const named = (schema: object) => ({ response_format: { type: "json_schema", json_schema: { name: "answer", schema, strict: true } } });
-/** The only provider of this model at the router refuses a schema (error 422 on 25 December 2026). The prompt says the form too */
+/** The only provider of this model at the router refuses a schema (error 422 on 25 December 2026), and with `json_object` it wrote the fields again and again. The prompt says the form too */
 const NO_SCHEMA = new Set(["qwen"]);
 const THOUGHTS = 1500; // tokens more for the variants that think. Our server gives 600
 /** What the contest has besides the four models of worker/src/ask/models.ts. in, out: Cloudflare's units for a million tokens, 0: not offered there */
 const quiet = (schema: object) => ({ ...named(schema), reasoning_effort: "none" });
-const thinking = (schema: object) => ({ ...named(schema), chat_template_kwargs: { enable_thinking: true } });
+// The router does not hand on `chat_template_kwargs`, which Cloudflare's own models take: only `reasoning_effort` makes them think here
+const thinking = (schema: object) => ({ ...named(schema), reasoning_effort: "medium" });
 export const VARIANTS: typeof MODELS = {
   qwen4: { id: "Qwen4-35B-A3B", in: 0, out: 0, more: quiet },
   gemma31: { id: "gemma-4-31B-it", in: 0, out: 0, more: (s) => ({ ...named(s), chat_template_kwargs: { enable_thinking: false } }) },
@@ -68,7 +69,7 @@ export function router(variant: string, answers: ReadonlyMap<string, Answer>, ve
     }
     const asked = structuredClone(input) as Input, format = asked.response_format;
     if (format) format.json_schema = { name: "answer", strict: true, ...format.json_schema }; // the router wants a name, Cloudflare's oldest model none
-    if (NO_SCHEMA.has(variant.split("-")[0] ?? "")) asked.response_format = { type: "json_object" } as Input["response_format"] & object;
+    if (NO_SCHEMA.has(variant.split("-")[0] ?? "")) delete asked.response_format;
     if (variant === "glm") asked["reasoning_effort"] = "none"; // the router does not hand on `chat_template_kwargs` for it: 200 of 200 answers were only thoughts
     if (variant.endsWith("-think")) asked.max_tokens += THOUGHTS;
     if (plan) {
