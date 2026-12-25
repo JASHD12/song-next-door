@@ -51,6 +51,7 @@ TRIES = 3
 PAUSE = 1.0  # seconds between two calls
 LONGEST = 60  # seconds that we wait at most when the server asks for patience
 TEXT = 120  # letters of a title, film or name that go into the question
+MBIDS = 5  # MusicBrainz numbers of recordings that are kept for a song
 SEED, SAMPLE = 20261224, 200
 
 # The Pro plan includes 2 dollars a month for all of Hugging Face's computing. Nobody can raise this from the command line.
@@ -172,6 +173,8 @@ def open_facts(body: dict, clean: list[dict], films: Path | None) -> list[dict]:
         f = clean[i]
         ours = {fold(n) for n in f["singers"]}
         song = {"row": row, "id": number, "title": display.title(f["title"]), "singers": [n for n in names if fold(n) in ours]}
+        song |= {"mbids": f["mbids"][:MBIDS]} if f.get("mbids") else {}  # where the facts can be looked up. Never sent to a model
+        song |= {"foreign": True} if f.get("foreign") else {}
         shown = body["films"][film][0] if film >= 0 else ""
         if f["film_sure"] and fold(f["film"]) == fold(shown) and not (fix and fix.film):
             song["film"] = display.person(f["film"], {})

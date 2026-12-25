@@ -128,6 +128,13 @@ def test_facts_come_from_open_data_only(tmp_path):
     assert fourth == {"row": 3, "id": 8, "title": "Nowhere", "singers": ["Annie"]}  # not among the clean songs: no film, year or language
 
 
+def test_the_source_numbers_are_kept_but_never_sent(tmp_path):
+    first = lb.open_facts(BODY, [CLEAN[1] | {"mbids": list("abcdefg"), "foreign": True}], None)[0]
+    assert first["mbids"] == list("abcde") and first["foreign"]
+    bare = {k: v for k, v in first.items() if k not in ("mbids", "foreign")}
+    assert lb.as_line(first) == lb.as_line(bare) and lb.about(SMALL, first, TAGS) == lb.about(SMALL, bare, TAGS)
+
+
 def test_a_year_far_from_the_site_is_left_out(tmp_path):
     films = tmp_path / "films.tsv"
     films.write_text("One\t1961\n", encoding="utf8")
