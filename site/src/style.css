@@ -205,8 +205,6 @@ main > section > h2 { padding-block: .9rem .5rem; }
 .languages { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: var(--gap); }
 .languages a { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 4rem; padding: .4rem .75rem; background: var(--soft); text-decoration: none; line-height: 1.35; white-space: nowrap; }
 .languages a > :first-child { font-weight: 700; font-size: 1.1rem; }
-/* A name without letters of its own stands alone, and "International" is too long for a wall in the usual letters */
-.languages a > :only-child, .taste .choose button > :only-child { font-family: var(--poster); font-stretch: 75%; font-weight: 800; }
 .languages a > :nth-child(2) { color: var(--quiet); font-size: .88rem; }
 
 /* A list of songs */

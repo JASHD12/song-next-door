@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 
-from .rank import WORLD, Shop, Song, base_title
+from .rank import Shop, Song, base_title
 from .search import fold
 
 # Apple's genre names -> our language codes. Any other genre means "" (Other). "Indian Pop" holds many languages.
@@ -73,8 +73,6 @@ def add_all(shop: Shop, places: Places, rows: list[Incoming]) -> list[int]:
     titled: dict[str, list[int]] = {}
     for row in range(len(shop.songs)):
         titled.setdefault(shop.base(row), []).append(row)
-    foreign = {k for s in shop.songs if s.language == WORLD for k in s.singers}
-    ours = {k for s in shop.songs if s.language != WORLD for k in s.singers}
     out = []
     for r in rows:
         if r.id in shop.row_of:
@@ -82,9 +80,6 @@ def add_all(shop: Shop, places: Places, rows: list[Incoming]) -> list[int]:
         song = places.read(r)
         if any(set(song.singers) & set(shop.songs[row].singers) for row in titled.get(base_title(song.title), ())):
             continue
-        # Apple files foreign songs under "Pop" or "Dance", but many Indian ones too. So the singers say it.
-        if not song.language and foreign & set(song.singers) and not ours & set(song.singers):
-            song = replace(song, language=WORLD)
         out.append(shop.add_new(song))
         titled.setdefault(shop.base(out[-1]), []).append(out[-1])
     return out

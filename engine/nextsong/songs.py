@@ -61,7 +61,7 @@ def _by_id(ids: pa.Array, wanted: pa.Array) -> tuple[np.ndarray, np.ndarray]:
     return count > 0, np.bincount(row[hit], minlength=len(ids)) > 0
 
 
-def load(raw: Path, ids: set[str], names: set[str], small: bool = False) -> pa.Table:
+def load(raw: Path, ids: set[str], names: set[str]) -> pa.Table:
     """Every play of a wanted artist. Artist ids decide; the name decides only where no id is known."""
     parts, wanted = [], pa.array(sorted(ids), pa.string())
     for file in sorted(raw.glob("*.parquet"), key=lambda p: int(p.stem)):
@@ -74,8 +74,7 @@ def load(raw: Path, ids: set[str], names: set[str], small: bool = False) -> pa.T
         has, hit = _by_id(table[IDS].combine_chunks(), wanted)
         time = np.asarray(table["listened_at"])
         keep = np.where(has, hit, named) & (time > FIRST) & (time < LAST)
-        table = table.filter(pa.array(keep)).drop_columns([IDS])
-        parts.append(smaller(table) if small else table)
+        parts.append(table.filter(pa.array(keep)).drop_columns([IDS]))
     return pa.concat_tables(parts)
 
 
@@ -112,26 +111,9 @@ def join_versions(raw: list[tuple[str, str, str, str]], weight: np.ndarray, same
     return np.array([join.root(i) for i in range(len(raw))])
 
 
-TEXT = pa.dictionary(pa.int32(), pa.string())
-
-
-def smaller(table: pa.Table) -> pa.Table:
-    """The same table with every different name kept once. With tens of millions of plays this saves gigabytes."""
-    for i, field in enumerate(table.schema):
-        if field.type == pa.string():
-            table = table.set_column(i, field.name, pc.fill_null(table[field.name], "").cast(TEXT))
-    return table
-
-
 def _codes(column: pa.ChunkedArray) -> tuple[np.ndarray, list[str]]:
-    """Numbers of 32 bits, to save memory: make them larger before you multiply."""
-    if column.type == TEXT:
-        coded = column.unify_dictionaries().combine_chunks()
-        # Arrow may keep a name twice, so names are numbered anew.
-        names = coded.dictionary.dictionary_encode()
-        return np.asarray(names.indices, dtype=np.int32)[np.asarray(coded.indices)], names.dictionary.to_pylist()
     coded = column.combine_chunks().fill_null("").dictionary_encode()
-    return np.asarray(coded.indices, dtype=np.int32), coded.dictionary.to_pylist()
+    return np.asarray(coded.indices, dtype=np.int64), coded.dictionary.to_pylist()
 
 
 def secret(file: Path) -> bytes:
@@ -156,16 +138,14 @@ def build(table: pa.Table, same: dict[str, str], key: bytes = b"test") -> tuple[
     credits, credit_text = _codes(table["artist_name"])
     ids, id_text = _codes(table["recording_mbid"])
     albums, album_text = _codes(table["release_name"])
-
-    # Every different (title, credit, recording id), then the song it belongs to.
-    kinds, first, kind = np.unique((titles.astype(np.int64) * len(credit_text) + credits) * len(id_text) + ids, return_index=True, return_inverse=True)
-    raw = [(title_text[titles[i]], credit_text[credits[i]], id_text[ids[i]], album_text[albums[i]]) for i in first]
-    del credits, ids
     people, listener = np.unique(np.asarray(table["user_id"]), return_inverse=True)
     listener = shuffled(people, key)[listener]  # the pack must not say who is who
     time = np.asarray(table["listened_at"], dtype=np.int64)
-    ours = ~np.asarray(table["foreign"]) if "foreign" in table.column_names else None
-    del table  # gigabytes, if the caller does not hold it either
+
+    # Every different (title, credit, recording id), then the song it belongs to.
+    key = (titles * len(credit_text) + credits) * len(id_text) + ids
+    kinds, first, kind = np.unique(key, return_index=True, return_inverse=True)
+    raw = [(title_text[titles[i]], credit_text[credits[i]], id_text[ids[i]], album_text[albums[i]]) for i in first]
     root = join_versions(raw, np.bincount(kind, minlength=len(kinds)), same)
 
     # Order songs by different listeners.
@@ -179,32 +159,23 @@ def build(table: pa.Table, same: dict[str, str], key: bytes = b"test") -> tuple[
     song = rank[song]
 
     # Film of each play, as a number.
-    _, a_first, album = np.unique(titles.astype(np.int64) * len(album_text) + albums, return_index=True, return_inverse=True)
+    _, a_first, album = np.unique(titles * len(album_text) + albums, return_index=True, return_inverse=True)
     films = [film_name(title_text[titles[i]], album_text[albums[i]]) for i in a_first]
     names = {name: i for i, name in enumerate(sorted({f for f, _ in films if f}))}
     film = np.array([names.get(f, -1) for f, _ in films])[album]
     sure = np.array([s for _, s in films])[album]
-    del titles, albums, album, both
 
     facts = describe(song, listener, kind, raw, film, sure, sorted(names), len(roots), same)
-    if ours is not None:  # one play under an Indian artist's name is enough to make the song ours, see world.py
-        for f, mine in zip(facts, (np.bincount(song[ours], minlength=len(roots)) > 0).tolist(), strict=True):
-            f["foreign"] = not mine
 
-    del kind, kinds, first, raw, root, roots, song_of_kind, sure
-    turn = np.argsort(listener * 2**32 + time, kind="stable")
-    listener = listener[turn]
-    time = time[turn]
-    song = song[turn]
-    film = film[turn]
-    del turn
+    turn = np.lexsort((time, listener))
+    listener, time, song, film = listener[turn], time[turn], song[turn], film[turn]
     new = np.r_[True, (listener[1:] != listener[:-1]) | (np.diff(time) > GAP)]
     visit = np.cumsum(new) - 1
     keep = ~np.r_[False, (song[1:] == song[:-1]) & (visit[1:] == visit[:-1])]
+    month = time.astype("datetime64[s]").astype("datetime64[M]").astype(np.int64) + 1970 * 12
     # A visit belongs to the month in which it began.
-    month = (time[new].astype("datetime64[s]").astype("datetime64[M]").astype(np.int64) + 1970 * 12)[visit]
-    del time, new
-    return Plays(listener[keep], visit[keep], song[keep], month[keep], film[keep], len(facts)), facts
+    month = month[np.flatnonzero(new)][visit]
+    return Plays(listener[keep], visit[keep], song[keep], month[keep], film[keep], len(roots)), facts
 
 
 def _leaders(what: np.ndarray, count: np.ndarray) -> np.ndarray:

@@ -115,35 +115,6 @@ The steps of `ML-PLAN.md`, measured on **rebuilt data**: 217,523 songs, 2,382 li
 
 **More listeners** (tuning, the same songs each time): 25% of the listeners 11.6%, 50% 12.9%, 75% 13.2%, all 13.6%. The public data has up to 3,747 listeners instead of 2,438 if the limits in `choose.py` are lowered, but only 4% more plays.
 
-## International songs (24 December 2026)
-
-Songs by artists from outside South Asia, that the same 2,382 listeners play. **Rebuilt data once more**, so these figures compare only with each other. Strangers as above: five turns, the engine learns from the other listeners and only from earlier months. "Tuning" is May to July 2026, "check" August to December, looked at once, after everything was settled. Five picks, the average of all listeners, 95% ranges in brackets.
-
-**How many are there?** 40.4 million plays of 2 million foreign songs, five times as many as of Indian songs. The engine learns from 15,856,671 of them: those of the 15,890 songs with 40 listeners or more.
-
-| Different listeners at least | 10 | 20 | 30 | 40 | 60 | 80 | 100 | 150 | 200 |
-|---|---|---|---|---|---|---|---|---|---|
-| Foreign songs | 94,435 | 39,067 | 23,346 | 15,954 | 9,389 | 6,213 | 4,377 | 2,244 | 1,354 |
-
-The 2,000 best known ones have about 160 listeners or more. Songs with fewer than 40 were not measured.
-
-**The gate: passed.** Check months, 2,000 foreign songs beside 12,000 Indian ones.
-
-| After | Moments, listeners | Song Next Door | Compared with | Difference |
-|---|---|---|---|---|
-| an Indian song | 47,355, 1,020 | 13.21% | the page without foreign songs: 13.21% | **0.00** |
-| a foreign song | 41,919, 948 | **13.88%** (12.84 to 14.99) | most played foreign songs: 1.50% | **+12.38** (11.31 to 13.54) |
-| | | | same artist: 10.56% | **+3.32** (2.67 to 4.01) |
-| a foreign song, the album changes | 38,948, 941 | 8.54% (7.86 to 9.25) | most played foreign songs: 1.56% | +6.99 (6.27 to 7.72) |
-| | | | same artist: 7.19% | +1.35 (0.81 to 1.91) |
-
-- The first line is 0.00 because of a rule: after an Indian song only the Indian songs of the visit count, so nothing changes there. On the tuning months the foreign songs of the visit were allowed to help at first: −0.03 (−0.11 to +0.03). That was no gain, so the rule came in, before the check months were looked at. After a foreign song only foreign ones count; that made +0.10 (−0.03 to +0.22) on the tuning months.
-- No foreign song is among the picks of an Indian song. After a foreign song 0.2% of the picks are Indian. When the next song really was an Indian one, the picks had it in 0.07% of the cases: people change over, but not to a certain song.
-- Size, not quality, sets the cut at 2,000. With 14,000 foreign songs the result was 14.59% (13.54 to 15.65), +6.07 over "same artist" (5.30 to 6.85). After songs with only 20 to 29 listeners among the learners it was right in 20.4% of the cases, "same artist" in 11.9%.
-- On the tuning months the picks after a foreign song had 14.78% with a lead of 2.88 (2.03 to 3.75), before the rule.
-
-To repeat it: `engine/nextsong/world.py` reads the songs, `world_gate.py` holds both questions.
-
 ## What these numbers do not show
 
 - **If people like the picks.** A song that somebody did not play next may still have been a good pick. That needs `TASTE-TEST.md` and, later, live ratings.

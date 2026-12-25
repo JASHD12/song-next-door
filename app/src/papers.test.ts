@@ -40,13 +40,12 @@ it("both descriptions say the same, with the languages of the app and measured n
   expect(descriptions).toHaveLength(2);
   expect(descriptions[0]?.words.toLowerCase()).toBe(descriptions[1]?.words.toLowerCase());
   const said = descriptions[0]?.words ?? "";
-  const names = LANGUAGES.filter(([code]) => code !== "wo").map(([, name]) => name); // international songs are no language, and have a sentence of their own
-  expect(said).toContain(`\n${names.slice(0, -1).join(", ")} and ${names.at(-1)}. And international songs.`);
-  const { data: { plays, listeners }, international } = results;
-  const [ours, foreign] = [plays, international.plays].map((n) => (n / 1e6).toFixed(1));
-  expect(said).toContain(`${ours} million plays of Indian songs and ${foreign} million of international ones, by ${listeners.toLocaleString("en-US")} people`);
+  const names = LANGUAGES.map(([, name]) => name);
+  expect(said).toContain(`\n${names.slice(0, -1).join(", ")} and ${names.at(-1)}.`);
+  const { plays, listeners } = results.data;
+  expect(said).toContain(`${(plays / 1e6).toFixed(1)} million plays by ${listeners.toLocaleString("en-US")} people`);
   // No other number may come in without a place that proves it: 180 days is in worker/src/chart.ts
-  expect(said.match(/\d[\d.,]*/g)?.map((number) => number.replace(/[.,]$/, ""))).toEqual([ours, foreign, listeners.toLocaleString("en-US"), "180"]);
+  expect(said.match(/\d[\d.,]*/g)?.map((number) => number.replace(/[.,]$/, ""))).toEqual([(plays / 1e6).toFixed(1), listeners.toLocaleString("en-US"), "180"]);
   const server = text("worker/src/chart.ts");
   expect(server).toContain("KEEP_TAPS = 180 * DAY");
   expect(server).toContain('"DELETE FROM events WHERE at < ?").bind(now - KEEP_TAPS)');

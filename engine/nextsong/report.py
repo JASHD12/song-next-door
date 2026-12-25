@@ -93,9 +93,6 @@ def final(data: Path, results: Path, write: bool, site_songs: int, log=print, re
     log("PASS: the whole range of the lead is above zero" if ok else "STOP: the engine does not clearly beat the best simple rival")
     if rehearse:
         return
-    if results.exists():  # measured by world_gate.py, not here
-        kept = json.loads(results.read_text(encoding="utf8"))
-        found |= {k: kept[k] for k in ("international",) if k in kept}
     if write:
         results.parent.mkdir(exist_ok=True)
         results.write_text(json.dumps(found, indent=1) + "\n", encoding="utf8")

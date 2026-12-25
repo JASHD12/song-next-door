@@ -10,7 +10,7 @@ from scipy import sparse
 NAMES = {
     "hi": "Hindi", "pa": "Punjabi", "ta": "Tamil", "te": "Telugu", "ml": "Malayalam", "kn": "Kannada", "bn": "Bengali",
     "mr": "Marathi", "gu": "Gujarati", "ur": "Urdu", "hr": "Haryanvi", "bh": "Bhojpuri", "or": "Odia", "as": "Assamese",
-    "ra": "Rajasthani", "en": "English", "cl": "Classical", "": "Other", "wo": "International",
+    "ra": "Rajasthani", "en": "English", "cl": "Classical", "": "Other",
 }  # fmt: skip
 CODES = list(NAMES)
 _WORDS = {

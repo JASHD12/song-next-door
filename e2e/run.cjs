@@ -148,7 +148,7 @@ const unmoved = (before, now) => {
   const moved = now.map(({ what, at }, i) => ({ what, at, was: before[i]?.at ?? [] })).filter(({ at, was }) => !at.every((n, k) => Math.abs(n - was[k]) < 0.02)).slice(0, 5).map(({ what, at, was }) => `${what} is now at ${at}, and was at ${was}`);
   assert(!moved.length && now.length === before.length, `something moved, came or went (${before.length} parts before, ${now.length} now):\n${moved.join("\n")}`);
 };
-const REASON = /^(Often played with .|Same film: .|Same album: .|Also by .|Fans of .+ also play .|Popular( in .+| international song)?$|You might like this$|Lately on Apple's (India chart|chart of .+ songs))/;
+const REASON = /^(Often played with .|Same film: .|Same album: .|Also by .|Fans of .+ also play .|Popular( in .+)?$|You might like this$|Lately on Apple's (India chart|chart of .+ songs))/;
 const here = (page) => page.evaluate(() => location.pathname + location.search);
 /** The way from a card to its song */
 const door = (card) => card.locator("h3 a");
@@ -313,7 +313,7 @@ async function pageTests() {
     await ready(page);
     assert.equal(await houses(page).count(), 6);
     assert.equal(await page.getByRole("link", { name: "Other" }).count(), 0);
-    assert.deepEqual(await page.locator(".languages a > :last-child").allInnerTexts(), ["Hindi", "Tamil", "Punjabi", "Telugu", "Malayalam", "Urdu", "Bengali", "Kannada", "Haryanvi", "Marathi", "English", "International"]);
+    assert.deepEqual(await page.locator(".languages a > :last-child").allInnerTexts(), ["Hindi", "Tamil", "Punjabi", "Telugu", "Malayalam", "Urdu", "Bengali", "Kannada", "Haryanvi", "Marathi", "English"]);
     const tamil = page.getByRole("link", { name: "தமிழ் Tamil", exact: true });
     await tamil.scrollIntoViewIfNeeded();
     const below = await page.evaluate(() => scrollY);
@@ -1999,7 +1999,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world"];
+const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,

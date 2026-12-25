@@ -106,7 +106,7 @@ it("the sharing picture is there once the address is known", () => {
 });
 
 it("the numbers on the About page are the measured ones", () => {
-  const { data, international, site } = JSON.parse(read("docs/results.json"));
+  const { data, site } = JSON.parse(read("docs/results.json"));
   const about = read("site/about.html");
   const oneIn = (percent: number) => Math.round(100 / percent);
   for (const [ours, whose] of [[site["Song Next Door"], "songs from Song Next Door"], [site["same singer"], "popular songs by the same singer"]]) {
@@ -115,5 +115,5 @@ it("the numbers on the About page are the measured ones", () => {
   }
   expect(about).toContain(`listening of ${data.strangers} people`);
   expect(about).toContain(`by ${data.listeners.toLocaleString("en")} members`);
-  expect(about).toContain(`${(data.plays / 1e6).toFixed(1)} million plays of Indian songs and ${(international.plays / 1e6).toFixed(1)} million of international ones`);
+  expect(about).toContain(`${(data.plays / 1e6).toFixed(1)} million plays`);
 });
