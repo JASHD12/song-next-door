@@ -16,7 +16,7 @@ module.exports = async (kit) => {
 
   const button = (page, name) => page.locator(".play-all").getByRole("button", { name, exact: true });
   /** What is there from the start and must stay where it is */
-  const LIST = ".board, .board h1, .board p, .lines li, .lines .art, .lines .name, .lines .facts, .foot";
+  const LIST = ".board, .board h1, .board p, .lines li, .lines .number, .lines .name, .lines .facts, .foot";
   const names = (songs) => songs.map(({ name }) => name);
   const queued = async (page) => names(await coming(page));
   const open = (page) => dock(page).getByRole("button", { name: "Up next" });

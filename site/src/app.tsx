@@ -16,7 +16,7 @@ import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
 import { FULL, LINE, NAME, SERVER } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
-import { Start } from "./start.tsx";
+import { Doors, Start } from "./start.tsx";
 import { UpNext } from "./up-next.tsx";
 
 export function App({ page }: { page: Page }) {
@@ -48,6 +48,7 @@ export function App({ page }: { page: Page }) {
       <header class={start ? "top start" : "top"}>
         <a class="brand" {...page.link("/")}><Brand /></a>
         {start && <h1 id="title" tabIndex={-1}><Sentences text={LINE} /></h1>}
+        {start && <Doors />}
         <Search key={page.forgotten} page={page} />
       </header>
       <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" ? "" : view.what.startsWith("mix") ? "mixes" : "yours"} />

@@ -1,7 +1,7 @@
 // How a song looks: on screen, and as a line in a list.
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
-import { langOf, SongArt } from "./art.tsx";
+import { Art, langOf, SongArt } from "./art.tsx";
 import { Cover, Listen } from "./apple-parts.tsx";
 import { FullSong, More } from "./dock.tsx";
 import { placed } from "./folder.ts";
@@ -12,15 +12,15 @@ import { share } from "./share.ts";
 import { sign } from "./sign.ts";
 import { type Facts, shortFacts } from "./words.ts";
 
-/** How high a title may be, as a part of its width: on the wall of the song on screen, of the next song, of the four smaller ones, and on a house of the start view */
-export const ROOM = { song: 0.17, next: 0.28, small: 0.21, house: 0.38 };
+/** How high a title may be, as a part of its width: on the wall of the song on screen, of the next song, of the four smaller ones, on a house, and on the poster of a film */
+export const ROOM = { song: 0.38, next: 0.28, small: 0.28, house: 0.38, poster: 0.38 };
 
 const Explicit = () => <span class="explicit">Explicit</span>;
 
 /** Facts in a row, with dots between them. Each dot belongs to the fact after it, and the style sheet hides it where a line begins. */
-export function Row({ facts, explicit, kinds }: { facts: ComponentChildren[]; explicit: boolean; kinds?: string[] }) {
+export function Row({ facts, explicit }: { facts: ComponentChildren[]; explicit: boolean }) {
   const all = explicit ? [...facts, <Explicit />] : facts;
-  return <>{all.map((fact, i) => <span key={i} class={kinds?.[i]}>{i > 0 && <i> · </i>}{fact}</span>)}</>;
+  return <>{all.map((fact, i) => <span key={i}>{i > 0 && <i> · </i>}{fact}</span>)}</>;
 }
 
 /** The line of a song in every list, about 60 pixels high. n: its place. why: the reason why it is there.. */
@@ -32,11 +32,8 @@ export const SongRow = ({ page, song, n, why }: { page: Page; song: Shown; n?: n
   </a>
 );
 
-/** A song in a list: title and facts. Each fact says by its class what it is, so that a wide window can give each a column of its own. */
-export function SongLine({ facts }: { facts: Facts }) {
-  const kinds = [shortFacts({ ...facts, singers: [], year: "" }).length && "film", facts.singers[0] && "singer", facts.year && "year"].filter(Boolean) as string[];
-  return <span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class="facts"><Row facts={shortFacts(facts)} explicit={facts.explicit} kinds={kinds} /></span></span>;
-}
+/** A song in a list: title and facts. */
+export const SongLine = ({ facts }: { facts: Facts }) => <span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class="facts"><Row facts={shortFacts(facts)} explicit={facts.explicit} /></span></span>;
 
 function Share({ song }: { song: Shown }) {
   const [said, say] = useState("");
@@ -72,14 +69,13 @@ export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; mo
   const { facts } = song;
   return (
     <section class={`board song wall c${song.colour}`} aria-labelledby="title">
+      <Art colour={song.colour} year={facts.year} id={song.id} />
+      <Cover page={page} song={song} />
       <div class="front">
         <h1 id="title" class={`sign ${sign(facts.title, ROOM.song)}`} tabIndex={-1}>{facts.title}</h1>
         <p class="facts"><Row facts={allFacts(page, facts, more)} explicit={facts.explicit} /></p>
       </div>
-      <div class="hear">
-        <Cover page={page} song={song} />
-        <Listen page={page} song={song} described="title" />
-      </div>
+      <div class="hear"><Listen page={page} song={song} described="title" /></div>
       <div class="choices">
         <FullSong page={page} song={song} />
         <Like page={page} song={song} />
