@@ -2,6 +2,10 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-25, copy for tries: built and tested on this computer only. Not tried, because it needs the owner's account: `wrangler preview` itself, the build at Cloudflare, the address, the menus as the owner sees them (read in Cloudflare's documents), the real model through the binding, and computing time there.
+- 2026-12-25, copy for tries, assumed: `listen` was connected to Cloudflare's builds after Previews had become the standard. If not, the owner sees the box "Set up Worker Previews", and the old way would use the live database for a branch. So the owner looks at the preview command first.
+- 2026-12-25, copy for tries: Cloudflare's documents name no button that deletes a Preview, only a command that needs a login. So the owner switches the address off and deletes the database.
+- 2026-12-25, copy for tries: for the choice of songs and the sentence the server tells the page only that the model did not help, not why. `failed` in `ask_days` counts the ones that were slow or down.
 - 2026-12-25, README: "five ways to find a song" is counted as one picked song and the four pages of `WAYS`. The pictures were taken in Chromium with a pretend Apple whose covers fail, badge and credit hidden. Online, `/api/new` had no chart songs that morning, so the README says that none have come through yet: change that sentence when they do. How GitHub itself shows the page was not seen.
 - 2026-12-25, doors for other programs, assumed: the numbers of the songs, which are Apple's, may be in the answers, because they stand in the addresses of our pages. Everything else is an open fact.
 - 2026-12-25, doors for other programs, assumed: the server of MCP also speaks the two versions before the current one. The official client library still begins with them.

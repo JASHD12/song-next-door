@@ -147,6 +147,13 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
 3. The switch itself (`ASK`) is one line in the code. It comes last: after your reading of the notice on the page and of the text in Privacy, which names the model.
 4. In the first days look at **AI**, **Workers AI** for the used units, and at `listen`, **Metrics** for "CPU time" and "Exceeded CPU".
 
+**First a copy, with the real model:** the owner's steps are in `docs/OWNER.md`, section 4. How it works, from Cloudflare's documents of 25 December 2026:
+- A push of the branch `ask-try` makes a [Preview](https://developers.cloudflare.com/workers/previews/) under the same Worker, with the block `previews` of `wrangler.jsonc`: `ASK` on, a database and rate limits of its own. `wrangler deploy` never reads that block.
+- The build knows its branch from `WORKERS_CI_BRANCH`. Only for `ask-try` the page has the assistant and the line "Test copy." (`tools/try-copy.ts`). `npm run launch-check` stops every branch but that one and `main`, and `ask-try` too as long as its database is missing or is the live one.
+- The models and their 10,000 free units belong to the account, so copy and live site share them. Each counts its 9,000 in its own database: once both have the assistant on, they do not see each other.
+- Timed jobs never run on a copy. So there nothing deletes kept plans after a week, and the owner deletes the database.
+- `npm run ask-try -- --at https://ask-try-listen.song-nextdoor.workers.dev` asks 40 wishes of the tuning half and writes answers, marks, seconds, units, unusable answers and errors. It refuses the live site and stops before 800 units. One address may use a quarter of what is open, so 40 wishes need an hour after 9:40 UTC.
+
 ## 8. Not checked
 
 Models through Cloudflare's own binding: section 9 says what may differ there. Whether Cloudflare's model for meaning gives the same numbers as the one that made our file. Computing time at Cloudflare. The Hindi and Hinglish sentences were not read by a native speaker. Phones: how long the word index takes.

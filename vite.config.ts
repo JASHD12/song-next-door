@@ -12,6 +12,7 @@ import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
 import { songPages } from "./tools/song-pages.ts";
 import { policyIn, testCopy } from "./tools/test-copy.ts";
+import { marked, TRY_BRANCH, tryCopy } from "./tools/try-copy.ts";
 import { videoList } from "./tools/video-list.ts";
 
 const site = path.join(import.meta.dirname, "site");
@@ -35,8 +36,10 @@ export default defineConfig(({ mode }) => {
   const folder = asked("VITE_FOLDER") ?? "";
   const copy = asked("VITE_SERVER") === "off" ? { folder, policy: policyIn(readFileSync(path.join(site, "public/_headers"), "utf8")) } : undefined;
   if (folder && !copy) throw new Error("VITE_FOLDER is only for a copy without our server: set VITE_SERVER=off too.");
+  // Cloudflare builds the copy of this one branch, on which "Ask for a song" is tried out. It names the branch itself
+  const trying = !copy && process.env["WORKERS_CI_BRANCH"] === TRY_BRANCH;
   // "Ask for a song" needs our server, and files of its own
-  const ask = !copy && (asked("VITE_ASK") ?? ASK) === "on";
+  const ask = !copy && (trying || (asked("VITE_ASK") ?? ASK) === "on");
   // The files for other programs: /mcp and /a2a. The server has its own look at the same two lines
   const programs = !copy && [asked("VITE_MCP") ?? MCP, asked("VITE_A2A") ?? A2A].includes("on");
   // ADDRESS is that of the real site, and the test copy must not speak for it.
@@ -54,6 +57,6 @@ export default defineConfig(({ mode }) => {
       modulePreload: { polyfill: false },
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices), askFiles(ask, import.meta.dirname), mcpFiles(programs, import.meta.dirname)],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => (trying ? marked(fill(html, choices), choices.address) : fill(html, choices)) }, ...(trying ? [tryCopy()] : []), ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices), askFiles(ask, import.meta.dirname), mcpFiles(programs, import.meta.dirname)],
   };
 });
