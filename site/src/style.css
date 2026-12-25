@@ -1097,6 +1097,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .queue ol { margin: .25rem calc(-1 * var(--pad)) 0; }
 .queue li { display: flex; align-items: center; padding-inline-end: .5rem; }
 .queue li .line { flex: 1; min-width: 0; padding-inline-end: .25rem; }
+@media (max-width: 19.99rem) { .queue li > .line { flex: 1 0 100%; } } /* large letters: the buttons stand below the name */
 .queue li button[aria-label] { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; }
 .queue li button[aria-disabled] { color: color-mix(in srgb, currentcolor 35%, transparent); cursor: default; } /* at the ends of the list */
 .queue li .art { width: 2.5rem; }
