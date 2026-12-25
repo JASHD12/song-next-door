@@ -39,7 +39,7 @@ def pack(g: Graph, version: str) -> tuple[dict, dict]:
         "ways": WAYS,
         "languages": languages,
         "people": people,
-        "films": [[f.name, f.year, [at[k] for k in f.composers]] for f in (g.films[i] for i in films)],
+        "films": [[f.name, f.year, [at[k] for k in f.composers], f.other] for f in (g.films[i] for i in films)],
         "songs": [
             [
                 film_at[s.film], s.film_way, [at[k] for k in s.singers], s.singers_way, [at[k] for k in s.composers], s.composers_way,

@@ -14,7 +14,9 @@ PEOPLE = [  # name, voice, other names, members
     ["Asha", 1, ["Asha Devi"], []], ["Ravi Rao", 2, [], []], ["Bela", 0, [], []], ["Dev", 2, ["Devi"], []], ["Ravi-Kim", 0, [], [1, 5]],
     ["Kim", 2, [], []], ["Sen", 2, [], []], ["Dev", 2, [], []], ["Bela Töne", 1, [], []],
 ]  # fmt: skip
-FILMS = [["Star", 2004, [1]], ["Star", 1984, []], ["Night", 1994, [5]], ["Naïve", 0, []]]
+FILMS = [  # name, year, composers, other names
+    ["Star", 2004, [1], ["Tara"]], ["Star", 1984, [], []], ["Night", 1994, [5], ["Raat", "Star"]], ["Naïve", 0, [], []],
+]  # fmt: skip
 TITLES = ["Rain", "Sun", "Moon", "Alone", "Rain - Remix", "चाँद", "Old [Live]", "Tide", "Dawn | Reprise"]
 SONGS = [
     [0, 6, [0], 4, [1], 1, [6], 2004, 3, 0, 1],
@@ -46,6 +48,8 @@ ASKED: list = [
     [STAR, {"to": "lyricist"}, {"to": "songs"}, {"drop": "film", "is": "Night"}],
     [{"from": "film", "is": "star"}],
     [{"from": "film", "is": "Star", "year": 1999}],
+    [{"from": "film", "is": "raat"}, {"to": "composer"}],
+    [{"from": "film", "is": "Tara"}, {"keep": "film", "is": "TARA"}],
     [{"from": "film", "is": "NAIVE"}, {"to": "singer"}, {"to": "film"}],
     [{"from": "film", "is": "Naïve"}, {"to": "composer"}],
     [{"from": "person", "is": "Ravi Rao"}, {"to": "songs"}],

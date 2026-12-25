@@ -36,8 +36,9 @@ WAYS = (
     ("wikidata film", "language of the film"),
     ("song next door", "our own list of songs and singers by language"),
     ("listenbrainz", "named in listeners' files, and in our list of composers"),
+    ("musicbrainz work", "the work of another recording with this title and these singers"),
 )
-WORK, WRITER, ONLY, ONE_OF, SOUNDTRACK, LISTED, CREDIT, FILES, SHOWN, RELEASED, ALBUM, SUNG, SPOKEN, OURS, NAMED = range(1, 16)
+WORK, WRITER, ONLY, ONE_OF, SOUNDTRACK, LISTED, CREDIT, FILES, SHOWN, RELEASED, ALBUM, SUNG, SPOKEN, OURS, NAMED, OTHER_WORK = range(1, 17)
 WOMAN, MAN = {"Q6581072", "Q1052281"}, {"Q6581097", "Q2449503"}
 # singer, playback singer, singer-songwriter, musician, rapper, recording artist, opera singer
 SINGS = {"Q177220", "Q1755412", "Q488205", "Q639669", "Q2252262", "Q55960555", "Q2865819"}
@@ -77,6 +78,7 @@ class Film:
     composers: list[int] = field(default_factory=list)
     songs: set[int] = field(default_factory=set)
     key: str = ""
+    other: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -171,6 +173,7 @@ class Films:
         """got: all films of our countries. more: name -> films and series that have it, for names that got lacks."""
         self.year: dict[str, int] = {}
         self.name: dict[str, str] = {}
+        self.other: dict[str, set[str]] = defaultdict(set)
         self.by_name: dict[str, set[str]] = defaultdict(set)
         self.parts: dict[str, dict[str, list[str]]] = {"composer": defaultdict(list), "lyricist": defaultdict(list), "language": defaultdict(list)}
         self.group: dict[str, str] = {}
@@ -182,6 +185,7 @@ class Films:
                     self.name[item] = x
                     self.year[item] = min(int(r["year"]), self.year.get(item, 9999))
                 if what in ("name", "other") and fold(x):
+                    self.other[item].add(x)
                     self.by_name[fold(x)].add(item)
                 if what in self.parts and x.startswith("Q"):
                     self.parts[what][item].append(x)
@@ -195,6 +199,7 @@ class Films:
                     self.parts["composer"][item] += [x for x in r["composer"] if "Q" in x]
                     self.parts["language"][item] += r["language"]
                 self.by_name[fold(name)].add(item)
+                self.other[item].add(name)
         self.by_name = {k: {i for i in v if i in self.name} for k, v in self.by_name.items()}
 
     def find(self, name: str, years: list[int], languages: set[str], people: set[str]) -> str:
@@ -228,6 +233,11 @@ def _close(a: set[str], b: set[str]) -> bool:
     return bool(a & b) or bool(a & both and b & both)
 
 
+def nobody(mb: str, name: str) -> bool:
+    """ "[traditional]", "[unknown]" and the like are entries of MusicBrainz, but nobody's name."""
+    return mb in NOBODY or name.startswith("[")
+
+
 def _year(date: str) -> int:
     return int(date[:4]) if date[:4].isdigit() else 0
 
@@ -237,6 +247,11 @@ def _same_song(fact: dict, rec: dict) -> bool:
     theirs = {fold(n) for _, *names in rec["credit"] for n in names}
     a, b = base_title(fact["title"]), base_title(rec["title"])
     return bool(ours & theirs) or a == b
+
+
+def _all_sing(fact: dict, rec: dict) -> bool:
+    theirs = {fold(n) for _, *names in rec["credit"] for n in names}
+    return {fold(n) for n in fact.get("singers", ()) if roles().get(plain(n)) not in ("music", "words")} <= theirs
 
 
 def albums(recs: list[dict]) -> list[tuple[str, str, int, list]]:
@@ -260,8 +275,8 @@ def _work(works: list[dict]) -> tuple[str, list[str], list[str], list[str], set[
     """Number, composers, lyricists, writers (as MusicBrainz numbers) and languages of the works of one recording."""
     said: dict[str, list[str]] = defaultdict(list)
     for w in works:
-        for what, mb, _ in w["people"]:
-            if mb not in said[what] and mb not in NOBODY:
+        for what, mb, name in w["people"]:
+            if mb not in said[what] and not nobody(mb, name):
                 said[what].append(mb)
     spoken = {LANGUAGE.get(x, x) for w in works for x in w["languages"] if x not in ("zxx", "mul", "und", "mis", "qaa")}
     return works[0]["id"] if works else "", said["composer"], said["lyricist"], said["writer"], spoken
@@ -289,6 +304,10 @@ def related(people: People, a: list[int], b: list[int]) -> list[int]:
     return list(dict.fromkeys(out))
 
 
+SHORT = 4  # letters that a short form of a film's name has at least
+CREDITS = (WORK, ONE_OF, LISTED, NAMED)  # these say something about the very song, the others only about its film
+
+
 def who_composed(people: People, ways: dict[int, list[int]], elsewhere: set[int]) -> dict[int, list[int]]:
     """The ways that are left when they are held against each other, the best one first.
 
@@ -301,6 +320,10 @@ def who_composed(people: People, ways: dict[int, list[int]], elsewhere: set[int]
         if w in ways and any(not related(people, [k], ways[w]) for k in elsewhere):
             del ways[w]
     of_film = [*ways.get(ONLY, ()), *ways.get(SOUNDTRACK, ())]
+    if OTHER_WORK in ways:  # it may be another song with the same name: then somebody else is named for ours
+        about = [k for w in (ONE_OF, LISTED, NAMED) for k in ways.get(w, ())] or of_film
+        if about and not related(people, ways[OTHER_WORK], about):
+            del ways[OTHER_WORK]
     two = ONLY in ways and SOUNDTRACK in ways and bool(related(people, ways[ONLY], ways[SOUNDTRACK]))
     for w in (LISTED, NAMED):
         if w in ways and of_film:
@@ -314,7 +337,7 @@ def who_composed(people: People, ways: dict[int, list[int]], elsewhere: set[int]
                 ways.pop(w)
     every = list(dict.fromkeys(k for some in ways.values() for k in some))
     group_of = {m: k for k in every for m in people.all[k].members}  # one source names the group, another a member
-    return {w: list(dict.fromkeys(group_of.get(k, k) for k in ways[w])) for w in (WORK, ONE_OF, LISTED, NAMED, ONLY, SOUNDTRACK, WRITER) if w in ways}
+    return {w: list(dict.fromkeys(group_of.get(k, k) for k in ways[w])) for w in (WORK, ONE_OF, OTHER_WORK, LISTED, NAMED, ONLY, WRITER, SOUNDTRACK) if w in ways}
 
 
 def build(facts: list[dict], box: dict[str, dict]) -> Graph:
@@ -323,7 +346,7 @@ def build(facts: list[dict], box: dict[str, dict]) -> Graph:
     for f in facts:
         recs = [r for i in f.get("mbids", ()) if (r := box["recordings"].get(i)) and _same_song(f, r)]
         # Other recordings with the same title by the same singer. They help with the work and the first year, and stand in if we have no number.
-        other = [r for r in (box["named"].get(f"{f['title']}|{next(iter(f.get('singers', ())), '')}") or {}).values() if r["id"] not in {x["id"] for x in recs}]
+        other = [r for r in (box["named"].get(f"{f['title']}|{next(iter(f.get('singers', ())), '')}") or {}).values() if r["id"] not in {x["id"] for x in recs} and _all_sing(f, r)]
         recs_of.append(recs or other)
         others.append(other if recs else [])
         for r in (*recs, *other):
@@ -359,7 +382,7 @@ def build(facts: list[dict], box: dict[str, dict]) -> Graph:
             out.songs.append(_song(f, recs, other, films_, people, who, by_name, box, film_at, out, made))
         meant: dict[str, set[str]] = defaultdict(set)
         for row, s in enumerate(out.songs):
-            if s.composers_way in (WORK, ONE_OF, LISTED, NAMED) and s.film >= 0:
+            if s.composers_way in CREDITS and s.film >= 0:
                 for k in s.composers:
                     made[out.films[s.film].key][k].add(row)
             if s.group and s.film >= 0:
@@ -367,7 +390,30 @@ def build(facts: list[dict], box: dict[str, dict]) -> Graph:
         for number, some in meant.items():
             if len(some - {""}) == 1:
                 films_.group.setdefault(number, next(iter(some - {""})))
+    _name_films(out, films_, facts, recs_of)
     return out
+
+
+def _name_films(out: Graph, films_: Films, facts: list[dict], recs_of: list[list[dict]]) -> None:
+    """A film is shown under the name that listeners' files and soundtracks use most, if Wikidata knows that name too: "Amar Prem",
+    which is "Immortal Love" there. The film can be asked for by its other names, and by a short form that is used often."""
+    for film in out.films:
+        used: Counter = Counter()
+        for row in film.songs:
+            used.update([facts[row]["film"]] if "film" in facts[row] else [])
+            used.update(film_name_shown(g["title"]) for r in recs_of[row] for g in r["groups"].values() if "Soundtrack" in g["kinds"])
+        count: Counter = Counter()
+        for n, many in used.items():
+            count[fold(n)] += many
+        known = {fold(n): n for n in sorted(films_.other.get(film.item, ()), reverse=True)} | {fold(film.name): film.name}
+        best = max(sorted(count), key=lambda n: count[n], default="")
+        other = {n: known[n] for n in sorted(known, key=lambda n: (-count[n], n))}
+        if best in known and count[best] > count[fold(film.name)]:
+            film.name = max(sorted(n for n in used if fold(n) == best), key=lambda n: used[n])
+        elif len(best) >= SHORT and count[best] >= 3 and fold(film.name).startswith(best):
+            other = {best: next(n for n in sorted(used) if fold(n) == best)} | other
+        other.pop(fold(film.name), None)
+        film.other = [n for k, n in other.items() if k][:OTHER_NAMES]
 
 
 def _song(f, recs, other, films_: Films, people: People, who, by_name, box, film_at, out: Graph, made) -> Link:
@@ -375,6 +421,7 @@ def _song(f, recs, other, films_: Films, people: People, who, by_name, box, film
     row = len(out.songs)
     by_work = next((r for r in (*recs, *other) if box["works"].get(r["id"])), None)
     works = box["works"][by_work["id"]] if by_work else []
+    own = by_work in recs
     link.work, composers, lyricists, writers, spoken = _work(works)
     link.recording = recs[0]["id"] if recs else ""
     credited = list(dict.fromkeys(mb for r in recs for mb, *_ in r["credit"] if mb not in NOBODY))
@@ -445,7 +492,7 @@ def _song(f, recs, other, films_: Films, people: People, who, by_name, box, film
     credit = next((g[3] for g in found if g[0] == link.group), []) if link.group else []
     makers = [k for k in dict.fromkeys(who(mb) for mb, *_ in credit if mb not in NOBODY) if people.composes(k)]
     ways = {
-        WORK: groups(people, [who(mb) for mb in composers]),
+        (WORK if own else OTHER_WORK): groups(people, [who(mb) for mb in composers]),
         WRITER: groups(people, [who(mb) for mb in writers]),
         ONLY: film_makers if len(film_makers) == 1 else [],
         ONE_OF: groups(people, related(people, film_makers, here)),
@@ -457,6 +504,12 @@ def _song(f, recs, other, films_: Films, people: People, who, by_name, box, film
     left = who_composed(people, ways, elsewhere)
     out.ways[row] = {way: tuple(some) for way, some in left.items()} | {"film year": link.year if link.year_way == SHOWN else 0, "first": first}
     link.composers_way, link.composers = next(iter(left.items()), (0, []))
+    if not own and composers and OTHER_WORK not in left:  # the work of another song after all
+        link.work, lyricists = "", []
+        if link.language_way == SUNG:
+            link.language, link.language_way = "", 0
+    if link.composers_way == SOUNDTRACK:  # right for three songs in four only, see docs/RESULTS.md. It helps to weigh the others
+        link.composers_way, link.composers = 0, []
     link.lyricists = [who(mb) for mb in lyricists]
     crew = {*link.composers, *link.lyricists}
     voices = [s for s in singers if s[0] not in crew and roles().get(plain(s[1])) not in ("music", "words") and not people.only_writes(s[0])] or singers
@@ -479,7 +532,7 @@ def film_name_shown(name: str) -> str:
 def agreement(g: Graph) -> dict[int, tuple[int, int, int]]:
     """way -> songs where the work names a composer too, how many of them agree in full, and in at least one person."""
     out = {}
-    for way in (ONE_OF, LISTED, NAMED, ONLY, SOUNDTRACK, WRITER):
+    for way in (ONE_OF, LISTED, NAMED, ONLY, WRITER, SOUNDTRACK):
         # Only where this way would have been taken if there were no work
         first = lambda w: next((x for x in w if isinstance(x, int) and x != WORK), 0)  # noqa: E731
         both = [(set(w[WORK]), set(w[way])) for w in g.ways.values() if WORK in w and first(w) == way]

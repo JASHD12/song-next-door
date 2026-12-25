@@ -112,7 +112,7 @@ def questions(g: Graph, known: int = 6000) -> list[Question]:
                 continue
             typed, asked, kind, right = rng.choice(some)()
             shape = " ".join(str(sorted(s.items())[0][1]) if "to" in s else next(iter(s)) + s.get("keep", s.get("from", "")) for s in asked)
-            if typed in seen or used.get(shape, 0) >= EACH // 3 or (kind == "songs" and not LEAST <= len(right) <= MOST):
+            if typed in seen or used.get(shape, 0) >= EACH // 3 + 1 or (kind == "songs" and not LEAST <= len(right) <= MOST):
                 continue
             used[shape] = used.get(shape, 0) + 1
             seen.add(typed)

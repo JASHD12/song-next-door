@@ -22,9 +22,10 @@ from pathlib import Path
 
 AGENT = {"User-Agent": "song-graph/0.1"}  # no name and no address of anybody
 MB, WD = "https://musicbrainz.org/ws/2/", "https://query.wikidata.org/sparql"
-APART = {MB: 1.2, WD: 3.0}  # seconds between two questions
+WIKIS = ("https://www.wikidata.org/", "https://en.wikipedia.org/")  # single pages, for live.py
+APART = {MB: 1.2, WD: 3.0} | dict.fromkeys(WIKIS, 4.0)  # seconds between two questions
 PEOPLE = 300  # numbers in one question
-TRIES = 40  # MusicBrainz turns many questions away when it is busy, whoever asks, and says "again in 1 second"
+TRIES = 40  # a busy server turns many questions away, whoever asks, and says when to come again
 LANDS = "wd:Q668 wd:Q843 wd:Q902"  # India, Pakistan, Bangladesh
 YEARS = (1900, 1950, 1965, 1980, 1990, 1998, 2004, 2008, 2012, 2016, 2020, 2031)
 _last: dict[str, float] = {}

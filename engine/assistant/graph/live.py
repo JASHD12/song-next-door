@@ -1,4 +1,4 @@
-"""Thirty answers of the tool, looked up again. The graph was built from search lists of MusicBrainz and from Wikidata's query
+"""Thirty answers of the tool, looked up again. The graph was built from the weekly file of MusicBrainz and from Wikidata's query
 service. This reads the page of each single thing instead: Wikidata's page of the film with all its statements, MusicBrainz's
 page of the recording with its relations, and as a third voice the beginning of the film's article in the English Wikipedia,
 which is only read here and not kept in the repo. A judge then writes the verdict for each answer into checked.tsv.
@@ -9,22 +9,18 @@ from __future__ import annotations
 import json
 import random
 import re
-import time
 import urllib.error
 import urllib.parse
-import urllib.request
 
 from .exam import SEED, Question
-from .fetch import AGENT, MB, Kept, ask
+from .fetch import MB, Kept, ask
 
 ANSWERS = 30
 SAID = {"P31": "is a", "P86": "composer", "P676": "lyrics by", "P577": "published", "P364": "language", "P21": "sex or gender", "P106": "job", "P434": "MusicBrainz artist"}
 
 
 def _get(url: str) -> dict:
-    time.sleep(1)
-    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as reply:
-        return json.loads(reply.read())
+    return json.loads(ask(url))
 
 
 def _labels(ids: list[str]) -> dict[str, str]:

@@ -29,7 +29,7 @@ export interface GraphFile {
   ways: [source: string, says: string][];
   languages: string[];
   people: [name: string, voice: number, other: string[], members: number[]][];
-  films: [name: string, year: number, composers: number[]][];
+  films: [name: string, year: number, composers: number[], other: string[]][];
   songs: Row[];
 }
 /** graph-numbers.json */
@@ -98,6 +98,7 @@ export class Music {
   /** The groups that somebody is a member of */
   private readonly groups: number[][];
   private readonly filmAt = new Map<string, number[]>();
+  private readonly filmOtherAt = new Map<string, number[]>();
   private readonly personAt = new Map<string, number[]>();
   private readonly otherAt = new Map<string, number[]>();
   private readonly titleAt = new Map<string, number[]>();
@@ -114,7 +115,10 @@ export class Music {
       for (const role of ROLES) for (const k of s[AT[role]]) this.songsOf[role][k]!.push(row);
     });
     body.people.forEach(([, , , members], k) => members.forEach((m) => this.groups[m]!.push(k)));
-    body.films.forEach(([name], i) => add(this.filmAt, fold(name), i));
+    body.films.forEach(([name, , , other], i) => {
+      add(this.filmAt, fold(name), i);
+      for (const n of other) add(this.filmOtherAt, fold(n), i);
+    });
     body.people.forEach(([name, , other], k) => {
       add(this.personAt, fold(name), k);
       for (const n of other) add(this.otherAt, fold(n), k);
@@ -187,7 +191,7 @@ export class Music {
       return fits[0]!;
     }
     if (kind === "film") {
-      let fits = key ? (this.filmAt.get(key) ?? []) : [];
+      let fits = key ? (this.filmAt.get(key) ?? this.filmOtherAt.get(key) ?? []) : [];
       if ("year" in step) fits = fits.filter((i) => this.body.films[i]![1] === step["year"]);
       if (!fits.length) throw new Refused("unknown name", n, `No film here is called "${typed}"` + ("year" in step ? ` from ${step["year"]}.` : "."), this.like(kind, key));
       if (fits.length > 1) throw new Refused("several", n, `${fits.length} films are called "${typed}". Add the year.`, fits.slice(0, MOST_NAMES).map((i) => this.film(i)));

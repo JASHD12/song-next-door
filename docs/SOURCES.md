@@ -158,6 +158,25 @@ Read on 25 December 2026. All run offline on our processor to make the files; Cl
 | Up to 1,000 vectors in one call from a Worker | [Limits](https://developers.cloudflare.com/vectorize/platform/limits/) |
 | Workers, free: 10 ms of processor time for a request, 128 MB, 50 calls to others and 1,000 to Cloudflare's own services; one file of the site 25 MiB at most | [Limits](https://developers.cloudflare.com/workers/platform/limits/) |
 
+## The music graph
+
+Read and fetched on 25 December 2026. Only facts under CC0 are in `ask/<version>/graph.json` and `graph-numbers.json`.
+
+| What we take | From where | Licence |
+|---|---|---|
+| Which recording is on which album, first dates, who is credited, and the works with composers, lyricists and language of the words | MusicBrainz, weekly file `fullexport/20261216-002810/mbdump.tar.bz2`, 7 GB. It has the core data only; tags and ratings are in other files, which we do not read | [Core data: CC0](https://musicbrainz.org/doc/About/Data_License) |
+| Films and series of India, Pakistan and Bangladesh, and others with the names we need: names, first year, composers (P86), language (P364), soundtrack (P406) | [Wikidata Query Service](https://query.wikidata.org/) | [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing) |
+| People: names, MusicBrainz number (P434), what they do (P106), members of groups (P527, P463) | the same | the same |
+| "Sung by a woman": what Wikidata states as sex or gender (P21) of a singer. Where it says nothing, we say that we do not know. Never guessed from a name. The answer names the item, so that a mistake can be corrected there | the same | the same |
+| Names of films and singers as listeners' files write them | ListenBrainz, see "Data" above | CC0 |
+
+| Rule | Source |
+|---|---|
+| MusicBrainz' server: one question a second for each address; faster ones are all turned away. For many songs the weekly file is meant | [Rate limiting](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting) |
+| Wikidata's query service: 60 seconds of work in each 60 seconds, 5 questions at once. We ask one at a time | [Query limits](https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual) |
+
+The film articles of the English Wikipedia (CC BY-SA 4.0) were read to check thirty answers. Nothing of them is in our files.
+
 ## Others who do something similar
 
 [Gaana](https://apps.apple.com/us/app/id585270521) recommends songs inside its own app. [Spotalike](https://spotalike.com/en) makes lists of similar songs in general. [reZonance](https://github.com/rezonance-india/rezonance) is a hobby project. In three web searches we found no public website made for Indian songs. That is not proof that there is none.

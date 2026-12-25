@@ -3,7 +3,7 @@
   fetch     reads MusicBrainz's weekly file (half an hour, needs lbzip2) and asks Wikidata; can be stopped and started again
   build     joins the answers -> ask/<version>/graph.json and graph-numbers.json, coverage and how well the ways agree
   shared    the cases that Python and TypeScript must both pass -> check/graph.json
-  encode *  vectors of the sixty questions
+  encode *  vectors of the sixty questions that the last test wrote down; then run test again
   test      sixty questions: the tool against a second sum, and against searches by words and by meaning
   live      thirty answers looked up again at Wikidata's and MusicBrainz's own pages -> a sheet to judge
   report    writes the section of docs/RESULTS.md from docs/graph-results.json and checked.tsv
@@ -130,7 +130,7 @@ def _questions():
 def encode() -> None:
     from ..vectors import EMBEDDERS, Kept
 
-    typed = [q.typed for q in _questions()]
+    typed = [q["typed"] for q in main._load(RESULTS)["test"]["asked"]]
     for e in EMBEDDERS.values():
         kept = Kept(KEPT / "vectors", e, True)
         kept.make(kept.missing(typed))

@@ -33,7 +33,7 @@ VOICES = {"woman": 1, "man": 2}
 # Places in a row of graph.json
 S_FILM, S_FILM_WAY, S_SINGERS, S_SINGERS_WAY, S_COMPOSERS, S_COMPOSERS_WAY, S_LYRICISTS, S_YEAR, S_YEAR_WAY, S_LANGUAGE, S_LANGUAGE_WAY = range(11)
 P_NAME, P_VOICE, P_OTHER, P_MEMBERS = range(4)
-F_NAME, F_YEAR, F_COMPOSERS = range(3)
+F_NAME, F_YEAR, F_COMPOSERS, F_OTHER = range(4)
 AT = {"singer": S_SINGERS, "composer": S_COMPOSERS, "lyricist": S_LYRICISTS}
 BY_WORK = 1  # place in "ways": lyricists are only known from works
 
@@ -67,11 +67,14 @@ class Music:
             for m in p[P_MEMBERS]:
                 self.groups[m].append(k)
         self.film_at: dict[str, list[int]] = {}
+        self.film_other_at: dict[str, list[int]] = {}
         self.person_at: dict[str, list[int]] = {}
         self.other_at: dict[str, list[int]] = {}
         self.title_at: dict[str, list[int]] = {}
         for i, f in enumerate(self.films):
             self.film_at.setdefault(fold(f[F_NAME]), []).append(i)
+            for n in f[F_OTHER]:
+                self.film_other_at.setdefault(fold(n), []).append(i)
         for k, p in enumerate(self.people):
             self.person_at.setdefault(fold(p[P_NAME]), []).append(k)
             for n in p[P_OTHER]:
@@ -152,7 +155,7 @@ class Music:
                 raise Refused("several", n, f'{len(fits)} songs are called "{typed}". Take one by its row.', [self._song(i) for i in fits[:MOST_NAMES]])
             return fits
         if kind == "film":
-            fits = self.film_at.get(key, []) if key else []
+            fits = (self.film_at.get(key) or self.film_other_at.get(key, [])) if key else []
             if "year" in step:
                 fits = [i for i in fits if self.films[i][F_YEAR] == step["year"]]
             if not fits:
