@@ -183,8 +183,8 @@ export class Page {
     await this.follow(cameFromUs()); // may take a while, if the address names a song that is perhaps in the chart
   }
 
-  /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. tapped: the visitor chose it on our page */
-  async follow(tapped = false): Promise<void> {
+  /** Shows what the address asks for: after loading, after a tap on a link, and after the browser's Back or Forward. tapped: the visitor chose it on our page. again: the visitor only goes back or forward to a page that is in the history already */
+  async follow(tapped = false, again = false): Promise<void> {
     const { lib } = this;
     if (!lib) return;
     this.panel = null; // on some phones Back leaves the page's panel open
@@ -216,6 +216,7 @@ export class Page {
     const row = lib.shop.rowOf.get(what.song);
     if (row === undefined) return this.start("song");
     if (tapped) this.kept(row);
+    if (!again) this.own?.saw(...this.shown(lib, [row]).map(saved));
     this.show(lib, row);
   }
 
@@ -260,7 +261,7 @@ export class Page {
   /** The visitor uses Back or Forward. */
   step(): void {
     this.lookAt((history.state as Step | null)?.height ?? 0);
-    void this.follow();
+    void this.follow(false, true);
   }
 
   /** "Five more", and "Try again" when the cards could not be loaded. */
