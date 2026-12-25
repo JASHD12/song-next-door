@@ -24,7 +24,6 @@
   --poster: Anek, Until, system-ui, sans-serif;
   /* Spaces are 4, 8, 12, 16, 24, 32 or 48 pixels. Two sizes of corners */
   --gap: .5rem; --pad: 1rem; --r: .5rem; --R: 1rem;
-  --quick: .14s cubic-bezier(.2, .7, .3, 1);
   --rail: 0px; /* the menu on the left, on laptops */
   --nav: 3.75rem; /* the menu at the bottom, on phones and tablets */
   --dock: 0px; /* from the top of the dock to the bottom of the window while it is open, set by dock.tsx */
@@ -160,7 +159,7 @@ main > section > h2 { padding-block: 2rem .75rem; }
 
 /* Shelf: a row of tiles that scrolls sideways, <Shelf> in shelf.tsx. A kind of tiles sets --tile, the width of one */
 .shelf { position: relative; margin-top: 2rem; }
-.shelf .head { padding: 0 var(--pad) .75rem; }
+.shelf .head { padding: 0 var(--pad) 1rem; }
 .shelf h2 { padding: 0; }
 .shelf h2 a { padding-block: .6rem; text-decoration: none; } /* 44 pixels to tap, and the line stays as high as without a link */
 .shelf .head p { margin-top: .25rem; color: var(--quiet); font-size: .95rem; }
@@ -225,7 +224,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 }
 
 /* As high as its links: the sentence beside them breaks into two lines where the window is narrow */
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 1rem; margin-top: 2rem; padding: .25rem var(--pad); border-top: 1px solid var(--line); color: var(--quiet); font-size: .85rem; line-height: 1.25; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 1rem; margin-top: 1.25rem; padding: .25rem var(--pad); border-top: 1px solid var(--line); color: var(--quiet); font-size: .85rem; line-height: 1.25; }
 .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-inline-end: .6rem; color: var(--ink); font-size: .95rem; }
 .foot p { text-wrap: balance; }
 /* The switch between night and day */
@@ -249,10 +248,8 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .line:is(a, button):hover { background: color-mix(in srgb, var(--soft) 60%, transparent); }
   .button:hover { border-color: var(--ink); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  :is(.button, .choices > *, .house, .clip, .arrows button, .row a) { transition: transform var(--quick); }
-  :is(.button, .choices > *, .house, .clip, .arrows button, .row a):not([aria-disabled]):active { transform: scale(.97); }
-}
+/* Pressed. No smaller size: a finger near the edge would miss it */
+:is(.button, .choices > *, .house, .clip, .arrows button, .quick a, .how a, .nav a):not([aria-disabled]):active { opacity: .75; }
 
 @media (min-width: 44rem) {
   .houses { grid-template-columns: repeat(3, 1fr); }
@@ -309,7 +306,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* The site speaks first, under a sky with the light of an open door */
 .start { position: relative; flex-wrap: wrap; gap: .75rem; padding-bottom: 1.25rem; background: radial-gradient(120% 130% at 85% -10%, #4a2f86 0, #2b1d5c 38%, transparent 75%); }
 .light .start { background: radial-gradient(120% 130% at 85% -10%, #ffd98a 0, #ffe9c6 40%, transparent 75%); }
-.start > :not(.lane) { flex: 1 0 100%; }
+.start > :is(h1, .search) { flex: 1 0 100%; }
 .start h1 { font: 800 clamp(2.25rem, 11.5vw, 5.5rem)/.94 var(--poster); font-stretch: 75%; text-wrap: balance; }
 .start h1 span { display: block; }
 .start h1 span + span { color: var(--yellow); }
@@ -351,7 +348,6 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .with .badge img { height: 24px; }
 .with .courtesy { color: var(--quiet); font-size: .75rem; }
 .row .with.next { display: flex; align-items: center; gap: .15rem; height: 3.75rem; padding-bottom: 1rem; color: var(--quiet); font-size: .9rem; font-weight: 600; }
-.wait .head { visibility: hidden; }
 .wait .art { background: var(--card); }
 /* A film: its name fills the poster like a painted one */
 .row .poster { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 3 / 4; padding: .75rem; border-radius: var(--r); overflow: hidden; --beside: 1.5rem; }
@@ -406,7 +402,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 }
 @media (min-width: 72rem) {
   .start { flex-flow: column nowrap; align-items: flex-start; padding-block: 2.5rem 1.75rem; margin-bottom: 1.25rem; }
-  .start > :not(.lane) { flex: none; width: min(40rem, 58%); }
+  .start > :is(h1, .search) { flex: none; width: min(40rem, 58%); }
   .start h1 { font-size: min(5.75rem, 6.2vw); white-space: nowrap; }
   .start .search input { height: 4rem; padding-inline-start: 1.5rem; font-size: 1.2rem; }
   .lane { position: absolute; inset: auto var(--pad) 0 auto; display: flex; align-items: flex-end; gap: .75rem; width: 37%; height: 15rem; }
@@ -444,15 +440,16 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* Its pattern as a scenery at the side, where there is room */
 .song { position: relative; overflow: hidden; }
 .song > .art { display: none; }
+.song > :not(.art) { position: relative; }
 .song > .cover { grid-area: cover; width: 100%; box-shadow: var(--shade); }
 .song .front { grid-area: front; align-self: center; padding: 0; }
 .song .sign { padding-bottom: .06em; }
 .song .hear { grid-area: hear; padding: 0; }
 .song .choices { grid-area: choices; padding: 0; }
-.song .facts { margin-top: .4rem; line-height: 1.5; font-size: .95rem; }
-.song .facts a { padding-block: .2rem; }
+.song .facts { margin-top: .3rem; line-height: 1.6; font-size: .95rem; }
+.song .facts a { padding-block: .165rem; } /* as high as its line, and no higher */
 .song .listen { grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: 0 .75rem; }
-.hear { display: flex; align-items: flex-start; padding: .6rem var(--pad); }
+.hear { display: flex; align-items: flex-start; padding: .5rem var(--pad); }
 .hear:empty { padding: 0; }
 .wall .choices > .go { flex: 0 0 3.75rem; }
 .go svg { fill: none; stroke: currentcolor; stroke-width: 3; }
@@ -476,31 +473,34 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* The next songs: a path that begins at the stage. On each join stands the reason for the song after it */
 .street { padding-inline: .5rem; }
 .street h2 { padding: .25rem .5rem 0; scroll-margin-top: 3.5rem; }
-.cards { display: grid; gap: 1.75rem .75rem; padding-top: 1.6rem; }
+.cards { display: grid; gap: 1.25rem .75rem; padding-top: 1.25rem; }
 .card { position: relative; display: flex; flex-direction: column; border-radius: var(--R); --pad: .75rem; }
-.card::before { content: ""; position: absolute; inset: -1.75rem auto 100% 2rem; width: 2px; background: var(--rim); }
+.card .choices { padding-bottom: .5rem; }
+.card::before { content: ""; position: absolute; inset: -1.25rem auto 100% 2rem; width: 2px; background: var(--rim); }
 .card .front { flex: 1; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 .75rem; align-items: start; padding-top: 0; --beside: calc(2 * var(--pad) + 6.25rem); }
-.card .front > div:last-child { display: contents; }
-.card .cover { grid-row: 2 / 4; }
+.card .front:not(:has(.cover)) { column-gap: 0; --beside: calc(2 * var(--pad)) !important; }
+.card .front > :is(.sign, .facts) { grid-column: 2; }
+.card .cover { grid-area: 2 / 1 / 4 / 2; }
 .card .sign a { text-decoration: none; }
 /* The whole front leads to the song: this lies over all of it, and a tap goes through what lies higher still, such as the facts with their cut-off margin */
 .card .sign a::after { content: ""; position: absolute; inset: 0; }
 .card .front :is(.cover, .facts, .reason) { pointer-events: none; }
 .card .facts { margin-top: .3rem; }
 /* It lies on the line between two songs. Its room is that of the longest of its three texts */
-.reason { grid-area: 1 / 1 / 2 / 3; display: grid; margin: -.85rem 0 .6rem; font-weight: 600; }
-.reason > span { place-self: start; padding: .2rem .8rem; border: 1px solid var(--rim); border-radius: 1rem; background: var(--page); color: var(--tint); }
-.reason::before, .reason::after { padding: .2rem .8rem; border: 1px solid; }
+.reason { grid-area: 1 / 1 / 2 / 3; display: grid; margin: -.85rem -.25rem .4rem; font-weight: 600; }
+.reason > span { place-self: start; padding: .2rem .7rem; border: 1px solid var(--rim); border-radius: 1rem; background: var(--page); color: var(--tint); }
+.reason::before, .reason::after { padding: .2rem .7rem; border: 1px solid; }
 .reason > span, .reason::before, .reason::after { grid-area: 1 / 1; }
 .reason::before { content: attr(data-liked); visibility: hidden; }
 .reason::after { content: attr(data-skipped); visibility: hidden; }
 .reason, .card .facts { font-size: .9rem; line-height: 1.3; }
 .large { --rim: var(--glow); }
 .large .facts { font-size: 1rem; line-height: 1.35; }
-.large .cover { width: 7rem; }
-.large .front { --beside: calc(2 * var(--pad) + 7.75rem); }
+.large .cover { width: 6.5rem; }
+.large .front { --beside: calc(2 * var(--pad) + 7.25rem); }
 .card:not(.large) .clip { background: var(--on-wall); color: var(--wall); }
-.card .choices > :nth-child(3) { flex: 1.5 1 0; }
+/* As wide as "Skipped" from the start, so that a tap moves nothing */
+.card .choices > .vote { flex: 1 0 4rem; }
 .vote[aria-disabled] { cursor: default; }
 .liked .vote:first-child, .skipped .vote + .vote { background: var(--on-wall) !important; color: var(--wall) !important; }
 .liked .vote + .vote, .skipped .vote:first-child { color: color-mix(in srgb, var(--on-wall) 45%, var(--wall)) !important; }
@@ -508,9 +508,10 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .skipped .cover { opacity: .5; }
 .skipped .sign, .skipped .facts { opacity: .75; }
 .card.empty { min-height: 14rem; background: var(--card); padding: var(--pad); color: var(--quiet); }
-.more { display: block; width: min(100%, 24rem); margin-inline: auto; min-height: 3.25rem; margin-top: 1.25rem; border: 0; border-radius: var(--r); background: var(--yellow); color: var(--on-yellow); font: 800 1.5rem/1 var(--poster); }
-.hint { margin: .5rem 0 0; color: var(--quiet); text-align: center; font-size: .9rem; }
-@media (max-width: 22rem) {
+.more { display: block; width: min(100%, 24rem); margin-inline: auto; min-height: 3rem; margin-top: .75rem; border: 0; border-radius: var(--r); background: var(--yellow); color: var(--on-yellow); font: 800 1.5rem/1 var(--poster); }
+.hint { margin: .35rem 0 0; color: var(--quiet); text-align: center; font-size: .9rem; }
+@media (max-width: 23.5rem) {
+  .card .choices > .vote { flex-basis: 3.6rem; }
   .card .choices { gap: .35rem; }
   .card .choices:has(.dots) { font-size: .85rem; }
 }
@@ -523,7 +524,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 @media (min-width: 44rem) {
   .street { padding-inline: var(--pad); }
   .street h2 { padding-inline: 0; }
-  .song { grid-template: "cover front" 1fr "cover hear" auto "cover choices" auto / var(--cover) minmax(0, 1fr); gap: .75rem 1.5rem; padding-block: 1.25rem 2rem; --cover: 14rem; --beside: calc(100cqi - min(28rem, 100cqi - 2 * var(--pad) - var(--cover) - 1.5rem)); }
+  .song { grid-template: "cover front" 1fr "cover hear" auto "cover choices" auto / var(--cover) minmax(0, 1fr); gap: .75rem 1.5rem; padding-block: 1rem 1.5rem; --cover: 14rem; --beside: calc(100cqi - min(28rem, 100cqi - 2 * var(--pad) - var(--cover) - 1.5rem)); }
   .song .front { align-self: end; }
   .song .facts { font-size: 1.05rem; }
   .song :is(.listen, .choices) { max-width: 32rem; }
@@ -532,14 +533,17 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .card.large { grid-column: 1 / -1; }
 }
 @media (min-width: 72rem) {
-  .song { --cover: 18rem; --beside: calc(100cqi - 32rem); padding-block: 1.5rem 2.5rem; column-gap: 2rem; }
-  .cards { grid-template-columns: 1.15fr 1fr 1fr; gap: 1.75rem 1rem; }
+  .song { --cover: 18rem; --beside: calc(100cqi - 30rem); padding-block: 1.25rem 1.5rem; column-gap: 2rem; }
+  .cards { grid-template-columns: 1.15fr 1fr 1fr; gap: 1.75rem 1rem; padding-top: 1.75rem; }
+  .card::before { top: -1.75rem; }
   .card.large { grid-area: 1 / 1 / 3 / 2; --pad: 1.25rem; }
   /* It is there before the four beside it, and grows with them */
-  .large .front { grid-template: auto auto auto 1fr / 1fr; --beside: calc(2 * var(--pad)); }
-  .large .reason { grid-area: auto; }
-  .large .cover { grid-row: auto; order: 0; width: min(100%, 15rem); margin-bottom: .75rem; }
-  .large :is(.reason) { order: -1; }
+  /* Only its buttons go down then, not what can be read */
+  .large .front { flex: none; grid-template: auto auto auto auto / 1fr; --beside: calc(2 * var(--pad)); }
+  .large .hear { flex: 1; }
+  .large .reason { grid-area: 1 / 1; }
+  .card.large .front > :is(.sign, .facts) { grid-column: 1; }
+  .card.large .cover { grid-area: 2 / 1; width: min(100%, 15rem); margin-bottom: .75rem; }
   .card.empty { min-height: 16.25rem; }
   .large .facts { font-size: 1.1rem; }
   .song > .art { position: absolute; inset: 0 0 auto auto; display: block; width: 26rem; background: none; opacity: .5; mask-image: linear-gradient(200deg, #000 20%, transparent 75%); -webkit-mask-image: linear-gradient(200deg, #000 20%, transparent 75%); }
