@@ -15,7 +15,6 @@ vi.mock("../src/video.ts", () => ({
   },
 }));
 const { Listening } = await import("../src/listening.ts");
-const { Video } = await import("../src/video.ts");
 
 const page = { hidden: false, look: () => {} };
 const pick = (row: number): Pick => ({ row, reason: 0, because: 0 });
@@ -29,7 +28,7 @@ function open(keep: boolean) {
   const listening = new Listening({ tell: () => {}, after: (...asked) => after(...asked), heard: (row) => heard.push(row), passed: (row) => passed.push(row) }, new Own(() => {}));
   listening.know(Array.from({ length: 100 }, (_, row) => `v${row}`));
   listening.play(1);
-  listening.show({} as HTMLElement, Video);
+  listening.show({} as HTMLElement);
   video.hear("playing");
   return listening;
 }
@@ -223,7 +222,7 @@ it("asks first if the visitor never agreed to the notice, and then plays the who
     l.playAll([1, 2, 3, 4], false, "Best");
     expect([l.asks, l.row, toCome(l), video.played]).toEqual([true, 1, [2, 3], []]);
     l.agree(keep);
-    l.show({} as HTMLElement, Video);
+    l.show({} as HTMLElement);
     expect([l.asks, video.played]).toEqual([false, ["v1"]]);
     for (const row of [2, 3]) {
       video.hear("playing");
@@ -298,7 +297,7 @@ it("Delete everything does not stop the song that plays, but the next time the n
   const l = new Listening({ tell: () => {}, after: async () => [], heard: () => {}, passed: () => {} }, own);
   l.know(["", "v1", "v2"]);
   l.play(1);
-  l.show({} as HTMLElement, Video);
+  l.show({} as HTMLElement);
   own.forget();
   expect([l.open, l.asks, kept]).toEqual([true, false, null]);
   l.play(2);
@@ -318,7 +317,7 @@ it("a radio goes on whatever the switch says, asks its own question first, and l
   l.tune(RADIO, 1, []);
   expect([l.asks, l.row, l.radio?.name, video.played]).toEqual([true, 1, "Song one", []]);
   l.agree(l.mine.keep);
-  l.show({} as HTMLElement, Video);
+  l.show({} as HTMLElement);
   await soon();
   expect([l.mine.keep, toCome(l)]).toEqual([false, [50, 51, 52, 53, 54]]);
   for (const row of [50, 51, 52, 53]) {

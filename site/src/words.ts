@@ -52,13 +52,13 @@ export function shortFacts(f: Facts): string[] {
  * The same under the title of a next song. here: the song on screen. A shared film is named as such, because both have the
  * same colour, unless the reason says it already. The language is only named when it is another one.
  */
-export function nextFacts(f: Facts, here: Facts, reason: string): string[] {
+export function nextFacts(f: Facts, here: Facts | undefined, reason: string): string[] {
   const facts = { ...f, singers: heardIn(f, reason) };
-  if (f.film && f.film === here.film && f.filmKind === here.filmKind) {
+  if (here && f.film && f.film === here.film && f.filmKind === here.filmKind) {
     const others = shortFacts({ ...facts, film: "" });
     return reason === sameFilm(f) ? others : [sameFilm(f), ...others];
   }
-  return f.language && f.language !== here.language ? [...shortFacts(facts), f.language] : shortFacts(facts);
+  return f.language && f.language !== here?.language ? [...shortFacts(facts), f.language] : shortFacts(facts);
 }
 
 const sameFilm = (f: Facts) => `Same ${f.filmKind.toLowerCase()}: ${f.film}`;

@@ -87,7 +87,11 @@ it("our server keeps no log of calls, and no internet address", () => {
   const code = (file: string) => read("worker/src", file).replace(/\/\*[^]*?\*\/|(^|\s)\/\/.*$/gm, "");
   const files = readdirSync(path.join(website, "worker/src"), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".ts"));
   const naming = (what: RegExp) => files.flatMap((file) => (code(file).match(what) ?? []).map((line) => `${file}: ${line.trim()}`));
-  expect(naming(/^.*(cf-connecting-ip|x-forwarded-for|x-real-ip|request\.cf\b).*$/gim)).toEqual(['tap.ts: const address = request.headers.get("cf-connecting-ip") ?? "none";']);
+  expect(naming(/^.*(cf-connecting-ip|x-forwarded-for|x-real-ip|request\.cf\b).*$/gim).toSorted()).toEqual([
+    // "Ask for a song": straight into the same counter, and it never gets a name that something else could use
+    'ask/index.ts: if (!(await env.PER_ADDRESS.limit({ key: homeOf(request.headers.get("cf-connecting-ip") ?? "none") })).success) return json({ error: "busy" }, 429);',
+    'tap.ts: const address = request.headers.get("cf-connecting-ip") ?? "none";',
+  ]);
   const [, saving = ""] = code("tap.ts").split("export async function saveTap");
   expect(saving.match(/^.*\baddress\b.*$/gm)?.map((line) => line.trim())).toEqual([
     'const address = request.headers.get("cf-connecting-ip") ?? "none";',

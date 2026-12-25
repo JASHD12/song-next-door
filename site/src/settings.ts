@@ -1,4 +1,6 @@
 // The only place for the name, the one-line description, the switches and the owner's choices.
+import { ASK } from "./ask/settings.ts";
+
 export const NAME = "Song Next Door";
 export const LINE = "Pick a song you love. Get the next one.";
 /** What the site is for, below that line on the start page */
@@ -12,6 +14,8 @@ export const CLIPS = import.meta.env.VITE_CLIPS !== "off";
 export const FULL = import.meta.env.VITE_FULL !== "off";
 /** Off: this copy has no server of ours, as on GitHub Pages. Then nothing is counted, and no new songs come from Apple's charts. See site/.env.pages */
 export const SERVER = import.meta.env.VITE_SERVER !== "off";
+/** "Ask for a song", with a language model. Off until the owner says so: ask/settings.ts. Try it with VITE_ASK=on npm run build */
+export const ASK_ON = SERVER && (import.meta.env.VITE_ASK ?? ASK) === "on";
 /** Where visitors can write: a public web address, or a mailbox made for this. Never the owner's own mailbox. */
 export const CONTACT = "https://github.com/JASHD12/song-next-door/issues";
 /** The site's own address, such as https://song-next-door.example.workers.dev. Sharing pictures need it. */
