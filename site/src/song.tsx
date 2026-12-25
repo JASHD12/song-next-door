@@ -35,7 +35,7 @@ export const SongRow = ({ page, song, n, why }: { page: Page; song: Shown; n?: n
 /** A song in a list: title and facts. Each fact says by its class what it is, so that a wide window can give each a column of its own. */
 export function SongLine({ facts }: { facts: Facts }) {
   const kinds = [shortFacts({ ...facts, singers: [], year: "" }).length && "film", facts.singers[0] && "singer", facts.year && "year"].filter(Boolean) as string[];
-  return <span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class="facts"><Row facts={shortFacts(facts)} explicit={facts.explicit} kinds={kinds} /></span></span>;
+  return <span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class={facts.explicit ? "facts told" : "facts"}><Row facts={shortFacts(facts)} explicit={facts.explicit} kinds={kinds} /></span></span>;
 }
 
 function Share({ song }: { song: Shown }) {

@@ -29,7 +29,7 @@ export function songPages(root: string, { address, clips, full, copy }: Choices)
       }
       for (const name of ["about.html", "privacy.html", "app-privacy.html", "terms.html", "404.html"]) {
         const file = path.join(out, name);
-        writeFileSync(file, drawText(readFileSync(file, "utf8")));
+        writeFileSync(file, drawText(readFileSync(file, "utf8"), lib));
       }
       const start = path.join(out, "index.html");
       const shell = readFileSync(start, "utf8");

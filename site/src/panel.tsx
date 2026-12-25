@@ -2,6 +2,7 @@
 import { useState } from "preact/hooks";
 import { AddToList } from "./add-to-list.tsx";
 import { appLinks } from "./apps.ts";
+import { SongArt } from "./art.tsx";
 import { LikedSong } from "./liked-song.tsx";
 import type { Page, Shown } from "./page.ts";
 import { Radio } from "./radio.tsx";
@@ -22,8 +23,11 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
         <>
           <div class="wall">
             <div class="front">
-              <h2 id="panel" class={`sign ${sign(title, ROOM.song)}`}>{title}</h2>
-              {singers[0] && <p>{singers[0]}</p>}
+              <SongArt song={song} />
+              <div>
+                <h2 id="panel" class={`sign ${sign(title, ROOM.small)}`}>{title}</h2>
+                {singers[0] && <p>{singers[0]}</p>}
+              </div>
             </div>
           </div>
           {/* Each part that belongs behind ⋯ stands here, above the other apps */}
@@ -31,7 +35,7 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
           {page.own && page.listening?.row === song.row && <LikedSong page={page} own={page.own} song={song} />}
           {here && lists}
           <Radio page={page} seed={{ song: song.id }} close={close} />
-          <ul>
+          <ul class="apps">
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>
           <p id="searches" class="hint">Each app opens with a search for this song.</p>
