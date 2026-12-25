@@ -46,6 +46,8 @@ module.exports = async (kit) => {
     await tap(hear(second));
     await stop(second).waitFor();
     assert.equal(await page.locator(".clip.on").count(), 1);
+    const soon = Date.now() + 5000; // the button changes at the tap, the call for the clip can be noted a moment later
+    while (clips(calls).length < 2 && Date.now() < soon) await sleep(50);
     assert.deepEqual(clips(calls), [await idOf(first), await idOf(second)]);
     await tap(second.locator("a").first());
     await dealt(page);
