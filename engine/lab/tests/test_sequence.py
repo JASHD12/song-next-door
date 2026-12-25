@@ -134,6 +134,16 @@ def test_the_experiment_sequence_from_start_to_end(lab, monkeypatch):
     assert runner.run(e, log=lambda _: None) == first
 
 
+def test_the_experiment_preference_from_start_to_end(lab, monkeypatch):
+    pytest.importorskip("torch")
+    monkeypatch.setenv("LAB_SEQ", str(lab / "seq"))
+    e = experiments.every()["preference"]
+    e = replace(e, settings=e.settings | {"page": PAGE, "site": "small", "shape": SHAPE, "training": TRAINING})
+    made = runner.run(e, log=lambda _: None)
+    assert set(made["gate"]) <= set(made["leads"]) and made["numbers"]["s-dpo"]["all"]["right"] > 0
+    assert not any(name.startswith("normal over normal") for name in made["leads"])
+
+
 def test_the_experiment_newborn_on_made_up_songs(lab):
     pytest.importorskip("torch")
     heard = data.load("world")
