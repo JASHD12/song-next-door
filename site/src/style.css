@@ -706,7 +706,7 @@ main:empty, main:has(> .notice[role="status"]:only-child), .shared:not(:has(> ol
 .mast .front p:empty { margin: 0; }
 .mast > .choices { grid-column: 1 / -1; padding: 0; }
 .mast > .choices > :is(button, a) { flex: 1 1 auto; padding-inline: 1rem; border-radius: 999px; text-decoration: none; }
-.told { font-weight: 700; }
+.told:not(.facts) { font-weight: 700; }
 /* Pictures: a house front with four windows, three doors, a sign, a heart */
 .windows { display: grid; gap: 2px; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; }
 .windows .art { height: 100%; aspect-ratio: auto; border-radius: 0; }
@@ -748,12 +748,12 @@ main:empty, main:has(> .notice[role="status"]:only-child), .shared:not(:has(> ol
 .begin { --tile: 8.5rem; }
 /* Mixes */
 .mixes:not(.row) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); gap: .75rem; padding-inline: var(--pad); }
-.row.mixes { --tile: 11rem; }
+.row.mixes { --tile: min(11rem, 100vw - 3rem); }
 .mixes li { display: grid; min-width: 0; }
 .mixes .mix-tile, .shelf .mix-tile { display: flex; flex-direction: column; min-width: 0; padding: .75rem; border-radius: var(--R); text-decoration: none; --beside: 1.5rem; }
 .mix-tile .sign { margin-top: 1rem; }
 .mix-tile .says { margin-top: auto; padding-top: .5rem; font-size: .9rem; }
-.wait { min-height: 100vh; } /* so that the foot of the page is not in sight before the songs are */
+.notice.wait { min-height: 100vh; } /* so that the foot of the page is not in sight before the songs are */
 p.few { padding: 0 var(--pad); }
 /* An empty page: a street of doors, what will be here, and the way to begin */
 .board.nothing { display: grid; justify-items: center; gap: .75rem; padding: 0 var(--pad) 1.5rem; background: radial-gradient(75% 8rem at 50% 7.5rem, var(--soft), transparent); color: inherit; text-align: center; }
@@ -925,7 +925,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
 /* Where a song's facts have only one line, the others make room for "Explicit": it is never cut off */
 :is(.mine, .kept, .fits) .facts.told { display: flex; }
 :is(.mine, .kept, .fits) .facts.told > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-:is(.mine, .kept, .fits) .facts.told > :last-child { flex: none; }
+:is(.mine, .kept, .fits) .facts.told > :last-child { flex: none; line-height: 1.15; } /* or its line is a little higher than others */
 /* In lists that may grow they take a second line, before anything is cut to a few letters */
 :is(.mine, .kept) .facts.told { display: block; white-space: normal; }
 :is(.mine, .kept) .facts.told > span { display: inline-block; max-width: 100%; vertical-align: bottom; white-space: nowrap; }
@@ -1339,7 +1339,12 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 .ask-for .button { min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; }
 .quiet { color: var(--quiet); font-size: .9rem; font-weight: 400; }
 .steps + .quiet { margin-top: .4rem; }
+.ask-for .had { gap: .5rem; }
 .ask-for :is([aria-pressed="true"], .had) { background: var(--ink); color: var(--page); }
+/* No song fits: the way out stands where "Surprise me" was, so it is in sight on every phone */
+.onward.shut { flex-wrap: wrap; }
+.shut p { flex-basis: 100%; }
+.shut .ahead { flex: 1; }
 .ways + h2 { padding-block: 2rem .75rem; }
 .trouble { flex-basis: 100%; padding: 0 var(--pad) .6rem; font-weight: 600; }
 @media (min-width: 44rem) {

@@ -1,7 +1,7 @@
 // The song finder, at /?my=finder: language, years, singer, how well known, and no versions, all at once. What fits is there while the visitor chooses.
 // The choice stands in the address, so it can be shared, and Back from a song finds it again. The sums are in finder.ts.
 import { useEffect, useLayoutEffect, useMemo, useState } from "preact/hooks";
-import { chosen, decadesIn, finderPage, found, learnVersions, NOTHING, singersLike, type Way, wayOut, type Wish, wishOf } from "./finder.ts";
+import { chosen, decadesIn, finderPage, found, learnVersions, NOTHING, singersLike, wayOut, type Wish, wishOf } from "./finder.ts";
 import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
 import type { Page } from "./page.ts";
@@ -40,6 +40,8 @@ export function Finder({ page, lib }: { page: Page; lib: Library }) {
   const wait = wish.plain && !judged;
   const rows = useMemo(() => (wait ? [] : found(lib, wish)), [wish, wait, page.charted]);
   const way = useMemo(() => (wait || rows.length ? null : wayOut(lib, wish)), [rows]);
+  /** Nothing fits: what is in the way, and one tap takes it away */
+  const out = way?.names.join(" and ");
   const shown = useMemo(() => page.painted(rows.slice(0, count)), [rows, count]);
   const any = chosen(lib, wish);
   const place = useStay();
@@ -71,12 +73,13 @@ export function Finder({ page, lib }: { page: Page; lib: Library }) {
         <p>Choose what you like. You see at once which songs fit.</p>
       </div>
       <Questions lib={lib} wish={wish} choose={choose} stranger={stranger} stay={(at) => { place.current = { at }; }} />
-      <div class="onward">
-        <p id="fit" role="status" tabIndex={-1}>{wait ? "One moment…" : rows.length ? `${songs(rows.length)}, best known first` : "No song fits"}</p>
+      <div class={way ? "onward shut" : "onward"}>
+        <p id="fit" role="status" tabIndex={-1}>{wait ? "One moment…" : way ? `No song fits all of this. What rules out most: ${out}. Without that, ${way.songs === 1 ? "1 song fits" : `${way.songs.toLocaleString("en-IN")} songs fit`}.` : `${songs(rows.length)}, best known first`}</p>
         {any && <button type="button" class="button" onClick={() => { place.current = { at: "fit" }; choose(NOTHING); }}>Clear</button>}
-        <button type="button" class="button ahead" aria-disabled={!rows.length || undefined} onClick={surprise}>Surprise me</button>
+        {way
+          ? <button key="out" type="button" class="button ahead" onClick={() => { place.current = { at: "fit" }; choose(way.wish); }}>Take away {out}</button>
+          : <button key="some" type="button" class="button ahead" aria-disabled={wait || undefined} onClick={surprise}>Surprise me</button>}
       </div>
-      {way && <Nothing way={way} take={() => { place.current = { at: "fit" }; choose(way.wish); }} />}
       <ol class="lines">{shown.map((song, i) => <li key={song.id} id={`at-${i}`} tabIndex={-1}><SongRow page={page} song={song} n={i + 1} /></li>)}</ol>
       {shown.length < rows.length && <button type="button" class="others" onClick={more}>More songs</button>}
       {any && rows.length > 0 && (
@@ -88,17 +91,6 @@ export function Finder({ page, lib }: { page: Page; lib: Library }) {
     </section>
   );
 }
-
-/** Nothing fits: what is in the way, and one tap to take it away */
-const Nothing = ({ way: { names, songs: fit }, take }: { way: Way; take: () => void }) => {
-  const all = names.join(" and ");
-  return (
-    <div class="notice">
-      <p>No song fits all of this. What rules out most: {all}. Without that, {fit === 1 ? "1 song fits" : `${fit.toLocaleString("en-IN")} songs fit`}.</p>
-      <button type="button" class="button strong" onClick={take}>Take away {all}</button>
-    </div>
-  );
-};
 
 /** stay: where the reading position goes when the button that was tapped is gone */
 function Questions({ lib, wish, choose, stranger, stay }: { lib: Library; wish: Wish; choose: (change: Partial<Wish>) => void; stranger: string; stay: (at: string) => void }) {

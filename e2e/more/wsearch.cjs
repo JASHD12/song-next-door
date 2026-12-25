@@ -9,6 +9,14 @@ module.exports = async (kit) => {
   const names = (page) => page.getByRole("list", { name: "Films and singers" }).getByRole("link");
   /** The panel before anything is typed */
   const before = (page) => page.locator(".before");
+  /** Its last line, always there: the way to the song finder */
+  const FINDER = "Song finder";
+  /** The panel shows this way, and nothing that the visitor has found or played */
+  const onlyFinder = async (page, why) => {
+    await before(page).waitFor();
+    assert.deepEqual(await before(page).locator(".name").allTextContents(), [FINDER], why);
+    assert.equal(await before(page).getByRole("button").count(), 0, why);
+  };
   const inBox = (page) => search(page).evaluate((box) => box === document.activeElement);
   /** What the keyboard is on */
   const at = (page) => page.evaluate(() => document.activeElement.querySelector(".name")?.textContent ?? document.activeElement.textContent);
@@ -179,8 +187,7 @@ module.exports = async (kit) => {
     const { keyboard } = page;
     await start(v);
     await tap(search(page));
-    await sleep(50);
-    assert.equal(await before(page).count(), 0, "there is nothing to show at a first visit");
+    await onlyFinder(page, "there is nothing else to show at a first visit");
     await search(page).fill("kesariya");
     await tap(results(page).first());
     await shows(page, "Kesariya");
@@ -195,7 +202,7 @@ module.exports = async (kit) => {
     const still = await places(page);
     await tap(search(page));
     await before(page).waitFor();
-    assert.deepEqual(await before(page).locator(".name").allTextContents(), ["Arijit Singh", "Kesariya"]);
+    assert.deepEqual(await before(page).locator(".name").allTextContents(), ["Arijit Singh", "Kesariya", FINDER]);
     unmoved(still, await places(page));
     assert.equal(await page.evaluate(() => localStorage.getItem("song-next-door")?.includes("Kesariya") ?? false), false, "stored without a yes");
     await fine(v, "the box before typing");
@@ -204,15 +211,17 @@ module.exports = async (kit) => {
     assert(await inBox(page));
     await keyboard.press("ArrowDown");
     await keyboard.press("ArrowDown");
+    assert.equal(await at(page), "Arijit Singh");
     await keyboard.press("End");
+    assert.equal(await at(page), FINDER);
+    await keyboard.press("ArrowUp");
     assert.equal(await at(page), "Kesariya");
     await keyboard.press("Enter");
     await shows(page, "Kesariya");
     await page.goto(base); // a new visit
     await ready(page);
     await tap(search(page));
-    await sleep(50);
-    assert.equal(await before(page).count(), 0);
+    await onlyFinder(page, "the last visit's finds are shown without a yes");
   });
 
   await test("45g", "whoever has said yes finds the songs they played lately under the box", async ({ page, tap, base }) => {
@@ -220,7 +229,7 @@ module.exports = async (kit) => {
     await start({ page, base });
     await tap(search(page));
     await before(page).waitFor();
-    assert.deepEqual(await before(page).locator(".name").allTextContents(), ["Tum Hi Ho", "Kesariya"]);
+    assert.deepEqual(await before(page).locator(".name").allTextContents(), ["Tum Hi Ho", "Kesariya", FINDER]);
     await search(page).pressSequentially("t");
     assert.equal(await before(page).count(), 0);
     await search(page).fill("");

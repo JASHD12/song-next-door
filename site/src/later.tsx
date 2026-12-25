@@ -58,8 +58,8 @@ export function OwnPages(all: Parameters<Draws>[0]) {
       },
     );
   };
-  // Also when the file came just after this was drawn: then nothing else would draw the page again.
-  useEffect(() => { if (place.current) load(false); }, []);
+  // Also when the file came just after this was drawn: then nothing else would draw the page again. And once more when the next page needs another file.
+  useEffect(() => { if (place.current) load(false); }, [fileOf(what)]);
 
   const Here = here.get(fileOf(what));
   if (Here) return <Here {...all} />;

@@ -56,7 +56,10 @@ module.exports = async (kit) => {
       const mark = e.querySelector(".mark")?.getBoundingClientRect().left ?? wide;
       if (words.getClientRects().length > 1 || mark < e.getBoundingClientRect().left + 2) out.push(`${says(e)} does not fit into its button`);
     }
-    for (const e of [...document.querySelectorAll(".house .facts, .quick .name, .how .name, .song .sign, .song .facts, .card .sign, .card .facts, .thing .name")].filter(seen)) if (e.offsetWidth < 100) out.push(`${says(e)} has ${e.offsetWidth}`);
+    for (const e of [...document.querySelectorAll(".house .facts, .song .sign, .song .facts, .card .sign, .card .facts, .quick .name, .how .name, .thing .name")].filter(seen)) {
+      const { offsetWidth } = e.closest(":is(.quick, .how) span:has(> .name)") ?? e; // the room for the words, not the words
+      if (offsetWidth < 100) out.push(`${says(e)} has ${offsetWidth}`);
+    }
     return out.slice(0, 6);
   }, page.viewportSize().width);
 

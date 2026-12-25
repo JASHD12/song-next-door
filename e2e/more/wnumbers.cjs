@@ -76,7 +76,7 @@ module.exports = async (kit) => {
     assert.equal(await page.getByRole("button", { name: "Share as a picture" }).count(), 0);
     await fine(v, "too few songs");
     await tap(page.getByRole("link", { name: "Find songs" }));
-    await kit.ready(page);
+    await page.getByRole("heading", { name: "Your last songs" }).waitFor(); // the start page of somebody with six likes or more
   });
 
   await test("43c", "the picture is a PNG of 1080 by 1920 with paint on it, made without any call, for the share window or the downloads", async ({ page, base, tap }) => {
@@ -104,7 +104,7 @@ module.exports = async (kit) => {
       for (let i = 0; i < dots.length; i += 4 * 7) { const colour = `${dots[i]},${dots[i + 1]},${dots[i + 2]}`; counts[colour] = (counts[colour] ?? 0) + 1; }
       return Object.entries(counts).filter(([, n]) => n > 3000).map(([colour]) => colour);
     }, png.toString("base64"));
-    assert(paints.includes("20,32,74"), `no ink: ${paints}`);
+    assert(paints.includes("28,20,54"), `no ink: ${paints}`);
     assert(paints.length >= 7, `only ${paints}`);
     assert.deepEqual(sent, []);
 
