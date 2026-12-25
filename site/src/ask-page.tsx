@@ -59,6 +59,8 @@ export function Ask({ page, lib }: { page: Page; lib: Library }) {
   useLayoutEffect(() => { if (s.songs && !open) page.apple?.want(s.songs.map(({ song }) => song.id)); }, [s.songs, open]);
 
   const spent = may && may.again > Date.now() && !s.asks.length ? may.again : 0;
+  // Then the page opens by itself
+  useEffect(() => { if (!spent) return; const t = setTimeout(() => draw(undefined), spent - Date.now() + 100); return () => clearTimeout(t); }, [spent]);
   /** The button that was tapped goes: the reading position moves to what was asked */
   const then = (does: () => void) => () => { place.current = { at: "asked" }; does(); };
   return (
@@ -86,10 +88,10 @@ const Notice = ({ page, yes }: { page: Page; yes: () => void }) => (
     <p><b>You talk to an AI here, not to a person.</b></p>
     <ul>
       <li>What you type goes to our server, and from there to an AI model at Cloudflare: {MODEL_NAMES[ASK_MODEL]}.</li>
-      <li>We do not store your words. For a week at most we keep what the AI understood, locked so that only the same words open it.</li>
+      <li>We do not store your words. For two weeks at most, backups included, we keep what the AI understood, locked so that only the same words open it.</li>
       <li>Please write nothing private.</li>
       <li>The AI can be wrong. Songs and reasons come from our own list.</li>
-      <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together. After that it rests until the next day.</li>
+      <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together, spread over the day. If there is none left, we say when to come back.</li>
     </ul>
     <p>Nothing is sent before you say yes. More about it: <a href={placed("/privacy")} target="_blank">Privacy</a></p>
     <div class="steps">
@@ -138,7 +140,7 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
       {sorry && (
         <Sorry says={sorry.text || sorryText(sorry.why, sorry.again)}>
           {sorry.why === "refused" ? <button type="button" class="button strong" onClick={() => location.reload()}>Load the page again</button>
-            : /^(down|slow|offline|files|stopped)$/.test(sorry.why) && <button type="button" class="button strong" onClick={then(() => s.again())}>Try again</button>}
+            : /^(busy|down|slow|offline|files|stopped)$/.test(sorry.why) && <button type="button" class="button strong" onClick={then(() => s.again())}>Try again</button>}
           <Ways page={page} />
         </Sorry>
       )}

@@ -19,7 +19,7 @@ beforeAll(async () => {
   tools = new Tools(lib, json(`ask/${version}/moods.json`) as MoodFile, await openWords(lib), new Meaning(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer), async () => {});
 }, 60_000);
 
-const reply = (lines: Line[], end = true) => new Response([...lines, ...(end ? [{ is: "end", calls: 2, ms: 5, units: 1.5, kept: false }] : [])].map((l) => `${JSON.stringify(l)}\n`).join(""));
+const reply = (lines: Line[], end = true) => new Response([...lines, ...(end ? [{ is: "end", calls: 2, ms: 5, units: 1.5 }] : [])].map((l) => `${JSON.stringify(l)}\n`).join(""));
 const planLine = (plan: Partial<Plan>): Line => ({ is: "plan", plan: { ...EMPTY, ...plan }, vector: "", model: "" });
 const run = async (asked: Parameters<typeof turn>[0], send: (call: Call) => Response | Promise<Response>, more: Partial<With> = {}) => {
   const calls: Call[] = [], all: Happening[] = [];
@@ -119,7 +119,7 @@ describe("a turn", () => {
 describe("the server is away", () => {
   const bad = (status: number, body: object) => () => new Response(JSON.stringify(body), { status });
   it.each<[string, () => Response | Promise<Response>, object]>([
-    ["the day is used up", bad(429, { error: "limit", again: 99 }), { why: "limit", again: 99 }], ["too many requests", bad(429, { error: "busy" }), { why: "down" }],
+    ["the day is used up", bad(429, { error: "limit", again: 99 }), { why: "limit", again: 99 }], ["too many requests", bad(429, { error: "busy" }), { why: "busy" }],
     ["it is off", bad(503, { error: "off" }), { why: "down" }], ["old songs", bad(409, { error: "version" }), { why: "refused" }],
     ["no connection", () => { throw new TypeError("Failed to fetch"); }, { why: "offline" }], ["a cut-off answer", () => reply([], false), { why: "down" }],
     ["the model is down", () => reply([{ is: "trouble", why: "down", again: 0 }]), { why: "down" }], ["a page instead of lines", () => new Response("<html>"), {}],
