@@ -69,7 +69,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
       const reply = await send(call, stop);
       if (!reply.ok || !reply.body) {
         const { error, again } = (await reply.json().catch(() => ({}))) as { error?: string; again?: number };
-        trouble = { why: error === "limit" ? "limit" : reply.status === 429 || reply.status >= 500 ? "down" : "refused", again: again ?? 0 };
+        trouble = { why: error === "limit" || error === "busy" ? error : reply.status === 429 || reply.status >= 500 ? "down" : "refused", again: again ?? 0 };
         return;
       }
       for await (const l of linesOf(reply.body)) {

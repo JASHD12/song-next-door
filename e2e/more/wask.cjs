@@ -252,7 +252,9 @@ module.exports = async (kit) => {
       const ways = async () => { await sorry.getByRole("button", { name: "Search by name" }).waitFor(); await sorry.getByRole("link", { name: "Song finder" }).waitFor(); };
       await opened(v);
       for (const [name, words, again] of [
-        ["limit", /^The AI has answered as many wishes as it can today\. It goes on (tomorrow )?at \d+:\d\d/, false],
+        ["limit", /^The AI has answered as many wishes as it can for now\. (It goes on (tomorrow )?at \d+:\d\d|Come back in about \d+ minutes?\.)/, false],
+        [{ status: 429, contentType: "application/json", body: JSON.stringify({ error: "limit", again: Date.now() + 9 * 60_000 }) }, /^The AI has answered as many wishes as it can for now\. Come back in about \d minutes\./, false],
+        [{ status: 429, contentType: "application/json", body: '{"error":"busy","again":0}' }, /^The AI is busy\. Try again in a moment\./, true],
         ["down", /^The AI does not answer right now\./, true],
         ["gone", /^We cannot reach our server\. Check your connection\.$/, true],
         [{ status: 409, contentType: "application/json", body: '{"error":"version"}' }, /^This page is older than the site\./, false],
@@ -280,6 +282,13 @@ module.exports = async (kit) => {
       await done(page);
       assert.deepEqual([await chosen(page).count(), await sorry.count(), await page.locator(".says small").count()], [5, 0, 0]);
 
+      // No room for a few seconds more: then the page opens by itself
+      await way(page, { status: 200, contentType: "application/json", body: JSON.stringify({ on: true, again: Date.now() + 6000 }) });
+      await page.goto(base + ADDRESS);
+      await sorry.waitFor();
+      assert.match(await sorry.locator("p").innerText(), /Come back in about 1 minute\./);
+      await box(page).waitFor();
+      assert.equal(await sorry.count(), 0);
       // Used up, switched off or away before the page was opened
       for (const [name, words] of [["spent", /^The AI has answered as many wishes/], [{ status: 404, contentType: "application/json", body: '{"error":"unknown"}' }, /^This is not there today\./], ["gone", /^We cannot reach our server/]]) {
         await way(page, name);
@@ -485,7 +494,7 @@ module.exports = async (kit) => {
       page.on("dialog", (d) => { bad++; void d.dismiss(); });
       page.on("request", (r) => { if (r.url().includes("evil")) bad++; });
       const CODE = '<img src="https://evil.example/x" onerror="alert(1)"><a href="javascript:alert(1)">songs</a>';
-      const lines = (...all) => ({ status: 200, contentType: "application/x-ndjson", body: [...all, { is: "end", calls: 2, ms: 1, units: 1, kept: false }].map((l) => JSON.stringify(l)).join("\n") });
+      const lines = (...all) => ({ status: 200, contentType: "application/x-ndjson", body: [...all, { is: "end", calls: 2, ms: 1, units: 1 }].map((l) => JSON.stringify(l)).join("\n") });
       const plan = (more) => ({ is: "plan", vector: "", model: "", plan: { kind: "songs", speech: "en", languages: [], notLanguages: [], from: 0, to: 0, moods: [], singers: [], notSingers: [], composers: [], films: [], notFilms: [], like: "", by: "", same: [], title: "", known: "", clean: false, original: false, words: "", taste: false, steps: [], ...more } });
       const never = async (what) => {
         await done(page);

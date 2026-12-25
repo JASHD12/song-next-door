@@ -4,14 +4,15 @@
 import type { Plan } from "../../../site/src/ask/shapes.ts";
 import type { Env } from "../env.ts";
 
-// Six days, not seven: the daily job deletes up to 22 hours later, and Privacy promises "a week at most"
+// Six days, not seven: the daily job deletes up to 22 hours later, and Privacy promises "two weeks at most". The other week is Cloudflare's: with Time Travel a D1 database can be put back by 7 days on the free plan, and nobody can turn that off
 const WEEK = 6 * 86_400_000;
 const MOST = 5000; // lines a week
 const weekOf = (now: number) => Math.floor(now / WEEK);
 const base64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...(b instanceof Uint8Array ? b : new Uint8Array(b))));
 const bytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 
-export interface Understood { plan: Plan; vector: string }
+/** calls and units: what it cost when a model worked it out */
+export interface Understood { plan: Plan; vector: string; calls: number; units: number }
 /** Where a wish belongs, and the key to its line */
 export interface Place { week: number; id: string; key: CryptoKey }
 

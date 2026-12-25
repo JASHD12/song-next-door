@@ -19,6 +19,7 @@ import type { Call } from "../../site/src/ask/shapes.ts";
 import type { Shown } from "../../site/src/ask/check.ts";
 import { type Library, openLibrary } from "../../site/src/library.ts";
 import type { NextFile, SongFile } from "../../site/src/types.ts";
+import { midnight } from "../../worker/src/ask/budget.ts";
 import { answerWish } from "../../worker/src/ask/index.ts";
 import { pack } from "../../worker/src/ask/packed.ts";
 import type { Env } from "../../worker/src/env.ts";
@@ -69,7 +70,11 @@ const asRequest = (call: Call, signal: AbortSignal) => {
 export function server(ai: Ai, texts: string[], more: Partial<Env> = {}): (call: Call, signal: AbortSignal) => Promise<Response> {
   const yes = { limit: async () => ({ success: true }) }, packed = pack(texts);
   const env = { AI: ai, DB: memory(), PER_TAB: yes, PER_ADDRESS: yes, ASK: "on", ASSETS: { fetch: async () => new Response(packed) }, ...more } as unknown as Env;
-  return (call, signal) => answerWish(new Request("https://x.test/api/ask", asRequest(call, signal)) as unknown as Parameters<typeof answerWish>[0], env) as unknown as Promise<Response>;
+  return (call, signal) => {
+    // Late in the day all of its units are open, and each request has an address of its own: this measures answers, not how the units are shared out
+    const { headers, ...rest } = asRequest(call, signal), request = new Request("https://x.test/api/ask", { ...rest, headers: { ...headers, "cf-connecting-ip": crypto.randomUUID() } });
+    return answerWish(request as unknown as Parameters<typeof answerWish>[0], env, undefined, midnight(Date.now()) - 1) as unknown as Promise<Response>;
+  };
 }
 
 /** One line of the answer file: top of engine/evals/score.py */
