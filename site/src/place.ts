@@ -1,6 +1,6 @@
 // Where the visitor was in one of their own pages. It stands in the page's step of the browser's history, so Back, Forward and a reload
 // find the page as it was left. For the lists of the site page.ts does this. The visitor's pages draw themselves, and their songs may
-// stand higher or lower by now, because a song that was opened from the history is the first one there afterwards.
+// stand higher or lower by now, because a song that was opened from "Lately played" is the first one there afterwards.
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Page } from "./page.ts";
 

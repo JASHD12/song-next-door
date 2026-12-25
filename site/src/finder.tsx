@@ -2,7 +2,7 @@
 // The choice stands in the address, so it can be shared, and Back from a song finds it again. The sums are in finder.ts.
 import "./finder.css";
 import { useEffect, useLayoutEffect, useMemo, useState } from "preact/hooks";
-import { chosen, decadesIn, finderPage, found, learnVersions, NOTHING, singersLike, wayOut, type Wish, wishOf, yearsFrom } from "./finder.ts";
+import { chosen, decadesIn, finderPage, found, learnVersions, NOTHING, singersLike, wayOut, type Wish, wishOf } from "./finder.ts";
 import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
 import type { Page } from "./page.ts";
@@ -78,7 +78,7 @@ function Finding({ page, lib }: { page: Page; lib: Library }) {
       </div>
       <Questions lib={lib} wish={wish} choose={choose} stranger={stranger} stay={(at) => { place.current = { at }; }} />
       <div class={way ? "onward shut" : "onward"}>
-        <p id="fit" role="status" tabIndex={-1}>{wait ? "One moment…" : way ? `No song fits all of this. What rules out most: ${out}. Without that, ${way.songs === 1 ? "1 song fits" : `${way.songs.toLocaleString("en-IN")} songs fit`}.` : `${songs(rows.length)}, ${wish.known === "less" ? "least" : "best"} known first`}</p>
+        <p id="fit" role="status" tabIndex={-1}>{wait ? "One moment…" : way ? `No song fits all of this. What rules out most: ${out}. Without that, ${way.songs === 1 ? "1 song fits" : `${way.songs.toLocaleString("en-IN")} songs fit`}.` : `${songs(rows.length)}, best known first`}</p>
         {any && <button type="button" class="button" onClick={() => { place.current = { at: "fit" }; choose(NOTHING); }}>Clear</button>}
         {way
           ? <button key="out" type="button" class="button ahead" onClick={() => { place.current = { at: "fit" }; choose(way.wish); }}>Take away {out}</button>
@@ -101,6 +101,8 @@ function Questions({ lib, wish, choose, stranger, stay }: { lib: Library; wish: 
   const languages = useMemo(() => buttonLanguages(lib), []);
   const decades = useMemo(() => decadesIn(lib), []);
   const { language, from, to, known, plain } = wish;
+  // The other end goes along, so that there is always a decade between them
+  const years = (from: number, to: number, last: "from" | "to") => choose(from && to && from > to ? (last === "from" ? { from, to: from } : { from: to, to }) : { from, to });
   return (
     <div class="ask-for">
       <div class="usual whole">
@@ -111,29 +113,26 @@ function Questions({ lib, wish, choose, stranger, stay }: { lib: Library; wish: 
         </select>
       </div>
       <div class="usual">
-        <label for="from">Years</label>
-        <select id="from" value={from} onChange={(e) => choose(yearsFrom(wish, Number(e.currentTarget.value)))}>
+        <label for="from">From</label>
+        <select id="from" value={from} onChange={(e) => years(Number(e.currentTarget.value), to, "from")}>
           <option value={0}>Any time</option>
           {decades.map((year) => <option key={year} value={year}>{year}s</option>)}
         </select>
       </div>
-      {/* One decade needs one choice. Whoever wants more finds the way to it beside that */}
-      {(from > 0 || to > 0) && (
-        <div class="usual">
-          <label for="to">Up to</label>
-          <select id="to" value={to} onChange={(e) => choose({ to: Number(e.currentTarget.value) })}>
-            {decades.filter((year) => year >= from).map((year) => <option key={year} value={year}>{year === from ? `Only the ${year}s` : `${year}s`}</option>)}
-            <option value={0}>Today</option>
-          </select>
-        </div>
-      )}
+      <div class="usual">
+        <label for="to">To</label>
+        <select id="to" value={to} onChange={(e) => years(from, Number(e.currentTarget.value), "to")}>
+          <option value={0}>Today</option>
+          {decades.map((year) => <option key={year} value={year}>{year}s</option>)}
+        </select>
+      </div>
       <SingerField lib={lib} wish={wish} choose={choose} stranger={stranger} stay={stay} />
       <div class="whole" role="group" aria-labelledby="known" aria-describedby="known-says">
         <p id="known"><b>How well known</b></p>
         <div class="steps">
           {KNOWN.map(([what, name]) => <button key={what} type="button" class="button" aria-pressed={known === what} onClick={() => choose({ known: what })}>{name}</button>)}
         </div>
-        <p id="known-says" class="quiet">By our own count, in each language. Well known: the best-known quarter. Less known: the least-known half.</p>
+        <p id="known-says" class="quiet">By our own order of popularity in each language. Well known: its first quarter. Less known: its second half.</p>
       </div>
       <button type="button" class="check whole" role="checkbox" aria-checked={plain} onClick={() => choose({ plain: !plain })}><span class="box" /> No remixes and other versions</button>
     </div>
@@ -148,13 +147,13 @@ function SingerField({ lib, wish, choose, stranger, stay }: { lib: Library; wish
   useLayoutEffect(() => type(""), [singer]);
   const take = (name: string) => { stay("singer"); choose({ singer: name }); };
   if (singer) return (
-    <div class="whole who">
+    <div class="whole">
       <p><b>Singer or composer</b></p>
       <div class="steps"><button type="button" class="button had" id="singer" aria-label={`${singer}, take away`} onClick={() => take("")}>{singer} <span aria-hidden="true">✕</span></button></div>
     </div>
   );
   return (
-    <div class="whole who">
+    <div class="whole">
       <label class="within">
         <b>Singer or composer</b>
         <input id="singer" type="search" placeholder="Type a name" autocomplete="off" autocapitalize="off" spellcheck={false} enterkeyhint="done" maxLength={60} value={text}

@@ -1,4 +1,4 @@
-// "Copy my songs to another device": likes, lists and history in one link, for the visitor's other phone or laptop. All of it stands behind the #, the part of
+// "Take my songs along": likes, lists and history in one link, for the visitor's other phone or laptop. All of it stands behind the #, the part of
 // an address that browsers keep to themselves, so it never reaches our server. Titles are not in it: the other device has the songs already.
 //
 //   1       how the rest is written. Another way would get another sign
@@ -188,25 +188,4 @@ export function fitting(things: Things, room: number, now: number): Fitting {
     else most = half;
   }
   return best;
-}
-
-export const many = (count: number, one: string, more = `${one}s`): string => `${count.toLocaleString("en-IN")} ${count === 1 ? one : more}`;
-export const listed = (parts: (string | false | undefined)[]): string => {
-  const some = parts.filter(Boolean);
-  return some.length < 2 ? some.join("") : `${some.slice(0, -1).join(", ")} and ${some.at(-1)}`;
-};
-
-/** What is in it, for people: "39 songs (3 liked, 5 more in lists, 31 more from your history), 2 lists and your music app". Each song counts once, so that the sum is right */
-export function inside({ likes, lately, seen = [], lists, usual }: Things): string {
-  const counted = new Set<number>();
-  const parts: [says: string, only: string, count: number][] = [];
-  for (const [says, only, songs] of [["liked", "liked songs", likes], ["in lists", "songs in lists", lists.flatMap((list) => list.songs)], ["from your history", "songs from your history", [...lately, ...seen]]] as const) {
-    const before = counted.size;
-    for (const { id } of songs) counted.add(id);
-    if (counted.size > before) parts.push([says, only, counted.size - before]);
-  }
-  const [first] = parts;
-  const all = !first ? "" : parts.length === 1 ? many(first[2], first[1].replace("songs", "song"), first[1])
-    : `${many(counted.size, "song")} (${parts.map(([says, , count], i) => `${count.toLocaleString("en-IN")} ${i ? "more " : ""}${says}`).join(", ")})`;
-  return listed([all, lists.length > 0 && many(lists.length, "list"), usual && "your music app"]);
 }

@@ -47,7 +47,7 @@ export function TakeAlong({ lib, name, songs }: { lib: Library; name: string; so
     <section class="along" aria-labelledby="along">
       <h2 id="along">Take this list with you</h2>
       <button type="button" class="button" onClick={() => void copy()}>{copied === text ? "Copied" : "Copy as text"}</button>
-      <button type="button" class="button" onClick={table}>Save as a table</button>
+      <button type="button" class="button" onClick={table}>Save as a CSV file</button>
       <span class="unseen" role="status">{copied === text ? "Copied" : ""}</span>
       {byHand && <label>Copy these lines: <textarea ref={box} readOnly rows={6} value={text} /></label>}
     </section>

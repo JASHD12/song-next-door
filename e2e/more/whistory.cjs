@@ -94,7 +94,7 @@ module.exports = async (kit) => {
     await waitFor(page, "Everything is deleted from this device.");
     assert.equal(await stored(page), null);
     await go("/?my=history");
-    await page.getByText("Nothing is here yet. Every song that you open").waitFor();
+    await page.getByText("Nothing is here yet. Every song that you look at comes here").waitFor();
     await fine(v, "history, empty");
   });
 };

@@ -12,6 +12,7 @@ import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
 import { BEST, type List, listOf, type More, moreOf, type Near, type Times, timesOf } from "./lists.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
+import { again, type Mark, type Stored, stored, waits } from "./step.ts";
 import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
 import { EMPTY, type Queue } from "./queue.ts";
@@ -21,7 +22,9 @@ import { type Card, counting, five, type Pick, picks } from "./rank.ts";
 import { CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
 import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
-import { buttonLanguages, type Facts, factsOf, reasonText } from "./words.ts";
+import { afterSkips } from "./told.ts";
+import { cardReason, explained } from "./why.ts";
+import { buttonLanguages, type Facts, factsOf } from "./words.ts";
 
 /** A song as the page shows it */
 export interface Shown {
@@ -38,8 +41,8 @@ export interface Shown {
   chart?: string;
 }
 
-/** A song on a card. src: who picked it */
-export interface Dealt { song: Shown; reason: string; src: Card["src"]; mark: "" | "liked" | "skipped" }
+/** A song on a card. card: who picked it, and why. about: what a tap on the reason explains */
+export interface Dealt { song: Shown; reason: string; about: string; card: Card; mark: Mark }
 
 /** What a link asked for that we do not have. chart: our server knows no songs of Apple's chart */
 export type Gone = "" | "song" | "list" | "chart";
@@ -65,8 +68,14 @@ export type View =
 /** What the build has put into a page, so that it is complete before the songs are loaded: see tools/song-pages.ts */
 export interface Ready { version: string; view: View; cards: Dealt[] }
 
-/** What the browser remembers with each step of its history: where the visitor left a page. A song gets five new cards on the way back, so it begins at the top */
-interface Step { height?: number; songs?: number }
+/**
+ * What the browser remembers with each step of its history, in this tab only: where the visitor left a page. visit and key: which step of which visit it
+ * is. "Delete everything" begins a new visit, and then the steps of the one before count no more. cards: the five of a song, see step.ts
+ */
+interface Step { height?: number; songs?: number; visit?: string; key?: string; cards?: Stored[] }
+const stepNow = (): Step => Object(history.state);
+/** Tells steps and visits of this tab apart. It is never sent */
+const mark = () => Math.random().toString(36).slice(2, 10);
 
 /** So many picks are asked for to find a few with a video. Asking only for a few runs dry within an hour (tried with 200 made-up visitors) */
 const FAR = 60;
@@ -78,6 +87,8 @@ const SOON = 1200;
 const UNASKED: Answers = { languages: [], singers: [], more: 0, list: 0 };
 /** So many songs of the chart on the start page */
 const LATELY = 12;
+/** The page has come to rest when it did not scroll for so long */
+const REST = 150;
 /** So many songs of a list at a time */
 const SOME = 24;
 
@@ -100,8 +111,8 @@ export class Page {
   readonly listening: Listening | null = null;
   /** The songs and lists that the visitor keeps on this device. null while the build draws */
   readonly own: Own | null = null;
-  /** Where to look after a change that the visitor asked for: at a height, or at the new cards. count goes up each time */
-  look: { at: number | "cards"; count: number } = { at: 0, count: 0 };
+  /** Where to look after a change that the visitor asked for: at a height, or at the new cards. count goes up each time. quiet: the reading position stays where it is */
+  look: { at: number | "cards"; count: number; quiet?: boolean } = { at: 0, count: 0 };
 
   /** Goes up when songs of one of Apple's charts have come, because a search may then find more than before */
   charted = 0;
@@ -139,6 +150,7 @@ export class Page {
     this.early = ready.cards.length > 0;
     if (ready.view.at === "start") this.how = ready.view.front?.how ?? null;
     if (typeof document !== "object") return;
+    addEventListener("scroll", () => this.rest(), { passive: true });
     this.own = new Own(() => {
       this.steer();
       this.changed();
@@ -171,6 +183,7 @@ export class Page {
   }
 
   private changed(): void {
+    this.note();
     for (const draw of this.watchers) draw();
   }
 
@@ -178,8 +191,14 @@ export class Page {
   async load(again = false): Promise<void> {
     this.songs = "loading";
     this.awake = true;
-    if (this.view.at === "song") this.askApple();
-    else if (asked(standing())) this.view = { at: "waiting", chart: false };
+    // A browser may give a page that is opened anew at the same address the step of the one before. That is another visit, and gets cards of its own
+    if (arrival() === "navigate" && stepNow().cards) history.replaceState(null, "");
+    if (this.view.at === "song") {
+      // After a reload the same five come again. If another song was the first one, that of the build does not stand in its place until then.
+      const [first] = stepNow().cards ?? [];
+      if (first && first[0] !== this.cards[0]?.song.id) [this.cards, this.early] = [[], false];
+      this.askApple();
+    } else if (asked(standing())) this.view = { at: "waiting", chart: false };
     this.changed();
     try {
       this.lib = await this.files.library(again);
@@ -214,6 +233,7 @@ export class Page {
     this.panel = null; // on some phones Back leaves the page's panel open
     if (this.listening) this.listening.listed = false;
     const turn = ++this.turn;
+    this.stamp();
     const what = asked(standing());
     if (!what) return this.start("");
     if ("my" in what || "shared" in what) {
@@ -241,10 +261,10 @@ export class Page {
     if (row === undefined) return this.start("song");
     if (tapped) this.kept(row);
     if (!again) this.own?.saw(...this.shown(lib, [row]).map(saved));
-    this.show(lib, row);
+    this.show(lib, row, !tapped);
   }
 
-  /** The visitor chose this song, or heard it to its end: it goes into the history. */
+  /** The visitor chose this song, or heard it to its end: it goes into "Lately played". */
   private kept(row: number): void {
     const [song] = this.lib ? this.shown(this.lib, [row]) : [];
     if (song) this.own?.heard(saved(song));
@@ -266,8 +286,7 @@ export class Page {
     if (location.pathname + location.search + (address.includes("#") ? location.hash : "") !== to) {
       const { view } = this;
       // The visitor's own pages keep in their step how many songs they show, so that Back finds them long enough. That stays.
-      const step: Step | null = view.at === "list" ? { height: scrollY, songs: view.songs.length } : view.at === "song" ? null : { ...(history.state as Step | null), height: scrollY };
-      history.replaceState(step, "");
+      history.replaceState({ ...stepNow(), height: scrollY, ...(view.at === "list" && { songs: view.songs.length }) } satisfies Step, "");
       history.pushState(null, "", to);
     }
     this.lookAt(0);
@@ -301,7 +320,8 @@ export class Page {
   more(): void {
     if (this.view.at !== "song" || !this.lib) return;
     if (!this.early) this.lookAt("cards");
-    void this.fill(this.lib, this.view.song.row);
+    const skips = this.cards.filter(({ mark }) => mark === "skipped").map(({ song }) => song.row);
+    void this.fill(this.lib, this.view.song.row, false, skips);
   }
 
   /** "More songs" under a list. */
@@ -357,12 +377,12 @@ export class Page {
     if (view.at !== "song") return;
     const at = cards.findIndex((card) => card.song.id === song.id);
     const card = cards[at];
-    if (card) send({ kind, from: view.song.id, to: song.id, card: at + 1, src: card.src, version });
+    if (card) send({ kind, from: view.song.id, to: song.id, card: at + 1, src: card.card.src, version });
   }
 
   /** "Full song": here in the dock if we know its video, otherwise in another app. */
   full(song: Shown): void {
-    if (!this.listening?.videoOf(song.row)) return this.open(song, true);
+    if (!this.listening?.videoOf(song.row)) return this.open(song);
     // While the dock is open, nothing from Apple is on the page, because the dock belongs to YouTube.
     this.player?.stop();
     this.apple?.want([]);
@@ -415,14 +435,10 @@ export class Page {
     return this.wrong.has(this.listening?.videoOf(song.row) ?? "");
   }
 
-  /** The panel begins with the other apps, because "Open in app" was tapped. Else with the visitor's lists */
-  apps = false;
-
-  /** Opens the panel of a song, which stops a clip. null closes it. apps: see above */
-  open(song: Shown | null, apps = false): void {
+  /** Opens the panel of other apps, which stops a clip. null closes it. */
+  open(song: Shown | null): void {
     this.player?.stop();
     this.panel = song;
-    this.apps = apps;
     if (song && this.listening) this.listening.listed = false;
     this.changed();
   }
@@ -481,6 +497,9 @@ export class Page {
   forget(): void {
     if (this.listening?.open) this.closeDock(); // it would go on with songs that were picked for this visitor
     this.memory = NOTHING;
+    this.dealt.clear();
+    this.visit = mark();
+    history.replaceState({ ...stepNow(), visit: this.visit }, "");
     this.taste = UNASKED;
     this.forgotten++;
     this.own?.forget();
@@ -670,7 +689,8 @@ export class Page {
     return shown(lib, this.paint, rows);
   }
 
-  private show(lib: Library, row: number): void {
+  /** again: the visitor comes back to it, or loads the page anew. Then the same five cards come, not new ones */
+  private show(lib: Library, row: number, again: boolean): void {
     const { id } = lib.shop.song(row);
     const same = this.view.at === "song" && this.view.song.id === id;
     if (!same) {
@@ -684,7 +704,7 @@ export class Page {
     this.memory = choose(this.memory, row);
     if (!this.early) this.player?.stop();
     // After the cards: whoever goes on in this language gets its new songs too.
-    void this.fill(lib, row).then(() => this.language(lib, lib.shop.song(row).language));
+    void this.fill(lib, row, again).then(() => this.language(lib, lib.shop.song(row).language));
   }
 
   /** Adds the songs of Apple's chart of one language to search and picks. The cards on the page stay as they are. */
@@ -694,9 +714,12 @@ export class Page {
     this.changed();
   }
 
-  /** "Five new": new cards under the song on screen, for the visit as it is now. */
-  private async fill(lib: Library, onScreen: number): Promise<void> {
+  /** "Five new": new cards under the song on screen, for the visit as it is now. back: those that this step had before, if we know them. skips: the cards before that were skipped */
+  private async fill(lib: Library, onScreen: number, back = false, skips: number[] = []): Promise<void> {
     const turn = ++this.turn;
+    if (back && await this.same(lib, onScreen, turn)) return;
+    if (turn !== this.turn) return;
+    this.told = "";
     if (!this.early) {
       this.cards = [];
       if (this.player?.song !== lib.shop.song(onScreen).id) this.player?.stop(); // its card leaves the page
@@ -716,11 +739,13 @@ export class Page {
     }
     // The first card came with the page, for the song on screen alone. It stays, also when an earlier visit goes on: see going-on.ts.
     const { cards, memory } = (this.early && this.memory.visit.length > 1 ? dealAround : deal)(lib.shop, this.memory);
+    this.told = afterSkips(lib, this.memory, skips, cards);
     this.memory = memory;
     const [before] = this.early ? this.cards : [];
-    this.cards = dealt(lib, this.paint, onScreen, cards);
+    this.cards = dealt(lib, this.paint, onScreen, cards, (id) => Boolean(this.own?.liked(id)));
     this.street = "open";
     this.early = false;
+    this.place = stepNow().key ?? "";
     // The first card came with the page. It stays as the visitor has left it: with its vote, and with its clip if that is playing.
     const [first] = this.cards;
     if (before && first?.song.id === before.song.id) {
@@ -729,6 +754,79 @@ export class Page {
     } else if (before && this.player?.song === before.song.id) this.player.stop();
     this.askApple();
     this.changed();
+  }
+
+  /** One line above new cards, after a skip: see afterSkips() in told.ts */
+  told = "";
+  /** The visit that the steps of the browser's history belong to */
+  private visit = "";
+  /** The step that the cards on the page belong to */
+  private place = "";
+  /** The cards of every step since the page was loaded, just as the visitor left them */
+  private readonly dealt = new Map<string, { row: number; cards: Dealt[]; told: string }>();
+
+  /** Gives this step of the history its name. After a reload the visit goes on. */
+  private stamp(): void {
+    clearTimeout(this.resting);
+    const step = stepNow();
+    this.visit ||= step.visit ?? mark();
+    if (step.visit === this.visit && step.key) return;
+    const { cards: _, ...others } = step; // they are of a visit that is deleted
+    history.replaceState({ ...others, visit: this.visit, key: mark() } satisfies Step, "");
+  }
+
+  /** Keeps the cards with their step, so that Back and a reload find the same. Likes and skips go into the browser's history only after a yes. */
+  private note(): void {
+    const { cards, lib, place, view } = this;
+    if (!lib || !place || view.at !== "song" || this.street !== "open" || !cards.length) return;
+    const step = stepNow();
+    if (step.key !== place) return; // the visitor is on the way to another page
+    this.dealt.set(place, { row: view.song.row, cards, told: this.told });
+    const now = stored(lib, cards, Boolean(this.own?.stored));
+    if (JSON.stringify(now) !== JSON.stringify(step.cards)) history.replaceState({ ...step, cards: now }, "");
+  }
+
+  /** Brings back the cards that this step had. false: there are none, so new ones have to come */
+  private async same(lib: Library, row: number, turn: number): Promise<boolean> {
+    const { cards, height = 0, key = "" } = stepNow();
+    const before = this.dealt.get(key);
+    if (before?.row === row) [this.cards, this.told] = [before.cards, before.told];
+    else {
+      if (!cards) return false;
+      // Songs of Apple's charts come a little later than the others. That of the language on screen is asked for in any case.
+      if (waits(lib, cards)) {
+        this.street = "loading";
+        this.changed();
+        await Promise.race([Promise.all([this.chart, this.language(lib, lib.shop.song(row).language)]), new Promise((done) => setTimeout(done, PATIENCE))]);
+        if (turn !== this.turn) return true;
+      }
+      const [first] = this.early ? this.cards : [];
+      const back = again(lib, cards);
+      if (!back.length) return false;
+      this.cards = dealt(lib, this.paint, row, back.map(({ card }) => card), (id) => Boolean(this.own?.liked(id)));
+      this.memory = { ...this.memory, shown: [...this.memory.shown, ...back.map(({ card }) => card.row)] };
+      for (const [i, dealt] of this.cards.entries()) {
+        // The first one may have got its vote while the songs were loading
+        dealt.mark = back[i]!.mark || (first?.song.id === dealt.song.id ? first.mark : "");
+        if (dealt.mark) this.remember(dealt.song.row, dealt.mark);
+      }
+      if (height && !scrollY) this.look = { at: height, count: this.look.count + 1, quiet: true };
+    }
+    [this.street, this.early, this.place] = ["open", false, key];
+    this.askApple();
+    this.changed();
+    return true;
+  }
+
+  private resting: ReturnType<typeof setTimeout> | undefined;
+
+  /** The browser does not say beforehand that somebody goes Back or loads the page anew. So the height of a song's page is kept whenever it has come to rest. */
+  private rest(): void {
+    clearTimeout(this.resting);
+    this.resting = setTimeout(() => {
+      const step = stepNow();
+      if (this.view.at === "song" && this.place && step.key === this.place && step.height !== scrollY) history.replaceState({ ...step, height: scrollY }, "");
+    }, REST);
   }
 
   /** One call to Apple for the song on screen and its cards, or for all covers of the start page. None while the dock is open. */
@@ -743,8 +841,9 @@ export class Page {
 }
 
 /** Has a link on a page of ours led here? Then it was a tap too: until the songs are loaded, and for a new tab, the browser follows links by itself. */
-const cameFromUs = (): boolean =>
-  document.referrer.startsWith(`${location.origin}/`) && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "navigate";
+const cameFromUs = (): boolean => document.referrer.startsWith(`${location.origin}/`) && arrival() === "navigate";
+/** "navigate", "reload" or "back_forward" */
+const arrival = () => (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
 
 const pageOf = (lib: Library, row: number): string => {
   const { id, title } = lib.shop.song(row);
@@ -760,12 +859,12 @@ export function shown(lib: Library, paint: Paint, rows: number[]): Shown[] {
   });
 }
 
-/** The cards that the ranking has dealt, painted together with the song on screen. */
-export function dealt(lib: Library, paint: Paint, onScreen: number, cards: Card[]): Dealt[] {
+/** The cards that the ranking has dealt, painted together with the song on screen. liked: songs that the visitor likes */
+export function dealt(lib: Library, paint: Paint, onScreen: number, cards: Card[], liked = (_: number): boolean => false): Dealt[] {
   const [, ...songs] = shown(lib, paint, [onScreen, ...cards.map((card) => card.row)]);
   return songs.flatMap((song, i) => {
     const card = cards[i];
-    return card ? [{ song, reason: reasonText(lib, card), src: card.src, mark: "" as const }] : [];
+    return card ? [{ song, reason: cardReason(lib, card, onScreen, liked), about: explained(lib, card, onScreen, liked), card, mark: "" as const }] : [];
   });
 }
 
