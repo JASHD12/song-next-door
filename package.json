@@ -6,7 +6,7 @@
   "engines": { "node": ">=22.19" },
   "scripts": {
     "check": "npm run typecheck && npm test && npm run build && npm run dryrun && npm run e2e",
-    "typecheck": "tsc -p site && tsc -p worker && tsc -p tools",
+    "typecheck": "tsc -p site && tsc -p worker && tsc -p tools && tsc -p tools/ask",
     "test": "vitest run",
     "build": "vite build",
     "build-pages": "vite build --mode pages",
@@ -18,7 +18,8 @@
     "deploy-without-clips": "npm run launch-check && vite build --mode without-clips && wrangler deploy",
     "deploy-without-full-songs": "npm run launch-check && vite build --mode without-full-songs && wrangler deploy",
     "report": "node tools/report.ts",
-    "videos": "node tools/videos.ts"
+    "videos": "node tools/videos.ts",
+    "ask-exam": "node --experimental-transform-types --no-warnings tools/ask/exam.ts"
   },
   "dependencies": {
     "preact": "11.3.0"

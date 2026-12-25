@@ -11,11 +11,11 @@ export const HOME = "https://x.test";
 export async function freshTables() {
   reread();
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
-  await env.DB.batch(["events", "new_songs", "chart_songs", "wrong_videos"].map((table) => env.DB.prepare(`DELETE FROM ${table}`)));
+  await env.DB.batch(["events", "new_songs", "chart_songs", "wrong_videos", "ask_days", "ask_keys", "ask_plans"].map((table) => env.DB.prepare(`DELETE FROM ${table}`)));
 }
 
 export const call = (path: string, init?: RequestInit, with_: Env = env) =>
-  worker.fetch(new Request(HOME + path, init) as Parameters<typeof worker.fetch>[0], with_);
+  worker.fetch(new Request(HOME + path, init) as Parameters<typeof worker.fetch>[0], with_, { waitUntil: () => {} } as unknown as ExecutionContext);
 
 /** A server whose database is broken. */
 export const broken: Env = {
