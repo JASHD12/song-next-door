@@ -215,7 +215,7 @@ export function Search({ page }: { page: Page }) {
   const asked = fold(text);
   // The lines stay while somebody types, and only what stands in them changes: to make new ones takes twice as long
   const songLines = (rows: number[]) => rows.map((row, i) => <li key={i} class={own ? "adds" : undefined}>{songLine(row, lib?.shop.base(row).includes(asked) ? text : "")}{own && adds(row)}</li>);
-  const adds = (row: number) => <button type="button" class="put" aria-haspopup="dialog" aria-label={`Add ${lib?.shop.song(row).title} to a list`} onClick={() => page.open(page.painted([row])[0] ?? null)}><span aria-hidden="true">+</span></button>;
+  const adds = (row: number) => <button type="button" class="put" aria-haspopup="dialog" aria-label={`Add to list: ${lib?.shop.song(row).title}`} onClick={() => page.open(page.painted([row])[0] ?? null)}><span aria-hidden="true">+</span></button>;
   const nameLines = (all: typeof first.names) => all.map((name, i) => {
     // A film has the tile of its best known song
     const tile = "of" in name ? tileOf(lib?.shop.rowOf.get(name.of) ?? 0) : { colour: colourOf(name.name), form: "round" as const };

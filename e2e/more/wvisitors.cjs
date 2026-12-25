@@ -160,7 +160,7 @@ module.exports = async (kit) => {
     const { width, height } = await plus.boundingBox();
     assert(width >= 44 && height >= 44, `${width} x ${height}`);
     const name = await plus.getAttribute("aria-label");
-    assert.match(name, /^Add .+ to a list$/);
+    assert.match(name, /^Add to list: ./);
     await looks(v, "results with a plus");
     await tap(plus);
     const sheet = page.getByRole("dialog");
@@ -173,7 +173,7 @@ module.exports = async (kit) => {
     await search(page).press("ArrowDown");
     assert.equal(await page.evaluate(() => document.activeElement.matches(".line")), true);
     await page.goto(`${base}/?find=kesariya`);
-    await tap(page.getByRole("button", { name: /^Add .+ to a list$/ }).nth(1));
+    await tap(page.getByRole("button", { name: /^Add to list: ./ }).nth(1));
     await sheet.getByRole("checkbox", { name: /Road trip/ }).waitFor();
   });
 

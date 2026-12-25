@@ -9,3 +9,4 @@
 @media (min-width: 44rem) {
   .two-ways { grid-template-columns: 1fr 1fr; }
 }
+.notice #stay { padding: 0; margin-bottom: .3rem; }

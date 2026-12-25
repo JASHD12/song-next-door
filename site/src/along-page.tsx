@@ -224,7 +224,7 @@ function What({ page, lib, own, load }: All & { load: Load }) {
           {lists.length > 0 && <p>Lists: {lists.map(({ id, name }, i) => <span key={id}>{i > 0 && ", "}<bdi>{name}</bdi></span>)}{things.lists.length > lists.length && ` and ${things.lists.length - lists.length} more`}</p>}
           <p>{news ? `${all ? "All of it is new on this device." : `New on this device: ${news}.`} What is here already stays, and nothing is deleted.` : "Everything that we can take from this link is here already."}</p>
           {gone > 0 && <p>{many(gone, "song is", "songs are")} not on this site now, and cannot come with a link.</p>}
-          {/* The one question, and all three answers to it look alike but for the first, which is why the visitor has come */}
+          {/* The one question. Its answers look the same, as in keep.tsx: none of them is pushed */}
           {asked && (
             <div>
               <h2 id="stay">Keep them on this device?</h2>
@@ -233,7 +233,7 @@ function What({ page, lib, own, load }: All & { load: Load }) {
           )}
           <div class="steps" role="group" aria-labelledby={asked ? "stay" : undefined}>
             {asked ? <>
-              <button type="button" class="button strong" onClick={() => join(true)}>Yes, add and keep them</button>
+              <button type="button" class="button" onClick={() => join(true)}>Yes, add and keep them</button>
               <button type="button" class="button" onClick={() => join(false)}>Add them only for now</button>
             </> : news ? <button type="button" class="button strong" onClick={() => join()}>Add them to my songs</button> : <a class="button strong" {...page.link(myPage("songs"))}>Open your songs</a>}
             {news && <button type="button" class="button" onClick={() => { dropCode(); page.instead("/"); }}>No, thank you</button>}
