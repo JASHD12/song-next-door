@@ -93,6 +93,10 @@ Build a free website for people who like Indian songs. A visitor picks a song. T
 4. Likes, lists and a memory of the listener's taste are allowed, but only on their own phone. Nothing is kept there before they say yes, it is never sent to us, and one tap deletes it. There is one store for all of it: `site/src/mine.ts`.
 5. A language model may label the 12,000 songs once with moods and occasions, for ₹3,000 at most and only with the owner's own key. People check 200 songs first. It writes no text for the site.
 
+**Decided by the owner on 25 December 2026**
+1. The site goes online on Cloudflare's free plan at `https://song-next-door.song-nextdoor.workers.dev`. No domain for now, so search engines stay out.
+2. It stays free: no payments. No login, no visitor analytics or error reports by other companies, and no second host or database (Vercel, Supabase, Clerk, Stripe, Resend, Pinecone, PostHog and Sentry were looked at and left out).
+
 **Not confirmed by the owner yet:** how points 1 and 2 fit together. That day the owner approved "no own player" in the plan for ML, and YouTube's player on the page in the plan for full songs. We read "own player" as one that streams songs itself. Then both hold.
 
 "Ten for today" in the ML plan is a set of cards, not a playlist.
