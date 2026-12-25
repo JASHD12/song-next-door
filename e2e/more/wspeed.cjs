@@ -175,13 +175,40 @@ module.exports = async (kit) => {
     }
   }, { sites: [FULL] });
 
+  await test("53j", "without the file behind the reasons a tap on one says so, the next tap brings it, and the search works all the same", async (v) => {
+    const { page, tap, base } = v;
+    let gone = true;
+    await page.route(({ pathname }) => /\/assets\/extra-/.test(pathname), (route) => (gone ? route.abort("internetdisconnected") : route.fallback()));
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await kit.dealt(page);
+    const card = kit.cards(page).nth(1);
+    const reason = card.locator(".reason button");
+    await tap(reason);
+    await says(page, NOT_YET);
+    await kit.fine(v, "a reason without its words");
+    await tap(reason);
+    gone = false;
+    await tap(reason);
+    // Some browsers remember that a file was not there. Then the page has to be loaded anew, and that brings it.
+    await page.waitForFunction(() => /\.$/.test(document.querySelector(".about")?.textContent ?? ""));
+    if (await card.locator(".about").innerText() === NOT_YET) {
+      await page.reload();
+      await kit.dealt(page);
+      await tap(reason);
+    }
+    await page.waitForFunction((words) => { const says = document.querySelector(".about")?.textContent ?? ""; return says.length > 30 && says !== words; }, NOT_YET);
+    // The same file knows "sad songs"
+    await page.locator("#q").fill("sad songs");
+    await page.getByRole("link", { name: "Song finder", exact: true }).waitFor();
+  });
+
   /**
    * The most bytes that may travel, packed. The owner has allowed so much on 25 December 2026, for the richer design.
    * If one of these is passed, first look for what the first view does not need: it can come later, like own-pages.tsx and parts.tsx.
    * own: all scripts and styles that opening one of the visitor's own pages loads beyond the first view. The page with the most counts.
-   * late: the same for the dock and the panels.
+   * late: the same for the dock and the panels. extra: the same for what comes with a song on screen or an open search box, see extra.ts. This one is ours too.
    */
-  const MOST = { view: 135_000, scripts: 52_000, styles: 17_000, own: 30_000, late: 12_000 };
+  const MOST = { view: 135_000, scripts: 52_000, styles: 17_000, own: 30_000, late: 12_000, extra: 4_000 };
   /** Every page of the visitor's, from the type My in address.ts, so that a new one cannot be forgotten */
   const [, words] = /export type My = ([^;]+);/.exec(readFileSync(path.join(__dirname, "../../site/src/address.ts"), "utf8"));
   const OWN_PAGES = [...words.matchAll(/["`]([^"`]+)["`]/g)].map(([, name]) => name.replace("${number}", "1"));
@@ -204,7 +231,8 @@ module.exports = async (kit) => {
       await ready(page);
       await dock;
       await page.waitForLoadState("networkidle");
-      const lateSize = packed([...came]);
+      const lateOnes = came;
+      const lateSize = packed([...lateOnes]);
       await page.route(late, (route) => route.abort()); // it comes by itself, whatever page is open, and has a limit of its own
       for (const what of [...OWN_PAGES, "a shared list"]) {
         came = new Set();
@@ -214,9 +242,15 @@ module.exports = async (kit) => {
         sizes[what] = packed([...came].filter((name) => !LATE.test(name)));
         assert(sizes[what] > 0, `${what} loads nothing`);
       }
+      came = new Set();
+      await page.goto(`${base}/?song=${TUM_HI_HO}`);
+      await kit.dealt(page);
+      await page.waitForLoadState("networkidle");
+      const extra = packed([...came].filter((name) => !lateOnes.has(name)));
+      assert(extra > 0, "a song's page does not load what a tap on a reason needs");
       await page.unroute(late);
       const [[worst, own]] = Object.entries(sizes).sort((a, b) => b[1] - a[1]);
-      const now = { view: packed(["index.html", ...asked]), scripts: packed(scripts), styles: packed(styles), own, late: lateSize };
+      const now = { view: packed(["index.html", ...asked]), scripts: packed(scripts), styles: packed(styles), own, late: lateSize, extra };
       console.log(`    ${Object.entries(now).map(([what, size]) => `${what} ${(size / 1000).toFixed(1)} of ${MOST[what] / 1000} KB`).join(", ")}. The largest own page: ${worst}`);
       for (const what in MOST) assert(now[what] <= MOST[what], `${what}: ${now[what]} bytes, and ${MOST[what]} is the most ${what === "own" ? JSON.stringify(sizes) : ""}`);
     }, { sites: [site], sizes: [{ width: 360, height: 740 }] });

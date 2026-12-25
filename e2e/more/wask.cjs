@@ -451,6 +451,9 @@ module.exports = async (kit) => {
       assert.equal(got.filter((name) => name === "graph.json").length, 1);
       assert.equal(await chosen(page).count(), 5);
       for (const card of await chosen(page).all()) assert.match(await card.locator(".reason").innerText(), /Music by Shankar-Jaikishan/);
+      // A tap on it says where we know it from, in the words of this page: there is no song on screen that led to it
+      await tap(chosen(page).first().locator(".reason button"));
+      assert.equal(await chosen(page).first().locator(".about").innerText(), "Our song list, MusicBrainz or Wikidata names them.");
       const sources = page.locator(".sources");
       assert.equal(await sources.getByRole("link").count(), 0);
       assert.equal(got.some((name) => name.startsWith("about/")), false);

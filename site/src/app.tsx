@@ -54,7 +54,7 @@ export function App({ page }: { page: Page }) {
         {start && <p class="free">Free. No login.</p>}
       </header>
       <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" || (ASK_ON && view.what === "ask") ? "" : /^(mix|finder|today|blend|way)/.test(view.what) ? "mixes" : "yours"}>{light}</Nav>
-      <main>
+      <main class={view.at === "waiting" && songs !== "failed" ? "has-notice" : undefined}>
         {songs === "failed" && view.at !== "song" && <NoSongs page={page} />}
         {view.at === "song" ? (
           <>

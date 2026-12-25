@@ -1,6 +1,6 @@
 // The queue and YouTube's player together: words that come too late, a page that nobody looks at, and going on after a stop.
 import { expect, it, vi } from "vitest";
-import { look, open, pick, shut, soon, start, toCome, yt } from "./tube.ts";
+import { look, open, pick, show, shut, soon, start, toCome, yt } from "./tube.ts";
 
 const after = (seconds: number) => vi.advanceTimersByTimeAsync(1000 * seconds);
 /** From now on our picks come when the test says so. Returns the way to say it, once for each question so far. */
@@ -236,7 +236,7 @@ it("Try again works after YouTube's script has come only half", async () => {
   await after(20);
   expect(l.news).toBe("away");
   yt.late = false;
-  l.show({ append: () => {}, replaceChildren: () => {} } as unknown as HTMLElement);
+  show(l);
   await soon();
   expect([l.news, yt.tubes, begun()]).toEqual(["playing", 1, ["v1"]]);
 });
