@@ -16,8 +16,7 @@ export function OwnPages({ view, ...all }: { page: Page; lib: Library; own: Own;
   if (view.at === "shared") return <SharedList {...all} />;
   const { what } = view;
   if (what === "songs") return <YourSongs {...all} />;
-  if (what === "likes") return <SavedSongs key={what} {...all} what={what} />;
-  if (what === "history" || what === "lately") return <SavedSongs key="history" {...all} what="history" />; // "lately" was a list of its own once
+  if (what === "likes" || what === "lately" || what === "history") return <SavedSongs key={what} {...all} what={what} />;
   if (what === "mixes") return <MixesPage {...all} />;
   return what.startsWith("mix-") ? <MixPage key={what} {...all} number={numberOf(what)} /> : <OwnListPage key={what} {...all} id={numberOf(what)} />;
 }

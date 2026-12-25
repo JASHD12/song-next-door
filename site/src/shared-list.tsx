@@ -9,13 +9,9 @@ import { listName } from "./add-to-list.tsx";
 import type { Page } from "./page.ts";
 import { Front, Head } from "./pieces.tsx";
 import { PlayAll } from "./play-all.tsx";
-import { CLIPS, FULL, NAME } from "./settings.ts";
 import { sign } from "./sign.ts";
 import { ROOM, SongRow } from "./song.tsx";
 import { COLOURS } from "./wall.ts";
-
-/** For somebody who has never been here: what this is, and how to hear it. A site says only what it can do */
-const HELLO = `${NAME} finds songs that go well together, without a login. Open a song to ${FULL ? "play it" : CLIPS ? "hear a part of it, or to play all of it in your music app" : "play it in your music app"}.`;
 
 /** So long we wait for the songs of the chart if the list has one that we do not know. The same as in page.ts */
 const PATIENCE = 3000;
@@ -106,7 +102,6 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
           <h1 id="title" class={`sign ${sign(name, ROOM.song)}`} tabIndex={-1}><bdi>{name}</bdi></h1>
           <p>A list that somebody shared with you</p>
           <p role="status">{facts}{mixed && ", with your likes in turns"}{mixed && both.size > 0 && `. First ${both.size === 1 ? "the one" : `the ${both.size}`} in both`}</p>
-          <p>{HELLO}</p>
         </div>
         {songs.length > 0 && (
           <div class="choices">

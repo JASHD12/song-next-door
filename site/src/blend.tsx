@@ -1,7 +1,7 @@
-// "Mix songs", at /?my=blend#<Apple numbers>: two to five songs, and 30 that go with them. The sums are in blend.ts.
+// "Mix songs", at /?my=blend#<Apple numbers>: two to five songs, and 30 that fit them all. The sums are in blend.ts.
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { songsBehind, songsPage } from "./behind.ts";
-import { blend, helpers, LEAST_SONGS, madeOf, MOST_SONGS } from "./blend.ts";
+import { blend, helpers, LEAST_SONGS, MOST_SONGS } from "./blend.ts";
 import { ChooseSong, KeepOrShare, namesOf, Picked, useRows, write } from "./choose-song.tsx";
 import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
@@ -13,7 +13,7 @@ import { PlayAll } from "./play-all.tsx";
 import type { Pick } from "./rank.ts";
 import { SongRow } from "./song.tsx";
 import { useStay } from "./stay.ts";
-import { languageName, reasonText } from "./words.ts";
+import { reasonText } from "./words.ts";
 
 /** Mixes of this visit, so that Back finds the page as long as it was */
 const made = new Map<string, Pick[]>();
@@ -35,12 +35,10 @@ export function BlendPage({ page, lib, own }: { page: Page; lib: Library; own: O
     say(news);
   };
   const enough = rows.length >= LEAST_SONGS;
-  /** Nearly no song goes with a Hindi and with a Tamil one, so nobody is told that */
-  const several = new Set(songs.map(({ facts }) => facts.language).filter(Boolean)).size > 1;
   return (
     <section class="list blend" aria-labelledby="title">
       <Head title="Mix songs" colour={4} picture={<Doors songs={songs} colour={4} />}>
-        <p>{enough && several ? "Each of these songs brings others in its own language" : enough ? `Songs that fit ${rows.length === 2 ? "both" : `all ${rows.length}`} of these` : "Choose two to five songs. You get 30 that go with them."}</p>
+        <p>{enough ? `Songs that fit ${rows.length === 2 ? "both" : `all ${rows.length}`} of these` : "Choose two to five songs. You get 30 that fit them all."}</p>
       </Head>
       {!all && <p class="notice" role="status">Looking for the songs of this link…</p>}
       {missing > 0 && <p class="notice">{missing === 1 ? "One song of this link is" : `${missing} songs of this link are`} not on this site now.</p>}
@@ -83,11 +81,9 @@ function Mixed({ page, lib, own, rows, name }: { page: Page; lib: Library; own: 
     </div>
   );
   if (mix === "loading") return <p class="notice" role="status">Mixing songs…</p>;
-  const parts = madeOf(lib, there).map(([code, count]) => `${count} ${languageName(lib, code) || "other"}`);
   return (
     <>
       <h2>Your mix: {there.length} songs</h2>
-      {parts.length > 1 && <p class="hint">{parts.slice(0, -1).join(", ")} and {parts.at(-1)} songs, in turns.</p>}
       <PlayAll page={page} rows={there.map(({ row }) => row)} from={name} />
       <KeepOrShare page={page} own={own} name={name} rows={there.map(({ row }) => row)} />
       <ol class="lines mixed">

@@ -1,5 +1,5 @@
 // Draws a QR code, by the rules of ISO/IEC 18004. Our own, because no other server may see what stands in it, and small, because it can only do
-// what "Copy my songs to another device" needs: an address whose first part has any signs and whose second part only digits and capital letters.
+// what "Take my songs along" needs: an address whose first part has any signs and whose second part only digits and capital letters.
 // It uses the lowest level of repair: nobody spills coffee on a screen, and the squares stay larger.
 
 /** For each version up to 25: so many signs of repair has each block, and so many blocks there are. From the tables of the standard, level L */

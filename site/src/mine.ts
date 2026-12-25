@@ -254,7 +254,7 @@ export class Own {
     const s = songFrom(song);
     if (s) this.change((mine) => (mine.lately.some(({ id, at }) => id === s.id && at >= s.at) ? mine : { ...mine, lately: byTime(without(mine.lately, s.id), s, MOST.lately) }));
   }
-  /** Takes it out of the songs that were chosen or played. */
+  /** Takes it out of "Lately played". */
   unheard(id: number): void { this.change((mine) => (has(mine.lately, id) ? { ...mine, lately: without(mine.lately, id) } : mine)); }
 
   /** The page of a song was open: it goes into the history. Several come back at once after "Clear history". Nobody is asked because of it. song.at: as for like */

@@ -1,14 +1,10 @@
 // The question that comes with the first like, list or other thing worth keeping: may it stay on this device? Whatever the answer is, what was
 // tapped counts at once. The question stands at the bottom of the window, above the dock, and leaves the page in use. While a sheet is open it
 // waits: see the style sheet.
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Own } from "./mine.ts";
 
-const QUESTION = 'Your likes, lists and history then stay in this browser, never reach us, and can be deleted under "Your songs".';
-/** The same in a few words, for the small form */
-const SHORT = "Only in this browser. You can delete it at any time.";
-/** So far the visitor scrolls before the question gets out of their way, in pixels */
-const FAR = 120;
+const QUESTION = 'Your likes, lists and latest songs then stay in this browser, never reach us, and can be deleted under "Your songs".';
 /** For browsers that let nobody store anything, or have no room left */
 const REFUSED = ["Your browser does not let us keep this", "Everything works, but it is gone when you close this page."];
 
@@ -20,19 +16,21 @@ export function Keep({ own }: { own: Own }) {
 
   // It does not take the reading position away from what was tapped. But it stands at the end of the page, and with the keyboard that is far.
   // So the first Tab leads to it, and the last one from there on goes on where the visitor was.
+  // Only that once. Whoever comes to it later, at the end of the page, leaves it as every other part: Tab must lead out of the page too.
   useLayoutEffect(() => {
     from.current = document.activeElement;
-    let been = false;
+    let been = false, led = false;
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Tab" || document.querySelector("dialog[open]")) return;
       const { activeElement: at, body } = document;
       const buttons = [...(box.current?.querySelectorAll("button") ?? [])];
       if (!box.current?.contains(at)) {
         if (been || e.shiftKey) return;
-        [from.current, been] = [at, true];
+        [from.current, been, led] = [at, true, true];
         buttons[0]?.focus();
         e.preventDefault();
-      } else if (at === (e.shiftKey ? buttons[0] : buttons.at(-1)) && from.current?.isConnected && from.current !== body) {
+      } else if (led && at === (e.shiftKey ? buttons[0] : buttons.at(-1)) && from.current?.isConnected && from.current !== body) {
+        led = false;
         (from.current as HTMLElement).focus();
         if (e.shiftKey) e.preventDefault(); // otherwise the browser itself goes one further from there
       }
@@ -56,26 +54,6 @@ export function Keep({ own }: { own: Own }) {
     };
   }, []);
 
-  // On a phone it takes a good part of the window. Whoever goes on without an answer gets it in a small form: see the style sheet.
-  const [small, shrink] = useState(false);
-  useEffect(() => {
-    if (small) return;
-    const from = scrollY;
-    const less = () => shrink(true);
-    const tap = (e: Event) => { if (!box.current?.contains(e.target as Node)) less(); };
-    const scroll = () => { if (Math.abs(scrollY - from) > FAR) less(); };
-    document.addEventListener("click", tap);
-    addEventListener("scroll", scroll, { passive: true });
-    return () => { document.removeEventListener("click", tap); removeEventListener("scroll", scroll); };
-  }, [small]);
-  // What was tapped must not lie under the question: its new word, "Liked", is the answer to the tap.
-  useLayoutEffect(() => {
-    const [tapped, over] = [from.current, box.current?.getBoundingClientRect()];
-    if (!over || !tapped || tapped === document.body) return;
-    const { left, right, bottom } = tapped.getBoundingClientRect();
-    if (bottom > over.top && right > over.left && left < over.right) scrollBy({ top: bottom - over.top + 12, behavior: "instant" });
-  }, []);
-
   const answer = (yes: boolean) => {
     const inside = box.current?.contains(document.activeElement);
     own.answer(yes);
@@ -88,12 +66,11 @@ export function Keep({ own }: { own: Own }) {
   const [heading, text] = own.refused ? REFUSED : [`Keep this on your ${phone ? "phone" : "device"}?`, QUESTION];
   const answers: [says: string, yes: boolean][] = own.refused ? [["OK", false]] : [["Yes, keep it", true], ["No, only for now", false]];
   return (
-    <section class={`keep ${small && !own.refused ? "small" : ""}`} aria-labelledby="keep" ref={box}>
+    <section class="keep" aria-labelledby="keep" ref={box}>
       {/* Read aloud when it comes, because the reading position stays where it was */}
       <div role="alert">
         <h2 id="keep">{heading}</h2>
-        <p class="all">{text}</p>
-        {!own.refused && <p class="short" aria-hidden="true">{SHORT}</p>}
+        <p>{text}</p>
       </div>
       <div class="answers">
         {answers.map(([says, yes], i) => <button key={i} type="button" class="button" onClick={() => answer(yes)}>{says}</button>)}

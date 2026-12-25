@@ -6,9 +6,9 @@ import { findList, languageList, LONGEST, myPage } from "./address.ts";
 import { Art, langOf, letterOf } from "./art.tsx";
 import { findNames, inOrder, learnNames, nameFacts, nameList, typedPart } from "./find-names.ts";
 import { fold } from "./fold.ts";
-import { kindOf } from "./kind.ts";
 import { rowsOf } from "./mine.ts";
 import type { Page } from "./page.ts";
+import { FULL } from "./settings.ts";
 import { Row } from "./song.tsx";
 import { COLOURS, Paint } from "./wall.ts";
 import { buttonLanguages, factsOf, nothingFound, shortFacts } from "./words.ts";
@@ -62,8 +62,7 @@ export function Search({ page }: { page: Page }) {
 
   // The list closes when the visitor turns to something else. Not when the phone's keyboard is put away: then they want to see the list.
   useEffect(() => {
-    // The panel for the lists opens above the results, and gives them back.
-    const away = (e: Event) => { if (!box.current?.contains(e.target as Node) && !(e.target as Element).closest?.("dialog")) setOpen(false); };
+    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("pointerdown", away);
     document.addEventListener("focusin", away);
     return () => {
@@ -104,16 +103,9 @@ export function Search({ page }: { page: Page }) {
   }, [first, charted]);
   const songs = first.rows.length + late.rows.length;
   const names = first.names.length + late.names.length;
-  /** "Sad songs", "90s gaane": no name, so the song finder is what they want. The assistant that answers such questions gets its place here too */
-  const kind = useMemo(() => {
-    if (!lib || !text.trim()) return null;
-    const typed = fold(text);
-    const exact = first.rows.some((row) => lib.shop.base(row) === typed) || first.names.some(({ name }) => fold(name) === typed);
-    return kindOf(text, buttonLanguages(lib), lib.places.singers, first.rows.length + first.names.length > 0, exact);
-  }, [first]);
   // Until the songs are there: that they are coming, as soon as somebody types
-  const nothing = !lib ? (page.songs === "loading" && text.trim() ? "Loading songs…" : "") : songs + names || kind ? "" : nothingFound(text, fold(text));
-  const there = open && (songs + names > 0 || kind !== null || nothing !== "");
+  const nothing = !lib ? (page.songs === "loading" && text.trim() ? "Loading songs…" : "") : songs + names ? "" : nothingFound(text, fold(text));
+  const there = open && (songs + names > 0 || nothing !== "");
   /** Not with the colours of the page: its walls may not change while somebody types */
   const tileOf = (row: number): Tile | null => lib && { colour: paint.page([lib.shop.song(row)])[0] ?? 0, year: lib.shop.song(row).year };
 
@@ -173,7 +165,7 @@ export function Search({ page }: { page: Page }) {
    */
   const keys = (e: KeyboardEvent) => {
     if (e.isComposing) return;
-    const lines = [...(box.current?.querySelectorAll<HTMLElement>(":is(li, .instead) > :is(a, .line)") ?? [])];
+    const lines = [...(box.current?.querySelectorAll<HTMLElement>(":is(li, .instead) > :is(a, button)") ?? [])];
     const at = lines.indexOf(e.target as HTMLElement);
     const inBox = e.target === input.current;
     if (!there && !before) {
@@ -214,20 +206,13 @@ export function Search({ page }: { page: Page }) {
   // Most songs are found by their film or singer. Then no piece of the title is looked for: a cheap phone needs a millisecond for each
   const asked = fold(text);
   // The lines stay while somebody types, and only what stands in them changes: to make new ones takes twice as long
-  const songLines = (rows: number[]) => rows.map((row, i) => <li key={i} class={own ? "adds" : undefined}>{songLine(row, lib?.shop.base(row).includes(asked) ? text : "")}{own && adds(row)}</li>);
-  const adds = (row: number) => <button type="button" class="put" aria-haspopup="dialog" aria-label={`Add ${lib?.shop.song(row).title} to a list`} onClick={() => page.open(page.painted([row])[0] ?? null)}><span aria-hidden="true">+</span></button>;
+  const songLines = (rows: number[]) => rows.map((row, i) => <li key={i}>{songLine(row, lib?.shop.base(row).includes(asked) ? text : "")}</li>);
   const nameLines = (all: typeof first.names) => all.map((name, i) => {
     // A film has the tile of its best known song
     const tile = "of" in name ? tileOf(lib?.shop.rowOf.get(name.of) ?? 0) : { colour: colourOf(name.name), form: "round" as const };
     const found = { at: nameList(name), name: name.name, facts: nameFacts(name), ...(tile ?? { colour: 0 }) };
     return <li key={`name ${i}`}><a class={`line c${found.colour}`} {...leads(found.at, found)}><Line {...found} text={text} /></a></li>;
   });
-  const Other = kind && (
-    <div class="none other">
-      <p role="status">{kind.says}</p>
-      <p class="instead"><a class="button strong" {...leads(kind.to)}>{kind.name}</a></p>
-    </div>
-  );
   const every = `All ${first.all.toLocaleString("en-IN")} songs found`;
   const said = [countOf(songs, "song", "songs"), countOf(names, "film or singer", "films and singers")].filter(Boolean).join(", ");
 
@@ -253,8 +238,7 @@ export function Search({ page }: { page: Page }) {
                 </p>
               )}
             </div>
-          ) : <>
-            {kind?.sure && Other}
+          ) : (
             <div class="kinds">
               {first.rows.length > 0 && (
                 <ul aria-label="Songs">
@@ -265,8 +249,7 @@ export function Search({ page }: { page: Page }) {
               {first.names.length > 0 && <ul class="names-found" aria-label="Films and singers">{nameLines(first.names)}</ul>}
               {late.rows.length + late.names.length > 0 && <ul class="late" aria-label="More">{songLines(late.rows)}{nameLines(late.names)}</ul>}
             </div>
-            {!kind?.sure && Other}
-          </>}
+          )}
         </div>
       )}
       {before && (
@@ -295,4 +278,4 @@ export function Search({ page }: { page: Page }) {
   );
 }
 
-const LATELY = "From your history";
+const LATELY = FULL ? "Lately played" : "Lately opened";

@@ -22,7 +22,7 @@
   .shut .ahead { flex: none; }
 }
 @media (min-width: 72rem) {
-  .ask-for .who { grid-column: 4; grid-row: 1; }
+  .ask-for .whole:nth-child(4) { grid-column: 4; grid-row: 1; }
 }
 @media (max-width: 19.99rem) {
   .ask-for { grid-template-columns: minmax(0, 1fr); }

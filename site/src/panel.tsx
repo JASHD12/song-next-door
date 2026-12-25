@@ -14,8 +14,8 @@ import { Usual } from "./usual.tsx";
 
 export function Panel({ page, song }: { page: Page; song: Shown }) {
   const { title, singers } = song.facts;
-  // "Open in app" opens this too. Then the other apps are what the visitor wants, and stand first. Behind ⋯ and beside a search result the lists do.
-  const [here] = useState(() => !page.apps);
+  // "Full song" opens this too if it cannot play here. Then the other apps are what the visitor wants, and stand first.
+  const [here] = useState(() => Boolean(page.listening?.videoOf(song.row)));
   const lists = page.own && <AddToList page={page} own={page.own} song={song} />;
   return (
     <Sheet beside={page.listening?.open ?? false} class={`c${song.colour}`} labelledby="panel" describedby="searches" gone={() => page.open(null)}>
@@ -36,7 +36,7 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
           {here && lists}
           <Radio page={page} seed={{ song: song.id }} close={close} />
           {/* The addresses are those of songsPage() in behind.ts */}
-          <div class="on-to">{["Mix with another song", "Go from this song to another"].map((words, i) => <a class="button" {...page.link(`/?my=${i ? "way" : "blend"}#${song.id}`)}>{words}</a>)}</div>
+          <div class="on-to">{["Mix with", "Way to"].map((words, i) => <a class="button" {...page.link(`/?my=${i ? "way" : "blend"}#${song.id}`)}>{words} another song</a>)}</div>
           <ul class="apps">
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>

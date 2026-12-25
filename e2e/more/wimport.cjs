@@ -99,7 +99,7 @@ module.exports = async (kit) => {
     await choose("film.mp4", Buffer.alloc(1_000_001, 65));
     await says(page, "This file is larger than 1 MB. Open one with a single list.");
     await choose("table.xlsx", Buffer.from([0x50, 0x4b, 3, 4, 0, 0, 0, 0]));
-    await says(page, "There is no text in this file that we can read. Save the list as text first, or as a .csv file.");
+    await says(page, "There is no text in this file that we can read. Save the list as text or CSV first.");
     await choose("empty.txt", "\n - \n");
     await says(page, "We could not find a song in this. Write one song in each line, first its title, then its singer.");
 
@@ -143,7 +143,7 @@ module.exports = async (kit) => {
     await button(page, "Copied").waitFor();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'Tum Hi Ho - Arijit Singh\nKesariya - Arijit Singh\n=HYPERLINK("https://example.com") - @somebody');
     const download = page.waitForEvent("download");
-    await tap(button(page, "Save as a table"));
+    await tap(button(page, "Save as a CSV file"));
     const file = await download;
     assert.equal(file.suggestedFilename(), "Road trip 1.csv");
     const table = readFileSync(await file.path(), "utf8");

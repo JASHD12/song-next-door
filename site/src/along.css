@@ -1,4 +1,4 @@
-/* "Copy my songs to another device": the code and the link, side by side where there is room. Comes with along-page.tsx, after style.css */
+/* "Take my songs along": the code and the link, side by side where there is room. Comes with along-page.tsx, after style.css */
 .two-ways { display: grid; gap: 1.5rem; max-width: 60rem; padding: 1rem var(--pad) 2rem; }
 .two-ways section { min-width: 0; }
 .two-ways h2 { padding: 0; }

@@ -113,21 +113,10 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-/** The rows of all songs that fit, best known first, as in the library. Whoever asks for less known ones gets the least known first: the others stand in the middle, and many know them */
+/** The rows of all songs that fit, best known first, as in the library. */
 export function found(lib: Library, wish: Wish): number[] {
   const all = QUESTIONS.map(({ fits }) => fits(lib, wish)).filter((fits) => fits !== undefined);
-  const rows = lib.shop.songs.map((_, row) => row).filter((row) => all.every((fits) => fits(row)));
-  return wish.known === "less" ? rows.reverse() : rows;
-}
-
-/**
- * What the two fields for the years say together. Whoever chooses one decade in the first means only that one, and the second makes it longer.
- * Its 0 is "until today". A choice that was longer stays so, as long as its end is not before its beginning.
- */
-export function yearsFrom({ from, to }: Wish, next: number): Pick<Wish, "from" | "to"> {
-  if (!next) return { from: 0, to: 0 };
-  const longer = from !== to && (to === 0 ? from > 0 : to > next);
-  return { from: next, to: longer ? to : next };
+  return lib.shop.songs.map((_, row) => row).filter((row) => all.every((fits) => fits(row)));
 }
 
 /** A way out when nothing fits. names: what goes. songs: so many fit then */

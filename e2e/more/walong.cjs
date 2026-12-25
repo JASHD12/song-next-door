@@ -1,4 +1,4 @@
-// Browser tests 90 to 94: "Copy my songs to another device", from one device to another. How the link is written is tested in site/test/along.spec.ts.
+// Browser tests 90 to 94: "Take my songs along", from one device to another. How the link is written is tested in site/test/along.spec.ts.
 const assert = require("node:assert/strict");
 const http = require("node:http");
 
@@ -46,9 +46,7 @@ module.exports = async (kit) => {
   }, [KEY, record && JSON.stringify({ agreed: 0, keep: false, small: false, may: "yes", likes: [], lately: [], lists: [], ...record })]);
   const stored = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), KEY);
   const button = (page, name) => page.getByRole("button", { name, exact: true });
-  /** On a device that keeps songs already, and on one where nobody has said yes yet */
   const ADD = "Add them to my songs";
-  const KEEP = "Yes, add and keep them";
   /** The link that the page on the first device gives */
   const linkOf = async ({ page, base, tap }, record = RECORD) => {
     await seed(page, record);
@@ -85,9 +83,9 @@ module.exports = async (kit) => {
       // From "Your songs" to the code.
       await seed(page, RECORD);
       await page.goto(`${server.base}/?my=songs`);
-      await tap(page.getByRole("link", { name: "Copy my songs to another device" }));
-      await shows(page, "Copy my songs to another device");
-      await says(page, "63 songs (30 liked, 11 more in lists, 22 more from your history), 2 lists and your music app");
+      await tap(page.getByRole("link", { name: "Take my songs along" }));
+      await shows(page, "Take my songs along");
+      await says(page, "30 liked songs, 2 lists, 22 songs of your history and your music app");
       await page.getByRole("img", { name: "QR code with your songs" }).waitFor();
       await says(page, "This is a copy, made once.");
       await says(page, "Send it only to yourself.");
@@ -104,18 +102,18 @@ module.exports = async (kit) => {
         await ready(other);
         await other.goto(link);
         await shows(other, "Songs from your other device");
-        await says(other, "63 songs (30 liked, 11 more in lists, 22 more from your history), 2 lists and your music app");
+        await says(other, "30 liked songs, 2 lists, 22 songs of your history and your music app");
         assert.equal(await other.evaluate(() => location.href), `${server.base}/?my=along`);
         assert.equal(await other.locator("h1 b, .notice b").count(), 0, "a name is text, never a part of the page");
         await other.getByText(NAME).first().waitFor();
         await says(other, "still keep the whole link in their list of visited pages");
         await looks({ page: other, size }, "what comes");
         assert.equal(await other.evaluate(() => localStorage.length), 0, "something was stored before a yes");
-        await other.getByRole("heading", { name: "Keep them on this device?" }).waitFor();
-        await tap(button(other, KEEP));
+        await tap(button(other, ADD));
         await shows(other, "Your songs are here");
         assert.equal(await other.evaluate(() => document.activeElement.id), "title");
-        assert.equal(await other.locator(".keep").count(), 0, "a second question that can be overlooked");
+        assert.equal(await other.evaluate(() => localStorage.length), 0, "something was stored before a yes");
+        await tap(button(other, "Yes, keep it"));
         const mine = await stored(other);
         assert.deepEqual(ids(mine.likes), ids(RECORD.likes));
         assert.deepEqual(ids(mine.lately), ids(RECORD.lately));
@@ -128,7 +126,7 @@ module.exports = async (kit) => {
         await other.goBack();
         await ready(other);
         await other.goForward();
-        await shows(other, "Copy my songs to another device");
+        await shows(other, "Take my songs along");
         assert.equal(await other.evaluate(() => location.href), `${server.base}/?my=along`);
         const parts = [code.slice(0, 40), code.slice(-40), code.slice(100, 130), encodeURIComponent("बारिश"), ...ids(RECORD.likes).slice(0, 5).map(String)];
         assert(asked.length > 5 && server.heard.length > 5);
@@ -164,7 +162,7 @@ module.exports = async (kit) => {
       assert.deepEqual(ids((await stored(page)).likes), ids(mine.likes));
       // The next link is opened where the page is already there: only what stands behind the # is new.
       await page.goto(`${v.base}/?my=along`);
-      await shows(page, "Copy my songs to another device");
+      await shows(page, "Take my songs along");
       await page.evaluate((to) => { location.href = to; }, link);
       await tap(button(page, ADD));
       await shows(page, "Your songs are here");
@@ -219,7 +217,7 @@ module.exports = async (kit) => {
       assert(long.length <= 4000, `the link has ${long.length} signs`);
       await second(v, { likes: [] }, async ({ page: other, tap }) => {
         await other.goto(long);
-        await tap(button(other, KEEP));
+        await tap(button(other, ADD));
         await shows(other, "Your songs are here");
         const came = ids((await stored(other)).likes);
         assert(count === 300 ? came.length === 300 : came.length > 500 && came.length < 1500, `${came.length} came`);
@@ -261,7 +259,7 @@ module.exports = async (kit) => {
           assert.deepEqual(wide, [320], `letters ${letters || "as usual"}`);
         }
       }
-      await press(other, KEEP);
+      await press(other, ADD);
       await shows(other, "Your songs are here");
     });
   }, { sizes: [SIZES[1]] });
@@ -274,7 +272,8 @@ module.exports = async (kit) => {
     await second(v, null, async ({ page, tap }) => {
       await page.route("**/api/**", (route) => route.abort());
       await page.goto(link);
-      await tap(button(page, "Add them only for now"));
+      await tap(button(page, ADD));
+      await tap(button(page, "No, only for now"));
       await says(page, "They go when you close this page.");
       assert.equal(await page.evaluate(() => localStorage.length), 0);
       await tap(button(page, "Keep them on this device"));
