@@ -104,6 +104,8 @@ async function sound({ page, errors, calls }, size) {
 const only = process.env.E2E_ONLY?.split(","); // E2E_ONLY=3,4b node e2e/run.cjs runs only these
 /** A file of your own that gets the same kit as those in more/, for example to take pictures: E2E_ONLY=look E2E_FILE=/tmp/look.cjs */
 const extra = process.env.E2E_FILE;
+/** With E2E_ON=1 the tests go on after one that fails, and name them all. It is a failed run all the same */
+const failed = new Set();
 
 /**
  * One of the numbered browser tests of HANDOVER.md, section 9, or one of ours with a letter: a fresh visitor at each size, side by side.
@@ -123,11 +125,15 @@ async function test(number, text, run, { sizes = SIZES, mode = "ok", how = {}, s
       } catch (e) {
         const lines = [...new Set([...e.stack.matchAll(/(?:run|(\bmore\/\w+))\.cjs:(\d+)/g)].map(([, name, line]) => (name ? `${line} of ${name}` : line)))];
         e.message = `test ${number} at ${size.width} pixels, ${site.name} site, line ${lines.join(" < ")}: ${e.message}`;
-        throw e;
+        if (!process.env.E2E_ON) throw e;
+        console.error("FAILED ", e.message);
+        failed.add(number);
+        process.exitCode = 1;
       }
       await v.context.close();
     }));
   }
+  if (failed.has(number)) return;
   step(`${number}. ${text}${sites.length > 1 ? " (both sites)" : ""}`);
 }
 const BOTH = [PLAIN, FULL];
@@ -150,8 +156,9 @@ const dealt = async (page, before = []) => {
   return page.locator(".card h3").evaluateAll((all) => all.map((h) => h.id));
 };
 /** Where these parts of the page are, to see if something moves. */
-const places = (page, parts = "main *, footer") => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => {
-  const { x, y, width, height } = e.getBoundingClientRect();
+const places = (page, parts = "main *, footer") => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => {
+  // The words of a reason lie in a box of their own size, which a tap changes. The room around them is measured
+  const { x, y, width, height } = (e.matches(".reason > span") ? e.parentElement : e).getBoundingClientRect();
   return { what: `${e.tagName} "${e.textContent.slice(0, 30)}"`, at: [x, y + scrollY, width, height] };
 }), parts);
 /** The same places as before? A text may change, such as "Like" to "Liked". The browser itself is only exact to some thousandths of a pixel. */
@@ -278,10 +285,10 @@ async function otherBuild(page, folder) {
 async function asBuilt(page, address) {
   await page.route("**/songs.json", () => {});
   await page.goto(address);
-  // Only the script gives the search box its keys. Until Apple has answered, nothing else is new.
+  // Only the script gives the search box its keys. Until Apple has answered, nothing else is new, but for the arrows of the shelves: they lie over the page and need its width.
   const [now, built] = await page.evaluate(async () => {
     const file = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html");
-    const parts = (d) => { const app = d.getElementById("app"); app.querySelectorAll(".listen, .cover").forEach((e) => { e.innerHTML = ""; }); return app.innerHTML; };
+    const parts = (d) => { const app = d.getElementById("app"); app.querySelectorAll(".listen, .cover").forEach((e) => { e.innerHTML = ""; }); app.querySelectorAll(".arrows").forEach((e) => e.remove()); return app.innerHTML; };
     return [parts(document), parts(file)];
   });
   assert.equal(now, built, address);
@@ -384,7 +391,7 @@ async function pageTests() {
     const yours = page.locator(".nav").getByRole("link", { name: "Your songs", exact: true });
     for (const address of ["/", songPages.get(TUM_HI_HO), ...PAGES.map(([address]) => address)]) {
       await page.goto(base + address);
-      const parts = await page.locator(".top > :not(h1)").evaluateAll((all) => all.map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom, name: e.className }; }));
+      const parts = await page.locator(".top > :not(h1, .lane)").evaluateAll((all) => all.map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom, name: e.className }; }));
       assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand"] : ["brand", "search"], address);
       for (const a of parts) {
         assert(a.left >= 0 && a.right <= size.width, `${address}: "${a.name}" goes from ${a.left} to ${a.right}`);
@@ -1738,8 +1745,8 @@ async function lookTests() {
       await page.goto(base + songPages.get(id));
       await dealt(page);
       await covered(page);
-      const { clip, length } = await page.evaluate(() => ({ clip: document.querySelector(".card .clip").getBoundingClientRect().bottom, length: document.documentElement.scrollHeight }));
-      assert(clip <= 650, `${name}: the clip button of the next song ends at ${clip} pixels`);
+      const { clip, length } = await page.evaluate(() => ({ clip: document.querySelector(".card .clip").getBoundingClientRect().bottom, length: document.documentElement.scrollHeight - document.querySelector(".nav").offsetHeight })); // the menu lies over the end of the page, and has its room there
+      assert(clip <= (name === "Kesariya" ? 590 : 650), `${name}: the clip button of the next song ends at ${clip} pixels`); // the menu takes the last 60 of the window
       assert(length < 1900, `${name}: the page is ${length} pixels long`);
     }
   }, { sizes: SMALL_PHONE, sites: BOTH });
@@ -1755,7 +1762,7 @@ async function lookTests() {
           const [text, house] = [document.createRange(), e.closest(".wall").getBoundingClientRect()];
           text.selectNodeContents(e);
           const { left, right } = text.getBoundingClientRect();
-          return left < house.left - 1 || right > house.right + 1;
+          return left < right && (left < house.left - 1 || right > house.right + 1);
         });
         return { wall: document.querySelector(".board").offsetHeight, length: document.documentElement.scrollHeight, out: out.map((e) => e.textContent || e.className) };
       });
@@ -1789,9 +1796,12 @@ async function lookTests() {
       const bad = [];
       for (const e of document.querySelectorAll("main :is(a, button), .foot a, .top :is(a, input)")) {
         if (!e.checkVisibility() || (e.closest("main") && e.closest(".card .sign"))) continue; // the front of a house is tested below
-        e.scrollIntoView({ block: "center" });
+        e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
         for (const { left, right, top, bottom } of e.getClientRects()) {
-          for (const [x, y] of [[left + 2, top + 2], [right - 2, top + 2], [left + 2, bottom - 2], [right - 2, bottom - 2], [(left + right) / 2, (top + bottom) / 2]]) {
+          // Up to its round corners: so far inside of them
+          const round = Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, (right - left) / 2, (bottom - top) / 2);
+          const by = Math.max(2, 1.5 + round * 0.3);
+          for (const [x, y] of [[left + by, top + by], [right - by, top + by], [left + by, bottom - by], [right - by, bottom - by], [(left + right) / 2, (top + bottom) / 2]]) {
             const hit = document.elementFromPoint(x, y);
             if (!e.contains(hit)) bad.push(`${e.textContent.trim().slice(0, 30) || e.className}: ${hit?.tagName} ${hit?.className} ${hit?.textContent.trim().slice(0, 30)}`);
           }

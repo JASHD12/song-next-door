@@ -226,15 +226,29 @@ module.exports = async (kit) => {
     await page.locator(".quick a").first().click();
     await shows(page, first);
     const next = await second.innerText();
-    await second.click({ noWaitAfter: true });
+    await second.click();
     await shows(page, next);
     assert.equal(await page.evaluate(() => window.grown), 2);
-    // Not for people who want no movement.
-    await page.emulateMedia({ reducedMotion: "reduce" });
+    // Two taps, the second one in the middle of the movement of the first
     await page.goBack();
     await shows(page, first);
+    const there = page.locator(".nav .yours"); // in the same place on every page
+    const { x, y, width, height } = await there.boundingBox();
+    await page.evaluate(() => {
+      const start = document.startViewTransition?.bind(document);
+      if (start) document.startViewTransition = (change) => { const moving = start(change); void moving.ready.then(() => { window.moves = true; }); return moving; };
+    });
+    await page.locator(".card.large h3 a").evaluate((a) => a.click());
+    await page.waitForFunction(() => window.moves || !document.startViewTransition);
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await shows(page, "Your songs");
+    await page.goBack();
+    await page.goBack();
+    await shows(page, first);
+    // Not for people who want no movement.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.locator(".card.large h3 a").click();
     await page.waitForFunction((was) => document.querySelector("h1").textContent !== was, first);
-    assert.equal(await page.evaluate(() => window.grown), 2);
+    assert.equal(await page.evaluate(() => window.grown), 3);
   });
 };
