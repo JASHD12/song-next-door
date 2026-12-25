@@ -31,7 +31,7 @@ const track = (id) => ({
  */
 async function fakeApple(context, base, mode = "ok") {
   const calls = [];
-  await context.route((url) => url.origin !== base, async (route) => {
+  const answer = async (route) => {
     const url = new URL(route.request().url());
     const known = url.hostname === "itunes.apple.com" || url.hostname.endsWith(".mzstatic.com") || url.hostname.endsWith(".itunes.apple.com");
     calls.push({ url: url.href, known });
@@ -44,7 +44,9 @@ async function fakeApple(context, base, mode = "ok") {
     }
     if (url.hostname.endsWith(".mzstatic.com")) return route.fulfill({ status: 200, headers, contentType: "image/svg+xml", body: COVER });
     return route.fulfill({ status: 200, headers, contentType: "audio/wav", body: silence() });
-  });
+  };
+  // A test may end while a cover is still on its way. Playwright has then let the request go itself, and there is nobody left to answer. Every other fault still counts.
+  await context.route((url) => url.origin !== base, (route) => answer(route).catch((error) => { if (!/already handled|has been closed/.test(error.message)) throw error; }));
   return calls;
 }
 
