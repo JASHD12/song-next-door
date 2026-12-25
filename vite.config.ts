@@ -5,6 +5,8 @@ import { defineConfig, loadEnv } from "vite";
 import { fresh } from "./site/src/videos.ts";
 import { ASK, ASK_MODEL, MODEL_NAMES } from "./site/src/ask/settings.ts";
 import { askFiles } from "./tools/ask-files.ts";
+import { mcpFiles } from "./tools/ask/mcp-files.ts";
+import { A2A, MCP } from "./worker/src/mcp/settings.ts";
 import { appChoices, appFiles } from "./tools/app-files.ts";
 import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
@@ -35,6 +37,8 @@ export default defineConfig(({ mode }) => {
   if (folder && !copy) throw new Error("VITE_FOLDER is only for a copy without our server: set VITE_SERVER=off too.");
   // "Ask for a song" needs our server, and files of its own
   const ask = !copy && (asked("VITE_ASK") ?? ASK) === "on";
+  // The files for other programs: /mcp and /a2a. The server has its own look at the same two lines
+  const programs = !copy && [asked("VITE_MCP") ?? MCP, asked("VITE_A2A") ?? A2A].includes("on");
   // ADDRESS is that of the real site, and the test copy must not speak for it.
   const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy, ask: ask ? (MODEL_NAMES[ASK_MODEL] ?? "") : "" };
   // The lines about the phone app. While somebody tries things out, a variable takes the place of a line: VITE_APP_CLIPS that of APP_CLIPS.
@@ -50,6 +54,6 @@ export default defineConfig(({ mode }) => {
       modulePreload: { polyfill: false },
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices), askFiles(ask, import.meta.dirname)],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices), askFiles(ask, import.meta.dirname), mcpFiles(programs, import.meta.dirname)],
   };
 });

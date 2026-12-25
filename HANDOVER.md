@@ -187,6 +187,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `worker/migrations/0002_wrong_videos.sql`, `0003_language_charts.sql`, `0004_watchman.sql` | The tables of 8.5, of the charts by language (8.3), and of 8.6 | The same. The owner's guide holds all of them as text to paste, so a new table belongs there too |
 | `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
+| `worker/src/mcp/`, `tools/ask/mcp-files.ts`, `worker/migrations/0006_programs.sql` | The doors for other programs, `/mcp` and `/a2a`: `docs/AI.md`, section 10 | Built, switched off |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is the owner's |
 | `HANDOVER-APP.md` | Everything about the phone app | Keep it correct |
 | `app/` | The phone app. `app/README.md` says how to run it, `app/RELEASES.md` and `app/store/` hold the way into the stores | Built, without songs by artists |
@@ -517,7 +518,7 @@ All of it is worked out on the device, and nothing is sent.
 
 ## 8. The server
 
-One Cloudflare Worker (`worker/src/`). Everything outside `/api/` is a plain file and never reaches your code, but for one: `/data/videos.json` goes through `videos.ts`, which answers 410 `{"error":"old"}` when the list is 30 days old. That is one call of the free 100,000 a day for each visitor and hour.
+One Cloudflare Worker (`worker/src/`). Everything outside `/api/` is a plain file and never reaches your code, but for one: `/data/videos.json` goes through `videos.ts`, which answers 410 `{"error":"old"}` when the list is 30 days old. That is one call of the free 100,000 a day for each visitor and hour. `/mcp`, `/a2a` and `/.well-known/agent-card.json` go through it too, for other programs. They are switched off and then answer like any unknown address (`docs/AI.md`, section 10).
 
 ### 8.1 `POST /api/event`
 
@@ -759,6 +760,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 80 to 84 | "Mix songs" and "From song to song" |
 | 85 to 89 | The song finder and "Ten for today" |
 | 90 to 94 | "Copy my songs to another device" |
+| 96 | Switched off, the doors for other programs leave no trace |
 | 110 to 112 | Back, Forward and a reload find the same five (110), a tap on a reason explains it (111), what a skip did (112) |
 | 113 to 116 | Tab leads out of the question about keeping (113), the help for the keys (114), long names (115), "Light" always in sight (116) |
 | 120 to 128 | What two agents stumbled over who tried the site like first-time visitors: ten for today with few likes (120) or chosen singers (121), several songs in one line (122), a search for a kind of song (123), one history (124), songs into a list from the results (125), the small question (126), a newcomer with a shared list (127), a mix over two languages (128) |

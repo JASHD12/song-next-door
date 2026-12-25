@@ -207,3 +207,54 @@ The 100 wishes of the check half, once for each setting. "Right" counts the 74 w
     cd engine && python -m evals.contest vectors ../texts.jsonl evals/contest/vectors.jsonl       # needs sentence-transformers
     npm run ask-contest -- --model gemma --wishes engine/wishes.jsonl --out gemma.jsonl           # pays, up to the limit
     npm run ask-contest -- --model gemma --wishes engine/wishes.jsonl --out gemma.jsonl --replay  # asks nobody
+
+## 10. For other programs: MCP and A2A
+
+Two doors into the same three questions, both read only and **switched off**: `MCP` and `A2A` in `worker/src/mcp/settings.ts`. Off, the addresses answer like any unknown one, and the build is the same byte for byte. **Switch them on last, after the assistant.** They need no model, but the folder `ask/<version>/` and one table of their own.
+
+| Tool | Takes | Gives |
+|---|---|---|
+| `search_songs` | `text` (2 to 100 letters), `most` (1 to 10, else 5) | Songs with `song` (their number), title, singers, film, year, language and our page. The same search as on the page |
+| `next_songs` | `song`, `most` | The next songs, each with its `reason` |
+| `way_between` | `from`, `to` | 4 to 8 songs, each often played with the one before it, or an empty list |
+
+**Switch on.** First the table: Cloudflare, **D1 SQL database**, `song-next-door`, **Console**, paste and press **Execute**. Without it every call gets 503.
+
+```sql
+CREATE TABLE IF NOT EXISTS programs (id INTEGER PRIMARY KEY CHECK (id = 1), day TEXT NOT NULL, calls INTEGER NOT NULL);
+INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0006_programs.sql');
+```
+
+Then set `MCP` and `A2A` to `"on"`, run the checks and push.
+
+**Connect an AI program (MCP).** Give it the address `https://listen.song-nextdoor.workers.dev/mcp`, kind "Streamable HTTP", no login. Many programs read a file like this one:
+
+```json
+{ "mcpServers": { "song-next-door": { "type": "http", "url": "https://listen.song-nextdoor.workers.dev/mcp" } } }
+```
+
+**Connect an agent (A2A).** It finds `/.well-known/agent-card.json` and sends `SendMessage` to `/a2a` with the header `A2A-Version: 1.0`. A text part is a title, a singer or a film, and brings the next songs after the best match. A data part `{"tool": "way_between", "arguments": {"from": 1635014240, "to": 1338741073}}` uses a tool. No model answers. We keep no tasks, so every other method gets the error that the protocol has for it, and `ListTasks` an empty list.
+
+**Versions, read on 25 December 2026.** MCP [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28), the current one: no handshake and no session, each call names its version ([transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), [tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), [versions](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)). Older programs may still begin with `initialize`: 2025-11-25 and 2025-06-18. That is worth its few lines, because the newest official client library also does so unless told otherwise. A2A [1.0](https://a2a-protocol.org/v1.0.0/specification), its fields from [a2a.proto](https://github.com/a2aproject/A2A/blob/main/specification/a2a.proto).
+**No library:** of MCP we need three methods without streams, sessions or login. That is about 100 lines.
+
+**What they may say.** Only our open facts (`ask/<version>/`: `texts.json`, `graph.json`), never those of `songs.json`, where Apple's are: the answers go to language models. So no covers, clips, links to Apple or songs of Apple's charts, and a year only for 2,595 songs. The song's number is the one in the address of our page. The order comes from the engine, as on the page. A reason that the open facts do not prove is left out together with its song. `tools/ask/mcp-files.spec.ts` checks each reason of all songs.
+**Names are data.** The tools and the instructions say that no name is an order. Signs that nobody sees are taken out, and names are cut to 120 letters. What a foreign program does with a name is still up to it.
+**A way can differ from the one on the page.** Here only "often played with" counts, with the 12 closest of each song. Between two of the 2,000 best-known songs a way was missing in 4 of 2,000 tries, between any two in 560 of 3,000.
+
+**Limits.** The same two counters as for taps: 600 calls a minute for an address, shared with the site, and 60 for programs alone. At most 8 KB in and 10 songs out. A call from another website's page is refused (`Origin`). Stored is one line with the day and its number of calls, no address and no word. The log gets only codes such as `file: 404`.
+**The day:** all programs together get about 20,000 calls a day, the card included (`worker/src/mcp/day.ts`). After that they hear 429 and how long it is until 0:00 UTC. One call in 50 is written down and counts for 50. So a full day costs 400 of the 100,000 lines that the database may write, and the count is about 5% wrong. A server looks at it once a minute, so a few calls more can get in. One busy program can use up the day of all the others: 60 a minute need five and a half hours.
+**Weak:** the limits stop honest programs, nobody else. Each call to these addresses starts our server, also one that we turn away and also while the doors are off, and Cloudflare gives [100,000 a day](https://developers.cloudflare.com/workers/platform/limits/) for nothing. `/api/` has always had the same gap. When they are used up, votes, new songs and the assistant stop until 0:00 UTC, and the pages go on. Only a block in front of the server helps. Cloudflare sells or gives such rules for a web address of your own, as far as I know not for `workers.dev` (not checked).
+
+**Time.** The build writes three packed files (`facts.bin` 1.1 MB, `search.bin` 0.9 MB, `ways.bin` 0.5 MB, kept in the server's memory) and 256 small ones, together 5 MB. A call reads at most 4 of them, so 4 of 50 subrequests. Our own work on this machine, in milliseconds of computing, in Node:
+
+| | First call of a new server, middle of 9 | Later, middle | Later, largest |
+|---|---|---|---|
+| Search, 10 songs | 11.3 | 0.4 | 1.9 |
+| Search with 15 words | 16.0 | 0.7 | 5.2 |
+| Next songs, 10 | 2.4 | 0.1 | 0.5 |
+| Way | 2.4 to 6.6 | 0.1 to 0.4 | 1.1 |
+
+In Cloudflare's runtime on this machine, with all of its own work inside: an empty request 3.9, the list of tools 6.4, the three tools 6.4 to 8.3, with the count of the day. **The first calls of a new server can be over 10: searches, and ways too.** One way took 21.0 as the third call of a new start, another 18.2 as the second. Cloudflare [forgives that now and then](https://developers.cloudflare.com/workers/platform/limits/), but only its own numbers will tell: look at "CPU time" after switching it on.
+
+Try it: `VITE_MCP=on npm run build`, `npx wrangler d1 migrations apply DB --local`, then `npx wrangler dev --local --var MCP:on --var A2A:on`. The official clients for MCP (2.6.0 and 1.32.3) and A2A (1.3.0) worked with it on 25 December 2026. They are not in this repo. Not checked: any finished AI program, and anything at Cloudflare itself.

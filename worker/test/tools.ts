@@ -13,7 +13,7 @@ export async function freshTables() {
   reread();
   forget();
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
-  await env.DB.batch(["events", "new_songs", "chart_songs", "wrong_videos", "jobs", "hours", "ask_days", "ask_keys", "ask_plans"].map((table) => env.DB.prepare(`DELETE FROM ${table}`)));
+  await env.DB.batch(["events", "new_songs", "chart_songs", "wrong_videos", "jobs", "hours", "ask_days", "ask_keys", "ask_plans", "programs"].map((table) => env.DB.prepare(`DELETE FROM ${table}`)));
 }
 
 export const call = (path: string, init?: RequestInit, with_: Env = env) =>
