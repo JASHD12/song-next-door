@@ -3,8 +3,6 @@ import path from "node:path";
 import preact from "@preact/preset-vite";
 import { defineConfig, loadEnv } from "vite";
 import { fresh } from "./site/src/videos.ts";
-import { ASK, ASK_MODEL, MODEL_NAMES } from "./site/src/ask/settings.ts";
-import { askFiles } from "./tools/ask-files.ts";
 import { appChoices, appFiles } from "./tools/app-files.ts";
 import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
@@ -33,16 +31,14 @@ export default defineConfig(({ mode }) => {
   const folder = asked("VITE_FOLDER") ?? "";
   const copy = asked("VITE_SERVER") === "off" ? { folder, policy: policyIn(readFileSync(path.join(site, "public/_headers"), "utf8")) } : undefined;
   if (folder && !copy) throw new Error("VITE_FOLDER is only for a copy without our server: set VITE_SERVER=off too.");
-  // "Ask for a song" needs our server, and files of its own
-  const ask = !copy && (asked("VITE_ASK") ?? ASK) === "on";
   // ADDRESS is that of the real site, and the test copy must not speak for it.
-  const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy, ask: ask ? (MODEL_NAMES[ASK_MODEL] ?? "") : "" };
+  const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy };
   // The lines about the phone app. While somebody tries things out, a variable takes the place of a line: VITE_APP_CLIPS that of APP_CLIPS.
   const app = appChoices((name) => asked(`VITE_${name}`) ?? setting(settings, name));
   return {
     root: "site",
     base: `${folder}/`,
-    define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off"), "import.meta.env.VITE_ASK": JSON.stringify(ask ? "on" : "off"), __ASK__: JSON.stringify(ask) },
+    define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off") },
     build: {
       outDir: path.join(import.meta.dirname, mode === "pages" ? "dist-pages" : "dist"),
       emptyOutDir: true,
@@ -50,6 +46,6 @@ export default defineConfig(({ mode }) => {
       modulePreload: { polyfill: false },
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices), askFiles(ask, import.meta.dirname)],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices)],
   };
 });

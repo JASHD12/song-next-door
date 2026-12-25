@@ -5,6 +5,7 @@ import { myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, rowsOf, saved } from "./mine.ts";
 import { MIX_LIKES, mixDay } from "./mixes.ts";
+import { useOnRoot } from "./on-root.ts";
 import type { Page, Shown } from "./page.ts";
 import { Head, Nothing } from "./pieces.tsx";
 import { usePlace } from "./place.ts";
@@ -131,6 +132,7 @@ const SOME = 10;
 
 /** Too few likes, or only songs that are too new for us: songs to like, right here, with a count. ready: there is enough now, and open shows the ten */
 function Few({ page, lib, own, ready, open }: { page: Page; lib: Library; own: Own; ready: boolean; open: () => void }) {
+  useOnRoot("onward");
   const likes = own.mine.likes.length;
   const more = MIX_LIKES - likes;
   // Well-known songs in the languages that the visitor has chosen, or that their likes are in. As they were when the page came, so that nothing moves
