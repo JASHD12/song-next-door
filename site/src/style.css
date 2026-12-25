@@ -568,6 +568,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .songs .lines li { border: 0; }
 .songs :is(.near, .play-all) { grid-column: 1 / -1; }
 .songs .play-all { padding: 0; background: none; }
+.songs .play-all p { color: inherit; }
 .songs > .board > .art { box-shadow: var(--shade); }
 /* A name on a tile is smaller than a letter. */
 .art.script b { font-size: 25cqi; line-height: 1.25; }
