@@ -114,7 +114,12 @@ const GAP = "\u00a0";
 /** Songs of Apple's India chart. Its answer comes late, so its room is kept until then, and where nobody knows the chart it has well-known new songs. */
 function Lately({ page, popular }: { page: Page; popular: Shown[] }) {
   const songs = useMemo(() => page.lately, [page.charted, page.lib]);
-  if (!songs) return <div class="shelf wait" aria-hidden="true"><Shelf id="wait" title={GAP} kind="covers">{popular.map(({ id }) => <li key={id}><span class="art" /><span class="name">{GAP}</span><span class="facts" /><span class="with next" /></li>)}</Shelf></div>;
+  if (!songs) return (
+    <div class="shelf wait" aria-hidden="true">
+      <div class="head"><h2>{GAP}</h2></div>
+      <ul class="row covers">{popular.map(({ id }) => <li key={id}><span class="art" /><span class="name">{GAP}</span><span class="facts" /><span class="with next" /></li>)}</ul>
+    </div>
+  );
   return page.onChart.length
     ? <Covers page={page} id="lately" title={CHART} songs={songs} to={page.link(chartList)} />
     : <Covers page={page} id="lately" title="Hindi songs of the 2020s" songs={songs} to={page.link(bestList("hi", 2020))} />;

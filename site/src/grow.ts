@@ -18,13 +18,16 @@ export function grow(tapped: Element, change: () => void): void {
     to = document.querySelector(".song .cover");
     name(to, "tile");
   });
-  // Whoever taps again does not wait for the end of it.
-  const skip = () => moving.skipTransition();
-  addEventListener("pointerdown", skip);
-  addEventListener("keydown", skip);
+  // Whoever taps again does not wait for the end of it. The browser gives such a tap to the whole page, so it is passed on to what lies under the finger.
+  const over = new AbortController();
+  const { signal } = over;
+  addEventListener("pointerdown", () => moving.skipTransition(), { signal });
+  addEventListener("keydown", () => moving.skipTransition(), { signal });
+  addEventListener("click", ({ target, clientX, clientY }) => {
+    if (target === document.documentElement) document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("a, button, input")?.click();
+  }, { signal });
   moving.finished.catch(() => { /* skipped */ }).finally(() => {
-    removeEventListener("pointerdown", skip);
-    removeEventListener("keydown", skip);
     name(to, "");
+    setTimeout(() => over.abort(), 400); // the click comes after the finger has gone up
   });
 }
