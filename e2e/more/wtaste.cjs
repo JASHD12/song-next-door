@@ -6,8 +6,8 @@ module.exports = async (kit) => {
   const [ONE, TWO, THREE] = ["Which languages do you like to hear?", "Whose voices do you love?", "Sid Sriram and Shreya Ghoshal"];
   const button = (page, name) => page.getByRole("button", { name, exact: true });
   const language = (page, name) => page.locator(".choose button").filter({ hasText: name });
-  const singer = (page, name) => page.locator(".taste .house").filter({ has: page.getByText(name, { exact: true }) });
-  const chosen = (page) => page.locator('.taste [aria-pressed="true"]').evaluateAll((all) => all.map((b) => (b.querySelector(".sign") ?? b.lastElementChild).textContent));
+  const singer = (page, name) => page.locator(".taste .face").filter({ has: page.getByText(name, { exact: true }) });
+  const chosen = (page) => page.locator('.taste [aria-pressed="true"]').evaluateAll((all) => all.map((b) => (b.querySelector(".name") ?? b.lastElementChild).textContent));
   const status = (page) => page.locator(".onward [role=status]");
   const record = (page) => page.evaluate(() => localStorage.getItem("song-next-door"));
   const songs = (page) => page.locator(".liking > li");
@@ -67,11 +67,11 @@ module.exports = async (kit) => {
 
     await shows(page, TWO);
     assert.equal(await page.evaluate(() => scrollY), 0);
-    assert.equal(await page.locator(".taste .house").count(), 24);
-    const names = await page.locator(".taste .house .sign").allInnerTexts();
-    const street = await places(page, ".board, .houses li");
+    assert.equal(await page.locator(".taste .face").count(), 24);
+    const names = await page.locator(".taste .face .name").allInnerTexts();
+    const street = await places(page, ".board, .voices li");
     await tap(singer(page, names[2]));
-    unmoved(street, await places(page, ".board, .houses li"));
+    unmoved(street, await places(page, ".board, .voices li"));
     await fine(v, "singers, light");
     await page.emulateMedia({ colorScheme: "dark" });
     await fine(v, "singers, dark");
@@ -81,12 +81,12 @@ module.exports = async (kit) => {
 
     // 24 more below, the first ones stay, and the reading position goes on with the first new one
     await tap(button(page, "Show others"));
-    await page.waitForFunction(() => document.querySelectorAll(".taste .house").length === 48);
-    assert.deepEqual((await page.locator(".taste .house .sign").allInnerTexts()).slice(0, 24), names);
-    assert.equal(await page.evaluate(() => [...document.querySelectorAll(".taste .house")].indexOf(document.activeElement)), 24);
+    await page.waitForFunction(() => document.querySelectorAll(".taste .face").length === 48);
+    assert.deepEqual((await page.locator(".taste .face .name").allInnerTexts()).slice(0, 24), names);
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll(".taste .face")].indexOf(document.activeElement)), 24);
 
     // Five at the most
-    for (const i of [0, 1, 2, 3, 4, 5]) await tap(page.locator(".taste .house").nth(i));
+    for (const i of [0, 1, 2, 3, 4, 5]) await tap(page.locator(".taste .face").nth(i));
     assert.deepEqual(await chosen(page), names.slice(0, 5));
     assert.equal(await status(page).innerText(), "Five is the most");
     for (const name of names.slice(0, 5)) await tap(singer(page, name));
@@ -230,7 +230,7 @@ module.exports = async (kit) => {
     // Without any answer
     await tap(button(page, "Skip"));
     await shows(page, TWO);
-    assert.equal(await page.locator(".taste .house").count(), 24);
+    assert.equal(await page.locator(".taste .face").count(), 24);
     await tap(button(page, "Skip"));
     await shows(page, "Well-known songs");
     assert.equal((await mixed(page)).length, 30);
@@ -265,7 +265,7 @@ module.exports = async (kit) => {
     await tap(button(page, "Play all"));
     await tap(button(page, "Play, and keep going"));
     await page.waitForFunction(() => window.played?.length === 1);
-    await page.locator(".liking .number.now").waitFor();
+    await page.locator(".liking .art.now").waitFor();
     // While the dock is open the way on stands at the end of the page, not over the player
     await page.goBack();
     await shows(page, TWO);
@@ -277,7 +277,7 @@ module.exports = async (kit) => {
     await page.evaluate(() => localStorage.setItem("song-next-door", JSON.stringify({ may: "yes" })));
     await page.goto(`${base}/?my=taste`);
     await answer(page, tap);
-    await tap(page.locator('header a[href="/?my=songs"]'));
+    await tap(page.locator('.nav a[href="/?my=songs"]'));
     await tap(button(page, "Delete everything on this device"));
     await tap(button(page, "Delete everything"));
     await page.getByText("deleted from this device").waitFor();

@@ -36,7 +36,7 @@ module.exports = async (kit) => {
       assert.equal(await title(page).innerText(), name);
       assert.equal(await page.title(), `${name} | Song Next Door`);
       if (!count) {
-        assert.equal(await page.locator(".houses:not(.pair) a").count() >= 6, true, "no songs to begin with");
+        assert.equal(await page.locator(".begin a").count() >= 6, true, "no songs to begin with");
         assert.equal(await page.getByRole("heading", { name: "Your songs" }).count(), 0);
         await fine(v, `${what}, empty`);
         continue;
@@ -171,7 +171,7 @@ module.exports = async (kit) => {
     const likes = kept(30);
     const before = { likes, lately: kept(40).slice(20), lists: [{ id: 7, name: "Monsoon <i>evenings</i>", made: NOON, songs: likes.slice(3, 9) }, { id: 12, name: "Empty", made: NOON + 1, songs: [] }] };
     await visit(page, base, { ...before, agreed: 1 }, "/?my=songs");
-    const texts = () => page.locator(".house").evaluateAll((all) => all.map((a) => a.textContent.trim()));
+    const texts = () => page.locator(".thing").evaluateAll((all) => all.map((a) => a.textContent.trim()));
     const houses = await texts();
     assert.match(houses[0], /^Liked songs 30 songs/);
     assert.match(houses[1], /^Lately opened 20 songs/);
@@ -267,7 +267,7 @@ module.exports = async (kit) => {
     assert.match(await here(page), /^\/\?my=list-\d+$/);
     await page.goBack();
     await shows(page, "Your songs");
-    await page.locator(".house", { hasText: "Rain" }).waitFor();
+    await page.locator(".thing", { hasText: "Rain" }).waitFor();
     assert.equal((await record(page)).lists[0].name, "Rain");
     await page.getByLabel("Name of a new list").fill("Rain");
     await page.keyboard.press("Enter");
