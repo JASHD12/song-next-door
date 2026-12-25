@@ -8,6 +8,7 @@ closed here.
 from __future__ import annotations
 
 import pickle
+import subprocess
 from collections.abc import Callable
 
 import numpy as np
@@ -15,7 +16,7 @@ import numpy as np
 from nextsong import world_gate
 from nextsong.trial import per_listener, spread
 
-from .. import data, limits, world_pages
+from .. import data, limits, track, world_pages
 from . import Experiment, Known, Outcome, Room
 
 ENGINE, OLD, POPULAR, ARTIST = "engine", "engine before the rule", "most played", "same artist"
@@ -43,9 +44,27 @@ def numbers(exam: world_gate.Exam) -> tuple[dict, Callable[[str, str], np.ndarra
     return out, lambda a, b: of(a) - of(b)
 
 
+def site_songs(version: str) -> str:
+    """The song list of a version of the site. The repo keeps only the last two, git has the others."""
+    path = f"site/public/data/{version}/songs.json"
+    if (data.HOME / path).exists():
+        return str(data.HOME / path)
+
+    def git(*words: str) -> bytes:
+        return subprocess.run(["git", "-C", str(data.HOME), *words], capture_output=True, check=True).stdout
+
+    last = git("log", "--all", "--diff-filter=ACMRT", "--format=%H", "-1", "--", path).decode().strip()
+    if not last:
+        raise data.Wrong(f"neither the repo nor its history has {path}")
+    kept = track.folder() / f"songs-{version}.json"
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    kept.write_bytes(git("show", f"{last}:{path}"))
+    return str(kept)
+
+
 def run(room: Room) -> Outcome:
     s = room.settings
-    body = str(data.HOME / "site/public/data" / s["site"] / "songs.json")
+    body = site_songs(s["site"])
     pages = world_pages.all_before("world", body, s["songs"])
     room.log("the five pages without foreign songs are made")
     heard = room.load()

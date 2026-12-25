@@ -1,10 +1,14 @@
+import shutil
+import subprocess
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from lab import experiments, gates, looks, models, runner, track
-from lab.experiments import Experiment, Known, Outcome
+from lab.data import Wrong
+from lab.experiments import Experiment, Known, Outcome, world
 
 
 def quiet(_):
@@ -33,6 +37,18 @@ def test_the_real_experiment_runs_from_start_to_end_on_made_up_data(lab):
     rows = track.runs()
     assert len(rows) == 2 and all("done" in r and "engine over same artist" in r for r in rows)
     assert (lab / "runs/mlflow.db").exists() and len(list((lab / "runs/files").rglob("world-tune.json"))) == 2
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="the image has no git")
+def test_an_old_song_list_comes_from_git(lab):
+    file = lab / "site/public/data/small/songs.json"
+    text = file.read_bytes()
+    assert world.site_songs("small") == str(file)
+    for words in (("init", "-q"), ("add", "site"), ("commit", "-q", "-m", "x"), ("rm", "-q", "-r", "site"), ("commit", "-q", "-m", "y")):
+        subprocess.run(["git", "-C", str(lab), "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "commit.gpgsign=false", *words], check=True)
+    assert not file.exists() and Path(world.site_songs("small")).read_bytes() == text
+    with pytest.raises(Wrong):
+        world.site_songs("never")
 
 
 def test_the_way_to_the_check_months(lab):
