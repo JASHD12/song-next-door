@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { myPage } from "./address.ts";
 import { ALONG, fitting, type Load, LONGEST_LINK, type Things, unpack } from "./along.ts";
-import { cameWith, dropCode, isLost } from "./came.ts";
+import { came } from "./came.ts";
 import { fileOf, restore, saveCopy } from "./copy.ts";
 import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
@@ -36,7 +36,7 @@ function inside({ likes, lately, seen = [], lists, usual }: Things): string {
 export function Along(all: All) {
   usePlace(all.page);
   // Somebody may open the next link while this page is there. page.view is a new one each time.
-  const [code, lost] = useMemo(() => [cameWith(), isLost()] as const, [all.page.view]);
+  const [code, lost] = useMemo(() => [came.code, Object(history.state).came === true] as const, [all.page.view]);
   return code ? <Coming key={code} {...all} code={code} /> : lost ? <Lost page={all.page} /> : <Going {...all} />;
 }
 
@@ -145,6 +145,13 @@ function Coming({ code, ...all }: All & { code: string }) {
   );
 }
 
+/** The visitor has decided: from now on this step is like any other. */
+function dropCode(): void {
+  came.code = "";
+  const { came: _, ...step } = Object(history.state);
+  history.replaceState(step, "");
+}
+
 const nameless = ({ id, at }: Pick<Saved, "id" | "at">): Saved => ({ id, at, title: "", singer: "" });
 
 /** The songs of the link with their names. gone: so many of them we do not have */
@@ -181,8 +188,8 @@ function What({ page, lib, own, load }: All & { load: Load }) {
   const { things, gone } = useMemo(() => named(page, lib, own, load), [page.charted]);
   const ready = !gone || (page.indian && charted) || waited;
   const text = useMemo(() => fileOf({ mine: things }), [things]);
-  const came = useMemo(() => tried(own.mine, text), [own.mine, text]);
-  const news = came ? listed([came.songs > 0 && many(came.songs, "song"), came.lists > 0 && many(came.lists, "list"), came.usual && "your music app"]) : "";
+  const more = useMemo(() => tried(own.mine, text), [own.mine, text]);
+  const news = more ? listed([more.songs > 0 && many(more.songs, "song"), more.lists > 0 && many(more.lists, "list"), more.usual && "your music app"]) : "";
   const [done, setDone] = useState("");
   // The page is another one then: up to its title, and the reading position with it
   useLayoutEffect(() => { if (done) page.top(); }, [done]);
@@ -226,6 +233,7 @@ function What({ page, lib, own, load }: All & { load: Load }) {
             {news && <button type="button" class="button" onClick={() => { dropCode(); page.instead("/"); }}>No, thank you</button>}
           </div>
           {news && <p>Add them only if the link is your own. They come into this browser, so open the link in the one that you use every day.</p>}
+          <p>We have taken the songs out of the address. But some browsers, Chrome for one, still keep the whole link in their list of visited pages. If others use this device, delete it there.</p>
         </div>
       )}
     </section>

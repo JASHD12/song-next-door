@@ -35,7 +35,8 @@ module.exports = async (kit) => {
     const { id, name, singer } = songAt((from + i * 37) % 14_000);
     return { id, title: name, singer, at: now - i * DAY / 5 };
   });
-  const RECORD = { likes: kept(30), lately: kept(10, 500), seen: kept(12, 505), usual: "YouTube Music", lists: [{ id: 77, name: NAME, made: 1, songs: kept(8, 9) }, { id: 78, name: "Road", made: 1, songs: kept(3, 2) }] };
+  /** None of the songs that the start page shows to everybody, and for whose covers it asks Apple */
+  const RECORD = { likes: kept(30, 3001), lately: kept(10, 500), seen: kept(12, 505), usual: "YouTube Music", lists: [{ id: 77, name: NAME, made: 1, songs: kept(8, 9) }, { id: 78, name: "Road", made: 1, songs: kept(3, 2) }] };
   const ids = (songs) => songs.map(({ id }) => id);
   /** What a visitor has kept, once: a reload finds what the page has written since. Copied text stays in window.copied. */
   const seed = (page, record) => page.addInitScript(([key, text]) => {
@@ -105,6 +106,7 @@ module.exports = async (kit) => {
         assert.equal(await other.evaluate(() => location.href), `${server.base}/?my=along`);
         assert.equal(await other.locator("h1 b, .notice b").count(), 0, "a name is text, never a part of the page");
         await other.getByText(NAME).first().waitFor();
+        await says(other, "still keep the whole link in their list of visited pages");
         await looks({ page: other, size }, "what comes");
         assert.equal(await other.evaluate(() => localStorage.length), 0, "something was stored before a yes");
         await tap(button(other, ADD));
@@ -132,7 +134,8 @@ module.exports = async (kit) => {
         const session = await context.newCDPSession(other);
         const { entries } = await session.send("Page.getNavigationHistory");
         assert(entries.length > 1);
-        assert(!JSON.stringify(entries).includes(code.slice(0, 40)), "the browser's history still has the code");
+        // (What somebody typed or pasted there, Chrome remembers beside it until the tab is closed. The page itself says that Chrome keeps the link.)
+        assert(!entries.some(({ url }) => url.includes(code.slice(0, 40))), "a step of the browser's history still has the code");
       }, server.base);
       await sound(first, size);
     } finally {
@@ -143,7 +146,7 @@ module.exports = async (kit) => {
 
   await test(91, "what is on the second device stays, a second time adds nothing, a no and a reload add nothing", async (v) => {
     const link = await linkOf(v);
-    const mine = { likes: kept(5, 4).map((song) => ({ ...song, at: song.at - 400 * DAY })), lists: [{ id: 77, name: "Named anew", made: 1, songs: kept(1, 9) }] };
+    const mine = { likes: kept(5, 9000).map((song) => ({ ...song, at: song.at - 400 * DAY })), lists: [{ id: 77, name: "Named anew", made: 1, songs: kept(1, 9) }] };
     await second(v, mine, async ({ page, tap }) => {
       await page.goto(link);
       await button(page, ADD).waitFor();
@@ -153,7 +156,8 @@ module.exports = async (kit) => {
       await page.goto(v.base);
       await page.goto(link);
       await tap(button(page, "No, thank you"));
-      await ready(page);
+      await page.waitForURL(`${v.base}/`);
+      await page.locator("h1", { hasText: "Songs from" }).waitFor({ state: "detached" });
       assert.equal(await here(page), "/");
       assert.deepEqual(ids((await stored(page)).likes), ids(mine.likes));
       // The next link is opened where the page is already there: only what stands behind the # is new.
