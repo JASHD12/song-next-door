@@ -7,7 +7,7 @@ import { SERVER } from "./settings.ts";
 import type { ChartSong, NextFile, SongFile } from "./types.ts";
 import { fresh, type VideoFile } from "./videos.ts";
 
-const SHELVES = 256; // the next lists are spread over this many files
+export const SHELVES = 256; // the next lists are spread over this many files
 
 /** Lets the page answer taps in between. */
 const rest = () => new Promise<void>((done) => setTimeout(done));
