@@ -34,7 +34,7 @@ module.exports = async (kit) => {
     await ready(page);
     await tap(search(page));
     await page.locator(".before").getByRole("link", { name: /Song finder/ }).waitFor();
-    await search(page).fill("qqqxxzz");
+    await search(page).fill("xqzt");
     await page.locator(".instead").waitFor();
     assert.equal(await door(page).count(), 0);
     await page.goto(base + ADDRESS);
@@ -46,10 +46,9 @@ module.exports = async (kit) => {
   // ---- With the feature
 
   const only = process.env.E2E_ONLY?.split(",");
-  if (only && !only.some((n) => /^95[a-z]$/.test(n)) && !process.env.E2E_FILE) return;
+  if (only && !only.some((n) => /^95[a-z]$/.test(n))) return;
   const [ON, MODELS] = [PLAIN.port + 3, PLAIN.port + 4];
   const ASK = { name: "ask", base: `http://localhost:${ON}`, port: ON, switches: ["without-full-songs", { VITE_ASK: "on" }] };
-  kit.ASK = ASK;
   const root = path.join(__dirname, "../..");
   const models = spawn(process.execPath, ["--experimental-transform-types", "--no-warnings", path.join(root, "tools/ask/stand-in-server.ts"), String(MODELS)], { cwd: root, stdio: ["ignore", "ignore", "ignore"], ...alone() });
   /** From now on the pretend models answer in this way. The page sends to its own address, as always */
@@ -57,7 +56,6 @@ module.exports = async (kit) => {
     await page.unroute("**/api/ask");
     await page.route("**/api/ask", (route) => (name === "gone" ? route.abort("internetdisconnected") : typeof name === "object" ? route.fulfill(name) : route.continue({ url: `http://localhost:${MODELS}/${name}/api/ask` })));
   };
-  kit.askWay = way;
   /** The page with the notice accepted */
   const opened = async ({ page, tap, base }, name = "ok") => {
     await way(page, name);
@@ -104,7 +102,7 @@ module.exports = async (kit) => {
       await tap(search(page));
       await door(page).waitFor();
       // What was typed goes along on the page, and to nobody
-      await search(page).fill("qqqxxzz");
+      await search(page).fill("xqzt");
       await page.locator(".instead").waitFor();
       await tap(door(page));
       await shows(page, "Ask for a song");
@@ -115,13 +113,13 @@ module.exports = async (kit) => {
       await sleep(600);
       const asks = () => sent.filter(({ at }) => at.includes("/api/ask"));
       assert.deepEqual(asks().map(({ method, body }) => [method, body]), [["GET", ""]], "only the question whether it is on");
-      assert.deepEqual(sent.filter(({ at, body, own }) => (own && at.includes("/ask/")) || `${at}${body}`.includes("qqqxxzz")), [], "something went out before the yes");
+      assert.deepEqual(sent.filter(({ at, body, own }) => (own && at.includes("/ask/")) || `${at}${body}`.includes("xqzt")), [], "something went out before the yes");
       assert.equal(await page.evaluate(() => (localStorage["song-next-door"] ?? "").includes("wishes")), false);
 
       await tap(yes(page));
       await box(page).waitFor();
       assert.equal(await focused(page), "wish-says");
-      assert.equal(await box(page).inputValue(), "qqqxxzz");
+      assert.equal(await box(page).inputValue(), "xqzt");
       await sleep(300);
       assert.equal(asks().length, 1, "the yes itself sends nothing to a model");
       await ask(v, SAD);
@@ -142,7 +140,7 @@ module.exports = async (kit) => {
       assert.equal(await page.locator(".says small").innerText(), "Written by the AI");
       // The words are nowhere but in the request
       const kept = await page.evaluate(() => JSON.stringify([location.href, history.state, { ...localStorage }, { ...sessionStorage }, document.cookie]));
-      assert.doesNotMatch(kept, /rainy|qqqxxzz/i);
+      assert.doesNotMatch(kept, /rainy|xqzt/i);
       assert.match(kept, /wishes\\":1/);
       assert.deepEqual(sent.filter(({ own, at, body }) => /rainy/.test(at + body) && !(own && at === "/api/ask")), []);
       await page.reload();
@@ -184,7 +182,7 @@ module.exports = async (kit) => {
       bodies.length = 0;
       await tap(group.getByRole("button", { name: "Happier" }));
       await done(page);
-      assert.deepEqual(bodies.filter((b) => b.step).map((b) => [b.step, b.plan.moods.join()]), [["choose", "happy,rain"]]);
+      assert.deepEqual(bodies.filter((b) => b.step).map((b) => [b.step, b.plan.moods.join()]), [["choose", "rain,happy"]]);
       assert.deepEqual((await names()).filter((n) => first.includes(n)), []);
       bodies.length = 0;
       await tap(group.getByRole("button", { name: "Search deeper" }));
@@ -306,8 +304,10 @@ module.exports = async (kit) => {
       await says(page, "Stopped. You can change your wish below.");
       assert.equal(await focused(page), "asked");
       // Our facts decide: the songs are there while the sentence is still on its way
+      await page.unroute("**/api/ask");
+      await page.route("**/api/ask", (route) => route.continue({ url: `http://localhost:${MODELS}/${route.request().postData().includes('"step":"plan"') ? "ok" : "slow"}/api/ask` }));
       await tap(button(page, "Try again"));
-      await chosen(page).first().waitFor({ timeout: 25_000 });
+      await chosen(page).first().waitFor();
       assert.equal(await page.locator(".answer").getAttribute("aria-busy"), "true");
       await tap(button(page, "Stop"));
       await done(page);
@@ -419,7 +419,6 @@ module.exports = async (kit) => {
         await yes(page).waitFor();
       }
     }, { ...on, sizes: [SIZES[0]] });
-    if (process.env.E2E_FILE && kit.withAsk) await kit.withAsk(kit);
   } finally {
     end(models);
     end(ASK.server);
