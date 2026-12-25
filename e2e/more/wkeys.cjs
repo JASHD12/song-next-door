@@ -311,6 +311,7 @@ module.exports = async (kit) => {
     await agree(page, tap);
     await page.waitForFunction(() => window.played?.length);
     const free = async (what) => {
+      await page.keyboard.press("Tab"); // somebody who uses the keys: for them a row that scrolls sideways shows all of a tile
       const hidden = await page.evaluate(() => {
         const out = [];
         for (const e of document.querySelectorAll("main :is(a, button, input), .foot :is(a, button)")) {

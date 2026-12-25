@@ -11,6 +11,8 @@ if (root && ready) {
   const page = new Page(JSON.parse(ready.textContent ?? ""));
   history.scrollRestoration = "manual"; // the page itself knows where to look after Back
   addEventListener("popstate", () => page.step());
+  // A browser takes a tile at the edge of a row for seen when a little of it is. With the keys all of it comes into sight.
+  addEventListener("focusin", ({ target }) => { if (target instanceof Element && target.matches("main li :focus-visible")) target.scrollIntoView({ block: "nearest", inline: "nearest" }); });
   hydrate(<App page={page} />, root);
   void page.load();
   const what = asked(standing()); // the file of the visitor's own pages comes side by side with the songs

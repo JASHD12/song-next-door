@@ -166,7 +166,7 @@ module.exports = async (kit) => {
     else {
       assert.equal(await line(page), "Go on with Tum Hi Ho");
       assert.equal(await going(page).locator("button").count(), 1);
-      assert.doesNotMatch(await page.locator("main").innerText(), /play|queue|youtube/i);
+      assert.doesNotMatch((await page.locator("main").innerText()).replaceAll("Often played with", ""), /play|queue|youtube/i); // but for the reason in "See how it works"
     }
     await page.goto(`${base}/?my=songs`);
     await tap(page.getByRole("button", { name: "Delete everything on this device" }));
