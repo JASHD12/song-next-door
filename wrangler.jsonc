@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "song-next-door",
+  "name": "listen", // the first part of the address: listen.song-nextdoor.workers.dev. The same name as the project at Cloudflare
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
   // Everything except /api/ is a plain file: free and unlimited. Only /api/ runs code, and the list of videos, which may not be given out after 30 days.

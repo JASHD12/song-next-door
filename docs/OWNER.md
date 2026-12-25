@@ -69,12 +69,12 @@ CREATE INDEX wrong_videos_at ON wrong_videos (at);
 INSERT INTO d1_migrations (name) VALUES ('0001_start.sql'), ('0002_wrong_videos.sql'), ('0003_language_charts.sql');
 ```
 
-4. Give the agent the **database ID** and the name from step 2. Neither is secret. The agent puts the ID into `wrangler.jsonc` and `https://song-next-door.<name>.workers.dev` into `ADDRESS` in `site/src/settings.ts`, runs all tests and pushes to GitHub.
+4. Give the agent the **database ID** and the name from step 2. Neither is secret. The agent puts the ID into `wrangler.jsonc` and `https://listen.<name>.workers.dev` into `ADDRESS` in `site/src/settings.ts`, runs all tests and pushes to GitHub.
 5. **Without full songs.** Open **Workers & Pages**, **Create application**, **GitHub**, and choose only this repo. Fill in:
 
 | Field | Value |
 |---|---|
-| Worker name | `song-next-door` |
+| Worker name | `listen`, the same as `name` in `wrangler.jsonc` |
 | Build command | `npm run launch-check && npm run build` |
 | Deploy command | `npx wrangler deploy` |
 
