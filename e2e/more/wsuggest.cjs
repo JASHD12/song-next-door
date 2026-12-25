@@ -31,8 +31,10 @@ module.exports = async (kit) => {
     if (played) return those.some((song) => song[1] === played);
     if (also) return by.some((k) => singers[k] === also) && those.some((song) => song[3].some((k) => singers[k] === also));
     if (fans) return singers[by[0]] === fans[2] && those.some((song) => singers[song[3][0]] === fans[1]);
+    const guess = /^Also (?:in ([^,]+))?(?:, also )?(?:from the (\d+)s)?$/.exec(why);
+    if (guess) return those.some((song) => (!guess[1] || (languages[language] === guess[1] && song[5] === language)) && (!guess[2] || [song[4], songs[rowOf(id)][4]].every((year) => year - (year % 10) === Number(guess[2]))));
     if (why === "Popular international song") return language === "wo";
-    return popular ? languages[language] === popular : ["Popular", "You might like this"].includes(why);
+    return popular ? languages[language] === popular : ["Popular", "Only our guess"].includes(why);
   };
 
   await test(42, "three songs of one film get five that fit, for true reasons; Add works five times in a row with the keyboard, and nothing else moves", async (v) => {

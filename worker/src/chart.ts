@@ -1,6 +1,4 @@
 // Songs of Apple's charts for India: GET /api/new and the jobs that read them. Sections 8.2 and 8.3 of HANDOVER.md.
-import { noTable } from "./ask/budget.ts";
-import { cleanUp } from "./ask/kept.ts";
 import type { Env } from "./env.ts";
 import { json } from "./reply.ts";
 import { countHours, note } from "./status.ts";
@@ -195,8 +193,6 @@ export async function daily(env: Env, now = Date.now(), get: Fetch = (address, i
     env.DB.prepare("DELETE FROM events WHERE at < ?").bind(now - KEEP_TAPS),
     env.DB.prepare("DELETE FROM wrong_videos WHERE at < ?").bind(now - KEEP_VIDEOS),
   ]);
-  // Apart from the others: the tables of "Ask for a song" may not be there yet
-  await env.DB.batch(cleanUp(env, now)).catch((error) => { if (!noTable(error)) console.error("ask: not cleaned:", reason(error)); });
   await note(env, TOP, now, trouble, cleaned.reduce((sum, { meta }) => sum + meta.rows_written, wrote));
   reread();
 }

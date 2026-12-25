@@ -10,7 +10,7 @@ env:
   CLOUDFLARE_CF_FETCH_ENABLED: "false"
 jobs:
   browser:
-    name: Browser tests 95,95b,95c,95d,95e,95f,95g,95h,95i,95j,3d,4,7,18,19,23,26,28,29,47,47b,53,53c,53e,53f,57
+    name: Browser tests 2,2c,2d,3d,4,7,9,11,11b,13,15,16,17,18,18c,19,21,21b,23,24,26,28,29,32,46,46b,46c,46d
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -31,5 +31,5 @@ jobs:
       - shell: bash
         run: |
           echo "TRIAL BEGINS"
-          code=0; E2E_ONLY=95,95b,95c,95d,95e,95f,95g,95h,95i,95j,3d,4,7,18,19,23,26,28,29,47,47b,53,53c,53e,53f,57 node e2e/run.cjs 2>&1 || code=$?
+          code=0; E2E_ONLY=2,2c,2d,3d,4,7,9,11,11b,13,15,16,17,18,18c,19,21,21b,23,24,26,28,29,32,46,46b,46c,46d node e2e/run.cjs 2>&1 || code=$?
           echo "TRIAL ENDS: $code"

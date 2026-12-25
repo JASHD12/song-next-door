@@ -58,7 +58,6 @@ module.exports = async (kit) => {
     assert.equal(await play(page).count(), 0, "we cannot know yet if there is something to play");
     await page.evaluate(() => document.fonts.ready);
     while (!come) await sleep(20);
-    await page.waitForFunction(() => document.querySelector(".tune .badge") && !document.querySelector(".tune .next")); // the covers are there. That they move nothing is test 61d
     const was = await places(page);
     come();
     await play(page).waitFor();

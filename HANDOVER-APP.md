@@ -1,6 +1,6 @@
 # Song Next Door: handover for the phone app
 
-Prepared 24 December 2026, for Android first and iPhone second. **Decided by the owner on 25 December 2026: Android only, in India only. No iPhone app in the store for now (HANDOVER.md, section 3).** Read `HANDOVER.md` before this file. It has the rules, the data shapes and the recommender, and this file does not repeat them. About the app, this file decides. About the website, `HANDOVER.md` decides.
+Prepared 24 December 2026, for Android first and iPhone second. Read `HANDOVER.md` before this file. It has the rules, the data shapes and the recommender, and this file does not repeat them. About the app, this file decides. About the website, `HANDOVER.md` decides.
 
 **Status.** The app is built: steps 1 to 5 of section 12, step 6 up to the reading of the catalogue, and the parts of step 7 that need no account. About 770 tests run on a pretend phone, in Node. On 24 December 2026 an installable file for Android was built and driven through all pages in two emulators, Android 7 and Android 16 (`docs/NOTES.md`). **It has never run on a real phone, nor on anything of Apple's.** Nothing is in a store. In builds for the stores, clips and the player are off. **Next: this file on a cheap Android phone** (`app/README.md` says how it is made) (tests 6, 18, 33, 34, 43 in section 13), then the owner's list in `app/store/release.md`. Step 6 waits for a lawyer.
 
