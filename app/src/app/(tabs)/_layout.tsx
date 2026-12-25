@@ -14,8 +14,8 @@ export default function TabsLayout() {
   const theme = useTheme();
   const { bottom } = useSafeAreaInsets();
   const { fontScale, width } = useWindowDimensions();
-  /** How much its words may grow: "Your songs", 66 wide, has to fit into a third of the bar */
-  const largest = Math.min(2, (width / 3 - 6) / 66);
+  /** How much its words may grow: "Your songs", 66 wide, has to fit into a third of the bar, which has edges */
+  const largest = Math.min(2, (width / 3 - 16) / 66);
   const tab = (title: string, icon: IconName) => ({
     title,
     tabBarAccessibilityLabel: title,
