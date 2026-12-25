@@ -3,6 +3,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { usualLink } from "./apps.ts";
+import { langOf, SongArt } from "./art.tsx";
 import { placed } from "./folder.ts";
 import type { Listening } from "./listening.ts";
 import type { Page, Shown } from "./page.ts";
@@ -44,7 +45,7 @@ export function Later({ listening, row, described }: { listening: Listening; row
   // The buttons go when the song begins, and the words when it is over.
   useKept(box, () => box.current?.querySelector<HTMLElement>("button, p")?.focus());
   if (listening.asks || !listening.videoOf(row)) return null;
-  if (row === listening.row) return <div class="now" ref={box}><p tabIndex={-1}>{TROUBLE[listening.news] ? "In the player" : "Playing now"}</p></div>;
+  if (row === listening.row) return <div class="now" ref={box}><p tabIndex={-1}><Sound /> {nowOf(listening)}</p></div>;
   const at = coming(listening.queue).filter((e) => e.own).findIndex((e) => e.row === row);
   // Off, but still in reach: a button that vanished would take the reading position with it.
   const button = (done: boolean, before: string, after: string, words: string, tap: () => void) => (
@@ -58,6 +59,11 @@ export function Later({ listening, row, described }: { listening: Listening; row
     </div>
   );
 }
+
+/** The mark of the song in the dock */
+export const Sound = () => <svg class="sound" viewBox="0 0 24 24" width={20} height={20} aria-hidden="true"><path d="M5 10v9M12 4v15M19 8v11" /></svg>;
+/** How the song in the dock stands, for the places that name it */
+export const nowOf = ({ news }: Listening): string => (TROUBLE[news] ? "In the player" : "Playing now");
 
 /** What to say when no song plays. */
 const TROUBLE: Partial<Record<Listening["news"], string>> = {
@@ -77,6 +83,20 @@ function placeOf({ songs, at }: Queue): string {
   const places = list ? songs.flatMap((e, i) => (e.from === list ? [i] : [])) : [];
   return places.length > 1 ? `${places.indexOf(at) + 1} of ${places.length}` : "";
 }
+
+/** The signs of the dock's buttons. Each has its word below it */
+const SIGNS = {
+  Back: "M19 5v14L8 12zM5 5v14",
+  Next: "M5 5v14l11-7zM19 5v14",
+  "Up next": "M4 6h16M4 12h9M4 18h9M17 12v7l4-3.500z",
+  More: "M5 12h.01M12 12h.01M19 12h.01",
+  Smaller: "M20 4l-6 6m0-5v5h5M4 20l6-6m0 5v-5H5",
+  Larger: "M14 10l6-6m-5 0h5v5M10 14l-6 6m5 0H4v-5",
+  Close: "M6 6l12 12M18 6 6 18",
+};
+const Key = ({ word, ...how }: { word: keyof typeof SIGNS; onClick: () => void; "aria-expanded"?: boolean; "aria-haspopup"?: "dialog" }) => (
+  <button type="button" {...how}><svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true"><path d={SIGNS[word]} /></svg><span>{word}</span></button>
+);
 
 /** Follows a media query. */
 function useMedia(query: string): boolean {
@@ -102,13 +122,16 @@ export function Dock({ page, listening, song }: { page: Page; listening: Listeni
   useLayoutEffect(() => {
     const dock = box.current;
     if (!dock) return;
-    const { style } = document.documentElement;
+    const { classList, style } = document.documentElement;
+    // The style sheet goes by this class. With :root:has(.dock) the browser would go through the whole page again for each letter typed into the search.
+    classList.add("docked");
     const measure = () => style.setProperty("--dock", `${innerHeight - dock.getBoundingClientRect().top}px`);
     const watch = new ResizeObserver(measure);
     measure();
     watch.observe(dock);
     return () => {
       watch.disconnect();
+      classList.remove("docked");
       style.removeProperty("--dock");
     };
   }, []);
@@ -145,21 +168,21 @@ export function Dock({ page, listening, song }: { page: Page; listening: Listeni
           {news === "asleep" && go("Go on", () => listening.wake())}
         </div>
       )}
-      <a class="line" ref={name} {...page.link(song.page)}><span><span class="name">{facts.title}</span> <span class="facts"><Row facts={line} explicit={facts.explicit} /></span></span></a>
-      <div class="tools">
-        {narrow && !low && <button type="button" onClick={() => listening.resize(!mine.small)}>{mine.small ? "Larger" : "Smaller"}</button>}
-        <button type="button" onClick={() => page.closeDock()}>Close</button>
-      </div>
       <div class="screen">
         <p>{news === "" && "Loading YouTube's player…"}</p>
         <div class="video" ref={room} />
       </div>
+      <a class="line" ref={name} {...page.link(song.page)}><SongArt song={song} /><span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class="facts"><Row facts={line} explicit={facts.explicit} /></span></span></a>
+      <div class="tools">
+        {narrow && !low && <Key word={mine.small ? "Larger" : "Smaller"} onClick={() => listening.resize(!mine.small)} />}
+        <Key word="Close" onClick={() => page.closeDock()} />
+      </div>
       <div class="choices">
-        {!few && <button type="button" onClick={() => listening.back()}>Back</button>}
-        <button type="button" onClick={() => listening.next()}>Next</button>
-        {!few && <button type="button" aria-expanded={listening.listed} onClick={() => page.upNext(!listening.listed)}>Up next</button>}
-        {!few && <button type="button" aria-haspopup="dialog" onClick={() => page.open(page.panel?.row === row ? null : song)}>More</button>}
-        <a class="source" href={`https://www.youtube.com/watch?v=${listening.videoOf(row)}`} target="_blank" rel="noopener"><img src={placed("/youtube-icon.svg")} width={29} height={20} alt="" /> <span>YouTube</span></a>
+        {!few && <Key word="Back" onClick={() => listening.back()} />}
+        <Key word="Next" onClick={() => listening.next()} />
+        {!few && <Key word="Up next" aria-expanded={listening.listed} onClick={() => page.upNext(!listening.listed)} />}
+        {!few && <Key word="More" aria-haspopup="dialog" onClick={() => page.open(page.panel?.row === row ? null : song)} />}
+        <a class="source" href={`https://www.youtube.com/watch?v=${listening.videoOf(row)}`} target="_blank" rel="noopener"><img src={placed("/youtube-icon.svg")} width={34} height={24} alt="" /><span>YouTube</span></a>
       </div>
       <p class="unseen" role="status">{news === "playing" ? `Now playing: ${facts.title}` : ""}</p>
     </section>

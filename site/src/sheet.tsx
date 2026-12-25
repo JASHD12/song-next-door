@@ -6,9 +6,9 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 /** Browsers that have it tell a panel here of the phone's Back: https://developer.mozilla.org/en-US/docs/Web/API/CloseWatcher */
 declare const CloseWatcher: (new () => { onclose: (() => void) | null; destroy(): void }) | undefined;
 
-interface Props { /** Is the dock open? */ beside: boolean; class?: string; labelledby: string; describedby?: string; gone: () => void; children: (close: () => void) => ComponentChildren }
+interface Props { /** Is the dock open? */ beside: boolean; /** On windows for which this is true the panel has a place of its own beside the page. There a tap on the page leaves it open */ stays?: string; class?: string; labelledby: string; describedby?: string; gone: () => void; children: (close: () => void) => ComponentChildren }
 
-export function Sheet({ beside, class: more = "", labelledby, describedby, gone, children }: Props) {
+export function Sheet({ beside, stays, class: more = "", labelledby, describedby, gone, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   // The browser tells us a moment later that the dialog has closed. By then the visitor may have opened the next one: so end once, at once.
   const ended = useRef(false);
@@ -34,7 +34,7 @@ export function Sheet({ beside, class: more = "", labelledby, describedby, gone,
     // so not in useEffect, which waits until the panel has been drawn: a quick tap would be lost.
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     // The buttons of the dock look after the panel themselves.
-    const tap = (e: Event) => { if (![dialog.current, document.querySelector(".dock")].some((part) => part?.contains(e.target as Node))) close(); };
+    const tap = (e: Event) => { if (!(stays && matchMedia(stays).matches) && ![dialog.current, document.querySelector(".dock")].some((part) => part?.contains(e.target as Node))) close(); };
     document.addEventListener("keydown", key);
     document.addEventListener("pointerdown", tap);
     // Without it, Back would leave the page behind the panel, and perhaps end the song and its queue.

@@ -18,7 +18,7 @@ export function patternOf(year: number | string, id = 0): string {
 
 const SCRIPTS: [RegExp, string][] = [[/\p{Script=Devanagari}/u, "hi"], [/\p{Script=Tamil}/u, "ta"], [/\p{Script=Telugu}/u, "te"], [/\p{Script=Malayalam}/u, "ml"], [/\p{Script=Kannada}/u, "kn"], [/\p{Script=Bengali}/u, "bn"], [/\p{Script=Gurmukhi}/u, "pa"], [/\p{Script=Gujarati}/u, "gu"], [/\p{Script=Arabic}/u, "ur"], [/\p{Script=Oriya}/u, "or"]];
 /** The language that a text in Indian letters is probably in, so that the browser takes the right font. undefined for Latin letters */
-export const langOf = (text: string): string | undefined => SCRIPTS.find(([script]) => script.test(text))?.[1];
+export const langOf = (text: string): string | undefined => (/^[\0-\u024f]*$/.test(text) ? undefined : SCRIPTS.find(([script]) => script.test(text))?.[1]);
 
 /** The first letter that can be read, as a large one */
 export const letterOf = (text: string): string => [...text.normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "")][0]?.toUpperCase() ?? "♪";
@@ -29,9 +29,9 @@ interface Props {
   /** The year of the song or decade, 0 for none */
   year?: number | string;
   /** The number of the song */
-  id?: number;
-  /** Another form: "round" for singers, "arch" for decades. Without one it is a square */
-  form?: "round" | "arch" | "";
+  id?: number | undefined;
+  /** Another form: "round" for singers, "arch" for decades, "script" for a square with a name. Without one it is a square */
+  form?: "round" | "arch" | "script" | "";
   /** What stands in the calm corner */
   children?: ComponentChildren;
 }
