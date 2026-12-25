@@ -119,21 +119,21 @@ export function Search({ page }: { page: Page }) {
 
   // All the room below the box, down to the phone's keyboard or to what stands at the bottom of the window. No style sheet knows how high a
   // keyboard is. Where the box stands low, as on the start view, it goes up first: else three songs would have room.
-  const over = there || before;
   useLayoutEffect(() => {
     const view = window.visualViewport;
     const at = input.current;
-    if (!over || !at) return;
+    if (!(there || before) || !at) return;
     const { top, bottom } = at.getBoundingClientRect();
     if (innerWidth < 704 && bottom > innerHeight / 5) scrollBy({ top: top - 12, behavior: "instant" });
+    const list = box.current?.querySelector<HTMLElement>(".found, .before");
+    // Straight on the list: a custom property on the box would make the browser work out the look of every line again
     const fit = () => {
-      box.current?.style.setProperty("--from", `${box.current.getBoundingClientRect().bottom}px`);
-      box.current?.style.setProperty("--board", `${view ? Math.max(0, innerHeight - view.height * view.scale) : 0}px`);
+      if (list) list.style.maxHeight = `calc(100dvh - ${list.getBoundingClientRect().top}px - max(var(--low), ${view ? Math.max(0, innerHeight - view.height * view.scale) : 0}px) - .5rem)`;
     };
     fit();
     view?.addEventListener("resize", fit);
     return () => view?.removeEventListener("resize", fit);
-  }, [over]);
+  }, [there, before]);
 
   const close = () => {
     if (input.current) input.current.value = "";

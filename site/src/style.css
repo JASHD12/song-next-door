@@ -737,7 +737,7 @@ main:empty, main:has(> .notice[role="status"]:only-child), .shared:not(:has(> ol
 .mast .front p:empty { margin: 0; }
 .mast > .choices { grid-column: 1 / -1; padding: 0; }
 .mast > .choices > :is(button, a) { flex: 1 1 auto; padding-inline: 1rem; border-radius: 999px; text-decoration: none; }
-.told { font-weight: 700; }
+p.told { font-weight: 700; }
 /* Pictures: a house front with four windows, three doors, a sign, a heart */
 .windows { display: grid; gap: 2px; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; }
 .windows .art { height: 100%; aspect-ratio: auto; border-radius: 0; }
@@ -954,6 +954,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
 .along { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1.5rem var(--pad) .5rem; }
 .along > :is(h2, label, textarea) { flex-basis: 100%; padding: 0; }
 /* Where a song's facts have only one line, the others make room for "Explicit": it is never cut off */
+.fits .room { display: flow-root; } /* the margin of a message in it stays inside */
 :is(.mine, .kept, .fits) .facts.told { display: flex; }
 :is(.mine, .kept, .fits) .facts.told > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 :is(.mine, .kept, .fits) .facts.told > :last-child { flex: none; line-height: 1.15; } /* or its line is a little higher than others */
@@ -1184,9 +1185,9 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 
 /* ==================== Search, panel and plain pages ==================== */
 /* What the search finds, the panel with other apps, the question about keeping, keys, About and the others */
-/* It reaches down to --low, or to the phone's keyboard. --from: where the box ends, --board: the height of the keyboard, both from search-box.tsx */
+/* It reaches down to --low, or to the phone's keyboard: search-box.tsx sets the height as soon as it is open */
 :is(.found, .before) {
-  position: absolute; inset: calc(100% + .4rem) 0 auto; max-height: calc(100dvh - var(--from, 4rem) - max(var(--low), var(--board, 0px)) - .75rem); overflow-y: auto; overscroll-behavior: contain;
+  position: absolute; inset: calc(100% + .4rem) 0 auto; max-height: calc(100dvh - 4rem - var(--low) - .5rem); overflow-y: auto; overscroll-behavior: contain;
   container: finds / inline-size; background: var(--card); border: 1px solid var(--edge); border-radius: var(--R); box-shadow: var(--shade);
 }
 :is(.found, .before) .line { min-height: 4rem; padding-inline: .75rem; }
