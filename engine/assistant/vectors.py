@@ -119,6 +119,18 @@ def closeness(p: np.ndarray, bits: int, size: int, wish: np.ndarray) -> np.ndarr
     return (np.unpackbits(p, axis=1, count=size).astype(np.float32) * 2 - 1) @ wish
 
 
+FIRST = 200  # songs that the search with 1 bit hands on
+
+
+def two_steps(small: np.ndarray, whole: np.ndarray, size: int, wish: np.ndarray, first: int = FIRST) -> np.ndarray:
+    """1 bit for all songs, then 8 bits for the best of them. The others get -1, less than any song that was looked at."""
+    rough = closeness(small, 1, size, wish)
+    at = np.lexsort((np.arange(len(rough)), -rough))[:first]
+    out = np.full(len(rough), -1, np.float32)
+    out[at] = closeness(whole[at], 8, size, wish)
+    return out
+
+
 def one_by_length(p: np.ndarray) -> np.ndarray:
     whole = p.astype(np.float32)
     return 1 / np.sqrt((whole * whole).sum(axis=1))

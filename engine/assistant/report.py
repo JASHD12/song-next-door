@@ -41,7 +41,7 @@ def moods(m: dict) -> str:
     out += [
         "",
         f"**{len(m['kept'])} of {len(m['tags'])} moods stay, on {m['with_kept_mood']:,} songs.** The other songs have none, and the assistant must be able to say so. "
-        f"Where only one of the two models named a kept mood, the effect is smaller: {weak}. These are left out.",
+        f"Where only one of the two models named a kept mood, the effect is mostly smaller: {weak}. These are left out.",
         "",
         "| Kept moods by language | Passed | Not passed there |",
         "|---|---|---|",
@@ -92,8 +92,8 @@ def search(s: dict) -> str:
         "",
         "**How to read this.**",
         "- *One song:* half of the wishes have a slip of the finger. Everything is about finding a name again.",
-        "- *Facts:* right is what the website's own facts say, and the filters use the same facts. So they win here by construction. "
-        "The column shows how much words and meaning lose without them.",
+        "- *Facts:* right is what the website's own facts say, and the filters use the same facts. So they have a head start here by construction. "
+        "The column shows how much words and meaning lose without them. (Words and meaning know only open facts: a year for 2,595 songs.)",
         "- *Mood:* nobody judged the songs. Of the songs that people play around the ten found ones, this share carries the mood. "
         "The mood of the found songs themselves does not count, nor do songs of the same film or singers, "
         "and a song in another language or decade counts as zero. "
@@ -110,7 +110,7 @@ def search(s: dict) -> str:
     for name, f in s["forms"].items():
         model, size_, bits = name.split()
         alone, both = (" / ".join(f"{x[k]:.1%}" for k in ("title", "facts", "mood")) for x in (f, f["joined"]))
-        out.append(f"| {MODELS[model]} | {size_}, {bits} | {f['bytes'] / 1e6:.2f} MB | {f['same_ten']:.0%} | {alone} | {both} |")
+        out.append(f"| {MODELS[model]} | {size_}, {'1, then 8 for the best 200' if bits == '9' else bits} | {f['bytes'] / 1e6:.2f} MB | {f['same_ten']:.0%} | {alone} | {both} |")
     out += ["", "| File | Size | Compressed |", "|---|---|---|"]
     out += [f"| {name} | {a / 1e6:.2f} MB | {b / 1e6:.2f} MB |" for name, (a, b) in s["files"].items()]
     return "\n".join(out) + "\n"

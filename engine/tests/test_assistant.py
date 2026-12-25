@@ -108,6 +108,8 @@ def test_the_small_file_is_read_as_it_was_written(tmp_path):
         close = vectors.closeness(p, bits, 32, v[7])
         assert int(np.argmax(close)) == 7
         assert off is None or np.abs(close - exact).max() < off
+    both = vectors.two_steps(vectors.packed(v, 1), vectors.packed(v, 8), 32, v[7], 10)
+    assert int(np.argmax(both)) == 7 and (both == -1).sum() == 40
     (tmp_path / "v.bin").write_bytes(b"SNDX" + (tmp_path / "v.bin").read_bytes()[4:])
     with pytest.raises(ValueError):
         vectors.read(tmp_path / "v.bin")
@@ -258,3 +260,21 @@ def test_the_report_is_written_from_the_file_alone():
     }  # fmt: skip
     text = report.moods(found)
     assert "| sad | 30 | 2.0 (1.5 to 2.5) | stays |" in text and "| rain | 3 |" in text and "too few" in text
+
+
+# ---- The files that the Worker reads
+
+
+def test_the_files_belong_to_the_songs_of_the_site():
+    from assistant.__main__ import ASK, SITE, VERSION, _load
+
+    songs = _load(SITE / VERSION / "songs.json")["songs"]
+    found, said = _load(ASK / "moods.json"), _load(ASK / "texts.json")
+    assert found["data"] == said["data"] == VERSION and len(found["songs"]) == len(said["texts"]) == len(songs)
+    assert set(found["tags"]) <= {t.name for t in TAGS} and max(k for some in found["songs"] for k in some) < len(found["tags"])
+    words = texts.mood_words(TAGS)
+    for some, text in zip(found["songs"], said["texts"], strict=True):
+        assert text.endswith(f"Moods: {', '.join(words[found['tags'][k]] for k in some)}." if some else ".") and ("Moods: " in text) == bool(some)
+    for bits in (1, 8):
+        p, b, size, about = vectors.read(ASK / f"vectors-256-{bits}.bin")
+        assert (b, size, len(p), about["data"], about["texts"]) == (bits, 256, len(songs), VERSION, texts.VERSION)

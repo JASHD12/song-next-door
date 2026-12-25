@@ -203,6 +203,9 @@ def table(bench: Bench, searches: dict[str, Callable[[int], list[int]]], base: s
     return dict(out)
 
 
+TWO = 9  # 1 bit first, then 8 bits: see vectors.two_steps
+
+
 def sizes(songs: np.ndarray, wishes: np.ndarray, forms: list[tuple[int, int]]) -> dict[tuple[int, int], np.ndarray]:
     """(numbers, bits) -> closeness of every wish to every song. 32 bits: as they are."""
     out = {}
@@ -210,6 +213,9 @@ def sizes(songs: np.ndarray, wishes: np.ndarray, forms: list[tuple[int, int]]) -
         v, q = vectors.shortened(songs, size), vectors.shortened(wishes, size)
         if bits == 32:
             out[size, bits] = q @ v.T
+        elif bits == TWO:
+            small, whole = vectors.packed(v, 1), vectors.packed(v, 8)
+            out[size, bits] = np.stack([vectors.two_steps(small, whole, size, x) for x in q])
         else:
             p = vectors.packed(v, bits)
             out[size, bits] = np.stack([vectors.closeness(p, bits, size, x) for x in q])
