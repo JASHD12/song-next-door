@@ -127,6 +127,20 @@ def test_two_members_are_their_group():
     assert b_.groups(people, [a, b]) == [g] and b_.groups(people, [a]) == [a]
 
 
+def test_sources_are_held_against_each_other():
+    about = {"QS": {"job": ["Q36834", "Q177220"]}, "QC": {"job": ["Q36834"]}}
+    people = b_.People({}, about)
+    sings, writes, maker, group = (people.get(item=i, name=i) for i in ("QS", "QC", "QM", "QG"))
+    people.all[group].members, people.groups = [maker, 99], [group]
+    who = lambda ways, elsewhere=(): b_.who_composed(people, ways, set(elsewhere))  # noqa: E731
+    assert who({b_.LISTED: [sings], b_.ONLY: [maker]}) == {b_.ONLY: [maker]}  # just sang it
+    assert who({b_.LISTED: [writes], b_.ONLY: [maker]}) == {b_.LISTED: [writes], b_.ONLY: [maker]}
+    assert who({b_.LISTED: [writes], b_.ONLY: [maker], b_.SOUNDTRACK: [maker]}) == {b_.ONLY: [maker], b_.SOUNDTRACK: [maker]}
+    assert who({b_.ONLY: [maker], b_.SOUNDTRACK: [writes]}) == {}  # they differ and nothing decides
+    assert who({b_.ONLY: [maker]}, [writes]) == {}  # somebody else made songs of this film
+    assert who({b_.ONLY: [maker], b_.SOUNDTRACK: [group]}) == {b_.ONLY: [group], b_.SOUNDTRACK: [group]}
+
+
 @pytest.mark.parametrize(
     ("title", "film"),
     [

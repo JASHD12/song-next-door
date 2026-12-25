@@ -61,10 +61,10 @@ def fetch() -> None:
     about.fill(sorted({m for p in list(about.got.values()) for m in (p or {}).get("member", ()) if m.startswith("Q")}), f_.PEOPLE, f_.people)
 
 
-def _graph(order: tuple[int, ...] = ()):
+def _graph():
     from .build import build as join
 
-    return join(main._facts(), {name: _box(name).got for name in BOXES}, order)
+    return join(main._facts(), {name: _box(name).got for name in BOXES})
 
 
 def _files() -> tuple[dict, dict]:

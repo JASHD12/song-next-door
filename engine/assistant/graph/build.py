@@ -24,7 +24,7 @@ WAYS = (
     ("musicbrainz work", "the work names its composer or lyricist"),
     ("musicbrainz work", "the work names a writer, without saying of music or words"),
     ("wikidata film", "the only composer of the film"),
-    ("wikidata film", "a composer of the film who is credited on the recording"),
+    ("wikidata film", "a composer of the film who is also credited for the song"),
     ("musicbrainz release-group", "the soundtrack is credited to this composer"),
     ("musicbrainz recording", "credited on the recording, and in our list of composers"),
     ("musicbrainz recording", "credited on the recording"),
@@ -35,10 +35,12 @@ WAYS = (
     ("musicbrainz work", "language of the words"),
     ("wikidata film", "language of the film"),
     ("song next door", "our own list of songs and singers by language"),
+    ("listenbrainz", "named in listeners' files, and in our list of composers"),
 )
-WORK, WRITER, ONLY, ONE_OF, SOUNDTRACK, LISTED, CREDIT, FILES, SHOWN, RELEASED, ALBUM, SUNG, SPOKEN, OURS = range(1, 15)
+WORK, WRITER, ONLY, ONE_OF, SOUNDTRACK, LISTED, CREDIT, FILES, SHOWN, RELEASED, ALBUM, SUNG, SPOKEN, OURS, NAMED = range(1, 16)
 WOMAN, MAN = {"Q6581072", "Q1052281"}, {"Q6581097", "Q2449503"}
-SINGS = {"Q177220", "Q488205", "Q639669", "Q2252262", "Q2865819"}  # singer, singer-songwriter, musician, rapper, opera singer
+# singer, playback singer, singer-songwriter, musician, rapper, recording artist, opera singer
+SINGS = {"Q177220", "Q1755412", "Q488205", "Q639669", "Q2252262", "Q55960555", "Q2865819"}
 JOBS = {"Q36834", "Q1198887", "Q1415090", "Q2643890"}  # composer, music director, film score composer, vocal composer
 WRITES = {"Q822146", "Q753110", "Q49757", "Q183945", "Q28389"}  # lyricist, songwriter, poet, record producer, screenwriter
 NOBODY = {"89ad4ac3-39f7-470e-963a-56509c546377", "125ec42a-7229-4250-afc5-e057484327fe"}  # "Various Artists", "[unknown]"
@@ -74,6 +76,7 @@ class Film:
     group: str = ""  # its soundtrack at MusicBrainz
     composers: list[int] = field(default_factory=list)
     songs: set[int] = field(default_factory=set)
+    key: str = ""
 
 
 @dataclass
@@ -108,6 +111,7 @@ class People:
     def __init__(self, items: dict, about: dict) -> None:
         self.items, self.about, self.all = items, about, []
         self.at: dict[str, int] = {}
+        self.named: dict[str, list[int]] = defaultdict(list)
         self.groups: list[int] = []  # places of those with two members or more
 
     def get(self, mb: str = "", item: str = "", name: str = "") -> int:
@@ -117,22 +121,44 @@ class People:
         if item and not mb:
             fits = (self.about.get(item) or {}).get("mb", [])
             mb = fits[0] if len(fits) == 1 else ""
-        keys = [k for k in (mb, item) if k] or ["name " + fold(name)]
+        facts = self.about.get(item) or {}
+        shown = name or next(iter(facts.get("name", ())), "")
+        keys = [k for k in (mb, item) if k] or ["name " + fold(shown)]
         k = next((self.at[x] for x in keys if x in self.at), None)
         if k is None:
-            facts = self.about.get(item) or {}
-            said = set(facts.get("p21", ()))
-            voice = "w" if said and said <= WOMAN else "m" if said and said <= MAN else ""
-            shown = name or next(iter(facts.get("name", ())), "")
+            k = self._half(mb, item, shown)
+        if k is None:
             k = len(self.all)
-            self.all.append(Person(shown, mb, item, voice, [n for n in (*facts.get("name", ()), *facts.get("other", ())) if fold(n)]))
+            self.all.append(Person(shown))
+            self.named[fold(shown)].append(k)
+        p = self.all[k]
+        p.mb = p.mb or mb
+        if item and not p.item:
+            said = set(facts.get("p21", ()))
+            p.item, p.voice = item, "w" if said and said <= WOMAN else "m" if said and said <= MAN else ""
+            p.other = [n for n in (*facts.get("name", ()), *facts.get("other", ())) if fold(n)]
         for x in keys:
             self.at.setdefault(x, k)
         return k
 
+    def _half(self, mb: str, item: str, name: str) -> int | None:
+        """MusicBrainz and Wikidata do not always name each other's number. Somebody who has only the one here, and somebody of
+        the same name who has only the other, are taken for one person if Wikidata says that this person makes music."""
+        fits = []
+        for k in self.named.get(fold(name), ()) if fold(name) else ():
+            p = self.all[k]
+            jobs = set((self.about.get(item or p.item) or {}).get("job", ()))
+            group = bool((self.about.get(item or p.item) or {}).get("member"))
+            if not (mb and p.mb) and not (item and p.item) and (not (item or p.item) or group or jobs & (JOBS | SINGS | WRITES)):
+                fits.append(k)
+        return fits[0] if len(fits) == 1 else None
+
     def composes(self, k: int) -> bool:
         p = self.all[k]
         return bool(JOBS & set((self.about.get(p.item) or {}).get("job", ()))) or roles().get(plain(p.name)) == "music"
+
+    def sings(self, k: int) -> bool:
+        return bool(SINGS & set((self.about.get(self.all[k].item) or {}).get("job", ())))
 
     def only_writes(self, k: int) -> bool:
         """Wikidata knows this person's jobs, and singing is none of them."""
@@ -251,8 +277,47 @@ def groups(people: People, some: list[int]) -> list[int]:
     return list(dict.fromkeys(out))
 
 
-def build(facts: list[dict], box: dict[str, dict], order: tuple[int, ...] = ()) -> Graph:
-    order = order or (WORK, ONE_OF, LISTED, ONLY, SOUNDTRACK, WRITER)
+def related(people: People, a: list[int], b: list[int]) -> list[int]:
+    """Those of a who are also in b, or whose group or member is. Of a group and its member the group is named."""
+    out = []
+    for k in a:
+        for x in b:
+            if k == x or x in people.all[k].members:
+                out.append(k)
+            elif k in people.all[x].members:
+                out.append(x)
+    return list(dict.fromkeys(out))
+
+
+def who_composed(people: People, ways: dict[int, list[int]], elsewhere: set[int]) -> dict[int, list[int]]:
+    """The ways that are left when they are held against each other, the best one first.
+
+    elsewhere: people of whom we know that they made another song of the same film. A film or a soundtrack that names one
+    composer while somebody else made some of its songs says nothing about the other songs. And who is credited for a song may
+    just sing it: our list has many who do both. So with another composer of the film that credit does not count.
+    """
+    ways = {w: some for w, some in ways.items() if some}
+    for w in (ONLY, SOUNDTRACK):
+        if w in ways and any(not related(people, [k], ways[w]) for k in elsewhere):
+            del ways[w]
+    of_film = [*ways.get(ONLY, ()), *ways.get(SOUNDTRACK, ())]
+    two = ONLY in ways and SOUNDTRACK in ways and bool(related(people, ways[ONLY], ways[SOUNDTRACK]))
+    for w in (LISTED, NAMED):
+        if w in ways and of_film:
+            ways[w] = related(people, ways[w], of_film) or [k for k in ways[w] if not two and not people.sings(k)]
+            if not ways[w]:
+                del ways[w]
+    said = [*ways.get(LISTED, ()), *ways.get(NAMED, ())]
+    if ONLY in ways and SOUNDTRACK in ways and not two:  # they differ: then the one that the song's credit confirms, or neither
+        for w in (ONLY, SOUNDTRACK):
+            if not related(people, ways[w], said):
+                ways.pop(w)
+    every = list(dict.fromkeys(k for some in ways.values() for k in some))
+    group_of = {m: k for k in every for m in people.all[k].members}  # one source names the group, another a member
+    return {w: list(dict.fromkeys(group_of.get(k, k) for k in ways[w])) for w in (WORK, ONE_OF, LISTED, NAMED, ONLY, SOUNDTRACK, WRITER) if w in ways}
+
+
+def build(facts: list[dict], box: dict[str, dict]) -> Graph:
     films_, people = Films(box["films"], box["more_films"]), People(box["items"], box["people"])
     recs_of, names = [], {}
     for f in facts:
@@ -286,12 +351,16 @@ def build(facts: list[dict], box: dict[str, dict], order: tuple[int, ...] = ()) 
         p.members = [people.get(item=m) for m in sorted(set((box["people"].get(p.item) or {}).get("member", ())))]
     people.groups = [k for k, p in enumerate(people.all) if len(p.members) > 1]
     out = Graph(people.all, [], [])
-    for _ in range(2):  # a soundtrack whose film is clear by one song is clear for its other songs too
+    made: dict[str, dict[int, set[int]]] = defaultdict(lambda: defaultdict(set))  # film -> composer -> rows where that is known
+    for _ in range(2):  # a soundtrack whose film is clear by one song is clear for its other songs too, and so is who else composed for a film
         out.films, out.songs, out.ways, film_at = [], [], {}, {}
         for f, recs in zip(facts, recs_of, strict=True):
-            out.songs.append(_song(f, recs, films_, people, who, by_name, box, film_at, out, order))
+            out.songs.append(_song(f, recs, films_, people, who, by_name, box, film_at, out, made))
         meant: dict[str, set[str]] = defaultdict(set)
-        for s in out.songs:
+        for row, s in enumerate(out.songs):
+            if s.composers_way in (WORK, ONE_OF, LISTED, NAMED) and s.film >= 0:
+                for k in s.composers:
+                    made[out.films[s.film].key][k].add(row)
             if s.group and s.film >= 0:
                 meant[s.group].add(out.films[s.film].item)
         for number, some in meant.items():
@@ -300,7 +369,7 @@ def build(facts: list[dict], box: dict[str, dict], order: tuple[int, ...] = ()) 
     return out
 
 
-def _song(f, recs, films_: Films, people: People, who, by_name, box, film_at, out: Graph, order) -> Link:
+def _song(f, recs, films_: Films, people: People, who, by_name, box, film_at, out: Graph, made) -> Link:
     link = Link()
     row = len(out.songs)
     works = next((w for i, _ in recs if (w := box["works"].get(i))), [])
@@ -337,7 +406,7 @@ def _song(f, recs, films_: Films, people: People, who, by_name, box, film_at, ou
             shown = films_.name.get(item) or (
                 said if said and fold(said) == fold(name) else next((g["title"] for _, r in recs for n, g in r["groups"].items() if n == number), said)
             )
-            out.films.append(Film(film_name_shown(shown), year, item, number, makers))
+            out.films.append(Film(film_name_shown(shown), year, item, number, makers, key=key))
         link.film = film_at[key]
         link.film_way = ALBUM if number else FILES
         link.group = number
@@ -351,25 +420,6 @@ def _song(f, recs, films_: Films, people: People, who, by_name, box, film_at, ou
             link.language, link.language_way = next(iter(spoken_there)), SPOKEN
     if not link.year and first:
         link.year, link.year_way = first, RELEASED
-    # Composer
-    film_makers = out.films[link.film].composers if link.film >= 0 else []
-    here = [who(mb) for mb in credited]
-    credit = next((g[3] for g in found if g[0] == link.group), []) if link.group else []
-    makers = [k for k in dict.fromkeys(who(mb) for mb, *_ in credit if mb not in NOBODY) if people.composes(k)]
-    ways = {
-        WORK: groups(people, [who(mb) for mb in composers]),
-        WRITER: groups(people, [who(mb) for mb in writers]),
-        ONLY: film_makers if len(film_makers) == 1 else [],
-        ONE_OF: [k for k in film_makers if k in here or set(people.all[k].members) & set(here)] if len(film_makers) > 1 else [],
-        SOUNDTRACK: groups(people, makers) if len(groups(people, makers)) == 1 else [],
-        LISTED: [k for k in here if roles().get(plain(people.all[k].name)) == "music"],
-    }
-    out.ways[row] = {way: tuple(some) for way, some in ways.items() if some} | {"film year": link.year if link.year_way == SHOWN else 0, "first": first}
-    for way in order:
-        if ways[way]:
-            link.composers, link.composers_way = ways[way], way
-            break
-    link.lyricists = [who(mb) for mb in lyricists]
     # Singers: the names of the site, with their numbers from the credits. Who made the music or the words is no singer, unless alone.
     alias = {fold(n): mb for _, r in recs for mb, *some in reversed(r["credit"]) for n in some}
     singers = []
@@ -380,8 +430,34 @@ def _song(f, recs, films_: Films, people: People, who, by_name, box, film_at, ou
             mb = best if many >= 0.9 * sum(some.values()) else ""
         k = who(mb) if mb else people.get(name=n)
         if mb:
-            people.all[k].name = n  # as the site writes it
+            p = people.all[k]
+            if fold(n) == fold(p.name):
+                p.name = n  # as the site writes it
+            elif all(fold(n) != fold(x) for x in p.other):
+                p.other.append(n)
         singers.append((k, n, fold(n) in alias))
+    # Composer
+    film_makers = out.films[link.film].composers if link.film >= 0 else []
+    here = list({*(who(mb) for mb in credited), *(k for k, *_ in singers)})
+    # Another version may have another composer. The recording with most of our names says who is credited.
+    ours = {fold(n) for n in f.get("singers", ())}
+    best = max((r["credit"] for _, r in recs), key=lambda credit: len({fold(n) for _, *some in credit for n in some} & ours), default=[])
+    credit = next((g[3] for g in found if g[0] == link.group), []) if link.group else []
+    makers = [k for k in dict.fromkeys(who(mb) for mb, *_ in credit if mb not in NOBODY) if people.composes(k)]
+    ways = {
+        WORK: groups(people, [who(mb) for mb in composers]),
+        WRITER: groups(people, [who(mb) for mb in writers]),
+        ONLY: film_makers if len(film_makers) == 1 else [],
+        ONE_OF: groups(people, related(people, film_makers, here)),
+        SOUNDTRACK: groups(people, makers) if len(groups(people, makers)) == 1 else [],
+        LISTED: [who(mb) for mb, name, shown in best if "music" in (roles().get(plain(name)), roles().get(plain(shown)))],
+        NAMED: list(dict.fromkeys(k for k, n, _ in singers if roles().get(plain(n)) == "music")),
+    }
+    elsewhere = {k for k, rows in made[out.films[link.film].key].items() if rows - {row}} if link.film >= 0 else set()
+    left = who_composed(people, ways, elsewhere)
+    out.ways[row] = {way: tuple(some) for way, some in left.items()} | {"film year": link.year if link.year_way == SHOWN else 0, "first": first}
+    link.composers_way, link.composers = next(iter(left.items()), (0, []))
+    link.lyricists = [who(mb) for mb in lyricists]
     crew = {*link.composers, *link.lyricists}
     voices = [s for s in singers if s[0] not in crew and roles().get(plain(s[1])) not in ("music", "words") and not people.only_writes(s[0])] or singers
     link.singers = list(dict.fromkeys(k for k, *_ in voices))
@@ -403,8 +479,10 @@ def film_name_shown(name: str) -> str:
 def agreement(g: Graph) -> dict[int, tuple[int, int, int]]:
     """way -> songs where the work names a composer too, how many of them agree in full, and in at least one person."""
     out = {}
-    for way in (WRITER, ONLY, ONE_OF, SOUNDTRACK, LISTED):
-        both = [(set(w[WORK]), set(w[way])) for w in g.ways.values() if WORK in w and way in w]
+    for way in (ONE_OF, LISTED, NAMED, ONLY, SOUNDTRACK, WRITER):
+        # Only where this way would have been taken if there were no work
+        first = lambda w: next((x for x in w if isinstance(x, int) and x != WORK), 0)  # noqa: E731
+        both = [(set(w[WORK]), set(w[way])) for w in g.ways.values() if WORK in w and first(w) == way]
         out[way] = len(both), sum(a == b for a, b in both), sum(bool(a & b) for a, b in both)
     return out
 
