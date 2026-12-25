@@ -103,6 +103,8 @@ main > section > h2 { padding-block: 2rem .75rem; }
 .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .art b { position: absolute; inset: auto auto 7cqi 8cqi; font: 800 56cqi/.74 var(--poster); font-stretch: 100%; white-space: nowrap; }
 .art.round { border-radius: 50%; }
+.art.round b { inset: auto 0 20cqi; font-size: 46cqi; text-align: center; }
+.art.round svg { opacity: .45; }
 .art.arch { border-radius: 999px 999px 0 0; aspect-ratio: 4 / 5; }
 
 /* A house: its front with the name, then what there is to hear, and at the foot its buttons */
@@ -296,7 +298,7 @@ h2 .chevron { color: var(--quiet); }
 @media (max-width: 43.99rem) {
   /* On phones the box is narrow, so its results are as wide as the row */
   .top:not(.start) .search { position: static; }
-  .top:not(.start) :is(.found, .before) { inset-inline: var(--pad); }
+  .top:not(.start) :is(.found, .before) { inset-inline: .5rem; }
 }
 /* On the start view the site speaks, in yellow, and the search is a part of what it says */
 .start { position: relative; display: grid; grid-template: "brand brand" auto "says says" auto "search search" auto / 1fr auto; align-items: stretch; gap: .5rem; padding-bottom: 1rem; }
@@ -467,7 +469,7 @@ h2 .chevron { color: var(--quiet); }
 .board:not(.song) { padding: 1rem var(--pad); background: var(--yellow); color: var(--on-yellow); }
 .board > h1:not(.sign) { font: 800 clamp(2rem, 11vw, 4.75rem)/.94 var(--poster); font-stretch: 75%; text-wrap: balance; }
 .board > p { margin-top: .35rem; }
-.lines li + li, :is(.found, .before) li + li { border-top: 1px solid var(--line); }
+.lines li + li { border-top: 1px solid var(--line); }
 @media (min-width: 44rem) {
   .lines { display: grid; grid-template-columns: 1fr 1fr; }
   .lines li { border-bottom: 1px solid var(--line); }
@@ -935,51 +937,98 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
 
 /* ==================== Search, panel and plain pages ==================== */
 /* What the search finds, the panel with other apps, the question about keeping, keys, About and the others */
-.text > :not(.board, .chances, .lost) { max-width: 44rem; margin-inline: var(--pad); }
-.text a:not(.button) { padding-block: .125rem; }
+/* It reaches down to --low, or to the phone's keyboard. --from: where the box ends, --board: the height of the keyboard, both from search-box.tsx */
 :is(.found, .before) {
-  position: absolute; inset: calc(100% + .3rem) 0 auto; max-height: calc(100dvh - 5rem - var(--low)); overflow-y: auto; overscroll-behavior: contain;
-  background: var(--card); color: var(--ink); border: 1px solid var(--edge); border-radius: var(--r); box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .25);
+  position: absolute; inset: calc(100% + .4rem) 0 auto; max-height: calc(100dvh - var(--from, 4rem) - max(var(--low), var(--board, 0px)) - .75rem); overflow-y: auto; overscroll-behavior: contain;
+  container: finds / inline-size; background: var(--card); border: 1px solid var(--edge); border-radius: var(--R); box-shadow: var(--shade);
 }
-.found p { padding: .9rem; }
+:is(.found, .before) .line { min-height: 4rem; padding-inline: .75rem; }
+.found .name b { color: var(--lamp); text-decoration: underline; text-decoration-thickness: .1em; text-underline-offset: .15em; }
+/* The first one stands on the wall of its song: Enter goes there */
+.kinds > :first-child > :first-child .line { gap: 1rem; padding-block: .75rem; background: linear-gradient(100deg, var(--wall), var(--deep)); color: var(--on-wall); }
+.kinds > :first-child > :first-child .art { width: 4.25rem; box-shadow: 0 .25rem .75rem rgb(4 2 14 / .35); }
+.kinds > :first-child > :first-child .name { font: 800 1.5rem/1.05 var(--poster); font-stretch: 88%; }
+.kinds > :first-child > :first-child .facts { color: inherit; }
+.found .all { min-height: 3.25rem; padding-inline-start: 4.5rem; font-weight: 650; }
+.kinds > ul + ul { margin-top: .25rem; padding-top: .25rem; border-top: 1px solid var(--line); }
+/* Nothing found, and where to go instead */
+.none { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; align-items: center; padding: var(--pad); }
+.none > :only-child, .instead { grid-column: 1 / -1; }
+.instead { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.instead .button { padding-inline: .5rem; min-height: 2.75rem; border-color: var(--line); background: var(--soft); }
+@container finds (min-width: 36rem) {
+  .kinds { display: grid; align-items: start; }
+  .kinds:has(> ul + .others) { grid-template-columns: 1.25fr 1fr; }
+  .kinds > ul + .others { margin: 0; padding: 0; border: 0; }
+  .kinds > .late { grid-column: 1 / -1; }
+  .instead { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* About, Privacy, Terms and "not found" */
+.text { max-width: 46rem; margin-inline: auto; padding: 1.5rem var(--pad) 1rem; line-height: 1.6; }
+.text h1 { margin-bottom: 1.25rem; font: 800 clamp(2.5rem, 12vw, 4.5rem)/.95 var(--poster); font-stretch: 75%; }
+.text h1 + p { font-size: 1.2rem; line-height: 1.5; }
+.text h2 { margin-top: 2.75rem; padding: 0; font-size: 1.75rem; }
+.text > :is(p, ul) { margin-top: .75rem; }
 /* Names in a line of text can be tapped on the whole height of their line, but not beyond: there the next line begins */
-/* About, Privacy, and "not found" */
-.text { padding-bottom: 1rem; }
-.text h2 { margin-top: 1.75rem; padding: 0; font-size: 1.5rem; }
-.text > p, .text > ul { margin-top: .6rem; line-height: 1.55; }
-.text li { position: relative; padding-inline-start: 1.4rem; }
-.text li + li { margin-top: .4rem; }
+.text a:not(.button, .line) { padding-block: .125rem; }
+.text li { position: relative; padding-inline-start: 1.6rem; }
+.text li + li { margin-top: .6rem; }
 /* A little door before each line */
-.text li::before { content: ""; position: absolute; inset: .3em auto auto 0; width: .7em; height: 1em; border-radius: .35em .35em 0 0; background: var(--yellow); }
+.text li::before { content: ""; position: absolute; inset: .3em auto auto 0; width: .75em; height: 1.05em; border-radius: .4em .4em 0 0; background: var(--yellow); }
 .text .button { margin-top: 1rem; }
-.chances { display: grid; gap: var(--gap); margin-top: 1rem; }
-.chances .front { padding-bottom: 1rem; }
+.chances { display: grid; gap: .75rem; margin-block: 1.25rem; }
+.chances .wall { border-radius: var(--R); }
+.chances .front { padding-block: 1rem; }
 .chances .front > b { display: block; font: 800 3.5rem/1 var(--poster); font-stretch: 100%; }
-.doors { display: grid; grid-template-columns: repeat(10, 1.6rem); gap: .3rem; margin-top: .75rem; fill: var(--foot); }
-.doors svg { width: 1.6rem; height: 2.1rem; }
-.doors svg:first-child { fill: var(--on-wall); }
-.lost { display: grid; justify-items: center; gap: 1rem; padding: 2.5rem var(--pad) 0; text-align: center; }
-.lost .door { grid-area: auto; width: 9rem; fill: var(--yellow); }
+.doors { display: grid; grid-template-columns: repeat(10, 1.5rem); gap: .3rem; margin-top: .75rem; fill: var(--foot); }
+.doors svg { width: 1.5rem; height: 2rem; }
+.doors svg:first-child { fill: var(--glow); }
+/* "How it picks", drawn in draw.tsx */
+.how { margin: 1rem 0 1.5rem; padding: 1.25rem var(--pad); border: 1px solid var(--line); border-radius: var(--R); background: var(--card); text-align: center; }
+.how svg { display: block; width: 100%; max-width: 27rem; margin: 0 auto .75rem; fill: var(--soft); }
+.how [class^="c"] { fill: var(--glow); }
+.how [class^="c"] .sign { fill: var(--card); }
+.how .who { fill: var(--quiet); }
+.how .bow { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.how figcaption { color: var(--quiet); font-size: .95rem; line-height: 1.45; text-wrap: balance; }
+.text:has(.lost) h1 { text-align: center; }
+.lost { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+.lost .door { grid-area: auto; width: 6.5rem; fill: var(--yellow); }
 .lost .frame { fill: var(--ink); }
+.lost .line { max-width: 26rem; gap: 1rem; padding: .75rem; border-radius: var(--R); background: linear-gradient(100deg, var(--wall), var(--deep)); text-align: start; }
+.lost .art { width: 5.5rem; }
+.lost .name { font: 800 1.75rem/1 var(--poster); font-stretch: 88%; }
+.lost .facts { color: inherit; }
 /* What the site has to say in between */
 .notice { padding: 1.5rem var(--pad); }
-.notice p { margin-bottom: .75rem; }
+.notice[role="alert"] { max-width: 44rem; margin: 1rem var(--pad); padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--R); background: var(--card); font-size: 1.05rem; }
+.notice p { margin-bottom: 1rem; }
 /* The sheet with other apps, near the thumb. Nothing of the page may be seen behind it: covers from Apple may not stand beside other services */
-.panel { width: 100%; max-width: none; max-height: calc(100dvh - 2rem); margin: auto 0 0; padding: 0; border: 0; border-radius: var(--R) .75rem 0 0; background: var(--card); color: var(--ink); overflow-y: auto; }
+.panel { width: 100%; max-width: none; max-height: calc(100dvh - 2rem); margin: auto 0 0; padding: 0; border: 0; border-radius: var(--R) var(--R) 0 0; background: var(--card); color: var(--ink); overflow-y: auto; }
 .panel::backdrop { background: var(--page); }
-.panel .front { padding-bottom: .75rem; }
+.panel .front { display: flex; align-items: center; gap: 1rem; padding-block: 1rem; }
+.panel .front .art { width: 5rem; }
+.panel .front:has(.art) { --beside: calc(2 * var(--pad) + 6rem); }
 .panel h2 { padding: 0; }
 .panel .front p { margin-top: .3rem; }
-.panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem var(--pad) 0; }
-.panel ul .button { width: 100%; min-height: 3.5rem; padding-inline: .5rem; }
-.panel li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-.panel .ends { display: flex; }
-.panel .close[aria-disabled="true"] { text-decoration: none; cursor: default; }
-.panel .close { width: 100%; min-height: 3.5rem; margin-top: .5rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+/* The other apps: large rows with plain names, and an arrow that leads out of the page */
+.apps { margin: 1rem var(--pad) 0; border-radius: var(--R); overflow: hidden; background: var(--soft); }
+.apps li + li { border-top: 1px solid var(--line); }
+.apps .button { display: flex; justify-content: space-between; min-height: 3.5rem; padding-inline: 1rem; border: 0; border-radius: 0; background: none; font-size: 1.1rem; }
+.apps .button:focus-visible { outline-offset: -3px; }
+.apps .button::after { content: ""; width: .8rem; height: .8rem; background: var(--quiet); clip-path: polygon(15% 0, 100% 0, 100% 85%, 80% 85%, 80% 34%, 14% 100%, 0 86%, 66% 20%, 15% 20%); }
+.panel .usual { margin: 1rem var(--pad) 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--R); }
+.panel .usual label { font-size: 1.1rem; }
+.panel .usual select { margin-block: .5rem; background: var(--soft); }
+.panel .ends { display: flex; gap: var(--gap); padding: 1rem var(--pad); }
+.panel .close[aria-disabled="true"] { border-color: transparent; cursor: default; }
+.panel .close { flex: 1; min-height: 3rem; border: 1px solid var(--edge); border-radius: var(--r); background: none; font-weight: 600; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
 .panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - 3.5rem); border-top: 1px solid var(--edge); } /* the page's top row stays free, for a tap beside it */
 /* As high as its links: the sentence beside them breaks into two lines where the window is narrow */
 @media (min-width: 44rem) {
+  .chances { grid-template-columns: 1fr 1fr; }
   .panel { max-width: 32rem; margin: auto; border-radius: var(--R); }
   .panel.beside { inset: auto 1rem calc(var(--dock) + .5rem) auto; margin: 0; width: calc(480px + 2px); max-height: calc(100dvh - var(--dock) - 1rem); border: 1px solid var(--edge); border-radius: var(--r); }
 }
@@ -995,43 +1044,36 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
   .panel.beside { inset: auto calc(480px + 2px + 1.5rem) 1rem auto; max-height: calc(100dvh - 2rem); }
 }
 @media (min-width: 72rem) {
-  .chances { grid-template-columns: 1fr 1fr; }
+  .text { padding-top: 0; }
 }
-/* "Keep this on your phone?" It is the site that speaks, so it is yellow. Above the dock, and never over it */
-.keep { position: fixed; z-index: 1; inset: auto 0 var(--low); max-height: calc(100dvh - var(--low)); padding: .75rem var(--pad); overflow-y: auto; border-top: 1px solid var(--edge); background: var(--yellow); color: var(--on-yellow); }
+/* "Keep this on your phone?" Above the dock, and never over it */
+.keep { position: fixed; z-index: 1; inset: auto 0 var(--low); max-height: calc(100dvh - var(--low)); padding: .75rem var(--pad); overflow-y: auto; border-top: 1px solid var(--edge); background: var(--soft); box-shadow: var(--shade); }
 .keep h2 { padding: 0; font-size: 1.4rem; }
 .keep p { margin-block: .3rem .75rem; }
 /* Both answers look the same */
-.keep .button { flex: 1 1 0; padding-inline: .5rem; border-color: currentcolor; background: none; white-space: nowrap; }
-.keep :focus-visible { outline-color: var(--on-yellow); }
+.keep .button { flex: 1 1 0; padding-inline: .5rem; white-space: nowrap; }
 /* The page can still be scrolled to its end, and the keyboard does not lead under the question */
 html:has(.keep) { scroll-padding-bottom: calc(var(--low) + var(--keep) + 1rem); }
 #app:has(.keep) { padding-bottom: calc(var(--low) + var(--keep) + 1rem); }
 /* One thing at a time: it waits until the sheet is closed */
 :root:has(dialog[open]) .keep { visibility: hidden; }
 @media (min-width: 44rem) {
-  .keep { inset: auto 1rem calc(var(--low) + 1rem) auto; width: calc(480px + 2px); max-height: calc(100dvh - var(--dock) - 1.5rem); padding: 1rem 1.25rem 1.25rem; border: 1px solid var(--edge); box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .35); }
+  .keep { inset: auto 1rem calc(var(--low) + 1rem) auto; width: calc(480px + 2px); max-height: calc(100dvh - var(--dock) - 1.5rem); padding: 1rem 1.25rem 1.25rem; border: 1px solid var(--edge); border-radius: var(--R); }
 }
 /* In the sheet behind ⋯: the button, and beside it what it does */
 .radio { display: flex; align-items: center; gap: .75rem; padding: 1rem var(--pad) 0; }
 .radio .button { flex: none; gap: .55rem; min-height: 3.5rem; }
 .radio p { color: var(--quiet); font-size: .95rem; line-height: 1.3; }
-/* Films and singers under the songs, songs that came late under both, and what the visitor found before */
-:is(.found, .before) ul + ul { border-top: 1px solid var(--line); }
-/* Only the two weights that the page has in use already: for each new one the first list would wait while the browser opens a font */
-.found .name:has(b) { font-weight: 400; }
-.found .name b { font-weight: 700; text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .15em; }
-.found .all { font-weight: 700; }
-.before .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-inline-start: var(--pad); }
-.before p { font: 800 1.1rem/1.1 var(--poster); }
-.before .head button { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0 var(--pad); border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
-.before ul + p { padding: .8rem var(--pad) .3rem; border-top: 1px solid var(--line); }
+.before .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-inline-start: .75rem; }
+.before p { font: 800 1.25rem/1.1 var(--poster); font-stretch: 88%; }
+.before .head button { flex: none; min-height: 3rem; padding: 0 var(--pad); border: 0; background: none; font-weight: 600; }
+.before ul + p { padding: 1rem .75rem .3rem; }
 /* The panel with the keys */
-.keys > div { padding: .5rem var(--pad) .75rem; }
+.keys > div { padding: 1rem var(--pad); }
 .keys .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .keys h2 { font-size: 1.6rem; }
-.keys .head button { min-height: 2.75rem; padding: 0 .75rem; border: 2px solid currentcolor; border-radius: var(--r); background: none; font-weight: 600; }
-.keys dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: .5rem 0 0; }
+.keys .head button { min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--r); background: none; font-weight: 600; }
+.keys dl { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; margin: 1rem 0 0; }
 .keys dl > div { display: contents; }
 .keys dt { white-space: nowrap; }
 .keys dd { margin: 0; align-self: center; line-height: 1.25; }
@@ -1049,7 +1091,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 @media (max-width: 19.99rem) {
   .foot, .hear { flex-wrap: wrap; }
   .foot nav { flex: 0 1 auto; }
-  .doors { grid-template-columns: repeat(5, 1.6rem); }
+  .doors { grid-template-columns: repeat(5, 1.5rem); }
   /* At most half of what the dock leaves. The rest of it can be scrolled to */
   .keep { max-height: calc((100dvh - var(--low)) / 2); }
 }
