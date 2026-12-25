@@ -233,7 +233,10 @@ export function Search({ page }: { page: Page }) {
   const Other = kind && (
     <div class="none other">
       <p role="status">{kind.says}</p>
-      <p class="instead"><a class="button strong" {...leads(kind.to)}>{kind.name}</a></p>
+      <p class="instead">
+        <a class="button strong" {...leads(kind.to)}>{kind.name}</a>
+        {ASK_ON && <AskDoor><a class="button" {...asks()}>{ASK_NAME}</a></AskDoor>}
+      </p>
     </div>
   );
   const every = `All ${first.all.toLocaleString("en-IN")} songs found`;
