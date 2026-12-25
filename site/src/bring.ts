@@ -1,4 +1,4 @@
-// "Bring your playlist": reads a list of songs from another app, as text or as a CSV file, and finds its songs among ours. And the other
+// "Bring your playlist": reads a list of songs from another app, as text or as a table, and finds its songs among ours. And the other
 // way: a list of ours as text or as a file. Everything happens on the visitor's device. Plain functions, so nothing here needs a browser.
 //
 // The list comes from outside. It is cut to length, and whatever stands in it is only ever a word to look for.
@@ -88,6 +88,35 @@ const BETWEEN = /\t+|\s+[-|·•~/:]+\s+|\s*[–—|•]\s*/;
 const LINE = 1000;
 const TIME = /[\s,;|·([–—-]*\b\d{1,2}(?::\d{2}){1,2}\b[\s)\]]*$/;
 
+/** Between the songs of a list that stands in one line. Not "|": that is how the names of videos are written, "Tum Hi Ho | Aashiqui 2 | Arijit Singh" */
+const COMMA = /[,;]/;
+/**
+ * The pieces of such a line: from comma to comma, but a comma in quotes is none, and "one song" "another one" needs none. A quote that nobody
+ * closes is a sign like others. Which pieces belong together, as in "Tum Hi Ho, Arijit Singh", only the songs that we have can tell: see apart.
+ */
+function piecesOf(line: string): string[] {
+  const pieces: string[] = [];
+  let from = 0;
+  let closes = true;
+  const end = (at: number, next = at) => { const piece = line.slice(from, at).trim(); if (/[\p{L}\p{N}]/u.test(piece)) pieces.push(piece); from = next; };
+  for (let i = 0; i < line.length && pieces.length <= FITS.songs; i++) {
+    const sign = line.charAt(i);
+    if (COMMA.test(sign)) end(i, i + 1);
+    else if ((sign === '"' && closes) || sign === "“") {
+      const until = line.indexOf(sign === '"' ? '"' : "”", i + 1);
+      if (until < 0) { if (sign === '"') closes = false; continue; }
+      if (i > from && pieceIsQuoted(line, from, i)) end(i);
+      i = until;
+    }
+  }
+  end(line.length);
+  return pieces;
+}
+/** Everything from there on is one quote that has just ended, so that the next one begins another song */
+const pieceIsQuoted = (line: string, from: number, to: number): boolean => /^\s*(?:"[^"]*"|“[^”]*”)\s+$/.test(line.slice(from, Math.min(to, from + LINE)));
+/** The lines that may hold several songs, with their pieces. alone: such a line is the whole list */
+const several = new WeakMap<Asked, { pieces: string[]; whole: boolean; alone: boolean }>();
+
 function fromLine(line: string): Asked | null {
   const text = line.replace(/^#EXTINF:[^,]*,/, "").replace(/\bhttps?:\/\/\S+/g, "").replace(/[^\S\t]{2,}/g, " ").slice(0, LINE).replace(TIME, "")
     .replace(/^\s*(?:[-*•·▪►–]\s+)?(?:\d{1,4}\s*[.)\]:]\s*(?!\d)|\d{1,4}\s+[-–]\s+(?=.*\s[-–—|]\s))?/, "").trim();
@@ -119,11 +148,17 @@ export function readList(text: string): { songs: Asked[]; cut: boolean } {
   const counted = lines.filter((line, i) => new RegExp(`^\\s*0*${first + i}\\s`).test(line)).length;
   if (counted > 2 && counted > lines.length * 0.8) lines = lines.map((line) => line.replace(/^\s*\d+\s+/, ""));
   const songs: Asked[] = [];
+  let more = false;
   for (const line of lines) {
     const song = fromLine(line);
-    if (song && songs.push(song) > FITS.songs) break;
+    if (!song) continue;
+    const pieces = files ? [] : piecesOf(line);
+    more ||= pieces.length > FITS.songs;
+    if (pieces.length > 1) several.set(song, { pieces: pieces.slice(0, FITS.songs), whole: line.length <= LINE, alone: lines.length === 1 });
+    if (songs.push(song) > FITS.songs) break;
   }
-  return upTo(songs);
+  const read = upTo(songs);
+  return { ...read, cut: read.cut || more };
 }
 
 // ---- Finding ----
@@ -192,7 +227,7 @@ function named(name: string, names: string[], words: Set<string>): boolean {
 const firstName = (name: string, names: string[]): boolean => { const own = fold(wordsOf(name)[0] ?? ""); return own.length > 3 && names.includes(own); };
 
 /** How well a song of ours fits. sure: nothing speaks against it */
-interface Fit { row: number; sure: boolean; exact: boolean; film: boolean; score: number }
+interface Fit { row: number; sure: boolean; /** The same title, and no other version */ plain: boolean; exact: boolean; film: boolean; score: number }
 
 /** One way to read a line. title: what is taken for the title. others: the rest. at: it stands "first", as titles mostly do, or "later", or there is no sign between the two and it is only a "guess" */
 interface Way { title: string; others: string[]; at: "first" | "later" | "guess" }
@@ -256,7 +291,7 @@ function compare(lib: Library, row: number, { title, others, at }: Way): Fit | n
   const sure = close && !other && !strange && (singers.length > 0 || (film && !someoneElse));
   const score = (exact ? 1 : alike(mine, theirs)) + (singers.length ? 1 : 0) + (film ? 0.5 : 0) - (other ? 0.4 : 0) - (strange ? 0.2 : 0);
   // A song that is only spelled alike and is by somebody else is another song.
-  return !exact && !singers.length && !film && someoneElse ? null : { row, sure, exact, film, score };
+  return !exact && !singers.length && !film && someoneElse ? null : { row, sure, plain: exact && !other && !strange && others.length === 0, exact, film, score };
 }
 
 /** Our songs by the letters of their titles, by the frame of those, and by what is left without any one of the letters */
@@ -308,11 +343,69 @@ function find(lib: Library, titles: Titles, asked: Asked): Found {
   const [first, second] = best.filter((fit) => fit.sure);
   // Two that fit: only a better one than the other is sure.
   const clear = first && (!second || (first.exact && !second.exact) || (first.film && !second.film));
+  if (!clear) {
+    // Only a title, and one song of ours with exactly this name: there is nothing to ask. "Tum Hi Ho" has more than one.
+    const [only, another] = best.filter((fit) => fit.exact);
+    if (only?.plain && !another && !asked.singer && !asked.film && titles.base.get(lib.shop.base(only.row))?.length === 1) return { asked, rows: [only.row], sure: true };
+  }
   return clear ? { asked, rows: [first.row], sure: true } : { asked, rows: best.slice(0, CHOICES).map((fit) => fit.row), sure: false };
 }
 
+/** Does everything that stands there belong to this song of ours: its title, its singers, its film, and words that say nothing? */
+function explains(lib: Library, row: number, text: string): boolean {
+  const song = lib.shop.song(row);
+  const [title, film] = [lib.shop.base(row), fold(lib.places.films[song.film] ?? "")];
+  const names = [title, fold(song.title), film, ...song.singers.map((k) => fold(lib.places.singers[k] ?? ""))].filter(Boolean);
+  const words = [song.title, lib.places.films[song.film] ?? "", ...song.singers.map((k) => lib.places.singers[k] ?? "")].flatMap(wordsOf).map(fold);
+  const parts = text.replace(TIME, "").split(/[,;|"“”]|\t|\s[-–—·•~/:]+\s|\sby\s/i).map((part) => part.trim()).filter((part) => fold(part));
+  // The title twice is the same song twice, and not one song. But a film may have the name of its song
+  if (parts.filter((part) => fold(part) === title).length > (film === title ? 2 : 1)) return false;
+  return parts.every((part) => names.some((name) => near(name, fold(part))) || wordsOf(part).every((word) => IDLE.test(word) || /^\d+$/.test(word) || words.some((other) => near(other, fold(word)))));
+}
+
+interface One { found: Found; ours: boolean; exact: boolean }
+/** At most so many pieces are one song: its title, its film and three singers */
+const TOGETHER = 5;
+
+/** The songs of one line such as "Tum Hi Ho - Arijit Singh, Kesariya, Vaathi Coming". null: it is one song. Nothing of the line gets lost: what we cannot place stands there by itself */
+function apart(lib: Library, titles: Titles, asked: Asked, singers: Set<string>): Found[] | null {
+  const line = several.get(asked);
+  if (!line) return null;
+  const { pieces, whole, alone } = line;
+  /** ours: all of it is one song that we have. exact: also with exactly this title */
+  const read = (text: string): One | null => {
+    const song = fromLine(/^(["“])[^"”]*["”]$/.test(text) ? text.slice(1, -1) : text);
+    if (!song) return null;
+    const found = find(lib, titles, song);
+    const [row] = found.rows.filter((row) => explains(lib, row, text));
+    return { found, ours: row !== undefined, exact: row !== undefined && [song.title, song.singer ?? ""].some((name) => baseTitle(name) === lib.shop.base(row)) };
+  };
+  /** Several pieces as one song. "Tumi, Ami O Bhor, Nemesis": the title holds a comma, and the singer stands last */
+  const together = (some: string[]): One | null => [some.join(", "), `${some.slice(0, -1).join(", ")} - ${some.at(-1)}`].map(read).find((one) => one?.ours) ?? null;
+  const one = whole ? together(pieces) : null;
+  if (one) return [one.found];
+  const all: One[] = [];
+  for (let i = 0; i < pieces.length;) {
+    let [next, size] = [read(pieces[i] ?? ""), 1];
+    for (let n = Math.min(TOGETHER, pieces.length - i); n > 1; n--) {
+      const some = together(pieces.slice(i, i + n));
+      if (some) { [next, size] = [some, n]; break; }
+    }
+    const last = all.at(-1);
+    // A singer behind a song belongs to it, also one whom we do not know there
+    if (next && size === 1 && !next.exact && last && singers.has(fold(pieces[i] ?? ""))) {
+      const { singer = "" } = last.found.asked;
+      last.found = { ...last.found, asked: { ...last.found.asked, singer: [singer, pieces[i]].filter(Boolean).join(", ") } };
+    } else if (next) all.push(next);
+    i += size;
+  }
+  const ours = all.filter((one) => one.exact).length;
+  const list = all.length > 1 && (ours > 1 || (alone && pieces.length > 2 && (ours > 0 || !pieces.some((piece) => BETWEEN.test(piece)))));
+  return list ? all.map(({ found }) => found) : null;
+}
+
 /**
- * Finds the songs of a list among ours, in its order. A song is only sure if its title and a singer fit, or its title and its film when no
+ * Finds the songs of a list among ours, in its order. A line that holds several gives several. A song is only sure if its title and a singer fit, or its title and its film when no
  * singer is named, and if it is not another version. rest: called every now and then, so that the page can answer taps: see openLibrary.
  */
 export async function match(lib: Library, songs: Asked[], rest?: () => Promise<void>): Promise<Found[]> {
@@ -325,9 +418,10 @@ export async function match(lib: Library, songs: Asked[], rest?: () => Promise<v
     if (rest && row % 1000 === 999) await rest();
   }
   const found: Found[] = [];
-  for (const asked of songs) {
-    found.push(find(lib, titles, asked));
-    if (rest && found.length % 20 === 0) await rest();
+  const singers = new Set(songs.some((asked) => several.has(asked)) ? lib.places.singers.map(fold) : []);
+  for (const [i, asked] of songs.entries()) {
+    found.push(...(apart(lib, titles, asked, singers) ?? [find(lib, titles, asked)]));
+    if (rest && i % 20 === 19) await rest();
   }
   return found;
 }
