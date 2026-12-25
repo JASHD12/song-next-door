@@ -14,6 +14,8 @@ const SIGNS = {
   clock: <><circle cx="12" cy="12" r="8.500" /><path d="M12 7v5l3.500 2" /></>,
   bars: <path d="M4 20.500h16M6.500 17v-5M12 17V4.500M17.500 17V8.500" />,
   singer: <><circle cx="12" cy="8" r="4.500" /><path d="M4 20.500a8 8 0 0 1 16 0" /></>,
+  sun: <><circle cx="12" cy="12" r="4.500" /><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2 2M17.400 17.400l2 2M4.600 19.400l2-2M17.400 6.600l2-2" /></>,
+  find: <><circle cx="10.500" cy="10.500" r="6.500" /><path d="M15.500 15.500 21 21" /></>,
   bring: <path d="M12 3.500V15M7 10.500l5 5 5-5M4 20.500h16" />,
 } satisfies Record<string, JSX.Element>;
 export type Sign = keyof typeof SIGNS;

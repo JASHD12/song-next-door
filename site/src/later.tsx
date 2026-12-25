@@ -11,6 +11,8 @@ const FILES: Record<string, () => Promise<Draws>> = {
   numbers: () => import("./numbers.tsx").then((file) => file.Numbers),
   taste: () => import("./taste.tsx").then((file) => file.Taste),
   bring: () => import("./bring.tsx").then((file) => file.Bring),
+  finder: () => import("./finder.tsx").then((file) => file.Finder),
+  today: () => import("./today.tsx").then((file) => file.Today),
   along: () => import("./along-page.tsx").then((file) => file.Along),
 };
 const fileOf = (what: string) => (FILES[what] ? what : "");

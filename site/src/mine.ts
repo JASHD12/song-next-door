@@ -63,6 +63,8 @@ export interface Mine {
   usual?: string;
   /** The visitor has switched to light colours. Missing: dark, the standard. public/theme.js reads it before the page is drawn */
   light?: true;
+  /** "Ten for today". Missing until that page is opened, and checked only there: see tenOf in today.ts. Not in the copy for another phone */
+  ten?: unknown;
 }
 type Player = Pick<Mine, "agreed" | "keep" | "small">;
 
@@ -116,7 +118,7 @@ export function readMine(text: string | null): Mine {
   const may = x.may === "yes" ? "yes" : "";
   const going = may && readGoing(x.going, { song: songFrom, line: tidy });
   const usual = may && tidy(x.usual, MOST.name);
-  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }), ...(may && x.light === true && { light: true as const }) };
+  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }), ...(may && x.light === true && { light: true as const }), ...(may && x.ten ? { ten: x.ten } : {}) };
 }
 
 export const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);

@@ -1,5 +1,6 @@
 // "Take my songs along": on one device a QR code and a link with everything that the visitor keeps, on the other one what came with them.
 // How the link is written: along.ts. How it leaves the address: came.ts. What comes is from outside, so it goes through the checks of mine.ts.
+import "./along.css";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { myPage } from "./address.ts";
 import { ALONG, fitting, type Load, LONGEST_LINK, type Things, unpack } from "./along.ts";

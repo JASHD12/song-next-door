@@ -815,7 +815,7 @@ p.few { padding: 0 var(--pad); }
 :is(.mine, .liking) li > button, .fits li button, .moves button { flex: none; min-width: 4.25rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 999px; background: none; font-size: .9rem; font-weight: 600; }
 :is(.mine, .liking) li > button { margin-inline-end: var(--pad); }
 .mine li > button { min-width: 5.75rem; }
-.liking [aria-pressed="true"] { border-color: transparent; background: var(--ink); color: var(--page); }
+:is(.liking, .moves) [aria-pressed="true"] { border-color: transparent; background: var(--ink); color: var(--page); }
 /* Its facts are one line, because there is less room */
 .mine .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mine .facts > span { display: inline; }
@@ -833,6 +833,7 @@ p.few { padding: 0 var(--pad); }
 .fresh label { flex: 1; min-width: 0; color: var(--quiet); font-size: .95rem; }
 .fresh input { margin-top: .25rem; font-size: 1rem; }
 .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem .75rem; padding-inline: var(--pad); }
+.ways + h2 { padding-block: 2rem .75rem; }
 .copies { margin-top: 2rem; padding: 0 var(--pad) 1rem; }
 main > .copies > h2 { padding: 0; }
 .copies p { max-width: 44rem; margin: .35rem 0 .75rem; color: var(--quiet); }
@@ -1257,16 +1258,4 @@ dialog[open] ~ .keep, .keep:has(~ dialog[open]) { visibility: hidden; }
 }
 @media (min-width: 44rem) and (max-height: 31.25rem) {
   .keep { inset-inline: 1rem; }
-}
-
-/* "Take my songs along": the code and the link, side by side where there is room */
-.two-ways { display: grid; gap: 1.5rem; max-width: 60rem; padding: 1rem var(--pad) 2rem; }
-.two-ways section { min-width: 0; }
-.two-ways h2 { padding: 0; }
-.two-ways p { margin: .35rem 0 .75rem; }
-.two-ways .steps { margin-bottom: 1rem; }
-.two-ways input { display: block; width: 100%; height: 2.75rem; }
-.qr { display: block; width: 100%; max-width: 24rem; border-radius: var(--r); }
-@media (min-width: 44rem) {
-  .two-ways { grid-template-columns: 1fr 1fr; }
 }
