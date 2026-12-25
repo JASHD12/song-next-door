@@ -55,7 +55,7 @@ module.exports = async (kit) => {
       const mark = e.querySelector(".mark")?.getBoundingClientRect().left ?? wide;
       if (words.getClientRects().length > 1 || mark < e.getBoundingClientRect().left + 2) out.push(`${says(e)} does not fit into its button`);
     }
-    for (const e of [...document.querySelectorAll(".house .facts")].filter(seen)) if (e.clientWidth < 100) out.push(`${says(e)} has ${e.clientWidth}`);
+    for (const e of [...document.querySelectorAll(".house .facts, .thing .name")].filter(seen)) if (e.clientWidth < 100) out.push(`${says(e)} has ${e.clientWidth}`);
     return out.slice(0, 6);
   }, page.viewportSize().width);
 

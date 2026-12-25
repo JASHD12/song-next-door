@@ -31,7 +31,7 @@ const mixed = (songs: Shown[], most: number): Shown[] => {
   const first = songs.filter(({ colour }, i) => songs.findIndex((other) => other.colour === colour) === i);
   return [...first, ...songs.filter((song) => !first.includes(song))].slice(0, most);
 };
-const Tile = ({ song, form = "" }: { song: Shown; form?: "arch" | "" }) => <Art colour={song.colour} year={song.facts.year} form={form} />;
+const Tile = ({ song, form = "" }: { song: Shown; form?: "arch" | "" }) => <Art colour={song.colour} year={song.facts.year} id={song.id} form={form} />;
 
 /** The picture of a list: a house front with up to four windows, each in the colour and the pattern of one of its songs. colour: for a list without songs */
 export function Front({ songs, colour }: { songs: Shown[]; colour: number }) {
