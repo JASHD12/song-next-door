@@ -33,6 +33,7 @@ class Settings:
     k: int = 60
     meaning: float = 1.0  # weight of the vectors, words have 1
     filters: float = 1.0
+    beside: float = 1.0  # what is left of that weight if the wish has words that the filters do not know, perhaps a title
     strict: bool = True  # language and years of the wish are kept to
     reranker: float = 1.0  # weight of the reranker's order beside the joined one
 
@@ -90,11 +91,15 @@ class Bench:
         found = close[i] - close[i].min() + 1e-6
         return best(found * self.fits[i] if strict else found, FIRST)
 
+    def lists(self, i: int, close: np.ndarray, s: Settings) -> list[list[int]]:
+        return [self.by_words(i, s.strict), self.by_meaning(i, close, s.strict), self.filters(i)]
+
+    def weight(self, i: int, s: Settings) -> float:
+        return s.filters * (s.beside if self.wishes[i].more else 1)
+
     def all_joined(self, i: int, close: np.ndarray, s: Settings) -> list[int]:
-        lists = [(self.by_words(i, s.strict), 1.0), (self.by_meaning(i, close, s.strict), s.meaning)]
-        if s.filters:
-            lists.append((self.filters(i), s.filters))
-        return joined(lists, s.k, FIRST)
+        words, meaning, filters = self.lists(i, close, s)
+        return joined([(words, 1.0), (meaning, s.meaning), (filters, self.weight(i, s))], s.k, FIRST)
 
     # The marks
 
@@ -133,7 +138,10 @@ WEIGHTS = [
     Weights(title=t, names=n, moods=m, facts=a, known=x, frame=f)
     for t, n, m, a, x, f in itertools.product((2.0, 4.0), (1.0, 2.0), (1.0, 3.0), (1.0, 3.0), (0.0, 0.3, 1.0), (0.2, 0.5))
 ]
-SETTINGS = [Settings(k, meaning, filters, strict) for k, meaning, filters, strict in itertools.product((10, 60), (0.5, 1.0), (0.0, 0.5, 1.0, 2.0), (True, False))]
+SETTINGS = [
+    Settings(k, meaning, filters, beside, strict)
+    for k, meaning, filters, beside, strict in itertools.product((10, 60), (0.5, 1.0, 2.0), (0.5, 1.0, 2.0, 4.0), (0.0, 0.3, 1.0), (True, False))
+]
 
 
 def choose_weights(bench: Bench) -> Weights:
@@ -147,7 +155,15 @@ def choose_weights(bench: Bench) -> Weights:
 
 
 def choose_settings(bench: Bench, close: np.ndarray, some: list[Settings] = SETTINGS) -> Settings:
-    return max(some, key=lambda s: total(bench, lambda i: bench.all_joined(i, close, s)))
+    kept: dict[tuple[int, bool], list[list[int]]] = {}
+
+    def search(i: int, s: Settings) -> list[int]:  # the same as all_joined, but each list is made only once
+        if (i, s.strict) not in kept:
+            kept[i, s.strict] = bench.lists(i, close, s)
+        words, meaning, filters = kept[i, s.strict]
+        return joined([(words, 1.0), (meaning, s.meaning), (filters, bench.weight(i, s))], s.k, FIRST)
+
+    return max(some, key=lambda s: total(bench, lambda i: search(i, s)))
 
 
 def pairs(bench: Bench, close: np.ndarray, s: Settings) -> list[tuple[int, int]]:

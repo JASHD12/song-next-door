@@ -96,6 +96,8 @@ def joined(lists: list[tuple[list[int], float]], k: int, most: int) -> list[int]
     """Reciprocal rank fusion: a song gets weight / (k + place) from each list it stands in."""
     total: dict[int, float] = defaultdict(float)
     for some, weight in lists:
+        if weight <= 0:
+            continue
         for place, row in enumerate(some, 1):
             total[row] += weight / (k + place)
     return sorted(total, key=lambda r: (-total[r], r))[:most]

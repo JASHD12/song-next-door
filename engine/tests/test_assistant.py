@@ -47,8 +47,8 @@ def test_each_mood_has_words():
         ("old Hindi songs", Wish("hi", 0, 1989)),
         ("a song from 2012", Wish("", 2012, 2012)),
         ("2000s party", Wish("", 2000, 2009, ("party",))),
-        ("Kesariya by Arijit Singh", Wish(rest=("kesariya", "arijit", "singh"))),
-        ("7 years", Wish(rest=("7", "years"))),
+        ("Kesariya by Arijit Singh", Wish(rest=("kesariya", "arijit", "singh"), more=True)),
+        ("7 years", Wish(rest=("7", "years"), more=True)),
         ("", Wish()),
     ],
 )
@@ -59,7 +59,7 @@ def test_wishes(typed, wish):
 def test_names_are_found_whole():
     read = Reader(TAGS, ["Arijit Singh", "Jogi", "Singh"], ["Arijit", "Rockstar", "3", "Rockstar", "Sad Songs"]).read
     wish = read("sad arijeet singh songs from Rockstar 3")
-    assert wish == Wish(moods=("sad",), singers=frozenset([0]), films=frozenset([1, 3]), rest=("arijeet", "singh", "rockstar", "3"))
+    assert wish == Wish(moods=("sad",), singers=frozenset([0]), films=frozenset([1, 3]), rest=("arijeet", "singh", "rockstar", "3"), more=True)
     assert read("3 songs").empty and read("sad songs") == Wish(moods=("sad",))
 
 
@@ -241,6 +241,7 @@ def test_all_joined_and_reranked():
     asked = cmp.pairs(b, close, s)
     i = b.at("check", "title")[0]
     points = {(j, r): float(r in b.cases[j].right) for j, r in asked}
+    assert cmp.choose_settings(b, close, [s]) == s
     found = cmp.reranked(b, close, cmp.replace(s, reranker=100.0), points)(i)
     assert found[0] in b.cases[i].right and sorted(found) == sorted(b.all_joined(i, close, s))
     out = cmp.table(b, {"joined": lambda j: b.all_joined(j, close, s)}, "joined")

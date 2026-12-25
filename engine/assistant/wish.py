@@ -43,7 +43,8 @@ class Wish:
     no_remix: bool = False
     singers: frozenset[int] = frozenset()  # places in the lists of songs.json. Several people or films can share a name
     films: frozenset[int] = frozenset()
-    rest: tuple[str, ...] = ()  # words that are none of this, as typed: perhaps a title
+    rest: tuple[str, ...] = ()  # words that are no language, year or mood, as typed
+    more: bool = False  # some of these words are no name either: perhaps a title
 
     @property
     def empty(self) -> bool:
@@ -77,7 +78,7 @@ class Reader:
         films: set[int] = set()
         words = _WORD.findall(low)
         folded = tuple(map(fold, words))
-        at = 0
+        at, more = 0, False
         while at < len(words):
             word, plain = words[at], fold(words[at])
             decade = re.fullmatch(r"(?:(19|20))?([0-9])0(?:'?s)?", word)
@@ -109,5 +110,6 @@ class Reader:
                     moods.append(mood)
             elif plain not in EMPTY:
                 rest.append(word)
+                more = True
             at += step
-        return Wish(language, since, until, tuple(moods), no_remix, frozenset(people), frozenset(films), tuple(rest))
+        return Wish(language, since, until, tuple(moods), no_remix, frozenset(people), frozenset(films), tuple(rest), more)
