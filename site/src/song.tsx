@@ -10,7 +10,7 @@ import type { Page, Shown } from "./page.ts";
 import { NAME } from "./settings.ts";
 import { share } from "./share.ts";
 import { sign } from "./sign.ts";
-import { type Facts, heardIn, shortFacts } from "./words.ts";
+import { type Facts, shortFacts } from "./words.ts";
 
 /** How high a title may be, as a part of its width: on the wall of the song on screen, of the next song, of the four smaller ones, on a house, and on the poster of a film */
 export const ROOM = { song: 0.38, next: 0.28, small: 0.26, house: 0.38, poster: 0.38 };
@@ -31,7 +31,7 @@ export const SongRow = ({ page, song, n, why }: { page: Page; song: Shown; n?: n
   <a class="line" {...page.link(song.page)}>
     {n && <span class="place" aria-hidden="true">{n}</span>}
     <SongTile page={page} song={song} />
-    <span><SongLine facts={why ? { ...song.facts, singers: heardIn(song.facts, why) } : song.facts} />{why && <> <span class="why">{why}</span></>}</span>
+    <span><SongLine facts={song.facts} />{why && <> <span class="why">{why}</span></>}</span>
   </a>
 );
 

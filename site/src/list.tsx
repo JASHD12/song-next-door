@@ -23,6 +23,8 @@ export function SongList({ page, list }: { page: Page; list: List }) {
   const { title, songs, all, order, about, near, rows, seed } = list;
   // Worked out once: the address may change before this page does.
   const { colour, year, id, form, says } = useMemo(() => faceOf(page.lib, asked(location), list), [rows]);
+  /** What a search has found: somebody may be collecting songs for a list */
+  const found = title.startsWith("Songs found");
   // "Songs by" stands small above the name
   const [, kind = "", name = title] = /^(Songs (?:by|from) )(.+)$/.exec(title) ?? [];
   return (
@@ -38,7 +40,12 @@ export function SongList({ page, list }: { page: Page; list: List }) {
         <PlayAll page={page} rows={rows} from={title}>{seed && <Radio page={page} seed={seed} />}</PlayAll>
         {near.length > 0 && <Decades page={page} near={near} />}
       </div>
-      <ol class="lines">{songs.map((song, i) => <li key={song.id}><SongRow page={page} song={song} n={i + 1} /></li>)}</ol>
+      <ol class={found ? "lines mine" : "lines"}>{songs.map((song, i) => (
+        <li key={song.id}>
+          <SongRow page={page} song={song} n={i + 1} />
+          {found && <button type="button" aria-haspopup="dialog" aria-label={`Add ${song.facts.title} to a list`} onClick={() => page.open(song)}>Add to list</button>}
+        </li>
+      ))}</ol>
       {songs.length < all && <button type="button" class="more" onClick={() => page.longer()}>More songs</button>}
       {page.lib && seed && !("song" in seed) && <Nearby key={JSON.stringify(seed)} page={page} lib={page.lib} what={seed} />}
     </section>

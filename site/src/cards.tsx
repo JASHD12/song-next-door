@@ -1,5 +1,4 @@
 // The next songs: one large card and four smaller ones, which all look alike, because the report compares how people like them.
-import { useState } from "preact/hooks";
 import { NoSongs } from "./app.tsx";
 import { Cover, Listen } from "./apple-parts.tsx";
 import { FullSong, More } from "./full-song.tsx";
@@ -16,10 +15,9 @@ export function Cards({ page, here }: { page: Page; here: Shown }) {
   return (
     <section class="street" aria-labelledby="next">
       <div class="begin">
-        <h2 id="next" tabIndex={-1} aria-describedby={page.told ? "told" : undefined}>Next songs</h2>
+        <h2 id="next" tabIndex={-1}>Next songs</h2>
         {/* Once, on the first song of a visit. Beside the heading, so that it takes no room. Who has been here before knows it: see theme.js */}
         {page.first && <p class="tell">Tap one to go on from there.</p>}
-        {page.told && <p class="told" id="told">{page.told}</p>}
       </div>
       <ul class="cards" aria-busy={loading}>
         {cards.map((dealt, i) => <SongCard key={dealt.song.id} page={page} here={here} dealt={dealt} large={i === 0} />)}
@@ -41,8 +39,7 @@ export function Cards({ page, here }: { page: Page; here: Shown }) {
 }
 
 function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt: Dealt; large: boolean }) {
-  const { song, reason, mark, about } = dealt;
-  const [open, turn] = useState(false);
+  const { song, reason, mark } = dealt;
   const { facts } = song;
   const id = `song-${song.row}`;
   // Off, but still in reach: a button that vanished from the keyboard's path would take the reading position with it.
@@ -56,11 +53,8 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
         <Cover page={page} song={song} />
         <h3 id={id} class={`sign ${sign(facts.title, large ? ROOM.next : ROOM.small)}`}><a {...go}>{facts.title}</a></h3>
         <p class="facts"><Row facts={nextFacts(facts, here.facts, reason)} explicit={facts.explicit} /></p>
-        {/* It stands on the line that leads to this card. Its room is that of the reason. The answer to a Like or Skip grows up from there, so nothing moves. A tap explains it */}
-        <p class={open ? "reason open" : "reason"} role="status" data-why={reason}>
-          <button type="button" aria-expanded={open} aria-describedby={id} onClick={() => turn(!open)}><span>{mark ? answer(mark, facts) : reason}</span></button>
-          {open && <span class="about">{about}</span>}
-        </p>
+        {/* It stands on the line that leads to this card. Its room is that of the reason. The answer to a Like or Skip grows up from there, so nothing moves */}
+        <p class="reason" role="status" data-why={reason}><span>{mark ? answer(mark, facts) : reason}</span></p>
       </div>
       <div class="hear">
         <Listen page={page} song={song} described={id} />

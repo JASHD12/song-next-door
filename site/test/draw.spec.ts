@@ -48,7 +48,7 @@ describe("the page of a song", async () => {
     const { version, view, cards } = ready(html);
     expect(version).toBe(FILE.version);
     expect(view).toMatchObject({ at: "song", song: { id: 1001, row: 0, page: address } });
-    expect(cards).toMatchObject([{ song: { id: 1005 }, card: { src: "engine" }, reason: "Often played with First Song", mark: "" }]);
+    expect(cards).toMatchObject([{ song: { id: 1005 }, src: "engine", reason: "Often played with First Song", mark: "" }]);
   });
   it("works for a song without singer, year, film and next songs", () => {
     const { html } = drawSong(shell, lib, ROW.lonely, "");

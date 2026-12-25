@@ -114,7 +114,7 @@ describe("for made-up visitors", () => {
           expect(seen.has(song.row), "in two mixes, or twice in one").toBe(false);
           seen.add(song.row);
           expect(mix.known.includes(song.row), "a song that they know, as a pick of ours").toBe(song.own);
-          expect(mixReason(lib, song)).toMatch(song.own ? /^You liked this$/ : /^(Often played with|Same (film|album):|Also by|Fans of|Popular in|Also in|Also from the|Only our guess$)/);
+          expect(mixReason(lib, song)).toMatch(song.own ? /^You liked this$/ : /^(Often played with|Same (film|album):|Also by|Fans of|Popular in|You might like this$)/);
         }
         expect(songs.filter(({ own }) => own).length).toBeLessThanOrEqual(6);
       }

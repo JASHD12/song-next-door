@@ -23,18 +23,6 @@ export const langOf = (text: string): string | undefined => (/^[\0-\u024f]*$/.te
 /** The first letter that can be read, as a large one */
 export const letterOf = (text: string): string => [...text.normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "")][0]?.toUpperCase() ?? "♪";
 
-/**
- * A name under a narrow tile. A word of eleven letters or more may be divided near its middle, before a consonant with a vowel, with a hyphen that
- * shows only when it is needed: "Balasubrah-manyam". Otherwise its last letter would stand alone on the next line.
- */
-export function dividable(name: string): string {
-  return name.replace(/[a-z]{11,}/gi, (word) => {
-    const places = [...word.matchAll(/(?<=..)(?:(?<![bcdfgkpst])[hlry]|[b-dfgjkmnp-qstv-xz])(?=[aeiou].)/gi)].map(({ index }) => index);
-    const best = places.sort((a, b) => Math.abs(a - word.length / 2) - Math.abs(b - word.length / 2))[0];
-    return best ? `${word.slice(0, best)}\u00ad${word.slice(best)}` : word;
-  });
-}
-
 interface Props {
   /** 0 to 5, as in wall.ts */
   colour: number;

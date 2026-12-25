@@ -1,4 +1,4 @@
-// The songs that the visitor liked, that they opened or played lately, or whose page they looked at: newest first, each with a way to take it out.
+// The songs that the visitor liked, and their history: newest first, each with a way to take it out.
 // What the page has once shown stays where it is until the visitor leaves: a song that is taken out waits there to be put back.
 import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { songLink } from "./address.ts";
@@ -7,6 +7,7 @@ import { fold } from "./fold.ts";
 import type { Library } from "./library.ts";
 import { type Own, rowsOf, type Saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
+import { again, type Gone, pastOf, withoutPast, withPast } from "./past.ts";
 import { usePlace } from "./place.ts";
 import { Mark, Nothing } from "./pieces.tsx";
 import { PlayAll } from "./play-all.tsx";
@@ -16,17 +17,14 @@ import { Shelf } from "./shelf.tsx";
 import { SongRow } from "./song.tsx";
 import { factsOf } from "./words.ts";
 
-export type What = "likes" | "lately" | "history";
-const COLOUR: Record<What, number> = { likes: 0, lately: 3, history: 4 };
-const NONE: Saved[] = [];
-const songsOf = ({ mine }: Own, what: What): Saved[] => (what === "history" ? (mine.seen ?? NONE) : mine[what]);
+export type What = "likes" | "history";
+const COLOUR: Record<What, number> = { likes: 0, history: 4 };
 
+export const NAME_OF: Record<"songs" | What, string> = { songs: "Your songs", likes: "Liked songs", history: "History" };
 /** A site without full songs does not speak of playing. */
-export const NAME_OF: Record<"songs" | What, string> = { songs: "Your songs", likes: "Liked songs", lately: FULL ? "Lately played" : "Lately opened", history: "History" };
 const EMPTY = {
-  likes: "No song lives here yet. Tap Like on one, and it moves in.",
-  lately: `Nothing is here yet. Songs that you ${FULL ? "open or play" : "open"} come here, the latest one first.`,
-  history: "Nothing is here yet. Every song that you look at comes here, the latest one first.",
+  likes: "Nothing is here yet. Songs that you like come here, the latest one first.",
+  history: `Nothing is here yet. Every song that you open${FULL ? " or play" : ""} comes here, the latest one first.`,
 };
 
 /** So many songs at a time */
@@ -59,12 +57,18 @@ export function fits(text: string): (names: Names) => boolean {
 
 export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library; own: Own; what: What }) {
   const before = usePlace(page, () => ({ songs: some, text }));
-  const [there] = useState(() => songsOf(own, what));
+  const { mine } = own;
+  const kept = useMemo(() => (what === "likes" ? mine.likes : pastOf(mine)), [mine.likes, mine.lately, mine.seen]);
+  const [there] = useState(kept);
   /** Taken out on this visit to the page */
   const [out] = useState(() => new Set<number>());
+  /** What the history held of them */
+  const [gone] = useState<Gone>(() => new Map());
+  /** Where the visitor was. The last songs of a visit are a part of the history too: "Where you stopped" names them, and our picks follow them */
+  const [was] = useState(() => ({ stopped: page.stopped, visit: page.memory.visit }));
   const [text, type] = useState(() => String(before.text ?? "").slice(0, LONGEST));
 
-  const now = useMemo(() => new Set(songsOf(own, what).map(({ id }) => id)), [songsOf(own, what)]);
+  const now = useMemo(() => new Set(kept.map(({ id }) => id)), [kept]);
   // A song that went in another tab, with everything else perhaps, goes here too.
   const all = there.filter(({ id }) => now.has(id) || out.has(id));
   const names = useRef(new Map<number, Names>()).current;
@@ -100,23 +104,36 @@ export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library;
   for (const song of page.painted(rowsOf(lib, onPage.filter(({ id }) => !painted.has(id))))) painted.set(song.id, song);
 
   if (!all.length) return <NoSongsYet page={page} what={what} />;
-  const kept = all.filter(({ id }) => now.has(id));
-  const left = kept.length;
+  const shared = all.filter(({ id }) => now.has(id));
+  const left = shared.length;
   const toggle = (song: Saved) => {
     if (now.has(song.id)) {
       out.add(song.id);
       if (what === "likes") own.unlike(song.id);
-      else if (what === "lately") own.unheard(song.id);
-      else own.unsaw(song.id);
+      else forget([song.id]);
     } else if (what === "likes") own.like(song); // back to where it stood
-    else if (what === "lately") own.heard(song);
-    else own.saw(song);
+    else back([song.id]);
+  };
+  const idOf = (row: number) => lib.shop.song(row).id;
+  const forget = (ids: number[]) => {
+    const those = new Set(ids);
+    page.memory = { ...page.memory, visit: page.memory.visit.filter((row) => !those.has(idOf(row))) };
+    const visit = page.stopped?.visit;
+    if (page.stopped && visit) page.stopped = { ...page.stopped, visit: { ...visit, songs: visit.songs.filter(({ id }) => !those.has(id)) } };
+    own.change((mine) => withoutPast(mine, those, gone));
+  };
+  const back = (ids: number[]) => {
+    page.memory = { ...page.memory, visit: again(was.visit, page.memory.visit, ids, idOf) };
+    const visit = was.stopped?.visit;
+    if (page.stopped && visit) page.stopped = { ...page.stopped, visit: { ...visit, songs: again(visit.songs, page.stopped.visit?.songs ?? [], ids, ({ id }) => id) } };
+    own.change((mine) => withPast(mine, ids, gone));
   };
   /** The whole history, and back again as long as the visitor stays here */
   const clear = () => {
-    if (!left) return own.saw(...all);
-    for (const { id } of all) out.add(id);
-    own.unsaw();
+    const ids = all.map(({ id }) => id);
+    if (!left) return back(ids);
+    for (const id of ids) out.add(id);
+    forget(ids);
   };
   return (
     <section class="list" aria-labelledby="title">
@@ -132,11 +149,9 @@ export function SavedSongs({ page, lib, own, what }: { page: Page; lib: Library;
           </label>
         )}
         </div>
-        {what !== "lately" && (
-          <div class="choices">
-            {what === "likes" ? <ShareList name="Songs I like" songs={kept} /> : <button type="button" onClick={clear}>{left ? "Clear history" : "Put everything back"}</button>}
-          </div>
-        )}
+        <div class="choices">
+          {what === "likes" ? <ShareList name="Songs I like" songs={shared} /> : <button type="button" onClick={clear}>{left ? "Clear history" : "Put everything back"}</button>}
+        </div>
       </div>
       <PlayAll page={page} rows={rowsOf(lib, found.filter(({ id }) => now.has(id)))} from={NAME_OF[what]} />
       {!found.length && <p class="notice">No song here fits. Try another word.</p>}
@@ -178,7 +193,7 @@ export const Blank = ({ title }: { title: string }) => <Art colour={-1}>{letterO
 export const Heart = () => (
   <svg class="heart" viewBox="0 0 24 24" aria-hidden="true">{[1, 0.72, 0.44].map((size) => <path key={size} transform={`translate(12 12.500) scale(${size}) translate(-12 -12.500)`} d="M12 20.500S3.500 15.500 3.500 9.500a4.500 4.500 0 0 1 8.500-2 4.500 4.500 0 0 1 8.500 2c0 6-8.500 11-8.500 11z" />)}</svg>
 );
-const Picture = ({ what }: { what: What }) => (what === "likes" ? <span class="picture"><Heart /></span> : <Mark sign={what === "lately" ? "play" : "clock"} colour={COLOUR[what]} />);
+const Picture = ({ what }: { what: What }) => (what === "likes" ? <span class="picture"><Heart /></span> : <Mark sign="clock" colour={COLOUR[what]} />);
 
 /** The first page of a list that is still empty, and songs to begin with. */
 function NoSongsYet({ page, what }: { page: Page; what: What }) {
