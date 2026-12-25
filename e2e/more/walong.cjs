@@ -27,8 +27,10 @@ async function listener(base) {
 }
 
 module.exports = async (kit) => {
-  const { test, visitor, sound, fine, shows, says, songAt, here, ready, SIZES, BOTH } = kit;
+  const { test, visitor, sound, fine, shows, songAt, here, ready, SIZES, BOTH } = kit;
   const now = Date.now();
+  /** These words are somewhere on the page, perhaps with others around them */
+  const says = (page, text) => page.getByText(text).first().waitFor();
   const kept = (count, from = 0) => Array.from({ length: count }, (_, i) => {
     const { id, name, singer } = songAt((from + i * 37) % 14_000);
     return { id, title: name, singer, at: now - i * DAY / 5 };
@@ -71,15 +73,18 @@ module.exports = async (kit) => {
   };
 
   await test(90, "likes, lists and history go from one device to another, only after a tap; no request says a word of them, and the address forgets them", async (v) => {
-    const { page, base, tap, size } = v;
+    const { base, tap, size } = v;
     const server = await listener(base);
+    // The first device goes through the server that listens too.
+    const first = await visitor({ base: server.base }, size);
+    const { page } = first;
     try {
       // From "Your songs" to the code.
       await seed(page, RECORD);
       await page.goto(`${server.base}/?my=songs`);
       await tap(page.getByRole("link", { name: "Take my songs along" }));
       await shows(page, "Take my songs along");
-      await says(page, "30 liked songs, 2 lists and 2");
+      await says(page, "30 liked songs, 2 lists, 22 songs of your history and your music app");
       await page.getByRole("img", { name: "QR code with your songs" }).waitFor();
       await says(page, "This is a copy, made once.");
       await says(page, "Send it only to yourself.");
@@ -96,7 +101,7 @@ module.exports = async (kit) => {
         await ready(other);
         await other.goto(link);
         await shows(other, "Songs from your other device");
-        await says(other, "30 liked songs, 2 lists and 2");
+        await says(other, "30 liked songs, 2 lists, 22 songs of your history and your music app");
         assert.equal(await other.evaluate(() => location.href), `${server.base}/?my=along`);
         assert.equal(await other.locator("h1 b, .notice b").count(), 0, "a name is text, never a part of the page");
         await other.getByText(NAME).first().waitFor();
@@ -129,7 +134,9 @@ module.exports = async (kit) => {
         assert(entries.length > 1);
         assert(!JSON.stringify(entries).includes(code.slice(0, 40)), "the browser's history still has the code");
       }, server.base);
+      await sound(first, size);
     } finally {
+      await first.context.close();
       server.close();
     }
   }, { sites: BOTH });
