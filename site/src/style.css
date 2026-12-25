@@ -770,7 +770,7 @@ p.told { font-weight: 700; }
 .flat .name { margin: 0; }
 .flat .mark-tile { align-self: stretch; height: auto; min-height: 3.5rem; aspect-ratio: auto; border-radius: 0; }
 .pair { grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .25rem; }
-.pair li:has(.thing.large) { grid-column: 1 / -1; }
+.pair li:has(.thing.large), .pair li:last-child:nth-child(even) { grid-column: 1 / -1; }
 .thing.large { position: relative; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: .75rem; min-height: 11rem; padding: 1rem; border-radius: var(--R); overflow: hidden; }
 .thing.large .heart { position: absolute; inset: -1.75rem -1rem auto auto; width: 12.5rem; transform: rotate(12deg); }
 .thing.large > span { position: relative; }
@@ -983,6 +983,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
   .mast > .choices > :is(button, a) { flex: none; min-width: 9rem; }
   .pair { grid-template-columns: 3fr 2fr; }
   .pair li:has(.thing.large) { grid-area: 1 / 1 / 3; }
+  .pair li:last-child:nth-child(even) { grid-column: 2; }
   .thing.large { min-height: 12rem; height: 100%; }
   .few .art { width: 3.5rem; }
   .voices { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
@@ -1163,8 +1164,15 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .found .adds .line { padding-inline-end: 3.5rem; }
 .put { position: absolute; inset: 0 0 0 auto; width: 3.25rem; border: 0; background: none; color: inherit; font-size: 1.6rem; font-weight: 400; }
 .kinds > :first-child > :first-child .put { color: var(--on-wall); }
+/* On the page with all results the same button has words where there is room */
+.adding .sign { display: none; }
+@media (max-width: 43.99rem) {
+  .mine li > .adding { min-width: 3rem; }
+  .adding .words { display: none; }
+  .adding .sign { display: inline; font-size: 1.5rem; font-weight: 400; line-height: 1; }
+}
 /* A kind of song was asked for, and not a name: the way to the song finder */
-.other { padding: .75rem var(--pad) var(--pad); border-block: 1px solid var(--line); }
+.none.other { display: block; padding: .75rem var(--pad) var(--pad); border-block: 1px solid var(--line); }
 .other .instead { display: block; margin-top: .6rem; }
 .other .button.strong { border-color: transparent; background: var(--yellow); }
 /* Nothing found, and where to go instead */

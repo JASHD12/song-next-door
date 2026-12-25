@@ -86,7 +86,7 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
 }
 
 /** Not a way to a song, but the last tile of that row: nobody would look for it. It makes a copy, so its line promises no more */
-const ALONG: (typeof WAYS)[number] = ["along", "Copy my songs to another device", "With a link or a code, without a login", "bring", 5];
+const ALONG: (typeof WAYS)[number] = ["along", "Copy my songs", "To your other phone or laptop, without a login", "bring", 5];
 
 /** Its name in its own letters, and in English */
 const Language = ({ code, name }: { code: string; name: string }) => <>{OWN[code] && <><span lang={WEB[code] ?? code}>{OWN[code]}</span> </>}<span>{name}</span></>;

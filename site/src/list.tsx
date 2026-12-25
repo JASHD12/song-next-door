@@ -43,7 +43,7 @@ export function SongList({ page, list }: { page: Page; list: List }) {
       <ol class={found ? "lines mine" : "lines"}>{songs.map((song, i) => (
         <li key={song.id}>
           <SongRow page={page} song={song} n={i + 1} />
-          {found && <button type="button" aria-haspopup="dialog" aria-label={`Add ${song.facts.title} to a list`} onClick={() => page.open(song)}>Add to list</button>}
+          {found && <button type="button" class="adding" aria-haspopup="dialog" aria-label={`Add ${song.facts.title} to a list`} onClick={() => page.open(song)}><span class="words">Add to list</span><span class="sign" aria-hidden="true">+</span></button>}
         </li>
       ))}</ol>
       {songs.length < all && <button type="button" class="more" onClick={() => page.longer()}>More songs</button>}
