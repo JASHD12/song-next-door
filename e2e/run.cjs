@@ -373,7 +373,7 @@ async function pageTests() {
     const inFilm = file.songs.filter(([, , film]) => film === file.songs.find(([id]) => id === TUM_HI_HO)[2]).map(([, name]) => name);
     await says(page, `${inFilm.length} songs, best known first`);
     assert.deepEqual(await page.locator(".lines .name").allInnerTexts(), inFilm);
-    assert.equal(new Set(await page.locator(".lines .number").evaluateAll((all) => all.map((n) => n.className))).size, 1, "songs from one film have one colour");
+    assert.equal(new Set(await page.locator(".lines .art").evaluateAll((all) => all.map((n) => n.className))).size, 1, "songs from one film have one colour");
     await page.reload();
     await shows(page, "Songs from Aashiqui 2");
     await page.goBack();
@@ -2016,7 +2016,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook"];
+const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,

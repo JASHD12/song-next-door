@@ -20,12 +20,12 @@ export function PlayAll({ page, rows, from, children }: { page: Page; rows: numb
     <div class={`play-all ${early ? "early" : ""}`}>
       {count > 0 && (
         <>
-          {count < rows.length && <p>Plays {count} of the {rows.length.toLocaleString("en-IN")} songs</p>}
           <div class="choices">
-            <button type="button" onClick={() => page.playAll(rows, false, from)}><span class="mark" aria-hidden="true" />Play all</button>
+            <button type="button" class="strong" onClick={() => page.playAll(rows, false, from)}><span class="mark" aria-hidden="true" />Play all</button>
             <button type="button" onClick={() => page.playAll(rows, true, from)}>Shuffle</button>
             {children}
           </div>
+          {count < rows.length && <p>Plays {count} of the {rows.length.toLocaleString("en-IN")} songs</p>}
         </>
       )}
     </div>

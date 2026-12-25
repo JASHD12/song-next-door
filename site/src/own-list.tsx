@@ -173,5 +173,5 @@ function Lines({ page, lib, own, list, sorting, say }: { page: Page; lib: Librar
  * So this always takes one line, and nothing moves when we know. gone: we know that we do not have it
  */
 const Kept = ({ song, gone, explicit }: { song: Saved; gone: boolean; explicit: boolean }) => (
-  <span class="kept"><span class="name">{song.title}</span> <span class="facts"><Row facts={[song.singer, gone && "not on this site now"].filter(Boolean)} explicit={explicit} /></span></span>
+  <span class="kept"><span class="name">{song.title}</span> <span class={explicit ? "facts told" : "facts"}><Row facts={[song.singer, gone && "not on this site now"].filter(Boolean)} explicit={explicit} /></span></span>
 );

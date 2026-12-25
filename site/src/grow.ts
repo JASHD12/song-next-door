@@ -6,7 +6,8 @@ const TILE = ".cover, .art";
 
 /** Does change, which must be done with the page when it returns, except for the drawing. */
 export function grow(tapped: Element, change: () => void): void {
-  if (!("startViewTransition" in document) || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return change();
+  // While it runs, the browser shows a picture of the old page over everything, also over YouTube's player, and nothing may ever lie there
+  if (document.querySelector(".dock") || !("startViewTransition" in document) || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return change();
   const name = (tile: Element | null | undefined, text: string) => { if (tile instanceof HTMLElement) tile.style.viewTransitionName = text; };
   const from = tapped.querySelector(TILE) ?? tapped.closest("li, .card")?.querySelector(TILE);
   let to: Element | null = null;

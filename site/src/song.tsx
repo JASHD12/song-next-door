@@ -18,9 +18,9 @@ export const ROOM = { song: 0.38, next: 0.28, small: 0.28, house: 0.38, poster: 
 const Explicit = () => <span class="explicit">Explicit</span>;
 
 /** Facts in a row, with dots between them. Each dot belongs to the fact after it, and the style sheet hides it where a line begins. */
-export function Row({ facts, explicit }: { facts: ComponentChildren[]; explicit: boolean }) {
+export function Row({ facts, explicit, kinds }: { facts: ComponentChildren[]; explicit: boolean; kinds?: string[] }) {
   const all = explicit ? [...facts, <Explicit />] : facts;
-  return <>{all.map((fact, i) => <span key={i}>{i > 0 && <i> · </i>}{fact}</span>)}</>;
+  return <>{all.map((fact, i) => <span key={i} class={kinds?.[i]}>{i > 0 && <i> · </i>}{fact}</span>)}</>;
 }
 
 /** The tile of a song in a line. While the song plays it says so, in the same size */
@@ -35,8 +35,11 @@ export const SongRow = ({ page, song, n, why }: { page: Page; song: Shown; n?: n
   </a>
 );
 
-/** A song in a list: title and facts. */
-export const SongLine = ({ facts }: { facts: Facts }) => <span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class="facts"><Row facts={shortFacts(facts)} explicit={facts.explicit} /></span></span>;
+/** A song in a list: title and facts. Each fact says by its class what it is, so that a wide window can give each a column of its own. */
+export function SongLine({ facts }: { facts: Facts }) {
+  const kinds = [shortFacts({ ...facts, singers: [], year: "" }).length && "film", facts.singers[0] && "singer", facts.year && "year"].filter(Boolean) as string[];
+  return <span><span class="name" lang={langOf(facts.title)}>{facts.title}</span> <span class={facts.explicit ? "facts told" : "facts"}><Row facts={shortFacts(facts)} explicit={facts.explicit} kinds={kinds} /></span></span>;
+}
 
 function Share({ song }: { song: Shown }) {
   const [said, say] = useState("");

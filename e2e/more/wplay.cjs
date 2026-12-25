@@ -16,7 +16,7 @@ module.exports = async (kit) => {
 
   const button = (page, name) => page.locator(".play-all").getByRole("button", { name, exact: true });
   /** What is there from the start and must stay where it is */
-  const LIST = ".board, .board h1, .board p, .lines li, .lines .number, .lines .name, .lines .facts, .foot";
+  const LIST = ".board, .board h1, .board .who p, .lines li, .lines .art, .lines .name, .lines .facts, .foot";
   const names = (songs) => songs.map(({ name }) => name);
   const queued = async (page) => names(await coming(page));
   const open = (page) => dock(page).getByRole("button", { name: "Up next" });
@@ -170,7 +170,7 @@ module.exports = async (kit) => {
     await fine(v, "Up next with a list");
     await tap(show);
     assert.equal(await lines.count(), 60);
-    assert((await focus(page)).startsWith(songs[31].name), "the reading position is not at the first new song");
+    assert.equal(await page.evaluate(() => document.activeElement.querySelector(".name")?.textContent), songs[31].name, "the reading position is not at the first new song");
     assert.deepEqual(await queued(page), names(songs.slice(1, 61)));
     await inSight(page, "Up next with 60 songs");
     const [above, under] = await Promise.all([upNext(page).boundingBox(), dock(page).boundingBox()]);
