@@ -18,7 +18,7 @@ import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { renumber } from "./moved.ts";
 import { type Card, counting, five, type Pick, picks } from "./rank.ts";
-import { CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
+import { ASK_ON, CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
 import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
 import { buttonLanguages, type Facts, factsOf, reasonText } from "./words.ts";
@@ -214,7 +214,7 @@ export class Page {
     this.panel = null; // on some phones Back leaves the page's panel open
     if (this.listening) this.listening.listed = false;
     const turn = ++this.turn;
-    const what = asked(standing());
+    const what = wanted();
     if (!what) return this.start("");
     if ("my" in what || "shared" in what) {
       this.leave();
@@ -737,6 +737,9 @@ export class Page {
     if (this.view.at === "song") this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
   }
 }
+
+/** What the address asks for. "Ask for a song" is a page only where it is switched on. Elsewhere its address leads where every unknown one does */
+export const wanted = (): Asked => (ASK_ON && new URLSearchParams(location.search).get("my") === "ask" ? { my: "ask" } : asked(standing()));
 
 /** Has a link on a page of ours led here? Then it was a tap too: until the songs are loaded, and for a new tab, the browser follows links by itself. */
 const cameFromUs = (): boolean =>

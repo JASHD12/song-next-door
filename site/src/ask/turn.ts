@@ -24,7 +24,7 @@ export interface Talk {
 export type Happening =
   | { is: "working"; at: "plan" | "search" | "choose" | "check" | "host" }
   /** So many songs were looked at, so many surely fit, and so many may */
-  | { is: "looked"; songs: number; sure: number; open: number }
+  | { is: "looked"; songs: number; sure: number; open: number; /** what was asked for, so that the page can name the facts that were checked */ plan: Plan }
   /** beside: there are songs too, the question is only an offer */
   | { is: "question"; question: Question; text: string; beside: boolean }
   | { is: "songs"; songs: Shown[] }
@@ -47,6 +47,9 @@ export interface With {
   /** For "stop" and for leaving the page */
   signal?: AbortSignal;
 }
+
+/** Do our facts leave something to choose? Then a model reads the best songs, and "Search deeper" gives it more of them */
+export const readsList = (plan: Plan, near: readonly number[]): boolean => plan.taste || plan.moods.length > 0 || (plan.like !== "" && !plan.same.length) || near.length > 0;
 
 const LIST = 24; // songs that a model reads. "Search deeper": all that a request may hold
 const START: Omit<Talk, "wish" | "plan"> = { near: [], hidden: [], asked: [], vague: false, vector: null };
@@ -121,7 +124,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     return;
   }
   const found = await tools.find(want, talk.vector);
-  yield { is: "looked", songs: shop.shipped, sure: found.sure, open: found.open };
+  yield { is: "looked", songs: shop.shipped, sure: found.sure, open: found.open, plan };
   const hidden = new Set(talk.hidden), left = found.rows.filter((row) => !hidden.has(row));
   const next = question(tools, left, want, talk.asked);
   const ask = (q: Question, beside: boolean): Happening => {
@@ -145,7 +148,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   }
 
   // 3. Where our facts decide, the songs are there at once. For moods, moments and "like …" a model reads the best ones first
-  const pick = plan.taste || plan.moods.length > 0 || (want.like >= 0 && !plan.same.length) || talk.near.length > 0;
+  const pick = readsList(plan, talk.near);
   if (!pick) yield { is: "songs", songs: first };
   const list = pick ? [...new Set([...first.map((s) => s.row), ...left])].slice(0, deep ? MOST_SONGS : LIST) : first.map((s) => s.row);
   const doubt = list.filter((row) => found.doubt.has(row));

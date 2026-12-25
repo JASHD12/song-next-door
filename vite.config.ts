@@ -3,7 +3,7 @@ import path from "node:path";
 import preact from "@preact/preset-vite";
 import { defineConfig, loadEnv } from "vite";
 import { fresh } from "./site/src/videos.ts";
-import { ASK } from "./site/src/ask/settings.ts";
+import { ASK, ASK_MODEL } from "./site/src/ask/settings.ts";
 import { askFiles } from "./tools/ask-files.ts";
 import { appChoices, appFiles } from "./tools/app-files.ts";
 import { fill } from "./tools/pages.ts";
@@ -11,6 +11,7 @@ import { setting } from "./tools/ready.ts";
 import { songPages } from "./tools/song-pages.ts";
 import { policyIn, testCopy } from "./tools/test-copy.ts";
 import { videoList } from "./tools/video-list.ts";
+import { MODELS } from "./worker/src/ask/models.ts";
 
 const site = path.join(import.meta.dirname, "site");
 const settings = readFileSync(path.join(site, "src/settings.ts"), "utf8");
@@ -36,13 +37,13 @@ export default defineConfig(({ mode }) => {
   // "Ask for a song" needs our server, and files of its own
   const ask = !copy && (asked("VITE_ASK") ?? ASK) === "on";
   // ADDRESS is that of the real site, and the test copy must not speak for it.
-  const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy };
+  const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy, ask: ask ? (MODELS[ASK_MODEL]?.id.split("/").at(-1) ?? "") : "" };
   // The lines about the phone app. While somebody tries things out, a variable takes the place of a line: VITE_APP_CLIPS that of APP_CLIPS.
   const app = appChoices((name) => asked(`VITE_${name}`) ?? setting(settings, name));
   return {
     root: "site",
     base: `${folder}/`,
-    define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off"), "import.meta.env.VITE_ASK": JSON.stringify(ask ? "on" : "off") },
+    define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off"), "import.meta.env.VITE_ASK": JSON.stringify(ask ? "on" : "off"), __ASK__: JSON.stringify(ask) },
     build: {
       outDir: path.join(import.meta.dirname, mode === "pages" ? "dist-pages" : "dist"),
       emptyOutDir: true,
