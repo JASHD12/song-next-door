@@ -146,10 +146,10 @@ module.exports = async (kit) => {
     assert(title.y + title.height <= y || title.x + title.width <= x, "it lies over the song");
   }, { sizes: [{ width: 1280, height: 800 }] });
 
-  await test(115, "no name of a singer is broken within a word", async ({ page, base, tap }) => {
+  await test(115, "no name of a singer is broken within a word, unless a hyphen shows it", async ({ page, base, tap }) => {
     const broken = () => page.locator(":is(.faces, .voices) .name").evaluateAll((all) => all.flatMap((e) => {
       const node = e.firstChild;
-      return [...node.data.matchAll(/\S+/g)].filter(({ 0: word, index }) => {
+      return [...node.data.matchAll(/[^\s\u00ad]+/g)].filter(({ 0: word, index }) => {
         const range = document.createRange();
         range.setStart(node, index);
         range.setEnd(node, index + word.length);
@@ -164,7 +164,7 @@ module.exports = async (kit) => {
     await tap(page.locator(".onward").getByRole("button").last());
     await page.locator(".voices .name").first().waitFor();
     for (let i = 0; i < 4 && await button(page, "Show others").count(); i++) await tap(button(page, "Show others"));
-    assert((await page.locator(".voices .name").allInnerTexts()).some((name) => /Balasubrahmanyam/.test(name)), "the longest name is not here");
+    assert((await page.locator(".voices .name").allInnerTexts()).some((name) => /Balasubrah\u00ad?manyam/.test(name)), "the longest name is not here");
     assert.deepEqual(await broken(), []);
   }, { sizes: [{ width: 320, height: 640 }, { width: 360, height: 740 }, { width: 1280, height: 800 }] });
 
