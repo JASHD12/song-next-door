@@ -144,6 +144,61 @@ The 2,000 best known ones have about 160 listeners or more. Songs with fewer tha
 
 To repeat it: `engine/nextsong/world.py` reads the songs, `world_gate.py` holds both questions.
 
+## Does the engine know when it is right? (25 December 2026)
+
+Tried for step C4 of the lab: at most three levels in plain words beside the picks. **Left out.** Tuning months only, and the check months stayed closed. The engine learned from plays before May 2026. The levels were set on May and June with one half of the listeners and tested on July with the other half, both ways round: 31,651 moments, 917 listeners. Everything below is in `engine/lab/results/sure-tune.json`, and `python -m lab run sure` makes it again. "Right" is among five picks. A next song that the site does not have counts as wrong.
+
+| Level, by the score of the five picks | Moments | Right | Right when the album changes |
+|---|---|---|---|
+| high: at least 1 of 5 | 5.5% | 23.4% (19.4 to 27.3) | 6.0% (3.7 to 8.7) |
+| middle | 21.2% | 10.2% (9.0 to 11.4) | 5.8% (5.0 to 6.7) |
+| low: under 1 of 12 | 73.2% | 5.4% (4.9 to 5.9) | 4.0% (3.6 to 4.4) |
+
+- **The scores are honest after a simple correction.** What they say and what comes true differ by 0.8 points on average. Without the correction the scores are too low, by 5.2 points.
+- **But they know only one thing: that somebody plays an album.** For the same listener "high" beats "middle" by 6.0 points (2.8 to 9.4, range for 3 ideas). When the album changes, nothing is left: −0.7 (−3.0 to +1.8). In 36% of the "high" moments the next song came from the same album, in 4% of the "low" ones.
+- **It does not hold for everybody.** In 5 of 10 groups by language and fame the lead of "high" is not clear: Punjabi, Tamil, Malayalam, and the Indian songs 1 to 4,000. Telugu has too few listeners.
+- "High" would stand on 2,467 of 12,634 Indian song pages, but only on 12 of the 1,000 best known ones.
+- The rule for showing it was written before the levels were tested: a clear lead in all groups, and also when the album changes. Both failed.
+
+**"In 8 of 10 cases the next song is in this list": how long is the list?** For moments whose next song is on the site. The promise was set on one half of the listeners and kept by the other.
+
+| After | 5 songs hold it in | 20 songs | 100 songs | Songs needed for 5 of 10 | Songs needed for 8 of 10 | Kept in July |
+|---|---|---|---|---|---|---|
+| an Indian song | 14.8% | 23.4% | 38.6% | 216 | **1,618** | 79.7% (78.4 to 81.0) |
+| an international song | 15.2% | 24.2% | 40.2% | 199 | **1,930** | 81.8% (80.1 to 83.6) |
+
+A list that grows and shrinks with the scores is no shorter on average, and it had 100 songs or fewer in none of the cases. No language and no level of fame gets by with fewer than 1,500 songs. So there is no song for which such a list is short.
+
+## How fast the lists get old (25 December 2026)
+
+For every month from August 2024 to July 2026 the engine was made as it would have been then, with its own choice of 12,000 songs, from plays before that month. Old and new engines guessed the same moments of strangers, five picks. Here a moment counts as wrong when one of its songs is not on the list, so the shares are lower than in the other tables. `engine/lab/results/drift-tune.json` holds everything, `python -m lab run drift` makes it again (45 minutes). The check months stayed closed.
+
+| Age of the lists | Right, May to July 2026 | Lost against new lists | Of that because a song is missing | Lost in the 21 months before | After an international song, May 2026 |
+|---|---|---|---|---|---|
+| new | 8.1% | | | | 3.4% |
+| 1 month | 7.6% | 0.5 (0.3 to 0.8) | 0.3 | 0.9 (0.7 to 1.1) | 0.3 (0.1 to 0.4) |
+| 2 months | 6.9% | 1.3 (1.0 to 1.6) | 0.8 | 1.4 (1.1 to 1.8) | |
+| **3 months** | 6.2% | **1.9 (1.5 to 2.4)** | 1.5 | 1.9 (1.5 to 2.2) | 0.3 (0.1 to 0.5) |
+| 6 months | 5.3% | 2.9 (2.3 to 3.5) | 2.5 | 2.7 (2.3 to 3.1) | 0.3 (0.1 to 0.5) |
+| 12 months | 4.1% | 4.1 (3.5 to 4.7) | 3.5 | 3.5 (3.1 to 4.0) | 0.5 (0.2 to 0.7) |
+
+- **After three months a quarter of the right picks is gone, after a year half.** Most of it is new songs that the old lists do not have. International songs last much longer, but the data has none with fewer than 40 listeners, so some new ones are missing in this count.
+- It is age, not size. New lists learned from more plays, because the data grew. A new engine with only as many plays as the old one still wins by 1.8 (1.4 to 2.3) after 3 months and by 3.4 (2.8 to 4.0) after 12.
+- **So: make the lists again every month or two, after three months at the latest.** No model tried so far gained that much, though those gains were measured only on songs of the list.
+
+**Which sign tells it?** "Old" means at least half a point lost, whole range above 0. Limits were chosen on 2025 and before, and tested on January to July 2026: 84 pairs of an engine and a later month, 81 of them old.
+
+| Sign | Limit | Old ones found | False alarms, 2025 and before | False alarms, 2026 |
+|---|---|---|---|---|
+| Age of the lists | 3 months | 70 of 81 | 1 of 18 | 0 of 3 |
+| Plays of songs that the list does not know, by singers that it knows | +4.3 points | 67 of 81 | 0 of 18 | 0 of 3 |
+| Change of the languages | 8.8 of 100 plays | 0 of 81 | 0 of 18 | 0 of 3 |
+
+- The calendar does as well as the best sign. The unknown songs are a second pair of eyes, for a month in which many new songs come out. The languages say nothing: in 1 of 20 cases two halves of the same month's listeners differ by 8.8 of 100 plays through luck, more than in any real pair.
+- **Weak:** in 2026 only three pairs were still good, so "no false alarm" there means little. The pairs overlap, they are not 84 separate tests. Through luck alone the second limit is reached in 0.4% of the cases.
+
+The report of `python -m lab.drift_report` uses these limits with public data. It looks at all members of ListenBrainz, not at the 2,382 of this test, and nobody has tested the limits there.
+
 <!-- ask: written by python -m assistant report -->
 ## Moods named by two language models
 
