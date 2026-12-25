@@ -202,7 +202,7 @@ export interface Votes {
 // Components of src/apple/parts.tsx. Without a good badge link, or with clips off, Cover and Listen draw nothing at all:
 //   <Cover id={number} title={string} size={number} />
 //   <Listen id={number} title={string} wall={number} onClip={() => void} onBadge={() => void} />      clip button, badge, "provided courtesy of iTunes"
-//   <OpenFull song={Kept} wall={number} onOpen={() => void} />                                         "Open the full song", with its panel
+//   <OpenFull song={Kept} wall={number} onOpen={() => void} />                                         "Open in app", with its panel
 //   <Question onAnswer={() => void} />                                                                  the text and the two buttons of section 7.5
 //   <UsualApp value={string | undefined} onChange={(name) => void} />                                   the choice of Welcome and Settings
 
@@ -278,18 +278,20 @@ export interface Player extends Watched {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Components of src/parts/. Section 7.7 of HANDOVER-APP.md. All sizes in dp, everything that can be tapped at least 48 by 48.
-//   theme.ts       useTheme(): Theme. GAP 3: between two walls. PAD 16: from the edge of the screen or of a wall. TARGET 48. ROUND 4: corners. GROW 2: maxFontSizeMultiplier of every other Text. useGrow(): how much larger text is now, 1 to 2, for what stands beside it. mix(a, b, part): a colour between two
+//   theme.ts       useTheme(): Theme. GAP 8: between two things that belong together. PAD 16: from the edge of the screen or of a wall. TARGET 48. ROUND 8 and BIG 16: corners. PRESSED: how strong something is under a finger. wallOf, headOf, skyOf: grounds that fade. GROW 2: maxFontSizeMultiplier of every other Text. useGrow(): how much larger text is now, 1 to 2, for what stands beside it. mix(a, b, part): a colour between two
 //   paint.ts       wallsOf(songs: (number | Key | Kept)[], lib: Library | null): number[]   one Paint for the whole run of the app. Artist songs: the sum of the letters of their id, modulo 6
 //   words.tsx      <Heading level={1 | 2 | 3}>, <Body>, <Quiet>                             props of Text
-//   button.tsx     <Button label={string} onPress kind="yellow" | "plain" | "wall" | "quiet" | "clip" wall={number} disabled selected busy hint={string} says={string} icon={IconName} />
-//                  "clip": the strongest button on a wall, for "Hear a clip". Text in the wall's colour on onWall; in the dark onYellow on yellow. busy: a ring in place of the icon, and the screen reader hears it
+//   button.tsx     <Button label={string} onPress kind="yellow" | "big" | "plain" | "wall" | "quiet" | "clip" wall={number} disabled selected busy hint={string} says={string} icon={IconName} />
+//                  "big": the yellow one in large letters, for "Five more". "clip": "Hear a clip" on a card, text in the wall's colour on onWall. busy: a ring in place of the icon, and the screen reader hears it
 //                  says: what a screen reader reads in place of the label, where the label alone does not name the song: "Like Tum Hi Ho"
 //                  style: only its place, such as margins. In a row: flexWrap, and flexGrow and flexBasis for each button, never flex: 1, which breaks words when the letters are large. icon={null}: no tick when chosen. "plain" and "quiet" on a wall take wall={number} too
 //                  <IconButton icon={IconName} label={string} onPress colour size={number} disabled selected hint says style />     an icon alone, 48 by 48. The label is for the screen reader
 //   icon.tsx       <Icon name={IconName} size colour />                                     drawn by us with views. All names are in icon.tsx: tell its owner if one is missing
 //   sign.tsx       <Sign title={string} room={number} colour width={number} />              a painted title. width: only if you know its room, it measures that by itself. ROOM.song, .next and .small: the rooms of the website. about={number}: what it begins with until it has measured
-//   tile.tsx       <Tile title={string} wall={number} size={number} />                      size: 48 if there is none. A screen reader passes over it
-//   screen.tsx     <Screen title={string} back={boolean} head="yellow" | "plain" | "wall" wall={number} scroll={boolean} right={node} under={node}>    the frame of a page, with the safe areas of the phone
+//   tile.tsx       <Tile title={string} wall={number} size={number} year={number} id={number} form="round" | "arch" />    our own artwork: a letter and the pattern of the decade, or a door without a year. artOf(song) gives title, year and id. size: 48 if there is none. A screen reader passes over it. <MarkTile icon wall size>: a sign in place of the letter. <Doorway />: five doors over an empty page
+//   board.tsx      <Board title={string} wall={number} picture={(size) => node} foot={node}>    the head of a list, below <Screen title="" head="wall">. Its children are the facts, foot is the buttons
+//   pill.tsx       the sign with the reason on a card, and the line that joins two cards
+//   screen.tsx     <Screen title={string} back={boolean} head="plain" | "wall" wall={number} scroll={boolean} right={node} under={node}>    the frame of a page, with the safe areas of the phone
 //                  It has no edges of its own: rows and walls reach the sides, words take PAD. right: a button at the end of the head. under: in the head, below the title, such as a search box or "24 songs"
 //                  title "" without back and right: the head has only what is `under`, such as the box of Search
 //                  title "" with head="wall": a page whose title is painted on a wall that goes on below the head. scroll={false}: the page brings its own list
@@ -304,14 +306,24 @@ export interface Player extends Watched {
 
 export interface Theme {
   dark: boolean;
+  /** Three grounds, one on top of the other: page, card, soft. line: between them. edge: around fields and what can be tapped */
   page: string; text: string; quiet: string;
-  line: string; card: string; soft: string;
-  yellow: string; onYellow: string;
+  line: string; card: string; soft: string; edge: string;
+  /** The app's own voice: main buttons and where the listener is. lamp: words and signs in it on a page, which by day are dark */
+  yellow: string; onYellow: string; lamp: string;
   /** Text on a wall */
   onWall: string;
   /** Colours of wall 0 to 5, and of its foot for the buttons */
   wall(n: number): string;
   foot(n: number): string;
+  /** Into which the wall fades */
+  deep(n: number): string;
+  /** Its light, for patterns, lines and marks, never for words */
+  glow(n: number): string;
+  /** A line around something in this colour */
+  rim(n: number): string;
+  /** Words in this colour on page, card and soft */
+  tint(n: number): string;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

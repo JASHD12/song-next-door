@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useApp } from "../app-context.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { wallsOf } from "../parts/paint.ts";
-import { GROW, TARGET, useTheme } from "../parts/theme.ts";
+import { GROW, PRESSED, TARGET, useTheme, wallOf } from "../parts/theme.ts";
 import { IconButton } from "../parts/button.tsx";
 import { PLAYER, WORDS } from "../texts.ts";
 import { Picture, press, usePlayer, useTime } from "./parts.tsx";
@@ -17,12 +17,12 @@ export function MiniPlayer() {
   if (!on || !now) return null;
   const [wall = 0] = wallsOf([now.key], songs.lib);
   return (
-    <View accessibilityLabel={PLAYER.now} style={{ backgroundColor: theme.wall(wall) }}>
+    <View accessibilityLabel={PLAYER.now} style={wallOf(theme, wall)}>
       <Far wall={wall} />
       <View style={{ flexDirection: "row", alignItems: "center", paddingRight: 4 }}>
         <Pressable
           accessibilityRole="button" accessibilityLabel={PLAYER.open(PLAYER.by(now.title, now.artist))} onPress={() => router.navigate("/player")}
-          style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, minHeight: 62, paddingLeft: 7, backgroundColor: pressed ? theme.foot(wall) : "transparent" })}
+          style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: 10, minHeight: 62, paddingLeft: 8, opacity: pressed ? PRESSED : 1 })}
         >
           <Picture title={now.title} cover={now.cover} wall={wall} size={TARGET} />
           <View style={{ flex: 1, paddingVertical: 7 }}>
@@ -34,7 +34,7 @@ export function MiniPlayer() {
         <Pressable
           accessibilityRole="button" accessibilityLabel={now.error ? WORDS.tryAgain : now.playing ? WORDS.pause : WORDS.play} accessibilityState={{ busy: now.waiting }}
           onPress={() => press(player)}
-          style={({ pressed }) => ({ width: 54, height: 54, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? theme.foot(wall) : "transparent" })}
+          style={({ pressed }) => ({ width: 54, height: 54, alignItems: "center", justifyContent: "center", opacity: pressed ? PRESSED : 1 })}
         >
           {now.waiting ? <ActivityIndicator size={26} color={theme.onWall} /> : <Icon name={now.playing ? "pause" : "play"} size={28} colour={theme.onWall} />}
         </Pressable>

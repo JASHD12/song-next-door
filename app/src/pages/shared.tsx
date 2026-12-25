@@ -6,20 +6,17 @@ import { AccessibilityInfo, FlatList, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import type { Kept } from "../contracts.ts";
 import { openSearch, openSong } from "../go.ts";
+import { Board } from "../parts/board.tsx";
 import { Button } from "../parts/button.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { SongRow } from "../parts/row.tsx";
 import { Screen, useEdges } from "../parts/screen.tsx";
-import { Sign } from "../parts/sign.tsx";
-import { GAP, PAD, useTheme } from "../parts/theme.ts";
-import { Body, Heading } from "../parts/words.tsx";
+import { PAD, useTheme } from "../parts/theme.ts";
+import { Doorway, Tile } from "../parts/tile.tsx";
+import { Body } from "../parts/words.tsx";
 import { keepList } from "../share-list.tsx";
 import { COLOURS, factsOf, readLink, shortFacts } from "../shared.ts";
 import { SHARE, WORDS } from "../texts.ts";
-
-/** How high the painted name may be, as a part of its width, and from how many letters on it is plain text: as over the listener's own playlists */
-const HEIGHT = 0.17;
-const PAINTED = 60;
 
 export function SharedPage() {
   const { list: text } = useLocalSearchParams<{ list?: string | string[] }>();
@@ -32,8 +29,9 @@ export function SharedPage() {
 
 /** Friendly words and a way on, where there is no song */
 const WayOn = ({ text }: { text: string }) => (
-  <View style={{ padding: PAD, gap: PAD, alignItems: "flex-start" }}>
-    <Body>{text}</Body>
+  <View style={{ paddingHorizontal: 2 * PAD, paddingVertical: PAD, gap: PAD, alignItems: "center" }}>
+    <Doorway />
+    <Body style={{ textAlign: "center" }}>{text}</Body>
     <Button kind="yellow" label={SHARE.find} onPress={openSearch} />
   </View>
 );
@@ -86,18 +84,14 @@ function TheList({ name, ids, charts }: { name: string; ids: number[]; charts: s
 
   const white = { color: theme.onWall };
   let button: ReactNode = null;
-  if (typeof state === "number") button = <Button kind="wall" wall={wall} icon="check" label={SHARE.toKept} onPress={() => router.push({ pathname: "/playlist/[id]", params: { id: state } })} style={{ flexGrow: 1 }} />;
-  else if (list?.length) button = <Button kind="wall" wall={wall} icon="plus" busy={state === "busy"} label={SHARE.keep} onPress={() => void keep(list.map(({ song }) => song))} style={{ flexGrow: 1 }} />;
+  if (typeof state === "number") button = <Button kind="wall" wall={wall} icon="check" label={SHARE.toKept} onPress={() => router.push({ pathname: "/playlist/[id]", params: { id: state } })} />;
+  else if (list?.length) button = <Button kind="yellow" wall={wall} icon="plus" busy={state === "busy"} label={SHARE.keep} onPress={() => void keep(list.map(({ song }) => song))} />;
   const head = (
-    <View style={{ backgroundColor: theme.wall(wall), gap: GAP }}>
-      <View style={{ paddingHorizontal: PAD, paddingBottom: 12, gap: 6 }}>
-        {name.length <= PAINTED ? <Sign title={name} room={HEIGHT} colour={theme.onWall} /> : <Heading level={2} style={white}>{name}</Heading>}
-        <Body style={white}>{SHARE.from}</Body>
-        <Body accessibilityLiveRegion="polite" style={white}>{!list ? WORDS.loading : missing ? SHARE.some(WORDS.songs(list.length), missing) : WORDS.songs(list.length)}</Body>
-        {state === "failed" && <Body style={[white, { fontWeight: "700" }]}>{SHARE.failed}</Body>}
-      </View>
-      {button}
-    </View>
+    <Board title={name} wall={wall} picture={(size) => <Tile title={name} wall={wall} size={size} />} foot={button}>
+      <Body style={white}>{SHARE.from}</Body>
+      <Body accessibilityLiveRegion="polite" style={white}>{!list ? WORDS.loading : missing ? SHARE.some(WORDS.songs(list.length), missing) : WORDS.songs(list.length)}</Body>
+      {state === "failed" && <Body style={[white, { fontWeight: "700" }]}>{SHARE.failed}</Body>}
+    </Board>
   );
 
   return (

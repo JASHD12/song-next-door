@@ -70,12 +70,12 @@ async function pictures(browser, base, address, asked, said) {
   try {
     await page.goto(base + at);
     await page.waitForFunction(() => globalThis.look.ready, null, { timeout: 20_000 }).catch(() => say("the songs did not open"));
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(1500);
     for (const words of steps) await step(page, words).then((answer) => answer && say(answer),(e) => say(`no "${words}" to tap or to fill (${e.message.split("\n")[0]})`));
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (wide > 0) say(`the page is ${wide} wider than the screen`);
     for (const colorScheme of asked.schemes) {
-      if (colorScheme !== asked.schemes[0]) { await page.emulateMedia({ colorScheme }); await page.waitForTimeout(700); }
+      if (colorScheme !== asked.schemes[0]) { await page.emulateMedia({ colorScheme }); await page.waitForTimeout(1500); }
       for (const fault of await faults(page)) say(`${colorScheme === "dark" ? "dark: " : ""}${fault}`);
       const more = steps.some((words) => words.startsWith("scroll")) ? 0 : await page.evaluate(() => Math.max(0, ...globalThis.scrollers().map((box) => box.scrollHeight - box.clientHeight)));
       all.push({ name: `${address} ${colorScheme}`, height: HIGH, png: await page.screenshot() });

@@ -8,11 +8,13 @@ import { chartNote, useChart } from "../find/chart.tsx";
 import { DecadeRow, decadeIn } from "../find/decades.tsx";
 import { Related } from "../find/related.tsx";
 import { openSearch, openSong } from "../go.ts";
+import { Board } from "../parts/board.tsx";
 import { Button } from "../parts/button.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { SongRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
 import { PAD, useTheme } from "../parts/theme.ts";
+import { artOf, Tile } from "../parts/tile.tsx";
 import { Body } from "../parts/words.tsx";
 import { factsOf, type Library, listOf, shortFacts } from "../shared.ts";
 import { FIND, LIST, WORDS } from "../texts.ts";
@@ -57,12 +59,12 @@ export function ListPage() {
   const [near, setNear] = useState(false);
   useEffect(() => { songList.current?.scrollToOffset({ offset: 0, animated: false }); }, [language, best]);
 
-  const draw = useCallback(({ item }: { item: number }) => (lib ? <Line lib={lib} row={item} /> : null), [lib]);
+  const draw = useCallback(({ item, index }: { item: number; index: number }) => (lib ? <Line lib={lib} row={item} place={index + 1} /> : null), [lib]);
 
   if (!list) {
     const none = missing && waited;
     return (
-      <Screen title={LIST.title} back head="yellow">
+      <Screen title={LIST.title} back>
         <View style={styles.sentence}>
           <Body accessibilityLiveRegion="polite">{!none ? WORDS.loading : onChart ? FIND.noChart : LIST.none}</Body>
           {none && <Button label={LIST.search} onPress={openSearch} />}
@@ -73,17 +75,24 @@ export function ListPage() {
   const { title, rows, order } = list;
   const about = onChart ? chartNote(chart.at, list.about) : list.about;
   const code = decade?.language ?? (language && lib?.shop.song(rows[0] ?? 0).language);
-  const under = (
+  // A singer and a film have the colour and the picture of their best known song, everything else only its colour
+  const first = rows[0] === undefined ? undefined : songs.kept(rows[0]);
+  const wall = rows[0] === undefined ? 0 : (wallsOf([rows[0]], lib)[0] ?? 0);
+  const art = first && (singer || film) ? { ...artOf(first), title: singer || film, ...(singer && { form: "round" as const }) } : { title: "♪" };
+  const head = (
     <>
-      <Body style={{ color: theme.onYellow }}>{LIST.count(rows.length, order)}</Body>
-      {about && <Body style={{ color: theme.onYellow }}>{about}</Body>}
+      <Board title={title} wall={wall} picture={(size) => <Tile {...art} wall={wall} size={size} />}>
+        <Body style={{ color: theme.onWall }}>{LIST.count(rows.length, order)}</Body>
+        {about && <Body style={{ color: theme.onWall }}>{about}</Body>}
+      </Board>
+      {lib && code && <DecadeRow lib={lib} code={code} decade={decade?.decade} />}
     </>
   );
   return (
-    <Screen title={title} back head="yellow" under={under} scroll={false}>
+    <Screen title="" back head="wall" wall={wall} scroll={false}>
       <FlatList
         ref={songList} testID="songs" data={rows} renderItem={draw} keyExtractor={String} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11} contentContainerStyle={styles.list}
-        ListHeaderComponent={lib && code ? <DecadeRow lib={lib} code={code} decade={decade?.decade} /> : undefined}
+        ListHeaderComponent={head}
         ListFooterComponent={singer || film ? <Related singer={singer} film={film} of={of} near={near || rows.length < SHORT} /> : undefined}
         onEndReached={() => setNear(true)} onEndReachedThreshold={1}
       />
@@ -92,15 +101,15 @@ export function ListPage() {
 }
 
 /** A language has thousands of songs, so a line is only drawn again when its own song changes */
-const Line = memo(function Line({ lib, row }: { lib: Library; row: number }) {
+const Line = memo(function Line({ lib, row, place }: { lib: Library; row: number; place: number }) {
   const { songs } = useApp();
-  return <ListedSong lib={lib} row={row} onPress={() => openSong(songs.keyOf(row), "list")} />;
+  return <ListedSong lib={lib} row={row} place={place} onPress={() => openSong(songs.keyOf(row), "list")} />;
 });
 
 /** A song of our list, with the same facts as in the website's lists. For Search too */
-export function ListedSong({ lib, row, onPress }: { lib: Library; row: number; onPress: () => void }) {
+export function ListedSong({ lib, row, place, onPress }: { lib: Library; row: number; place?: number | undefined; onPress: () => void }) {
   const { songs } = useApp();
-  return <SongRow song={songs.kept(row)} facts={shortFacts(factsOf(lib, row))} wall={wallsOf([row], lib)[0] ?? 0} onPress={onPress} />;
+  return <SongRow song={songs.kept(row)} facts={shortFacts(factsOf(lib, row))} wall={wallsOf([row], lib)[0] ?? 0} place={place} onPress={onPress} />;
 }
 
 const styles = StyleSheet.create({

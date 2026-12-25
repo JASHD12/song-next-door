@@ -4,7 +4,7 @@ import { StyleSheet, Text as MockText } from "react-native";
 import type { Library } from "../shared.ts";
 import { addChart, type Card, type ChartSong, factsOf, reasonText } from "../shared.ts";
 import * as settings from "../settings.ts";
-import { CHART_SONG, FILE, pretendApp, type PretendApp, ROW, show } from "../test/pretend.tsx";
+import { CHART_SONG, FILE, pictures, pretendApp, type PretendApp, ROW, show } from "../test/pretend.tsx";
 import { CLIPS, FIND, HOME, STORE, WORDS } from "../texts.ts";
 import { HomePage } from "./home.tsx";
 
@@ -133,9 +133,9 @@ it("new songs of the chart come late and stand last, only in the languages of Ho
   const tamil: ChartSong = { ...CHART_SONG, id: 2002, title: "Chart in Tamil", album: "Chart in Tamil - Single", genre: "Tamil" };
   await act(() => { addChart(lib(app), [CHART_SONG, tamil]); app.songs.tell(); });
   await whole();
-  expect(parts().at(-1)).toBe("Chart in Tamil");
-  expect(parts()).toContain(HOME.chart);
+  expect(parts().at(-1)).toBe(HOME.chart);
   expect(button("Chart Song, Asha")).toBeTruthy();
+  expect(button("Chart in Tamil, Asha")).toBeTruthy();
   await act(() => app.store.set("languages", "ta"));
   await whole();
   expect(screen.queryByRole("button", { name: "Chart Song, Asha" })).toBeNull();
@@ -247,8 +247,9 @@ it("nothing of Apple's is on Home, no Like and no Skip, and nothing counts as sh
   expect(app.visit.memory).toEqual(memory);
   expect(app.visit.ways).toEqual([]);
   expect(app.votes.sent).toEqual([]);
-  // One picture: the app's own door
-  expect(JSON.stringify(screen.toJSON()).match(/"type":"Image"/g)).toHaveLength(1);
+  // The only pictures are the app's own: its door, and the patterns on the tiles
+  expect(pictures()).toContain("patterns");
+  expect(new Set(pictures())).toEqual(new Set(["patterns", '{"testUri":"../../../assets/sign.png"}']));
 });
 
 it("without a site and without a player everything else is there", async () => {

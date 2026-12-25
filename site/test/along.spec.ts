@@ -97,7 +97,7 @@ describe("a link to take songs along", () => {
       if (load && load !== "newer") expect([...load.likes, ...load.lists.flatMap((l) => l.songs)].every(({ id }) => id > 0)).toBe(true);
     }
     expect(performance.now() - start).toBeLessThan(8000);
-  }, 10_000); // longer than its own limit above, or vitest stops it after 5 seconds on a busy computer
+  });
   it("does not let signs through that turn the text beside them round", () => {
     expect(read(pack({ ...none, lists: [{ id: 1, name: "a\u202eb\nc", made: 1, songs: some(1) }] }, NOW)).lists[0]!.name).toBe("a b c");
   });
@@ -128,5 +128,5 @@ describe("as much as there is room for", () => {
     expect(fit.songs).toBeGreaterThan(10);
     expect(fitting({ ...none, likes: some(2000) }, LONGEST_LINK - 60, NOW).songs).toBeGreaterThan(600);
     expect(performance.now() - start).toBeLessThan(8000);
-  }, 10_000);
+  });
 });

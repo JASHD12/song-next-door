@@ -28,7 +28,7 @@ it("has the title, the facts and the length, and nothing of Apple's", async () =
   expect(screen.getByRole("header", { name: "Own Song" })).toBeTruthy();
   expect(screen.getByText(/^Farah.*2026.*Hindi.*Explicit$/)).toBeTruthy();
   expect(screen.getByText("The full song, 3:00")).toBeTruthy();
-  expect(screen.queryByText(/clip|iTunes|Open the full song/i)).toBeNull();
+  expect(screen.queryByText(/clip|iTunes|Open in app/i)).toBeNull();
 });
 
 it("Play plays it, and more songs by the artist follow. A second tap pauses it, and it goes on where it was", async () => {

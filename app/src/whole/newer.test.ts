@@ -78,7 +78,7 @@ it("a newer list loses nothing of the library, not even a song that it does not 
   await phone.tap(/^Tum Hi Ho, /);
   await phone.see(SONG.left);
   expect(phone.screen()).toEqual(expect.arrayContaining(["Tum Hi Ho", "Aashiqui 2", "Arijit Singh", "2013"]));
-  await phone.tap("Open the full song: Tum Hi Ho");
+  await phone.tap("Open in app: Tum Hi Ho");
   expect(phone.opened[0]).toMatch(/^https:\/\/open\.spotify\.com\/search\/Tum/);
   await phone.tap("Liked Tum Hi Ho");
   await phone.pass(200);

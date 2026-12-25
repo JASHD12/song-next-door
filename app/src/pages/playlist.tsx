@@ -10,7 +10,7 @@ import { Icon } from "../parts/icon.tsx";
 import { Panel } from "../parts/panel.tsx";
 import { inRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
-import { GROW, PAD, ROUND, TARGET, useGrow, useTheme } from "../parts/theme.ts";
+import { GROW, PAD, PRESSED, ROUND, TARGET, useGrow, useTheme } from "../parts/theme.ts";
 import { Body, Quiet } from "../parts/words.tsx";
 import { ShareList } from "../share-list.tsx";
 import { COLOURS } from "../shared.ts";
@@ -152,7 +152,7 @@ export function PlaylistPage() {
 function Bar({ said, close, onClose, children }: { said: string; close: string; onClose: () => void; children?: ReactNode }) {
   const theme = useTheme();
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: 8, paddingHorizontal: PAD, paddingVertical: 8, borderTopWidth: 2, borderColor: theme.text, backgroundColor: theme.card }}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: 8, paddingHorizontal: PAD, paddingVertical: 8, borderTopWidth: 1, borderColor: theme.line, backgroundColor: theme.card }}>
       <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150 }}><Told>{said}</Told></View>
       {children}
       <Button label={close} onPress={onClose} />
@@ -169,13 +169,13 @@ const EditRow = memo(function EditRow({ song, place, last, marked, step, takeOut
   const grown = useGrow();
   const { title } = song;
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", minHeight: 64, paddingLeft: PAD, paddingRight: 4, borderBottomWidth: 1, borderColor: theme.line, backgroundColor: marked ? theme.soft : "transparent" }}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", minHeight: 64, paddingLeft: PAD, paddingRight: 4, backgroundColor: marked ? theme.soft : "transparent" }}>
       <View accessible accessibilityLabel={[place + 1, title, ...facts].join(", ")} style={{ flexDirection: "row", alignItems: "center", gap: 10, flexGrow: 1, flexShrink: 1, flexBasis: 46 + 130 * grown, paddingVertical: 8 }}>
         <View style={{ width: 36, height: 36, borderRadius: ROUND, alignItems: "center", justifyContent: "center", backgroundColor: theme.wall(wall) }}>
           <Text allowFontScaling={false} style={{ color: theme.onWall, fontFamily: "Anek-75", fontSize: 18, includeFontPadding: false }}>{place + 1}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Body style={{ fontWeight: "700" }}>{title}</Body>
+          <Body style={{ fontWeight: "600" }}>{title}</Body>
           {facts.length > 0 && <Quiet>{inRow(facts)}</Quiet>}
         </View>
       </View>
@@ -197,8 +197,8 @@ function Arrow({ icon, label, far, disabled, onPress }: { icon: "up" | "down"; l
       accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={() => onPress(false)} onLongPress={() => onPress(true)}
       accessibilityActions={disabled ? [] : [{ name: "far", label: far }]} onAccessibilityAction={({ nativeEvent }) => { if (nativeEvent.actionName === "far") onPress(true); }}
       style={({ pressed }) => ({
-        width: TARGET, height: TARGET, alignItems: "center", justifyContent: "center", borderRadius: ROUND, borderWidth: disabled ? 1 : 3, borderStyle: disabled ? "dashed" : "solid",
-        borderColor: pressed || disabled ? theme.quiet : "transparent",
+        width: TARGET, height: TARGET, alignItems: "center", justifyContent: "center", borderRadius: ROUND, borderWidth: 1, borderStyle: disabled ? "dashed" : "solid",
+        borderColor: disabled ? theme.quiet : "transparent", opacity: pressed ? PRESSED : 1,
       })}
     >
       <Icon name={icon} size={24 * grow} colour={disabled ? theme.quiet : theme.text} />
@@ -244,7 +244,7 @@ export function PlaylistName({ title, of, save, onClose }: { title: string; of?:
         <TextInput
           ref={input} accessibilityLabel={PLAYLIST.name} value={typed} onChangeText={type} placeholder={PLAYLIST.example} placeholderTextColor={theme.quiet}
           maxLength={LONGEST} returnKeyType="done" onSubmitEditing={done} maxFontSizeMultiplier={GROW}
-          style={{ minHeight: TARGET + 4, paddingHorizontal: 12, borderWidth: 2, borderColor: theme.text, borderRadius: ROUND, backgroundColor: theme.card, color: theme.text, fontSize: 16 }}
+          style={{ minHeight: TARGET + 4, paddingHorizontal: 12, borderWidth: 1, borderColor: theme.edge, borderRadius: ROUND, backgroundColor: theme.card, color: theme.text, fontSize: 16 }}
         />
         <Told>{failed ? PLAYLIST.failed : others.includes(name.toLowerCase()) ? PLAYLIST.twice : ""}</Told>
         <Button kind="yellow" label={PLAYLIST.save} disabled={!name} onPress={done} />

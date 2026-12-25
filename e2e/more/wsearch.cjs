@@ -70,9 +70,6 @@ module.exports = async (kit) => {
   await test("45b", "whoever types fast and deletes again always sees what belongs to the letters in the box", async (v) => {
     const { page } = v;
     await start(v);
-    // Films and singers are read in a moment after the songs (test 45k). Only then is a line that is missing a fault
-    await search(page).fill("arijit");
-    await names(page).filter({ hasText: "Arijit Singh" }).first().waitFor();
     /** What the page shows for this text when there was all the time in the world */
     const calm = async (text) => {
       await search(page).fill("");

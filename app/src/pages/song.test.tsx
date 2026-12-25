@@ -10,7 +10,7 @@ import { openSong } from "../go.ts";
 import { TWICE } from "../parts/taps.ts";
 import { addChart, openLibrary } from "../shared.ts";
 import { CHART_SONG, FILE, type PretendApp, pretendApp, PretendSongs, ROW, show } from "../test/pretend.tsx";
-import { SONG, WORDS } from "../texts.ts";
+import { CLIPS, SONG, WORDS } from "../texts.ts";
 import { SongPage } from "./song.tsx";
 
 let mockApp: PretendApp; // Jest wants this name
@@ -141,7 +141,7 @@ it("20: a song that has left our list opens from the library, without cards, cli
   for (const words of ["Lost Film", "Zoya", "1999", "This song is no longer in our list."]) expect(screen.getByText(words)).toBeTruthy();
   expect([cards(), button("Five more"), button("Share Old Song"), screen.queryByText("provided courtesy of iTunes")]).toEqual([[], null, null, null]);
   expect([app.clips.wanted, app.visit.ways, app.store.opened]).toEqual([[], [], []]);
-  expect(button("Open the full song: Old Song")).toBeTruthy();
+  expect(button("Open in app: Old Song")).toBeTruthy();
   expect(button("Add to playlist: Old Song")).toBeTruthy();
   // Taken out of the liked songs, nothing knows it any more. The page stays, and a second tap brings it back with all its facts
   await press("button", "Liked Old Song");
@@ -188,7 +188,7 @@ it("the heart does not wait for the store, and goes back if the store cannot kee
   expect(button("Like First Song")).toBeTruthy();
 });
 
-it("7.2: clip, badge and \"Open the full song\" at the top work as on a card, and nothing is sent", async () => {
+it("7.2: clip, badge and \"Open in app\" at the top work as on a card, and nothing is sent", async () => {
   const app = await pretendApp();
   app.switches.clips = true;
   app.store.settings.set("usual_app", "YouTube");
@@ -200,21 +200,22 @@ it("7.2: clip, badge and \"Open the full song\" at the top work as on a card, an
   expect(app.clips.playing).toBe(0);
   await press("link", "Listen on Apple Music", 0);
   expect(openURL.mock.calls).toEqual([["https://music.apple.com/in/song/1001"]]);
-  await press("button", "Open the full song: First Song");
+  await press("button", "Open in app: First Song");
   expect(openURL.mock.calls[1]?.[0]).toMatch(/^https:\/\/www\.youtube\.com\/.*First/);
   expect([app.votes.sent, app.store.liked, app.visit.rows, app.visit.ways.length, cards()]).toEqual([[], [], [ROW.first], 1, before]);
 });
 
-it("the room for cover and clip is there before Apple answers, and stays if nothing comes. With clips off there is none", async () => {
+it("the room for cover and clip is there before Apple answers, and stays if nothing comes. With clips off our own picture stands alone", async () => {
   const app = await pretendApp();
   const letter = () => screen.queryAllByText("F", { includeHiddenElements: true }).length;
+  const room = () => screen.queryAllByText(CLIPS.courtesy, { includeHiddenElements: true }).length;
   await open("/song/1001", app);
-  expect(letter()).toBe(0);
+  expect([letter(), room()]).toEqual([1, 0]);
   let answered = false;
   app.clips.track = () => undefined;
   app.clips.answered = () => answered;
   await change(() => { app.switches.clips = true; app.switches.tell(); });
-  expect([letter(), button("Hear a clip of First Song")]).toEqual([1, null]);
+  expect([letter(), room(), button("Hear a clip of First Song")]).toEqual([1, 6, null]); // for the song and the five cards
   await change(() => { answered = true; app.clips.tell(); });
   expect([letter(), screen.queryByRole("link", { name: "Listen on Apple Music" })]).toEqual([1, null]);
 });

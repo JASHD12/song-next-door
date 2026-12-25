@@ -1,15 +1,14 @@
 // What the mini-player, the player, the page of an artist song and the row on Home share: when to draw again, a song's picture, the door, times.
 import { Image } from "expo-image";
 import { useCallback, useState, useSyncExternalStore } from "react";
-import { ActivityIndicator, Pressable, type StyleProp, Text, View, type ViewStyle } from "react-native";
+import { ActivityIndicator, Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { useApp } from "../app-context.tsx";
 import type { ArtistSong, Kept, Key, Player, Playing, Watched } from "../contracts.ts";
 import { Button } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
-import { painted } from "../parts/sign.tsx";
 import { useOnce } from "../parts/taps.ts";
-import { ROUND, useGrow, useTheme } from "../parts/theme.ts";
-import { firstLetter } from "../parts/tile.tsx";
+import { BIG, PRESSED, ROUND, useGrow, useTheme } from "../parts/theme.ts";
+import { Tile } from "../parts/tile.tsx";
 import { PANELS, WORDS } from "../texts.ts";
 
 /** Draws again only when this answer is another one. The player speaks up twice a second, and a cheap phone should not draw a whole page as often */
@@ -71,27 +70,22 @@ export function clock(seconds: number): string {
   return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
 }
 
-/** Our own cover of an artist song. Without one, the first letter of its title. The screen reader passes over it: the title stands beside it */
+/** Our own cover of an artist song. Without one, our own artwork. The screen reader passes over it: the title stands beside it */
 export function Picture({ title, cover, wall, size, style }: { title: string; cover: string; wall: number; size: number; style?: StyleProp<ViewStyle> }) {
-  const theme = useTheme();
   const [broken, setBroken] = useState("");
-  const letter = firstLetter(title);
+  if (!cover || cover === broken) return <View style={style}><Tile title={title} wall={wall} size={size} /></View>;
   return (
-    <View aria-hidden style={[{ width: size, height: size, borderRadius: ROUND, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: theme.foot(wall) }, style]}>
-      {cover && cover !== broken ? (
-        // Kept in memory only: a copy on the phone would stay there when the song is taken away. Step 6 has a folder of its own for covers
-        <Image source={{ uri: cover }} cachePolicy="memory" contentFit="cover" style={{ width: size, height: size }} onError={() => setBroken(cover)} />
-      ) : (
-        <Text allowFontScaling={false} style={{ color: theme.wall(wall), fontSize: size * 0.58, includeFontPadding: false, ...painted(letter) }}>{letter}</Text>
-      )}
+    <View aria-hidden style={[{ width: size, height: size, borderRadius: size > 100 ? BIG : ROUND, overflow: "hidden" }, style]}>
+      {/* Kept in memory only: a copy on the phone would stay there when the song is taken away. Step 6 has a folder of its own for covers */}
+      <Image source={{ uri: cover }} cachePolicy="memory" contentFit="cover" style={{ width: size, height: size }} onError={() => setBroken(cover)} />
     </View>
   );
 }
 
-/** The two colours of what plays a song on a wall: those of the button "Hear a clip" */
-export function useDoor(wall: number): { ground: string; mark: string } {
+/** The two colours of what plays a song: those of the main buttons */
+export function useDoor(): { ground: string; mark: string } {
   const theme = useTheme();
-  return theme.dark ? { ground: theme.yellow, mark: theme.onYellow } : { ground: theme.onWall, mark: theme.wall(wall) };
+  return { ground: theme.yellow, mark: theme.onYellow };
 }
 
 /** The shape of a door, as in the sign of the app: round at the top, and it stands on the ground */
@@ -119,18 +113,14 @@ export function Heart({ song, wall }: { song: Kept; wall: number }) {
 }
 
 /** The button that plays and pauses: a door */
-export function Door({ wall, playing, waiting, onPress }: { wall: number; playing: boolean; waiting: boolean; onPress: () => void }) {
-  const { ground, mark } = useDoor(wall);
+export function Door({ playing, waiting, onPress }: { playing: boolean; waiting: boolean; onPress: () => void }) {
+  const { ground, mark } = useDoor();
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={playing ? WORDS.pause : WORDS.play} accessibilityState={{ busy: waiting }} onPress={onPress}
-      style={({ pressed }) => [arch(84, 92), { padding: pressed ? 3 : 6, paddingBottom: 0, backgroundColor: ground }]}
+      style={({ pressed }) => [arch(84, 92), { alignItems: "center", justifyContent: "center", backgroundColor: ground, opacity: pressed ? PRESSED : 1 }]}
     >
-      {({ pressed }) => (
-        <View style={[arch(pressed ? 78 : 72, pressed ? 89 : 86), { alignItems: "center", justifyContent: "center", borderWidth: pressed ? 4 : 2, borderBottomWidth: 0, borderColor: mark }]}>
-          {waiting ? <ActivityIndicator size={36} color={mark} /> : <Icon name={playing ? "pause" : "play"} size={36} colour={mark} />}
-        </View>
-      )}
+      {waiting ? <ActivityIndicator size={36} color={mark} /> : <Icon name={playing ? "pause" : "play"} size={38} colour={mark} />}
     </Pressable>
   );
 }

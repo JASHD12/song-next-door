@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import type { Kept } from "../contracts.ts";
-import { ARTIST_SONGS, pretendApp, type PretendApp, ROW, show } from "../test/pretend.tsx";
+import { ARTIST_SONGS, pictures, pretendApp, type PretendApp, ROW, show } from "../test/pretend.tsx";
 import { LikedPage } from "./liked.tsx";
 
 const GONE: Kept = { key: "a:9999", title: "Old Song", singers: ["Zeba", "Yash"], film: "Old Film", year: 1999, language: "hi" };
@@ -74,8 +74,9 @@ describe("liked songs", () => {
     await page([app.songs.kept(ROW.duet), app.songs.kept(ROW.first), GONE]);
     await screen.findByText("3 songs, newest first");
     expect([app.clips.wanted, asked.mock.calls]).toEqual([[], []]);
+    expect(new Set(pictures())).toEqual(new Set(["patterns"])); // the app's own, on the tiles
     const words = (one: unknown): string[] => (typeof one === "string" ? [one] : Array.isArray(one) ? one.flatMap(words) : []);
-    const drawn = screen.container.queryAll(() => true).flatMap(({ type, props, children }) => [type, ...words(children), ...Object.values(props).flatMap(words), ...words(Object.values(props["source"] ?? {}))]).join("\n");
+    const drawn = screen.container.queryAll(({ type }) => type !== "Image").flatMap(({ type, props, children }) => [type, ...words(children), ...Object.values(props).flatMap(words), ...words(Object.values(props["source"] ?? {}))]).join("\n");
     expect(drawn).toContain("Old Song");
     expect(drawn).not.toMatch(/image|apple|mzstatic|https?:/i);
     expect(screen.queryByRole("button", { name: /clip/i })).toBeNull();

@@ -76,7 +76,7 @@ it("clips play one at a time, only after a tap, and stop when nobody looks any m
   // Both ways to Apple Music lead to the song itself
   await phone.tap("Hear a clip of Tum Hi Ho");
   await phone.pass(1000);
-  await phone.tap("Open the full song: Tum Hi Ho");
+  await phone.tap("Open in app: Tum Hi Ho");
   expect(phone.speaker.now()).toEqual([]);
   await phone.tap(CLIPS.badge, 0);
   expect(phone.opened).toEqual([badge(TUM), badge(TUM)]);
@@ -104,7 +104,7 @@ it("clips are off until the website says yes, and off again an hour later", asyn
     await phone.pass(500);
     nothing();
   }
-  await phone.tap("Open the full song: Tum Hi Ho");
+  await phone.tap("Open in app: Tum Hi Ho");
   expect(phone.opened[0]).toMatch(/^https:\/\/music\.apple\.com\/in\/search\?term=Tum%20Hi%20Ho/);
   expect(phone.web.asked()).toEqual([]);
 

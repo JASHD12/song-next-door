@@ -4,7 +4,7 @@ import { AccessibilityInfo } from "react-native";
 import { useApp } from "../app-context.tsx";
 import { Button } from "../parts/button.tsx";
 import { Screen } from "../parts/screen.tsx";
-import { PAD, useTheme } from "../parts/theme.ts";
+import { useTheme } from "../parts/theme.ts";
 import { Body } from "../parts/words.tsx";
 import { LIBRARY, WORDS } from "../texts.ts";
 import { findsOf } from "./finds.ts";
@@ -35,9 +35,9 @@ export function HistoryPage() {
 
   return (
     <Screen title="" back head="wall" wall={HISTORY} scroll={false}>
-      <SavedSongs title={WORDS.history} wall={HISTORY} songs={answer} from="list" order={LIBRARY.order} empty={LIBRARY.noHistory}>
+      <SavedSongs title={WORDS.history} wall={HISTORY} icon="history" songs={answer} from="list" order={LIBRARY.order} empty={LIBRARY.noHistory}>
         {answer && answer.length > 0 && <Button kind="wall" wall={HISTORY} icon="delete" label={LIBRARY.clearHistory} onPress={() => ask(true)} style={FOOT} />}
-        {failed && <Body style={{ width: "100%", padding: PAD, color: onWall }}>{LIBRARY.failed}</Body>}
+        {failed && <Body style={{ width: "100%", color: onWall }}>{LIBRARY.failed}</Body>}
       </SavedSongs>
       {asking && <Sure title={LIBRARY.clearQuestion} text={LIBRARY.clearText} yes={LIBRARY.clearHistory} onYes={clear} onClose={() => ask(false)} />}
     </Screen>

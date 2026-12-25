@@ -8,7 +8,7 @@ const LEVELS = {
   /** The title of a page: as at the head of the website's lists. The line leaves room for the accent of an É */
   1: { fontFamily: "Anek-75", fontSize: 36, lineHeight: 38 },
   /** Over a part of a page: as "Next songs" */
-  2: { fontFamily: "Anek-100", fontSize: 21, lineHeight: 25 },
+  2: { fontFamily: "Anek-75", fontSize: 24, lineHeight: 27 },
   /** Over a few lines, such as in Settings */
   3: { fontSize: 16, lineHeight: 22, fontWeight: "700" },
 } as const;

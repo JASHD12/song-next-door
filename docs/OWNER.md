@@ -2,14 +2,15 @@
 
 The agent does everything else. Never give it a password: every login below happens in your own browser.
 
-**Where things stand on 25 December 2026.** The website is online at https://listen.song-nextdoor.workers.dev, without full songs, with the new design and five more ways to find a song. The watchman waits for its tables (section 4). The phone app is built, without songs by artists. Nobody has gone through either on a real phone.
+**Where things stand on 25 December 2026.** The website is online at https://listen.song-nextdoor.workers.dev, without full songs and with the look before. The new design, five more ways to find a song and the watchman are built and wait for your yes. The phone app is built, without songs by artists. Nobody has gone through either on a real phone.
 
 **What to do next, in this order**
-1. Paste the three lines for the watchman, and look why no chart songs come (both in section 4).
-2. Judge the picks (section 1), and try the site on real phones (section 5).
-3. Decide the questions in section 10.
-4. Get the Google key and make the list of videos (section 9), if you want full songs. Without it "Full song" opens the other music apps.
-5. Try the app on a cheap Android phone (section 8). The file for it is made. This needs nothing from the steps before.
+1. Look at the new design on the test copy (section 2), and say yes or what to change. After your yes the agent pushes it to `main`, and it is online a few minutes later.
+2. Paste the three lines for the watchman, and look why no chart songs come (both in section 4).
+3. Judge the picks (section 1), and try the site on real phones (section 5).
+4. Decide the questions in section 10.
+5. Get the Google key and make the list of videos (section 9), if you want full songs. Without it "Full song" opens the other music apps.
+6. Try the app on a cheap Android phone (section 8). The file for it is made. This needs nothing from the steps before.
 
 ## 1. Judge the picks: 30 minutes
 Judge the picks after 20 Hindi songs: on the page "Song taste test" that came with this folder, which counts for you, or on paper with `docs/TASTE-TEST.md`. Both hold the same songs. Ask a friend each for Punjabi and for Tamil or Telugu. If the Hindi part fails, do not invite anybody yet: nice pages will not save weak picks.
@@ -145,7 +146,7 @@ On a cheap Android phone and on an iPhone. Write down what looks wrong, with the
 
 If you know somebody who uses a screen reader, ask them to find a song, like it and play it.
 
-The new design has these to try:
+Once the new design is online:
 - Open a card's song and go Back: the same five songs must be there. Tap a reason: it is explained.
 - "Copy my songs to another device" under "Your songs": scan the code with the other phone.
 - Make a mix, a way from one song to another, and look at "Ten for today".
@@ -217,7 +218,7 @@ Then try this:
 3. Make a playlist and look below it for ideas.
 4. Save the library, and restore it.
 5. Switch on airplane mode. Search, next songs and the library should still work.
-6. Tap "Open the full song" with the music apps that you have. Does the right song come up?
+6. Tap "Open in app" with the music apps that you have. Does the right song come up?
 7. Tell the agent the name of the phone, how long the first start took, and everything that looks wrong. A picture of the screen helps.
 
 ### The letter to Apple
@@ -227,7 +228,7 @@ Send it through the [contact form](https://itunesaffiliate.phgsupport.com/hc/en-
 > I run a free website for people in India who like Indian songs, and I plan a free app for Android and iPhone. There are no adverts and no income. Both use your Search API (lookup, country=IN).
 > A 30-second preview is streamed only after a tap, one at a time. Nothing is saved. Every cover and preview stands beside the unchanged "Listen on Apple Music" badge, which links to that song, with the words "provided courtesy of iTunes".
 > 1. May the Android app show previews and covers in this way too?
-> 2. On the same page is a button "Open the full song". It names no service. It opens the music app that the listener has chosen before, which can be Apple Music or another one. Is that allowed?
+> 2. On the same page is a button "Open in app". It names no service. It opens the music app that the listener has chosen before, which can be Apple Music or another one. Is that allowed?
 > 3. Later the app may also play full songs by artists who gave me written permission, on separate pages without your content. Is that a problem for you?
 > Thank you.
 

@@ -4,8 +4,8 @@ import { Text, type TextStyle, useWindowDimensions } from "react-native";
 import { sign } from "../shared.ts";
 import { PAD } from "./theme.ts";
 
-/** How high a title may be, as a part of its width: on the wall of the song on screen, of the next song and of the four smaller ones. sign.test.tsx compares them with those of the website before its new look */
-export const ROOM = { song: 0.17, next: 0.28, small: 0.21 } as const;
+/** How high a title may be, as a part of its width: for the song on screen, for the next song and for the four smaller ones. sign.test.tsx compares them with those of the website */
+export const ROOM = { song: 0.38, next: 0.28, small: 0.26 } as const;
 
 /** The letters that our title font has: Latin with all its accents, and the signs of a text. The phone has all others */
 const OURS = /^[\u0000-\u017f\u2000-\u206f]*$/;

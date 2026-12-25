@@ -2,7 +2,7 @@
 // Before the first letter: what the listener has just opened from here, and the languages.
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, Keyboard, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, TextInput, type TextInputInstance, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, Keyboard, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, TextInput, type TextInputInstance, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import type { App, Key, Songs } from "../contracts.ts";
 import { LANGUAGES } from "../data.ts";
@@ -11,11 +11,11 @@ import { Decades } from "../find/decades.tsx";
 import { openList, openSong } from "../go.ts";
 import { IconButton } from "../parts/button.tsx";
 import { Icon } from "../parts/icon.tsx";
-import { ALONE, OWN_NAMES } from "../parts/languages.tsx";
+import { OWN_NAMES } from "../parts/languages.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { inRow, SongRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
-import { GAP, GROW, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
+import { GAP, GROW, PAD, PRESSED, TARGET, useTheme } from "../parts/theme.ts";
 import { Tile } from "../parts/tile.tsx";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { COLOURS, factsOf, fold, nothingFound } from "../shared.ts";
@@ -113,7 +113,7 @@ export function SearchPage() {
   const last = finds.hits;
 
   const field = (
-    <View accessibilityRole="search" style={[styles.box, { backgroundColor: theme.card, borderColor: theme.text }]}>
+    <View accessibilityRole="search" style={[styles.box, { backgroundColor: theme.card, borderColor: theme.edge }]}>
       <Icon name="search" colour={theme.quiet} />
       <TextInput
         ref={box} value={text} onChangeText={change} onSubmitEditing={openFirst} autoFocus={!!type}
@@ -174,20 +174,20 @@ function Line({ hit, typed, onPress }: { hit: Hit; typed: string; onPress: () =>
   if ("song" in hit) return <ListedSong lib={lib} row={row} onPress={onPress} />;
   // The year too: films of one name, such as Deewana, are lines of their own
   const { year } = lib.shop.song(row);
-  return <Name name={hit.film} facts={[factsOf(lib, row).filmKind, ...(year ? [String(year)] : [])]} wall={wallsOf([row], lib)[0] ?? 0} typed={typed} onPress={onPress} />;
+  return <Name name={hit.film} facts={[factsOf(lib, row).filmKind, ...(year ? [String(year)] : [])]} wall={wallsOf([row], lib)[0] ?? 0} year={year} id={hit.of} typed={typed} onPress={onPress} />;
 }
 
-/** A film, on the wall of its songs, or a singer, whose sign is round and has none. The letters that were typed stand out */
-function Name({ name, facts, wall, typed, onPress }: { name: string; facts: string[]; wall?: number; typed: string; onPress: () => void }) {
+/** A film, on the wall of its songs, or a singer, whose picture is round. The letters that were typed stand out */
+function Name({ name, facts, wall, year, id, typed, onPress }: { name: string; facts: string[]; wall?: number; year?: number; id?: number; typed: string; onPress: () => void }) {
   const theme = useTheme();
   const [start, end] = matchIn(name, typed);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={[name, ...facts].join(", ")} onPress={onPress} style={({ pressed }) => [styles.line, { borderColor: theme.line }, pressed && { backgroundColor: theme.soft }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={[name, ...facts].join(", ")} onPress={onPress} style={({ pressed }) => [styles.line, pressed && { backgroundColor: theme.soft }]}>
       {wall === undefined
-        ? <View style={[styles.round, { backgroundColor: theme.soft }]}><Text allowFontScaling={false} style={[styles.letter, { color: theme.text }]}>{[...name][0]}</Text></View>
-        : <Tile title={name} wall={wall} size={TILE} />}
+        ? <Tile title={name} wall={[...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % COLOURS} form="round" />
+        : <Tile title={name} wall={wall} year={year} id={id} />}
       <View style={styles.name}>
-        <Body>{name.slice(0, start)}<Text style={styles.match}>{name.slice(start, end)}</Text>{name.slice(end)}</Body>
+        <Body>{name.slice(0, start)}<Text style={[styles.match, { color: theme.lamp }]}>{name.slice(start, end)}</Text>{name.slice(end)}</Body>
         <Quiet>{inRow(facts)}</Quiet>
       </View>
       <Icon name="go" colour={theme.quiet} />
@@ -221,20 +221,17 @@ export function matchIn(name: string, typed: string): [start: number, end: numbe
   return [0, 0];
 }
 
-/** Every language with a list of its own, as a street of painted walls: the look of Welcome */
+/** Every language with a list of its own: its name in its own letters, and quieter the English one */
 function LanguageStreet() {
   const theme = useTheme();
-  const { fontScale } = useWindowDimensions();
-  const least = 104 * Math.min(Math.max(fontScale, 1), GROW);
   return (
     <View style={styles.street}>
-      {LANGUAGES.map(([code, name], i) => {
+      {LANGUAGES.map(([code, name]) => {
         const own = OWN_NAMES[code];
-        const paint = { color: theme.onWall };
         return (
-          <Pressable key={code} accessibilityRole="button" accessibilityLabel={name} onPress={() => openList({ language: name })} style={({ pressed }) => [styles.house, { flexBasis: least, backgroundColor: theme.wall(i % COLOURS), opacity: pressed ? 0.8 : 1 }]}>
-            <Text maxFontSizeMultiplier={GROW} {...(own ? {} : ALONE)} style={[styles.ownName, !own && styles.alone, paint]}>{own ?? name}</Text>
-            {own && <Text maxFontSizeMultiplier={GROW} style={[styles.theirName, paint]}>{name}</Text>}
+          <Pressable key={code} accessibilityRole="button" accessibilityLabel={name} onPress={() => openList({ language: name })} style={({ pressed }) => [styles.pill, { backgroundColor: theme.card, borderColor: theme.edge, opacity: pressed ? PRESSED : 1 }]}>
+            <Text maxFontSizeMultiplier={GROW} style={[styles.ownName, { color: theme.text }]}>{own ?? name}</Text>
+            {own && <Quiet>{name}</Quiet>}
           </Pressable>
         );
       })}
@@ -242,24 +239,19 @@ function LanguageStreet() {
   );
 }
 
-const TILE = 48;
 const styles = StyleSheet.create({
-  box: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: TARGET + 4, paddingLeft: 12, borderWidth: 2, borderRadius: ROUND },
+  box: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: TARGET + 2, paddingLeft: 16, borderWidth: 1, borderRadius: TARGET / 2 + 1 },
   text: { flex: 1, minHeight: TARGET, paddingVertical: 8, paddingHorizontal: 0, fontSize: 16 },
   sentence: { paddingHorizontal: PAD, paddingBottom: 8 },
   unseen: { position: "absolute", width: 1, height: 1, overflow: "hidden", color: "transparent" },
   list: { paddingBottom: PAD },
-  heading: { paddingHorizontal: PAD, paddingTop: 16, paddingBottom: 8 },
+  heading: { paddingHorizontal: PAD, paddingTop: 20, paddingBottom: 10 },
   // As in SongRow, so that all tiles and words stand in one line
-  line: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 7, paddingLeft: 12, paddingRight: PAD, borderBottomWidth: 1 },
-  round: { width: TILE, height: TILE, borderRadius: TILE / 2, alignItems: "center", justifyContent: "center" },
-  letter: { fontSize: 20, fontWeight: "700" },
+  line: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingVertical: 6, paddingLeft: PAD, paddingRight: PAD },
   name: { flex: 1 },
-  match: { fontWeight: "800" },
-  street: { flexDirection: "row", flexWrap: "wrap", gap: GAP },
-  // As in parts/languages.tsx
-  house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingLeft: 12, paddingRight: 6, paddingVertical: 10 },
-  ownName: { fontSize: 20, lineHeight: 30, fontWeight: "700", overflow: "visible" },
-  theirName: { fontSize: 14, lineHeight: 19 },
-  alone: { fontSize: 14 },
+  match: { fontWeight: "800", textDecorationLine: "underline" },
+  street: { flexDirection: "row", flexWrap: "wrap", gap: GAP, paddingHorizontal: PAD },
+  pill: { minHeight: TARGET, maxWidth: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7, paddingHorizontal: 14, borderWidth: 1, borderRadius: TARGET / 2 },
+  /** With the phone's largest letters, Hindi, Tamil and Punjabi stand out of their line. Android would cut them off there */
+  ownName: { fontSize: 16, lineHeight: 25, fontWeight: "700", overflow: "visible" },
 });

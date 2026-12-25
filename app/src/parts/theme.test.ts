@@ -1,4 +1,4 @@
-// The colours are those that the website had, and all words can be read on them. Test 14 of section 13 of HANDOVER-APP.md
+// The colours are those of the website, and all words can be read on them. Test 14 of section 13 of HANDOVER-APP.md
 import { describe, expect, it } from "@jest/globals";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -8,32 +8,41 @@ import { contrast } from "../test/contrast.ts";
 import { DARK, LIGHT, mix } from "./theme.ts";
 
 const WALLS = Array.from({ length: COLOURS }, (_, n) => n);
-const css = readFileSync(path.join(__dirname, "../test/look-before.css"), "utf8") // the website has a new look, and the app gets it later;
-const night = css.indexOf("@media (prefers-color-scheme: dark)");
-/** What the style sheet gives to a name, from there on. #fff is #ffffff */
-const value = (name: string, from: number) => new RegExp(`--${name}: #([0-9a-f]+)`).exec(css.slice(from))?.[1]?.replace(/^(.)(.)(.)$/, "$1$1$2$2$3$3");
+const css = readFileSync(path.join(__dirname, "../../../site/src/style.css"), "utf8");
+/** What the style sheet gives to a name, in the first rule with this beginning. #fff is #ffffff */
+function value(rule: string, name: string): string {
+  const all = [...css.matchAll(/^([.:][^{\n]*) \{([^}]*)\}/gm)].filter(([, selector]) => selector === rule).map(([, , inside]) => inside).join();
+  const colour = new RegExp(`--${name}: #([0-9a-f]+)`).exec(all)?.[1] ?? "none";
+  return `#${colour.replace(/^(.)(.)(.)$/, "$1$1$2$2$3$3")}`;
+}
 
-describe.each<[string, Theme, number]>([["by day", LIGHT, css.indexOf(":root {")], ["by night", DARK, night]])("%s", (_, theme, from) => {
-  it("the colours equal those of the website before its new look", () => {
-    const names = { page: "page", text: "ink", quiet: "quiet", line: "line", card: "card", soft: "soft", onWall: "on-wall" } as const;
-    for (const [ours, theirs] of Object.entries(names)) expect([ours, theme[ours as keyof typeof names]]).toEqual([ours, `#${value(theirs, from)}`]);
-    expect([theme.yellow, theme.onYellow]).toEqual([`#${value("yellow", 0)}`, `#${value("on-yellow", 0)}`]);
-    for (const n of WALLS) {
-      const at = css.indexOf(`.c${n} {`, from);
-      expect([theme.wall(n), theme.foot(n)]).toEqual([`#${value("wall", at)}`, `#${value("foot", at)}`]);
-    }
+describe.each<[string, Theme, string, string]>([["by day", LIGHT, ".light", ".light .c"], ["by night", DARK, ":root", ".c"]])("%s", (_, theme, all, one) => {
+  it("the colours equal those of the website", () => {
+    const names = { page: "page", text: "ink", quiet: "quiet", line: "line", card: "card", soft: "soft", edge: "edge", lamp: "lamp", onWall: "on-wall" } as const;
+    for (const [ours, theirs] of Object.entries(names)) expect([ours, theme[ours as keyof typeof names]]).toEqual([ours, value(all, theirs)]);
+    expect([theme.yellow, theme.onYellow]).toEqual([value(":root", "yellow"), value(":root", "on-yellow")]);
+    for (const n of WALLS) for (const name of ["wall", "foot", "deep", "glow", "rim", "tint"] as const) expect([name, n, theme[name](n)]).toEqual([name, n, value(`${one}${n}`, name)]);
   });
 
   it("words can be read on everything that they stand on", () => {
     const pairs = [theme.page, theme.card, theme.soft].flatMap((ground) => [[theme.text, ground], [theme.quiet, ground]]);
     pairs.push([theme.onYellow, theme.yellow], ...WALLS.flatMap((n) => [[theme.onWall, theme.wall(n)], [theme.onWall, theme.foot(n)]]));
+    // Where a wall has faded, a head with the text of the page on it, a reason in its own colour, and what is painted the other way round
+    pairs.push(...WALLS.flatMap((n) => [[theme.onWall, theme.deep(n)], [theme.text, theme.wall(n)], [theme.wall(n), theme.onWall]]));
+    pairs.push(...[theme.page, theme.card, theme.soft].flatMap((ground) => [[theme.lamp, ground], ...WALLS.map((n) => [theme.tint(n), ground])]));
     for (const [words = "", ground = ""] of pairs) expect([words, ground, contrast(words, ground) >= 4.5]).toEqual([words, ground, true]);
   });
 
-  it("so can those of a skipped card, which have faded with their wall", () => {
+  it("the line around what can be tapped can be seen", () => {
+    for (const ground of [theme.page, theme.card]) expect(contrast(theme.edge, ground)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("the words of a skipped card can be read too, which have faded with their wall", () => {
     for (const n of WALLS) {
-      const wall = mix(theme.wall(n), theme.page, 0.45);
-      expect(contrast(mix(theme.onWall, wall, 0.75), wall)).toBeGreaterThanOrEqual(4.5);
+      for (const ground of [theme.wall(n), theme.deep(n)]) {
+        const wall = mix(ground, theme.page, 0.45);
+        expect(contrast(mix(theme.onWall, wall, 0.75), wall)).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 });
