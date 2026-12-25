@@ -45,8 +45,6 @@ export interface Mine {
   keep: boolean;
   /** The small form of the player, on phones */
   small: boolean;
-  /** The notice of "Ask for a song" that the visitor accepted: NOTICE in ask/shapes.ts. Kept like `agreed`, and only read where that feature is on */
-  wishes?: number;
   /** May we keep songs and lists on this device? "" for not answered. A no is not written down, because it says: keep nothing */
   may: "" | "yes" | "no";
   /** Single letters on the keyboard are short cuts. Like songs and lists: written only after a yes */
@@ -68,11 +66,7 @@ export interface Mine {
   /** "Ten for today". Missing until that page is opened, and checked only there: see tenOf in today.ts. Not in the copy for another phone */
   ten?: unknown;
 }
-type Player = Pick<Mine, "agreed" | "keep" | "small" | "wishes">;
-
-/** Set by the build when "Ask for a song" is on: vite.config.ts. Nobody else has it, and the app reads this file too */
-declare const __ASK__: boolean | undefined;
-const ASKS = typeof __ASK__ === "boolean" && __ASK__;
+type Player = Pick<Mine, "agreed" | "keep" | "small">;
 
 /** Text from outside: one line, not too long, without signs that turn round the text beside them and without halves of a letter. "" for anything else */
 export function tidy(text: unknown, most: number): string {
@@ -124,7 +118,7 @@ export function readMine(text: string | null): Mine {
   const may = x.may === "yes" ? "yes" : "";
   const going = may && readGoing(x.going, { song: songFrom, line: tidy });
   const usual = may && tidy(x.usual, MOST.name);
-  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }), ...(may && x.light === true && { light: true as const }), ...(may && x.ten ? { ten: x.ten } : {}), ...(ASKS && x.wishes ? { wishes: whole(x.wishes, 1000) } : {}) };
+  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }), ...(may && x.light === true && { light: true as const }), ...(may && x.ten ? { ten: x.ten } : {}) };
 }
 
 export const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);
@@ -216,7 +210,7 @@ export class Own {
     this.tell();
   }
 
-  /** The settings of YouTube's player, and the notice of "Ask for a song". */
+  /** The settings of YouTube's player. */
   set(player: Partial<Player>): void {
     this.look();
     const edit: Edit = (mine) => ({ ...mine, ...player });
@@ -224,7 +218,7 @@ export class Own {
     this.now = edit(this.now);
     const { agreed, keep, small } = this.now;
     // What another tab keeps stays in the record, also if this page has said no.
-    this.put(this.held ? edit(readMine(this.text ?? null)) : { agreed, keep, small, ...(ASKS && this.now.wishes ? { wishes: this.now.wishes } : {}) });
+    this.put(this.held ? edit(readMine(this.text ?? null)) : { agreed, keep, small });
     this.tell();
   }
 
@@ -374,7 +368,7 @@ export class Own {
       this.asking = false;
     } else {
       const { agreed, keep, small } = kept;
-      this.now = { ...this.now, agreed, keep, small, ...(ASKS && kept.wishes ? { wishes: kept.wishes } : {}) };
+      this.now = { ...this.now, agreed, keep, small };
     }
     return true;
   }
