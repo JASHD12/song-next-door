@@ -151,6 +151,24 @@ def test_a_year_of_another_recording_does_not_count():
     assert sceptic.judge(case(YEAR, song=dhadak, track=RIGHT)).year == 2007
 
 
+def test_yaaro_of_love_is_not_yaaro_of_friendship():
+    love = changed(SONG, title="Yaaro (Love)")
+    assert not finder.same_recording(love, changed(REAL, title="Yaaro (Friendship)"))
+    assert not finder.same_recording(changed(SONG, title="Alif (skit 1)"), changed(REAL, title="Alif (skit 3)"))
+    assert finder.same_recording(SONG, changed(REAL, title='Saiyyan (From "Jhoomo Re")'))
+
+
+def test_the_most_played_recording_counts():
+    live = changed(REAL, id="mb-2", seconds=62.0)
+    k = known(changed(SONG, heard=("mb-1", "mb-2")), changed(TREND, title="Saiyyan", album="Jhoomo Re"), (REAL, live))
+    assert finder.recording(k.songs[0], k) == ["not the recording that most people played"]
+
+
+def test_words_behind_the_name_do_no_harm_when_the_length_is_right():
+    part = changed(RIGHT, title="Saiyyan (Male Vocals)")
+    assert not researcher.fits(SONG, part) and researcher.better(case(found=[part]), [345.0]) == part
+
+
 def test_wikidata_can_save_a_year():
     darr = changed(SONG, film="Darr", film_sure=True, year=1993)
     old = changed(REAL, year=1990)

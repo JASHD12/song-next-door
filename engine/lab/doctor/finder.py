@@ -25,7 +25,7 @@ NEAR = 4.0  # seconds: two files of the same recording differ so much
 FAR, PART = 15.0, 0.07  # another recording: more seconds than this, and more than this part of the length
 TINY = 60  # seconds: a clip or a teaser, no song
 YEARS = 1  # a film's songs come out up to a year before the film
-_ALBUM = re.compile(r"\blo-?\s?fi\b|\bslowed\b|\breverb\b|\btrending version\b|\bcovers?\b|\btribute\b|\bmood shift\b|\bunplugged\b|\blive (?:at|in|from)\b|\bremix(?:es)?\b")
+_ALBUM = re.compile(r"\blo-?\s?fi\b|\bslowed\b|\breverb\b|\btrending version\b|\bcovers?\b|\btribute\b|\bmood shift\b|\bunplugged\b|\blive\b|\bremix(?:es)?\b")
 
 
 @dataclass(frozen=True)
@@ -38,10 +38,20 @@ class Finding:
     other: int = -1
 
 
+_NUMBER = re.compile(r"\b\d+\b")
+
+
+def more(theirs: str, ours: str) -> bool:
+    """Words in brackets or behind a dash that the other title does not have: "Yaaro (Friendship)" is not "Yaaro (Love)"."""
+    tails = [set(_NUMBER.findall(t[len(split_title(t)[0]) :])) for t in (theirs, ours)]
+    return check._more(theirs, ours) or (all(tails) and tails[0] != tails[1])
+
+
 def same_recording(song: Song, played: Played) -> bool:
     """Does MusicBrainz' title name our song, and not a version of it?"""
     (a, v), (b, w) = split_title(song.title), split_title(played.title)
-    return fold(a) == fold(b) and v == w and later(song.title) == later(played.title)
+    ours = " ".join([song.title, song.film, *song.heard_films, *song.singers, played.album])
+    return fold(a) == fold(b) and v == w and later(song.title) == later(played.title) and not more(played.title, ours) and not more(song.title, f"{played.title} {played.album}")
 
 
 def lengths(song: Song, known: Known) -> list[Played]:
@@ -55,8 +65,8 @@ def apart(a: float, b: float) -> bool:
 
 def album_says(song: Song, track: Track) -> bool:
     """The album is one of remixes or covers, and neither our title nor our film says so."""
-    ours = plain(f"{song.title} {song.film}")
-    found = [m.group() for rule in (_ALBUM, _LATER_ALBUM) for m in rule.finditer(plain(track.album))]
+    ours = plain(" ".join([song.title, song.film, *song.heard_films]))
+    found = [m.group() for rule in (_ALBUM, _LATER_ALBUM) for m in rule.finditer(plain(f"{track.album} {track.credit}"))]
     return bool(found) and not split_title(song.title)[1] and not any(w in ours for w in found)
 
 
@@ -72,8 +82,8 @@ def recording(song: Song, known: Known) -> list[str]:
     if album_says(song, track):
         out.append("an album of versions")
     real = [p.seconds for p in lengths(song, known)]
-    if track.seconds and real and all(apart(track.seconds, s) for s in real):
-        out.append("another length")
+    if track.seconds and real and apart(track.seconds, real[0]):
+        out.append("another length" if all(apart(track.seconds, s) for s in real) else "not the recording that most people played")
     if 0 < track.seconds < TINY and not any(abs(track.seconds - s) <= NEAR for s in real):
         out.append("a very short clip")
     return out

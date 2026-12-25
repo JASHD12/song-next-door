@@ -14,8 +14,8 @@ from nextsong.search import fold
 from nextsong.titles import film_name, split_title
 
 from .facts import alike, shared
-from .finder import DOUBLE, FILM, NEAR, RECORDING, YEAR, YEARS, apart
-from .researcher import Case, better, fits
+from .finder import DOUBLE, FILM, NEAR, RECORDING, YEAR, YEARS, apart, more
+from .researcher import Case, better, fits, lead
 
 FAR = 3  # years: with one source only, a smaller difference is no proof
 
@@ -44,9 +44,15 @@ def _seconds(case: Case) -> list[float]:
 
 
 def _version(case: Case) -> bool:
-    """Apple's title names a version that ours does not have."""
+    """Apple's title names a version that ours does not have, or the other way round."""
     t, s = case.track, case.song
-    return bool(t) and (bool(later(t.title) - later(s.title)) or split_title(t.title)[1] != split_title(s.title)[1])
+    return bool(t) and (later(t.title) != later(s.title) or split_title(t.title)[1] != split_title(s.title)[1])
+
+
+def _leads(case: Case) -> bool:
+    """The singer whom the song belongs to stands in Apple's credit."""
+    who, credit = [lead(case.song)], [case.track.credit] if case.track else []
+    return bool(shared(who, credit)) or alike(who, credit)
 
 
 def _same_film(case: Case) -> bool:
@@ -59,7 +65,7 @@ def quick(case: Case) -> Opinion | None:
     song, track, why = case.song, case.track, set(case.finding.why)
     if case.finding.kind != RECORDING or not track:
         return None
-    if any(abs(track.seconds - s) <= NEAR for s in _seconds(case)[:2]):
+    if any(abs(track.seconds - s) <= NEAR for s in _seconds(case)[:1]) and (_leads(case) or why == {"no singer in common"}):
         return _no("it is as long as the recording that people played")
     if why == {"no singer in common"} and (_same_film(case) or alike(song.singers, [track.credit])):
         return _no("the same people, spelled in another way")
@@ -84,19 +90,22 @@ def _recording(case: Case) -> Opinion:
     right = better(case, real[:1]) or better(case, real)
     if right:
         ours, linked = _same_film(case), right.number in {n for p in case.played for n in p.apple}
-        far = apart(track.seconds, right.seconds)
-        if not far:
+        if not apart(track.seconds, right.seconds) and not _version(case) and _leads(case) and not more(track.title, case.song.title):
             return _no("the other one at Apple is almost as long")
         sure = _version(case) or (not ours and _names_film(case, right)) or (linked and not ours)
         doubt = "MusicBrainz' recording was found by title and singer, nobody has compared the sound"
         return Opinion(Word.LIKELY if sure else Word.MAYBE, doubt, right.number)
     if not case.searched:
         return Opinion(Word.OPEN, "Apple's search did not answer")
-    if _version(case) or "an album of versions" in why:
-        same = [t for t in case.found if fits(case.song, t)]
-        if same and not real:
+    extra = "more in Apple's title" in why or not _leads(case)
+    if _version(case) or extra or "an album of versions" in why:
+        same = [t for t in case.found if fits(case.song, t) and (_leads(case) or shared([lead(case.song)], [t.credit]))]
+        if extra and not same and not _version(case) and "an album of versions" not in why:
+            return _no("no other recording of it at Apple")
+        if same:
             pick = max(same, key=lambda t: (_names_film(case, t), len(shared(case.song.singers, [t.credit])), t.seconds))
-            return Opinion(Word.MAYBE, "no open source knows how long the song is", pick.number)
+            doubt = "MusicBrainz knows another length than both" if real else "no open source knows how long the song is"
+            return Opinion(Word.MAYBE, doubt, pick.number)
         return Opinion(Word.MAYBE, "we found no better one at Apple")
     if "no singer in common" in why and not alike(case.song.singers, [track.credit]) and not _same_film(case):
         return Opinion(Word.MAYBE, "we found no better one at Apple")
@@ -117,6 +126,9 @@ def _year(case: Case) -> Opinion:
         return _no("Wikidata has the film in this year")
     if not first:
         return _no("no open source has a year for this very recording")
+    top = case.played[0]
+    if first[0] == top.year and abs(top.year - song.year) <= YEARS:
+        return _no("the recording that most people played has this year")
     year = min(first)
     if abs(year - song.year) <= YEARS:
         return _no("MusicBrainz has the same year")
@@ -129,10 +141,6 @@ def _year(case: Case) -> Opinion:
         return _no("the sources name three different years")
     if song.year - year < FAR:
         return _no("only one source, and only two years apart")
-    if year > song.year:
-        return _no("MusicBrainz can know a later edition only")
-    if first.count(year) + sum(p.year == year for p in case.played) < 1:
-        return _no("nobody says so")
     return Opinion(Word.MAYBE, "only one source names this year", year=year)
 
 

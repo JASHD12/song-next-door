@@ -14,16 +14,17 @@ from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 
-from nextsong.apple import later
+from nextsong.apple import _close, later
 from nextsong.corrections import OWN
 from nextsong.lines import json_lines
 from nextsong.search import bones, fold
-from nextsong.titles import plain, roles, split_title
+from nextsong.titles import film_name, plain, roles, split_title
 
 from .collect import APPLE, Open, Search
-from .facts import Known, Played, Song, Track, shared, track_of
-from .finder import DOUBLE, FILM, NEAR, RECORDING, YEAR, Finding, album_says, lengths, same_recording
+from .facts import Known, Played, Song, Track, alike, shared, track_of
+from .finder import DOUBLE, FILM, RECORDING, YEAR, Finding, album_says, lengths, more, same_recording
 
+CLOSE = 5.0  # seconds between the recording that people played and the one that we propose
 MUSICBRAINZ = "https://musicbrainz.org/ws/2/recording"
 TOGETHER = 8  # songs in one question to MusicBrainz, whose search is often too busy to answer
 FILMS = 60  # films in one question to Wikidata
@@ -161,18 +162,18 @@ class Researcher:
         if finding.kind == RECORDING and not lengths(song, self.known):
             seen = {p.id for p in case.played}
             lines = self.recordings.answers.get("\t".join(_pair(song)), [])
-            more = [Played(r["id"], r["title"], tuple(r["names"]), r["album"], r["year"], r["seconds"]) for r in lines]
-            case.played += [p for p in more if p.id not in seen and same_recording(song, p) and shared(p.names, song.singers)]
+            others = [Played(r["id"], r["title"], tuple(r["names"]), r["album"], r["year"], r["seconds"]) for r in lines]
+            case.played += [p for p in others if p.id not in seen and same_recording(song, p) and shared(p.names, song.singers)]
         if finding.kind == RECORDING:
             linked = {n for p in case.played for n in p.apple}
             real = [p.seconds for p in case.played if p.seconds]
             case.found = [t for t in self.shelved(song) if t.number != song.number]
             for words in [f"{base} {singer(song)}"] + ([f"{base} {song.heard_films[0]}"] if song.heard_films else []):
-                if better(case, real):
+                if better(case, real[:1] or [0]):
                     break
-                there, more = {t.number for t in case.found} | {song.number}, self.tracks(words)
-                case.searched &= more is not None
-                case.found += [t for t in more or () if t.number not in there]
+                there, others = {t.number for t in case.found} | {song.number}, self.tracks(words)
+                case.searched &= others is not None
+                case.found += [t for t in others or () if t.number not in there]
             case.found.sort(key=lambda t: t.number not in linked)
         if finding.kind in (YEAR, FILM) and song.film_sure and song.film:
             case.films = [(i, name, year) for i, name, year in self.films.answers.get(song.film, [])]
@@ -211,19 +212,43 @@ def _parts(some: list, size: int) -> Iterator[list]:
 
 def fits(song: Song, t: Track) -> bool:
     """Is this track of Apple's our song in the same version, by its words?"""
-    (a, v), (b, w) = split_title(song.title), split_title(t.title)
-    return fold(a) == fold(b) and v == w and later(song.title) == later(t.title) and not album_says(song, t) and bool(shared(song.singers, [t.credit]))
+    (_, v), (_, w) = split_title(song.title), split_title(t.title)
+    ours = " ".join([song.title, song.film, *song.heard_films, *song.singers])
+    return _named(song, t) and v == w and not more(t.title, ours)
+
+
+VOICES = {"male", "female", "duet"}
+
+
+def _named(song: Song, t: Track) -> bool:
+    """The same name, singer, and no word of a later version. Another spelling of the name is allowed."""
+    (a, _), (b, _) = split_title(song.title), split_title(t.title)
+    same = bones(fold(a)) == bones(fold(b)) and _close(fold(a), fold(b)) >= 0.7
+    who = [t.credit]
+    return same and later(song.title) == later(t.title) and not album_says(song, t) and bool(shared(song.singers, who) or alike(song.singers, who))
+
+
+def _as_long(song: Song, t: Track, seconds: float) -> bool:
+    """As long as the real one. Then "(Male Vocals)" or "Pt. 1" behind the name does no harm."""
+    (_, v), (_, w) = split_title(song.title), split_title(t.title)
+    return bool(t.seconds) and abs(t.seconds - seconds) <= CLOSE and _named(song, t) and not set(v.split()) ^ set(w.split()) - VOICES
 
 
 def better(case: Case, real: Iterable[float]) -> Track | None:
     """The track that is as long as the recording that people played. Among several the one from the film, then with all singers."""
     lengths_ = list(real)
     song, films = case.song, {fold(f) for f in case.song.heard_films}
-    good = [t for t in case.found if t.seconds and fits(song, t) and any(abs(t.seconds - s) <= NEAR for s in lengths_)]
+    good = [t for t in case.found if any(_as_long(song, t, s) for s in lengths_)]
     linked = {n for p in case.played for n in p.apple}
 
     def rank(t: Track) -> tuple:
-        album = fold(split_title(t.album)[0])
-        return (t.number in linked, album in films, len(shared(song.singers, [t.credit])), -abs(t.seconds - lengths_[0]))
+        movie, sure = film_name(t.title, t.album)
+        return (t.number in linked, fold(movie) in films, fits(song, t), sure, len(shared(song.singers, [t.credit])), -abs(t.seconds - lengths_[0]), -t.number)
 
     return max(good, key=rank, default=None)
+
+
+def lead(song: Song) -> str:
+    """The singer whom the song belongs to."""
+    crew = roles()
+    return next((n for n in song.heard_singers if plain(n) not in crew), singer(song))
