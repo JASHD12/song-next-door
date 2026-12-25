@@ -9,7 +9,7 @@ const { gzipSync } = require("node:zlib");
 const { alone } = require("../end.cjs");
 
 module.exports = async (kit) => {
-  const { test, end, fine, ready, search, shows, says, here, title, cards, hear, file, sleep, covered, SIZES, PLAIN, TUM_HI_HO } = kit;
+  const { test, end, fine, ready, search, shows, says, here, title, cards, hear, file, sleep, SIZES, PLAIN, TUM_HI_HO } = kit;
   const NARROW = { width: 320, height: 640 };
   const ADDRESS = "/?my=ask";
   const SAD = "Something sad from old Hindi films, for a rainy evening";
@@ -135,8 +135,7 @@ module.exports = async (kit) => {
         assert(["hi", "ur"].includes(language) && year > 0 && year <= 1989, `${row}: ${language} ${year}`);
         assert.match(await card.locator(".reason").innerText(), /^(Our mood label: (sad|rain)|In Hindi|From \d{4})/);
       }
-      await covered(page, 5).catch(() => {}); // counts the cards only
-      await hear(chosen(page).first()).waitFor();
+      for (const card of await chosen(page).all()) { await card.locator(".badge").waitFor(); await hear(card).waitFor(); }
       assert.equal(await page.locator(".says small").innerText(), "Written by the AI");
       // The words are nowhere but in the request
       const kept = await page.evaluate(() => JSON.stringify([location.href, history.state, { ...localStorage }, { ...sessionStorage }, document.cookie]));
@@ -410,14 +409,11 @@ module.exports = async (kit) => {
       await box(page).waitFor();
       await page.goto(`${base}/?my=songs`);
       await shows(page, "Your songs");
-      const all = page.getByRole("button", { name: /Delete everything/ });
-      if (await all.count()) {
-        await tap(all.first());
-        const sure = page.getByRole("button", { name: /^(Yes, delete|Delete)/ });
-        if (await sure.count()) await tap(sure.first());
-        await page.goto(base + ADDRESS);
-        await yes(page).waitFor();
-      }
+      await tap(button(page, "Delete everything on this device")); // nothing else is kept here, and still there is a way
+      await tap(button(page, "Delete everything"));
+      assert.equal(await page.evaluate(() => (localStorage["song-next-door"] ?? "").includes("wishes")), false);
+      await page.goto(base + ADDRESS);
+      await yes(page).waitFor();
     }, { ...on, sizes: [SIZES[0]] });
   } finally {
     end(models);
