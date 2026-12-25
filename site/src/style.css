@@ -331,7 +331,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* Quick tiles: small and close together */
 .houses.quick { gap: .5rem; }
 .quick a { display: flex; align-items: center; gap: .65rem; min-height: 3.75rem; padding: 0; border-radius: var(--r); overflow: hidden; line-height: 1.2; text-decoration: none; }
-.quick a > :last-child { min-width: 0; padding: .25rem .5rem .25rem 0; }
+.quick a > :last-child { flex: 1; min-width: 0; padding: .25rem .5rem .25rem 0; }
 .quick .art { width: 3.75rem; border-radius: 0; }
 .quick .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 650; font-size: .95rem; }
 .quick .facts { display: block; margin: 0; clip-path: none; overflow: hidden; font-size: .8rem; opacity: .85; text-overflow: ellipsis; white-space: nowrap; }
@@ -573,6 +573,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .card .front, .large .front { grid-template: auto auto auto auto / minmax(0, 1fr); --beside: calc(2 * var(--pad)) !important; }
   .card .front > :is(.sign, .facts) { grid-column: 1; }
   .reason { grid-area: 1 / 1; }
+  .listen, .song .listen { grid-template: "clip" 3rem "badge" auto "courtesy" auto / minmax(0, 1fr); row-gap: .5rem; }
   .card .cover, .card.large .cover { grid-area: 2 / 1; width: 6.5rem; margin-bottom: .5rem; }
 }
 
@@ -906,8 +907,6 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
 .later button { padding: 0 .125rem; border: 2px solid var(--on-wall); border-radius: var(--r); background: none; font-size: .95rem; font-weight: 600; }
 .later [aria-disabled] { border-color: transparent; cursor: default; }
 .now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 600; } /* where these buttons are, for the song in the dock */
-/* Beside the cover there is not enough width for both buttons, but enough height */
-.large .later { grid-row: clip / courtesy; grid-template-columns: 1fr; grid-auto-rows: 2.75rem; align-content: start; }
 /* Up next */
 .queue > div { padding: .5rem var(--pad) .75rem; }
 .queue .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -979,14 +978,9 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
   .dock.small { width: calc(240px + 23rem); grid-template: "word word word" auto "screen name tools" 1fr "screen choices choices" auto / 240px minmax(0, 1fr) auto; }
   .dock.small .tools { align-self: start; padding: .35rem; }
   .dock.small .tools > * { padding-inline: .9rem; }
-  .large .later { grid-row: clip; grid-template-columns: 1fr 1fr; grid-auto-rows: auto; align-content: stretch; }
 }
 @media (min-width: 44rem) and (max-height: 31.25rem) {
   .dock:has(.ask) { width: calc(100% - 2rem); }
-}
-@media (min-width: 72rem) {
-  /* Laptops: the next house beside the four smaller ones */
-  .large .later { grid-row: clip / courtesy; grid-template-columns: 1fr; grid-auto-rows: 2.75rem; align-content: start; }
 }
 /* "Play all" and "Shuffle" stand at the foot of a list's yellow head, as the buttons of a house stand at its foot */
 .play-all { background: var(--yellow); color: var(--on-yellow); }
