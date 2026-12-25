@@ -13,6 +13,8 @@ interface Model {
   more: (schema: object, think: boolean) => Record<string, unknown>;
   /** Stands behind the wish */
   after?: string;
+  /** It thinks before every answer, and nobody can stop it */
+  thinks?: true;
 }
 const named = (schema: object) => ({ response_format: { type: "json_schema", json_schema: { name: "answer", schema, strict: true } } });
 const plain = (schema: object) => ({ response_format: { type: "json_schema", json_schema: schema } });
@@ -20,7 +22,7 @@ const plain = (schema: object) => ({ response_format: { type: "json_schema", jso
 export const MODELS: Record<string, Model> = {
   qwen: { id: "@cf/qwen/qwen3-30b-a3b-fp8", in: 4625, out: 30475, more: plain, after: " /no_think" },
   gemma: { id: "@cf/google/gemma-4-26b-a4b-it", in: 9091, out: 27273, more: (s, think) => ({ ...named(s), chat_template_kwargs: { enable_thinking: think } }) },
-  gptoss: { id: "@cf/openai/gpt-oss-20b", in: 18182, out: 27273, more: (s, think) => ({ ...named(s), reasoning_effort: think ? "medium" : "low" }) },
+  gptoss: { id: "@cf/openai/gpt-oss-20b", in: 18182, out: 27273, more: (s, think) => ({ ...named(s), reasoning_effort: think ? "medium" : "low" }), thinks: true },
   glm: { id: "@cf/zai-org/glm-4.7-flash", in: 5500, out: 36400, more: (s, think) => ({ ...named(s), chat_template_kwargs: { enable_thinking: think } }) },
 };
 const EMBED_PRICE = 154;
@@ -63,7 +65,7 @@ const model = (key: string): Model => {
   if (!found) throw new Error("no such model");
   return found;
 };
-const room = (q: Question, key: string) => q.most + (q.think || key === "gptoss" ? THINKING : 0);
+const room = (q: Question, key: string) => q.most + (q.think || model(key).thinks ? THINKING : 0);
 const words = (q: Question) => q.system + JSON.stringify(q.data);
 /** The most units that a question can cost */
 export const dearest = (key: string, q: Question): number => (tokens(words(q)) * model(key).in + room(q, key) * model(key).out) / 1e6;

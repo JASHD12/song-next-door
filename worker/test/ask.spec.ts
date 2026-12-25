@@ -8,7 +8,7 @@ import { forgetKey } from "../src/ask/kept.ts";
 import { complete, dearest, failure, MODELS, objectIn, tokens } from "../src/ask/models.ts";
 import { pack, Texts } from "../src/ask/packed.ts";
 import { rowsOf } from "../src/ask/plan.ts";
-import { planning } from "../src/ask/prompts.ts";
+import { checking, choosing, hosting, planning } from "../src/ask/prompts.ts";
 import { forget } from "../src/ask/texts.ts";
 import { daily } from "../src/chart.ts";
 import type { Env } from "../src/env.ts";
@@ -53,6 +53,24 @@ const quiet = async <T>(run: () => Promise<T>): Promise<{ got: T; said: string }
   return { got, said };
 };
 const day = async () => (await rows<{ units: number; asks: number; kept: number; calls: number; failed: number }>("SELECT units, asks, kept, calls, failed FROM ask_days"))[0];
+
+describe("what the contest of real models taught", () => {
+  it("models read the names of languages: one took the code \"hr\" (Haryanvi) for Croatian", () => {
+    const p: Plan = { ...EMPTY, languages: ["hr", "wo"], notLanguages: ["or"] };
+    for (const q of [choosing("x", p, [], false, false), choosing("x", p, [], true, false), checking(p, []), hosting(p, 5)]) {
+      const said = JSON.stringify(q.data);
+      expect(said).toContain("Haryanvi");
+      expect(said).not.toMatch(/"(hr|wo|or)"/);
+    }
+    expect(JSON.stringify(planning("x", p, false).data)).toContain('"hr"'); // the plan itself is written in codes
+  });
+
+  it("a model that always thinks gets room for it", () => {
+    const q = hosting(EMPTY, 5), thinks = Object.keys(MODELS).filter((k) => MODELS[k]?.thinks);
+    expect(thinks).toEqual(["gptoss"]);
+    expect(dearest("gptoss", q)).toBeGreaterThan(2 * dearest("gemma", q));
+  });
+});
 
 describe("the switch", () => {
   it("is off as shipped", () => { expect(ASK).toBe("off"); });

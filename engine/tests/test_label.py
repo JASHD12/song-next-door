@@ -355,7 +355,10 @@ def test_what_ten_songs_spoil_is_asked_again_in_small_groups(tmp_path):
 
 
 def test_each_purpose_has_the_limit_that_the_owner_approved(tmp_path):
-    assert lb.APPROVED == {"moods": 1.0}
+    assert lb.APPROVED == {"moods": 1.0, "contest": 0.6}
+    assert lb.Purse(tmp_path / "c.jsonl", purpose="contest").money == 0.6
+    with pytest.raises(ValueError):
+        lb.Purse(tmp_path / "c.jsonl", 0.61, purpose="contest")
     assert lb.Purse(tmp_path / "s.jsonl").money == 1.0
     with pytest.raises(ValueError):
         lb.Purse(tmp_path / "s.jsonl", 1.01)

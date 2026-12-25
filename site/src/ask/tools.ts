@@ -1,5 +1,6 @@
 // The searcher's tools: filters, word search, search by meaning and "often played with", over the song list that the page has anyway.
 // They run in the visitor's browser: opening the list alone takes more than the 10 ms that our server has for a whole answer (docs/AI.md).
+import { fold } from "../fold.ts";
 import type { Library } from "../library.ts";
 import { FANS, FILM, type Next, PLAYED, SINGER, WORLD } from "../rank.ts";
 import type { Meaning } from "./meaning.ts";
@@ -120,7 +121,10 @@ export class Tools {
       films: films.length ? new Set(films.flatMap((s) => [...s])) : null, notFilms: all(plan.notFilms, this.names.film),
       like: plan.like ? this.names.song(plan.like, plan.by) : -1, title: plan.title ? this.names.song(plan.title, plan.by) : -1,
     };
-    if (plan.like && want.like < 0) missing.push(plan.like);
+    // "Songs of that film" and "the film of that song": models write the name into both fields. If we have it as one of them, that is what was meant
+    const twin = plan.like ? missing.findIndex((n) => plan.films.includes(n) && fold(n) === fold(plan.like)) : -1;
+    if (twin >= 0 && want.like >= 0) missing.splice(twin, 1);
+    if (plan.like && want.like < 0 && !(want.films && plan.films.some((f) => fold(f) === fold(plan.like)))) missing.push(plan.like);
     if (plan.title && want.title < 0) missing.push(plan.title);
     if (want.like < 0) return want;
     const start = shop.song(want.like);

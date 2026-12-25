@@ -1,5 +1,6 @@
 // "Ask for a song": what the browser and our server say to each other, and the plan that both understand.
 // Whatever comes from a model or from the other side goes through `cleanPlan` or `readCall`. docs/AI.md explains the whole.
+import { fold } from "../fold.ts";
 
 /** The number of the notice that the visitor accepted before the first question. New words in the notice: a new number. Our server refuses other ones. */
 export const NOTICE = 1;
@@ -62,6 +63,8 @@ export const EMPTY: Plan = {
   like: "", by: "", same: [], title: "", known: "", clean: false, original: false, words: "", taste: false, steps: [],
 };
 
+/** A model that says "not Kishore Kumar" sometimes writes him down as wanted too */
+const without = (wanted: string[], not: string[]): string[] => { const out = new Set(not.map(fold)); return wanted.filter((n) => !out.has(fold(n))); };
 const FIRST_YEAR = 1900, LAST_YEAR = 2100;
 const NAMES = 4; // of one kind in a wish
 const LONG = 80; // letters of a name
@@ -96,10 +99,11 @@ export function cleanPlan(x: unknown): Plan | null {
   let from = year(x["from"]), to = year(x["to"]);
   if (from && to && from > to) [from, to] = [to, from];
   const like = line(x["like"]), languages = some(x["languages"], LANGUAGES);
+  const notSingers = names(x["notSingers"]), notFilms = names(x["notFilms"]);
   const plan: Plan = {
     kind: one(x["kind"], ["songs", "unclear", "other"], "songs"), speech: one(x["speech"], SPEECHES, "en"),
     languages, notLanguages: some(x["notLanguages"], LANGUAGES).filter((l) => !languages.includes(l)), from, to, moods: some(x["moods"], MOODS),
-    singers: names(x["singers"]), notSingers: names(x["notSingers"]), composers: names(x["composers"]), films: names(x["films"]), notFilms: names(x["notFilms"]),
+    singers: without(names(x["singers"]), notSingers), notSingers, composers: names(x["composers"]), films: without(names(x["films"]), notFilms), notFilms,
     like, by: line(x["by"]), same: like ? some(x["same"], SAME) : [], title: line(x["title"]),
     known: one(x["known"], ["", "well", "less"], ""), clean: x["clean"] === true, original: x["original"] === true,
     words: line(x["words"]), taste: x["taste"] === true, steps: steps(x["steps"]),
