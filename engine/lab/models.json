@@ -115,5 +115,52 @@
     "path": "leads/mix: lists over chance/lead"
    }
   ]
+ },
+ {
+  "name": "Taste on the own device",
+  "version": "1",
+  "state": "failed",
+  "since": "2026-12-25",
+  "what": "About 200 numbers for singer, composer, years, language, how well known and sound, learned from the person's own earlier plays. They put the engine's 100 best songs in another order. No numbers of any listener are kept; the code is `engine/lab/device_model.py`. What it gains are songs that the person knows already.",
+  "data": "order a93778bbf3",
+  "experiment": "device",
+  "commit": "a20ff2fdce",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz",
+  "back": "Nothing to take back: it was never on the site",
+  "sha256": "601c38f2355e38808531da9fd1bc2b08881c7a955db6a8924b8ad1888c058931",
+  "path": "engine/lab/results/device-tune.json",
+  "numbers": [
+   {
+    "says": "Indian: own device over today, tuning months",
+    "from": "engine/lab/results/device-tune.json",
+    "path": "leads/Indian: own device over today/lead"
+   },
+   {
+    "says": "Indian: album changes: own device over today, tuning months",
+    "from": "engine/lab/results/device-tune.json",
+    "path": "leads/Indian: album changes: own device over today/lead"
+   }
+  ]
+ },
+ {
+  "name": "Taste learned together",
+  "version": "1",
+  "state": "failed",
+  "since": "2026-12-25",
+  "what": "The same numbers, shared by everybody and learned with federated averaging. A simulation with public listeners, with and without noise for privacy. Even without any privacy the shared numbers bring no gain.",
+  "data": "order a93778bbf3",
+  "experiment": "federated",
+  "commit": "a20ff2fdce+",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz",
+  "back": "Nothing to take back: it was never on the site",
+  "sha256": "c0b5febe05796034f1dae0de1af36699b8c8de9e3ecc90c8bcb64c38255d90b0",
+  "path": "engine/lab/results/federated-tune.json",
+  "numbers": [
+   {
+    "says": "Indian: all people epsilon 10 over today, tuning months",
+    "from": "engine/lab/results/federated-tune.json",
+    "path": "leads/Indian: all people epsilon 10 over today/lead"
+   }
+  ]
  }
 ]

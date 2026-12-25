@@ -10,6 +10,8 @@ A model is everything learned from data that the site or the app could use. A mo
 | Next songs | `30afcf84fc` | **in use** | Indian lists: the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here. International lists: world 71a5cfa0c2 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata. Song numbers, some years and languages come from Apple |
 | Next songs | `17e7869f99` | **before** | the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here | as above |
 | Order of a playlist | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata |
+| Taste learned together | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz |
+| Taste on the own device | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz |
 
 ## Clues for chart songs 2026-12-24
 
@@ -59,4 +61,28 @@ A search for the browser (`engine/lab/order.ts`) with prices learned from the st
 - **Checksum:** `47ebf83f5c49dbdc7581b3995a22a9de98729d57cd4040667af25b7c806b864d`
 - **Gate:** not passed on the tuning months, with a range for 31 ideas
 - **Numbers:** visit: lists over today, tuning months: +0.51 points; visit: lists over chance, tuning months: +6.51 points; mix: lists over today, tuning months: -2.27 points; mix: lists over chance, tuning months: +33.71 points
+- **Way back:** Nothing to take back: it was never on the site
+
+## Taste learned together 1
+
+The same numbers, shared by everybody and learned with federated averaging. A simulation with public listeners, with and without noise for privacy. Even without any privacy the shared numbers bring no gain.
+
+- **State:** failed, since 2026-12-25
+- **Made by:** commit `a20ff2fdce+`, experiment `federated`
+- **Files:** `engine/lab/results/federated-tune.json`
+- **Checksum:** `c0b5febe05796034f1dae0de1af36699b8c8de9e3ecc90c8bcb64c38255d90b0`
+- **Gate:** not passed on the tuning months, with a range for 43 ideas
+- **Numbers:** Indian: all people epsilon 10 over today, tuning months: +0.02 points
+- **Way back:** Nothing to take back: it was never on the site
+
+## Taste on the own device 1
+
+About 200 numbers for singer, composer, years, language, how well known and sound, learned from the person's own earlier plays. They put the engine's 100 best songs in another order. No numbers of any listener are kept; the code is `engine/lab/device_model.py`. What it gains are songs that the person knows already.
+
+- **State:** failed, since 2026-12-25
+- **Made by:** commit `a20ff2fdce`, experiment `device`
+- **Files:** `engine/lab/results/device-tune.json`
+- **Checksum:** `601c38f2355e38808531da9fd1bc2b08881c7a955db6a8924b8ad1888c058931`
+- **Gate:** not passed on the tuning months, with a range for 30 ideas
+- **Numbers:** Indian: own device over today, tuning months: +0.32 points; Indian: album changes: own device over today, tuning months: +0.24 points
 - **Way back:** Nothing to take back: it was never on the site

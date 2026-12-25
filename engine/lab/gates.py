@@ -46,7 +46,7 @@ def judge(result: dict, lines: list[dict]) -> dict:
     ideas = looks.ideas(lines, result["months"], result["family"])
     said = {name: [result["leads"][name]["lead"], *range_for(result["leads"][name], ideas)] for name in result["gate"]}
     weak = [name for name, (_, low, _) in said.items() if not low > 0]
-    small = [name for name, (lead, _, _) in said.items() if lead < result.get("least", 0)]
+    small = [name for name, (lead, _, _) in said.items() if "least" in result and lead < result["least"]]
     why = (["no clear lead: " + ", ".join(weak)] if weak else []) + ([f"smaller than {result['least']}: " + ", ".join(small)] if small else [])
     return {"passed": bool(said) and not weak and not small, "ideas": ideas, "leads": said, "why": "; ".join(why) if said else "it has no gate"}
 
