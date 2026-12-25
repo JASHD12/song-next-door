@@ -62,7 +62,7 @@ export const Thing = ({ page, what, name, says, picture, kind = "" }: { page: Pa
 
 /** The street of a page that is still empty: five doors. lit: so many of them have light behind them */
 const Street = ({ lit }: { lit: number }) => (
-  <div class="street" aria-hidden="true">
+  <div class="row-of-doors" aria-hidden="true">
     {[1990, 1950, 0, 1970, 2010].map((year, i) => <span key={i} class={i < lit ? undefined : "dark"}><Art colour={[4, 0, 5, 1, 3][i]!} year={year} form="arch" /></span>)}
   </div>
 );

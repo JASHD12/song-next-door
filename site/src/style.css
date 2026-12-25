@@ -661,13 +661,13 @@ main:empty, main:has(> .notice[role="status"]:only-child), .shared:not(:has(> ol
 .flat .name { margin: 0; }
 .flat .mark-tile { align-self: stretch; height: auto; min-height: 3.5rem; aspect-ratio: auto; border-radius: 0; }
 .pair { grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .25rem; }
-.pair li:has(.large) { grid-column: 1 / -1; }
-.large { position: relative; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: .75rem; min-height: 11rem; padding: 1rem; border-radius: var(--R); overflow: hidden; }
-.large .heart { position: absolute; inset: -1.75rem -1rem auto auto; width: 12.5rem; transform: rotate(12deg); }
-.large > span { position: relative; }
-.large .name { font: 800 clamp(1.75rem, 9cqi, 2.75rem)/1 var(--poster); font-stretch: 88%; }
-.large .says { margin-top: .25rem; color: inherit; font-size: 1rem; }
-.large .few { flex: none; display: flex; padding: 0; }
+.pair li:has(.thing.large) { grid-column: 1 / -1; }
+.thing.large { position: relative; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: .75rem; min-height: 11rem; padding: 1rem; border-radius: var(--R); overflow: hidden; }
+.thing.large .heart { position: absolute; inset: -1.75rem -1rem auto auto; width: 12.5rem; transform: rotate(12deg); }
+.thing.large > span { position: relative; }
+.thing.large .name { font: 800 clamp(1.75rem, 9cqi, 2.75rem)/1 var(--poster); font-stretch: 88%; }
+.thing.large .says { margin-top: .25rem; color: inherit; font-size: 1rem; }
+.thing.large .few { flex: none; display: flex; padding: 0; }
 .few .art { width: 2.75rem; box-shadow: 0 0 0 2px var(--deep); }
 .few .art + .art { margin-inline-start: -.9rem; }
 .begin { --tile: 8.5rem; }
@@ -688,12 +688,12 @@ p.few { padding: 0 var(--pad); }
 .board:is(.mast, .nothing) .button { margin: 0; border-color: var(--edge); background: var(--card); color: var(--ink); }
 .board:is(.mast, .nothing) .strong { border-color: transparent; background: var(--yellow); color: var(--on-yellow); }
 .act { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .5rem; }
-.street { display: flex; align-items: end; justify-content: center; gap: .4rem; width: min(100%, 26rem); height: 10rem; border-bottom: 3px solid var(--line); }
-.street > span { flex: 1; }
-.street > :nth-child(even) { flex-grow: 1.2; }
-.street > :nth-child(3) { flex-grow: 1.55; }
-.street .art { --deep: var(--foot); }
-.street .dark { opacity: .35; }
+.row-of-doors { display: flex; align-items: end; justify-content: center; gap: .4rem; width: min(100%, 26rem); height: 10rem; border-bottom: 3px solid var(--line); }
+.row-of-doors > span { flex: 1; }
+.row-of-doors > :nth-child(even) { flex-grow: 1.2; }
+.row-of-doors > :nth-child(3) { flex-grow: 1.55; }
+.row-of-doors .art { --deep: var(--foot); }
+.row-of-doors .dark { opacity: .35; }
 /* The usual app: chosen in the panel, and shown under "Your songs" */
 .usual { max-width: 32rem; padding: 1rem var(--pad) 0; }
 .usual label { font-weight: 600; }
@@ -855,7 +855,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
 :is(.mine, .kept) .facts:has(.explicit) { display: block; white-space: normal; }
 :is(.mine, .kept) .facts:has(.explicit) > span { display: inline-block; max-width: 100%; vertical-align: bottom; white-space: nowrap; }
 @media (hover: hover) {
-  .thing:not(.large):hover, .face:hover { background: var(--soft); }
+  .thing:not(.thing.large):hover, .face:hover { background: var(--soft); }
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(.thing, .mix-tile, .face, .choose button) { transition: transform var(--quick); }
@@ -866,8 +866,8 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
   .mast .front:has(+ .choices) { align-self: center; }
   .mast > .choices > :is(button, a) { flex: none; min-width: 9rem; }
   .pair { grid-template-columns: 3fr 2fr; }
-  .pair li:has(.large) { grid-area: 1 / 1 / 3; }
-  .large { min-height: 12rem; height: 100%; }
+  .pair li:has(.thing.large) { grid-area: 1 / 1 / 3; }
+  .thing.large { min-height: 12rem; height: 100%; }
   .few .art { width: 3.5rem; }
   .voices { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
   .moves { flex: none; padding: .35rem var(--pad); }
