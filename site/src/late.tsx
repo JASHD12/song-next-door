@@ -1,7 +1,7 @@
 // Loads parts.tsx: the panel, "Up next", the dock and the help for the keys. It is asked for as soon as the page is awake, so it does not hold up
 // the first picture, and is there before anybody needs it. If it is not, because the connection is slow or gone, the page says so. No button
 // stays silent.
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { anew } from "./later.tsx";
 import { useOnRoot } from "./on-root.ts";
 import type { Page } from "./page.ts";
@@ -56,7 +56,7 @@ function Wait({ page }: { page: Page }) {
   };
   useEffect(() => ask(false), []);
   // The visitor has asked for it, so the reading position goes to the way on, and back again.
-  useEffect(() => { if (failed) first.current?.focus({ preventScroll: true }); }, [failed]);
+  useLayoutEffect(() => { if (failed) first.current?.focus({ preventScroll: true }); }, [failed]);
   const back = () => from.current?.focus({ preventScroll: true });
 
   if (!says) return null;
