@@ -17,7 +17,7 @@ export function Usual({ own }: { own: Own }) {
         {APPS.map((name) => <option key={name} value={name}>{name}</option>)}
       </select>
       <p id="usual-says">
-        Choose one, and “Full song” opens it with one tap{FULL && ", instead of playing here"}. “More” (⋯) still shows all of them.
+        Choose one, and full songs open there with one tap{FULL && ", instead of playing here"}. “More” (⋯) still shows all of them.
         {!own.stored && LASTS}
       </p>
     </div>

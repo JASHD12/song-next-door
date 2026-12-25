@@ -18,7 +18,7 @@ export function Chosen({ own }: { own: Own }) {
     <section class="chosen" aria-labelledby="chosen">
       <h2 id="chosen">Your music app</h2>
       <p ref={words} tabIndex={-1}>
-        {app ? <>“Full song” opens {app}. You can choose another one behind “More” (⋯) on any song.{!own.stored && LASTS}</> : FULL ? "“Full song” plays here again, or asks you." : "“Full song” asks you each time again."}
+        {app ? <>Full songs open in {app}. You can choose another one behind “More” (⋯) on any song.{!own.stored && LASTS}</> : FULL ? "Full songs play here again, or we ask you." : "We ask you each time again."}
       </p>
       {/* The button goes with the choice, so the reading position goes to the words, which are then read aloud */}
       {app && <button type="button" class="button" onClick={() => { undo(true); own.setUsual(""); words.current?.focus(); }}>{FULL ? "Play here, or ask me" : "Ask me each time"}</button>}

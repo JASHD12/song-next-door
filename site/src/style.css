@@ -92,7 +92,7 @@ table.unseen { font-size: 1px; } /* a table is never narrower than its words, an
 :where(.sign) { --s: 7.5; }
 
 h2 { padding: 0 var(--pad); font: 800 1.5rem/1.1 var(--poster); font-stretch: 88%; }
-main > section > h2 { padding-block: 2rem .75rem; }
+main > :is(section, .wait) > h2 { padding-block: 2rem .75rem; }
 
 /* Our own artwork: see art.tsx. The pattern lies in the upper right, the letter in the calm corner below */
 .art {
@@ -254,7 +254,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .button:hover { border-color: var(--ink); }
 }
 /* Pressed. No smaller size: a finger near the edge would miss it */
-:is(.button, .choices > *, .house, .clip, .arrows button, .quick a, .how a, .nav a):not([aria-disabled]):active { opacity: .75; }
+:is(.button, .choices > *, .house, .clip, .arrows button, .quick a, .example a, .nav a):not([aria-disabled]):active { opacity: .75; }
 
 @media (min-width: 44rem) {
   .houses { grid-template-columns: repeat(3, 1fr); }
@@ -317,7 +317,14 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .start h1 span { display: block; }
 .start h1 span + span { color: var(--yellow); }
 .light .start h1 span + span { color: #a3246b; }
-.start .search input { height: 3.5rem; padding-inline-start: 1.25rem; font-size: 1.1rem; background: var(--ink); border-color: transparent; color: var(--page); }
+/* What it is for. Who has been here before knows it: html.returning comes from theme.js */
+.pitch, .free { flex: 1 0 100%; font-size: 1.05rem; line-height: 1.45; }
+.pitch { max-width: 34rem; }
+.free { margin-top: -.25rem; color: var(--quiet); font-size: .95rem; }
+.short, .returning :is(.pitch, .free, .purpose) { display: none; }
+.returning .short { display: block; margin: 1.5rem 0 0; padding: 0 var(--pad); color: var(--quiet); }
+.short a, .measured a { display: inline-block; padding-block: .75rem; margin-block: -.75rem; color: var(--ink); }
+.start .search input { height: 3.5rem; padding-inline-start: 1.25rem; font-size: 1.1rem; background: var(--ink); border-color: transparent; color: var(--page); color-scheme: light; /* for the cross that empties it */ }
 .start .search input::placeholder { color: color-mix(in srgb, var(--page) 70%, var(--ink)); }
 .light .start .search input { background: #fff; border-color: var(--edge); color: var(--ink); }
 .light .start .search input::placeholder { color: var(--quiet); }
@@ -333,7 +340,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* Quick tiles: small and close together */
 .houses.quick { gap: .5rem; }
 .quick a { display: flex; align-items: center; gap: .65rem; min-height: 3.75rem; padding: 0; border-radius: var(--r); overflow: hidden; line-height: 1.2; text-decoration: none; }
-.quick a > :last-child { min-width: 0; padding: .25rem .5rem .25rem 0; }
+.quick a > :last-child { flex: 1; min-width: 0; padding: .25rem .5rem .25rem 0; }
 .quick .art { width: 3.75rem; border-radius: 0; }
 .quick .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 650; font-size: .95rem; }
 .quick .facts { display: block; margin: 0; clip-path: none; overflow: hidden; font-size: .8rem; opacity: .85; text-overflow: ellipsis; white-space: nowrap; }
@@ -361,19 +368,27 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .poster .sign, .poster .facts { position: relative; }
 .poster .facts { color: inherit; margin-top: .35rem; }
 /* One real song and the next one, joined by the reason */
-.how ol { display: grid; gap: .5rem; padding-inline: var(--pad); min-height: 13.5rem; }
+.example { display: grid; gap: .5rem; padding-inline: var(--pad); min-height: 13.5rem; }
 .step { display: block; margin-bottom: .4rem; color: var(--quiet); font-size: .9rem; }
-.how a { display: flex; align-items: center; gap: .75rem; border-radius: var(--r); overflow: hidden; line-height: 1.3; text-decoration: none; }
-.how a > :last-child { min-width: 0; padding: .4rem .5rem .4rem 0; }
-.how .art { width: 4.5rem; border-radius: 0; }
-.how .name { display: block; font: 800 1.4rem/1.05 var(--poster); font-stretch: 88%; }
-.how .facts { display: block; font-size: .9rem; }
-.how li { position: relative; }
-.how li + li { padding-inline-start: 1.5rem; }
+.example a { display: flex; align-items: center; gap: .75rem; border-radius: var(--r); overflow: hidden; line-height: 1.3; text-decoration: none; }
+.example a > :last-child { min-width: 0; padding: .4rem .5rem .4rem 0; }
+.example .art { width: 4.5rem; border-radius: 0; }
+.example .name { display: block; font: 800 1.4rem/1.05 var(--poster); font-stretch: 88%; }
+.example .facts { display: block; font-size: .9rem; }
+.example li { position: relative; }
+.example li + li { padding-inline-start: 1.5rem; }
 /* The line from the one to the other */
-.how li + li::before { content: ""; position: absolute; inset: -.5rem auto 2.25rem .5rem; width: 1rem; border: solid var(--yellow); border-width: 0 0 2px 2px; border-end-start-radius: var(--r); }
-.light .how li + li::before { border-color: var(--edge); }
-.how .why { width: fit-content; margin: 0 0 .4rem; color: var(--lamp); }
+.example li + li::before { content: ""; position: absolute; inset: -.5rem auto 2.25rem .5rem; width: 1rem; border: solid var(--yellow); border-width: 0 0 2px 2px; border-end-start-radius: var(--r); }
+.light .example li + li::before { border-color: var(--edge); }
+.purpose h2 { text-wrap: balance; }
+.points { display: grid; gap: 1rem; margin-top: 1.5rem; padding-inline: var(--pad); }
+.points li { display: flex; gap: .85rem; }
+.points .art { flex: none; width: 2.5rem; height: 3.1rem; aspect-ratio: auto; }
+.points h3 { font: 800 1.35rem/1.1 var(--poster); font-stretch: 88%; }
+.points p { margin-top: .15rem; color: var(--quiet); line-height: 1.45; }
+.measured { max-width: 44rem; margin: 1.25rem var(--pad) 0; padding: .85rem 1rem; border-radius: var(--R); background: var(--card); font-size: .95rem; line-height: 1.5; }
+.measured b { color: var(--lamp); }
+.example .why { width: fit-content; margin: 0 0 .4rem; color: var(--lamp); }
 /* A door for each decade, and a row of them for each language */
 .times { display: grid; gap: 1.25rem; }
 .times li { min-width: 0; }
@@ -390,6 +405,9 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .near a:hover { background: var(--ink); color: var(--page); }
 }
 /* "Where you stopped" on the start view: the song, and what to do with it beside it, or below it on a phone */
+.going.wait { display: none; }
+.stopped .going.wait { display: block; visibility: hidden; }
+.going { margin-bottom: 1.25rem; }
 .going > div { display: flex; flex-wrap: wrap; align-items: center; }
 .going .line { flex: 1 1 18rem; width: auto; min-width: 0; }
 .going .line > :last-child { min-width: 0; overflow-wrap: anywhere; }
@@ -403,12 +421,15 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .going > div { margin-inline: var(--pad); border-radius: var(--R); background: var(--card); overflow: hidden; }
 @media (min-width: 44rem) {
   .languages { display: flex; flex-wrap: wrap; }
-  .how ol { max-width: 36rem; }
+  .example { max-width: 36rem; }
   .times { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 72rem) {
   .start { flex-flow: column nowrap; align-items: flex-start; padding-block: 2.5rem 1.75rem; margin-bottom: 1.25rem; }
   .start > :is(h1, .search) { flex: none; width: min(40rem, 58%); }
+  .pitch, .free { flex: none; width: min(38rem, 58%); max-width: none; }
+  .pitch { font-size: 1.25rem; }
+  .points { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
   .start h1 { font-size: min(5.75rem, 6.2vw); white-space: nowrap; }
   .start .search input { height: 4rem; padding-inline-start: 1.5rem; font-size: 1.2rem; }
   .lane { position: absolute; inset: auto var(--pad) 0 auto; display: flex; align-items: flex-end; gap: .75rem; width: 37%; height: 15rem; }
@@ -417,10 +438,10 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .lane .art:nth-child(3n + 2) { height: 100%; }
   .lane .art:nth-child(3n) { height: 80%; }
   /* Side by side, and the reason stands on the line between them */
-  .how ol { grid-template-columns: 1fr 1fr; gap: 17rem; max-width: none; min-height: 6.5rem; }
-  .how li + li { padding: 0; }
-  .how li + li::before { inset: auto 100% 2.2rem auto; width: 17rem; height: 0; border-width: 0 0 2px; border-radius: 0; }
-  .how .why { position: absolute; inset: auto calc(100% + .5rem) 2.5rem auto; width: 16rem; margin: 0; text-align: center; font-size: 1rem; }
+  .example { grid-template-columns: 1fr 1fr; gap: 17rem; max-width: none; min-height: 6.5rem; }
+  .example li + li { padding: 0; }
+  .example li + li::before { inset: auto 100% 2.2rem auto; width: 17rem; height: 0; border-width: 0 0 2px; border-radius: 0; }
+  .example .why { position: absolute; inset: auto calc(100% + .5rem) 2.5rem auto; width: 16rem; margin: 0; text-align: center; font-size: 1rem; }
   .times ul { grid-auto-columns: minmax(3.25rem, 6rem); justify-content: stretch; }
   .covers { --tile: 11.5rem; }
   .tiles { --tile: 10rem; }
@@ -440,9 +461,9 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .start .search input { padding-inline: .9rem; }
   .languages a { flex-direction: column; justify-content: center; gap: 0; padding: .25rem .9rem; border-radius: var(--R); }
   .quick .art { width: 2.5rem; }
-  .how .art, .how li + li::before { display: none; }
-  .how a > :last-child { padding-inline-start: .75rem; }
-  .how li + li { padding: 0; }
+  .example .art, .example li + li::before { display: none; }
+  .example a > :last-child { padding-inline-start: .75rem; }
+  .example li + li { padding: 0; }
   .row { --tile: min(12rem, 100vw - 3rem); }
   .row :is(.name, .facts), .quick .facts { white-space: normal; }
   .quick .name { display: block; }
@@ -476,6 +497,12 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .go svg { fill: none; stroke: currentcolor; stroke-width: 3; }
 .wall .choices > .dots, .wall .choices > .dots + .go { flex: 0 0 2.75rem; }
 .dots svg { fill: currentcolor; }
+/* One main button in each card, the clip. Like and Skip are quieter, and what leads elsewhere is quietest */
+.card .choices > :is(.full, .dots, .go) { background: none; }
+/* The arrow does the same as the title. Where there is no room for it, it does not stand on a line of its own */
+@container (max-width: 20.5rem) { .card .choices > .go { display: none; } }
+.card .choices > .full { flex: 1.35 1 4.75rem; }
+.song .choices > .full { flex: 1.25 1 0; }
 .said { flex-basis: 100%; }
 /* From Apple, whole and square, with nothing on it. Our own tile keeps the place until Apple answers */
 .cover { flex: none; display: block; width: 5.5rem; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; }
@@ -494,6 +521,10 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* The next songs: a path that begins at the stage. On each join stands the reason for the song after it */
 .street { padding-inline: .5rem; }
 .street h2 { padding: .25rem .5rem 0; scroll-margin-top: 3.5rem; }
+/* On the line of the heading */
+.begin { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: .75rem; }
+.tell { padding-inline: .5rem; color: var(--quiet); font-size: .9rem; line-height: 1.3; }
+.returning .tell { display: none; }
 .cards { display: grid; gap: 1.25rem .75rem; padding-top: 1.25rem; }
 .card { position: relative; display: flex; flex-direction: column; border-radius: var(--R); --pad: .75rem; }
 .card .choices { padding-bottom: .5rem; }
@@ -530,7 +561,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .card.empty { min-height: 14rem; background: var(--card); padding: var(--pad); color: var(--quiet); }
 .more { display: block; width: min(100%, 24rem); margin-inline: auto; min-height: 3rem; margin-top: .75rem; border: 0; border-radius: var(--r); background: var(--yellow); color: var(--on-yellow); font: 800 1.5rem/1 var(--poster); }
 .hint { margin: .35rem 0 0; color: var(--quiet); text-align: center; font-size: .9rem; }
-@media (max-width: 23.5rem) {
+@container (max-width: 23rem) {
   .card .choices > .vote { flex-basis: 3.6rem; }
   .card .choices { gap: .35rem; }
   .card .choices:has(.dots) { font-size: .85rem; }
@@ -575,6 +606,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .card .front, .large .front { grid-template: auto auto auto auto / minmax(0, 1fr); --beside: calc(2 * var(--pad)) !important; }
   .card .front > :is(.sign, .facts) { grid-column: 1; }
   .reason { grid-area: 1 / 1; }
+  .listen, .song .listen { grid-template: "clip" 3rem "badge" auto "courtesy" auto / minmax(0, 1fr); row-gap: .5rem; }
   .card .cover, .card.large .cover { grid-area: 2 / 1; width: 6.5rem; margin-bottom: .5rem; }
 }
 

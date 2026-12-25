@@ -169,7 +169,7 @@ module.exports = async (kit) => {
     else {
       assert.equal(await line(page), "Go on with Tum Hi Ho");
       assert.equal(await going(page).locator("button").count(), 1);
-      // "Often played with Kesariya", the reason in "See how it works", is about listening, not about our player
+      // "Often played with Kesariya", the reason in "Why use this beside your music app?", is about listening, not about our player
       assert.doesNotMatch((await page.locator("main").innerText()).replace(/^Often played with .+$/gm, ""), /play|queue|youtube/i);
     }
     await page.goto(`${base}/?my=songs`);

@@ -6,8 +6,20 @@ import type { Library } from "./library.ts";
 import { type Own, rowsOf } from "./mine.ts";
 import type { Page } from "./page.ts";
 import { EMPTY, playing } from "./queue.ts";
+import { FULL } from "./settings.ts";
 import { Row } from "./song.tsx";
 import { shortFacts } from "./words.ts";
+
+/** Its room, until the songs are open: with words of the same length that nobody sees. Only for those who stopped somewhere: see theme.js */
+export const Room = () => (
+  <div class="going wait" aria-hidden="true">
+    <h2>Where you stopped</h2>
+    <div>
+      <span class="line"><span class="number" /><span><span class="name">Go on with a song</span> <span class="facts">A film, a singer</span></span></span>
+      <p>{FULL && <span class="button strong">Play it, and 2 more songs</span>}<span class="button">Not now</span></p>
+    </div>
+  </div>
+);
 
 /** Shows nothing if there is nothing to go on with. It comes after the first render, so it stands below what is there. */
 export function GoingOn({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
