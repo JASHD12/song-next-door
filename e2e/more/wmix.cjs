@@ -132,13 +132,13 @@ module.exports = async (kit) => {
   await test(83, "both begin in the panel of a song, work without Apple and our server, and a lost connection has a way on", async (v) => {
     const { page, base, tap } = v;
     await page.route("**/api/**", (route) => route.abort());
-    for (const [entry, title, label] of [["Mix with another song", "Mix songs", "One more song"], ["Way to another song", "From song to song", "Last song"]]) {
+    for (const [entry, title, label] of [["Mix with another song", "Mix songs", "One more song"], ["Go from this song to another", "From song to song", "Last song"]]) {
       await page.goto(base + kit.songPages.get(songAt(A).id));
       await page.locator('[data-songs="open"]').waitFor();
       await tap(page.locator(".song .choices").getByRole("button", { name: /^More/ }).first());
       const { id } = songAt(A);
       await page.locator("dialog .on-to").waitFor(); // the file with the panel may still be on its way
-      assert.deepEqual(await page.locator("dialog .on-to a").evaluateAll((all) => all.map((e) => [e.textContent, e.getAttribute("href"), e.target])), [["Mix with another song", `/?my=blend#${id}`, ""], ["Way to another song", `/?my=way#${id}`, ""]]);
+      assert.deepEqual(await page.locator("dialog .on-to a").evaluateAll((all) => all.map((e) => [e.textContent, e.getAttribute("href"), e.target])), [["Mix with another song", `/?my=blend#${id}`, ""], ["Go from this song to another", `/?my=way#${id}`, ""]]);
       await tap(page.getByRole("link", { name: entry }));
       await shows(page, title);
       assert.equal(await page.locator("dialog").count(), 0);

@@ -244,7 +244,7 @@ export class Page {
     this.show(lib, row);
   }
 
-  /** The visitor chose this song, or heard it to its end: it goes into "Lately played". */
+  /** The visitor chose this song, or heard it to its end: it goes into the history. */
   private kept(row: number): void {
     const [song] = this.lib ? this.shown(this.lib, [row]) : [];
     if (song) this.own?.heard(saved(song));
@@ -362,7 +362,7 @@ export class Page {
 
   /** "Full song": here in the dock if we know its video, otherwise in another app. */
   full(song: Shown): void {
-    if (!this.listening?.videoOf(song.row)) return this.open(song);
+    if (!this.listening?.videoOf(song.row)) return this.open(song, true);
     // While the dock is open, nothing from Apple is on the page, because the dock belongs to YouTube.
     this.player?.stop();
     this.apple?.want([]);
@@ -415,10 +415,14 @@ export class Page {
     return this.wrong.has(this.listening?.videoOf(song.row) ?? "");
   }
 
-  /** Opens the panel of other apps, which stops a clip. null closes it. */
-  open(song: Shown | null): void {
+  /** The panel begins with the other apps, because "Open in app" was tapped. Else with the visitor's lists */
+  apps = false;
+
+  /** Opens the panel of a song, which stops a clip. null closes it. apps: see above */
+  open(song: Shown | null, apps = false): void {
     this.player?.stop();
     this.panel = song;
+    this.apps = apps;
     if (song && this.listening) this.listening.listed = false;
     this.changed();
   }

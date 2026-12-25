@@ -139,7 +139,7 @@ async function test(number, text, run, { sizes = SIZES, mode = "ok", how = {}, s
 const BOTH = [PLAIN, FULL];
 
 const search = (page) => page.getByRole("searchbox");
-const results = (page) => page.locator(".found button");
+const results = (page) => page.locator(".found button.line");
 const title = (page) => page.locator("h1");
 /** The text of a part as a screen reader has it, one line for each piece: without our drawn tiles, whose letter only repeats the name beside it */
 const seen = async (part) => {
@@ -218,7 +218,7 @@ const covered = (page, songs = 6) => page.waitForFunction((n) => {
 const full = (part) => part.getByRole("button", { name: /^(Full song|Open in app)$/ });
 const otherApps = full; // on a site without full songs
 const panel = (page) => page.getByRole("dialog");
-// All links of the panel but the two to pages of our own, "Mix with another song" and "Way to another song": test 83 looks at those
+// All links of the panel but the two to pages of our own, "Mix with another song" and "Go from this song to another": test 83 looks at those
 const links = async (page) => {
   await panel(page).waitFor(); // the file with the panel may still be on its way
   return panel(page).locator("a:not(.on-to > a)").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));

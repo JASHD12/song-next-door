@@ -4,7 +4,7 @@
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Own } from "./mine.ts";
 
-const QUESTION = 'Your likes, lists and latest songs then stay in this browser, never reach us, and can be deleted under "Your songs".';
+const QUESTION = 'Your likes, lists and history then stay in this browser, never reach us, and can be deleted under "Your songs".';
 /** For browsers that let nobody store anything, or have no room left */
 const REFUSED = ["Your browser does not let us keep this", "Everything works, but it is gone when you close this page."];
 

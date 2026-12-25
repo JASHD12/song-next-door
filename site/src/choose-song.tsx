@@ -4,6 +4,7 @@ import { count, listName, nameOf } from "./add-to-list.tsx";
 import { LONGEST, myPage } from "./address.ts";
 import { SongArt } from "./art.tsx";
 import { fold } from "./fold.ts";
+import { kindOf } from "./kind.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, rowsOf, saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
@@ -11,7 +12,7 @@ import { NAME } from "./settings.ts";
 import { share } from "./share.ts";
 import { SongLine, SongRow } from "./song.tsx";
 import { useStay } from "./stay.ts";
-import { nothingFound } from "./words.ts";
+import { buttonLanguages, nothingFound } from "./words.ts";
 
 /** So many songs under the field */
 const SONGS = 5;
@@ -42,7 +43,7 @@ export function ChooseSong({ page, lib, id, label, out, take, begins }: { page: 
     const rows = [...rowsOf(lib, [...likes.slice(0, SONGS), ...lately.slice(0, SONGS)]), ...(page.beginning()?.songs.map(({ row }) => row) ?? [])];
     return page.painted([...new Set(rows)].filter((row) => !out.includes(row)).slice(0, SONGS));
   }, [begins, out.join()]);
-  const nothing = text.trim() && !songs.length ? nothingFound(text, fold(text)) : "";
+  const nothing = text.trim() && !songs.length ? (kindOf(text, buttonLanguages(lib), lib.places.singers, false) ? "This field finds songs, films and singers by their names." : nothingFound(text, fold(text))) : "";
   const choose = (row: number) => { type(""); take(row); };
   return (
     <div class="pick">

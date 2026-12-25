@@ -9,6 +9,7 @@ import { restore, saveCopy } from "./copy.ts";
 import { Mixes } from "./mix.tsx";
 import { listName } from "./add-to-list.tsx";
 import type { Page } from "./page.ts";
+import { pastOf } from "./past.ts";
 import { usePlace } from "./place.ts";
 import { Front, Head, Mark, Nothing, type Sign, Thing, useSome } from "./pieces.tsx";
 import { Beginning, Heart, NAME_OF, songs } from "./saved-songs.tsx";
@@ -39,7 +40,7 @@ export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: O
   const head = (
     <>
       <p class="told" role="status">{says}</p>
-      {!filled && <p>Your house is ready, but still empty. Songs that you like move in here, with your lists and mixes made for you.</p>}
+      {!filled && <p>Nothing is here yet. Songs that you like come here, with your lists and mixes made for you.</p>}
       {/* It gets the reading position after "Keep them", and so it is read aloud */}
       {any && <p id="where" tabIndex={-1}>{own.stored ? "Only on this device. Nobody else sees them." : own.refused ? "Your browser does not let us keep them. They go when you close this page." : filled ? "They go when you close this page." : "Your history goes when you close this page."}</p>}
       {any && !own.stored && !own.refused && <button type="button" class="button" onClick={() => { place.current = { at: "where" }; own.answer(true); }}>Keep them on this device</button>}
@@ -54,8 +55,7 @@ export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: O
         {any && (
           <ul class="things pair">
             {filled && <li><Liked page={page} lib={lib} kept={likes} /></li>}
-            {filled && <li><Thing page={page} what="lately" name={NAME_OF.lately} says={count(lately.length)} kind="flat" picture={<Mark sign="play" colour={3} />} /></li>}
-            <li><Thing page={page} what="history" name={NAME_OF.history} says={count(seen.length)} kind="flat" picture={<Mark sign="clock" colour={4} />} /></li>
+            <li><Thing page={page} what="history" name={NAME_OF.history} says={count(pastOf(own.mine).length)} kind="flat" picture={<Mark sign="clock" colour={4} />} /></li>
           </ul>
         )}
       </section>
@@ -163,7 +163,7 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
       <p class="told" role="status">{says}</p>
       {sure && (
         <div role="group" aria-labelledby="sure" onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
-          <p id="sure" class="told">Delete your likes, your lists, your latest songs, your history and your settings? Without a copy nobody can bring them back.</p>
+          <p id="sure" class="told">Delete your likes, your lists, your history and your settings? Without a copy nobody can bring them back.</p>
           <div class="steps">
             <button type="button" class="button" ref={keep} onClick={close}>Keep everything</button>
             <button type="button" class="button strong" onClick={() => { ask(false); say(""); page.forget(); done(page.listening && agreed > 0 ? "Everything that we kept is deleted from this device. What YouTube has stored you can only delete in the settings of your browser." : "Everything is deleted from this device."); }}>Delete everything</button>

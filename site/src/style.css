@@ -1153,6 +1153,15 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .kinds > :first-child > :first-child .facts { color: inherit; }
 .found .all { min-height: 3.25rem; padding-inline-start: 4.5rem; font-weight: 650; }
 .kinds > ul + ul { margin-top: .25rem; padding-top: .25rem; border-top: 1px solid var(--line); }
+/* Beside each song: into a list with it */
+.found li { position: relative; }
+.found .adds .line { padding-inline-end: 3.5rem; }
+.put { position: absolute; inset: 0 0 0 auto; width: 3.25rem; border: 0; background: none; color: inherit; font-size: 1.6rem; font-weight: 400; }
+.kinds > :first-child > :first-child .put { color: var(--on-wall); }
+/* A kind of song was asked for, and not a name: the way to the song finder */
+.other { padding: .75rem var(--pad) var(--pad); border-block: 1px solid var(--line); }
+.other .instead { display: block; margin-top: .6rem; }
+.other .button { border-color: transparent; background: var(--yellow); }
 /* Nothing found, and where to go instead */
 .none { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; align-items: center; padding: var(--pad); }
 .none > :only-child, .instead { grid-column: 1 / -1; }
