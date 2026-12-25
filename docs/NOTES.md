@@ -187,6 +187,10 @@ Newest first. One line each: the date, the part, what you assumed, measured or c
 - 2026-12-23, step 4: measured: with one song in the visit, "Five more" gives five cards 28 times in a row for a typical song (300 songs tried, the shortest run was 3). After that come sets with fewer cards.
 - 2026-12-23, step 3: checked once with a script, not kept as a test: all 12,000 songs as the only song of a visit give five cards (one song gives four), and no card is called a guess when the ranking gave a better reason. That the ranking's reasons are true was not checked again; the engine's tests do that.
 - 2026-12-23, step 2: "search box, always there" is read as: it stays in sight while the page scrolls. The name of the site scrolls away on a phone.
+- 2026-12-25, doors for other programs, assumed: the numbers of the songs, which are Apple's, may be in the answers, because they stand in the addresses of our pages. Everything else is an open fact.
+- 2026-12-25, doors for other programs, assumed: the server of MCP also speaks the two versions before the current one. The official client library still begins with them.
+- 2026-12-25, doors for other programs, a trap: vitest takes `import { version } from "….json"`, wrangler's bundler does not, and `wrangler dev` then waits without a word. `npm run dryrun` shows it.
+- 2026-12-25, doors for other programs, not checked: a finished AI program, the time at Cloudflare, and if the Privacy page needs a sentence before they are switched on (we store and log nothing).
 
 ## Report to the owner
 
