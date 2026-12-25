@@ -2,14 +2,14 @@
 // website's lists.ts. The newest come first, so the way to the right leads back.
 import { router } from "expo-router";
 import { memo, useEffect, useMemo, useRef } from "react";
-import { ScrollView, type ScrollViewInstance, StyleSheet, View } from "react-native";
+import { ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import { LANGUAGES } from "../data.ts";
 import { bestOf, openList } from "../go.ts";
 import { Button } from "../parts/button.tsx";
 import { chosenLanguages, OWN_NAMES } from "../parts/languages.tsx";
-import { GAP, PAD } from "../parts/theme.ts";
-import { Heading } from "../parts/words.tsx";
+import { PAD } from "../parts/theme.ts";
+import { Body, Heading } from "../parts/words.tsx";
 import { asked, COLOURS, decadesOf, languageName, type Library } from "../shared.ts";
 import { FIND, HOME, WORDS } from "../texts.ts";
 import { Doors, type Place } from "./doors.tsx";
@@ -17,7 +17,7 @@ import { Doors, type Place } from "./doors.tsx";
 /** Whoever chose no language gets the three with the most songs, as on the rest of Home */
 const FEW = 3;
 
-/** For the languages of the listener: a row of doors for each, in the colour that its house has in Search */
+/** For the languages of the listener: a row of doors for each. The pattern on a door is that of its decade, as on the songs of those years */
 export function Decades() {
   const { songs, store } = useApp();
   useWatch(songs, store);
@@ -25,13 +25,18 @@ export function Decades() {
   const chosen = chosenLanguages(store).join();
   const streets = useMemo(() => {
     const codes = chosen ? chosen.split(",") : LANGUAGES.slice(0, FEW).map(([code]) => code);
-    return codes.map((code) => ({ code, places: lib && doorsOf(lib, code) })).filter(({ places }) => !places || places.length > 1); // one door is no way back in time
+    return codes.map((code) => ({ code, language: LANGUAGES.find(([known]) => known === code)?.[1] ?? "", places: lib && doorsOf(lib, code) })).filter(({ places }) => !places || places.length > 1); // one door is no way back in time
   }, [lib, chosen]);
   if (!streets.length) return null;
   return (
     <>
       <Heading level={2} style={styles.title}>{FIND.back}</Heading>
-      <View style={styles.streets}>{streets.map(({ code, places }) => <Doors key={code} places={places} low />)}</View>
+      <View style={styles.streets}>{streets.map(({ code, language, places }) => (
+        <View key={code}>
+          <Body style={styles.language}>{OWN_NAMES[code] ? <><Text style={styles.own}>{OWN_NAMES[code]}</Text>{`  ${language}`}</> : <Text style={styles.own}>{language}</Text>}</Body>
+          <Doors places={places} low />
+        </View>
+      ))}</View>
     </>
   );
 }
@@ -39,8 +44,8 @@ export function Decades() {
 function doorsOf(lib: Library, code: string): Place[] {
   const at = LANGUAGES.findIndex(([known]) => known === code);
   const language = LANGUAGES[at]?.[1] ?? "";
-  return newestFirst(lib, code).map((decade) => ({
-    title: FIND.decade(decade), facts: [OWN_NAMES[code] ?? language], wall: at % COLOURS,
+  return newestFirst(lib, code).map((decade, i) => ({
+    title: FIND.decade(decade), facts: [], wall: (at + i) % COLOURS, art: { title: "", year: decade, form: "arch" as const },
     says: FIND.songsOf(language, decade), open: () => openList({ best: { language: code, decade } }),
   }));
 }
@@ -89,7 +94,9 @@ export const DecadeRow = memo(function DecadeRow({ lib, code, decade }: { lib: L
 });
 
 const styles = StyleSheet.create({
-  title: { paddingHorizontal: PAD, paddingTop: 16, paddingBottom: 8 },
-  streets: { gap: GAP },
+  title: { paddingHorizontal: PAD, paddingTop: 28, paddingBottom: 4 },
+  streets: { gap: PAD },
+  language: { paddingHorizontal: PAD, paddingBottom: 8 },
+  own: { fontWeight: "700" },
   row: { gap: 8, paddingHorizontal: PAD, paddingVertical: 10 },
 });

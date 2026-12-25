@@ -6,21 +6,19 @@ import { AccessibilityInfo, FlatList, type ListRenderItemInfo, StyleSheet, View 
 import { useApp, useWatch } from "../app-context.tsx";
 import type { App, Kept, Store } from "../contracts.ts";
 import { openSearch, openSong } from "../go.ts";
+import { Board } from "../parts/board.tsx";
 import { Button } from "../parts/button.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { SongRow } from "../parts/row.tsx";
 import { Screen, useEdges } from "../parts/screen.tsx";
-import { Sign } from "../parts/sign.tsx";
-import { GAP, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
+import { PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
+import { Doorway, Tile } from "../parts/tile.tsx";
 import { Body, Quiet } from "../parts/words.tsx";
 import { keepList } from "../share-list.tsx";
 import { factsOf, MIX_LIKES, type Mix, mixReason, mixSongs, shortFacts } from "../shared.ts";
 import { MIXES, WORDS } from "../texts.ts";
-import { Mixes, wallOf } from "./shelf.tsx";
+import { colourOf, Mixes } from "./shelf.tsx";
 import { type Today, useMixes } from "./today.ts";
-
-/** How high the name may be, as a part of the width of its wall */
-const ROOM = 0.24;
 
 interface Line { song: Kept; facts: string[]; why: string; wall: number }
 interface Made { mix: Mix; day: string; lines: Line[] }
@@ -48,12 +46,13 @@ function TheMix({ number }: { number: number }) {
   if (made) return <Opened {...made} others={today?.mixes.filter((one) => one.number !== number)} />;
   if (mix) return <Opened mix={mix} day={today?.day ?? ""} />;
   const few = likes !== undefined && likes < MIX_LIKES;
-  if (!few && !today) return <Screen title="" back head="wall" wall={wallOf(number || 1)}><Body accessibilityLiveRegion="polite" style={styles.words}>{WORDS.loading}</Body></Screen>;
+  if (!few && !today) return <Screen title="" back head="wall" wall={colourOf(number || 1)}><Body accessibilityLiveRegion="polite" style={styles.words}>{WORDS.loading}</Body></Screen>;
   const none = !few && !!today?.mixes.length;
   return (
-    <Screen title={none ? MIXES.none : MIXES.title} back head="yellow">
+    <Screen title={none ? MIXES.none : MIXES.title} back>
       <View style={styles.nothing}>
-        <Body>{none ? MIXES.noneMore : MIXES.soon(Math.max(1, MIX_LIKES - (likes ?? 0)))}</Body>
+        <Doorway />
+        <Body style={styles.middle}>{none ? MIXES.noneMore : MIXES.soon(Math.max(1, MIX_LIKES - (likes ?? 0)))}</Body>
         {!none && <Button kind="yellow" icon="search" label={MIXES.find} onPress={openSearch} />}
       </View>
       {none && <Mixes title={MIXES.title} mixes={today?.mixes} />}
@@ -74,18 +73,14 @@ async function make({ songs, store }: App, { lib, day }: Today, mix: Mix): Promi
 function Opened({ mix: { number, title, about }, day, lines, others }: { mix: Mix; day: string; lines?: Line[] | undefined; others?: Mix[] | undefined }) {
   const theme = useTheme();
   const edges = useEdges();
-  const wall = wallOf(number);
+  const wall = colourOf(number);
   const white = { color: theme.onWall };
   const head = (
     <>
-      <View style={{ backgroundColor: theme.wall(wall), gap: GAP }}>
-        <View style={styles.front}>
-          <Sign title={title} room={ROOM} colour={theme.onWall} />
-          <Body style={white}>{about}</Body>
-          <Body accessibilityLiveRegion="polite" style={[white, styles.count]}>{lines ? MIXES.count(lines.length) : MIXES.mixing}</Body>
-        </View>
-        <Keep name={MIXES.named(title, dateOf(day))} lines={lines} wall={wall} />
-      </View>
+      <Board title={title} wall={wall} picture={(size) => <Tile title="" wall={wall} size={size} />} foot={<Keep name={MIXES.named(title, dateOf(day))} lines={lines} wall={wall} />}>
+        <Body style={white}>{about}</Body>
+        <Body accessibilityLiveRegion="polite" style={[white, styles.count]}>{lines ? MIXES.count(lines.length) : MIXES.mixing}</Body>
+      </Board>
       {!lines && <Waiting />}
     </>
   );
@@ -118,7 +113,7 @@ function Keep({ name, lines, wall }: { name: string; lines: Line[] | undefined; 
       {list === undefined
         ? <Button kind="wall" wall={wall} icon="plus" busy={busy} disabled={!lines?.length} label={MIXES.keep} onPress={() => void keep(lines ?? [])} />
         : <Button kind="wall" wall={wall} icon="check" label={MIXES.toKept} onPress={() => router.navigate({ pathname: "/playlist/[id]", params: { id: String(list) } })} />}
-      {failed && <Body style={[styles.words, styles.count, { color: onWall }]}>{MIXES.failed}</Body>}
+      {failed && <Body style={[styles.count, { color: onWall }]}>{MIXES.failed}</Body>}
     </>
   );
 }
@@ -163,15 +158,15 @@ function useKept(store: Store, name: string) {
 
 /** Rows without songs, so that the page has its shape already. A screen reader passes over them */
 function Waiting() {
-  const { line, soft } = useTheme();
+  const { card } = useTheme();
   return (
     <View aria-hidden>
       {[0.6, 0.45, 0.7, 0.5, 0.65, 0.4].map((part, i) => (
-        <View key={i} style={[styles.row, { borderColor: line }]}>
-          <View style={[styles.tile, { backgroundColor: soft }]} />
+        <View key={i} style={styles.row}>
+          <View style={[styles.tile, { backgroundColor: card }]} />
           <View style={styles.bars}>
-            <View style={{ height: 14, width: `${part * 100}%`, backgroundColor: soft }} />
-            <View style={{ height: 11, width: `${part * 70}%`, backgroundColor: soft }} />
+            <View style={{ height: 14, width: `${part * 100}%`, backgroundColor: card }} />
+            <View style={{ height: 11, width: `${part * 70}%`, backgroundColor: card }} />
           </View>
         </View>
       ))}
@@ -181,11 +176,11 @@ function Waiting() {
 
 const styles = StyleSheet.create({
   words: { padding: PAD },
-  nothing: { alignItems: "flex-start", gap: PAD, padding: PAD },
-  front: { paddingHorizontal: PAD, paddingBottom: 12, gap: 6 },
+  nothing: { alignItems: "center", gap: PAD, paddingHorizontal: 2 * PAD, paddingVertical: PAD },
+  middle: { textAlign: "center" },
   count: { fontWeight: "700" },
   foot: { gap: 4 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 78, paddingHorizontal: 12, borderBottomWidth: 1 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 78, paddingHorizontal: PAD },
   tile: { width: TARGET, height: TARGET, borderRadius: ROUND },
   bars: { flex: 1, gap: 8 },
 });

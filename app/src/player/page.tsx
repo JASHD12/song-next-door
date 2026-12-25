@@ -14,7 +14,7 @@ import { Panel } from "../parts/panel.tsx";
 import { useEdges } from "../parts/screen.tsx";
 import { ROOM, Sign } from "../parts/sign.tsx";
 import { useOnce } from "../parts/taps.ts";
-import { GAP, GROW, PAD, ROUND, TARGET, useGrow, useTheme } from "../parts/theme.ts";
+import { BIG, GAP, GROW, PAD, ROUND, TARGET, useGrow, useTheme, wallOf } from "../parts/theme.ts";
 import { Tile } from "../parts/tile.tsx";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { PANELS, PLAYER, WORDS } from "../texts.ts";
@@ -84,7 +84,7 @@ function House({ now }: { now: Playing }) {
   const across = Math.min(width, WIDEST) - 2 * PAD;
   const down = first - below;
   return (
-    <View onAccessibilityEscape={close} style={{ flex: 1, backgroundColor: theme.wall(wall), paddingTop: edges.top }}>
+    <View onAccessibilityEscape={close} style={[{ flex: 1, paddingTop: edges.top }, wallOf(theme, wall)]}>
       <StatusBar style={theme.dark ? "light" : "dark"} />
       <View style={{ minHeight: HEAD, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 }}>
         <IconButton icon="down" label={PLAYER.close} colour={theme.onWall} onPress={close} />
@@ -119,7 +119,7 @@ function House({ now }: { now: Playing }) {
                 <Foot now={now} wall={wall} onAdd={show("add")} onSleep={show("sleep")} />
               </View>
             </View>
-            <View style={{ gap: 6, paddingHorizontal: PAD, paddingTop: 16, paddingBottom: 10, backgroundColor: theme.page }}>
+            <View style={{ gap: 6, paddingHorizontal: PAD, paddingTop: 16, paddingBottom: 10, borderTopLeftRadius: BIG, borderTopRightRadius: BIG, backgroundColor: theme.page }}>
               <Heading level={2}>{PLAYER.queue}</Heading>
               {!queue.length && <Quiet>{PLAYER.empty}</Quiet>}
             </View>
@@ -180,12 +180,12 @@ function Bar({ wall }: { wall: number }) {
 
 const AFTER = { none: "all", all: "single", single: "none" } as const;
 
-/** The door in the middle stands on the foot of the house */
+/** The door stands in the middle */
 function Controls({ now, wall }: { now: Playing; wall: number }) {
   const { onWall } = useTheme();
   const player = usePlayer();
   const { queue, shuffled, repeat } = player;
-  const higher = { marginBottom: 22 }; // than the foot of the door
+  const higher = { marginBottom: 20 }; // than the foot of the door
   const turn = () => {
     player.setRepeat(AFTER[repeat]);
     say(PLAYER.repeats[AFTER[repeat]]);
@@ -194,7 +194,7 @@ function Controls({ now, wall }: { now: Playing; wall: number }) {
     <View style={{ width: "100%", maxWidth: 440, alignSelf: "center", flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: 10, paddingTop: 10 }}>
       <IconButton icon="shuffle" label={PLAYER.shuffle} selected={shuffled} colour={onWall} onPress={() => player.shuffle(!shuffled)} style={higher} />
       <IconButton icon="previous" label={PLAYER.previous} size={32} colour={onWall} onPress={() => player.previous()} style={higher} />
-      <Door wall={wall} playing={now.playing} waiting={now.waiting} onPress={() => press(player)} />
+      <Door playing={now.playing} waiting={now.waiting} onPress={() => press(player)} />
       <IconButton icon="next" label={PLAYER.next} size={32} colour={onWall} disabled={!queue.length && repeat !== "all"} onPress={() => player.next()} style={higher} />
       <IconButton icon={repeat === "single" ? "repeat-one" : "repeat"} label={PLAYER.repeat[repeat]} selected={repeat !== "none"} colour={onWall} onPress={turn} style={higher} />
     </View>
@@ -206,7 +206,7 @@ function Foot({ now, wall, onAdd, onSleep }: { now: Playing; wall: number; onAdd
   const kept = useKept(now);
   const wide = useWide();
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}>
+    <View style={{ width: "100%", maxWidth: WIDEST, alignSelf: "center", flexDirection: "row", flexWrap: "wrap", gap: GAP, paddingHorizontal: PAD, paddingTop: 18, paddingBottom: 12 }}>
       <Heart song={kept} wall={wall} />
       <Button kind="wall" wall={wall} icon="plus" label={WORDS.addToPlaylist} says={PANELS.addOf(now.title)} onPress={onAdd} style={wide} />
       <Button
@@ -250,14 +250,14 @@ function Next({ song, place, last, once }: { song: ArtistSong; place: number; la
   const move = (to: number) => () => once(to < place ? "up" : "down", () => { player.move(place, to); say(PLAYER.moved(title, to + 1)); });
   const nothing = <View style={{ width: TARGET }} />; // keeps the buttons of all rows in line
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", paddingRight: 4, borderTopWidth: 1, borderColor: theme.line, backgroundColor: theme.page }}>
+    <View style={{ flexDirection: "row", alignItems: "center", paddingRight: 4, backgroundColor: theme.page }}>
       <Pressable
         accessibilityRole="button" accessibilityLabel={PLAYER.playThis(PLAYER.by(title, artist))} onPress={() => once("play", () => player.jump(place))}
-        style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingLeft: 12, paddingVertical: 7, backgroundColor: pressed ? theme.soft : "transparent" })}
+        style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingLeft: PAD, paddingVertical: 6, backgroundColor: pressed ? theme.soft : "transparent" })}
       >
         {small && (cover ? <Picture title={title} cover={cover} wall={wall} size={TARGET} /> : <Tile title={title} wall={wall} />)}
         <View style={{ flex: 1 }}>
-          <Body style={{ fontWeight: "700" }}>{title}</Body>
+          <Body style={{ fontWeight: "600" }}>{title}</Body>
           <Quiet>{artist}</Quiet>
         </View>
       </Pressable>

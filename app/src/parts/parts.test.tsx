@@ -116,14 +116,14 @@ describe("a page", () => {
   it("has a head, a way back and its content, below the phone's own bars", async () => {
     await render(
       <SafeAreaInsetsContext.Provider value={{ top: 40, bottom: 20, left: 0, right: 0 }}>
-        <Screen title="Liked songs" back head="yellow" under={<Body>24 songs</Body>} right={<IconButton icon="settings" label="Settings" onPress={no} />}><Text>inside</Text></Screen>
+        <Screen title="Liked songs" back head="wall" wall={2} under={<Body>24 songs</Body>} right={<IconButton icon="settings" label="Settings" onPress={no} />}><Text>inside</Text></Screen>
       </SafeAreaInsetsContext.Provider>,
     );
     for (const name of ["Back", "Settings"]) expect(screen.getByRole("button", { name })).toBeTruthy();
     for (const words of ["24 songs", "inside"]) expect(screen.getByText(words)).toBeTruthy();
     let head = screen.getByRole("header", { name: "Liked songs" }).parent;
     while (head && styleOf(head)?.paddingTop === undefined) head = head.parent;
-    expect(styleOf(head!)).toMatchObject({ paddingTop: 40, backgroundColor: LIGHT.yellow });
+    expect(styleOf(head!)).toMatchObject({ paddingTop: 40, backgroundColor: LIGHT.wall(2) });
   });
 
   it("without a title it has no empty one for the screen reader", async () => {

@@ -5,24 +5,21 @@ import { AccessibilityInfo, FlatList, Platform, type StyleProp, TextInput, type 
 import { useApp, useWatch } from "../app-context.tsx";
 import type { App, From, Kept } from "../contracts.ts";
 import { openSearch, openSong } from "../go.ts";
+import { Board } from "../parts/board.tsx";
 import { Button, IconButton } from "../parts/button.tsx";
-import { Icon } from "../parts/icon.tsx";
+import { Icon, type IconName } from "../parts/icon.tsx";
 import { wallsOf } from "../parts/paint.ts";
 import { Panel } from "../parts/panel.tsx";
 import { SongRow, type SongRowProps } from "../parts/row.tsx";
 import { useEdges } from "../parts/screen.tsx";
-import { Sign } from "../parts/sign.tsx";
-import { GAP, GROW, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
-import { Body, Heading } from "../parts/words.tsx";
+import { GAP, GROW, PAD, TARGET, useTheme } from "../parts/theme.ts";
+import { Doorway, MarkTile, Tile } from "../parts/tile.tsx";
+import { Body } from "../parts/words.tsx";
 import { factsOf, fold, shortFacts } from "../shared.ts";
 import { LIBRARY, WORDS } from "../texts.ts";
 
 /** From so many songs on, a list has a search */
 const LONG = 10;
-/** How high the painted name of a list may be, as a part of its width: as over a song on the website */
-const HEIGHT = 0.17;
-/** A painted name does not grow with the phone's text, and a very long one would be too small to read. Beyond so many letters it is plain text */
-const PAINTED = 60;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // What the store holds
@@ -166,9 +163,11 @@ const keyOf = ({ key }: Kept) => key;
 const NONE: Kept[] = [];
 
 export interface SavedSongsProps {
-  /** Its name, painted on the wall at the top */
+  /** Its name, painted on the board at the top */
   title: string;
   wall: number;
+  /** The sign on its picture. Without one it has the first letter of its name */
+  icon?: IconName | undefined;
   /** undefined: the store has not answered yet */
   songs: Kept[] | undefined;
   /** Where its songs are opened from: see From in contracts.ts */
@@ -185,15 +184,15 @@ export interface SavedSongsProps {
   row?: ((song: Kept, place: number) => ReactElement) | undefined;
   /** What stands below the songs, but not while they are searched or changed. near: the listener comes to their end */
   foot?: ((near: boolean) => ReactElement) | undefined;
-  /** Buttons at the foot of the wall: <Button kind="wall" style={FOOT} … /> */
+  /** Buttons at the foot of the board: <Button kind="wall" style={FOOT} … /> */
   children?: ReactNode;
 }
 
-/** For a button at the foot of a wall: they share its width, and large text gets lines of its own */
+/** For a button at the foot of the board: they share its width, and large text gets lines of its own */
 export const FOOT = { flexGrow: 1 } as const;
 
 /** A list of stored songs. However long it is, only the rows near the screen are there */
-export function SavedSongs({ title, wall, songs, from, order, empty, play = false, extra, row, foot, children }: SavedSongsProps) {
+export function SavedSongs({ title, wall, icon, songs, from, order, empty, play = false, extra, row, foot, children }: SavedSongsProps) {
   const theme = useTheme();
   const edges = useEdges();
   const { artists, player } = useApp();
@@ -225,21 +224,22 @@ export function SavedSongs({ title, wall, songs, from, order, empty, play = fals
 
   const head = (
     <>
-      <View style={{ backgroundColor: theme.wall(wall) }}>
-        <View style={{ paddingHorizontal: PAD, paddingBottom: 12, gap: 6 }}>
-          {title.length <= PAINTED ? <Sign title={title} room={HEIGHT} colour={theme.onWall} /> : <Heading level={2} style={{ color: theme.onWall }}>{title}</Heading>}
-          {songs ? <Told style={{ color: theme.onWall }}>{searching ? LIBRARY.found(shown.length, count) : [count, all.length > 1 && order].filter(Boolean).join(", ")}</Told> : <Body> </Body>}
-        </View>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}>
-          {play && !row && sounding.length > 0 && (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP, width: "100%" }}>
-              <Button kind="wall" wall={wall} icon="play" label={WORDS.play} onPress={() => start(false)} style={FOOT} />
-              <Button kind="wall" wall={wall} icon="shuffle" label={LIBRARY.shuffle} onPress={() => start(true)} style={FOOT} />
-            </View>
-          )}
-          {children}
-        </View>
-      </View>
+      <Board
+        title={title} wall={wall} picture={(size) => (icon ? <MarkTile icon={icon} wall={wall} size={size} /> : <Tile title={title} wall={wall} size={size} />)}
+        foot={
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP }}>
+            {play && !row && sounding.length > 0 && (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP, width: "100%" }}>
+                <Button kind="yellow" wall={wall} icon="play" label={WORDS.play} onPress={() => start(false)} style={FOOT} />
+                <Button kind="wall" wall={wall} icon="shuffle" label={LIBRARY.shuffle} onPress={() => start(true)} style={FOOT} />
+              </View>
+            )}
+            {children}
+          </View>
+        }
+      >
+        {songs ? <Told style={{ color: theme.onWall }}>{searching ? LIBRARY.found(shown.length, count) : [count, all.length > 1 && order].filter(Boolean).join(", ")}</Told> : <Body> </Body>}
+      </Board>
       {!row && (all.length >= LONG || text !== "") && <SearchBox list={title} text={text} onChange={setText} />}
     </>
   );
@@ -250,7 +250,7 @@ export function SavedSongs({ title, wall, songs, from, order, empty, play = fals
       keyExtractor={keyOf}
       renderItem={draw}
       ListHeaderComponent={head}
-      ListEmptyComponent={!songs ? undefined : searching ? <Nothing text={LIBRARY.notFound} way={LIBRARY.everywhere} /> : <Nothing text={empty} />}
+      ListEmptyComponent={!songs ? undefined : searching ? <Nothing street={false} text={LIBRARY.notFound} way={LIBRARY.everywhere} /> : <Nothing text={empty} />}
       ListFooterComponent={foot && songs && !row && !searching ? foot(near || all.length < LONG) : undefined}
       onEndReached={() => setNear(true)} onEndReachedThreshold={1}
       initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9}
@@ -264,7 +264,7 @@ function SearchBox({ list, text, onChange }: { list: string; text: string; onCha
   const theme = useTheme();
   const input = useRef<TextInputInstance>(null);
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: TARGET + 4, margin: PAD, marginBottom: 4, paddingLeft: 12, borderWidth: 2, borderColor: theme.text, borderRadius: ROUND, backgroundColor: theme.card }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: TARGET + 2, marginHorizontal: PAD, marginBottom: 8, paddingLeft: 16, borderWidth: 1, borderColor: theme.edge, borderRadius: TARGET / 2 + 1, backgroundColor: theme.card }}>
       <Icon name="search" size={20} colour={theme.quiet} />
       <TextInput
         ref={input} accessibilityLabel={LIBRARY.searchIn(list)} placeholder={LIBRARY.hint} placeholderTextColor={theme.quiet} value={text} onChangeText={onChange}
@@ -279,11 +279,12 @@ function SearchBox({ list, text, onChange }: { list: string; text: string; onCha
 // ---------------------------------------------------------------------------------------------------------------------
 // Words and panels
 
-/** Friendly words where there is nothing yet, and a way on: to the search for all songs, or another one */
-export function Nothing({ text, way = LIBRARY.find, onPress = openSearch }: { text: string; way?: string | undefined; onPress?: (() => void) | undefined }) {
+/** Friendly words where there is nothing yet, under a street of doors, and a way on: to the search for all songs, or another one. street: false where something was only not found */
+export function Nothing({ text, way = LIBRARY.find, onPress = openSearch, street = true }: { text: string; way?: string | undefined; onPress?: (() => void) | undefined; street?: boolean | undefined }) {
   return (
-    <View style={{ padding: PAD, gap: PAD, alignItems: "flex-start" }}>
-      <Body>{text}</Body>
+    <View style={{ paddingHorizontal: 2 * PAD, paddingTop: PAD, paddingBottom: 2 * PAD, gap: PAD, alignItems: "center" }}>
+      {street && <Doorway />}
+      <Body style={{ textAlign: "center" }}>{text}</Body>
       <Button kind="yellow" label={way} onPress={onPress} />
     </View>
   );

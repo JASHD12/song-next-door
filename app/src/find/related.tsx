@@ -47,5 +47,6 @@ function titleFor(lib: Library, what: Whose): string {
 function placeFor({ name, of, songs, because }: Neighbour, i: number, lib: Library, singer: boolean): Place {
   const facts = [because, WORDS.songs(songs)].filter(Boolean);
   const wall = singer ? i % COLOURS : (wallsOf([`a:${of}`], lib)[0] ?? 0);
-  return { title: name, facts, wall, says: [name, ...facts].join(", "), open: () => openList(singer ? { singer: name } : { film: name, of }) };
+  const art = singer ? { title: name, form: "round" as const } : { title: name, id: of, year: Number(lib.shop.song(lib.shop.rowOf.get(of) ?? 0).year) || 0 };
+  return { title: name, facts, wall, art, says: [name, ...facts].join(", "), open: () => openList(singer ? { singer: name } : { film: name, of }) };
 }

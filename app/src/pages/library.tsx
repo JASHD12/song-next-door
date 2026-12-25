@@ -1,24 +1,24 @@
-// The Library: liked songs and history as two houses, and the playlists on the street below them. The wheel leads to Settings.
+// The library of the listener, "Your songs": the liked songs, the history, the numbers and the playlists. The wheel leads to Settings.
 import { router } from "expo-router";
-import { useCallback, useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { type ReactNode, useCallback, useState } from "react";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { useApp } from "../app-context.tsx";
 import type { Playlist } from "../contracts.ts";
 import { Button, IconButton } from "../parts/button.tsx";
-import { Icon, type IconName } from "../parts/icon.tsx";
+import { Icon } from "../parts/icon.tsx";
 import { Screen, useEdges } from "../parts/screen.tsx";
 import { Sign } from "../parts/sign.tsx";
-import { GAP, PAD, useTheme } from "../parts/theme.ts";
-import { Tile } from "../parts/tile.tsx";
+import { BIG, GAP, PAD, PRESSED, useTheme, wallOf } from "../parts/theme.ts";
+import { MarkTile, Tile } from "../parts/tile.tsx";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { LIBRARY, PLAYLIST, WORDS } from "../texts.ts";
 import { HISTORY } from "./history.tsx";
 import { LIKED } from "./liked.tsx";
 import { NumbersHouse } from "./numbers.tsx";
-import { PlaylistName, wallOf } from "./playlist.tsx";
+import { PlaylistName, wallOf as colourOf } from "./playlist.tsx";
 import { Nothing, useStored } from "./saved.tsx";
 
-/** How high the name of a house may be, as a part of its width. The same as on the website's start view */
+/** How high the name on the wall may be, as a part of its width */
 const HOUSE = 0.38;
 
 export function LibraryPage() {
@@ -37,18 +37,16 @@ export function LibraryPage() {
   };
 
   const head = answer && (
-    <>
-      <View style={{ flexDirection: "row", gap: GAP }}>
-        <House title={WORDS.likedSongs} facts={answer.likes ? WORDS.songs(answer.likes) : LIBRARY.noSongs} wall={LIKED} icon="heart-full" onPress={() => router.navigate("/liked")} />
-        <House title={WORDS.history} facts={LIBRARY.opened} wall={HISTORY} icon="history" onPress={() => router.navigate("/history")} />
-      </View>
-      <View style={{ marginTop: GAP }}><NumbersHouse /></View>
+    <View style={styles.head}>
+      <Likes facts={answer.likes ? WORDS.songs(answer.likes) : LIBRARY.noSongs} />
+      <Way title={WORDS.history} facts={LIBRARY.opened} picture={<MarkTile icon="history" wall={HISTORY} size={56} />} onPress={() => router.navigate("/history")} />
+      <NumbersHouse />
       {!answer.likes && !answer.playlists.length && <Nothing text={LIBRARY.empty} />}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: PAD, rowGap: 8, paddingHorizontal: PAD, paddingTop: PAD, paddingBottom: 8 }}>
+      <View style={styles.title}>
         <Heading level={2}>{PLAYLIST.all}</Heading>
         <Button icon="plus" label={PLAYLIST.make} onPress={() => name(true)} />
       </View>
-    </>
+    </View>
   );
 
   return (
@@ -57,6 +55,7 @@ export function LibraryPage() {
         data={answer?.playlists ?? []}
         keyExtractor={({ id }) => String(id)}
         renderItem={({ item }) => <Line playlist={item} />}
+        ItemSeparatorComponent={Between}
         ListHeaderComponent={head}
         ListEmptyComponent={answer && <Quiet style={{ paddingHorizontal: PAD }}>{PLAYLIST.none}</Quiet>}
         contentContainerStyle={{ paddingBottom: edges.bottom + PAD }}
@@ -66,40 +65,53 @@ export function LibraryPage() {
   );
 }
 
+const Between = () => <View style={styles.between} />;
+
 /** navigate, not push: a quick second tap opens nothing twice */
 const open = (id: number) => router.navigate({ pathname: "/playlist/[id]", params: { id: String(id) } });
 
-/** A wall with a painted name, as on the website's start view */
-function House({ title, facts, wall, icon, onPress }: { title: string; facts: string; wall: number; icon: IconName; onPress: () => void }) {
+/** The liked songs: a wall over the whole width, with a heart in place of a pattern */
+function Likes({ facts }: { facts: string }) {
   const theme = useTheme();
   return (
     <Pressable
-      accessibilityRole="button" accessibilityLabel={`${title}, ${facts}`} onPress={onPress}
-      style={({ pressed }) => ({ flex: 1, minHeight: 136, justifyContent: "space-between", gap: 12, padding: 12, backgroundColor: pressed ? theme.foot(wall) : theme.wall(wall) })}
+      accessibilityRole="button" accessibilityLabel={`${WORDS.likedSongs}, ${facts}`} onPress={() => router.navigate("/liked")}
+      style={({ pressed }) => [styles.likes, wallOf(theme, LIKED), pressed && { opacity: PRESSED }]}
     >
-      <Sign title={title} room={HOUSE} colour={theme.onWall} />
-      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
-        <Quiet style={{ flex: 1, color: theme.onWall }}>{facts}</Quiet>
-        <Icon name={icon} size={28} colour={theme.onWall} />
+      <Icon name="heart-full" size={64} colour={theme.glow(LIKED)} />
+      <View style={styles.words}>
+        <Sign title={WORDS.likedSongs} room={HOUSE} colour={theme.onWall} />
+        <Body style={{ color: theme.onWall }}>{facts}</Body>
       </View>
     </Pressable>
   );
 }
 
-function Line({ playlist: { id, name, count } }: { playlist: Playlist }) {
+/** A flat tile: a sign or a letter, its name and what is behind it */
+function Way({ title, facts, picture, onPress }: { title: string; facts: string; picture: ReactNode; onPress: () => void }) {
   const theme = useTheme();
-  const songs = count ? WORDS.songs(count) : LIBRARY.noSongs;
   return (
-    <Pressable
-      accessibilityRole="button" accessibilityLabel={`${name}, ${songs}`} onPress={() => open(id)}
-      style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingHorizontal: PAD, paddingVertical: 8, borderBottomWidth: 1, borderColor: theme.line, backgroundColor: pressed ? theme.soft : "transparent" })}
-    >
-      <Tile title={name} wall={wallOf(id)} />
-      <View style={{ flex: 1 }}>
-        <Body style={{ fontWeight: "700" }}>{name}</Body>
-        <Quiet>{songs}</Quiet>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${facts}`} onPress={onPress} style={({ pressed }) => [styles.way, { backgroundColor: theme.card, opacity: pressed ? PRESSED : 1 }]}>
+      {picture}
+      <View style={styles.words}>
+        <Body style={styles.name}>{title}</Body>
+        <Quiet>{facts}</Quiet>
       </View>
       <Icon name="go" size={20} colour={theme.quiet} />
     </Pressable>
   );
 }
+
+function Line({ playlist: { id, name, count } }: { playlist: Playlist }) {
+  return <Way title={name} facts={count ? WORDS.songs(count) : LIBRARY.noSongs} picture={<Tile title={name} wall={colourOf(id)} size={56} />} onPress={() => open(id)} />;
+}
+
+const styles = StyleSheet.create({
+  head: { gap: GAP },
+  likes: { minHeight: 112, flexDirection: "row", alignItems: "center", gap: PAD, marginHorizontal: PAD, padding: PAD, borderRadius: BIG },
+  way: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: PAD, padding: 8, paddingRight: 12, borderRadius: 12 },
+  words: { flex: 1, gap: 2 },
+  name: { fontWeight: "600" },
+  between: { height: GAP },
+  title: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: PAD, rowGap: 8, paddingHorizontal: PAD, paddingTop: 20, paddingBottom: 12 },
+});

@@ -202,7 +202,7 @@ export interface Votes {
 // Components of src/apple/parts.tsx. Without a good badge link, or with clips off, Cover and Listen draw nothing at all:
 //   <Cover id={number} title={string} size={number} />
 //   <Listen id={number} title={string} wall={number} onClip={() => void} onBadge={() => void} />      clip button, badge, "provided courtesy of iTunes"
-//   <OpenFull song={Kept} wall={number} onOpen={() => void} />                                         "Open the full song", with its panel
+//   <OpenFull song={Kept} wall={number} onOpen={() => void} />                                         "Open in app", with its panel
 //   <Question onAnswer={() => void} />                                                                  the text and the two buttons of section 7.5
 //   <UsualApp value={string | undefined} onChange={(name) => void} />                                   the choice of Welcome and Settings
 
@@ -304,14 +304,24 @@ export interface Player extends Watched {
 
 export interface Theme {
   dark: boolean;
+  /** Three grounds, one on top of the other: page, card, soft. line: between them. edge: around fields and what can be tapped */
   page: string; text: string; quiet: string;
-  line: string; card: string; soft: string;
-  yellow: string; onYellow: string;
+  line: string; card: string; soft: string; edge: string;
+  /** The app's own voice: main buttons and where the listener is. lamp: words and signs in it on a page, which by day are dark */
+  yellow: string; onYellow: string; lamp: string;
   /** Text on a wall */
   onWall: string;
   /** Colours of wall 0 to 5, and of its foot for the buttons */
   wall(n: number): string;
   foot(n: number): string;
+  /** Into which the wall fades */
+  deep(n: number): string;
+  /** Its light, for patterns, lines and marks, never for words */
+  glow(n: number): string;
+  /** A line around something in this colour */
+  rim(n: number): string;
+  /** Words in this colour on page, card and soft */
+  tint(n: number): string;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
