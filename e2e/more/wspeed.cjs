@@ -8,6 +8,8 @@ module.exports = async (kit) => {
   const { test, open, ready, shows, says, here, board, agree, plays, openSong, BOTH, PLAIN, FULL, TUM_HI_HO } = kit;
   /** The file with the visitor's own pages, and all scripts of ours */
   const OWN = /\/assets\/own-pages-[^/]+\.js$/;
+  /** The file with the panel, "Up next", the dock and the help for the keys, and its style sheet */
+  const LATE = /\/assets\/parts-[^/]+\.(js|css)$/;
   const SCRIPT = /\/assets\/[^/]+\.js$/;
   const yours = (page) => page.locator(".yours");
   /** Every script that the page asks for from now on */
@@ -30,7 +32,11 @@ module.exports = async (kit) => {
     assert(first.length > 0 && !first.some((name) => OWN.test(name)), `the first view loads ${first}`);
     // Every script of the first view stands in the page itself, so that none has to wait for another.
     const known = await page.evaluate(() => [...document.querySelectorAll("script[src], link[rel=modulepreload]")].map((e) => new URL(e.src || e.href).pathname));
-    assert.deepEqual(first.filter((name) => !known.includes(name)), []);
+    // Only the file with the dock and the panels, and what it is made of, comes by itself after that: nothing on the first picture needs it.
+    const text = (name) => page.evaluate((at) => fetch(at).then((r) => r.text()), name);
+    const parts = first.find((name) => LATE.test(name));
+    const itsOwn = parts ? [parts, ...[...(await text(parts)).matchAll(/"\.\/([^"/]+\.js)"/g)].map(([, name]) => `/assets/${name}`)] : [];
+    assert.deepEqual(first.filter((name) => !known.includes(name) && !itsOwn.includes(name)), []);
 
     await tap(yours(page));
     await shows(page, "Your songs");
@@ -103,13 +109,11 @@ module.exports = async (kit) => {
     assert.equal(await page.evaluate(() => window.tube.state), 1, "the song no longer plays");
   }, { sites: [FULL] });
 
-  /** The file with the panel, "Up next", the dock and the help for the keys, and its style sheet */
-  const LATE = /\/assets\/parts-[^/]+\.(js|css)$/;
   const late = ({ pathname }) => LATE.test(pathname);
   const NOT_YET = "Could not load this. Check your connection.";
   const box = (page) => page.locator(".keep");
 
-  await test("53g", "the file with the dock and the panels comes by itself after the songs", async ({ page, base }) => {
+  await test("53g", "the file with the dock and the panels comes by itself", async ({ page, base }) => {
     const came = page.waitForResponse((r) => late(new URL(r.url())) && r.url().endsWith(".js"));
     await page.goto(base);
     await ready(page);
@@ -121,7 +125,9 @@ module.exports = async (kit) => {
     let go;
     const held = new Promise((done) => { go = done; });
     await page.route(late, async (route) => { await held; await route.fallback(); });
-    await openSong(v);
+    await page.goto(`${v.base}/?song=${TUM_HI_HO}`, { waitUntil: "commit" }); // the page is not done loading as long as that file is on its way
+    await kit.dealt(page);
+    await board(page).locator("button:not([aria-haspopup])").filter({ hasText: "Full song" }).waitFor(); // its video is known
     const more = board(page).getByRole("button", { name: "More" });
     await tap(more);
     await says(page, "One moment…");
