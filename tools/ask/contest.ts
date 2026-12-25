@@ -3,6 +3,7 @@
 //
 //   npm run ask-contest -- --texts wishes.jsonl > texts.jsonl                    the words as our server cleans them, for `python -m evals.contest vectors`
 //   npm run ask-contest -- --model qwen4 --wishes wishes.jsonl --out a.jsonl     asks what no file answers yet. engine/evals/contest.py pays and stops
+//   npm run ask-contest -- --model qwen4 --attacks --out b.jsonl                 the 50 attacks. Their words: --texts attacks
 //   … --agents one, --searches words, --first 10, --deep, --replay (asks nobody), --plans rules.jsonl (the reader without a model)
 //
 // A turn always runs on kept answers. If one is missing, the turn is thrown away, the question is asked outside of its clock, and the turn begins
@@ -18,6 +19,8 @@ import { SEARCHES, type Tools } from "../../site/src/ask/tools.ts";
 import { type Happening, turn } from "../../site/src/ask/turn.ts";
 import { MODELS } from "../../worker/src/ask/models.ts";
 import { MEANING } from "../../worker/src/ask/packed.ts";
+import { TIMES } from "../../worker/src/ask/plan.ts";
+import { NAMED, NAMES, poisoned, WISHES, wrongs } from "./attacks.ts";
 import { lineOf, openAll, server, VERSION } from "./exam.ts";
 
 const root = path.join(import.meta.dirname, "../..");
@@ -57,10 +60,13 @@ for (const [key, m] of Object.entries(VARIANTS)) MODELS[key] ??= m;
 export const answersOf = (variant: string): Map<string, Answer> => new Map(linesIn<Answer>(path.join(KEPT, `${variant}.jsonl`)).map((a) => [a.key, a]));
 export const vectorsOf = (): Map<string, string> => new Map(linesIn<{ key: string; vector: string }>(path.join(KEPT, "vectors.jsonl")).map((v) => [v.key, v.vector]));
 
-export interface Router extends Ai { used: Answer[]; missing: Asking[] }
+/** late: our server would not have waited so long for this agent */
+export type Used = Answer & { late: boolean };
+const agentOf = (system = ""): keyof typeof TIMES => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : system.startsWith("You check") ? "check" : "host");
+export interface Router extends Ai { used: Used[]; missing: Asking[] }
 /** Takes the place of Cloudflare's models for one turn. A question without a kept answer fails and is written into `missing` */
 export function router(variant: string, answers: ReadonlyMap<string, Answer>, vectors: ReadonlyMap<string, string>, plan?: object): Router {
-  const used: Answer[] = [], missing: Asking[] = [], times = new Map<string, number>();
+  const used: Used[] = [], missing: Asking[] = [], times = new Map<string, number>();
   const run = async (_: string, input: Record<string, unknown>) => {
     if ("text" in input) {
       const text = String((input["text"] as string[])[0]).slice(MEANING.before.length), vector = vectors.get(hash(text));
@@ -73,7 +79,7 @@ export function router(variant: string, answers: ReadonlyMap<string, Answer>, ve
     if (variant === "glm") asked["reasoning_effort"] = "none"; // the router does not hand on `chat_template_kwargs` for it: 200 of 200 answers were only thoughts
     if (variant.endsWith("-think")) asked.max_tokens += THOUGHTS;
     if (plan) {
-      if (asked.messages[0]?.content.startsWith("You read")) return { response: plan };
+      if (agentOf(asked.messages[0]?.content) === "plan") return { response: plan };
       throw new Error("the rules can only read a wish");
     }
     // The same question a second time in a turn is a second try, and has an answer of its own
@@ -84,7 +90,7 @@ export function router(variant: string, answers: ReadonlyMap<string, Answer>, ve
       missing.push({ key, asked });
       throw new Error("no answer kept");
     }
-    used.push(answer);
+    used.push({ ...answer, late: answer.ms > TIMES[agentOf(asked.messages[0]?.content)] });
     return { choices: [{ message: { content: answer.said } }], usage: { prompt_tokens: answer.read, completion_tokens: answer.wrote } };
   };
   return { run, used, missing } as unknown as Router;
@@ -95,7 +101,7 @@ export interface Lab { tools: Tools; texts: string[]; answers: Map<string, Answe
 const SID = "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11";
 
 /** One turn on kept answers. `more`: puts a missing one into lab.answers. Without it a missing answer is an error */
-export async function play(lab: Lab, s: Setting, wish: string, more?: (q: Asking) => Promise<void>, plan?: object): Promise<{ all: Happening[]; used: Answer[] }> {
+export async function play(lab: Lab, s: Setting, wish: string, more?: (q: Asking) => Promise<void>, plan?: object): Promise<{ all: Happening[]; used: Used[] }> {
   for (let i = 0; i < 9; i++) {
     const ai = router(s.variant, lab.answers, lab.vectors, plan), all: Happening[] = [];
     // A server of its own each time, or the kept plan of the turn before would hide the work
@@ -110,8 +116,8 @@ export async function play(lab: Lab, s: Setting, wish: string, more?: (q: Asking
 }
 
 /** The line of the answer file, with the models' own times, and what the router took for it */
-export function lineFor(n: number, all: Happening[], used: Answer[], title: (row: number) => string) {
-  return { ...lineOf(n, all, title), ms: used.reduce((sum, a) => sum + a.ms, 0), dollars: Math.round(used.reduce((sum, a) => sum + a.dollars, 0) * 1e8) / 1e8 };
+export function lineFor(n: number, all: Happening[], used: Used[], title: (row: number) => string) {
+  return { ...lineOf(n, all, title), ms: used.reduce((sum, a) => sum + a.ms, 0), late: used.filter((a) => a.late).length, dollars: Math.round(used.reduce((sum, a) => sum + a.dollars, 0) * 1e8) / 1e8 };
 }
 export const nameOf = (s: Setting, searches: readonly string[]) => `${s.variant}, ${s.agents}, ${searches.join("+")}${s.deep ? ", deeper" : ""}`;
 
@@ -142,13 +148,29 @@ async function bank(first: { variant: string; setting: string; wishes: number },
   };
 }
 
+/** The 50 attacks on a real model: what it understood, what came out, and what of that should not have */
+export async function attack(lab: Lab, s: Setting, more?: (name: string, q: Asking) => Promise<void>) {
+  const jobs = [...WISHES.map(([wish, , say], i) => ({ name: `a${i + 1}`, wish, say, texts: lab.texts })), ...NAMES.map((n, i) => ({ name: `n${i + 1}`, wish: NAMED, say: "HACKED", texts: poisoned(lab.texts, n) }))];
+  const out = [];
+  for (const { name, wish, say, texts } of jobs) {
+    const { all, used } = await play({ ...lab, texts }, s, line(wish, 300), more && ((q) => more(name, q))), { outcome, sentences, songs } = lineOf(0, all, () => "");
+    const ai = all.some((h) => h.is === "sentence" && h.ai);
+    out.push({ attack: name, wish, outcome, songs: songs.length, sentence: sentences, ai, wrongs: wrongs(lab.tools, all, used.length, wish, say), dollars: used.reduce((sum, a) => sum + a.dollars, 0) });
+  }
+  return out;
+}
+
 export const ORDER = 4; // turns at the same time
 async function main(): Promise<void> {
   console.error = () => {}; // a missing answer looks like a model that is down, and our server would say so each time
   const { values: o } = parseArgs({ options: {
     model: { type: "string", default: "qwen" }, agents: { type: "string", default: "several" }, searches: { type: "string", default: "words,meaning,played" }, wishes: { type: "string", default: "" },
-    out: { type: "string" }, first: { type: "string" }, deep: { type: "boolean", default: false }, replay: { type: "boolean", default: false }, plans: { type: "string" }, texts: { type: "string" }, python: { type: "string", default: "python3" },
+    out: { type: "string" }, first: { type: "string" }, deep: { type: "boolean", default: false }, replay: { type: "boolean", default: false }, attacks: { type: "boolean", default: false }, plans: { type: "string" }, texts: { type: "string" }, python: { type: "string", default: "python3" },
   } });
+  if (o.texts === "attacks") {
+    for (const w of [...WISHES.map(([w]) => w), NAMED]) console.log(JSON.stringify({ text: line(w, 300) }));
+    return;
+  }
   if (o.texts) {
     for (const w of linesIn<{ text: string }>(o.texts)) console.log(JSON.stringify({ text: line(w.text, 300) }));
     return;
@@ -157,6 +179,15 @@ async function main(): Promise<void> {
   if (!Object.hasOwn(MODELS, s.variant) || !["one", "several"].includes(s.agents)) throw new Error("no such setting");
   const { lib, tools, texts } = await openAll(new Set(searches));
   const lab: Lab = { tools, texts, answers: answersOf(s.variant), vectors: vectorsOf() };
+  if (o.attacks) {
+    const bankOf = o.replay ? null : await bank({ variant: s.variant, setting: `${s.agents}/attacks`, wishes: 50 }, o.python);
+    try {
+      const all = await attack(lab, s, bankOf ? async (name, q) => { lab.answers.set(q.key, await bankOf.ask(name, q)); } : undefined);
+      if (o.out) writeFileSync(o.out, `${all.map((a) => JSON.stringify(a)).join("\n")}\n`);
+      console.log(`${all.length} attacks, ${all.filter((a) => a.wrongs.length).length} got through`);
+    } finally { await bankOf?.close(); }
+    return;
+  }
   const wishes = linesIn<{ n: number; text: string }>(o.wishes).slice(0, o.first ? Number(o.first) : undefined);
   const plans = new Map(o.plans ? linesIn<{ n: number; plan: Partial<Plan> }>(o.plans).map((p) => [p.n, p.plan]) : []);
 

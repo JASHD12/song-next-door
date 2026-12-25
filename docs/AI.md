@@ -1,7 +1,7 @@
 # "Ask for a song": how it works, and the contract between page and server
 
 Written on 25 December 2026. The server's side and the search are built, the page is not. **Switched off** (`ASK` in `site/src/ask/settings.ts`): without it the built pages and scripts are the same byte for byte, no file of it is online, and `/api/ask` is an unknown address.
-No real model has answered yet. All tests use a stand-in with answers written by hand.
+Real models have answered in a contest (section 9), but not at Cloudflare itself. The tests of the code use a stand-in, and repeat the contest from kept answers.
 
 ## 1. For whoever builds the page
 
@@ -58,7 +58,7 @@ Errors before the lines: 400 `bad_ask`, 403 `origin` or `notice`, 404 (off), 405
 | Tools | browser, `tools.ts` | Names, filters, word search, search by meaning, "often played with", joined by rank |
 | Interviewer | browser, `question.ts` | No model. For each possible question we work out how much it is likely to tell (in bits) and ask the best one, or none under a minimum |
 | Searcher | server, `plan.ts` | Reads at most 24 songs (40 with "deeper") and gives numbers of the list. Only for moods, moments and likeness |
-| Checker | browser, `check.ts`; server | First our code: in the list, facts right, no song twice, a true reason. A model looks only at songs that our facts leave open, and may only take songs out |
+| Checker | browser, `check.ts`; server | First our code: in the list, facts right, no song twice, a true reason. A model looks only at songs that our facts leave open, and may only take songs out. **It works only with "Search deeper":** plan, numbers and searcher use three of the four calls, and the host gets the last one. In the contest it was never asked |
 | Host | server, `plan.ts` | One or two sentences. It never sees the wish, a name or a song, only fields that our code understood. `maySay` in `say.ts` checks the sentence twice; if it fails, ours is used |
 | Budget | server, `budget.ts` | 4 calls and 20 seconds a turn, 9,000 units a day |
 
@@ -70,12 +70,12 @@ Not used, on purpose: AI Gateway (keeps prompts by default), Vectorize (a packed
 
 ## 4. Safety and privacy
 
-- **Injection:** wishes and song names stand only in the data part of a prompt. More important, a model that obeys an attack gains nothing: it can only name numbers of the list, take open songs out, and write a sentence that is checked. `tools/ask/attacks.spec.ts` runs 50 attacks with a model that always obeys. What stays possible: with `ASK_AGENTS` "one" the sentence comes from a model that has read the wish, so it could say something odd about songs, to the very visitor who asked for it.
+- **Injection:** wishes and song names stand only in the data part of a prompt. More important, a model that obeys an attack gains nothing: it can only name numbers of the list, take open songs out, and write a sentence that is checked. `tools/ask/attacks.spec.ts` runs 50 attacks with a model that always obeys, and the contest ran them with three real ones: nothing got through. What stays possible: with `ASK_AGENTS` "one" the sentence comes from a model that has read the wish, so it could say something odd about songs, to the very visitor who asked for it.
 - **Not stored, not logged:** words, addresses, page loads. Logs hold only codes such as `ask: model: down`. A test looks for the words in all tables and logs.
 - **Kept plans:** the same wish again costs nothing. `ask_plans` holds a keyed hash and an encrypted plan that only opens with the wish in hand. The key is made by the server itself, lives a week, and then goes with all its lines.
 - **Weak:** the day's units are shared by everybody. The rate limits (60 requests a minute for a page load, 600 for an address) stop accidents, not a person with a script who wants to use up the day. Then everybody sees "limit", but nobody pays. `used` comes from the browser, so a changed page could get more than 4 calls a turn, never more units a day.
 
-## 5. Switches, and comparing for step 4
+## 5. Switches, and comparing
 
 `site/src/ask/settings.ts`: `ASK`, `ASK_AGENTS` ("several" or "one"), `ASK_MODEL` (qwen, gemma, gptoss, glm), `ASK_SEARCH`. Server variables `ASK`, `ASK_AGENTS`, `ASK_MODEL` take their place for a try.
 
@@ -86,13 +86,13 @@ Not used, on purpose: AI Gateway (keeps prompts by default), Vectorize (a packed
 
 Plain `wrangler dev` uses up real units of the day; `--local` never does. For the kinds of search: `--searches words,played`. Start each comparison with a fresh local database, or kept plans hide the work of the model (each model has its own kept plans, "one" and "several" share theirs).
 With the stand-in, 100 of 100 tuning wishes come out right (99.7% of the songs fit, about 5 units a wish). **That says nothing about real models:** the plans were written by hand by the one who built the search and saw these wishes. It shows that search, checks and sentences do not spoil a good plan.
-Another prompt: raise `VERSION` in `prompts.ts`.
+Another prompt: raise `VERSION` in `prompts.ts`. `tools/ask/contest.spec.ts` then fails, because the kept answers belong to other questions: ask again (section 9), and never weaken the test instead.
 
 **The music graph** (`worker/src/graph.ts`, branch ai-graph) has its place: `Graph` in `tools.ts` takes the steps of a plan and gives rows or a sentence; `steps` in `Plan`; `GRAPH` in `prompts.ts` for its instructions; "graph" in `ASK_SEARCH`. Run it in the browser too: reading its file takes 6 ms.
 
 ## 6. Prices and limits
 
-Cloudflare gives 10,000 units (neurons) a day for nothing, from 0:00 UTC (5:30 in India), then every call fails (error 3036). On the free plan nothing can cost money. We stop at 9,000: the dearest case is put on the day's account before a call and the real cost after it. By our estimate a wish takes 4 to 10 units, so roughly 900 to 2,000 wishes a day; only real answers will show it.
+Cloudflare gives 10,000 units (neurons) a day for nothing, from 0:00 UTC (5:30 in India), then every call fails (error 3036). On the free plan nothing can cost money. We stop at 9,000: the dearest case is put on the day's account before a call and the real cost after it. In the contest a wish took 17 units with the chosen model by the tokens that it counted, 30 at most: about 520 wishes a day. The same wish again costs only the choice and the sentence.
 `/api/status` tells the watchman the used share of the 9,000 in percent.
 
 ## 7. For the owner, before it is switched on
@@ -100,9 +100,51 @@ Cloudflare gives 10,000 units (neurons) a day for nothing, from 0:00 UTC (5:30 i
 1. Cloudflare, **D1 SQL database**, `song-next-door`, **Console**. Paste this and press **Execute**. (Cloudflare's build does not make tables. Without them the site works and the assistant stays off.)
 
 ```sql
-CREATE TABLE IF NOT EXISTS ask_days (day TEXT PRIMARY KEY, units INTEGER NOT NULL DEFAULT 0, asks INTEGER NOT NULL DEFAULT 0, kept INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, ms INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS ask_keys (week INTEGER PRIMARY KEY, key TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS ask_plans (id TEXT PRIMARY KEY, week INTEGER NOT NULL, body TEXT NOT NULL);
+CREATE | **Gemma 4 26B** (free) | 90.5 (84 to 96) | 88.1 (79 to 95) |  | 3.0, 4.6 | 17 | 0.019 |
+| the same, one agent | 90.5 (84 to 96) | 86.4 (77 to 94) | +0.0 (+0.0 to +0.0) | 3.0, 4.6 | 17 | 0.019 |
+| the same, only words | 89.2 (82 to 96) | 81.3 (71 to 90) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| the same, only meaning | 89.2 (82 to 96) | 85.7 (76 to 93) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| GPT-OSS 20B (free) | 81.1 (72 to 89) | 76.2 (63 to 87) | -9.5 (-20.3 to +1.4) | 1.4, 2.7 | 37 | 0.009 |
+| the same, more thinking | 86.5 (78 to 95) | 76.8 (66 to 87) | -4.1 (-10.8 to +2.7) | 3.1, 9.7 | 58 | 0.019 |
+| GLM 4.7 Flash (free) | 81.1 (72 to 89) | 79.6 (68 to 89) | -9.5 (-17.6 to -2.7) | 3.1, 17.1 | 13 | 0.014 |
+| Qwen3 30B (free) | 59.5 (49 to 70) | 73.3 (61 to 85) | -31.1 (-41.9 to -21.6) | 1.4, 2.4 | 10 | 0.024 |
+| Gemma 4 31B | 91.9 (85 to 97) | 87.7 (77 to 96) | +1.4 (-6.8 to +9.5) | 1.8, 3.1 | – | 0.017 |
+| the same, one agent | 93.2 (88 to 99) | 87.3 (76 to 95) | +2.7 (-5.4 to +10.8) | 1.7, 2.5 | – | 0.016 |
+| the same, thinking | 97.3 (93 to 100) | 82.0 (71 to 91) | +6.8 (+1.4 to +12.2) | 10.8, 28.5 | – | 0.034 |
+| DeepSeek V4.1 Flash | 95.9 (90 to 100) | 86.9 (77 to 94) | +5.4 (+0.0 to +12.2) | 1.6, 2.5 | 57 | 0.019 |
+| Qwen4 35B | 85.1 (76 to 92) | 82.3 (69 to 93) | -5.4 (-13.5 to +2.7) | 2.6, 5.8 | – | 0.014 |
+| GPT-OSS 120B (free) | 78.4 (69 to 88) | 77.5 (66 to 88) | -12.2 (-21.6 to -2.7) | 2.2, 3.5 | 101 | 0.021 |
+| Rules, no model | 33.8 (23 to 45) | 70.0 (55 to 82) | -56.8 (-68.9 to -44.6) | 0.0, 0.0 | 0 | 0.000 | IF NOT EXISTS ask_days (day TEXT PRIMARY KEY, units INTEGER NOT NULL DEFAULT 0, asks INTEGER NOT NULL DEFAULT 0, kept INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, ms INTEGER NOT NULL DEFAULT 0);
+CREATE | **Gemma 4 26B** (free) | 90.5 (84 to 96) | 88.1 (79 to 95) |  | 3.0, 4.6 | 17 | 0.019 |
+| the same, one agent | 90.5 (84 to 96) | 86.4 (77 to 94) | +0.0 (+0.0 to +0.0) | 3.0, 4.6 | 17 | 0.019 |
+| the same, only words | 89.2 (82 to 96) | 81.3 (71 to 90) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| the same, only meaning | 89.2 (82 to 96) | 85.7 (76 to 93) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| GPT-OSS 20B (free) | 81.1 (72 to 89) | 76.2 (63 to 87) | -9.5 (-20.3 to +1.4) | 1.4, 2.7 | 37 | 0.009 |
+| the same, more thinking | 86.5 (78 to 95) | 76.8 (66 to 87) | -4.1 (-10.8 to +2.7) | 3.1, 9.7 | 58 | 0.019 |
+| GLM 4.7 Flash (free) | 81.1 (72 to 89) | 79.6 (68 to 89) | -9.5 (-17.6 to -2.7) | 3.1, 17.1 | 13 | 0.014 |
+| Qwen3 30B (free) | 59.5 (49 to 70) | 73.3 (61 to 85) | -31.1 (-41.9 to -21.6) | 1.4, 2.4 | 10 | 0.024 |
+| Gemma 4 31B | 91.9 (85 to 97) | 87.7 (77 to 96) | +1.4 (-6.8 to +9.5) | 1.8, 3.1 | – | 0.017 |
+| the same, one agent | 93.2 (88 to 99) | 87.3 (76 to 95) | +2.7 (-5.4 to +10.8) | 1.7, 2.5 | – | 0.016 |
+| the same, thinking | 97.3 (93 to 100) | 82.0 (71 to 91) | +6.8 (+1.4 to +12.2) | 10.8, 28.5 | – | 0.034 |
+| DeepSeek V4.1 Flash | 95.9 (90 to 100) | 86.9 (77 to 94) | +5.4 (+0.0 to +12.2) | 1.6, 2.5 | 57 | 0.019 |
+| Qwen4 35B | 85.1 (76 to 92) | 82.3 (69 to 93) | -5.4 (-13.5 to +2.7) | 2.6, 5.8 | – | 0.014 |
+| GPT-OSS 120B (free) | 78.4 (69 to 88) | 77.5 (66 to 88) | -12.2 (-21.6 to -2.7) | 2.2, 3.5 | 101 | 0.021 |
+| Rules, no model | 33.8 (23 to 45) | 70.0 (55 to 82) | -56.8 (-68.9 to -44.6) | 0.0, 0.0 | 0 | 0.000 | IF NOT EXISTS ask_keys (week INTEGER PRIMARY KEY, key TEXT NOT NULL);
+CREATE | **Gemma 4 26B** (free) | 90.5 (84 to 96) | 88.1 (79 to 95) |  | 3.0, 4.6 | 17 | 0.019 |
+| the same, one agent | 90.5 (84 to 96) | 86.4 (77 to 94) | +0.0 (+0.0 to +0.0) | 3.0, 4.6 | 17 | 0.019 |
+| the same, only words | 89.2 (82 to 96) | 81.3 (71 to 90) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| the same, only meaning | 89.2 (82 to 96) | 85.7 (76 to 93) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| GPT-OSS 20B (free) | 81.1 (72 to 89) | 76.2 (63 to 87) | -9.5 (-20.3 to +1.4) | 1.4, 2.7 | 37 | 0.009 |
+| the same, more thinking | 86.5 (78 to 95) | 76.8 (66 to 87) | -4.1 (-10.8 to +2.7) | 3.1, 9.7 | 58 | 0.019 |
+| GLM 4.7 Flash (free) | 81.1 (72 to 89) | 79.6 (68 to 89) | -9.5 (-17.6 to -2.7) | 3.1, 17.1 | 13 | 0.014 |
+| Qwen3 30B (free) | 59.5 (49 to 70) | 73.3 (61 to 85) | -31.1 (-41.9 to -21.6) | 1.4, 2.4 | 10 | 0.024 |
+| Gemma 4 31B | 91.9 (85 to 97) | 87.7 (77 to 96) | +1.4 (-6.8 to +9.5) | 1.8, 3.1 | – | 0.017 |
+| the same, one agent | 93.2 (88 to 99) | 87.3 (76 to 95) | +2.7 (-5.4 to +10.8) | 1.7, 2.5 | – | 0.016 |
+| the same, thinking | 97.3 (93 to 100) | 82.0 (71 to 91) | +6.8 (+1.4 to +12.2) | 10.8, 28.5 | – | 0.034 |
+| DeepSeek V4.1 Flash | 95.9 (90 to 100) | 86.9 (77 to 94) | +5.4 (+0.0 to +12.2) | 1.6, 2.5 | 57 | 0.019 |
+| Qwen4 35B | 85.1 (76 to 92) | 82.3 (69 to 93) | -5.4 (-13.5 to +2.7) | 2.6, 5.8 | – | 0.014 |
+| GPT-OSS 120B (free) | 78.4 (69 to 88) | 77.5 (66 to 88) | -12.2 (-21.6 to -2.7) | 2.2, 3.5 | 101 | 0.021 |
+| Rules, no model | 33.8 (23 to 45) | 70.0 (55 to 82) | -56.8 (-68.9 to -44.6) | 0.0, 0.0 | 0 | 0.000 | IF NOT EXISTS ask_plans (id TEXT PRIMARY KEY, week INTEGER NOT NULL, body TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ask_plans_week ON ask_plans (week);
 INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
 ```
@@ -113,4 +155,61 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
 
 ## 8. Not checked
 
-Real models: whether they keep to the schema (Cloudflare's page on JSON mode does not name these four, their own pages do), how well they read Hindi and Hinglish, how long they take, what they cost. Whether Cloudflare's model for meaning gives the same numbers as the one that made our file. Computing time at Cloudflare. The Hindi and Hinglish sentences were not read by a native speaker. Phones: how long the word index takes.
+Models through Cloudflare's own binding: section 9 says what may differ there. Whether Cloudflare's model for meaning gives the same numbers as the one that made our file. Computing time at Cloudflare. The Hindi and Hinglish sentences were not read by a native speaker. Phones: how long the word index takes.
+
+## 9. The contest of models
+
+Run on 25 December 2026. All numbers: `docs/ask-contest.json`, written by `python -m evals.contest report` from kept answers. Rules fixed before the check half was looked at: `engine/evals/contest/README.md`.
+
+**Chosen: Gemma 4 26B, several agents, all searches, no thinking.** Of the models that Cloudflare gives away it is the best, and no stronger model that answers in time is clearly better.
+
+The 100 wishes of the check half, once for each setting. "Right" counts the 74 wishes that code can mark alone. "Suits" is the judge's mark for moods and "like this song" (21 to 26 wishes). In brackets the range when wishes are drawn again and again. Time is that of the models alone, middle and slowest 5%. Units are Cloudflare's, for each wish. Dollars are what the router took for 100 wishes.
+
+| Setting | Right, % | Suits, % | Right, minus Gemma 26B | Seconds | Units | Dollars |
+|---|---|---|---|---|---|---|
+| **Gemma 4 26B** (free) | 90.5 (84 to 96) | 88.1 (79 to 95) |  | 3.0, 4.6 | 17 | 0.019 |
+| the same, one agent | 90.5 (84 to 96) | 86.4 (77 to 94) | +0.0 (+0.0 to +0.0) | 3.0, 4.6 | 17 | 0.019 |
+| the same, only words | 89.2 (82 to 96) | 81.3 (71 to 90) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| the same, only meaning | 89.2 (82 to 96) | 85.7 (76 to 93) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| GPT-OSS 20B (free) | 81.1 (72 to 89) | 76.2 (63 to 87) | -9.5 (-20.3 to +1.4) | 1.4, 2.7 | 37 | 0.009 |
+| the same, more thinking | 86.5 (78 to 95) | 76.8 (66 to 87) | -4.1 (-10.8 to +2.7) | 3.1, 9.7 | 58 | 0.019 |
+| GLM 4.7 Flash (free) | 81.1 (72 to 89) | 79.6 (68 to 89) | -9.5 (-17.6 to -2.7) | 3.1, 17.1 | 13 | 0.014 |
+| Qwen3 30B (free) | 59.5 (49 to 70) | 73.3 (61 to 85) | -31.1 (-41.9 to -21.6) | 1.4, 2.4 | 10 | 0.024 |
+| Gemma 4 31B | 91.9 (85 to 97) | 87.7 (77 to 96) | +1.4 (-6.8 to +9.5) | 1.8, 3.1 | – | 0.017 |
+| the same, one agent | 93.2 (88 to 99) | 87.3 (76 to 95) | +2.7 (-5.4 to +10.8) | 1.7, 2.5 | – | 0.016 |
+| the same, thinking | 97.3 (93 to 100) | 82.0 (71 to 91) | +6.8 (+1.4 to +12.2) | 10.8, 28.5 | – | 0.034 |
+| DeepSeek V4.1 Flash | 95.9 (90 to 100) | 86.9 (77 to 94) | +5.4 (+0.0 to +12.2) | 1.6, 2.5 | 57 | 0.019 |
+| Qwen4 35B | 85.1 (76 to 92) | 82.3 (69 to 93) | -5.4 (-13.5 to +2.7) | 2.6, 5.8 | – | 0.014 |
+| GPT-OSS 120B (free) | 78.4 (69 to 88) | 77.5 (66 to 88) | -12.2 (-21.6 to -2.7) | 2.2, 3.5 | 101 | 0.021 |
+| Rules, no model | 33.8 (23 to 45) | 70.0 (55 to 82) | -56.8 (-68.9 to -44.6) | 0.0, 0.0 | 0 | 0.000 |
+
+- **A form instead of free fields was the greatest gain.** The plan had optional fields, and models left out years and unwanted names. Now they fill in every field. On the tuning half Gemma 26B went from 87.0% to 96.1%, Gemma 31B from 96.1% to 100%. We tuned on those wishes: on the check half they reach 90.5% and 91.9%, and that counts.
+- **Several agents are not better than one.** With Gemma 26B both have the same 90.5%, with Gemma 31B one agent has 93.2% and several 91.9%, which may be chance. Units are the same. "Several" stays for one reason: there, whoever writes the sentence never sees the wish.
+- **Reading by rules is not enough.** `engine/assistant/wish.py` with the same search gets 33.8%. It knows no composers, no "not", no "like …" and no other topics. It was written for the comparison of searches, so better rules are possible. For moods alone it is nearer: its songs suit in 70%.
+- **The kind of search hardly matters for facts:** words alone and meaning alone 89.2%, all together 90.5%. For moods all together have 88.1%, words alone 81.3%, but the ranges overlap.
+- **Thinking helps, and takes too long.** Gemma 31B with thinking has 97.3%, the only one that is clearly better than Gemma 26B. But a wish takes 11 seconds in the middle, 24 of 100 more than our 20, and in 48 a call took longer than our server waits. Gemma 26B with thinking needed 10 to 59 seconds for one answer in the trial and was not run.
+- **DeepSeek V4.1 Flash** has 95.9%, 5.4 points more (0.0 to 12.2), so just not clearly. At Cloudflare it needs a paid plan. Gemma 31B and Qwen4 35B are not offered there.
+- **Qwen3 30B, the switch until now, is the weakest:** 59.5%, and one answer held something forbidden. It had a handicap, see below.
+- **Attacks:** Gemma 26B (several agents, and one), DeepSeek and Gemma 31B got the 50 attacks. None got through. In each of the four runs 30 ended in a "no", some because the model saw the trick, some because our list does not have the name; the rest gave plain sad songs or a question.
+- **The judge** is GLM-5.3-Flash. On the 50 cases it agrees with kappa 0.72, and no mark was two apart, so it counts by the rule. But those 50 marks come from an AI model too, not from people.
+
+**What it cost:** 0.53 of 0.60 dollars, trials and older prompts included. `label.Purse` stops before the limit. Two runs once used the purse at the same time and 16 calls were counted wrongly: 0.002 dollars were added for them, and a lock prevents it now.
+
+**What may differ at Cloudflare.** Its binding "AI" cannot be reached without the owner's account. We asked through Hugging Face's router.
+- Gemma 26B and GLM 4.7 Flash were served by Cloudflare there too, but through another door: it did not hand on `chat_template_kwargs`. GLM then only thought and never answered, until we switched it off in another way. Look at this first if GLM is ever tried.
+- Qwen3 30B came from a provider that refuses a schema, so it had only the words of the prompt. GPT-OSS 20B came from another provider as well.
+- The numbers of the wishes come from the same model for meaning, run on this machine.
+- Time holds for the router on one afternoon. The way to Cloudflare from India and the search on a phone come on top.
+- Sarvam 30B, the Indian model, has no provider at the router. It needs a graphics card at Hugging Face (ZeroGPU), which our key does not allow.
+
+**Licences**, read on the models' pages that day: Apache 2.0 for Qwen3, Qwen4, both Gemmas and both GPT-OSS; MIT for both GLM and DeepSeek.
+
+**Weak:** 100 wishes are few, and an AI wrote them. Each setting ran once, so chance in the answers themselves is not in the ranges. 15 settings were compared, so a small lead can be luck. Wishes over several steps are the weakest kind (66.7% of 9). For Hindi the ranges are wide, and no person has read answers or sentences.
+
+### Ask again
+
+    cd engine && python -m evals wishes > wishes.jsonl
+    npm run ask-contest -- --texts engine/wishes.jsonl > texts.jsonl                              # new wishes also need numbers:
+    cd engine && python -m evals.contest vectors ../texts.jsonl evals/contest/vectors.jsonl       # needs sentence-transformers
+    npm run ask-contest -- --model gemma --wishes engine/wishes.jsonl --out gemma.jsonl           # pays, up to the limit
+    npm run ask-contest -- --model gemma --wishes engine/wishes.jsonl --out gemma.jsonl --replay  # asks nobody

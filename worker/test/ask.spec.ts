@@ -335,7 +335,7 @@ describe("kept plans", () => {
     expect(ai.asked).toHaveLength(2);
     await vi.waitFor(async () => expect(await day()).toMatchObject({ asks: 1, kept: 1 }));
     // Another model may understand it in another way
-    await read(await post({ ...PLAN, wish: "tamil songs, please" }, { ...e, ASK_MODEL: "gemma" }));
+    await read(await post({ ...PLAN, wish: "tamil songs, please" }, { ...e, ASK_MODEL: "glm" }));
     expect(ai.asked).toHaveLength(4);
   });
 

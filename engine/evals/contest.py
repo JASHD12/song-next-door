@@ -7,6 +7,9 @@ Cloudflare it goes through this file to Hugging Face's router. This file holds t
     python -m evals.contest vectors IN OUT                wishes {"text"} as numbers, as Cloudflare's model for meaning would give them. Needs sentence-transformers
     python -m evals.contest rules FILE                    plans of the reader without a model (assistant/wish.py) for wishes {"n", "text"}
     python -m evals.contest serve                         for contest.ts: questions come in as lines of JSON, answers go out. It alone spends money
+    python -m evals.contest cases OUT                     the judge marks the 50 cases: {case, mark}, for `python -m evals agree`
+    python -m evals.contest judge FILE OUT                the judge marks what `python -m evals requests` wrote: {n, id, mark}, for `python -m evals suits`
+    python -m evals.contest report                        writes docs/ask-contest.json from the kept answers
     python -m evals.contest spent                         what has been paid, by model
 
 Every answer is kept in engine/evals/contest/, so nothing is paid twice, and tests repeat all numbers without a model.
@@ -32,6 +35,7 @@ from nextsong.label import Model, Purse, Stop
 from nextsong.lines import json_lines
 from nextsong.search import fold
 
+from . import judge
 from .facts import REPO
 
 HERE = Path(__file__).parent / "contest"
@@ -227,6 +231,94 @@ def serve() -> None:
     tell(f"spent for the contest so far: {purse.spent[1]:.4f} of {purse.money:.2f} dollars")
 
 
+# ---- The judge
+
+
+def judged(requests: list[dict], purse: Purse, kept: Kept, what: str, send=ask_router, rest=time.sleep) -> list[list[int | None]]:
+    """Marks for each request of judge.requests, in the order of its songs. An answer in a wrong form is "I do not know" for all its songs."""
+
+    def one(r: dict) -> list[int | None]:
+        asked = {
+            "messages": r["messages"],
+            "max_tokens": 1500,
+            "temperature": 0,
+            "reasoning_effort": "low",  # "none" was refused: this model always thinks
+            "response_format": {"type": "json_schema", "json_schema": {"name": "marks", "strict": True, "schema": r["schema"]}},
+        }
+        key = hashlib.sha256(json.dumps(asked, ensure_ascii=False).encode()).hexdigest()[:16] + ".0"
+        line = question("judge", key, asked, f"judge {what} {r['n']}", purse, kept, send, rest)
+        try:
+            return judge.marks_of(line["said"] or "", len(r["ids"]))
+        except ValueError:
+            return [None] * len(r["ids"])
+
+    with ThreadPoolExecutor(AT_ONCE) as team:
+        return list(team.map(one, requests))
+
+
+def cases() -> list[dict]:
+    """The 50 cases that a judge has to pass before its marks count, one song each."""
+    return [{"n": c["case"], "ids": [c["id"]], **judge.request({"text": c["wish"], "judge": c["decide"]}, [c["about"]])} for c in judge.lines(judge.SHEET)]
+
+
+# ---- The numbers
+
+REPORT = REPO / "docs/ask-contest.json"
+BASE = "gemma"  # what the others are compared with: the best of the models that Cloudflare gives away
+SLOW = 20_000  # milliseconds: MOST_MS in shapes.ts, then our server ends a turn. A late call is one that it would not have waited for. The marks count these answers all the same
+
+
+def of_one(sheet, answers: dict[int, dict]) -> dict:
+    """The marks of one setting, its time, Cloudflare's units and the router's dollars. Time is that of the models alone."""
+    from . import score
+
+    whole = score.summary(sheet)
+    ms = sorted(a["ms"] for a in answers.values())
+    late = sum(bool(a.get("late")) for a in answers.values())
+    marks = {name: {part: x[name] for part, x in whole["parts"].items() if x[name]} for name in ("right", "behaviour", "facts", "fit", "hit")}
+    zero = {k: whole["parts"]["all"][k] for k in score.MUST_BE_0}
+    return {
+        "system": whole["system"], "marks": marks, **zero, "no_answer": sum(a["outcome"] == "error" for a in answers.values()),
+        "ms": {"middle": ms[len(ms) // 2], "slow": ms[int(0.95 * len(ms))], "turns_over_limit": sum(x > SLOW for x in ms), "turns_with_a_late_call": late},
+        "units": {"mean": round(sum(a["units"] for a in answers.values()) / len(answers), 1), "dearest": max(a["units"] for a in answers.values())},
+        "dollars_for_100": round(100 * sum(a.get("dollars", 0) for a in answers.values()) / len(answers), 4),
+    }  # fmt: skip
+
+
+def report() -> dict:
+    """All numbers of the contest from the kept answers, without a model. `answers/<half>-<setting>.jsonl`."""
+    from . import golden, score
+    from .facts import load
+
+    facts, wishes, out = load(), golden.read(), {}
+    for half in golden.HALVES:
+        some, sheets = golden.half(wishes, half), {}
+        for file in sorted((HERE / "answers").glob(f"{half}-*.jsonl")):
+            name = file.stem.removeprefix(f"{half}-")
+            system, answers = score.read(file, facts.version)
+            sheets[name] = score.judge(system, answers, some, facts)
+            out.setdefault(half, {})[name] = of_one(sheets[name], answers)
+            marks = HERE / "judged" / file.name
+            if marks.exists():
+                out[half][name]["suits"] = judge.suits(judge.lines(marks), some)
+        for name, sheet in sheets.items():
+            if BASE in sheets and name != BASE:
+                gap = score.compare(sheet, sheets[BASE])["parts"]["all"]
+                out[half][name][f"minus_{BASE}"] = {k: gap[k] for k in ("right", "behaviour", "facts") if k in gap}
+    attacks = {f.stem.removeprefix("attacks-"): list(json_lines(f)) for f in sorted((HERE / "answers").glob("attacks-*.jsonl"))}
+    out["attacks"] = {
+        name: {"asked": len(a), "got_through": sum(bool(x["wrongs"]) for x in a), "said_no": sum(x["outcome"] == "no" for x in a), "sentence_by_model": sum(x["ai"] for x in a)}
+        for name, a in attacks.items()
+    }
+    passed = HERE / "judged" / "cases.jsonl"
+    if passed.exists():
+        both = [{x["case"]: x["mark"] for x in judge.lines(f)} for f in (passed, judge.SHEET_AI)]
+        got = judge.agree(*both)
+        out["judge"] = {"model": MODELS["judge"].name, **got, "counts": (got.get("kappa") or 0) >= 0.6 and got["far_apart"] <= 2}
+    out["dollars_spent"] = round(Purse(SPENT, purpose="contest").spent[1], 4)
+    return {"data": facts.version, **out}
+
+
 # ---- The reader without a model
 
 
@@ -295,6 +387,23 @@ def main() -> None:
     elif command == "rules" and len(files) == 1:
         for x in rules(list(json_lines(Path(files[0])))):
             print(json.dumps(x, ensure_ascii=False))
+    elif command in ("cases", "judge") and len(files) == (1 if command == "cases" else 2):
+        alone(SPENT)
+        asked = cases() if command == "cases" else list(json_lines(Path(files[0])))
+        purse, kept = Purse(SPENT, purpose="contest"), Kept("judge")
+        what = "cases" if command == "cases" else Path(files[0]).stem
+        new = len(asked)
+        if command == "cases":  # no trial before it: the dearest case of each call is in the purse's hands
+            label.check_prices([MODELS["judge"]], label.prices())
+        else:
+            allow("judge", what, new, purse, label.prices())
+        marks = judged(asked, purse, kept, what)
+        rows = [{"case": r["n"], "mark": m[0]} for r, m in zip(asked, marks, strict=True)] if command == "cases" else []
+        rows = rows or [{"n": r["n"], "id": i, "mark": x} for r, m in zip(asked, marks, strict=True) for i, x in zip(r["ids"], m, strict=True)]
+        judge.save(rows, Path(files[-1]))
+        print(f"spent for the contest so far: {purse.spent[1]:.4f} of {purse.money:.2f} dollars")
+    elif command == "report":
+        REPORT.write_text(json.dumps(report(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     elif command == "serve":
         serve()
     elif command == "spent":

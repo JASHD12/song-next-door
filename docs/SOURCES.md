@@ -139,6 +139,8 @@ Read on 24 December 2026, without an account.
 
 The costs come from our real questions, counted with each model's own tokenizer, ten songs in a call, three tags for every song, no answer asked for twice. The higher number also counts the description of the answer's form, because we do not know if the provider charges it. Neither licence sets a condition for what a model writes, so we may keep the tags and show them. That is our reading, not a lawyer's.
 
+The contest of models for "Ask for a song" (docs/AI.md, section 9) used three of these and six more through the same router: [Qwen3-30B-A3B](https://huggingface.co/Qwen/Qwen3-30B-A3B), [gemma-4-26B-A4B-it](https://huggingface.co/google/gemma-4-26B-A4B-it), [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) and [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b) (Apache 2.0), [GLM-4.7-Flash](https://huggingface.co/zai-org/GLM-4.7-Flash) and, as judge, [GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash) (MIT). Providers and prices of that day: `MODELS` in `engine/evals/contest.py`. They read only invented wishes and our open facts about songs. Cloudflare's units: [prices](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+
 ## Models for "Ask for a song"
 
 Read on 25 December 2026. All run offline on our processor to make the files; Cloudflare serves models of the same name for the wish of a visitor.

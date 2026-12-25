@@ -12,7 +12,7 @@ export interface Setup { ai: Ai; model: string; /** one agent instead of several
 type Tell = (line: Line) => void;
 
 // Milliseconds for each call. Together with the search in the browser they stay inside the 20 seconds of a turn
-const PLAN = 9000, EMBED = 4000, CHOOSE = 8000, CHECK = 4000, HOST = 4000;
+export const TIMES = { plan: 9000, embed: 4000, choose: 8000, check: 4000, host: 4000 };
 
 const ask = (s: Setup, turn: Turn, q: Question, most: number): Promise<unknown> => turn.call(most, dearest(s.model, q), (signal) => complete(s.ai, s.model, q, signal));
 
@@ -29,11 +29,11 @@ export function chooseCost(s: Setup, c: ChooseCall, texts: Texts): number {
 export async function understand(s: Setup, turn: Turn, c: PlanCall, tell: Tell): Promise<Understood> {
   tell({ is: "working", at: "plan" });
   const numbers = s.meaning
-    ? turn.call(EMBED, embedPrice(c.wish), async (signal) => ({ value: await embed(s.ai, c.wish, signal), units: embedPrice(c.wish) })).catch(() => "")
+    ? turn.call(TIMES.embed, embedPrice(c.wish), async (signal) => ({ value: await embed(s.ai, c.wish, signal), units: embedPrice(c.wish) })).catch(() => "")
     : Promise.resolve("");
   const q = planning(c.wish, c.before, s.graph);
-  let plan = cleanPlan(await ask(s, turn, q, PLAN));
-  plan ??= cleanPlan(await ask(s, turn, q, PLAN));
+  let plan = cleanPlan(await ask(s, turn, q, TIMES.plan));
+  plan ??= cleanPlan(await ask(s, turn, q, TIMES.plan));
   if (!plan) throw new Error("no plan");
   if (!s.graph) plan.steps = [];
   const vector = plan.kind === "other" ? "" : await numbers;
@@ -64,19 +64,19 @@ export async function choose(s: Setup, turn: Turn, c: ChooseCall, texts: Texts, 
   };
   let order = c.songs;
   if (c.pick) {
-    const list = numbered(c.songs, texts), said = await attempt("choose", choosing(c.wish, c.plan, list, s.alone, c.deep), CHOOSE);
+    const list = numbered(c.songs, texts), said = await attempt("choose", choosing(c.wish, c.plan, list, s.alone, c.deep), TIMES.choose);
     const chosen = rowsOf(field(said, "songs"), c.songs);
     if (s.alone) say = field(said, "say");
     if (chosen.length) order = chosen;
     // A second look at songs of which our facts can't tell. It takes the place of the host only when somebody asked for more care
     const doubt = order.slice(0, FIVE).filter((row) => c.doubt.includes(row));
     if (!s.alone && chosen.length && doubt.length && (turn.left() >= 2 || c.deep)) {
-      const out = rowsOf(field(await attempt("check", checking(c.plan, numbered(doubt, texts)), CHECK), "out"), doubt);
+      const out = rowsOf(field(await attempt("check", checking(c.plan, numbered(doubt, texts)), TIMES.check), "out"), doubt);
       order = order.filter((row) => !out.includes(row));
     }
     tell({ is: "order", songs: order, own: !chosen.length });
   }
-  if (!s.alone || !c.pick) say = field(await attempt("host", hosting(c.plan, c.songs.length), HOST), "say");
+  if (!s.alone || !c.pick) say = field(await attempt("host", hosting(c.plan, c.songs.length), TIMES.host), "say");
   // The page checks it once more, with the titles. Here it is stopped before it leaves the house
   tell({ is: "say", text: typeof say === "string" && maySay(say.trim(), c.plan.speech, c.wish, [], [c.plan.from, c.plan.to, FIVE]) ? say.trim() : "" });
   return trouble;

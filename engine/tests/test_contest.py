@@ -1,5 +1,7 @@
 """The purse and the asking of the contest. No test calls a model."""
 
+import json
+
 import pytest
 
 from evals import contest as c
@@ -92,3 +94,24 @@ def test_only_one_run_at_a_time_may_spend(tmp_path):
     c.alone(tmp_path / "spent.jsonl")
     with pytest.raises(SystemExit, match="in use"):
         c.alone(tmp_path / "spent.jsonl")
+
+
+def test_the_judge_marks_every_song_or_none(tmp_path):
+    asked = c.cases()
+    assert len(asked) == 50 and all(len(r["ids"]) == 1 for r in asked)
+    two = [asked[0], {**asked[1], "ids": [1, 2]}]
+    good = reply('{"songs": [{"song": "a", "mark": 2, "why": "x"}]}')
+    purse = lb.Purse(tmp_path / "spent.jsonl", purpose="contest")
+    got = c.judged(two, purse, c.Kept("judge", tmp_path), "cases", Server(good, good), lambda _: None)
+    assert got == [[2], [None, None]]
+
+
+def test_the_report_is_what_the_kept_answers_say():
+    assert json.loads(c.REPORT.read_text(encoding="utf-8")) == json.loads(json.dumps(c.report()))
+
+
+def test_the_kept_tuning_wishes_are_the_tuning_half():
+    from evals import golden
+
+    kept = [json.loads(line) for line in (c.HERE / "tuning.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert kept == [{"n": w["n"], "text": w["text"]} for w in golden.half(golden.read(), "tuning")]
