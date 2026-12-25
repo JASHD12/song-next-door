@@ -57,7 +57,9 @@ SEED, SAMPLE = 20261224, 200
 # The Pro plan includes 2 dollars a month for all of Hugging Face's computing. Nobody can raise this from the command line.
 INCLUDED = 2.00
 MOST_MONEY = 1.00  # dollars, for all calls ever made with one folder. The owner's limit
-APPROVED = {"moods": MOST_MONEY}  # what the owner allowed for each purpose. A new line only after the owner's own yes
+# What the owner allowed for each purpose. A new line only after the owner's own yes. "contest": evals/contest.py. The owner allowed 0.90 for the
+# contest and the training of a small model together, and the contest may take no more than this of it.
+APPROVED = {"moods": MOST_MONEY, "contest": 0.60}
 MOST_TOKENS = 12_000_000
 TRIAL_MONEY = 0.15  # dollars, for the 200 songs with all models together
 CAUTION = 1.15  # the forecast is taken so much higher, for answers that must be asked for twice
@@ -345,7 +347,8 @@ class Purse:
 Post = Callable[[dict], tuple[int, dict, dict]]  # body -> status, headers in small letters, answer
 
 
-def post(body: dict) -> tuple[int, dict, dict]:
+def post(body: dict, long: int = 200) -> tuple[int, dict, dict]:
+    """long: letters of an error that are handed on"""
     ask = urllib.request.Request(
         f"{ROUTER}/chat/completions",
         data=json.dumps(body, ensure_ascii=False).encode(),
@@ -355,7 +358,7 @@ def post(body: dict) -> tuple[int, dict, dict]:
         with urllib.request.urlopen(ask, timeout=120) as reply:
             return reply.status, {}, json.loads(reply.read())
     except urllib.error.HTTPError as e:
-        said = re.sub(r"hf_\w+", "hf_…", e.read(2000).decode("utf8", "replace"))[:200]  # never let a key into a log
+        said = re.sub(r"hf_\w+", "hf_…", e.read(5000).decode("utf8", "replace"))[:long]  # never let a key into a log
         return e.code, {k.lower(): v for k, v in e.headers.items()}, {"said": said}
 
 

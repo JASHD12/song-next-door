@@ -19,7 +19,8 @@
     "deploy-without-full-songs": "npm run launch-check && vite build --mode without-full-songs && wrangler deploy",
     "report": "node tools/report.ts",
     "videos": "node tools/videos.ts",
-    "ask-exam": "node --experimental-transform-types --no-warnings tools/ask/exam.ts"
+    "ask-exam": "node --experimental-transform-types --no-warnings tools/ask/exam.ts",
+    "ask-contest": "node --experimental-transform-types --no-warnings tools/ask/contest.ts"
   },
   "dependencies": {
     "preact": "11.3.0"

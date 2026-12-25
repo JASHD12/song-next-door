@@ -34,6 +34,23 @@ const five = async (plan: Partial<Plan>) => { const { want, found } = await ask(
 const singersOf = (row: number) => lib.shop.song(row).singers.map((k) => lib.places.singers[k]);
 const title = (row: number) => (row < 0 ? "" : lib.shop.song(row).title);
 
+describe("what real models get wrong, seen in the contest", () => {
+  it("whoever is unwanted is not wanted too", () => {
+    const p = cleanPlan({ kind: "songs", singers: ["Kishore Kumar", "Asha Bhosle"], notSingers: ["kishore kumar"], films: ["Rockstar"], notFilms: ["Rockstar"], from: 1970, to: 1979 });
+    expect([p?.singers, p?.notSingers, p?.films, p?.notFilms]).toEqual([["Asha Bhosle"], ["kishore kumar"], [], ["Rockstar"]]);
+  });
+
+  it("a name that a model wrote down as a song and as a film is what we have it as", () => {
+    const film = tools.understand({ ...EMPTY, films: ["Zindagi Na Milegi Dobara"], like: "Zindagi Na Milegi Dobara", same: ["film"] });
+    expect([film.missing, film.like, film.films?.size]).toEqual([[], -1, 1]);
+    const song = tools.understand({ ...EMPTY, films: ["Malare"], like: "Malare", same: ["film"] });
+    expect([song.missing, title(song.like)]).toEqual([[], "Malare"]);
+    expect(song.films?.size).toBe(1);
+    expect(tools.understand({ ...EMPTY, films: ["The Seventh Umbrella"], like: "The Seventh Umbrella" }).missing).toEqual(["The Seventh Umbrella", "The Seventh Umbrella"]);
+    expect(tools.understand({ ...EMPTY, films: ["The Seventh Umbrella"], like: "Malare" }).missing).toEqual(["The Seventh Umbrella"]);
+  });
+});
+
 describe("word search", () => {
   it("gives the same points as the search that was compared, engine/assistant/words.py", () => {
     const { songs, asks } = json("check/ask-words.json") as { songs: { title: string; film: string; names: string[] }[]; asks: { asked: string; points: [number, number][] }[] };
