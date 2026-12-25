@@ -1,0 +1,1 @@
+import{lt as e,ut as t}from"./index-lMeVoCTT.js";function n(){let n=e(null),r=e(0);return t(()=>{let e=n.current,t=e&&document.getElementById(e.at);n.current=null,t&&(t.focus({preventScroll:!0}),e.top===void 0?t.scrollIntoView({block:`nearest`}):(Math.abs(e.top-r.current)>=1&&(r.current=e.top),scrollBy(0,t.getBoundingClientRect().top-r.current)))}),n}export{n as t};

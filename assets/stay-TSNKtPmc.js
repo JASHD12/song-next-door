@@ -1,1 +1,0 @@
-import{at as e,it as t}from"./index-CRlD5gXH.js";function n(){let n=t(null),r=t(0);return e(()=>{let e=n.current,t=e&&document.getElementById(e.at);n.current=null,t&&(t.focus({preventScroll:!0}),e.top===void 0?t.scrollIntoView({block:`nearest`}):(Math.abs(e.top-r.current)>=1&&(r.current=e.top),scrollBy(0,t.getBoundingClientRect().top-r.current)))}),n}export{n as t};
