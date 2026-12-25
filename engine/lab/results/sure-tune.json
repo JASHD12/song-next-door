@@ -1,0 +1,916 @@
+{
+ "experiment": "sure",
+ "family": "how sure is the engine",
+ "months": "tune",
+ "question": "Do the engine's scores tell when its five picks are right, clearly enough for levels in words?",
+ "data": {
+  "name": "world",
+  "version": "71a5cfa0c2"
+ },
+ "engine": "e2f6688f84",
+ "settings": {
+  "songs": 12000,
+  "foreign": 2000,
+  "sure": "1 of 5",
+  "unsure": "1 of 12",
+  "seed": 3
+ },
+ "tools": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pyarrow": "27.0.0"
+ },
+ "gate": [
+  "score over todays words",
+  "high over middle",
+  "middle over low",
+  "high over middle when the album changes"
+ ],
+ "leads": {
+  "score over todays words": {
+   "listeners": 887,
+   "lead": 0.5,
+   "ranges": {
+    "1": [
+     0.278,
+     0.753
+    ],
+    "2": [
+     0.25,
+     0.794
+    ],
+    "5": [
+     0.218,
+     0.843
+    ],
+    "10": [
+     0.197,
+     0.88
+    ],
+    "20": [
+     0.173,
+     0.917
+    ],
+    "50": [
+     0.147,
+     0.96
+    ],
+    "100": [
+     0.133,
+     0.99
+    ]
+   }
+  },
+  "high over middle": {
+   "listeners": 502,
+   "lead": 6.026,
+   "ranges": {
+    "1": [
+     3.532,
+     8.575
+    ],
+    "2": [
+     3.18,
+     8.972
+    ],
+    "5": [
+     2.767,
+     9.437
+    ],
+    "10": [
+     2.458,
+     9.744
+    ],
+    "20": [
+     2.194,
+     10.002
+    ],
+    "50": [
+     1.884,
+     10.318
+    ],
+    "100": [
+     1.627,
+     10.555
+    ]
+   }
+  },
+  "middle over low": {
+   "listeners": 810,
+   "lead": 4.561,
+   "ranges": {
+    "1": [
+     3.343,
+     5.822
+    ],
+    "2": [
+     3.174,
+     6.005
+    ],
+    "5": [
+     2.967,
+     6.218
+    ],
+    "10": [
+     2.84,
+     6.388
+    ],
+    "20": [
+     2.725,
+     6.542
+    ],
+    "50": [
+     2.6,
+     6.76
+    ],
+    "100": [
+     2.497,
+     6.9
+    ]
+   }
+  },
+  "high over middle when the album changes": {
+   "listeners": 437,
+   "lead": -0.706,
+   "ranges": {
+    "1": [
+     -2.514,
+     1.145
+    ],
+    "2": [
+     -2.752,
+     1.422
+    ],
+    "5": [
+     -3.045,
+     1.759
+    ],
+    "10": [
+     -3.256,
+     1.993
+    ],
+    "20": [
+     -3.459,
+     2.2
+    ],
+    "50": [
+     -3.754,
+     2.458
+    ],
+    "100": [
+     -3.952,
+     2.611
+    ]
+   }
+  }
+ },
+ "numbers": {
+  "moments": 31651,
+  "listeners": 917,
+  "score from which a level begins": {
+   "Indian": {
+    "half 1 high from": 8.11,
+    "half 1 low below": 3.97,
+    "half 2 high from": 7.58,
+    "half 2 low below": 3.43
+   },
+   "international": {
+    "half 1 high from": 3.62,
+    "half 1 low below": 2.65,
+    "half 2 high from": 3.95,
+    "half 2 low below": 2.36
+   }
+  },
+  "reliability": {
+   "part 1": {
+    "said": 2.35,
+    "right": 3.26
+   },
+   "part 2": {
+    "said": 4.3,
+    "right": 3.88
+   },
+   "part 3": {
+    "said": 4.69,
+    "right": 5.72
+   },
+   "part 4": {
+    "said": 5.02,
+    "right": 5.24
+   },
+   "part 5": {
+    "said": 5.72,
+    "right": 4.55
+   },
+   "part 6": {
+    "said": 6.29,
+    "right": 6.67
+   },
+   "part 7": {
+    "said": 7.21,
+    "right": 7.09
+   },
+   "part 8": {
+    "said": 9.04,
+    "right": 8.65
+   },
+   "part 9": {
+    "said": 11.37,
+    "right": 10.57
+   },
+   "part 10": {
+    "said": 26.54,
+    "right": 23.66
+   }
+  },
+  "distance between said and right": {
+   "learned share": 0.83,
+   "plain score": 5.15
+  },
+  "a right guess has the higher signal": {
+   "score of the five Indian": 66.7,
+   "score of the five Indian album changes": 56.1,
+   "score of the five international": 64.0,
+   "score of the five international album changes": 52.5,
+   "their part of all points Indian": 67.1,
+   "their part of all points Indian album changes": 57.5,
+   "their part of all points international": 65.4,
+   "their part of all points international album changes": 56.6,
+   "often played with Indian": 50.3,
+   "often played with Indian album changes": 54.0,
+   "often played with international": 49.6,
+   "often played with international album changes": 50.1
+  },
+  "right all": {
+   "low": {
+    "share": 5.4,
+    "low": 4.89,
+    "high": 5.94,
+    "listeners": 827,
+    "moments": 73.2
+   },
+   "middle": {
+    "share": 10.17,
+    "low": 9.02,
+    "high": 11.41,
+    "listeners": 668,
+    "moments": 21.2
+   },
+   "high": {
+    "share": 23.35,
+    "low": 19.43,
+    "high": 27.34,
+    "listeners": 215,
+    "moments": 5.5
+   }
+  },
+  "high over middle all": {
+   "share": 6.03,
+   "low": 3.61,
+   "high": 8.5,
+   "listeners": 502
+  },
+  "right album changes": {
+   "low": {
+    "share": 3.96,
+    "low": 3.55,
+    "high": 4.38,
+    "listeners": 811,
+    "moments": 75.9
+   },
+   "middle": {
+    "share": 5.79,
+    "low": 4.95,
+    "high": 6.74,
+    "listeners": 624,
+    "moments": 20.2
+   },
+   "high": {
+    "share": 5.98,
+    "low": 3.65,
+    "high": 8.72,
+    "listeners": 154,
+    "moments": 3.8
+   }
+  },
+  "high over middle album changes": {
+   "share": -0.71,
+   "low": -2.55,
+   "high": 1.09,
+   "listeners": 437
+  },
+  "right next song on the site": {
+   "low": {
+    "share": 8.87,
+    "low": 8.06,
+    "high": 9.7,
+    "listeners": 733,
+    "moments": 74.1
+   },
+   "middle": {
+    "share": 15.13,
+    "low": 13.32,
+    "high": 17.07,
+    "listeners": 520,
+    "moments": 20.3
+   },
+   "high": {
+    "share": 38.37,
+    "low": 32.75,
+    "high": 44.0,
+    "listeners": 136,
+    "moments": 5.6
+   }
+  },
+  "high over middle next song on the site": {
+   "share": 7.42,
+   "low": 4.08,
+   "high": 10.99,
+   "listeners": 372
+  },
+  "right Hindi": {
+   "low": {
+    "share": 6.26,
+    "low": 5.23,
+    "high": 7.3,
+    "listeners": 526,
+    "moments": 69.6
+   },
+   "middle": {
+    "share": 11.35,
+    "low": 9.13,
+    "high": 13.57,
+    "listeners": 358,
+    "moments": 23.7
+   },
+   "high": {
+    "share": 24.85,
+    "low": 18.14,
+    "high": 31.72,
+    "listeners": 84,
+    "moments": 6.7
+   }
+  },
+  "high over middle Hindi": {
+   "share": 4.42,
+   "low": 0.84,
+   "high": 8.02,
+   "listeners": 253
+  },
+  "right Punjabi": {
+   "low": {
+    "share": 5.05,
+    "low": 3.24,
+    "high": 7.15,
+    "listeners": 107,
+    "moments": 62.4
+   },
+   "middle": {
+    "share": 7.63,
+    "low": 4.54,
+    "high": 11.2,
+    "listeners": 65,
+    "moments": 35.0
+   },
+   "high": {
+    "listeners": 3,
+    "moments": 2.6
+   }
+  },
+  "high over middle Punjabi": {
+   "share": -3.98,
+   "low": -15.06,
+   "high": 4.43,
+   "listeners": 22
+  },
+  "right Tamil": {
+   "low": {
+    "share": 4.28,
+    "low": 2.59,
+    "high": 6.37,
+    "listeners": 91,
+    "moments": 57.3
+   },
+   "middle": {
+    "share": 8.51,
+    "low": 5.06,
+    "high": 12.26,
+    "listeners": 77,
+    "moments": 37.5
+   },
+   "high": {
+    "listeners": 12,
+    "moments": 5.2
+   }
+  },
+  "high over middle Tamil": {
+   "share": 9.6,
+   "low": -1.05,
+   "high": 20.65,
+   "listeners": 36
+  },
+  "right Telugu": {
+   "low": {
+    "listeners": 15,
+    "moments": 58.5
+   },
+   "middle": {
+    "listeners": 14,
+    "moments": 38.2
+   },
+   "high": {
+    "listeners": 0,
+    "moments": 3.2
+   }
+  },
+  "high over middle Telugu": {
+   "listeners": 4
+  },
+  "right Malayalam": {
+   "low": {
+    "share": 5.23,
+    "low": 1.83,
+    "high": 9.14,
+    "listeners": 27,
+    "moments": 41.8
+   },
+   "middle": {
+    "share": 9.23,
+    "low": 3.87,
+    "high": 15.95,
+    "listeners": 28,
+    "moments": 44.6
+   },
+   "high": {
+    "listeners": 9,
+    "moments": 13.6
+   }
+  },
+  "high over middle Malayalam": {
+   "share": 6.67,
+   "low": -3.72,
+   "high": 18.46,
+   "listeners": 26
+  },
+  "right International": {
+   "low": {
+    "share": 4.6,
+    "low": 4.1,
+    "high": 5.18,
+    "listeners": 682,
+    "moments": 82.5
+   },
+   "middle": {
+    "share": 8.75,
+    "low": 7.03,
+    "high": 10.58,
+    "listeners": 281,
+    "moments": 13.3
+   },
+   "high": {
+    "share": 26.44,
+    "low": 18.82,
+    "high": 34.95,
+    "listeners": 70,
+    "moments": 4.2
+   }
+  },
+  "high over middle International": {
+   "share": 9.29,
+   "low": 3.89,
+   "high": 14.39,
+   "listeners": 221
+  },
+  "right Indian songs 1 to 1000": {
+   "low": {
+    "share": 6.36,
+    "low": 5.32,
+    "high": 7.52,
+    "listeners": 505,
+    "moments": 80.5
+   },
+   "middle": {
+    "share": 13.75,
+    "low": 10.5,
+    "high": 17.28,
+    "listeners": 165,
+    "moments": 16.0
+   },
+   "high": {
+    "share": 38.67,
+    "low": 26.67,
+    "high": 51.1,
+    "listeners": 24,
+    "moments": 3.5
+   }
+  },
+  "high over middle Indian songs 1 to 1000": {
+   "share": 6.9,
+   "low": -0.11,
+   "high": 14.37,
+   "listeners": 75
+  },
+  "right Indian songs 1001 to 4000": {
+   "low": {
+    "share": 5.25,
+    "low": 4.25,
+    "high": 6.29,
+    "listeners": 399,
+    "moments": 61.3
+   },
+   "middle": {
+    "share": 12.1,
+    "low": 9.46,
+    "high": 14.98,
+    "listeners": 251,
+    "moments": 32.7
+   },
+   "high": {
+    "share": 35.48,
+    "low": 23.48,
+    "high": 49.29,
+    "listeners": 34,
+    "moments": 6.0
+   }
+  },
+  "high over middle Indian songs 1001 to 4000": {
+   "share": 1.61,
+   "low": -4.46,
+   "high": 7.87,
+   "listeners": 132
+  },
+  "right Indian songs 4001 and later": {
+   "low": {
+    "share": 4.05,
+    "low": 2.62,
+    "high": 5.61,
+    "listeners": 205,
+    "moments": 39.0
+   },
+   "middle": {
+    "share": 9.11,
+    "low": 7.05,
+    "high": 11.39,
+    "listeners": 249,
+    "moments": 46.5
+   },
+   "high": {
+    "share": 26.45,
+    "low": 19.46,
+    "high": 34.09,
+    "listeners": 68,
+    "moments": 14.5
+   }
+  },
+  "high over middle Indian songs 4001 and later": {
+   "share": 4.69,
+   "low": 1.04,
+   "high": 8.52,
+   "listeners": 210
+  },
+  "right international songs 1 to 250": {
+   "low": {
+    "share": 5.3,
+    "low": 4.37,
+    "high": 6.24,
+    "listeners": 465,
+    "moments": 90.5
+   },
+   "middle": {
+    "share": 11.43,
+    "low": 5.13,
+    "high": 18.53,
+    "listeners": 38,
+    "moments": 8.9
+   },
+   "high": {
+    "listeners": 0,
+    "moments": 0.6
+   }
+  },
+  "high over middle international songs 1 to 250": {
+   "listeners": 17
+  },
+  "right international songs 251 to 1000": {
+   "low": {
+    "share": 4.3,
+    "low": 3.59,
+    "high": 5.07,
+    "listeners": 535,
+    "moments": 81.6
+   },
+   "middle": {
+    "share": 10.85,
+    "low": 7.55,
+    "high": 14.37,
+    "listeners": 119,
+    "moments": 14.4
+   },
+   "high": {
+    "listeners": 18,
+    "moments": 4.0
+   }
+  },
+  "high over middle international songs 251 to 1000": {
+   "share": 8.11,
+   "low": 0.53,
+   "high": 15.94,
+   "listeners": 110
+  },
+  "right international songs 1001 and later": {
+   "low": {
+    "share": 4.67,
+    "low": 3.64,
+    "high": 5.72,
+    "listeners": 395,
+    "moments": 74.1
+   },
+   "middle": {
+    "share": 8.52,
+    "low": 5.22,
+    "high": 12.29,
+    "listeners": 66,
+    "moments": 17.0
+   },
+   "high": {
+    "share": 26.6,
+    "low": 16.08,
+    "high": 38.19,
+    "listeners": 37,
+    "moments": 8.9
+   }
+  },
+  "high over middle international songs 1001 and later": {
+   "share": 15.72,
+   "low": 6.16,
+   "high": 26.04,
+   "listeners": 104
+  },
+  "right on a page just opened": {
+   "low": {
+    "share": 4.11,
+    "low": 3.65,
+    "high": 4.57,
+    "listeners": 788,
+    "moments": 54.3
+   },
+   "middle": {
+    "share": 7.16,
+    "low": 6.37,
+    "high": 7.91,
+    "listeners": 769,
+    "moments": 34.4
+   },
+   "high": {
+    "share": 14.82,
+    "low": 12.8,
+    "high": 16.94,
+    "listeners": 443,
+    "moments": 11.3
+   }
+  },
+  "next song from the same album": {
+   "low": 4.3,
+   "middle": 11.9,
+   "high": 35.8
+  },
+  "in the first songs Indian": {
+   "5": 14.78,
+   "10": 18.66,
+   "20": 23.42,
+   "50": 31.11,
+   "100": 38.61,
+   "200": 47.49,
+   "500": 61.8,
+   "1000": 72.59,
+   "2000": 82.42,
+   "5000": 92.28
+  },
+  "5 of 10 Indian same length": {
+   "kept": 48.71,
+   "low": 46.92,
+   "high": 50.59,
+   "songs": 216,
+   "shortest tenth": 197,
+   "moments with at most 20": 0.0,
+   "moments with at most 100": 0.0
+  },
+  "5 of 10 Indian songs above a score": {
+   "kept": 49.02,
+   "low": 47.22,
+   "high": 50.84,
+   "songs": 218,
+   "shortest tenth": 162,
+   "moments with at most 20": 0.0,
+   "moments with at most 100": 2.4
+  },
+  "5 of 10 Indian share of all points": {
+   "kept": 49.74,
+   "low": 47.9,
+   "high": 51.54,
+   "songs": 236,
+   "shortest tenth": 68,
+   "moments with at most 20": 2.5,
+   "moments with at most 100": 15.9
+  },
+  "8 of 10 Indian same length": {
+   "kept": 79.68,
+   "low": 78.41,
+   "high": 80.95,
+   "songs": 1618,
+   "shortest tenth": 1518,
+   "moments with at most 20": 0.0,
+   "moments with at most 100": 0.0
+  },
+  "8 of 10 Indian songs above a score": {
+   "kept": 90.45,
+   "low": 89.17,
+   "high": 91.66,
+   "songs": 7054,
+   "shortest tenth": 1003,
+   "moments with at most 20": 0.0,
+   "moments with at most 100": 0.0
+  },
+  "8 of 10 Indian share of all points": {
+   "kept": 91.02,
+   "low": 89.8,
+   "high": 92.21,
+   "songs": 7217,
+   "shortest tenth": 1033,
+   "moments with at most 20": 0.0,
+   "moments with at most 100": 0.0
+  },
+  "in the first songs international": {
+   "5": 15.19,
+   "10": 19.11,
+   "20": 24.16,
+   "50": 31.94,
+   "100": 40.2,
+   "200": 48.84,
+   "500": 61.86,
+   "1000": 71.94,
+   "2000": 82.36,
+   "5000": 94.44
+  },
+  "5 of 10 international same length": {
+   "kept": 48.21,
+   "low": 46.0,
+   "high": 50.34,
+   "songs": 199,
+   "shortest tenth": 164,
+   "moments with at most 20": 0.0,
+   "moments with at most 100": 0.0
+  },
+  "5 of 10 international songs above a score": {
+   "kept": 50.17,
+   "low": 47.96,
+   "high": 52.4,
+   "songs": 219,
+   "shortest tenth": 151,
+   "moments with at most 20": 1.1,
+   "moments with at most 100": 3.2
+  },
+  "5 of 10 international share of all points": {
+   "kept": 49.39,
+   "low": 47.1,
+   "high": 51.55,
+   "songs": 200,
+   "shortest tenth": 100,
+   "moments with at most 20": 1.1,
+   "moments with at most 100": 10.0
+  },
+  "8 of 10 international same length": {
+   "kept": 81.81,
+   "low": 80.08,
+   "high": 83.56,
+   "songs": 1930,
+   "shortest tenth": 1817,
+   "moments with at most 20": 0.0,
+   "moments with at most 100": 0.0
+  },
+  "8 of 10 international songs above a score": {
+   "kept": 80.43,
+   "low": 78.63,
+   "high": 82.19,
+   "songs": 2018,
+   "shortest tenth": 1129,
+   "moments with at most 20": 0.0,
+   "moments with at most 100": 0.0
+  },
+  "8 of 10 international share of all points": {
+   "kept": 81.06,
+   "low": 79.29,
+   "high": 82.78,
+   "songs": 2270,
+   "shortest tenth": 1095,
+   "moments with at most 20": 0.0,
+   "moments with at most 100": 0.0
+  },
+  "8 of 10 for Hindi": {
+   "kept": 80.68,
+   "low": 79.2,
+   "high": 82.15,
+   "songs half 1": 1817,
+   "songs half 2": 1817
+  },
+  "8 of 10 for Punjabi": {
+   "kept": 84.3,
+   "low": 80.84,
+   "high": 87.68,
+   "songs half 1": 1711,
+   "songs half 2": 2176
+  },
+  "8 of 10 for Tamil": {
+   "kept": 80.37,
+   "low": 76.39,
+   "high": 83.94,
+   "songs half 1": 2454,
+   "songs half 2": 2606
+  },
+  "8 of 10 for Telugu": {
+   "kept": null,
+   "low": null,
+   "high": null,
+   "songs half 1": 2049,
+   "songs half 2": 2454
+  },
+  "8 of 10 for Malayalam": {
+   "kept": 87.83,
+   "low": 81.41,
+   "high": 93.28,
+   "songs half 1": 5044,
+   "songs half 2": 2454
+  },
+  "8 of 10 for International": {
+   "kept": 81.81,
+   "low": 80.08,
+   "high": 83.56,
+   "songs half 1": 2049,
+   "songs half 2": 1817
+  },
+  "8 of 10 for Indian songs 1 to 1000": {
+   "kept": 81.51,
+   "low": 79.92,
+   "high": 83.01,
+   "songs half 1": 1711,
+   "songs half 2": 1930
+  },
+  "8 of 10 for Indian songs 1001 to 4000": {
+   "kept": 79.57,
+   "low": 77.76,
+   "high": 81.37,
+   "songs half 1": 1612,
+   "songs half 2": 1518
+  },
+  "8 of 10 for Indian songs 4001 and later": {
+   "kept": 79.32,
+   "low": 77.13,
+   "high": 81.55,
+   "songs half 1": 1930,
+   "songs half 2": 2049
+  },
+  "8 of 10 for international songs 1 to 250": {
+   "kept": 81.59,
+   "low": 79.08,
+   "high": 83.94,
+   "songs half 1": 2049,
+   "songs half 2": 1930
+  },
+  "8 of 10 for international songs 251 to 1000": {
+   "kept": 82.7,
+   "low": 80.59,
+   "high": 84.81,
+   "songs half 1": 1817,
+   "songs half 2": 1612
+  },
+  "8 of 10 for international songs 1001 and later": {
+   "kept": 82.84,
+   "low": 79.83,
+   "high": 85.6,
+   "songs half 1": 1930,
+   "songs half 2": 1711
+  },
+  "pages Indian": {
+   "low": 3660,
+   "middle": 6507,
+   "high": 2467
+  },
+  "pages international": {
+   "low": 1515,
+   "middle": 307,
+   "high": 178
+  },
+  "pages the 1000 best known Indian": {
+   "low": 817,
+   "middle": 171,
+   "high": 12
+  },
+  "worth showing": {
+   "groups tested": 10,
+   "groups without a clear lead": 5,
+   "clear when the album changes": 0
+  }
+ },
+ "known": []
+}

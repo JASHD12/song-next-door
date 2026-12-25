@@ -50,8 +50,15 @@ Only the owner decides what goes online. Then: `python -m lab models use <name> 
 
 - **Sound facts:** another data set. Lay the files into `$LAB_DATA/<name>/` as `plays.parquet` and `songs.jsonl`, or teach `data.py` a second kind, and write it down with `python -m lab data --add <name> <source> <licence>`. Count first how many songs have sound facts, for each language: that is an experiment without a gate on listeners, so give it a family of its own.
 - **Transformer:** its packages go into a requirements file of its own, so that these tests stay small. Train inside each turn, on `learners` before `until` only. Fix the random seed in `settings`, and run three seeds: if they disagree more than the lead, there is no lead. Its rivals are today's engine and `rivals.nearest_visits`.
-- **Confidence:** learn the levels on May and June, test them on July. The result is a share that comes true ("8 of 10"), so the lead for the gate is the distance to today's fixed words.
-- **Drift:** compare months of the same data set. It judges no idea, so it needs no gate.
+- **Confidence** is done (`experiments/sure.py`): left out, the scores mostly notice that somebody plays an album. A new idea should be judged first where the album changes. `moments.py` has the engine's scores and the place of the next song among all songs of the site, `calibrate.py` reliability and conformal sets.
+- **Drift** is done (`experiments/drift.py`): old engines against new ones. `aging.py` makes the engine as it would have been in any month.
+
+## Are the lists on the site getting old?
+
+`python -m lab.drift_report` reads the newest daily files of ListenBrainz (public, CC0, about 5 GB, 0.3 GB of memory) and says how many plays by known Indian singers are songs that the lists do not know. The limits come from `results/drift-tune.json`. `.github/workflows/drift.yml` does it once a month and opens an issue when a limit is reached. It changes no data.
+
+- **It needs a base.** Soon after new lists are online: start the workflow by hand with "base" ticked, and commit the file that it shows as `drift_base.json`. ListenBrainz keeps the daily files for two weeks only. Without a base the report shows numbers and never says "old".
+- **It does not look at the picks.** That would be a look at the months after December 2026, which are kept for the last test.
 
 ## On another machine
 

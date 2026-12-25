@@ -1,0 +1,661 @@
+{
+ "experiment": "drift",
+ "family": "how fast the engine gets old",
+ "months": "tune",
+ "question": "How much worse is an old engine than a new one, and which sign tells it?",
+ "data": {
+  "name": "world",
+  "version": "71a5cfa0c2"
+ },
+ "engine": "e2f6688f84",
+ "settings": {
+  "months": 24,
+  "oldest": 12,
+  "songs": 12000,
+  "foreign": 2000,
+  "small": [
+   3,
+   6,
+   12
+  ],
+  "international ages": [
+   0,
+   1,
+   3,
+   6,
+   12
+  ],
+  "false alarms": "1 of 10",
+  "old": "half a point"
+ },
+ "tools": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pyarrow": "27.0.0"
+ },
+ "gate": [],
+ "leads": {},
+ "numbers": {
+  "new engine in 2024-08": {
+   "right": 7.87,
+   "both songs on the list": 51.02,
+   "plays of unknown songs": 26.8,
+   "listeners": 367
+  },
+  "new engine in 2024-09": {
+   "right": 7.25,
+   "both songs on the list": 51.08,
+   "plays of unknown songs": 26.53,
+   "listeners": 367
+  },
+  "new engine in 2024-10": {
+   "right": 6.31,
+   "both songs on the list": 52.69,
+   "plays of unknown songs": 25.58,
+   "listeners": 372
+  },
+  "new engine in 2024-11": {
+   "right": 6.93,
+   "both songs on the list": 51.06,
+   "plays of unknown songs": 26.43,
+   "listeners": 386
+  },
+  "new engine in 2024-12": {
+   "right": 5.66,
+   "both songs on the list": 49.2,
+   "plays of unknown songs": 27.02,
+   "listeners": 382
+  },
+  "new engine in 2025-01": {
+   "right": 6.43,
+   "both songs on the list": 50.47,
+   "plays of unknown songs": 25.15,
+   "listeners": 381
+  },
+  "new engine in 2025-02": {
+   "right": 6.45,
+   "both songs on the list": 51.24,
+   "plays of unknown songs": 25.28,
+   "listeners": 405
+  },
+  "new engine in 2025-03": {
+   "right": 6.81,
+   "both songs on the list": 52.56,
+   "plays of unknown songs": 26.33,
+   "listeners": 426
+  },
+  "new engine in 2025-04": {
+   "right": 7.12,
+   "both songs on the list": 53.62,
+   "plays of unknown songs": 24.79,
+   "listeners": 426
+  },
+  "new engine in 2025-05": {
+   "right": 6.46,
+   "both songs on the list": 51.06,
+   "plays of unknown songs": 26.39,
+   "listeners": 430
+  },
+  "new engine in 2025-06": {
+   "right": 6.88,
+   "both songs on the list": 54.5,
+   "plays of unknown songs": 24.03,
+   "listeners": 441
+  },
+  "new engine in 2025-07": {
+   "right": 5.95,
+   "both songs on the list": 53.76,
+   "plays of unknown songs": 25.55,
+   "listeners": 456
+  },
+  "new engine in 2025-08": {
+   "right": 6.52,
+   "both songs on the list": 54.37,
+   "plays of unknown songs": 24.38,
+   "listeners": 499
+  },
+  "new engine in 2025-09": {
+   "right": 7.0,
+   "both songs on the list": 51.96,
+   "plays of unknown songs": 24.34,
+   "listeners": 542
+  },
+  "new engine in 2025-10": {
+   "right": 6.66,
+   "both songs on the list": 54.77,
+   "plays of unknown songs": 23.26,
+   "listeners": 575
+  },
+  "new engine in 2025-11": {
+   "right": 6.87,
+   "both songs on the list": 55.41,
+   "plays of unknown songs": 22.88,
+   "listeners": 596
+  },
+  "new engine in 2025-12": {
+   "right": 7.27,
+   "both songs on the list": 54.49,
+   "plays of unknown songs": 24.55,
+   "listeners": 636
+  },
+  "new engine in 2026-01": {
+   "right": 8.09,
+   "both songs on the list": 58.12,
+   "plays of unknown songs": 21.74,
+   "listeners": 669
+  },
+  "new engine in 2026-02": {
+   "right": 6.78,
+   "both songs on the list": 56.13,
+   "plays of unknown songs": 22.22,
+   "listeners": 704
+  },
+  "new engine in 2026-03": {
+   "right": 7.95,
+   "both songs on the list": 56.33,
+   "plays of unknown songs": 23.5,
+   "listeners": 740
+  },
+  "new engine in 2026-04": {
+   "right": 9.31,
+   "both songs on the list": 58.93,
+   "plays of unknown songs": 20.33,
+   "listeners": 762
+  },
+  "new engine in 2026-05": {
+   "right": 7.86,
+   "both songs on the list": 57.62,
+   "plays of unknown songs": 21.97,
+   "listeners": 748
+  },
+  "new engine in 2026-06": {
+   "right": 7.67,
+   "both songs on the list": 58.78,
+   "plays of unknown songs": 21.63,
+   "listeners": 808
+  },
+  "new engine in 2026-07": {
+   "right": 8.05,
+   "both songs on the list": 57.49,
+   "plays of unknown songs": 21.63,
+   "listeners": 860
+  },
+  "May to July 2026: 0 months old": {
+   "right": 8.13,
+   "lost points": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "listeners": 1011,
+   "lost because a song is missing": 0.0,
+   "lost on its own songs": 0.0,
+   "both songs on the list": 58.81
+  },
+  "May to July 2026: 1 months old": {
+   "right": 7.59,
+   "lost points": 0.54,
+   "low": 0.34,
+   "high": 0.76,
+   "listeners": 1011,
+   "lost because a song is missing": 0.28,
+   "lost on its own songs": 0.39,
+   "both songs on the list": 57.6
+  },
+  "May to July 2026: 2 months old": {
+   "right": 6.86,
+   "lost points": 1.27,
+   "low": 0.96,
+   "high": 1.6,
+   "listeners": 1011,
+   "lost because a song is missing": 0.84,
+   "lost on its own songs": 0.65,
+   "both songs on the list": 55.21
+  },
+  "May to July 2026: 3 months old": {
+   "right": 6.2,
+   "lost points": 1.94,
+   "low": 1.5,
+   "high": 2.41,
+   "listeners": 1011,
+   "lost because a song is missing": 1.47,
+   "lost on its own songs": 0.68,
+   "both songs on the list": 52.84
+  },
+  "May to July 2026: 4 months old": {
+   "right": 5.67,
+   "lost points": 2.47,
+   "low": 1.92,
+   "high": 3.02,
+   "listeners": 1011,
+   "lost because a song is missing": 1.96,
+   "lost on its own songs": 0.7,
+   "both songs on the list": 50.89
+  },
+  "May to July 2026: 5 months old": {
+   "right": 5.39,
+   "lost points": 2.75,
+   "low": 2.2,
+   "high": 3.34,
+   "listeners": 1011,
+   "lost because a song is missing": 2.26,
+   "lost on its own songs": 0.79,
+   "both songs on the list": 48.81
+  },
+  "May to July 2026: 6 months old": {
+   "right": 5.25,
+   "lost points": 2.88,
+   "low": 2.33,
+   "high": 3.49,
+   "listeners": 1011,
+   "lost because a song is missing": 2.5,
+   "lost on its own songs": 0.67,
+   "both songs on the list": 47.11
+  },
+  "May to July 2026: 7 months old": {
+   "right": 4.89,
+   "lost points": 3.24,
+   "low": 2.66,
+   "high": 3.88,
+   "listeners": 1011,
+   "lost because a song is missing": 2.75,
+   "lost on its own songs": 0.94,
+   "both songs on the list": 45.24
+  },
+  "May to July 2026: 8 months old": {
+   "right": 4.72,
+   "lost points": 3.41,
+   "low": 2.82,
+   "high": 4.05,
+   "listeners": 1011,
+   "lost because a song is missing": 2.91,
+   "lost on its own songs": 0.89,
+   "both songs on the list": 44.07
+  },
+  "May to July 2026: 9 months old": {
+   "right": 4.5,
+   "lost points": 3.63,
+   "low": 3.03,
+   "high": 4.26,
+   "listeners": 1011,
+   "lost because a song is missing": 3.03,
+   "lost on its own songs": 1.21,
+   "both songs on the list": 42.8
+  },
+  "May to July 2026: 10 months old": {
+   "right": 4.26,
+   "lost points": 3.87,
+   "low": 3.27,
+   "high": 4.54,
+   "listeners": 1011,
+   "lost because a song is missing": 3.23,
+   "lost on its own songs": 1.37,
+   "both songs on the list": 41.49
+  },
+  "May to July 2026: 11 months old": {
+   "right": 4.2,
+   "lost points": 3.93,
+   "low": 3.33,
+   "high": 4.61,
+   "listeners": 1011,
+   "lost because a song is missing": 3.31,
+   "lost on its own songs": 1.37,
+   "both songs on the list": 40.51
+  },
+  "May to July 2026: 12 months old": {
+   "right": 4.06,
+   "lost points": 4.07,
+   "low": 3.46,
+   "high": 4.74,
+   "listeners": 1011,
+   "lost because a song is missing": 3.45,
+   "lost on its own songs": 1.43,
+   "both songs on the list": 39.46
+  },
+  "before May 2026: 0 months old": {
+   "right": 7.9,
+   "lost points": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "listeners": 1175,
+   "lost because a song is missing": 0.0,
+   "lost on its own songs": 0.0,
+   "both songs on the list": 55.37
+  },
+  "before May 2026: 1 months old": {
+   "right": 7.04,
+   "lost points": 0.86,
+   "low": 0.66,
+   "high": 1.1,
+   "listeners": 1165,
+   "lost because a song is missing": 0.72,
+   "lost on its own songs": 0.28,
+   "both songs on the list": 52.38
+  },
+  "before May 2026: 2 months old": {
+   "right": 6.49,
+   "lost points": 1.39,
+   "low": 1.07,
+   "high": 1.75,
+   "listeners": 1158,
+   "lost because a song is missing": 1.22,
+   "lost on its own songs": 0.31,
+   "both songs on the list": 50.28
+  },
+  "before May 2026: 3 months old": {
+   "right": 6.0,
+   "lost points": 1.87,
+   "low": 1.51,
+   "high": 2.23,
+   "listeners": 1151,
+   "lost because a song is missing": 1.63,
+   "lost on its own songs": 0.49,
+   "both songs on the list": 47.99
+  },
+  "before May 2026: 4 months old": {
+   "right": 5.59,
+   "lost points": 2.21,
+   "low": 1.84,
+   "high": 2.62,
+   "listeners": 1138,
+   "lost because a song is missing": 1.91,
+   "lost on its own songs": 0.58,
+   "both songs on the list": 46.05
+  },
+  "before May 2026: 5 months old": {
+   "right": 5.41,
+   "lost points": 2.46,
+   "low": 2.07,
+   "high": 2.9,
+   "listeners": 1121,
+   "lost because a song is missing": 2.14,
+   "lost on its own songs": 0.6,
+   "both songs on the list": 44.6
+  },
+  "before May 2026: 6 months old": {
+   "right": 5.22,
+   "lost points": 2.69,
+   "low": 2.3,
+   "high": 3.11,
+   "listeners": 1116,
+   "lost because a song is missing": 2.35,
+   "lost on its own songs": 0.66,
+   "both songs on the list": 43.17
+  },
+  "before May 2026: 7 months old": {
+   "right": 5.11,
+   "lost points": 2.91,
+   "low": 2.51,
+   "high": 3.37,
+   "listeners": 1111,
+   "lost because a song is missing": 2.61,
+   "lost on its own songs": 0.63,
+   "both songs on the list": 41.94
+  },
+  "before May 2026: 8 months old": {
+   "right": 4.91,
+   "lost points": 3.01,
+   "low": 2.59,
+   "high": 3.47,
+   "listeners": 1105,
+   "lost because a song is missing": 2.75,
+   "lost on its own songs": 0.69,
+   "both songs on the list": 40.65
+  },
+  "before May 2026: 9 months old": {
+   "right": 4.78,
+   "lost points": 3.08,
+   "low": 2.69,
+   "high": 3.53,
+   "listeners": 1099,
+   "lost because a song is missing": 2.84,
+   "lost on its own songs": 0.64,
+   "both songs on the list": 39.61
+  },
+  "before May 2026: 10 months old": {
+   "right": 4.7,
+   "lost points": 3.22,
+   "low": 2.78,
+   "high": 3.69,
+   "listeners": 1086,
+   "lost because a song is missing": 3.03,
+   "lost on its own songs": 0.39,
+   "both songs on the list": 38.62
+  },
+  "before May 2026: 11 months old": {
+   "right": 4.58,
+   "lost points": 3.37,
+   "low": 2.92,
+   "high": 3.83,
+   "listeners": 1077,
+   "lost because a song is missing": 3.18,
+   "lost on its own songs": 0.34,
+   "both songs on the list": 37.78
+  },
+  "before May 2026: 12 months old": {
+   "right": 4.48,
+   "lost points": 3.51,
+   "low": 3.08,
+   "high": 3.98,
+   "listeners": 1068,
+   "lost because a song is missing": 3.3,
+   "lost on its own songs": 0.38,
+   "both songs on the list": 36.9
+  },
+  "International May 2026: 0 months old": {
+   "right": 3.41,
+   "lost points": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "listeners": 742,
+   "lost because a song is missing": 0.0,
+   "lost on its own songs": 0.0,
+   "both songs on the list": 29.18
+  },
+  "International May 2026: 1 months old": {
+   "right": 3.16,
+   "lost points": 0.25,
+   "low": 0.09,
+   "high": 0.41,
+   "listeners": 742,
+   "lost because a song is missing": 0.2,
+   "lost on its own songs": 0.35,
+   "both songs on the list": 28.65
+  },
+  "International May 2026: 3 months old": {
+   "right": 3.14,
+   "lost points": 0.27,
+   "low": 0.07,
+   "high": 0.47,
+   "listeners": 742,
+   "lost because a song is missing": 0.24,
+   "lost on its own songs": 0.07,
+   "both songs on the list": 27.66
+  },
+  "International May 2026: 6 months old": {
+   "right": 3.12,
+   "lost points": 0.29,
+   "low": 0.1,
+   "high": 0.51,
+   "listeners": 742,
+   "lost because a song is missing": 0.32,
+   "lost on its own songs": 0.3,
+   "both songs on the list": 26.17
+  },
+  "International May 2026: 12 months old": {
+   "right": 2.96,
+   "lost points": 0.45,
+   "low": 0.21,
+   "high": 0.72,
+   "listeners": 742,
+   "lost because a song is missing": 0.54,
+   "lost on its own songs": 0.08,
+   "both songs on the list": 24.3
+  },
+  "Lost through age alone: 3 months": {
+   "points": 1.81,
+   "low": 1.38,
+   "high": 2.28,
+   "listeners": 1011
+  },
+  "Lost through age alone: 6 months": {
+   "points": 2.53,
+   "low": 1.99,
+   "high": 3.13,
+   "listeners": 1011
+  },
+  "Lost through age alone: 12 months": {
+   "points": 3.38,
+   "low": 2.78,
+   "high": 4.02,
+   "listeners": 1011
+  },
+  "signs for lists of 2025-08 in 2025-09": {
+   "months": 1,
+   "unknown": 2.36,
+   "languages": 1.77
+  },
+  "signs for lists of 2025-08 in 2025-10": {
+   "months": 2,
+   "unknown": 2.59,
+   "languages": 2.55
+  },
+  "signs for lists of 2025-08 in 2025-11": {
+   "months": 3,
+   "unknown": 3.78,
+   "languages": 3.06
+  },
+  "signs for lists of 2025-08 in 2025-12": {
+   "months": 4,
+   "unknown": 6.2,
+   "languages": 2.05
+  },
+  "signs for lists of 2025-08 in 2026-01": {
+   "months": 5,
+   "unknown": 7.46,
+   "languages": 2.61
+  },
+  "signs for lists of 2025-08 in 2026-02": {
+   "months": 6,
+   "unknown": 7.92,
+   "languages": 2.0
+  },
+  "signs for lists of 2025-08 in 2026-03": {
+   "months": 7,
+   "unknown": 10.13,
+   "languages": 2.11
+  },
+  "signs for lists of 2025-08 in 2026-04": {
+   "months": 8,
+   "unknown": 11.3,
+   "languages": 2.34
+  },
+  "signs for lists of 2025-08 in 2026-05": {
+   "months": 9,
+   "unknown": 10.77,
+   "languages": 4.14
+  },
+  "signs for lists of 2025-08 in 2026-06": {
+   "months": 10,
+   "unknown": 9.34,
+   "languages": 2.2
+  },
+  "signs for lists of 2025-08 in 2026-07": {
+   "months": 11,
+   "unknown": 10.22,
+   "languages": 2.75
+  },
+  "signs for lists of 2026-02 in 2026-03": {
+   "months": 1,
+   "unknown": 2.6,
+   "languages": 1.25
+  },
+  "signs for lists of 2026-02 in 2026-04": {
+   "months": 2,
+   "unknown": 3.97,
+   "languages": 1.56
+  },
+  "signs for lists of 2026-02 in 2026-05": {
+   "months": 3,
+   "unknown": 5.31,
+   "languages": 3.66
+  },
+  "signs for lists of 2026-02 in 2026-06": {
+   "months": 4,
+   "unknown": 5.12,
+   "languages": 2.41
+  },
+  "signs for lists of 2026-02 in 2026-07": {
+   "months": 5,
+   "unknown": 5.26,
+   "languages": 3.16
+  },
+  "limits": {
+   "months": 3,
+   "unknown": 4.3,
+   "languages": 8.8
+  },
+  "engines and months 2025 and before": {
+   "old": 108,
+   "still good": 18
+  },
+  "alarm months 2025 and before": {
+   "old found": 94,
+   "old missed": 14,
+   "false alarms": 1
+  },
+  "alarm unknown 2025 and before": {
+   "old found": 75,
+   "old missed": 33,
+   "false alarms": 0
+  },
+  "alarm languages 2025 and before": {
+   "old found": 0,
+   "old missed": 108,
+   "false alarms": 0
+  },
+  "alarm any of the three 2025 and before": {
+   "old found": 95,
+   "old missed": 13,
+   "false alarms": 1
+  },
+  "alarm unknown or languages 2025 and before": {
+   "old found": 75,
+   "old missed": 33,
+   "false alarms": 0
+  },
+  "engines and months 2026": {
+   "old": 81,
+   "still good": 3
+  },
+  "alarm months 2026": {
+   "old found": 70,
+   "old missed": 11,
+   "false alarms": 0
+  },
+  "alarm unknown 2026": {
+   "old found": 67,
+   "old missed": 14,
+   "false alarms": 0
+  },
+  "alarm languages 2026": {
+   "old found": 0,
+   "old missed": 81,
+   "false alarms": 0
+  },
+  "alarm any of the three 2026": {
+   "old found": 70,
+   "old missed": 11,
+   "false alarms": 0
+  },
+  "alarm unknown or languages 2026": {
+   "old found": 67,
+   "old missed": 14,
+   "false alarms": 0
+  },
+  "percent set off by luck in 2026": {
+   "unknown": 0.4,
+   "languages": 0.1
+  }
+ },
+ "known": []
+}
