@@ -1166,7 +1166,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 /* A kind of song was asked for, and not a name: the way to the song finder */
 .other { padding: .75rem var(--pad) var(--pad); border-block: 1px solid var(--line); }
 .other .instead { display: block; margin-top: .6rem; }
-.other .button { border-color: transparent; background: var(--yellow); }
+.other .button.strong { border-color: transparent; background: var(--yellow); }
 /* Nothing found, and where to go instead */
 .none { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; align-items: center; padding: var(--pad); }
 .none > :only-child, .instead { grid-column: 1 / -1; }
@@ -1226,6 +1226,16 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .keep { position: fixed; z-index: 1; inset: auto 0 var(--low); max-height: calc(100dvh - var(--low)); padding: .75rem var(--pad); overflow-y: auto; border-top: 1px solid var(--edge); background: var(--soft); box-shadow: var(--shade); }
 .keep h2 { padding: 0; font-size: 1.4rem; }
 .keep p { margin-block: .3rem .75rem; }
+.keep .short { display: none; }
+@media (max-width: 43.99rem) {
+  .keep { padding-block: .6rem .7rem; }
+  .keep h2 { font-size: 1.2rem; }
+  .keep p { margin-block: .2rem .5rem; font-size: .95rem; line-height: 1.3; }
+  /* The visitor has gone on without an answer: the question leaves as much of the page free as it can */
+  .keep.small .all { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } /* still there for a screen reader */
+  .keep.small .short { display: block; font-size: .85rem; }
+  .keep.small h2 { font-size: 1.05rem; }
+}
 /* Both answers look the same */
 .keep .button { flex: 1 1 0; padding-inline: .5rem; white-space: nowrap; }
 /* The page can still be scrolled to its end, and the keyboard does not lead under the question */

@@ -30,6 +30,11 @@ describe("the history", () => {
     expect(withPast(withPast(withPast(none, [2], gone), [3], gone), [1], gone)).toEqual(all);
     expect(ids(pastOf(withPast(none, [2], gone)))).toEqual([2]);
   });
+  it("one song goes first and then all the others: all of them come back", () => {
+    const gone: Gone = new Map();
+    const none = withoutPast(withoutPast(all, new Set([1]), gone), new Set([1, 2, 3]), gone);
+    expect(withPast(none, [1, 2, 3], gone)).toEqual(all);
+  });
   it("keeps the queue, and what another tab has added meanwhile", () => {
     const queue = { at: 1, songs: [], place: 0, repeat: "off", lists: [] } as never;
     const gone: Gone = new Map();

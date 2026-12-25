@@ -46,6 +46,7 @@ module.exports = async (kit) => {
   const names = async (page) => { await page.waitForFunction(() => document.querySelectorAll(".ten .lines li").length === 10); return ten(page).allInnerTexts(); };
   const kept = (page) => page.evaluate(() => localStorage.getItem("song-next-door"));
 
+  await test(85, "the song finder answers at once, stands in the address, and Back and a shared link find the choice again", async (v) => {
     const { page, base, tap } = v;
     // The list of the decade on this site: a song whose year can't be right is in neither
     await page.goto(`${base}/?best=hi-1990`);

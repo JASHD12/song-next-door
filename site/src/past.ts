@@ -30,7 +30,10 @@ export function withoutPast(mine: Mine, ids: ReadonlySet<number>, gone: Gone): M
   const others = <T extends { id: number }>(songs: T[]) => songs.filter(({ id }) => !ids.has(id));
   const [chosen, looked, last] = [others(lately), others(seen), others(visit?.songs ?? [])];
   if (chosen.length === lately.length && looked.length === seen.length && last.length === (visit?.songs.length ?? 0)) return mine;
-  for (const id of ids) gone.set(id, { lately: lately.find((song) => song.id === id), seen: seen.find((song) => song.id === id), visit });
+  for (const id of ids) {
+    // "Clear history" takes out all, also those that went before, one by one: of these the first note is the right one
+    if ([...lately, ...seen, ...(visit?.songs ?? [])].some((song) => song.id === id)) gone.set(id, { lately: lately.find((song) => song.id === id), seen: seen.find((song) => song.id === id), visit });
+  }
   const now = going && { queue: going.queue, visit: visit && last.length ? { ...visit, songs: last } : null };
   return { ...rest, lately: chosen, ...(looked.length && { seen: looked }), ...(now && (now.queue || now.visit) && { going: now }) };
 }
@@ -43,7 +46,8 @@ export function withPast(mine: Mine, ids: readonly number[], gone: Gone): Mine {
   };
   const [lately, seen] = [back(mine.lately, "lately"), back(mine.seen ?? [], "seen")];
   const { queue = null, visit = null } = mine.going ?? {};
-  const was = ids.map((id) => gone.get(id)?.visit).find((one) => one?.songs.some(({ id }) => ids.includes(id)));
+  // The oldest note of the visit has the most songs
+  const was = ids.map((id) => gone.get(id)?.visit).filter((one) => one?.songs.some(({ id }) => ids.includes(id))).sort((a, b) => (b?.songs.length ?? 0) - (a?.songs.length ?? 0))[0];
   const last = was && again(was.songs, visit?.songs ?? [], ids, numberOf).slice(-was.songs.length);
   return { ...mine, lately, ...(seen.length && { seen }), ...(last && { going: { queue, visit: { ...(visit ?? was), songs: last } } }) };
 }
