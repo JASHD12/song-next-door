@@ -132,7 +132,8 @@ def test_the_source_numbers_are_kept_but_never_sent(tmp_path):
     first = lb.open_facts(BODY, [CLEAN[1] | {"mbids": list("abcdefg"), "foreign": True}], None)[0]
     assert first["mbids"] == list("abcde") and first["foreign"]
     bare = {k: v for k, v in first.items() if k not in ("mbids", "foreign")}
-    assert lb.as_line(first) == lb.as_line(bare) and lb.about(SMALL, first, TAGS) == lb.about(SMALL, bare, TAGS)
+    assert lb.as_line(first) == lb.as_line(bare)
+    assert lb.about(SMALL, first | {"foreign": False}, TAGS) == lb.about(SMALL, bare, TAGS)
 
 
 def test_a_year_far_from_the_site_is_left_out(tmp_path):
@@ -315,6 +316,20 @@ def test_all_songs_are_asked_once_and_a_second_run_goes_on(tmp_path):
     again = Server()
     lb.ask_all([SMALL], songs(95), TAGS, tmp_path, purse, again, quiet, quiet)
     assert not again.bodies
+
+
+def test_foreign_songs_are_asked_about_on_their_own_and_the_question_fits_them(tmp_path):
+    some = songs(25)
+    for s in some[::2]:
+        s["foreign"] = True
+    server = Server()
+    got = lb.ask(SMALL, some, TAGS, tmp_path, lb.Purse(tmp_path / "spent.jsonl"), server, quiet, quiet)
+    assert len(got) == 25
+    for body in server.bodies:
+        abroad = "songs from all over the world" in body["messages"][0]["content"]
+        assert abroad != ("songs from India and Pakistan" in body["messages"][0]["content"])
+        titles = {t["title"] for t in json.loads(body["messages"][1]["content"]).values()}
+        assert all(bool(s.get("foreign")) == abroad for s in some if s["title"] in titles)
 
 
 def test_a_tag_named_twice_counts_once_and_saves_the_other_nine(tmp_path):
