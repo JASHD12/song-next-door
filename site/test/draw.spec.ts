@@ -13,6 +13,14 @@ const NEXT = new Map<number, Next[]>([[ROW.first, [[ROW.otherSinger, 900, 0], [R
 const ready = (html: string) => JSON.parse(/<script type="application\/json" id="ready">(.*?)<\/script>/s.exec(html)![1]!) as Ready;
 const says = (html: string, name: string) => new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`).exec(html)?.[1];
 
+it("the start page says why, with the measured numbers", async () => {
+  const { site } = JSON.parse(readFileSync(new URL("../../docs/results.json", import.meta.url), "utf8"));
+  const html = drawStart(shell, await openLibrary(structuredClone(FILE), NEXT)).replace(/<[^>]+>/g, "");
+  const oneIn = (name: string) => Math.round(100 / site[name].right);
+  expect(html).toContain(`among our five in about 1 of ${oneIn("Song Next Door")} cases`);
+  expect(html).toContain(`by the same singer: 1 of ${oneIn("same singer")}.`);
+});
+
 describe("the page of a song", async () => {
   const lib = await openLibrary(structuredClone(FILE), NEXT);
   const { address, html } = drawSong(shell, lib, ROW.first, "https://x.test");

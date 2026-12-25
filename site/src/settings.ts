@@ -1,6 +1,8 @@
 // The only place for the name, the one-line description, the switches and the owner's choices.
 export const NAME = "Song Next Door";
 export const LINE = "Pick a song you love. Get the next one.";
+/** What the site is for, below that line on the start page */
+export const PITCH = "Stuck on the same playlist? We find songs that fit, tell you why, and your own music app plays them.";
 /** Off: no call to Apple, no clip, no cover, no badge. The site must stay useful. Try it with VITE_CLIPS=off npm run build */
 export const CLIPS = import.meta.env.VITE_CLIPS !== "off";
 /**
