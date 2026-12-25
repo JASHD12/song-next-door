@@ -21,7 +21,7 @@ type List = Extract<View, { at: "list" }>;
 const HIGH = 0.5;
 
 export function SongList({ page, list }: { page: Page; list: List }) {
-  useOnRoot("names"); // the bar with its name
+  useOnRoot("bar"); // the bar with its name
   const { title, songs, all, order, about, near, rows, seed } = list;
   // Worked out once: the address may change before this page does.
   const { colour, year, id, form, says } = useMemo(() => faceOf(page.lib, asked(location), list), [rows]);

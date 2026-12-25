@@ -46,7 +46,7 @@ function Wait({ page }: { page: Page }) {
   const from = useRef(document.activeElement as HTMLElement | null);
   const first = useRef<HTMLButtonElement>(null);
   const failed = says === FAILED;
-  useOnRoot("waits", says !== "");
+  useOnRoot("wait", says !== "");
   const ask = (tapped: boolean) => {
     say("");
     const slow = setTimeout(() => say((now) => now || SLOW), SHORT);
