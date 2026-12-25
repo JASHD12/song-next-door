@@ -23,6 +23,9 @@ export const langOf = (text: string): string | undefined => (/^[\0-\u024f]*$/.te
 /** The first letter that can be read, as a large one */
 export const letterOf = (text: string): string => [...text.normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "")][0]?.toUpperCase() ?? "♪";
 
+/** The class of a name under a round tile. One long word gets narrow letters, or its last ones would stand alone on the next line */
+export const nameClass = (name: string): string => (/[^\s-]{11}/.test(name) ? "name long" : "name");
+
 interface Props {
   /** 0 to 5, as in wall.ts */
   colour: number;

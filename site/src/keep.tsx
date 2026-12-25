@@ -16,19 +16,21 @@ export function Keep({ own }: { own: Own }) {
 
   // It does not take the reading position away from what was tapped. But it stands at the end of the page, and with the keyboard that is far.
   // So the first Tab leads to it, and the last one from there on goes on where the visitor was.
+  // Only that once. Whoever comes to it later, at the end of the page, leaves it as every other part: Tab must lead out of the page too.
   useLayoutEffect(() => {
     from.current = document.activeElement;
-    let been = false;
+    let been = false, led = false;
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Tab" || document.querySelector("dialog[open]")) return;
       const { activeElement: at, body } = document;
       const buttons = [...(box.current?.querySelectorAll("button") ?? [])];
       if (!box.current?.contains(at)) {
         if (been || e.shiftKey) return;
-        [from.current, been] = [at, true];
+        [from.current, been, led] = [at, true, true];
         buttons[0]?.focus();
         e.preventDefault();
-      } else if (at === (e.shiftKey ? buttons[0] : buttons.at(-1)) && from.current?.isConnected && from.current !== body) {
+      } else if (led && at === (e.shiftKey ? buttons[0] : buttons.at(-1)) && from.current?.isConnected && from.current !== body) {
+        led = false;
         (from.current as HTMLElement).focus();
         if (e.shiftKey) e.preventDefault(); // otherwise the browser itself goes one further from there
       }
