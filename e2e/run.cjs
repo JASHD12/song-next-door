@@ -209,7 +209,8 @@ const covered = (page, songs = 6) => page.waitForFunction((n) => {
 const full = (part) => part.getByRole("button", { name: /^(Full song|Open in app)$/ });
 const otherApps = full; // on a site without full songs
 const panel = (page) => page.getByRole("dialog");
-const links = (page) => panel(page).locator("a").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
+// All links of the panel but the two to pages of our own, "Mix with another song" and "Way to another song": test 83 looks at those
+const links = (page) => panel(page).locator("a:not(.on > a)").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
 /** The addresses of section 7.6 */
 const searches = ({ name, singer }) => {
   const text = encodeURIComponent(`${name} ${singer}`);
