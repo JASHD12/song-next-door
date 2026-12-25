@@ -57,6 +57,17 @@ export function memory(): D1Database {
   return { prepare: (sql: string) => statement(sql) } as unknown as D1Database;
 }
 
+const asRequest = (call: Call, signal: AbortSignal) => {
+  const body = JSON.stringify(call);
+  return { method: "POST", body, signal, headers: { "content-type": "application/json", "content-length": String(Buffer.byteLength(body)) } };
+};
+/** Our own server's code without a network, with these models behind it */
+export function server(ai: Ai, texts: string[], more: Partial<Env> = {}): (call: Call, signal: AbortSignal) => Promise<Response> {
+  const yes = { limit: async () => ({ success: true }) }, packed = pack(texts);
+  const env = { AI: ai, DB: memory(), PER_TAB: yes, PER_ADDRESS: yes, ASK: "on", ASSETS: { fetch: async () => new Response(packed) }, ...more } as unknown as Env;
+  return (call, signal) => answerWish(new Request("https://x.test/api/ask", asRequest(call, signal)) as unknown as Parameters<typeof answerWish>[0], env) as unknown as Promise<Response>;
+}
+
 /** One line of the answer file: top of engine/evals/score.py */
 export function lineOf(n: number, all: Happening[], label: (row: number) => string) {
   const songs = (all.findLast((h) => h.is === "songs") as { songs: Shown[] } | undefined)?.songs ?? [];
@@ -78,13 +89,9 @@ async function main(): Promise<void> {
   const recorded = Object.assign({}, ...readFileSync(path.join(root, "tools/ask/recorded.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l))) as Record<string, object>;
   const byText = new Map(wishes.map((w) => [w.text.replace(/[<>{}]+/g, " ").replace(/\s+/g, " ").trim(), recorded[w.n]]));
   const ai = standIn({ plan: ({ data: d }) => ({ kind: "songs", speech: "en", ...(byText.get(d["wish"] as string) ?? { kind: "unclear" }) }) });
-  const yes = { limit: async () => ({ success: true }) }, packed = pack(texts);
   // The stand-in's vector means nothing, so the search by meaning gets none from it
-  const env = { AI: ai, DB: memory(), PER_TAB: yes, PER_ADDRESS: yes, ASK: "on", ASK_AGENTS: o.agents, ASK_MODEL: o.model, ASSETS: { fetch: async () => new Response(packed) } } as unknown as Env;
-  const send = (call: Call, signal: AbortSignal): Promise<Response> => {
-    const body = JSON.stringify(call), init = { method: "POST", body, signal, headers: { "content-type": "application/json", "content-length": String(Buffer.byteLength(body)) } };
-    return o.at ? fetch(`${o.at}/api/ask`, init) : answerWish(new Request("https://x.test/api/ask", init) as unknown as Parameters<typeof answerWish>[0], env) as unknown as Promise<Response>;
-  };
+  const local = server(ai, texts, { ASK_AGENTS: o.agents, ASK_MODEL: o.model });
+  const send = (call: Call, signal: AbortSignal) => (o.at ? fetch(`${o.at}/api/ask`, asRequest(call, signal)) : local(call, signal));
   const label = (row: number) => lib.shop.song(row).title;
   const out = [JSON.stringify({ system: o.name ?? (o.at ? `server, ${o.agents}, ${o.model}` : `stand-in with plans by hand, ${o.agents}, ${[...searches].join("+")}`), data: VERSION })];
   for (const w of wishes) {

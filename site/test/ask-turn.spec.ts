@@ -56,10 +56,10 @@ describe("a turn", () => {
   it("where facts decide the songs are there before the second request", async () => {
     let seen = 0;
     const all: Happening[] = [];
-    const send = async (c: Call) => { if (c.step === "choose") seen = all.filter((h) => h.is === "songs").length; return reply(c.step === "plan" ? [planLine({ singers: ["KK"] })] : [{ is: "say", text: "Here is {who}." }]); };
+    const send = async (c: Call) => { if (c.step === "choose") seen = all.filter((h) => h.is === "songs").length; return reply(c.step === "plan" ? [planLine({ singers: ["KK"] })] : [{ is: "say", text: "Songs by {who}." }]); };
     for await (const h of turn({ wish: "kk songs" }, { tools, send, sid: "s" })) all.push(h);
     expect(seen).toBe(1);
-    expect(all.find((h) => h.is === "sentence")).toMatchObject({ text: "Here is KK.", ai: true });
+    expect(all.find((h) => h.is === "sentence")).toMatchObject({ text: "Songs by KK.", ai: true });
   });
 
   it("an unclear wish gets a question first; a tap asks no model for a plan", async () => {

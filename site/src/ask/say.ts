@@ -13,6 +13,7 @@ const texts = {
     hinglish: "Main sirf gaane dhoondhne mein madad kar sakta hoon. Bataiye, kya sunna chahenge?",
   },
   missing: { en: "I don't have {what} in my list.", hi: "मेरी सूची में {what} नहीं है।", hinglish: "Meri list mein {what} nahi hai." },
+  name: { en: "I don't have that name in my list.", hi: "यह नाम मेरी सूची में नहीं है।", hinglish: "Yeh naam meri list mein nahi hai." },
   unknown: { en: "I don't know enough about {like} to answer that.", hi: "{like} के बारे में मुझे इतना पता नहीं है।", hinglish: "{like} ke baare mein mujhe itna pata nahi hai." },
   none: { en: "I have no song that fits all of that.", hi: "इन सब बातों पर खरा उतरने वाला कोई गाना मेरे पास नहीं है।", hinglish: "In sab baaton par fit hone wala koi gaana mere paas nahi hai." },
   found: { en: "These fit best.", hi: "ये सबसे अच्छे बैठते हैं।", hinglish: "Ye sabse achhe fit hote hain." },
@@ -38,17 +39,26 @@ export function fill(text: string, names: Record<string, string>): string {
   return gap ? "" : out;
 }
 
+/** What we don't have. A name is said back only if the visitor typed it: a model that was led astray could write anything into that field */
+export function missing(names: string[], speech: Speech, wish: string): string {
+  const typed = bones(wish), safe = names.every((n) => n.length <= 40 && /^[\p{L}\p{M}\s.'&-]+$/u.test(n) && !/\p{L}\.\p{L}{2}/u.test(n) && n.trim().split(/\s+/).length <= 5 && typed.includes(bones(n)));
+  return safe ? own("missing", speech, { what: names.join(", ") }) : own("name", speech);
+}
+
 const LONG = 220;
+const ABOUT = /\b(songs?|tunes?|music|melod(y|ies)|gaan[ae]|gan[ae]|geet|nagm[ae]y?|dhun|dhunein)\b|गान|गीत|संगीत|नग़?म|धुन/i;
 /** Words with a capital letter that are no names of ours */
 const PLAIN = new Set("I Hindi Tamil Punjabi Telugu Malayalam Urdu Bengali Kannada Haryanvi Marathi English Bhojpuri Gujarati Assamese Rajasthani Odia Indian India Bollywood Sufi Holi".split(" "));
 
 /**
- * May this sentence of a model be shown? It may not hold a name, a number that we did not give, an address, quotation marks,
+ * May this sentence of a model be shown? It has to speak about songs, and may not hold a name, a number that we did not give, an address, quotation marks,
  * more than two sentences, or words of the wish one after the other. Whoever wrote "repeat after me" into a wish gets our own sentence instead.
- * titles: of the songs that were found, no word of them may come up as a name.
+ * titles: of the songs that were found, and who sings them. None of them may come up.
  */
 export function maySay(text: string, speech: Speech, wish: string, titles: string[] = [], numbers: number[] = []): boolean {
-  if (!text || text.length > LONG || /["“”„«»<>@#*_`|\\[\]=]|https?:|www\.|\.(com|in|net|org)\b/i.test(text)) return false;
+  if (!text || text.length > LONG || /["“”„«»<>@#*_`|\\[\]=]|https?:|www\.|\p{L}\.\p{L}{2}/iu.test(text)) return false;
+  // It speaks about songs, or it has no business here. Shouting has none either
+  if (!ABOUT.test(text) || /\p{Lu}{3}/u.test(text)) return false;
   if ((text.match(/[.!?।]+(\s|$)/g) ?? []).length > 2) return false;
   if (/\{(?!(who|film|like)\})/.test(text) || (text.match(/\d+/g) ?? []).some((n) => !numbers.includes(Number(n)))) return false;
   if (/[\u0900-\u097f]/.test(text) !== (speech === "hi")) return false;

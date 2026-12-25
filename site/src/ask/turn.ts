@@ -3,7 +3,7 @@
 import { shown, type Shown } from "./check.ts";
 import { vectorOf } from "./meaning.ts";
 import { type Choice, type Question, question, tapped } from "./question.ts";
-import { fill, maySay, own } from "./say.ts";
+import { fill, maySay, missing, own } from "./say.ts";
 import { type Call, EMPTY, type Line, linesOf, MOST_MS, MOST_SONGS, NOTICE, type Plan, type Trouble } from "./shapes.ts";
 import type { Tools } from "./tools.ts";
 
@@ -111,7 +111,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   const want = tools.understand(plan, talk.near);
   const title = (row: number) => (row < 0 ? "" : shop.song(row).title);
   if (want.missing.length) {
-    yield sorry("missing", own("missing", speech, { what: want.missing.join(", ") }));
+    yield sorry("missing", missing(want.missing, speech, talk.wish));
     yield end();
     return;
   }
@@ -167,7 +167,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
 
   const one = <T>(all: T[] | undefined): T | undefined => (all?.length === 1 ? all[0] : undefined);
   const singer = songs[0]?.reasons.find((r) => r.is === "singers")?.of, film = want.films && one([...want.films]);
-  const text = maySay(said, speech, talk.wish, songs.map((s) => title(s.row)), [songs.length, plan.from, plan.to].filter(Boolean))
+  const text = maySay(said, speech, talk.wish, songs.flatMap((s) => [title(s.row), ...shop.song(s.row).singers.map((k) => places.singers[k] ?? "")]), [songs.length, plan.from, plan.to].filter(Boolean))
     ? fill(said, { who: typeof singer === "string" ? singer : "", film: typeof film === "number" ? (places.films[film] ?? "") : "", like: title(want.like) }) : "";
   const note = songs.some((s) => s.unsure.some((o) => o !== "mood")) ? ` ${own("open", speech)}` : songs.some((s) => s.unsure.includes("mood")) ? ` ${own("moods", speech)}` : "";
   yield { is: "sentence", text: (text || own(songs.length < 3 ? "few" : "found", speech)) + note, ai: text !== "" };

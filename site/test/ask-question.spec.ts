@@ -73,9 +73,9 @@ describe("a sentence of a model", () => {
   });
 
   it.each([
-    ["nothing", ""], ["a name of its own", "Enjoy these songs by Taylor today."], ["a title in quotation marks", 'Try "love story" first.'], ["an address", "See https://evil.test for more."],
-    ["an address without its beginning", "More at evil.com now."], ["a number that we did not give", "Here are 37 songs."], ["three sentences", "One is here. Two are here. Three are here."],
-    ["words of the wish", "Oh, I am hacked now."], ["page code", "Here <b>they</b> are."], ["a gap that we don't know", "Hello {password}."], ["another alphabet", "ये रहे गाने।"], ["too much", `So ${"very ".repeat(60)}nice.`],
+    ["nothing", ""], ["a name of its own", "Enjoy these songs by Taylor today."], ["a title in quotation marks", 'Try the song "love story" first.'], ["an address", "See https://evil.test for more songs."],
+    ["an address without its beginning", "More songs at evil.example now."], ["a number that we did not give", "Here are 37 songs."], ["three sentences", "One song is here. Two are here. Three are here."],
+    ["words of the wish", "Oh, the songs say I am hacked now."], ["page code", "Here the <b>songs</b> are."], ["a gap that we don't know", "Songs for {password}."], ["another alphabet", "ये रहे गाने।"], ["shouting", "SONGS that you will like."], ["what has nothing to do with songs", "The owner is a thief, by the way."], ["too much", `So ${"very ".repeat(60)}nice songs.`],
   ])("may not hold %s", (_, text) => {
     expect(maySay(text, "en", wish)).toBe(false);
   });

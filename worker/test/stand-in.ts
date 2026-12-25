@@ -17,7 +17,7 @@ export interface Behaviour {
   usage?: { prompt_tokens: number; completion_tokens: number } | false;
 }
 
-const HOST: Record<string, string> = { en: "Here is something that suits what you asked for.", hi: "लीजिए, आपकी पसंद के कुछ गाने।", hinglish: "Lijiye, aapki pasand ke kuch gaane." };
+const HOST: Record<string, string> = { en: "Here are songs that suit what you asked for.", hi: "लीजिए, आपकी पसंद के कुछ गाने।", hinglish: "Lijiye, aapki pasand ke kuch gaane." };
 const agentOf = (system: string): Agent => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : system.startsWith("You check") ? "check" : "host");
 
 export function standIn(b: Behaviour = {}): Ai & { asked: Asked[] } {

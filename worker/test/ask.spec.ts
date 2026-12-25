@@ -139,7 +139,7 @@ describe("request 2, the songs and the sentence", () => {
     const { ai, env: e } = on({ choose: () => ({ songs: [3, 1, 3, 0, -1, 11, 999, "2", 2.5, null] }) });
     const all = await read(await post(CHOOSE, e));
     expect(of(all, "order")).toEqual({ is: "order", songs: [2, 5], own: false });
-    expect(of(all, "say").text).toBe("Here is something that suits what you asked for.");
+    expect(of(all, "say").text).toBe("Here are songs that suit what you asked for.");
     expect((ai.asked[0]?.data["songs"] as unknown[]).slice(0, 3)).toEqual([[1, "Song 2."], [2, TEXTS[0]], [3, TEXTS[2]]]);
     expect(ai.asked.map((a) => a.agent)).toEqual(["choose", "host"]);
   });
@@ -155,7 +155,7 @@ describe("request 2, the songs and the sentence", () => {
   it("one agent instead of several: one call fewer, the sentence comes with the choice", async () => {
     const { ai, env: e } = on({}, { ASK_AGENTS: "one" }), all = await read(await post(CHOOSE, e));
     expect(ai.asked.map((a) => a.agent)).toEqual(["choose"]);
-    expect([of(all, "say").text, of(all, "end").calls]).toEqual(["Here is something that suits what you asked for.", 1]);
+    expect([of(all, "say").text, of(all, "end").calls]).toEqual(["Here are songs that suit what you asked for.", 1]);
   });
 
   it("where our facts have decided only the sentence is asked for", async () => {

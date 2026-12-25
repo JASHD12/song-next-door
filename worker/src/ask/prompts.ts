@@ -56,7 +56,7 @@ const GRAPH = "steps: leave it out.";
 const LIST = { type: "array", items: { type: "integer" }, maxItems: 8 };
 const SEARCHER = `You choose songs that fit a listener's wish. The user message is JSON: "wish", what we "understood", and "songs", each with a number and what we know about it. Answer {"songs": [numbers]} with the eight best, the best first, and nothing else. Use only numbers from the list. Facts that are missing are not known, they are not a no. Prefer songs whose facts fit, then what you know about how the song sounds.
 ${DATA}`;
-const HOST_RULES = `One sentence, at most two, warm and plain, at most 25 words. In the speech that "speech" names: "en" English, "hi" Hindi in Devanagari, "hinglish" Hindi in Latin letters. Never write the name of a song, film or person, no numbers, no quotation marks, no links, no question. Where a name belongs you may write {who} for the singer, {film} for the film or {like} for the song it started from, but only if the message says that it is there.`;
+const HOST_RULES = `One sentence, at most two, warm and plain, at most 25 words, with the word songs (गाने, gaane) in it. In the speech that "speech" names: "en" English, "hi" Hindi in Devanagari, "hinglish" Hindi in Latin letters. Never write the name of a song, film or person, no numbers, no quotation marks, no links, no question. Where a name belongs you may write {who} for the singer, {film} for the film or {like} for the song it started from, but only if the message says that it is there.`;
 
 export const choosing = (wish: string, plan: Plan, songs: [number, string][], alone: boolean, think: boolean): Question => ({
   system: alone ? `${SEARCHER}\nAdd "say" to the object, a word to the listener about these songs. ${HOST_RULES}` : SEARCHER,
