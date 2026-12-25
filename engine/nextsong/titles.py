@@ -96,9 +96,14 @@ def _teams(names: list[str]) -> list[str]:
     return out
 
 
+LISTED = "\x1f"  # stands before each name of a credit that is a list already: "Earth, Wind & Fire" is one name
+
+
 @lru_cache(maxsize=1 << 20)
 def singers(credit: str) -> tuple[str, ...]:
     """'Pritam, Arijit Singh & Amitabh Bhattacharya' -> three names, in order."""
+    if credit.startswith(LISTED):
+        return tuple(dict.fromkeys(plain(name) for name in credit.split(LISTED) if plain(name)))
     text = re.sub(r"[()\[\]]", ",", plain(credit))
     names = []
     for name in _SPLIT.split(text):

@@ -1,4 +1,11 @@
 {
+ "international": {
+  "plays": 15856671,
+  "right": 13.88,
+  "low": 12.84,
+  "high": 14.99,
+  "same_artist": 10.56
+ },
  "data": {
   "songs": 217546,
   "plays": 6617510,

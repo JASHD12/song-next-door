@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import display
 from . import language as lang
-from .rank import FILM, GUESS, SINGER, Factors, Shop, Song, base_title
+from .rank import FILM, GUESS, SINGER, WORLD, Factors, Shop, Song, base_title
 from .regional import FULL, NOT_THESE
 from .site import SHELVES, Site
 
@@ -33,8 +33,9 @@ def reason(a: Song, b: Song, said: int) -> int:
     return said
 
 
-def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str, dict[str, str]], clues: Factors, full: int = FULL) -> int:
-    """Changes body and shelves. made and shop: the site made from the newest data. Returns how many songs came in."""
+def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str, dict[str, str]], clues: Factors, full: int = FULL, foreign: bool = False) -> int:
+    """Changes body and shelves. made and shop: the site made from the newest data. Returns how many songs came in.
+    foreign: add the foreign songs of world.py and no others."""
     rows = [Song(r[0], r[1], r[2], tuple(r[3]), r[4], r[5], bool(r[6])) for r in body["songs"]]
     row_of = {s.id: i for i, s in enumerate(rows)}
     films, singers = body["films"], body["singers"]
@@ -64,7 +65,7 @@ def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str,
     before = len(rows)
     new = []
     for r, s in enumerate(shop.songs):  # best known first within each language
-        if r in place or s.language in NOT_THESE or count[s.language] >= full:
+        if r in place or (s.language != WORLD if foreign else s.language in NOT_THESE or count[s.language] >= full):
             continue
         count[s.language] += 1
         for k in s.singers:
@@ -88,7 +89,7 @@ def add(body: dict, shelves: Shelves, made: Site, shop: Shop, written: dict[str,
                 found.append([place[b], points, reason(rows[a], rows[place[b]], said)])
         shelves[rows[a].id % SHELVES][str(rows[a].id)] = found
     body["songs"] += [[s.id, s.title, s.film, list(s.singers), s.year, s.language, int(s.explicit)] for s in rows[before:]]
-    used = [code for code, _ in count.most_common() if code]
+    used = [code for code, _ in count.most_common() if code and code != WORLD] + [WORLD] * (count[WORLD] > 0)  # the page shows them in this order
     body["languages"] = {code: lang.NAMES[code] for code in dict.fromkeys([*used, *lang.CODES])}
     body["clues"] = vars(clues)
     return len(rows) - before

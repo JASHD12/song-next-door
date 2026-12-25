@@ -1,5 +1,5 @@
 from nextsong.incoming import Incoming, Places, add_all
-from nextsong.rank import Shop, Song
+from nextsong.rank import WORLD, Shop, Song
 
 
 def places():
@@ -35,3 +35,15 @@ def test_only_songs_the_site_does_not_have_are_added():
     rows.append(Incoming(8, "Old", "Somebody Else", "", 2026, "Tamil", False))  # same title, other song
     assert add_all(shop, places(), rows) == [1, 2]
     assert shop.songs[1].language == "" and shop.songs[1].explicit and [r for r, _, _ in shop.next[1]] == [0]
+
+
+def test_a_chart_song_is_foreign_if_we_know_its_singers_from_foreign_songs_only():
+    shop = Shop([Song(5, "a", -1, (0,), 2013, "hi"), Song(6, "b", -1, (1,), 2013, WORLD)], {0: [], 1: []})
+    p = Places([], ["Arijit Singh", "Shakira"], set())
+    rows = [
+        Incoming(n, f"t{n}", who, "", 2026, genre, False)
+        for n, who, genre in [(7, "Shakira & New", "Pop"), (8, "Shakira & Arijit Singh", "Pop"), (9, "New", "Pop"), (10, "Shakira", "Tamil")]
+    ]
+    add_all(shop, p, rows)
+    assert [s.language for s in shop.songs[2:]] == [WORLD, "", "", "ta"]
+    assert [r for r, _, _ in shop.next[2]] == [1] and 1 not in [r for r, _, _ in shop.next[3]]

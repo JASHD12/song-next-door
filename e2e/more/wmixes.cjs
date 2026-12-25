@@ -43,7 +43,7 @@ module.exports = async (kit) => {
     // Our server only hands out files. No address names a liked song, and nothing is written.
     assert.deepEqual(sent.filter(({ how, body }) => how !== "GET" || body), []);
     const ids = ten().map((row) => String(kit.songAt(row).id));
-    assert.deepEqual(sent.filter(({ url }) => ids.some((id) => url.includes(id)) || !/^\/(\?my=mix-\d$|assets\/|fonts\/|data\/|asked\.js$|api\/new$|[\w-]+\.(svg|png|ico|webmanifest)$)/.test(url)).map(({ url }) => url), []);
+    assert.deepEqual(sent.filter(({ url }) => ids.some((id) => url.includes(id)) || !/^\/(\?my=mix-\d$|assets\/|fonts\/|data\/|api\/new$|asked\.js$|[\w-]+\.(svg|png|ico|webmanifest)$)/.test(url)).map(({ url }) => url), []);
     assert.equal(await page.evaluate(() => Object.keys(localStorage).join()), "song-next-door");
   }, { sites: BOTH, sizes: [SIZES[0]] });
 

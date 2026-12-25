@@ -54,14 +54,17 @@ class Site:
 
     engine and count come from the plays the site may learn from; facts need an Apple number to be shown.
     full: a regional language with fewer songs than this also gets its less known songs, after all others.
+    world: the foreign songs to show, behind all others, best known first.
     """
 
-    def __init__(self, engine: Engine, facts: list[dict], language: np.ndarray, count: sparse.csr_array, most: int = 8000, least: int = 10, full: int = 0):
+    def __init__(
+        self, engine: Engine, facts: list[dict], language: np.ndarray, count: sparse.csr_array, most: int = 8000, least: int = 10, full: int = 0, world: list[int] | None = None
+    ):
         self.engine, self.language = engine, language
-        known = [i for i, f in enumerate(facts) if "apple" in f and engine.reach[i] >= min(least, LEAST if full else least)]
+        known = [i for i, f in enumerate(facts) if "apple" in f and not f.get("foreign") and engine.reach[i] >= min(least, LEAST if full else least)]
         known.sort(key=lambda i: (-engine.pop[i], i))
         best = [i for i in known if engine.reach[i] >= least][:most]
-        self.at = np.array([*best, *more_songs(known, set(best), language, full)])
+        self.at = np.array([*best, *more_songs(known, set(best), language, full), *(world or [])])
         crew = roles()
         names = [[n for n in facts[i]["singers"] if crew.get(n) != "words"][:5] or facts[i]["singers"][:1] for i in self.at]
         self.singers = [n for n, _ in Counter(n for some in names for n in some).most_common()]

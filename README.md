@@ -1,6 +1,6 @@
 # Song Next Door
 
-**Pick a song you love. Get the next one.** A free website for people who like Indian songs. Choose a song, see one that people often play next and four more, each with its reason. Hear a short clip, then open the full song in the app you already use. No login, no adverts.
+**Pick a song you love. Get the next one.** A free website for people who like Indian songs, with the international ones that they play too. Choose a song, see one that people often play next and four more, each with its reason. Hear a short clip, then open the full song in the app you already use. No login, no adverts.
 
 **Where it stands:** website and phone app are built and tested on a computer, with a pretend Apple and a pretend YouTube. The app has also run in two Android emulators. Neither is online or in a store yet, and nobody has tried them on a real phone.
 
@@ -29,13 +29,13 @@ Every day, on Cloudflare
 Apple's charts for India → new songs → added to search and picks
 ```
 
-- **Engine** (`engine/`): two songs are close when many different people play them within five songs of each other. For songs with few listeners, the same film, singers and language help. It learned from 6.6 million plays by 2,382 members of [ListenBrainz](https://listenbrainz.org).
-- **Page** (`site/`): Preact and TypeScript. The build draws a page for each of the 12,634 songs, so that a shared link shows its title and next songs, and something is there before the script. Search forgives spelling and reads Hindi letters. Search and ranking run in the browser and give the same answers as the engine on 1,112 fixed examples (`check/`).
+- **Engine** (`engine/`): two songs are close when many different people play them within five songs of each other. For songs with few listeners, the same film, singers and language help. It learned from 6.6 million plays of Indian songs and 15.9 million of international ones, by 2,382 members of [ListenBrainz](https://listenbrainz.org).
+- **Page** (`site/`): Preact and TypeScript. The build draws a page for each of the 14,634 songs, so that a shared link shows its title and next songs, and something is there before the script. Search forgives spelling and reads Hindi letters. Search and ranking run in the browser and give the same answers as the engine on 1,110 fixed examples (`check/`).
 - **Server** (`worker/`): one small Cloudflare Worker with a database. It stores taps on the five cards, such as Like and Skip, without knowing who sent them, and reads the chart once a day. Without it, search and picks still work.
 
 ## Does it work?
 
-The engine learned from other people's listening. Then it guessed the next song of 262 people it had never seen, five guesses each time, on the 12,000 best-known songs of the site.
+The engine learned from other people's listening. Then it guessed the next song of 262 people it had never seen, five guesses each time, on the 12,000 best-known Indian songs of the site.
 
 | Five picks from | The song really played next was among them | 95% range |
 |---|---|---|

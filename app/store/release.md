@@ -128,7 +128,7 @@ The numbers come from our own files and not from Expo, because `app/eas.json` sa
 
    <!-- at most 500 characters -->
    ```
-   The first version. Pick an Indian song you love and see five to play next, each with its reason. Like, skip, make playlists. Please try it with songs you know well, in every language you listen to, and also without a connection. Tell us what is wrong, slow or hard to find.
+   The first version. Pick a song you love, Indian or international, and see five to play next, each with its reason. Like, skip, make playlists. Please try it with songs you know well, in every language you listen to, and also without a connection. Tell us what is wrong, slow or hard to find.
    ```
 
 5. **Next**, **Save**. Then **Publishing overview**, **Send for review**. Without this last click nothing happens.
@@ -158,7 +158,7 @@ On the **Dashboard**: **Apply for production** [1]. Google asks three groups of 
 | How easy was it to find testers? | The truth. |
 | Did they use all of it, and as real listeners would? | From your list: how many searched, liked, made playlists, used it without a connection. |
 | What did they say, and how did you collect it? | Three to five points from your list, and by which way they came. |
-| Who is the app for? | People in India who like Indian film and pop songs and want to know what to play next. |
+| Who is the app for? | People in India who like Indian film and pop songs, and international ones, and want to know what to play next. |
 | What is it good for? | Five next songs for every song, each with its reason, without an account. It also works without a connection. |
 | How many people will install it in the first year? | Your honest guess. A small number is fine. |
 | What did you change because of the test? | From your list. |
@@ -175,7 +175,7 @@ If Google says no, it writes why: mostly too few people or too little use. Go on
 
    <!-- at most 500 characters -->
    ```
-   The first version. Pick an Indian song you love and see five to play next, each with its reason. Like songs, make playlists, and use it without a connection too.
+   The first version. Pick a song you love, Indian or international, and see five to play next, each with its reason. Like songs, make playlists, and use it without a connection too.
    ```
 
 3. **Next**, **Save**, then **Publishing overview**, **Send for review**.
