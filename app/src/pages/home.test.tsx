@@ -118,6 +118,14 @@ it("only the chosen languages, the first choice first, and at once when they cha
   expect(screen.getByRole("button", { name: HOME.allOf("Tamil") })).toBeTruthy();
 });
 
+it("a song that came with the chart of a language does not stand under Apple's India chart", async () => {
+  const app = await pretendApp();
+  await home(app);
+  await act(() => { addChart(lib(app), [CHART_SONG], "hi"); app.songs.tell(); });
+  await whole();
+  expect(screen.queryByText(HOME.chart)).toBeNull();
+});
+
 it("new songs of the chart come late and stand last, only in the languages of Home", async () => {
   const app = await pretendApp();
   await home(app);

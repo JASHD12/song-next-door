@@ -41,6 +41,10 @@ it("the website's addresses lead to pages of the app", () => {
   expect(browser).not.toHaveBeenCalled();
 });
 
+it("a song from the chart of a language brings the name of that chart along", () => {
+  expect([songLink(1999999998, "kn"), "/?song=1999999998&chart=nonsense", "/?song=5&chart=india"].map((address) => to(SITE + address))).toEqual(["/song/1999999998?chart=kn", "/song/1999999998", "/song/5"]);
+});
+
 it("a list means the same in the app as on the website, whatever its name is", () => {
   for (const name of FILMS) {
     for (const address of [singerList(name), filmList(name, 1001)]) {

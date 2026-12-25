@@ -29,6 +29,8 @@ class PretendSite {
   readonly answers = new Map<string, string | number>();
   readonly slow = new Map<string, number>();
   offline = false;
+  /** The charts of single languages */
+  readonly charts: Record<string, unknown[]> = {};
   constructor(public file: SongFile = mockOwn, public chart: unknown[] = []) {}
 
   fetch = (async (address: string) => {
@@ -44,6 +46,8 @@ class PretendSite {
   private usual(path: string): string | number {
     if (path === "/data/version.json") return JSON.stringify({ version: this.file.version });
     if (path === "/api/new") return JSON.stringify({ songs: this.chart });
+    const songs = this.charts[/^\/api\/new\?chart=(\w+)$/.exec(path)?.[1] ?? ""];
+    if (songs) return JSON.stringify({ songs });
     if (path === `/data/${this.file.version}/songs.json`) return JSON.stringify(this.file);
     const [, n] = new RegExp(`^/data/${this.file.version}/next/(\\d+)\\.json$`).exec(path) ?? [];
     return n ? JSON.stringify(lists(this.file, Number(n))) : 404;
@@ -399,6 +403,133 @@ it("after a start without a connection the chart is asked for again a few minute
   await pass(5.9 * 3600);
   songs.find("naya");
   expect(site.times("/api/new")).toBe(5);
+});
+
+/** A phone whose listener has chosen Kannada, a language without a chart and Tamil. Each chart has one song */
+function chosen(send = "yes") {
+  const all = phone(new PretendSite(mockOwn, [chart(1)]));
+  Object.assign(all.site.charts, { kn: [chart(11, { title: "Hosa Haadu", genre: "Kannada" })], ta: [chart(12, { title: "Pudhu Paattu", genre: "Tamil" })], bn: [chart(13, { title: "Notun Gaan", genre: "Bengali" })] });
+  all.settings.set("languages", "kn,ur,ta");
+  if (send) all.settings.set("send", send);
+  const asked = () => all.site.asked.filter((path) => path.startsWith("/api/new?"));
+  return { ...all, asked };
+}
+
+it("after a yes the charts of the chosen languages come too, one after the other, and their songs know which chart it was", async () => {
+  const { site, asked, start } = chosen();
+  const songs = await opened(start());
+  expect([asked(), site.times("/api/new")]).toEqual([["/api/new?chart=kn", "/api/new?chart=ta"], 3]);
+  const row = songs.rowOf("a:9011") ?? -1;
+  expect([songs.find("hosa haadu").songs[0], songs.lib?.charts.get(row), songs.lib?.charts.get(songs.rowOf("a:9012") ?? -1), songs.lib?.charts.get(songs.rowOf("a:9001") ?? -1)]).toEqual([row, "kn", "ta", undefined]);
+  // Six hours, as for the other chart
+  await pass(5.9 * 3600);
+  songs.find("hosa");
+  await pass();
+  expect(asked()).toHaveLength(2);
+  await pass(0.2 * 3600);
+  songs.find("h");
+  songs.find("ho");
+  await pass();
+  expect(asked()).toHaveLength(4);
+});
+
+it("without a yes, or without an address of the website, nobody hears which languages were chosen", async () => {
+  for (const send of ["", "no"]) {
+    const { asked, start } = chosen(send);
+    const songs = await opened(start());
+    songs.find("naya");
+    await songs.next([3]);
+    await pass(7 * 3600);
+    songs.find("naya");
+    await pass();
+    expect([send, asked()]).toEqual([send, []]);
+  }
+  const { site, settings } = chosen();
+  const songs = await opened(phoneAt(site, settings, ""));
+  songs.find("naya");
+  await pass();
+  expect(site.asked).toEqual([]);
+});
+const phoneAt = (site: PretendSite, settings: Settings, address: string) => new PhoneSongs({ store: settings.store, disk: new PretendDisk(), site: address, fetch: site.fetch, now: Date.now, rest: async () => {} });
+
+it("a yes and a language that come later count from the next search on, and a no at once", async () => {
+  const { settings, asked, start } = chosen("no");
+  const songs = await opened(start());
+  settings.set("send", "yes");
+  settings.set("languages", "kn");
+  songs.find("n");
+  await pass();
+  expect(asked()).toEqual(["/api/new?chart=kn"]);
+  settings.set("languages", "kn,ta");
+  settings.set("send", "no");
+  await pass(7 * 3600);
+  songs.find("na");
+  await pass();
+  expect(asked()).toHaveLength(1);
+});
+
+it("the last charts of the chosen languages are there without a connection, for 30 days, and a new start does not ask again within six hours", async () => {
+  const { site, settings, asked, start } = chosen();
+  await opened(start());
+  const again = await opened(start());
+  expect([asked().length, again.lib?.charts.get(again.rowOf("a:9011") ?? -1)]).toEqual([2, "kn"]);
+  site.offline = true;
+  await pass(29 * 24 * 3600);
+  const late = await opened(start());
+  await pass(2);
+  expect([late.lib?.charts.get(late.rowOf("a:9011") ?? -1), late.lib?.charts.get(late.rowOf("a:9012") ?? -1)]).toEqual(["kn", "ta"]);
+  // After no answer the next search asks again, but not before five minutes
+  const before = asked().length;
+  late.find("n");
+  await pass();
+  expect(asked()).toHaveLength(before);
+  await pass(6 * 60);
+  late.find("na");
+  await pass();
+  expect(asked()).toHaveLength(before + 2);
+  // A language that is not chosen any more goes with the next answer, and a setting that nobody can read is as none
+  Object.assign(site, { offline: false });
+  settings.set("languages", "kn");
+  await pass(6 * 60);
+  late.find("nay");
+  await pass();
+  expect(Object.keys(JSON.parse(settings.get("charts") ?? ""))).toEqual(["kn"]);
+  await pass(31 * 24 * 3600);
+  for (const broken of [settings.get("charts") ?? "", "{", "7", '{"kn":7}']) {
+    settings.set("charts", broken);
+    site.offline = true;
+    const old = await opened(start());
+    await pass(2);
+    expect(old.rowOf("a:9011")).toBeUndefined();
+  }
+});
+
+it("a link that names a chart brings that chart, whatever the listener has answered. Our server hears the language, not the song", async () => {
+  const { site, settings, asked, start } = chosen("");
+  settings.delete("languages");
+  const songs = await opened(start());
+  expect(await songs.wait(9013, ["bn"])).toBe(songs.rowOf("a:9013"));
+  expect([songs.lib?.charts.get(songs.rowOf("a:9013") ?? -1), asked(), settings.has("charts")]).toEqual(["bn", ["/api/new?chart=bn"], false]);
+  // Known songs, languages without a chart and a second song need no call
+  expect([await songs.wait(9013, ["bn", "kn"]), await songs.wait(5003, ["kn"])]).toEqual([songs.rowOf("a:9013"), 3]);
+  void songs.wait(9999, ["ur", "x&song=1", "bn"]);
+  await pass(4);
+  expect(asked()).toEqual(["/api/new?chart=bn"]);
+  site.slow.set("/api/new?chart=kn", 60_000);
+  let row: number | undefined = -1;
+  void songs.wait(9011, ["kn"]).then((answer) => { row = answer; });
+  await pass(2.9);
+  expect(row).toBe(-1);
+  await pass(0.2);
+  expect(row).toBeUndefined();
+});
+
+it("songs of a language's chart are there after the change to a newer list, and still know their chart", async () => {
+  const { site, start } = chosen();
+  const songs = await opened(start());
+  site.file = list(NEW, "2026-12-20", true);
+  await songs.next([3]);
+  expect([songs.version, songs.lib?.charts.get(songs.rowOf("a:9011") ?? -1), songs.lib?.charts.get(songs.rowOf("a:9001") ?? -1)]).toEqual([NEW, "kn", undefined]);
 });
 
 it("a list with learned clues, one without them as older ones are, and one whose clues nobody can read", async () => {

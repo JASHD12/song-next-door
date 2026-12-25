@@ -387,7 +387,7 @@ export const CLIPS = {
   askEachTime: "Ask me each time",
   // Section 7.5 of HANDOVER-APP.md, word for word. A test compares them
   question: "May the app tell us which picks you like?",
-  why: "If you say yes, it sends us the song when you like or skip a pick, play its clip or open it. We learn if our picks are good. We cannot tell who you are, and we delete it after 180 days.",
+  why: "If you say yes, it sends us the song when you like or skip a pick, play its clip or open it. We learn if our picks are good. We cannot tell who you are, and we delete it after 180 days. It also asks us for new songs in the languages you chose.",
   yes: "Yes, send it",
   no: "No, keep it on my phone",
   // The phone could not write the answer down. A no counts all the same until the app is closed

@@ -27,6 +27,12 @@ it("a song goes out with its page on the website. A song of the chart, and one t
   expect(texts()).toEqual([`${SITE}/song/first-song-1001`]);
 });
 
+it("a song from the chart of a language goes out with the name of that chart", async () => {
+  const { songs } = await pretendApp();
+  const [row = -1] = addChart(songs.lib as Library, [{ ...CHART_SONG, genre: "Kannada" }], "kn");
+  expect(addressOf(songs.kept(row), songs, SITE)).toBe(`${SITE}/?song=2001&chart=kn`);
+});
+
 it("before the songs are open, a stored song goes out with its page", async () => {
   const { songs } = await pretendApp();
   const song = songs.kept(ROW.duet);

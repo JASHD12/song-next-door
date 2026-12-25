@@ -69,6 +69,28 @@ describe("a list in a link", () => {
     expect(hash).toMatch(/^#[0-9A-Za-z]+$/);
   });
 
+  it("names the languages of Apple's charts that songs of it are from, each once, and every other list stays as it was", () => {
+    const songs = [{ id: 5 }, { id: 6, chart: "kn" }, { id: 7, chart: "ta" }, { id: 8, chart: "kn" }];
+    const link = listLink({ name: "Rain 🎉", songs });
+    expect(readLink(hashOf(link))).toMatchObject({ name: "Rain 🎉", charts: ["kn", "ta"], songs: [{ id: 5 }, { id: 6 }, { id: 7 }, { id: 8 }] });
+    expect(hashOf(link)).toMatch(/^#b[0-9A-Za-z]+$/);
+    expect(readLink(hashOf(linkOf("Rain", [5, 6])))).not.toHaveProperty("charts");
+    expect(hashOf(linkOf("Rain", [5, 6]))).toMatch(/^#a/); // an older page or app can still read it
+    // Only of the songs that are in the link, and nothing that is no language
+    const many = [...ALL.slice(0, SHARES).map((id) => ({ id })), { id: 1, chart: "kn" }];
+    expect(readLink(hashOf(listLink({ name: "", songs: many })))).not.toHaveProperty("charts");
+    expect(readLink(hashOf(listLink({ name: "", songs: [{ id: 5, chart: "<b>" }, { id: 6, chart: "" }] })))).not.toHaveProperty("charts");
+    // A changed letter, a missing one, and languages that listLink would not write like this
+    const text = hashOf(link).slice(1);
+    for (let i = 0; i < text.length; i++) {
+      expect(readLink(`#${text.slice(0, i)}${text[i] === "x" ? "y" : "x"}${text.slice(i + 1)}`), `letter ${i}`).toBeNull();
+      expect(readLink(`#${text.slice(0, i)}${text.slice(i + 1)}`), `without letter ${i}`).toBeNull();
+    }
+    const code = (two: string) => group(two.charCodeAt(0) * 65536 + two.charCodeAt(1));
+    expect(readLink(signed(`b100${code("kn")}${group(5)}`))).toMatchObject({ name: "", charts: ["kn"], songs: [{ id: 5 }] });
+    for (const wrong of [`b000${group(5)}`, `b200${code("kn")}${code("kn")}${group(5)}`, `b100${code("K<")}${group(5)}`, `b100${group(0)}${group(5)}`, `b100${code("kn")}`, `b900${code("kn")}${group(5)}`]) expect(readLink(signed(wrong)), wrong).toBeNull();
+  });
+
   it("is short: 200 songs in clearly less than 2,000 letters, 20 in about 150", () => {
     const site = "https://song-next-door.somebody.workers.dev";
     expect((site + linkOf("Songs for the long way", ALL.slice(-SHARES))).length).toBeLessThan(1350);

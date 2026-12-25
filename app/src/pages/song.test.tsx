@@ -70,6 +70,15 @@ it("a name without others is plain text, an unknown fact is missing, and an expl
   expect([title(), links(), !!screen.getByText("Explicit")]).toEqual(["Album Song", ["Album: Small Album", "Asha", "Hindi"], true]);
 });
 
+it("a link to a song from the chart of a language waits for that chart", async () => {
+  const app = await pretendApp();
+  const asked: unknown[] = [];
+  app.songs.wait = async (id, charts) => { asked.push([id, charts]); return undefined; };
+  await open("/song/2001?chart=kn", app);
+  await open("/song/2002", app);
+  expect(asked).toEqual([[2001, ["kn"]], [2002, []]]);
+});
+
 it("12: the website's addresses open the song, whatever stands before its number. Anything else is no song", async () => {
   for (const address of ["/song/first-song-1001", "/song/an-old-title-1001", "/song/1001?from=nonsense"]) {
     const { app } = await open(address);

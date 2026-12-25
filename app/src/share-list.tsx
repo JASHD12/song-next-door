@@ -2,20 +2,27 @@
 // The website writes and reads the same links: site/src/list-link.ts.
 import type { StyleProp, ViewStyle } from "react-native";
 import { useApp } from "./app-context.tsx";
-import type { Kept, Store } from "./contracts.ts";
+import type { Kept, Songs, Store } from "./contracts.ts";
 import { Button } from "./parts/button.tsx";
 import { PAD, useTheme } from "./parts/theme.ts";
 import { Quiet } from "./parts/words.tsx";
 import { open } from "./share.ts";
-import { listLink, SHARES } from "./shared.ts";
+import { CHARTS, listLink, SHARES } from "./shared.ts";
 import { SHARE, WORDS } from "./texts.ts";
 
+/** The language whose chart may have this song. The library does not keep it, so for a song that is not in our list now it is the song's own language */
+function chartOf({ key, language }: Kept, all: Songs): { chart?: string } {
+  const row = all.rowOf(key);
+  const chart = row !== undefined ? all.lib?.charts.get(row) : all.lib && CHARTS.has(language) ? language : undefined;
+  return chart ? { chart } : {};
+}
+
 /** Which songs go into the link, and what the listener has to know about the others. "": all of them are in it */
-export function inLink(songs: Kept[]): { songs: { id: number }[]; without: string } {
+export function inLink(songs: Kept[], all: Songs): { songs: { id: number; chart?: string }[]; without: string } {
   const listed = songs.filter(({ key }) => key.startsWith("a:"));
   const artists = songs.length - listed.length;
   const without = [artists > 0 && SHARE.artists(artists), listed.length > SHARES && SHARE.most(SHARES)].filter(Boolean).join(" ");
-  return { songs: listed.slice(0, SHARES).map(({ key }) => ({ id: Number(key.slice(2)) })), without };
+  return { songs: listed.slice(0, SHARES).map((song) => ({ id: Number(song.key.slice(2)), ...chartOf(song, all) })), without };
 }
 
 /**
@@ -23,9 +30,9 @@ export function inLink(songs: Kept[]): { songs: { id: number }[]; without: strin
  * before anybody taps. Nothing at all while the website has no address, or for a list without a song that the website has.
  */
 export function ShareList({ name, songs = [], wall, style }: { name: string; songs?: Kept[] | undefined; wall: number; style?: StyleProp<ViewStyle> }) {
-  const { site } = useApp();
+  const { site, songs: all } = useApp();
   const theme = useTheme();
-  const link = inLink(songs);
+  const link = inLink(songs, all);
   if (!site || !link.songs.length) return null;
   return (
     <>

@@ -564,6 +564,59 @@ async function pageTests() {
     await ready(page);
   });
 
+  await test("4c", "an address that asks for something never shows the start page first, and nothing jumps, but the start page itself waits for no script", async ({ page, base }) => {
+    const scripts = ({ pathname }) => /^\/assets\/.*\.js$/.test(pathname);
+    const start = () => page.locator("#title").filter({ hasText: "Pick a song you love" });
+    let go;
+    /** Opens the address, with the scripts still on their way */
+    const open = async (address) => {
+      const come = new Promise((done) => { go = done; });
+      await page.unroute(scripts);
+      await page.route(scripts, async (route) => { await come; await route.fallback(); });
+      await page.goto(base + address, { waitUntil: "commit" });
+      await start().waitFor({ state: "attached" });
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    };
+    await page.addInitScript(() => {
+      window.moved = 0;
+      new PerformanceObserver((list) => { for (const one of list.getEntries()) window.moved += one.value; }).observe({ type: "layout-shift", buffered: true });
+      // Every frame: does the visitor see the start page?
+      window.seen = false;
+      const look = () => { const e = document.querySelector(".top.start h1"); if (e && getComputedStyle(e).visibility === "visible") window.seen = true; requestAnimationFrame(look); };
+      look();
+    });
+    const name = page.locator(".brand > span");
+    for (const [address, there] of [[`/?song=${TUM_HI_HO}`, "Tum Hi Ho"], ["/?singer=Arijit+Singh", "Songs by Arijit Singh"], ["/?my=songs", "Your songs"]]) {
+      await open(address);
+      assert.equal(await start().isVisible(), false, `${address} shows the start page`);
+      assert.equal(await name.isVisible(), true, `${address} shows nothing at all`);
+      const before = await name.boundingBox();
+      go();
+      await shows(page, there);
+      const after = await name.boundingBox();
+      for (const side of ["x", "y", "width", "height"]) assert(Math.abs(after[side] - before[side]) < 1, `the name of the site has moved: ${side} ${before[side]}, then ${after[side]}`);
+      const { seen, moved } = await page.evaluate(() => ({ seen: window.seen, moved: window.moved }));
+      assert.equal(seen, false, `${address} showed the start page for a moment`);
+      assert(moved < 0.1, `${address}: the page jumped by ${moved}`);
+    }
+    for (const address of ["/", "/?utm_source=chat"]) {
+      await open(address);
+      assert.equal(await start().isVisible(), true, `${address} waits for the script`);
+      go();
+      await ready(page);
+    }
+    // A song that we do not have leads to the start page, and that is in sight.
+    await open(`/?song=${NOBODY}`);
+    go();
+    await says(page, "We don't have this song any more.");
+    assert.equal(await start().isVisible(), true);
+    // Without our scripts the start page is better than nothing.
+    await page.unroute(scripts);
+    await page.route(scripts, (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+    await page.goto(`${base}/?song=${TUM_HI_HO}`);
+    await start().waitFor();
+  }, { sites: BOTH });
+
   await test("4b", "Share opens the phone's own window, or copies the link", async ({ page, tap, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
@@ -1950,7 +2003,7 @@ const MORE = ["wmine", "wyour", "wlists", "wshare", "wdecades", "wplay", "wmixes
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,
-  SIZES, SMALL_PHONE, PLAIN, FULL, BOTH, PAGES, TUM_HI_HO, KESARIYA, NOBODY, APPLE, LASTING, REASON,
+  SIZES, SMALL_PHONE, PLAIN, FULL, BOTH, PAGES, TUM_HI_HO, KESARIYA, NOBODY, APPLE, LASTING, REASON, CHART_SONG,
   search, results, title, says, ready, houses, cards, dealt, places, unmoved, here, door, shows, songAt, songsHere,
   lookups, clips, hear, stop, board, covered, full, otherApps, panel, links, searches,
   sql, more, dock, upNext, cardOf, playable, openSong, agree, plays, inSight, coming, lineUp, hasVideo, videoOf, videoList,
