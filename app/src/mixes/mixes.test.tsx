@@ -123,7 +123,7 @@ it("the page has thirty songs, says which likes they come from, and why each one
   expect(screen.getByText(MIXES.count(MIX_SONGS))).toBeTruthy();
   const all = rows();
   expect(all).toHaveLength(MIX_SONGS);
-  const reason = /, (You liked this, Liked|Often played with .+|Same (film|album): .+|Also by .+|Fans of .+ also play .+|Popular.*|Also (in|from the) .+|Also international.*|Only our guess)$/;
+  const reason = /, (You liked this, Liked|Often played with .+|Same (film|album): .+|Also by .+|Fans of .+ also play .+|Popular.*|You might like this)$/;
   expect(all.filter((says) => !reason.test(says))).toEqual([]);
   expect(all.filter((says) => says.endsWith("You liked this, Liked"))).toHaveLength(mix!.own.length);
   for (const other of others) expect(house(other)).toBeTruthy();

@@ -8,7 +8,7 @@ import { MOST as KEEPS, type Own, saved } from "./mine.ts";
 import { MIX_LIKES } from "./mixes.ts";
 import type { Page } from "./page.ts";
 import { usePlace } from "./place.ts";
-import { Art, dividable } from "./art.tsx";
+import { Art } from "./art.tsx";
 import { Front, Head } from "./pieces.tsx";
 import { PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
@@ -104,7 +104,7 @@ function Singers({ page, lib, on }: Props) {
 
   return (
     <section class="list taste" aria-labelledby="title">
-      <Head title="Whose voices do you love?" colour={5}><p>Tap up to five singers.</p></Head>
+      <Head title="Whose voices do you love?" colour={5}><p>Choose up to five singers.</p></Head>
       <ul class="voices" ref={list}>
         {street.map(({ singer, song }, i) => {
           const name = lib.places.singers[singer] ?? "";
@@ -113,7 +113,7 @@ function Singers({ page, lib, on }: Props) {
             <li key={singer}>
               <button type="button" class="face" aria-pressed={chosen} onClick={() => tap(singer)}>
                 <Art colour={colour(i)} year={factsOf(lib, song).year} form="round">{initials(name)}</Art>
-                <span class="name">{dividable(name)}</span>{" "}
+                <span class="name">{name}</span>{" "}
                 <span class="says"><span>{chosen ? "Chosen" : "Heard in"}</span> <span>{factsOf(lib, song).title}</span></span>
               </button>
             </li>
@@ -192,7 +192,8 @@ function Mix({ page, lib, own }: Props) {
               );
             })}
           </ol>
-          <p class="hint">Tap Like on the songs that you like. From {MIX_LIKES} likes on, "Your songs" has mixes for you.</p>
+          <p class="hint">Like songs here, and we learn from it. From {MIX_LIKES} likes on, "Your songs" has mixes for you.</p>
+          {taste.singers.length > 0 && <div class="along"><a class="button" {...page.link(myPage("today"))}>Ten for today</a></div>}
         </>
       )}
     </section>

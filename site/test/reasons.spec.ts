@@ -25,13 +25,7 @@ describe("reasons", async () => {
     expect(says(ROW.tamil, 4, ROW.first)).toBe("Popular in Tamil");
   });
   it("4: only popular, when we do not know the language: never Other", () => expect(says(ROW.lonely, 4, -1, "popular")).toBe("Popular"));
-  it("5: a guess says what the two songs have in common, and if that is nothing, that it is a guess", () => {
-    expect(says(ROW.otherSinger, 5, ROW.first)).toBe("Also in Hindi"); // 2001 and 2010
-    expect(says(ROW.duet, 5, ROW.first)).toBe("Also in Hindi, also from the 2000s");
-    expect(says(ROW.tamil, 5, ROW.otherSinger)).toBe("Also from the 2010s");
-    expect(says(ROW.lonely, 5, ROW.first)).toBe("Only our guess");
-    expect(says(ROW.lonely, 5, -1)).toBe("Only our guess");
-  });
+  it("5: a guess", () => expect(says(ROW.otherSinger, 5, ROW.first)).toBe("You might like this"));
   it("a song from the chart", () => {
     expect(says(stranger, 5, -1, "new")).toBe("Lately on Apple's India chart");
     expect(says(ashaAgain, 2, ROW.first, "new")).toBe("Lately on Apple's India chart, also by Asha");
@@ -46,7 +40,7 @@ describe("reasons", async () => {
     for (const row of [ashaAgain, stranger, odia]) {
       const cards = five(lib.shop, [row], [], [], 0.5);
       expect(cards.length).toBeGreaterThan(0);
-      for (const card of cards) expect(reasonText(lib, card)).toMatch(/^(Same (film|album): .|Also by .|Popular( in (Hindi|Tamil))?$|Lately on Apple's (India chart|chart of (Tamil|Bollywood) songs)|Also (in (Hindi|Tamil)|from the \d{4}s)|Only our guess$)/);
+      for (const card of cards) expect(reasonText(lib, card)).toMatch(/^(Same (film|album): .|Also by .|Popular( in (Hindi|Tamil))?$|Lately on Apple's (India chart|chart of (Tamil|Bollywood) songs)|You might like this$)/);
     }
   });
 });

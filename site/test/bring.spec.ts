@@ -119,6 +119,59 @@ describe("finding the songs", () => {
     for (const line of ["Tum Hi o - Arijit Singh", "Tum iH Ho - Arijit Singh", "TumH i Ho - Arijit Singh", "Tumhi Hoo - Arijit Singh"]) expect(await first(line), line).toBe(TUM_HI_HO);
   });
 
+  describe("several songs in one line", () => {
+    const VAATHI = file.songs.find(([, title]) => title === "Vaathi Coming")![0];
+    /** Each song as we read it, and which one we found */
+    const read = async (text: string) => (await match(lib, readSongs(text))).map(({ asked, rows, sure }) => [asked.title, sure ? lib.shop.song(rows[0]!).id : rows.length ? "unsure" : "missing"]);
+    const [T, K, V] = [["Tum Hi Ho", TUM_HI_HO], ["Kesariya", KESARIYA], ["Vaathi Coming", VAATHI]];
+
+    it("with commas, semicolons or quotes, with singers or without, and in several such lines", async () => {
+      for (const line of [
+        "Tum Hi Ho - Arijit Singh, Kesariya - Arijit Singh, Vaathi Coming - Anirudh Ravichander", "Tum Hi Ho - Arijit Singh; Kesariya - Arijit Singh; Vaathi Coming", '"Tum Hi Ho - Arijit Singh", "Kesariya - Pritam", "Vaathi Coming"',
+        '"Tum Hi Ho - Arijit Singh" "Kesariya - Arijit Singh" "Vaathi Coming"', "“Tum Hi Ho - Arijit Singh” “Kesariya - Arijit Singh” “Vaathi Coming”", "1. Tum Hi Ho - Arijit Singh, 2. Kesariya - Arijit Singh, 3. Vaathi Coming",
+        "Tum Hi Ho, Arijit Singh, Kesariya, Arijit Singh, Vaathi Coming, Anirudh Ravichander", "Tum Hi Ho by Arijit Singh, Kesariya by Arijit Singh, Vaathi Coming",
+        "Tum Hi Ho - Arijit Singh, Kesariya - Arijit Singh\nVaathi Coming",
+      ]) expect([line, await read(line)]).toEqual([line, [T, K, V]]);
+    });
+    it("nothing gets lost: what we do not have stands there by itself", async () => {
+      expect(await read("Tum Hi Ho - Arijit Singh, Xqzt Wvvk, Vaathi Coming")).toEqual([T, ["Xqzt Wvvk", "missing"], V]);
+      expect(await read("Tum Hi Ho - Arijit Singh, Xqzt Wvvk, Vaathi Coming\nKesariya - Arijit Singh")).toEqual([T, ["Xqzt Wvvk", "missing"], V, K]);
+      expect(await read("Xqzt Wvvk, Zzyzx Qwrt, Qqq Zzz")).toEqual([["Xqzt Wvvk", "missing"], ["Zzyzx Qwrt", "missing"], ["Qqq Zzz", "missing"]]);
+      expect(await read("Tum Hi Ho - Arijit Singh, Tum Hi Ho - Arijit Singh, Vaathi Coming")).toEqual([T, T, V]);
+      // A singer whom we do not know for this song is no song
+      const [first] = await match(lib, readSongs("Vaathi Coming - Anirudh Ravichander, Lata Mangeshkar, Kesariya - Arijit Singh"));
+      expect(first?.asked).toMatchObject({ title: "Vaathi Coming", singer: "Anirudh Ravichander, Lata Mangeshkar" });
+    });
+    it("a long line is read to its end, and says so if it is too long", async () => {
+      const many = songs.slice(0, 200).map(({ title, singers }) => `"${title.replaceAll('"', "")} - ${singers[0]}"`).join(", ");
+      expect(many.length).toBeGreaterThan(5000);
+      expect((await match(lib, readSongs(many))).length).toBe(200);
+      const list = readList(Array(1500).fill("Kesariya - Arijit Singh").join(", "));
+      expect([list.cut, (await match(lib, list.songs)).length]).toEqual([true, FITS.songs]);
+    }, 30_000);
+    it("a title that holds a comma stays whole", async () => {
+      const with_ = file.songs.filter(([, title]) => title.includes(","));
+      expect(with_.length).toBeGreaterThan(30);
+      const broken = [];
+      for (const [, title, , singers] of with_) for (const line of [`${title} - ${file.singers[singers[0]!]}`, title, `${title}, ${file.singers[singers[0]!]}`]) if ((await match(lib, readSongs(line))).length !== 1) broken.push(line);
+      expect(broken).toEqual([]);
+    }, 60_000);
+    it("a wall of commas or quotes costs no time", () => {
+      for (const text of [",".repeat(900_000), 'a"'.repeat(400_000), '"a" '.repeat(200_000), "“".repeat(900_000), "a, ".repeat(300_000)]) {
+        const from = performance.now();
+        readSongs(text);
+        expect(performance.now() - from).toBeLessThan(2000);
+      }
+    });
+  });
+
+  it("does not ask when there is only one song with this title, and asks when there are more", async () => {
+    expect(await find("Vaathi Coming")).toEqual([["sure", [file.songs.find(([, title]) => title === "Vaathi Coming")![0]]]]);
+    expect((await find("Vaathi Coming (Remix)"))[0]?.[0]).toBe("unsure");
+    expect((await find("Vaathi Coming - Somebody Else"))[0]?.[0]).toBe("unsure");
+    expect((await find("Tum Hi Ho"))[0]?.[0]).toBe("unsure");
+  });
+
   it("knows a version from a name, and a live recording from an unplugged one", async () => {
     const kind = async (text: string) => (await find(text)).map(([sure]) => sure);
     // Its film is "Batla House", and that is no house mix.
