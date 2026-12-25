@@ -32,7 +32,7 @@ module.exports = async (kit) => {
   const { test, visitor, sound, fine, says, shows, ready, songAt, here, SIZES, TUM_HI_HO, KESARIYA } = kit;
   const { listLink } = await import("../../site/src/list-link.ts");
   const linkOf = (name, ids) => listLink({ name, songs: ids.map((id) => ({ id })) });
-  const lines = (page) => page.locator(".lines li").evaluateAll((all) => all.map((li) => [li.querySelector(".number").textContent, li.querySelector(".name").textContent, li.querySelector(".why")?.textContent ?? ""]));
+  const lines = (page) => page.locator(".lines li").evaluateAll((all) => all.map((li) => [li.querySelector(".place, .now").textContent, li.querySelector(".name").textContent, li.querySelector(".why")?.textContent ?? ""]));
   const numbered = (songs) => songs.map(({ name }, i) => [String(i + 1), name, ""]);
   const songs = () => [2100, 7, 900, 3, 4500, 41, 12, 1300].map(songAt);
   const liked = ({ id, name, singer }, i) => ({ id, title: name, singer, at: 1_750_000_000_000 - i });

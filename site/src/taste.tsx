@@ -8,10 +8,12 @@ import { MOST as KEEPS, type Own, saved } from "./mine.ts";
 import { MIX_LIKES } from "./mixes.ts";
 import type { Page } from "./page.ts";
 import { usePlace } from "./place.ts";
-import { Plate, PlayAll } from "./play-all.tsx";
+import { Art } from "./art.tsx";
+import { Front, Head } from "./pieces.tsx";
+import { PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
-import { ROOM, SongLine } from "./song.tsx";
-import { Door, OWN, WEB } from "./start.tsx";
+import { ROOM, SongRow } from "./song.tsx";
+import { OWN, WEB } from "./start.tsx";
 import { useStay } from "./stay.ts";
 import { HOUSES, houses, type Mixed, MOST, mix, nameOf, needed, still, why } from "./taste.ts";
 import { COLOURS } from "./wall.ts";
@@ -64,10 +66,7 @@ function Languages({ page, lib, on }: Props) {
   };
   return (
     <section class="list taste" aria-labelledby="title">
-      <div class="board">
-        <h1 id="title" tabIndex={-1}>Which languages do you like to hear?</h1>
-        <p>One or more. Then we ask for singers, and make you a mix.</p>
-      </div>
+      <Head title="Which languages do you like to hear?" colour={5}><p>One or more. Then we ask for singers, and make you a mix.</p></Head>
       <ul class="choose">
         {all.map(([code, name], i) => (
           <li key={code}>
@@ -105,20 +104,17 @@ function Singers({ page, lib, on }: Props) {
 
   return (
     <section class="list taste" aria-labelledby="title">
-      <div class="board">
-        <h1 id="title" tabIndex={-1}>Whose voices do you love?</h1>
-        <p>Tap up to five singers.</p>
-      </div>
-      <ul class="houses" ref={list}>
+      <Head title="Whose voices do you love?" colour={5}><p>Tap up to five singers.</p></Head>
+      <ul class="voices" ref={list}>
         {street.map(({ singer, song }, i) => {
           const name = lib.places.singers[singer] ?? "";
           const chosen = singers.includes(singer);
           return (
             <li key={singer}>
-              <button type="button" class={`house wall c${colour(i)}`} aria-pressed={chosen} onClick={() => tap(singer)}>
-                <span class={`sign ${sign(name, ROOM.house)}`}>{name}</span>{" "}
-                <span class="facts"><span>{chosen ? "Chosen" : "Heard in"}</span> <span>{factsOf(lib, song).title}</span></span>
-                <Door />
+              <button type="button" class="face" aria-pressed={chosen} onClick={() => tap(singer)}>
+                <Art colour={colour(i)} year={factsOf(lib, song).year} form="round">{initials(name)}</Art>
+                <span class="name">{name}</span>{" "}
+                <span class="says"><span>{chosen ? "Chosen" : "Heard in"}</span> <span>{factsOf(lib, song).title}</span></span>
               </button>
             </li>
           );
@@ -163,7 +159,8 @@ function Mix({ page, lib, own }: Props) {
 
   return (
     <section class="list mix" aria-labelledby="title">
-      <div class={`board song wall c${(taste.singers[0] ?? 0) % COLOURS}`}>
+      <div class={`board mast wall c${(taste.singers[0] ?? 0) % COLOURS}`}>
+        <Front songs={shown.slice(0, 12)} colour={(taste.singers[0] ?? 0) % COLOURS} />
         <div class="front">
           <h1 id="title" class={`sign ${sign(name, ROOM.song)}`} tabIndex={-1}>{name}</h1>
           <p>{taste.singers.length ? "Your mix: well-known songs of theirs, and songs that fit them." : "Your mix: well-known songs, and songs that fit them."}</p>
@@ -189,10 +186,7 @@ function Mix({ page, lib, own }: Props) {
               const liked = own.liked(song.id);
               return (
                 <li key={song.id}>
-                  <a class="line" {...page.link(song.page)}>
-                    <Plate page={page} song={song} n={i + 1} />
-                    <span><SongLine facts={song.facts} /> <span class="why">{why(lib, there[i]!)}</span></span>
-                  </a>
+                  <SongRow page={page} song={song} why={why(lib, there[i]!)} />
                   <button type="button" aria-pressed={liked} aria-label={`${liked ? "Liked" : "Like"} ${song.facts.title}`} onClick={() => page.prefer(song)}>{liked ? "Liked" : "Like"}</button>
                 </li>
               );
@@ -204,6 +198,9 @@ function Mix({ page, lib, own }: Props) {
     </section>
   );
 }
+
+/** "AS" for Arijit Singh, "S" for Sukhwinder */
+const initials = (name: string) => name.split(/[\s.]+/).map((word) => [...word][0] ?? "").filter((letter) => /\p{L}/u.test(letter)).slice(0, 2).join("").toUpperCase();
 
 /** The colour of a wall or house, so that no two neighbours are alike, with two, three or six side by side */
 const colour = (i: number) => (i + 2 * Math.floor(i / COLOURS)) % COLOURS;

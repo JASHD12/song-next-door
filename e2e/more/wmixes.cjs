@@ -16,7 +16,7 @@ module.exports = async (kit) => {
   async function today(page, base) {
     await page.goto(`${base}/?my=mix-1`);
     const all = [{ title: await page.locator("h1").innerText(), songs: await names(page) }];
-    const others = await page.locator(".mixes .houses a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+    const others = await page.locator(".mixes a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
     for (const address of others) {
       await page.goto(base + address);
       all.push({ title: await page.locator("h1").innerText(), songs: await names(page) });
@@ -43,7 +43,7 @@ module.exports = async (kit) => {
     // Our server only hands out files. No address names a liked song, and nothing is written.
     assert.deepEqual(sent.filter(({ how, body }) => how !== "GET" || body), []);
     const ids = ten().map((row) => String(kit.songAt(row).id));
-    assert.deepEqual(sent.filter(({ url }) => ids.some((id) => url.includes(id)) || !/^\/(\?my=mix-\d$|assets\/|fonts\/|data\/|api\/new$|asked\.js$|[\w-]+\.(svg|png|ico|webmanifest)$)/.test(url)).map(({ url }) => url), []);
+    assert.deepEqual(sent.filter(({ url }) => ids.some((id) => url.includes(id)) || !/^\/(\?my=mix-\d$|assets\/|fonts\/|data\/|api\/new$|asked\.js$|theme\.js$|[\w-]+\.(svg|png|ico|webmanifest)$)/.test(url)).map(({ url }) => url), []);
     assert.equal(await page.evaluate(() => Object.keys(localStorage).join()), "song-next-door");
   }, { sites: BOTH, sizes: [SIZES[0]] });
 
@@ -155,8 +155,8 @@ module.exports = async (kit) => {
     await page.goto(`${base}/?my=mix-9`);
     await shows(page, "No such mix today");
     await fine(v, "an unknown mix");
-    assert.equal(await page.locator(".mixes .houses a").count(), 3);
-    await tap(page.locator(".mixes .houses a").first());
+    assert.equal(await page.locator(".mixes a").count(), 3);
+    await tap(page.locator(".mixes a").first());
     assert.equal((await names(page)).length, 30);
   }, { sizes: [{ width: 320, height: 568 }, SIZES[1]] });
 };
