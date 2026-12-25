@@ -62,6 +62,7 @@ def measure(e: Experiment, permit: looks.Permit | None, log=print) -> dict:
         "settings": e.settings,
         "tools": {"python": platform.python_version()} | {k: version(k) for k in ("numpy", "scipy", "pyarrow")},
         "gate": list(e.gate),
+        **({"least": e.least} if e.least else {}),
         "leads": {name: gates.ranges(values) for name, values in found.leads.items()},
         "numbers": found.numbers,
         "known": _known(e, found.numbers),
@@ -104,6 +105,7 @@ def text(result: dict) -> str:
 def differences(old: dict, new: dict, near: float = NEAR) -> list[str]:
     """What a repeat found otherwise: counts must be equal, percentages may move a little."""
     out = [f"{k}: {old[k]} -> {new[k]}" for k in ("data", "settings", "gate") if old[k] != new[k]]
+    out += [f"least: {old.get('least', 0)} -> {new.get('least', 0)}"] if old.get("least", 0) != new.get("least", 0) else []
     a, b = (track.flat({"numbers": r["numbers"], "leads": r["leads"]}) for r in (old, new))
     for k in sorted(a.keys() | b.keys()):
         x, y = a.get(k), b.get(k)

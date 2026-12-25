@@ -152,3 +152,23 @@ def test_a_stopped_worker_ends_the_run(small_order, monkeypatch):
     monkeypatch.setenv("LAB_MOST_GB", "0.001")
     with pytest.raises(BrokenProcessPool):
         device_data.collect("order", 40, 15, 60, log=lambda _: None)
+
+
+@pytest.mark.parametrize("name", ["device", "federated"])
+def test_the_experiments_run_from_start_to_end(small_order, name):
+    from lab import experiments, runner
+
+    e = experiments.every()[name]
+    small = {"foreign": 40} | ({"people": [20], "epsilons": [10], "few epsilons": [10], "many": [1000], "times": 1} if name == "federated" else {})
+    found = runner.run(replace(e, settings=e.settings | small), log=lambda _: None)
+    assert found["least"] == 0.5 and found["numbers"]["Indian"]["listeners"] >= 20
+    if name == "device":
+        assert found["numbers"]["Indian: learning"]["same as today before learning"] > 99
+
+
+def test_less_noise_means_more_rounds():
+    from lab.experiments import federated
+
+    assert [federated.plan(e, 560).rounds for e in (1, 3, 10, 30, 100)] == [1, 1, 3, 3, 10]
+    assert federated.plan(10, 560).clip < federated.plan(30, 560).clip
+    assert federated.plan(1, 1_000_000).rounds == 10

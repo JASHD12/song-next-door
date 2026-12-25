@@ -80,6 +80,9 @@ class Turn:
         return device_model.right(self.test, page, self.test_traits, w)
 
 
+FEW = 20  # fewer listeners say nothing, as in gates.ranges
+
+
 @dataclass
 class Sheet:
     """All turns together: for each way which moments were right."""
@@ -91,20 +94,28 @@ class Sheet:
         m = self.moments
         return {
             "Indian": ~m.foreign,
-            "Indian, album changes": ~m.foreign & ~m.same_film,
-            "Indian, never played before": ~m.foreign & ~m.known,
+            "Indian: album changes": ~m.foreign & ~m.same_film,
+            "Indian: never played before": ~m.foreign & ~m.known,
             "international": m.foreign,
-            "international, album changes": m.foreign & ~m.same_film,
+            "international: album changes": m.foreign & ~m.same_film,
         }
 
     def lead(self, way: str, against: str, part: str) -> np.ndarray:
         return per_listener(self.right[way].astype(float) - self.right[against], self.moments, self.parts()[part])[1]
+
+    def leads(self, part: str, against: str) -> dict[str, np.ndarray]:
+        """Of every way, for the ranges in the result file. Nothing if there are too few listeners."""
+        found = {f"{part}: {w} over {against}": self.lead(w, against, part) for w in self.right if w != against}
+        return {k: v for k, v in found.items() if len(v) >= FEW}
 
     def numbers(self, against: str, parts: list[str] | None = None) -> dict:
         out: dict = {}
         for part in parts or self.parts():
             keep = self.parts()[part]
             one = {"moments": int(keep.sum()), "listeners": len(per_listener(np.zeros(len(keep)), self.moments, keep)[0])}
+            if one["listeners"] < FEW:
+                out[part] = one
+                continue
             for way, value in self.right.items():
                 one[way] = {"right": round(100 * float(per_listener(value.astype(float), self.moments, keep)[1].mean()), 2)}
                 if way != against:

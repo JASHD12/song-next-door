@@ -43,6 +43,12 @@ def test_more_ideas_ask_for_a_clearer_lead():
         gates.judge(result(9), [look(101)])
 
 
+def test_a_clear_lead_can_still_be_too_small():
+    assert gates.judge(result(0.08) | {"least": 1.0}, [look()])["passed"]
+    small = gates.judge(result(0.08) | {"least": 1.1}, [look()])
+    assert not small["passed"] and small["why"] == "smaller than 1.1: a"
+
+
 def test_zero_is_not_above_zero_and_no_gate_is_no_pass():
     assert not gates.judge(result(0.01), [look()])["passed"]
     assert not gates.judge(result(1) | {"gate": []}, [look()])["passed"]

@@ -1,6 +1,7 @@
 """The gates. They read stored result files (results/) and the log of looks, never the data, so anybody can check them.
 
-A lead passes if its whole range is above 0. The range is a 95% range for one idea. For n ideas it is wider: 1 - 0.05 / n
+A lead passes if its whole range is above 0 and, if the experiment names a "least", if it is at least that large.
+The range is a 95% range for one idea. For n ideas it is wider: 1 - 0.05 / n
 (Bonferroni), so that the chance of being fooled once in all of them stays at 5%. n is counted from looks.jsonl.
 """
 
@@ -45,7 +46,9 @@ def judge(result: dict, lines: list[dict]) -> dict:
     ideas = looks.ideas(lines, result["months"], result["family"])
     said = {name: [result["leads"][name]["lead"], *range_for(result["leads"][name], ideas)] for name in result["gate"]}
     weak = [name for name, (_, low, _) in said.items() if not low > 0]
-    return {"passed": bool(said) and not weak, "ideas": ideas, "leads": said, "why": "no clear lead: " + ", ".join(weak) if weak else "" if said else "it has no gate"}
+    small = [name for name, (lead, _, _) in said.items() if lead < result.get("least", 0)]
+    why = (["no clear lead: " + ", ".join(weak)] if weak else []) + ([f"smaller than {result['least']}: " + ", ".join(small)] if small else [])
+    return {"passed": bool(said) and not weak and not small, "ideas": ideas, "leads": said, "why": "; ".join(why) if said else "it has no gate"}
 
 
 def file_of(name: str, months: str, folder: Path | None = None) -> Path:
