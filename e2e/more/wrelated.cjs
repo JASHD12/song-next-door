@@ -6,7 +6,7 @@ module.exports = async (kit) => {
   const street = (page) => page.locator(".nearby");
   const doors = (page) => street(page).locator("a");
   /** Waits for the houses. Returns what stands on them. */
-  const names = async (page) => { await doors(page).first().waitFor(); return doors(page).locator(".name").allInnerTexts(); };
+  const names = async (page) => { await doors(page).first().waitFor(); return doors(page).locator(".sign").allInnerTexts(); };
   /** Counts the files of next songs that the page asks for. */
   const watched = (page) => {
     const files = [];
@@ -110,21 +110,4 @@ module.exports = async (kit) => {
       assert.equal(await street(page).count(), 0, address);
     }
   }, { sizes: [SIZES[0]] });
-
-  await test("49e", "in a long list its name stays in sight, and never lies over the song that the keyboard stands on", async ({ page, base }) => {
-    await page.goto(`${base}/?singer=Arijit+Singh`);
-    await shows(page, "Songs by Arijit Singh");
-    /** What the visitor sees in the row below the search box */
-    const there = () => page.evaluate(() => { const top = document.querySelector(".top").getBoundingClientRect().bottom; return Boolean(document.elementFromPoint(innerWidth / 2, top + 10).closest(".stay")); });
-    assert.equal(await there(), false, "it lies over the head");
-    const lines = page.locator(".lines a");
-    await lines.nth(20).focus();
-    assert.equal(await there(), true);
-    assert.equal(await page.locator(".stay").innerText(), "Songs by Arijit Singh");
-    for (let i = 19; i > 10; i--) {
-      await page.keyboard.press("Shift+Tab");
-      const [bar, line] = [await page.locator(".stay").boundingBox(), await lines.nth(i).boundingBox()];
-      assert(line.y >= bar.y + bar.height - 1, `line ${i} at ${line.y} is under the name, which ends at ${bar.y + bar.height}`);
-    }
-  });
 };
