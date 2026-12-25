@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { OwnPages as Pages } from "./own-pages.tsx";
 
 type Draws = typeof Pages;
+const pair = () => import("./pair.tsx").then((file) => file.Pair);
 /** The files, by the page that needs them: see My in address.ts. All other pages are in the first one, "" */
 const FILES: Record<string, () => Promise<Draws>> = {
   "": () => import("./own-pages.tsx").then((file) => file.OwnPages),
@@ -13,6 +14,8 @@ const FILES: Record<string, () => Promise<Draws>> = {
   bring: () => import("./bring.tsx").then((file) => file.Bring),
   finder: () => import("./finder.tsx").then((file) => file.Finder),
   today: () => import("./today.tsx").then((file) => file.Today),
+  blend: pair,
+  way: pair,
   along: () => import("./along-page.tsx").then((file) => file.Along),
 };
 const fileOf = (what: string) => (FILES[what] ? what : "");

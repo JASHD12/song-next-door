@@ -35,6 +35,8 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
           {page.own && page.listening?.row === song.row && <LikedSong page={page} own={page.own} song={song} />}
           {here && lists}
           <Radio page={page} seed={{ song: song.id }} close={close} />
+          {/* The addresses are those of songsPage() in behind.ts */}
+          <div class="on-to">{["Mix with", "Way to"].map((words, i) => <a class="button" {...page.link(`/?my=${i ? "way" : "blend"}#${song.id}`)}>{words} another song</a>)}</div>
           <ul class="apps">
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>

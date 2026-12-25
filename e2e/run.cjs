@@ -218,7 +218,8 @@ const covered = (page, songs = 6) => page.waitForFunction((n) => {
 const full = (part) => part.getByRole("button", { name: /^(Full song|Open in app)$/ });
 const otherApps = full; // on a site without full songs
 const panel = (page) => page.getByRole("dialog");
-const links = (page) => panel(page).locator("a").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
+// All links of the panel but the two to pages of our own, "Mix with another song" and "Way to another song": test 83 looks at those
+const links = (page) => panel(page).locator("a:not(.on > a)").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
 /** The addresses of section 7.6 */
 const searches = ({ name, singer }) => {
   const text = encodeURIComponent(`${name} ${singer}`);
@@ -2026,7 +2027,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wfind", "walong"];
+const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wmix", "wfind", "walong"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,

@@ -68,6 +68,6 @@ export function usePlace(page: Page, more: () => Place = () => ({})): Place {
       document.removeEventListener("input", soon);
       document.removeEventListener("click", tap, true);
     };
-  }, [location.href]); // the song finder writes each choice into the address of its page
+  }, [location.href]); // some pages write each choice into their address
   return before;
 }

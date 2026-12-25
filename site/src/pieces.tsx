@@ -16,6 +16,8 @@ const SIGNS = {
   singer: <><circle cx="12" cy="8" r="4.500" /><path d="M4 20.500a8 8 0 0 1 16 0" /></>,
   sun: <><circle cx="12" cy="12" r="4.500" /><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2 2M17.400 17.400l2 2M4.600 19.400l2-2M17.400 6.600l2-2" /></>,
   find: <><circle cx="10.500" cy="10.500" r="6.500" /><path d="M15.500 15.500 21 21" /></>,
+  blend: <><circle cx="8.500" cy="12" r="6" /><circle cx="15.500" cy="12" r="6" /></>,
+  way: <><circle cx="5" cy="18.500" r="2.500" /><circle cx="19" cy="5.500" r="2.500" /><path d="M7.500 18.500H14a3.250 3.250 0 0 0 0-6.500h-4a3.250 3.250 0 0 1 0-6.500h6.500" /></>,
   bring: <path d="M12 3.500V15M7 10.500l5 5 5-5M4 20.500h16" />,
 } satisfies Record<string, JSX.Element>;
 export type Sign = keyof typeof SIGNS;

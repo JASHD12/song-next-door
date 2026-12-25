@@ -68,3 +68,6 @@
 .keys dd { margin: 0; align-self: center; line-height: 1.25; }
 kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; border: 1px solid var(--quiet); border-bottom-width: 3px; border-radius: var(--r); background: var(--soft); font: 700 .95rem/1 system-ui, sans-serif; }
 .keys .hint { margin: 0; text-align: start; }
+/* In the panel of a song: the way on to "Mix songs" and "From song to song" */
+.on-to { display: grid; gap: .5rem; padding: 1rem var(--pad) 0; }
+.on-to .button { display: flex; align-items: center; min-height: 3rem; }
