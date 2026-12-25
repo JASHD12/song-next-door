@@ -1,12 +1,13 @@
 // Draws whole pages while the site is built, so that visitors, and WhatsApp, see something before any script runs: the start
 // page, one page for every song with the song and the first of its next songs, and one for lists that somebody shares. Never part of the script in the browser.
 import { renderToString } from "preact-render-to-string";
-import { myPage, SHARED, songPage } from "./address.ts";
-import { App, Brand, Foot, Yours } from "./app.tsx";
+import { SHARED, songPage } from "./address.ts";
+import { App, Brand, Foot } from "./app.tsx";
 import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
 import { dealt, Page, type Ready, songView, startView } from "./page.ts";
 import { five } from "./rank.ts";
+import { Nav } from "./nav.tsx";
 import { NAME } from "./settings.ts";
 import { Door } from "./start.tsx";
 import { Paint } from "./wall.ts";
@@ -52,7 +53,7 @@ export function drawShared(shell: string, lib: Library): { address: string; html
 /** About, Privacy, Terms and "not found" have no script. They only get what every page has, and drawings of doors. */
 export const drawText = (html: string): string =>
   html
-    .replace("<!--top-->", () => renderToString(<header class="top"><a class="brand" href={placed("/")}><Brand /></a><Yours href={placed(myPage("songs"))} /></header>))
+    .replace("<!--top-->", () => renderToString(<><header class="top"><a class="brand" href={placed("/")}><Brand /></a></header><Nav /></>))
     .replace("<!--foot-->", () => renderToString(<Foot />))
     .replace("<!--door-->", () => renderToString(<Door />))
     .replace(/<!--(\d+) doors-->/g, (_, n) => '<svg viewBox="0 0 16 21"><path d="M0 21V8a8 8 0 0 1 16 0v13z"/></svg>'.repeat(Number(n)));

@@ -53,7 +53,7 @@ describe("the page of a song", async () => {
     file.singers[0] = "<b>Asha</b>";
     const { html } = drawSong(shell, await openLibrary(file, NEXT), ROW.first, "");
     expect(html).not.toMatch(/<img src=x|<b>Asha/);
-    expect(html.match(/<\/script>/g)).toHaveLength(2); // of the data and of the page
+    expect(html.match(/<\/script>/g)).toHaveLength(3); // of the colours, of the data and of the page
     const { view } = ready(html);
     expect(view.at === "song" && view.song.facts).toMatchObject({ title: "</script><img src=x>\"$&$'", singers: ["<b>Asha</b>", "Music Man"] });
   });
@@ -92,7 +92,7 @@ it("every page leads to Privacy and Terms, as YouTube asks of every site with it
 it("every page leads to the visitor's own songs before any script runs", async () => {
   const lib = await small();
   const pages = ["about", "privacy", "terms", "404"].map((name) => drawText(readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8")));
-  for (const html of [drawStart(shell, lib), drawSong(shell, lib, ROW.first, "").html, ...pages]) expect(html).toContain('<a class="yours" href="/?my=songs"><span>Your</span> <span>songs</span></a>');
+  for (const html of [drawStart(shell, lib), drawSong(shell, lib, ROW.first, "").html, ...pages]) expect(html).toMatch(/<a class="yours" href="\/\?my=songs"><svg.*?<\/svg><span>Your songs<\/span><\/a>/);
 });
 
 it("About, Privacy, Terms and \"not found\" get the same head and foot as the rest", () => {

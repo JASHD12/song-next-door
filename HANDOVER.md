@@ -95,7 +95,7 @@ Build a free website for people who like Indian songs, and the international one
 6. International songs belong on the site: the best known ones among our listeners, if they pass their own test and take nothing from the picks of Indian songs (`docs/RESULTS.md`, "International songs"). "Forever" by HUGEL and Diplo is there because the owner asked for it.
 
 **Decided by the owner on 25 December 2026**
-1. The site goes online on Cloudflare's free plan at `https://song-next-door.song-nextdoor.workers.dev`. No domain for now, so search engines stay out.
+1. The site goes online on Cloudflare's free plan at `https://listen.song-nextdoor.workers.dev`. No domain for now, so search engines stay out. The project at Cloudflare is called `listen`, so that the address does not say the name twice; the database is still called `song-next-door`.
 2. It stays free: no payments. No login, no visitor analytics or error reports by other companies, and no second host or database (Vercel, Supabase, Clerk, Stripe, Resend, Pinecone, PostHog and Sentry were looked at and left out).
 
 **Not confirmed by the owner yet:** how points 1 and 2 fit together. That day the owner approved "no own player" in the plan for ML, and YouTube's player on the page in the plan for full songs. We read "own player" as one that streams songs itself. Then both hold.

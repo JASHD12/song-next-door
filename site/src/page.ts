@@ -4,6 +4,8 @@ import { asked, type Asked, type My, songLink, songPage } from "./address.ts";
 import { Apple } from "./apple.ts";
 import { type Kind, send, sendWrong } from "./events.ts";
 import { Files } from "./files.ts";
+import { grow } from "./grow.ts";
+import { frontOf, type Voice } from "./front.ts";
 import { placed, standing } from "./folder.ts";
 import { dealAround, type Going, goesOn, Keeping, type LeftVisit } from "./going-on.ts";
 import type { Library } from "./library.ts";
@@ -15,8 +17,8 @@ import { Player } from "./player.ts";
 import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { renumber } from "./moved.ts";
-import { type Card, counting, type Pick, picks } from "./rank.ts";
-import { CLIPS, EXAMPLES, FULL } from "./settings.ts";
+import { type Card, counting, five, type Pick, picks } from "./rank.ts";
+import { CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
 import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
 import { buttonLanguages, type Facts, factsOf, reasonText } from "./words.ts";
@@ -42,9 +44,14 @@ export interface Dealt { song: Shown; reason: string; src: Card["src"]; mark: ""
 /** What a link asked for that we do not have. chart: our server knows no songs of Apple's chart */
 export type Gone = "" | "song" | "list" | "chart";
 
+/** More of the start page: see front.ts. how: a real song and its real first next song. null: its list is not there yet. popular: in the place of Apple's chart where nobody knows it */
+export interface Front { starters: Shown[]; popular: Shown[]; world: Shown[]; films: Shown[]; singers: Voice[]; how: { song: Shown; next: Shown; reason: string } | null }
+
+interface Beginning { at: "start"; songs: Shown[]; languages: [code: string, name: string][]; times: Times[]; gone: Gone; front?: Front }
+
 export type View =
   /** The six songs to begin with, the languages, and the decades of some of them. gone: a link led here to something that we do not have */
-  | { at: "start"; songs: Shown[]; languages: [code: string, name: string][]; times: Times[]; gone: Gone }
+  | Beginning
   /** What the address asks for is not there yet. chart: it may be a song from the chart */
   | { at: "waiting"; chart: boolean }
   | { at: "song"; song: Shown; more: More }
@@ -65,8 +72,12 @@ interface Step { height?: number; songs?: number }
 const FAR = 60;
 /** How long an unknown number waits for the chart songs of our own server */
 const PATIENCE = 3000;
+/** How long the covers of the start page wait for them */
+const SOON = 1200;
 /** "Start with singers you like" before the first answer */
 const UNASKED: Answers = { languages: [], singers: [], more: 0, list: 0 };
+/** So many songs of the chart on the start page */
+const LATELY = 12;
 /** So many songs of a list at a time */
 const SOME = 24;
 
@@ -98,6 +109,8 @@ export class Page {
   indian = false;
   /** The rows of that chart, in the order of their list. Empty until then, and if our own server knows none */
   onChart: number[] = [];
+  /** The songs of the chart are there, or did not come soon */
+  private settled = false;
 
   /** The first drawing is done, which is the one of the build. From now on the page may show what only this visitor has */
   awake = false;
@@ -179,6 +192,11 @@ export class Page {
       this.charted++;
       this.changed();
     });
+    // The start page asks Apple once for all its covers. So it waits a moment for the songs of the chart, but not for long.
+    void Promise.race([this.chart, new Promise((done) => setTimeout(done, SOON))]).then(() => {
+      this.settled = true;
+      if (this.view.at === "start") this.askApple();
+    });
     if (this.listening) void this.files.videos(this.lib).then((videos) => this.listening?.know(videos));
     await this.follow(cameFromUs()); // may take a while, if the address names a song that is perhaps in the chart
   }
@@ -225,8 +243,14 @@ export class Page {
     if (song) this.own?.heard(saved(song));
   }
 
-  /** Goes to a page of this site without loading it anew. A new step for the browser's Back. */
-  go(address: string): void {
+  /** Goes to a page of this site without loading it anew. A new step for the browser's Back. tapped: the link. To a song, its tile grows into the stage. */
+  go(address: string, tapped?: Element): void {
+    const what = tapped && asked(new URL(address, location.origin));
+    if (tapped && what && "song" in what && this.lib?.shop.rowOf.has(what.song)) grow(tapped, () => this.goNow(address));
+    else this.goNow(address);
+  }
+
+  private goNow(address: string): void {
     // The same page again is not a new step: Back would seem to do nothing.
     const to = placed(address);
     if (location.pathname + location.search + (address.includes("#") ? location.hash : "") !== to) {
@@ -247,7 +271,7 @@ export class Page {
       onClick: (e) => {
         if (!this.lib || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        this.go(address);
+        this.go(address, e.currentTarget as Element);
       },
     };
   }
@@ -427,8 +451,7 @@ export class Page {
 
   /** The six songs to begin with and the languages, for a page of the visitor's that is still empty. */
   beginning(): Extract<View, { at: "start" }> | null {
-    const view = this.lib && startView(this.lib, this.paint);
-    return view?.at === "start" ? view : null;
+    return this.lib && startView(this.lib, this.paint);
   }
 
   /** The page on screen is another one now: up to its title, and the reading position with it. */
@@ -606,8 +629,27 @@ export class Page {
     const { lib } = this;
     if (!lib) return;
     this.leave();
-    this.view = startView(lib, this.paint, gone);
+    const how = this.view.at === "start" ? this.view.front?.how : undefined; // the build has drawn it, and here its list may be missing
+    this.view = startView(lib, this.paint, gone, how);
+    this.askApple();
     this.changed();
+    const first = this.view.songs[0];
+    if (this.view.front?.how || !first) return;
+    const { turn } = this;
+    this.files.next(lib, [first.row]).then(() => {
+      if (turn !== this.turn || this.view.at !== "start") return;
+      this.view = startView(lib, this.paint, gone);
+      this.changed();
+    }, () => { /* then its place stays empty */ });
+  }
+
+  /** The songs in the place of Apple's chart: its latest, or well-known new ones where nobody knows it. null: it may still come. */
+  get lately(): Shown[] | null {
+    if (this.view.at !== "start" || !this.view.front || !(this.indian || !SERVER)) return null;
+    const { popular, starters } = this.view.front;
+    if (!this.onChart.length) return popular;
+    const others = this.onChart.filter((row) => !starters.some((song) => song.row === row)); // not those of the other shelf again
+    return this.painted((others.length ? others : this.onChart).slice(0, LATELY));
   }
 
   private shown(lib: Library, rows: number[]): Shown[] {
@@ -672,9 +714,14 @@ export class Page {
     this.changed();
   }
 
-  /** One call to Apple for the song on screen and its cards. None while the dock is open. */
+  /** One call to Apple for the song on screen and its cards, or for all covers of the start page. None while the dock is open. */
   private askApple(): void {
-    if (this.view.at === "song" && !this.listening?.open) this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
+    if (this.listening?.open) return;
+    if (this.view.at === "start" && this.settled) {
+      const ids = [...this.view.front?.starters ?? [], ...this.lately ?? []].map((song) => song.id);
+      this.apple?.want(ids, ids.length);
+    }
+    if (this.view.at === "song") this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
   }
 }
 
@@ -711,7 +758,19 @@ export function songView(lib: Library, paint: Paint, row: number): Extract<View,
   return { at: "song", song, more: moreOf(lib, row) };
 }
 
-export function startView(lib: Library, paint: Paint, gone: Gone = ""): View {
+/** how: what the start page said before under "See how it works" */
+export function startView(lib: Library, paint: Paint, gone: Gone = "", how: Front["how"] = null): Beginning {
   const rows = EXAMPLES.map((id) => lib.shop.rowOf.get(id)).filter((row) => row !== undefined);
-  return { at: "start", songs: shown(lib, paint, rows), languages: buttonLanguages(lib), times: timesOf(lib), gone };
+  const songs = shown(lib, paint, rows);
+  const { starters, charts, world, films, singers } = frontOf(lib);
+  // "how" is the last to be painted: the browser may have it already, and the others must get the colours that they have in the build
+  const front = { singers, starters: shown(lib, paint, starters), popular: shown(lib, paint, charts), world: shown(lib, paint, world), films: shown(lib, paint, films) };
+  return { at: "start", songs, languages: buttonLanguages(lib), times: timesOf(lib), gone, front: { ...front, how: how ?? howOf(lib, paint, songs[0]) } };
+}
+
+/** A real song and the first of its next songs, with the reason that stands on its card too. */
+function howOf(lib: Library, paint: Paint, song: Shown | undefined): Front["how"] {
+  if (!song || !lib.shop.next.has(song.row)) return null;
+  const [card] = dealt(lib, paint, song.row, five(lib.shop, [song.row], [], [], 0));
+  return card ? { song, next: card.song, reason: card.reason } : null;
 }

@@ -38,6 +38,22 @@ export function MixPage({ page, lib, own, number }: { page: Page; lib: Library; 
   );
 }
 
+/** All mixes of today, or how they come to be. The menu leads here. */
+export function MixesPage({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
+  const [all] = useState(() => mixes(lib, own.mine, today()));
+  return (
+    <section class="list" aria-labelledby="title">
+      <div class="board">
+        <h1 id="title" tabIndex={-1}>Mixes</h1>
+        <p>{all.length ? "Made on this device from the songs that you like. New every day." : missing(own.mine)}</p>
+      </div>
+      {all.length ? <Houses page={page} mixes={all} name="Your mixes of today" /> : (
+        <div class="notice"><a class="button strong" {...page.link(myPage("taste"))}>Start with singers you like</a> <a class="button" {...page.link("/")}>Find songs</a></div>
+      )}
+    </section>
+  );
+}
+
 function Songs({ page, lib, own, mix, others }: { page: Page; lib: Library; own: Own; mix: Mix; others: Mix[] }) {
   const { title, about, seeds } = mix;
   const made = () => mixSongs(lib, mix, page.memory.skipped);
