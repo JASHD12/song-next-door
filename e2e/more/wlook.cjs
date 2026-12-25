@@ -120,7 +120,7 @@ module.exports = async (kit) => {
     assert.deepEqual([await how.locator(".example .name").allInnerTexts(), await how.locator(".why").innerText()], [[from, to], reason]);
   });
 
-  await test(64, "a first visit: the page says what it is for, and three taps lead from a language to five next songs, where one line says how it goes on", async ({ page, tap, base }) => {
+  await test(65, "a first visit: the page says what it is for, and three taps lead from a language to five next songs, where one line says how it goes on", async ({ page, tap, base }) => {
     await page.goto(base);
     await ready(page);
     for (const words of ["Stuck on the same playlist?", "Free. No login."]) assert.equal(await page.locator(".start").getByText(words).isVisible(), true, words);
@@ -138,12 +138,14 @@ module.exports = async (kit) => {
     assert.equal((await dealt(page)).length, 5);
     const tell = page.getByText("Tap one to go on from there.");
     assert.equal(await tell.isVisible(), true);
+    const next = await page.locator(".card.large h3 a").innerText();
     await tap(page.locator(".card.large h3 a"));
+    await shows(page, next);
     await dealt(page);
     assert.equal(await tell.count(), 0, "it is said once");
   });
 
-  await test("64b", "who comes back sees first where they stopped and their last songs, the explanation is one line, and nothing moves when it comes", async ({ page, base }) => {
+  await test("65b", "who comes back sees first where they stopped and their last songs, the explanation is one line, and nothing moves when it comes", async ({ page, base }) => {
     const songs = [0, 1, 2].map((row) => ({ id: kit.songAt(row).id, title: kit.songAt(row).name, singer: kit.songAt(row).singer, at: Date.now() - 1000 }));
     await page.addInitScript((songs) => localStorage.setItem("song-next-door", JSON.stringify({ may: "yes", likes: songs, lately: songs, going: { visit: { at: Date.now(), songs, quiet: false } } })), songs);
     let come;

@@ -340,7 +340,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* Quick tiles: small and close together */
 .houses.quick { gap: .5rem; }
 .quick a { display: flex; align-items: center; gap: .65rem; min-height: 3.75rem; padding: 0; border-radius: var(--r); overflow: hidden; line-height: 1.2; text-decoration: none; }
-.quick a > :last-child { min-width: 0; padding: .25rem .5rem .25rem 0; }
+.quick a > :last-child { flex: 1; min-width: 0; padding: .25rem .5rem .25rem 0; }
 .quick .art { width: 3.75rem; border-radius: 0; }
 .quick .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 650; font-size: .95rem; }
 .quick .facts { display: block; margin: 0; clip-path: none; overflow: hidden; font-size: .8rem; opacity: .85; text-overflow: ellipsis; white-space: nowrap; }
@@ -425,12 +425,12 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .times { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 72rem) {
-  .start { flex-flow: column nowrap; align-items: flex-start; padding-block: 2.5rem 1.75rem; margin-bottom: 1.25rem; }
+  .start { flex-flow: column nowrap; align-items: flex-start; padding-block: 1.25rem 1.75rem; margin-bottom: 1.25rem; }
   .start > :is(h1, .search) { flex: none; width: min(40rem, 58%); }
   .pitch, .free { flex: none; width: min(38rem, 58%); max-width: none; }
-  .pitch { font-size: 1.25rem; }
+  .pitch { font-size: 1.15rem; line-height: 1.4; }
   .points { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
-  .start h1 { font-size: min(5.75rem, 6.2vw); white-space: nowrap; }
+  .start h1 { font-size: min(5.75rem, 5.6vw); white-space: nowrap; }
   .start .search input { height: 4rem; padding-inline-start: 1.5rem; font-size: 1.2rem; }
   .lane { position: absolute; inset: auto var(--pad) 0 auto; display: flex; align-items: flex-end; gap: .75rem; width: 37%; height: 15rem; }
   .lane .art { flex: 1; }
@@ -491,7 +491,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .song .facts { margin-top: .3rem; line-height: 1.6; font-size: .95rem; }
 .song .facts a { padding-block: .165rem; } /* as high as its line, and no higher */
 .song .listen { grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: 0 .75rem; }
-.hear { display: flex; align-items: flex-start; padding: .5rem var(--pad); }
+.hear { display: flex; align-items: flex-start; padding: .4rem var(--pad) .35rem; }
 .hear:empty { padding: 0; }
 .wall .choices > .go { flex: 0 0 3.75rem; }
 .go svg { fill: none; stroke: currentcolor; stroke-width: 3; }
@@ -525,10 +525,10 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .begin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: .75rem; }
 .tell { padding-inline: .5rem; color: var(--quiet); font-size: .9rem; line-height: 1.3; }
 .returning .tell { display: none; }
-.cards { display: grid; gap: 1.25rem .75rem; padding-top: 1.25rem; }
+.cards { display: grid; gap: 1.1rem .75rem; padding-top: 1.1rem; }
 .card { position: relative; display: flex; flex-direction: column; border-radius: var(--R); --pad: .75rem; }
 .card .choices { padding-bottom: .5rem; }
-.card::before { content: ""; position: absolute; inset: -1.25rem auto 100% 2rem; width: 2px; background: var(--rim); }
+.card::before { content: ""; position: absolute; inset: -1.1rem auto 100% 2rem; width: 2px; background: var(--rim); }
 .card .front { flex: 1; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 .75rem; align-items: start; padding-top: 0; --beside: calc(2 * var(--pad) + 6.25rem); }
 .card .front:not(:has(.cover)) { column-gap: 0; --beside: calc(2 * var(--pad)) !important; }
 .card .front > :is(.sign, .facts) { grid-column: 2; }
@@ -559,7 +559,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .skipped .cover { opacity: .5; }
 .skipped .sign, .skipped .facts { opacity: .75; }
 .card.empty { min-height: 14rem; background: var(--card); padding: var(--pad); color: var(--quiet); }
-.more { display: block; width: min(100%, 24rem); margin-inline: auto; min-height: 3rem; margin-top: .75rem; border: 0; border-radius: var(--r); background: var(--yellow); color: var(--on-yellow); font: 800 1.5rem/1 var(--poster); }
+.more { display: block; width: min(100%, 24rem); margin-inline: auto; min-height: 3rem; margin-top: .6rem; border: 0; border-radius: var(--r); background: var(--yellow); color: var(--on-yellow); font: 800 1.5rem/1 var(--poster); }
 .hint { margin: .35rem 0 0; color: var(--quiet); text-align: center; font-size: .9rem; }
 @container (max-width: 23rem) {
   .card .choices > .vote { flex-basis: 3.6rem; }
@@ -686,7 +686,7 @@ html:has(.stay) { scroll-padding-top: 6.5rem; }
 /* "Songs that fit this list". Its room is there before the songs are, and each line is equally high, whatever stands in it */
 .fits { --high: 5.75rem; }
 .fits h2 { padding-block: 2rem .75rem; scroll-margin-top: 3.5rem; }
-.fits .room { min-height: calc(5 * var(--high)); }
+.fits .room { display: flow-root; min-height: calc(5 * var(--high)); } /* flow-root: or the margin of its first words would move it */
 .fits li { display: flex; align-items: center; height: var(--high); padding-inline-end: var(--pad); }
 .fits li + li { border-top: 1px solid var(--line); }
 .fits .line { flex: 1; min-width: 0; height: 100%; }
