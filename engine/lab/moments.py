@@ -7,6 +7,7 @@ The site's songs are chosen here by the learners alone. The shipped list is not 
 from __future__ import annotations
 
 import pickle
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, fields, replace
 from multiprocessing import get_context
 
@@ -232,11 +233,11 @@ def _all_foreign(name: str, songs: int, foreign: int, before: list[bytes]) -> li
 def collect(name: str, songs: int = world_pages.SONGS, foreign: int = world_pages.FOREIGN, log=print) -> Moments:
     """All moments of the five turns. Each half in a process of its own, which gives all its memory back.
     The engine learns before May and guesses May to July 2026."""
-    with get_context("spawn").Pool(1) as team:
-        before = team.apply(_all_indian, (name, songs))
+    with ProcessPoolExecutor(1, mp_context=get_context("spawn")) as team:  # a Pool would wait for ever if limits.guard stops its process
+        before = team.submit(_all_indian, name, songs).result()
     log("the moments after Indian songs are there")
     parts = [pickle.loads(b)[1] for b in before]
-    with get_context("spawn").Pool(1) as team:
-        parts += [pickle.loads(b) for b in team.apply(_all_foreign, (name, songs, foreign, before))]
+    with ProcessPoolExecutor(1, mp_context=get_context("spawn")) as team:
+        parts += [pickle.loads(b) for b in team.submit(_all_foreign, name, songs, foreign, before).result()]
     log("the moments after foreign songs are there")
     return together(parts)
