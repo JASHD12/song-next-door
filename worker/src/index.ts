@@ -1,7 +1,8 @@
-import { hourly, languageSongs, newSongs } from "./chart.ts";
+import { hourly, JOBS, languageSongs, newSongs } from "./chart.ts";
 import type { Env } from "./env.ts";
 import { saveEvent } from "./event.ts";
 import { json } from "./reply.ts";
+import { status } from "./status.ts";
 import { videos } from "./videos.ts";
 import { saveWrong } from "./wrong.ts";
 
@@ -19,6 +20,7 @@ export default {
       const chart = searchParams.get("chart");
       return chart === null ? newSongs(env) : languageSongs(env, chart, Number(searchParams.get("song")));
     }
+    if (pathname === "/api/status") return request.method === "GET" ? status(env, JOBS) : wrongMethod("GET");
     if (pathname === "/api/health") {
       await env.DB.prepare("SELECT 1 FROM events LIMIT 1").first();
       return json({ ok: true });
