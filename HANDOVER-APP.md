@@ -449,7 +449,7 @@ Apple wants a clear yes, even for data that names nobody. Both buttons look the 
 - Open links with `Linking.openURL`. The phone picks the app or the browser. Do not ask which apps are installed.
 
 ### 7.7 Look and access
-The website's look, a street of painted houses: section 7.7 of `HANDOVER.md`. Its colours are in `site/src/style.css`. A test compares the app's with them.
+The look that the website had before its new design of 25 December 2026, a street of painted houses. The app keeps it until it gets the new look too (approved by the owner, a later step). Its colours and the room for titles are in `app/src/test/look-before.css`, and two tests compare the app with them. When the app gets the new look, delete that file and compare with `site/src/style.css` and `site/src/song.tsx` again.
 
 | | Light | Dark |
 |---|---|---|
@@ -713,7 +713,7 @@ Tests without a number: mixes, numbers, decades, ideas and next door (`mixes/`, 
 11. J: a `next` file that fails or takes longer than five seconds gives five stand-in cards without a message. Cards on screen do not change when the real list comes later.
 12. J: `/song/tum-hi-ho-1073359419`, an old title with the same number, and `/?song=1073359419` open that song, and Back leads to Home. `/?singer=`, `/?film=` and `/?language=` open the list. Share gives the address that the website uses. An unknown number waits three seconds at most for the chart songs, then says "We don't have this song any more."
 13. J: the visit: five newest count; more than four hours and a song from Search start a new one; a song from Home continues; it survives a restart; skips of the past 30 days do not come back; cards still come after 50 times "Five more".
-14. J: every card shows the text of `reasonText`, unchanged. Songs from one film share a colour, two others on a page never do, and a song keeps its colour when it is opened. The colours equal those in `site/src/style.css`.
+14. J: every card shows the text of `reasonText`, unchanged. Songs from one film share a colour, two others on a page never do, and a song keeps its colour when it is opened. The colours equal those in `app/src/test/look-before.css` (section 7.7).
 15. J: a title of 300 letters, one with `<b>` in it and one in Tamil letters are shown in full. How they look is part of test 18.
 16. E, Android: in airplane mode from the very first start, in a build whose `EXPO_PUBLIC_SITE` is set: search, open a song, five cards, no error text.
 17. J: chart songs are found by search and open from a link. Without an answer from `/api/new`, nothing looks broken.

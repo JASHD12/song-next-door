@@ -13,7 +13,7 @@ import { sign } from "./sign.ts";
 import { type Facts, shortFacts } from "./words.ts";
 
 /** How high a title may be, as a part of its width: on the wall of the song on screen, of the next song, of the four smaller ones, on a house, and on the poster of a film */
-export const ROOM = { song: 0.38, next: 0.28, small: 0.28, house: 0.38, poster: 0.38 };
+export const ROOM = { song: 0.38, next: 0.28, small: 0.26, house: 0.38, poster: 0.38 };
 
 const Explicit = () => <span class="explicit">Explicit</span>;
 
