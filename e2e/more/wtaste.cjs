@@ -277,7 +277,7 @@ module.exports = async (kit) => {
     await page.evaluate(() => localStorage.setItem("song-next-door", JSON.stringify({ may: "yes" })));
     await page.goto(`${base}/?my=taste`);
     await answer(page, tap);
-    await tap(page.locator('.nav a[href="/?my=songs"]'));
+    await tap(page.locator('header a[href="/?my=songs"]'));
     await tap(button(page, "Delete everything on this device"));
     await tap(button(page, "Delete everything"));
     await page.getByText("deleted from this device").waitFor();

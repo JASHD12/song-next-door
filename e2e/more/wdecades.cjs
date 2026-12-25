@@ -7,7 +7,7 @@ module.exports = async (kit) => {
   const lines = (page) => page.locator(".lines a");
   const names = (page) => page.locator(".lines .name").allInnerTexts();
   const near = (page) => page.getByRole("navigation", { name: "Decades" }).getByRole("link");
-  const back = (page) => page.getByRole("region", { name: "Best of each decade" });
+  const back = (page) => page.getByRole("region", { name: "Or go back in time" });
   const height = (page) => page.evaluate(() => scrollY);
   const light = async (v, what) => {
     for (const colorScheme of ["dark", "light"]) {
@@ -126,8 +126,7 @@ module.exports = async (kit) => {
     await ready(page);
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await toChart(page).count(), 0);
-    // Its shelf has its room from the start: whatever else is there stays, and so does the height of that shelf
-    const parts = "main > :not(.shelf), main > :not(.shelf) *, main > .shelf, footer, footer *";
+    const parts = "main section, main section *, main > p, footer, footer *";
     const before = await places(page, parts);
     come();
     await toChart(page).waitFor();
@@ -226,7 +225,7 @@ module.exports = async (kit) => {
       await page.locator('[data-songs="open"]').waitFor();
       await toChart(page).or(title(page)).first().waitFor();
       await fine(v, address);
-      const out = await page.locator(".times a > :last-child, .near a, #lately a").evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth || (!e.closest(".times") && e.getBoundingClientRect().right > innerWidth)).map((e) => e.textContent));
+      const out = await page.locator(".times a > span, .near a, .chart a").evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().right > innerWidth).map((e) => e.textContent));
       assert.deepEqual(out, [], `${address} at ${size.width}: these do not fit`);
     }
   }, { sizes: [{ width: 320, height: 568 }, { width: 768, height: 1024 }, { width: 1152, height: 720 }] });

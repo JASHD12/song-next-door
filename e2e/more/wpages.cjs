@@ -79,7 +79,7 @@ module.exports = async (kit) => {
     assert.equal(await at(page), `${FOLDER}/`);
     await links();
     await top(page).getByText("Test copy.").waitFor();
-    assert.equal(await page.getByText("Apple's India chart").count(), 0, "the way to the chart is not there");
+    assert.equal(await page.locator(".chart").count(), 0, "the way to the chart is not there");
     // The line stands above everything else, and covers nothing.
     const [line, head] = await page.evaluate(() => [".copy", ".top"].map((s) => { const { top, bottom } = document.querySelector(s).getBoundingClientRect(); return { top, bottom }; }));
     assert.equal(line.top, 0);
