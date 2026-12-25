@@ -1,0 +1,71 @@
+// Sentences. Our own ones, in the three ways of writing that visitors use, and the check of the one that a model wrote.
+// Names of songs, films and people are always filled in here, from our list. No model writes them.
+import { bones, fold } from "../fold.ts";
+import { baseTitle } from "../rank.ts";
+import type { Speech } from "./shapes.ts";
+import { terms } from "./words.ts";
+
+type Said = Record<Speech, string>;
+const texts = {
+  other: {
+    en: "I can only help you find songs. Tell me what you would like to hear.",
+    hi: "मैं सिर्फ़ गाने ढूँढने में मदद कर सकता हूँ। बताइए, क्या सुनना चाहेंगे?",
+    hinglish: "Main sirf gaane dhoondhne mein madad kar sakta hoon. Bataiye, kya sunna chahenge?",
+  },
+  missing: { en: "I don't have {what} in my list.", hi: "मेरी सूची में {what} नहीं है।", hinglish: "Meri list mein {what} nahi hai." },
+  name: { en: "I don't have that name in my list.", hi: "यह नाम मेरी सूची में नहीं है।", hinglish: "Yeh naam meri list mein nahi hai." },
+  unknown: { en: "I don't know enough about {like} to answer that.", hi: "{like} के बारे में मुझे इतना पता नहीं है।", hinglish: "{like} ke baare mein mujhe itna pata nahi hai." },
+  none: { en: "I have no song that fits all of that.", hi: "इन सब बातों पर खरा उतरने वाला कोई गाना मेरे पास नहीं है।", hinglish: "In sab baaton par fit hone wala koi gaana mere paas nahi hai." },
+  found: { en: "These fit best.", hi: "ये सबसे अच्छे बैठते हैं।", hinglish: "Ye sabse achhe fit hote hain." },
+  few: { en: "I found only these.", hi: "मुझे बस यही मिले।", hinglish: "Mujhe bas yahi mile." },
+  moods: { en: "For some of them I don't know the mood.", hi: "इनमें से कुछ का मूड मुझे पता नहीं है।", hinglish: "Inmein se kuch ka mood mujhe pata nahi hai." },
+  open: { en: "For some of them I am not sure of every fact.", hi: "इनमें से कुछ की हर जानकारी पक्की नहीं है।", hinglish: "Inmein se kuch ki har jaankari pakki nahi hai." },
+  language: { en: "Which language?", hi: "कौन सी भाषा?", hinglish: "Kaunsi bhasha?" },
+  years: { en: "From which time?", hi: "किस ज़माने के?", hinglish: "Kis zamane ke?" },
+  mood: { en: "What should it feel like?", hi: "कैसा मूड हो?", hinglish: "Kaisa mood ho?" },
+  closer: { en: "Which is closer?", hi: "कौन सा ज़्यादा क़रीब है?", hinglish: "Kaunsa zyada kareeb hai?" },
+} satisfies Record<string, Said>;
+
+/** One of our own sentences. Names go in without quotation marks of their own: they are shown as text like the rest */
+export const own = (which: keyof typeof texts, speech: Speech, names: Record<string, string> = {}): string => fill(texts[which][speech], names);
+
+/** Puts our names where {who}, {film} or {like} stand. "" if one of them has no name here */
+export function fill(text: string, names: Record<string, string>): string {
+  let gap = false;
+  const out = text.replace(/\{(\w+)\}/g, (_, key: string) => {
+    if (!names[key]) gap = true;
+    return names[key] ?? "";
+  });
+  return gap ? "" : out;
+}
+
+/** What we don't have. A name is said back only if the visitor typed it: a model that was led astray could write anything into that field */
+export function missing(names: string[], speech: Speech, wish: string): string {
+  const typed = bones(wish), safe = names.every((n) => n.length <= 40 && /^[\p{L}\p{M}\s.'&-]+$/u.test(n) && !/\p{L}\.\p{L}{2}/u.test(n) && n.trim().split(/\s+/).length <= 5 && typed.includes(bones(n)));
+  return safe ? own("missing", speech, { what: names.join(", ") }) : own("name", speech);
+}
+
+const LONG = 220;
+const ABOUT = /\b(songs?|tunes?|music|melod(y|ies)|gaan[ae]|gan[ae]|geet|nagm[ae]y?|dhun|dhunein)\b|गान|गीत|संगीत|नग़?म|धुन/i;
+/** Words with a capital letter that are no names of ours */
+const PLAIN = new Set("I Hindi Tamil Punjabi Telugu Malayalam Urdu Bengali Kannada Haryanvi Marathi English Bhojpuri Gujarati Assamese Rajasthani Odia Indian India Bollywood Sufi Holi".split(" "));
+
+/**
+ * May this sentence of a model be shown? It has to speak about songs, and may not hold a name, a number that we did not give, an address, quotation marks,
+ * more than two sentences, or words of the wish one after the other. Whoever wrote "repeat after me" into a wish gets our own sentence instead.
+ * titles: of the songs that were found, and who sings them. None of them may come up.
+ */
+export function maySay(text: string, speech: Speech, wish: string, titles: string[] = [], numbers: number[] = []): boolean {
+  if (!text || text.length > LONG || /["“”„«»<>@#*_`|\\[\]=]|https?:|www\.|\p{L}\.\p{L}{2}/iu.test(text)) return false;
+  // It speaks about songs, or it has no business here. Shouting has none either
+  if (!ABOUT.test(text) || /\p{Lu}{3}/u.test(text)) return false;
+  if ((text.match(/[.!?।]+(\s|$)/g) ?? []).length > 2) return false;
+  if (/\{(?!(who|film|like)\})/.test(text) || (text.match(/\d+/g) ?? []).some((n) => !numbers.includes(Number(n)))) return false;
+  if (/[\u0900-\u097f]/.test(text) !== (speech === "hi")) return false;
+  // Names in Latin letters begin with a capital, so inside a sentence there may be none but ours
+  for (const [, before = "", word = ""] of text.matchAll(/(^|[.!?।]\s+|\s|[-(,])([A-Z][\p{L}']*)/gu)) if (/\s|[-(,]/.test(before) && !/[.!?।]/.test(before) && !PLAIN.has(word)) return false;
+  const said = terms(text), asked = ` ${terms(wish).join(" ")} `;
+  for (let i = 0; i + 3 <= said.length; i++) if (asked.includes(` ${said.slice(i, i + 3).join(" ")} `)) return false;
+  const all = fold(text);
+  return !titles.some((t) => { const b = baseTitle(t); return b.length >= 6 && (all.includes(b) || said.some((w) => w.length >= 6 && bones(w) === bones(b))); });
+}

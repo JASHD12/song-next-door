@@ -1,0 +1,58 @@
+// The files of "Ask for a song", and the lists in the code that must be the same as in them.
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { expect, it } from "vitest";
+import { ASK } from "../../site/src/ask/settings.ts";
+import { MEANING, Texts } from "../../worker/src/ask/packed.ts";
+import { askFiles, putAskFiles } from "../ask-files.ts";
+
+const root = path.join(import.meta.dirname, "../.."), json = (file: string) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
+const { version } = json("site/public/data/version.json") as { version: string }, from = path.join(root, "ask", version);
+const inFolder = (use: (to: string) => void) => { const to = mkdtempSync(path.join(tmpdir(), "ask-")); try { use(to); } finally { rmSync(to, { recursive: true }); } };
+const build = (on: boolean, dist: string) => {
+  const plugin = askFiles(on, root) as unknown as { configResolved: (c: object) => void; closeBundle: () => void };
+  plugin.configResolved({ root, build: { outDir: dist } });
+  plugin.closeBundle();
+};
+
+it("off as shipped, and then the build puts nothing online", () => {
+  expect(ASK).toBe("off");
+  inFolder((to) => { build(false, to); expect(readdirSync(to)).toEqual([]); });
+});
+
+it("on, the files stand beside the songs of the same version, and are small", () => {
+  inFolder((to) => {
+    build(true, to);
+    const folder = path.join(to, "data", version, "ask"), size = (name: string) => statSync(path.join(folder, name)).size;
+    expect(readdirSync(folder).sort()).toEqual(["moods.json", "texts.bin", "vectors-256-1.bin"]);
+    expect([size("moods.json") < 300_000, size("texts.bin") < 3_000_000, size("vectors-256-1.bin") < 600_000]).toEqual([true, true, true]);
+    const b = readFileSync(path.join(folder, "texts.bin")), texts = new Texts(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer), { texts: all } = json(`ask/${version}/texts.json`) as { texts: string[] };
+    expect([texts.songs, texts.of(0), texts.of(all.length - 1)]).toEqual([all.length, all[0], all.at(-1)]);
+  });
+});
+
+it("refuses texts of other songs", () => {
+  inFolder((to) => { expect(() => putAskFiles(from, to, "0123456789")).toThrow("belongs to"); expect(existsSync(path.join(to, "texts.bin"))).toBe(false); });
+});
+
+it("a wish is turned into numbers in the same way as the songs were", () => {
+  const b = readFileSync(path.join(from, "vectors-256-1.bin")), head = new DataView(b.buffer, b.byteOffset);
+  const about = JSON.parse(b.subarray(24, 24 + head.getUint32(20, true)).toString().trim()) as Record<string, unknown>;
+  expect(about).toMatchObject({ cloudflare: MEANING.model, data: version });
+  expect(head.getUint32(16, true)).toBe(MEANING.numbers);
+  expect(Object.values(about)).toContain(MEANING.before);
+});
+
+it("the lines that the owner pastes make the same tables as the migration", () => {
+  const read = (file: string) => readFileSync(path.join(root, file), "utf8"), pasted = /```sql\n(.*?)```/s.exec(read("docs/AI.md"))?.[1] ?? "";
+  const made = (sql: string) => {
+    const db = new DatabaseSync(":memory:");
+    db.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT UNIQUE)");
+    db.exec(sql);
+    db.exec(sql); // twice does no harm
+    return ["ask_days", "ask_keys", "ask_plans"].map((name) => db.prepare(`PRAGMA table_info(${name})`).all().concat(db.prepare(`PRAGMA index_list(${name})`).all()));
+  };
+  expect(made(pasted)).toEqual(made(read("worker/migrations/0005_ask.sql")));
+});

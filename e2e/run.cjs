@@ -21,7 +21,7 @@ const PLAIN = { name: "plain", base, port, switches: ["without-full-songs"] };
 /** The site with full songs, and with a pretend list of videos */
 const FULL = { name: "full", base: `http://localhost:${port + 1}`, port: port + 1, switches: ["production", { VITE_FULL: "on" }] };
 const wrangler = [path.join(root, "node_modules/wrangler/bin/wrangler.js")];
-const { VITE_CLIPS, VITE_FULL, VITE_FOLDER, VITE_SERVER, ...rest } = process.env; // each build says for itself what it has
+const { VITE_CLIPS, VITE_FULL, VITE_FOLDER, VITE_SERVER, VITE_ASK, ...rest } = process.env; // each build says for itself what it has
 const env = { ...rest, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const step = (text) => console.log(`ok  ${text}`);
 const SIZES = [{ width: 360, height: 740 }, { width: 1280, height: 800 }];
@@ -57,7 +57,7 @@ async function open(site) {
   site.data = path.join(store, `${site.name}-data`);
   if (site === FULL) writeFileSync(path.join(site.folder, "data/videos.json"), JSON.stringify(videoList()));
   execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", site.data], { cwd: root, env, stdio: "pipe" });
-  site.server = spawn(process.execPath, [...wrangler, "dev", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", ...alone() });
+  site.server = spawn(process.execPath, [...wrangler, "dev", "--local", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", ...alone() });
   for (let i = 0; ; i++) {
     if (await fetch(`${site.base}/api/health`).then((r) => r.ok, () => false)) break;
     assert(i < 120, "the local server did not start");
@@ -167,7 +167,7 @@ const dealt = async (page, before = []) => {
 /** Where these parts of the page are, to see if something moves. */
 const places = (page, parts = "main *, footer") => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => {
   // The words of a reason lie in a box of their own size, which a tap changes. The room around them is measured
-  const { x, y, width, height } = (e.closest(".reason") ?? e).getBoundingClientRect();
+  const { x, y, width, height } = (e.matches(".reason > span") ? e.parentElement : e).getBoundingClientRect();
   return { what: `${e.tagName} "${e.textContent.slice(0, 30)}"`, at: [x, y + scrollY, width, height] };
 }), parts);
 /** The same places as before? A text may change, such as "Like" to "Liked". The browser itself is only exact to some thousandths of a pixel. */
@@ -175,7 +175,7 @@ const unmoved = (before, now) => {
   const moved = now.map(({ what, at }, i) => ({ what, at, was: before[i]?.at ?? [] })).filter(({ at, was }) => !at.every((n, k) => Math.abs(n - was[k]) < 0.02)).slice(0, 5).map(({ what, at, was }) => `${what} is now at ${at}, and was at ${was}`);
   assert(!moved.length && now.length === before.length, `something moved, came or went (${before.length} parts before, ${now.length} now):\n${moved.join("\n")}`);
 };
-const REASON = /^(You liked .+\. )?(Often played with .|Same (film|album): .|Same (film|album) as .|Also by .|Fans of .+ also play .|Popular( in .+| international song)?$|Also (in .|international|from the \d{4}s)|(In .+|International|From the \d{4}s), like .|Only our guess$|Lately on Apple's (India chart|chart of .+ songs))/;
+const REASON = /^(Often played with .|Same film: .|Same album: .|Also by .|Fans of .+ also play .|Popular( in .+| international song)?$|You might like this$|Lately on Apple's (India chart|chart of .+ songs))/;
 const here = (page) => page.evaluate(() => location.pathname + location.search);
 /** The way from a card to its song */
 const door = (card) => card.locator("h3 a");
@@ -754,13 +754,11 @@ async function pageTests() {
     assert.equal(await title(page).innerText(), "Tum Hi Ho");
   }, { sites: BOTH });
 
-  await test(8, "a tap anywhere on the front of a house, or on its arrow, puts that song on screen, with new cards, and Back returns to the same five at the same place", async ({ page, tap }) => {
+  await test(8, "a tap anywhere on the front of a house, or on its arrow, puts that song on screen, with new cards, and Back returns", async ({ page, tap }) => {
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     const before = await dealt(page);
     const card = cards(page).nth(4);
     const [id, name] = [before[4], await card.locator("h3").innerText()];
-    await card.scrollIntoViewIfNeeded();
-    const height = await page.evaluate(() => scrollY);
     await tap(card.locator(".front")); // in the middle of it
     await shows(page, name);
     const after = await dealt(page, before);
@@ -775,8 +773,8 @@ async function pageTests() {
     await shows(page, name);
     await page.goBack();
     await shows(page, "Tum Hi Ho");
-    assert.deepEqual(await dealt(page), before, "Back brings other songs");
-    assert.equal(await page.evaluate(() => scrollY), height, "Back leads to another place");
+    assert.equal((await dealt(page, [...before, ...after])).length, 5);
+    assert.equal(await page.evaluate(() => scrollY), 0, "five new songs begin at the top");
   });
 
   await test(9, "names are shown as text, never as page code", async ({ page, tap }) => {
@@ -2032,7 +2030,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wmix", "wfind", "walong", "wwhy"];
+const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wmix", "wfind", "walong", "wask"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,

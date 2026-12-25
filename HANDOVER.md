@@ -97,6 +97,8 @@ Build a free website for people who like Indian songs, and the international one
 **Decided by the owner on 25 December 2026**
 1. The site goes online on Cloudflare's free plan at `https://listen.song-nextdoor.workers.dev`. No domain for now, so search engines stay out. The project at Cloudflare is called `listen`, so that the address does not say the name twice; the database is still called `song-next-door`.
 2. It stays free: no payments. No login, no visitor analytics or error reports by other companies, and no second host or database (Vercel, Supabase, Clerk, Stripe, Resend, Pinecone, PostHog and Sentry were looked at and left out).
+3. The website is for the whole world. The phone app comes out for Android only, and in India only. No iPhone app in Apple's store for now, because Apple's account costs $99 a year. Its code stays, and iPhone users have the website.
+4. No login, also not for the listener's own settings: they stay on the phone, and "Save a copy" takes them to a new one.
 
 **Not confirmed by the owner yet:** how points 1 and 2 fit together. That day the owner approved "no own player" in the plan for ML, and YouTube's player on the page in the plan for full songs. We read "own player" as one that streams songs itself. Then both hold.
 
@@ -539,7 +541,7 @@ At 21:23 UTC, the Top 100 and the cleaning:
 4. Otherwise save each song: `trackId`, `trackName`, `artistName` → credit, `collectionName` → album (empty if missing), year of `releaseDate`, `primaryGenreName` → genre, `trackExplicitness` = `explicit`, place on the chart, last seen now. A song that is already there gets the new place and `last_seen`; `first_seen` stays. Cut every text at 300 characters.
 5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago, of all charts, events older than 180 days, and reports of wrong videos older than 30 days.
 
-Try it locally: start `npx wrangler dev --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+21+*+*+*"`. That makes two real calls to Apple. Locally the hour of now decides which chart is read, so add `&time=` as described below. (`/__scheduled` does not work here, because almost everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead. `GET /api/health` says if the server reaches its database.
+Try it locally: start `npx wrangler dev --local --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+21+*+*+*"`. That makes two real calls to Apple. Locally the hour of now decides which chart is read, so add `&time=` as described below. (`/__scheduled` does not work here, because almost everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead. `GET /api/health` says if the server reaches its database.
 
 **The charts by language.** The same job runs at minute 23 of the hours 0 to 13 UTC and then reads the chart of one language: the hour is its place in `GENRES` (`chart.ts`), so hour 4 is Kannada. Each language is new once a day.
 1. Read `https://itunes.apple.com/in/rss/topsongs/limit=60/genre=<number>/json`. The numbers of the songs are in `feed.entry[].id.attributes["im:id"]`.
