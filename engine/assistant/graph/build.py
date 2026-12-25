@@ -9,6 +9,7 @@ Three rules:
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
@@ -388,8 +389,12 @@ def _song(f, recs, films_: Films, people: People, who, by_name, box, film_at, ou
     return link
 
 
+_MUSIC_FROM = re.compile(r"\s*[:(\[–-]\s*(?:the\s+)?(?:original\s+)?(?:music|songs)\s+(?:from|inspired)\b.*$", re.I)
+
+
 def film_name_shown(name: str) -> str:
-    """ "Rockstar (Original Motion Picture Soundtrack)" -> "Rockstar", in the letters of the source."""
+    """'Rockstar (Original Motion Picture Soundtrack)' -> 'Rockstar', in the letters of the source."""
+    name = _MUSIC_FROM.sub("", name) or name
     short = film_name("", name)[0]
     at = plain(name).find(short)
     return name[at : at + len(short)] if short and at >= 0 and len(plain(name)) == len(name) else name
