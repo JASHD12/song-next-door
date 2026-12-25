@@ -66,10 +66,13 @@ module.exports = async (kit) => {
     await fine({ page, size: page.viewportSize() }, "the start view with something to go on with");
     assert.deepEqual([tubes.length, await dock(page).count()], [before, 0], "YouTube was called before the tap");
 
+    const TILES = "main > *, main h2, main li, .quick *, .languages *, .going, .going *, .times *, footer";
+    const tiles = await places(page, TILES);
     await tap(play(page));
     await plays(page, five[2]);
     assert.equal(await notice(page).count(), 0, "it was answered on the visit before");
-    unmoved(was, await places(page));
+    // The covers of the shelves are gone now, because nothing from Apple stands beside the player. Their tiles stay where they are.
+    unmoved(tiles, await places(page, TILES));
     const here = await places(page, HERE);
     await tap(open(page));
     await upNext(page).getByRole("heading", { name: `From: ${LIST}`, exact: true }).waitFor();
@@ -166,7 +169,8 @@ module.exports = async (kit) => {
     else {
       assert.equal(await line(page), "Go on with Tum Hi Ho");
       assert.equal(await going(page).locator("button").count(), 1);
-      assert.doesNotMatch((await page.locator("main").innerText()).replaceAll("Often played with", ""), /play|queue|youtube/i); // but for the reason in "See how it works"
+      // "Often played with Kesariya", the reason in "See how it works", is about listening, not about our player
+      assert.doesNotMatch((await page.locator("main").innerText()).replace(/^Often played with .+$/gm, ""), /play|queue|youtube/i);
     }
     await page.goto(`${base}/?my=songs`);
     await tap(page.getByRole("button", { name: "Delete everything on this device" }));

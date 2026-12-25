@@ -157,8 +157,8 @@ const dealt = async (page, before = []) => {
 };
 /** Where these parts of the page are, to see if something moves. */
 const places = (page, parts = "main *, footer") => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => {
-  let { x, y, width, height } = e.getBoundingClientRect();
-  if (e.matches(".reason > span")) [width, height] = [0, 0]; // it is as large as its words, which a tap changes. The room for it around it is measured
+  // The words of a reason lie in a box of their own size, which a tap changes. The room around them is measured
+  const { x, y, width, height } = (e.matches(".reason > span") ? e.parentElement : e).getBoundingClientRect();
   return { what: `${e.tagName} "${e.textContent.slice(0, 30)}"`, at: [x, y + scrollY, width, height] };
 }), parts);
 /** The same places as before? A text may change, such as "Like" to "Liked". The browser itself is only exact to some thousandths of a pixel. */
@@ -1745,8 +1745,8 @@ async function lookTests() {
       await page.goto(base + songPages.get(id));
       await dealt(page);
       await covered(page);
-      const { clip, length } = await page.evaluate(() => ({ clip: document.querySelector(".card .clip").getBoundingClientRect().bottom, length: document.documentElement.scrollHeight }));
-      assert(clip <= 650, `${name}: the clip button of the next song ends at ${clip} pixels`);
+      const { clip, length } = await page.evaluate(() => ({ clip: document.querySelector(".card .clip").getBoundingClientRect().bottom, length: document.documentElement.scrollHeight - document.querySelector(".nav").offsetHeight })); // the menu lies over the end of the page, and has its room there
+      assert(clip <= (name === "Kesariya" ? 590 : 650), `${name}: the clip button of the next song ends at ${clip} pixels`); // the menu takes the last 60 of the window
       assert(length < 1900, `${name}: the page is ${length} pixels long`);
     }
   }, { sizes: SMALL_PHONE, sites: BOTH });

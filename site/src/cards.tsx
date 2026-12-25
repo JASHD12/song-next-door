@@ -49,8 +49,8 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
         <Cover page={page} song={song} />
         <h3 id={id} class={`sign ${sign(facts.title, large ? ROOM.next : ROOM.small)}`}><a {...go}>{facts.title}</a></h3>
         <p class="facts"><Row facts={nextFacts(facts, here.facts, reason)} explicit={facts.explicit} /></p>
-        {/* It stands on the line that leads to this card. The style sheet keeps room for each of the three texts, so that nothing moves after a tap */}
-        <p class="reason" role="status" data-liked={answer("liked", facts)} data-skipped={answer("skipped", facts)}><span>{mark ? answer(mark, facts) : reason}</span></p>
+        {/* It stands on the line that leads to this card. Its room is that of the reason. The answer to a Like or Skip grows up from there, so nothing moves */}
+        <p class="reason" role="status" data-why={reason}><span>{mark ? answer(mark, facts) : reason}</span></p>
       </div>
       <div class="hear">
         <Listen page={page} song={song} described={id} />
