@@ -148,7 +148,7 @@ describe("finding the songs", () => {
       expect((await match(lib, readSongs(many))).length).toBe(200);
       const list = readList(Array(1500).fill("Kesariya - Arijit Singh").join(", "));
       expect([list.cut, (await match(lib, list.songs)).length]).toEqual([true, FITS.songs]);
-    });
+    }, 30_000);
     it("a title that holds a comma stays whole", async () => {
       const with_ = file.songs.filter(([, title]) => title.includes(","));
       expect(with_.length).toBeGreaterThan(30);

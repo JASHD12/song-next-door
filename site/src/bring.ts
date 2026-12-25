@@ -368,7 +368,7 @@ interface One { found: Found; ours: boolean; exact: boolean }
 const TOGETHER = 5;
 
 /** The songs of one line such as "Tum Hi Ho - Arijit Singh, Kesariya, Vaathi Coming". null: it is one song. Nothing of the line gets lost: what we cannot place stands there by itself */
-function apart(lib: Library, titles: Titles, asked: Asked, singers: Set<string>): Found[] | null {
+async function apart(lib: Library, titles: Titles, asked: Asked, singers: Set<string>, rest?: () => Promise<void>): Promise<Found[] | null> {
   const line = several.get(asked);
   if (!line) return null;
   const { pieces, whole, alone } = line;
@@ -387,7 +387,9 @@ function apart(lib: Library, titles: Titles, asked: Asked, singers: Set<string>)
   const all: One[] = [];
   for (let i = 0; i < pieces.length;) {
     let [next, size] = [read(pieces[i] ?? ""), 1];
-    for (let n = Math.min(TOGETHER, pieces.length - i); n > 1; n--) {
+    // "Tum Hi Ho - Arijit Singh" is whole as it is, and more singers behind it are looked at below
+    const done = next?.exact && BETWEEN.test(pieces[i] ?? "");
+    for (let n = done ? 1 : Math.min(TOGETHER, pieces.length - i); n > 1; n--) {
       const some = together(pieces.slice(i, i + n));
       if (some) { [next, size] = [some, n]; break; }
     }
@@ -398,6 +400,7 @@ function apart(lib: Library, titles: Titles, asked: Asked, singers: Set<string>)
       last.found = { ...last.found, asked: { ...last.found.asked, singer: [singer, pieces[i]].filter(Boolean).join(", ") } };
     } else if (next) all.push(next);
     i += size;
+    if (rest && all.length % 10 === 9) await rest();
   }
   const ours = all.filter((one) => one.exact).length;
   const list = all.length > 1 && (ours > 1 || (alone && pieces.length > 2 && (ours > 0 || !pieces.some((piece) => BETWEEN.test(piece)))));
@@ -420,7 +423,7 @@ export async function match(lib: Library, songs: Asked[], rest?: () => Promise<v
   const found: Found[] = [];
   const singers = new Set(songs.some((asked) => several.has(asked)) ? lib.places.singers.map(fold) : []);
   for (const [i, asked] of songs.entries()) {
-    found.push(...(apart(lib, titles, asked, singers) ?? [find(lib, titles, asked)]));
+    found.push(...(await apart(lib, titles, asked, singers, rest) ?? [find(lib, titles, asked)]));
     if (rest && i % 20 === 19) await rest();
   }
   return found;
