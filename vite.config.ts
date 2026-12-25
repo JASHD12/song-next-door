@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: path.join(import.meta.dirname, mode === "pages" ? "dist-pages" : "dist"),
       emptyOutDir: true,
+      // 0.4 KB of the first view, only so that Safari before 17 gets one small file a moment earlier
+      modulePreload: { polyfill: false },
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
     plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices)],

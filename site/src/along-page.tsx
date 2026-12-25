@@ -67,8 +67,8 @@ function Going({ page, own }: All) {
         <section aria-labelledby="scan">
           <h2 id="scan">Scan this code</h2>
           <p>Point the camera of your other device at it.</p>
-          {code && <Squares code={code} />}
           {qr.songs < qr.all && <p>The code has room for {less(qr)}. {link.songs === link.all ? "The link takes all of them." : link.songs > qr.songs && "The link takes more."}</p>}
+          {code && <Squares code={code} />}
         </section>
         <section aria-labelledby="send">
           <h2 id="send">Or send yourself the link</h2>

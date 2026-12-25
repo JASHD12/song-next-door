@@ -41,7 +41,7 @@ module.exports = async (kit) => {
   /** What a visitor has kept, once: a reload finds what the page has written since. Copied text stays in window.copied. */
   const seed = (page, record) => page.addInitScript(([key, text]) => {
     if (text && !localStorage.getItem(key)) localStorage.setItem(key, text);
-    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { window.copied = text; } } });
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => { window.copied = text; } } });
     delete Navigator.prototype.share;
   }, [KEY, record && JSON.stringify({ agreed: 0, keep: false, small: false, may: "yes", likes: [], lately: [], lists: [], ...record })]);
   const stored = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), KEY);
