@@ -131,9 +131,9 @@ export class Tools {
   get hears(): boolean { return this.voices !== ""; }
   voice = (row: number): Voice | "both" | null => (["", "woman", "man", "both"] as const)[Number(this.voices[row] ?? 0)] || null;
 
-  /** Loads the music graph if this plan asks for a composer. If it does not come, the search goes on without it */
+  /** Loads the music graph if this plan asks for a composer and our own list has too little. If it does not come, the search goes on without it */
   async ready(plan: Plan): Promise<void> {
-    if (this.people || !this.load || !this.searches.has("graph") || !(plan.composers.length || plan.same.includes("composer"))) return;
+    if (this.people || !this.load || !this.searches.has("graph") || this.enough(this.read(plan, [], null))) return;
     this.people = await this.load().catch(() => null);
   }
 
@@ -143,15 +143,32 @@ export class Tools {
     return place < WELL_LEAST || share < WELL ? true : share >= LESS ? false : null;
   }
 
-  /** Finds the names of a plan in our list */
+  /** Does our own list know the composers of a wish, and five songs by them that surely fit? Then the graph stays out of it: so the assistant was measured */
+  private enough(w: Want): boolean {
+    const { shop } = this.lib, { plan: p } = w, asked = p.composers.length + (p.same.includes("composer") && w.like >= 0 ? 1 : 0);
+    if (!asked) return true;
+    if (w.composers.length < asked) return false;
+    const seen = new Set<string>(), start = w.like >= 0 ? shop.base(w.like) : null;
+    for (let row = 0; row < shop.shipped && seen.size < FIVE; row++) {
+      const base = shop.base(row), open = base !== start && this.meant(row, w, false) && this.open(row, w);
+      if (open && !open.length) seen.add(base);
+    }
+    return seen.size >= FIVE;
+  }
+
+  /** Finds the names of a plan in our list, and in the music graph if the list is not enough */
   understand(plan: Plan, near: number[] = []): Want {
+    const want = this.read(plan, near, null);
+    return this.people && !this.enough(want) ? this.read(plan, near, this.people) : want;
+  }
+  private read(plan: Plan, near: number[], people: People | null): Want {
     const { shop } = this.lib, { music } = this.names, missing: string[] = [], unknown: Same[] = [];
     const sets = (names: string[], find: (name: string) => number[]) => names.flatMap((name) => {
       const got = find(name);
       if (!got.length) missing.push(name);
       return got.length ? [new Set(got)] : [];
     });
-    const { people } = this, made: (Made | null)[] = [], composers: Set<number>[] = [];
+    const made: (Made | null)[] = [], composers: Set<number>[] = [];
     const by = (who: readonly number[]): Made | null => (people && who.length ? { people: new Set(who), rows: new Set(who.flatMap(people.madeBy)) } : null);
     for (const name of plan.composers) {
       // Our list knows more ways to write a name, the graph more composers: also those who sing more than they compose

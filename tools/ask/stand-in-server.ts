@@ -18,6 +18,7 @@ const PLANS: Record<string, Partial<Plan>> = {
   "arijit singh ke romantic gaane": { speech: "hinglish", singers: ["Arijit Singh"], moods: ["romantic"] },
   "kumar sanu in the nineties": { singers: ["Kumar Sanu"], from: 1990, to: 1999 },
   "by whoever composed kun faya kun, sung by a woman, before 2005": { like: "Kun Faya Kun", same: ["composer"], to: 2004 },
+  "music by shankar-jaikishan": { composers: ["Shankar-Jaikishan"] },
   "a song": { kind: "unclear" },
   "what is the weather": { kind: "other" },
   "songs by zzyzx": { singers: ["Zzyzx"] },

@@ -433,9 +433,10 @@ module.exports = async (kit) => {
       await done(page);
       assert.deepEqual(got.filter((name) => /graph|about/.test(name)), []);
       await tap(button(page, "Start again"));
+      // Our own list knows enough songs of this composer
       await ask(v, "by whoever composed Kun Faya Kun, sung by a woman, before 2005");
       await done(page);
-      assert.equal(got.filter((name) => name === "graph.json").length, 1);
+      assert.deepEqual(got.filter((name) => /graph|about/.test(name)), []);
       assert.equal(await chosen(page).count(), 5);
       for (const card of await chosen(page).all()) {
         const row = Number((await card.locator("h3").getAttribute("id")).slice(5));
@@ -443,6 +444,13 @@ module.exports = async (kit) => {
         assert.match(await card.locator(".reason").innerText(), /Music by A\. R\. Rahman/);
         assert.equal(await card.getByRole("link", { name: /Wikidata|MusicBrainz/ }).count(), 0);
       }
+      // Of this one it has only two
+      await tap(button(page, "Start again"));
+      await ask(v, "Music by Shankar-Jaikishan");
+      await done(page);
+      assert.equal(got.filter((name) => name === "graph.json").length, 1);
+      assert.equal(await chosen(page).count(), 5);
+      for (const card of await chosen(page).all()) assert.match(await card.locator(".reason").innerText(), /Music by Shankar-Jaikishan/);
       const sources = page.locator(".sources");
       assert.equal(await sources.getByRole("link").count(), 0);
       assert.equal(got.some((name) => name.startsWith("about/")), false);

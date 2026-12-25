@@ -1,7 +1,7 @@
 // Where a fact about a song comes from: who made the music, and the voices. The build writes it in small files (tools/ask-files.ts).
 import type { About } from "./graph-file.ts";
 
-/** A song stands in the file of its row, divided by this */
+/** A song stands in the file with the number that is left when its row is divided by this */
 export const ABOUT_FILES = 64;
 export interface Source { name: string; address: string }
 
@@ -14,7 +14,7 @@ export function sourceOf(source: string, number: string): Source | null {
   return null;
 }
 
-/** What we know about these rows. A file that does not come counts as not known */
+/** What we know about these rows. Throws if a file does not come: "not known" would be untrue then */
 export async function aboutSongs(folder: string, rows: number[], read = (address: string) => fetch(address)): Promise<Map<number, About>> {
   const got = await Promise.all([...new Set(rows.map((row) => row % ABOUT_FILES))].map(async (n) => {
     const reply = await read(`${folder}/about/${n}.json`);

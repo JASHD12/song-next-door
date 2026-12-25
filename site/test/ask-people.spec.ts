@@ -53,17 +53,25 @@ const ask = async (tools: Tools, wish: string, understood: Partial<Plan>, talk?:
 
 describe("composers", () => {
   it("the graph names composers that our list lacks, and every reason is a fact of the song", async () => {
-    const rows = lib.shop.songs.flatMap((_, row) => (row < lib.shop.shipped ? [row] : [])), without = make(undefined, ["words"]), tools = make();
-    const pritam = plan({ composers: ["Pritam"] });
-    await tools.ready(pritam);
-    const sure = (t: Tools) => { const want = t.understand(pritam); return rows.filter((row) => { const open = t.open(row, want); return open && !open.length; }).length; };
-    expect(sure(tools)).toBeGreaterThan(sure(without) + 25);
-    const { songs, want } = await five(tools, { composers: ["Pritam"], singers: ["KK"] });
+    const thin = { composers: ["Shankar-Jaikishan"] }, bare = await five(make(undefined, ["words"]), thin), { songs, want, found } = await five(make(), thin);
+    expect(bare.found.sure).toBeLessThan(5);
+    expect(found.sure).toBeGreaterThan(20);
     expect(songs).toHaveLength(5);
     for (const { row, reasons, unsure } of songs) {
       expect(unsure).toEqual([]);
-      expect(reasons).toContainEqual({ is: "composer", of: "Pritam" });
-      expect(want.composers[0]?.size && [...(want.composers[0] ?? [])].some((k) => lib.shop.song(row).singers.includes(k)) || song(row).composers.includes("Pritam")).toBe(true);
+      expect(reasons).toContainEqual({ is: "composer", of: "Shankar-Jaikishan" });
+      expect([...(want.composers[0] ?? [])].some((k) => lib.shop.song(row).singers.includes(k)) || song(row).composers.includes("Shankar-Jaikishan")).toBe(true);
+    }
+  });
+
+  // The kept answers of the contest hold only while this is so: with the graph mixed in everywhere, 8 of the 100 tuning wishes got other songs
+  it("where our own list has five songs that surely fit, the answer is the same with and without the graph, also when it is loaded already", async () => {
+    const tools = make(), bare = make(undefined, ["words", "played"]);
+    await five(tools, { composers: ["Shankar-Jaikishan"] });
+    for (const p of [{ composers: ["Pritam"] }, { composers: ["A. R. Rahman"], languages: ["ta"] }, { like: "Kun Faya Kun", same: ["composer"] }] as Partial<Plan>[]) {
+      const [a, b] = [await five(tools, p), await five(bare, p)];
+      expect(a.songs).toHaveLength(5);
+      expect([a.songs, a.found]).toEqual([b.songs, b.found]);
     }
   });
 
@@ -80,7 +88,7 @@ describe("composers", () => {
   beforeAll(() => { make0 = make(); });
 
   it("somebody else's music stays out, and what nobody knows is said", async () => {
-    const tools = make(), p = plan({ composers: ["Pritam"] });
+    const tools = make(), p = plan({ composers: ["Shankar-Jaikishan"] });
     await tools.ready(p);
     const want = tools.understand(p), rahman = graph.songs.findIndex((_, r) => song(r).composers.join() === "A. R. Rahman" && !lib.shop.song(r).singers.some((k) => lib.file.music.includes(k)));
     expect(tools.open(rahman, want)).toBe(false);
@@ -93,12 +101,13 @@ describe("composers", () => {
     const tools = make();
     await five(tools, { singers: ["Arijit Singh"], from: 2010 });
     await five(tools, { voice: "woman", languages: ["hi"] });
-    expect(reads).toBe(0);
     await five(tools, { composers: ["Pritam"] });
-    await five(tools, { composers: ["A. R. Rahman"] });
+    expect(reads).toBe(0);
+    await five(tools, { composers: ["Shankar-Jaikishan"] });
+    await five(tools, { composers: ["Max Martin"] });
     expect(reads).toBe(1);
-    const read = vi.fn(async () => { throw new Error("offline"); }), poor = make(read), got = await five(poor, { composers: ["Pritam"] });
-    expect(got.songs).toHaveLength(5);
+    const read = vi.fn(async () => { throw new Error("offline"); }), poor = make(read), got = await five(poor, { composers: ["Shankar-Jaikishan"] });
+    expect(got.songs.length).toBeGreaterThan(0);
     expect(got.want.missing).toEqual([]);
     expect((await five(poor, { steps: [{ from: "film", is: "Rockstar" }, { to: "songs" }] })).found).toMatchObject({ rows: [], say: "" });
     expect(read.mock.calls.length).toBeGreaterThan(1); // the next wish tries again
@@ -207,7 +216,7 @@ describe("questions over several steps", () => {
   it("Stop does not wait for the graph", async () => {
     const stop = new AbortController(), tools = make(() => new Promise(() => {})), all: Happening[] = [], began = Date.now();
     setTimeout(() => stop.abort(), 30);
-    const send = async (c: Call) => say(c.step === "plan" ? [{ is: "plan", plan: plan({ composers: ["Pritam"] }), vector: "", model: "" }] : []);
+    const send = async (c: Call) => say(c.step === "plan" ? [{ is: "plan", plan: plan({ composers: ["Shankar-Jaikishan"] }), vector: "", model: "" }] : []);
     for await (const h of turn({ wish: "x" }, { tools, send, sid: "s", signal: stop.signal })) all.push(h);
     expect(Date.now() - began).toBeLessThan(2000);
     expect(all.at(-1)?.is).toBe("end");

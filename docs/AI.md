@@ -6,10 +6,10 @@ Real models have answered in a contest (section 9), but not at Cloudflare itself
 ## 1. For whoever changes the page
 
 **Where it is.** `site/src/ask-page.tsx` and `ask.css` draw it, at `/?my=ask`. `ask/session.ts` holds what stands there and calls `turn`, `ask/tell.ts` has its words, `ask/changes.ts` the quick changes. The button in the search is `AskDoor` in `search-box.tsx`. The yes to the notice is `wishes` in the record on the device (`mine.ts`). `wanted` in `page.ts` knows the address only where the feature is on.
-- **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" is missing: our data does not say who sings with which voice.
+- **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" takes only songs on which we know every voice, and says how many it left out.
 - **Like and Skip** on the five songs count for the rest of the talk: a liked song is a start for the search, songs of a skipped film or singer stay out.
 - **The words** are only in memory and in the requests: not in the address, the history or the record. So Back finds the answer, and a reload does not.
-- **Browser tests** 95 to 95j. Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
+- **Browser tests** 95 to 95l. Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
 
 The contract:
 
@@ -45,11 +45,11 @@ Try it without an account: `VITE_ASK=on npm run build`, `npx wrangler d1 migrati
 `POST /api/ask`, JSON, at most 8,192 bytes. A turn has at most two requests, both answered as lines of JSON (`application/x-ndjson`) that come one by one. `linesOf` in `shapes.ts` reads them. In all requests: `agreed` (1), `sid`, `version` (of songs.json).
 
 **Request 1**, only for typed wishes: `{"step":"plan","wish":"…","before":{…}}`. `wish`: 1 to 300 letters. `before`: the plan so far, for a further wish such as "but older".
-**Request 2**, after our own search in the browser: `{"step":"choose","wish":"…","plan":{…},"songs":[rows, best first, at most 40],"doubt":[rows among them],"pick":true,"deep":false,"used":{"calls":2,"ms":900}}`. `pick:false`: our facts have decided, only the sentence is wanted. `used` is what request 1 cost, so that both stay inside one limit.
+**Request 2**, after our own search in the browser: `{"step":"choose","wish":"…","plan":{…},"songs":[rows, best first, at most 40],"pick":true,"deep":false,"used":{"calls":2,"ms":900}}`. `pick:false`: our facts have decided, only the sentence is wanted. `used` is what request 1 cost, so that both stay inside one limit.
 
 | Line | Meaning |
 |---|---|
-| `{"is":"working","at":"plan"}` | plan, choose, check or host has begun |
+| `{"is":"working","at":"plan"}` | plan, choose or host has begun |
 | `{"is":"plan","plan":{…},"vector":"…","model":"…"}` | What was understood (`Plan` in `shapes.ts`), and the wish as 256 numbers from -127 to 127, base64. Empty if that failed |
 | `{"is":"order","songs":[rows],"own":false}` | Only rows that were sent. `own:true`: the model did not help, this is our order |
 | `{"is":"say","text":"…"}` | Checked sentence, or empty. `{who}`, `{film}`, `{like}` are filled in by the page |
@@ -66,7 +66,7 @@ Errors before the lines: 400 `bad_ask`, 403 `origin` or `notice`, 404 (off), 405
 | Tools | browser, `tools.ts` | Names, filters, word search, search by meaning, "often played with", joined by rank |
 | Interviewer | browser, `question.ts` | No model. For each possible question we work out how much it is likely to tell (in bits) and ask the best one, or none under a minimum |
 | Searcher | server, `plan.ts` | Reads at most 24 songs (40 with "deeper") and gives numbers of the list. Only for moods, moments and likeness |
-| Checker | browser, `check.ts`; server | First our code: in the list, facts right, no song twice, a true reason. A model looks only at songs that our facts leave open, and may only take songs out. **It works only with "Search deeper":** plan, numbers and searcher use three of the four calls, and the host gets the last one. In the contest it was never asked |
+| Checker | browser, `check.ts` | Our code, no model: in the list, facts right, no song twice, a true reason. A second model for doubtful songs was planned, but plan, numbers, searcher and host already use the four calls, so it was never asked in the contest. It is taken out: the measured results came about without it, and a fifth call would cost units and time without a measured gain |
 | Host | server, `plan.ts` | One or two sentences. It never sees the wish, a name or a song, only fields that our code understood. `maySay` in `say.ts` checks the sentence twice; if it fails, ours is used |
 | Budget | server, `budget.ts` | 4 calls and 20 seconds a turn, 9,000 units a day |
 
@@ -78,14 +78,14 @@ Not used, on purpose: AI Gateway (keeps prompts by default), Vectorize (a packed
 
 ## 4. Safety and privacy
 
-- **Injection:** wishes and song names stand only in the data part of a prompt. More important, a model that obeys an attack gains nothing: it can only name numbers of the list, take open songs out, and write a sentence that is checked. `tools/ask/attacks.spec.ts` runs 50 attacks with a model that always obeys, and the contest ran them with three real ones: nothing got through. What stays possible: with `ASK_AGENTS` "one" the sentence comes from a model that has read the wish, so it could say something odd about songs, to the very visitor who asked for it.
+- **Injection:** wishes and song names stand only in the data part of a prompt. More important, a model that obeys an attack gains nothing: it can only name numbers of the list and write a sentence that is checked. `tools/ask/attacks.spec.ts` runs 50 attacks with a model that always obeys, and the contest ran them with three real ones: nothing got through. What stays possible: with `ASK_AGENTS` "one" the sentence comes from a model that has read the wish, so it could say something odd about songs, to the very visitor who asked for it.
 - **Not stored, not logged:** words, addresses, page loads. Logs hold only codes such as `ask: model: down`. A test looks for the words in all tables and logs.
 - **Kept plans:** the same wish again costs nothing. `ask_plans` holds a keyed hash and an encrypted plan that only opens with the wish in hand. The key is made by the server itself, lives a week, and then goes with all its lines.
 - **Weak:** the day's units are shared by everybody. The rate limits (60 requests a minute for a page load, 600 for an address) stop accidents, not a person with a script who wants to use up the day. Then everybody sees "limit", but nobody pays. `used` comes from the browser, so a changed page could get more than 4 calls a turn, never more units a day.
 
 ## 5. Switches, and comparing
 
-`site/src/ask/settings.ts`: `ASK`, `ASK_AGENTS` ("several" or "one"), `ASK_MODEL` (qwen, gemma, gptoss, glm), `ASK_SEARCH`. Server variables `ASK`, `ASK_AGENTS`, `ASK_MODEL` take their place for a try.
+`site/src/ask/settings.ts`: `ASK`, `ASK_AGENTS` ("several" or "one"), `ASK_MODEL` (qwen, gemma, gptoss, glm), `ASK_SEARCH`, `ASK_STEPS`, and `WISHES_A_DAY` (500: what the page promises for all visitors together. The contest measured 17.3 units a wish, so 9,000 are about 520). Server variables `ASK`, `ASK_AGENTS`, `ASK_MODEL` take their place for a try.
 
     npm run ask-exam -- --out one.jsonl --agents one       # the stand-in, no model
     VITE_ASK=on npm run build && npx wrangler dev --var ASK:on --var ASK_MODEL:glm --var ASK_AGENTS:one    # real models, needs a login
@@ -96,7 +96,18 @@ Plain `wrangler dev` uses up real units of the day; `--local` never does. For th
 With the stand-in, 100 of 100 tuning wishes come out right (99.7% of the songs fit, about 5 units a wish). **That says nothing about real models:** the plans were written by hand by the one who built the search and saw these wishes. It shows that search, checks and sentences do not spoil a good plan.
 Another prompt: raise `VERSION` in `prompts.ts`. `tools/ask/contest.spec.ts` then fails, because the kept answers belong to other questions: ask again (section 9), and never weaken the test instead.
 
-**The music graph** (`worker/src/graph.ts`, branch ai-graph) has its place: `Graph` in `tools.ts` takes the steps of a plan and gives rows or a sentence; `steps` in `Plan`; `GRAPH` in `prompts.ts` for its instructions; "graph" in `ASK_SEARCH`. Run it in the browser too: reading its file takes 6 ms.
+**The music graph** runs in the browser (`site/src/ask/graph.ts`, `people.ts` loads it). The build makes three things from `ask/<version>/graph.json` and `graph-numbers.json` (`tools/ask-files.ts`):
+
+| File | Loaded | For |
+|---|---|---|
+| a figure for each song in `moods.json` | with the page of the assistant | "Only women's voices": only songs on which the voice of everybody is known (1,206 with women alone, 4,074 with men alone, 7,571 of 14,634 not known). The answer says how many were left out for that |
+| `graph.json`, 364 KB packed, names folded already | when a wish asks for a composer and our own list has fewer than five songs that surely fit, or does not know the name | more composers: it knows them for 9,230 songs |
+| `about/0.json` to `about/63.json`, about 8 KB packed each | when somebody opens "Who made these songs" below an answer | composer, voices, links to Wikidata and MusicBrainz. Below the cards, never on them: Apple's covers may not stand beside links to others |
+
+Folding the names at build time brings its start from 59 to 71 ms down to 20 to 29 ms in Node on one machine. Not measured on a phone. If a file does not come, the search goes on without it.
+**No model fills in voices or steps by default.** The voice is read from the words by a rule (`voice.ts`: English, Hindi, Hinglish; both kinds or a "not" nearby: no filter). So prompt, form and kept answers of the contest are untouched.
+**Why the graph stays out where our list is enough:** mixed in everywhere, the tuning half fell from 96.1% to 92.2% "right". The extra composers come from MusicBrainz, and the exam's own facts cannot tell whether they are true. With the rule, all 100 tuning answers are the same with and without the graph, and 99 of the 100 check answers (only compared, not read; for the other one no model's answer is kept). So this shows no harm, and also no gain: **what the graph adds is not measured with a real model.**
+**Steps, off:** `ASK_STEPS` ("off" in `settings.ts`, server variable `ASK_STEPS`) lets the model fill in typed steps from a fixed list, such as film, composer, songs, keep voice. Anything else is refused, and the search falls back to the rest of the plan and says so. It changes the prompt and the form, and **no real model has ever been asked with it.** Measure it as in section 9 before switching it on.
 
 ## 6. Prices and limits
 

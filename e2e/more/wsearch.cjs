@@ -199,6 +199,8 @@ module.exports = async (kit) => {
     // The names of the singers next door come when they are near the window. Here they come first, so that only the box can move something.
     await page.locator(".nearby").evaluate((street) => street.scrollIntoView({ behavior: "instant" }));
     await page.locator(".nearby a").first().waitFor();
+    // Their patterns come from a file of their own (art.svg), and have no size before it is there
+    await page.waitForFunction(() => [...document.querySelectorAll(".nearby use")].every((use) => use.getBoundingClientRect().width > 0));
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     const still = await places(page);
     await tap(search(page));
