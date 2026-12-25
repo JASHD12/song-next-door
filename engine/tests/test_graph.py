@@ -39,6 +39,7 @@ BOX = {
         "gone": None,
     },
     "moved": {"gone": None},
+    "more_films": {},
     "named": {},
     "works": {"r0": [{"id": "w0", "title": "Rain", "languages": ["hin"], "people": [["composer", "v", "Ravi Rao"], ["lyricist", "s", "Sen"]]}], "r2": []},
     "items": {"a": ["Q1"], "v": ["Q2"], "b": ["Q3"], "d": ["Q4"], "k": ["Q5"], "s": ["Q6"], "x": None},
@@ -89,12 +90,13 @@ def test_two_composers_of_a_film_say_nothing_about_a_song(graph):
 
 def test_the_right_one_of_two_films_with_one_name(graph):
     assert graph.films[graph.songs[0].film].item == "Q11" and graph.songs[0].year == 2004
-    films = b_.Films(BOX["films"])
-    assert films.find("Star", 0, set(), set()) == ""  # not clear: none
-    assert films.find("Star", 1985, set(), set()) == "Q10"
-    assert films.find("Star", 1995, set(), set()) == ""
-    assert films.find("Star", 1995, set(), {"Q2"}) == "Q11"  # a shared composer settles it
-    assert films.find("Night", 1994, {"Hindi"}, set()) == ""  # a Tamil film
+    films = b_.Films(BOX["films"], {})
+    assert films.find("Star", [0], set(), set()) == ""  # not clear: none
+    assert films.find("Star", [0, 1985], set(), set()) == "Q10"
+    assert films.find("Star", [1995], set(), set()) == ""
+    assert films.find("Star", [1995], set(), {"Q2"}) == "Q11"  # a shared composer settles it
+    assert films.find("Night", [1994], {"Hindi"}, set()) == "Q12"  # a Tamil film, dubbed
+    assert films.find("Night", [1996], {"Hindi"}, set()) == ""
 
 
 def test_a_composer_who_is_credited_is_no_singer(graph):
@@ -121,8 +123,21 @@ def test_nothing_is_known_about_a_voice_unless_wikidata_says_so(graph):
 def test_two_members_are_their_group():
     people = b_.People({}, {})
     a, b, g = (people.get(item=i, name=i) for i in ("Q1", "Q2", "Q3"))
-    people.all[g].members = [a, b]
+    people.all[g].members, people.groups = [a, b], [g]
     assert b_.groups(people, [a, b]) == [g] and b_.groups(people, [a]) == [a]
+
+
+@pytest.mark.parametrize(
+    ("title", "film"),
+    [
+        ("Rockstar (Original Motion Picture Soundtrack)", "Rockstar"),
+        ("Slumdog Millionaire: Music From the Motion Picture", "Slumdog Millionaire"),
+        ("K.G.F: Chapter 1", "K.G.F: Chapter 1"),
+        ("Dil To Pagal Hai", "Dil To Pagal Hai"),
+    ],
+)
+def test_the_name_of_a_film_on_a_soundtrack(title, film):
+    assert b_.film_name_shown(title) == film
 
 
 def test_coverage_counts(graph):

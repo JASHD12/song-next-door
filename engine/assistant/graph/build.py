@@ -37,7 +37,9 @@ WAYS = (
 )
 WORK, WRITER, ONLY, ONE_OF, SOUNDTRACK, LISTED, CREDIT, FILES, SHOWN, RELEASED, ALBUM, SUNG, SPOKEN, OURS = range(1, 15)
 WOMAN, MAN = {"Q6581072", "Q1052281"}, {"Q6581097", "Q2449503"}
+SINGS = {"Q177220", "Q488205", "Q639669", "Q2252262", "Q2865819"}  # singer, singer-songwriter, musician, rapper, opera singer
 JOBS = {"Q36834", "Q1198887", "Q1415090", "Q2643890"}  # composer, music director, film score composer, vocal composer
+WRITES = {"Q822146", "Q753110", "Q49757", "Q183945", "Q28389"}  # lyricist, songwriter, poet, record producer, screenwriter
 NOBODY = {"89ad4ac3-39f7-470e-963a-56509c546377", "125ec42a-7229-4250-afc5-e057484327fe"}  # "Various Artists", "[unknown]"
 LANGUAGE = {
     "hin": "Hindi", "tam": "Tamil", "pan": "Punjabi", "tel": "Telugu", "mal": "Malayalam", "urd": "Urdu", "ben": "Bengali", "kan": "Kannada",
@@ -105,6 +107,7 @@ class People:
     def __init__(self, items: dict, about: dict) -> None:
         self.items, self.about, self.all = items, about, []
         self.at: dict[str, int] = {}
+        self.groups: list[int] = []  # places of those with two members or more
 
     def get(self, mb: str = "", item: str = "", name: str = "") -> int:
         if mb and not item:
@@ -130,9 +133,15 @@ class People:
         p = self.all[k]
         return bool(JOBS & set((self.about.get(p.item) or {}).get("job", ()))) or roles().get(plain(p.name)) == "music"
 
+    def only_writes(self, k: int) -> bool:
+        """Wikidata knows this person's jobs, and singing is none of them."""
+        jobs = set((self.about.get(self.all[k].item) or {}).get("job", ()))
+        return bool(jobs & (JOBS | WRITES)) and not jobs & SINGS
+
 
 class Films:
-    def __init__(self, got: dict) -> None:
+    def __init__(self, got: dict, more: dict) -> None:
+        """got: all films of our countries. more: name -> films and series that have it, for names that got lacks."""
         self.year: dict[str, int] = {}
         self.name: dict[str, str] = {}
         self.by_name: dict[str, set[str]] = defaultdict(set)
@@ -151,25 +160,39 @@ class Films:
                     self.parts[what][item].append(x)
                 if what == "group":
                     self.group[x] = item
+        for name, some in more.items():
+            for r in some or ():
+                item = r["film"]
+                if item not in self.name:
+                    self.name[item], self.year[item] = name, int(r["year"] or 0)
+                    self.parts["composer"][item] += [x for x in r["composer"] if "Q" in x]
+                    self.parts["language"][item] += r["language"]
+                self.by_name[fold(name)].add(item)
         self.by_name = {k: {i for i in v if i in self.name} for k, v in self.by_name.items()}
 
-    def find(self, name: str, year: int, languages: set[str], people: set[str]) -> str:
-        """The item of a film with this name, or "" if it is not clear which one. year: of the first release that we know.
+    def find(self, name: str, years: list[int], languages: set[str], people: set[str]) -> str:
+        """The item of a film with this name, or "" if it is not clear which one. years: of the first releases that we know.
 
-        A shared composer settles it. Otherwise the film must fit in language and year, and be the only one that does.
+        A shared composer settles it. Otherwise the year must fit, and the language if several films are left. Songs come
+        out up to a year before their film and hardly more than two years later on a soundtrack.
         """
         fits = sorted(self.by_name.get(fold(name), ()))
-        near = [i for i in fits if not year or -1 <= year - self.year[i] <= 2]
         sure = [i for i in fits if people & set(self.parts["composer"].get(i, ()))]
-        if len(sure) > 1:
-            sure = [i for i in sure if i in near]
         if len(sure) == 1:
             return sure[0]
-        speaks = {i: {SPOKEN_ITEMS.get(x, x) for x in self.parts["language"].get(i, ())} for i in fits}
-        ok = [i for i in fits if not languages or not speaks[i] or _close(speaks[i], languages)]
-        # With another composer than the credited one it may still be the film, if the year says so too.
-        ok = [i for i in ok if i in near] if year else ok
-        return ok[0] if len(ok) == 1 and (year or len(fits) == 1) else ""
+        spoken = {i: {SPOKEN_ITEMS.get(x, x) for x in self.parts["language"].get(i, ())} for i in fits}
+        speaks = [i for i in fits if not languages or not spoken[i] or _close(spoken[i], languages)]
+        for year in filter(None, years):
+            near = [i for i in sure or fits if -1 <= year - self.year[i] <= 2]
+            if len(near) == 1 and (near[0] in speaks or abs(year - self.year[near[0]]) <= 1):  # a dubbed film speaks another language
+                return near[0]
+            near = [i for i in near if i in speaks]
+            near = [i for i in near if self.year[i] == year] if len(near) > 1 else near
+            same = [i for i in near if self.name[i].lower() == name.lower()]
+            if len(near) == 1 or len(same) == 1:
+                return (near if len(near) == 1 else same)[0]
+        # One film of that name, and nothing against it: its date or the song's is not known.
+        return fits[0] if len(fits) == 1 and fits == speaks and not (any(years) and self.year[fits[0]]) else ""
 
 
 def _close(a: set[str], b: set[str]) -> bool:
@@ -195,7 +218,7 @@ def albums(recs: list[tuple[str, dict]]) -> list[tuple[str, str, int, list]]:
     for _, r in recs:
         for number, g in r["groups"].items():
             if "Soundtrack" in g["kinds"] and "Compilation" not in g["kinds"] and not COLLECTION.search(plain(g["title"])):
-                out[number] = (number, film_name("", g["title"])[0], _year(g["date"]), g["credit"])
+                out[number] = (number, film_name_shown(g["title"]), _year(g["date"]), g["credit"])
     return sorted(out.values(), key=lambda g: (g[2] or 9999, g[0]))
 
 
@@ -220,15 +243,16 @@ def _work(works: list[dict]) -> tuple[str, list[str], list[str], list[str], set[
 def groups(people: People, some: list[int]) -> list[int]:
     """Vishal Dadlani and Shekhar Ravjiani together are "Vishal-Shekhar", if that group is known here."""
     out = list(some)
-    for k, p in enumerate(people.all):
-        if len(p.members) > 1 and set(p.members) <= set(out):
-            out = [k, *(x for x in out if x not in p.members)]
+    for k in people.groups if len(some) > 1 else ():
+        members = people.all[k].members
+        if set(members) <= set(out):
+            out = [k, *(x for x in out if x not in members)]
     return list(dict.fromkeys(out))
 
 
 def build(facts: list[dict], box: dict[str, dict], order: tuple[int, ...] = ()) -> Graph:
     order = order or (WORK, ONE_OF, LISTED, ONLY, SOUNDTRACK, WRITER)
-    films_, people = Films(box["films"]), People(box["items"], box["people"])
+    films_, people = Films(box["films"], box["more_films"]), People(box["items"], box["people"])
     recs_of, names = [], {}
     for f in facts:
         recs = [(i, r) for i in f.get("mbids", ()) if (r := box["recordings"].get(i) or box["moved"].get(i))]
@@ -259,10 +283,19 @@ def build(facts: list[dict], box: dict[str, dict], order: tuple[int, ...] = ()) 
             people.get(item=item)
     for p in list(people.all):
         p.members = [people.get(item=m) for m in sorted(set((box["people"].get(p.item) or {}).get("member", ())))]
+    people.groups = [k for k, p in enumerate(people.all) if len(p.members) > 1]
     out = Graph(people.all, [], [])
-    film_at: dict[str, int] = {}
-    for f, recs in zip(facts, recs_of, strict=True):
-        out.songs.append(_song(f, recs, films_, people, who, by_name, box, film_at, out, order))
+    for _ in range(2):  # a soundtrack whose film is clear by one song is clear for its other songs too
+        out.films, out.songs, out.ways, film_at = [], [], {}, {}
+        for f, recs in zip(facts, recs_of, strict=True):
+            out.songs.append(_song(f, recs, films_, people, who, by_name, box, film_at, out, order))
+        meant: dict[str, set[str]] = defaultdict(set)
+        for s in out.songs:
+            if s.group and s.film >= 0:
+                meant[s.group].add(out.films[s.film].item)
+        for number, some in meant.items():
+            if len(some - {""}) == 1:
+                films_.group.setdefault(number, next(iter(some - {""})))
     return out
 
 
@@ -289,7 +322,7 @@ def _song(f, recs, films_: Films, people: People, who, by_name, box, film_at, ou
     item = number = name = ""
     for number, name, year, credit in tries:
         makers = known | ({people.all[who(mb)].item for mb, *_ in credit if mb not in NOBODY} - {""})
-        item = films_.group.get(number) or films_.find(name, year, speaks, makers) if not f.get("foreign") else films_.group.get(number, "")
+        item = films_.group.get(number) or films_.find(name, [year, first], speaks, makers) if not f.get("foreign") else films_.group.get(number, "")
         if item:
             break
     if not item and tries:
@@ -349,7 +382,7 @@ def _song(f, recs, films_: Films, people: People, who, by_name, box, film_at, ou
             people.all[k].name = n  # as the site writes it
         singers.append((k, n, fold(n) in alias))
     crew = {*link.composers, *link.lyricists}
-    voices = [s for s in singers if s[0] not in crew and roles().get(plain(s[1])) not in ("music", "words")] or singers
+    voices = [s for s in singers if s[0] not in crew and roles().get(plain(s[1])) not in ("music", "words") and not people.only_writes(s[0])] or singers
     link.singers = list(dict.fromkeys(k for k, *_ in voices))
     link.singers_way = CREDIT if voices and all(s[2] for s in voices) else FILES
     return link
@@ -369,3 +402,17 @@ def agreement(g: Graph) -> dict[int, tuple[int, int, int]]:
         both = [(set(w[WORK]), set(w[way])) for w in g.ways.values() if WORK in w and way in w]
         out[way] = len(both), sum(a == b for a, b in both), sum(bool(a & b) for a, b in both)
     return out
+
+
+def years_agree(g: Graph) -> dict[str, int]:
+    """Songs with a film year and a first release: how far apart are they? It shows how good the years of the other songs are."""
+    out = Counter()
+    for w in g.ways.values():
+        if w["film year"] and w["first"]:
+            apart = w["first"] - w["film year"]
+            out["songs"] += 1
+            out["within a year" if abs(apart) <= 1 else "later" if apart > 0 else "earlier"] += 1
+            if w["film year"] < 1990:
+                out["before 1990"] += 1
+                out["before 1990, within a year"] += abs(apart) <= 1
+    return dict(out)

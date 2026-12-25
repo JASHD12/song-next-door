@@ -21,10 +21,13 @@ import urllib.request
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
+from nextsong.rank import base_title
+from nextsong.search import fold
+
 AGENT = {"User-Agent": "song-graph/0.1"}  # no name and no address of anybody
 MB, WD = "https://musicbrainz.org/ws/2/", "https://query.wikidata.org/sparql"
 APART = {MB: 1.2, WD: 3.0}  # seconds between two questions
-MANY, PEOPLE = 100, 300  # numbers in one question
+MANY, PEOPLE, SONGS = 100, 300, 12  # numbers of recordings, people, and titles in one question
 TRIES = 40  # MusicBrainz turns many questions away when it is busy, whoever asks, and says "again in 1 second"
 LANDS = "wd:Q668 wd:Q843 wd:Q902"  # India, Pakistan, Bangladesh
 YEARS = (1900, 1950, 1965, 1980, 1990, 1998, 2004, 2008, 2012, 2016, 2020, 2031)
@@ -143,10 +146,16 @@ def _quoted(text: str) -> str:
 
 
 def by_name(keys: list[str]) -> dict:
-    """ "title|singer" -> up to ten recordings with these words. build.py checks if one is really the song."""
-    title, _, singer = keys[0].partition("|")
-    some = _search("recording", f"recording:{_quoted(title)} AND artist:{_quoted(singer)}", 10)
-    return {keys[0]: {r["id"]: recording(r) for r in some}}
+    """ "title|singer" -> recordings with this title by this singer, a few songs in one question."""
+    pairs = [k.partition("|")[::2] for k in keys]
+    some = _search("recording", " OR ".join(f"(recording:{_quoted(t)} AND artist:{_quoted(s)})" for t, s in pairs))
+    out: dict[str, dict] = {k: {} for k in keys}
+    for r in some:
+        names = {fold(n) for c in r.get("artist-credit", ()) for n in (c.get("name", ""), c["artist"]["name"])}
+        for key, (title, singer) in zip(keys, pairs, strict=True):
+            if base_title(r["title"]) == base_title(title) and fold(singer) in names and len(out[key]) < 10:
+                out[key][r["id"]] = recording(r)
+    return out
 
 
 # ---- Wikidata
@@ -178,11 +187,30 @@ def films(kept: Kept, log=print) -> dict:
             if name not in kept.got:
                 kept.add({name: table(query)})
                 log(f"films, {name}: {len(kept.got[name]):,}", flush=True)
+    if "name none" not in kept.got:  # films without a date
+        rows = table(f'SELECT DISTINCT ?film ?x WHERE {{ {FILMS} ?film rdfs:label ?x . FILTER(LANG(?x) = "en") FILTER NOT EXISTS {{ ?film wdt:P577 ?d }} }}')
+        kept.add({"name none": [r | {"year": "0"} for r in rows]})
+        log(f"films without a date: {len(rows):,}", flush=True)
     for name, what in FILM_PARTS.items():
         if name not in kept.got:
             kept.add({name: table(f"SELECT DISTINCT ?film ?x WHERE {{ {FILMS} {what} }}")})
             log(f"films, {name}: {len(kept.got[name]):,}", flush=True)
     return kept.got
+
+
+MADE_UP = "wd:Q11424 wd:Q24862 wd:Q506240 wd:Q29168811 wd:Q5398426 wd:Q526877 wd:Q1259759 wd:Q580850"  # films, series
+
+
+def named_films(names: list[str]) -> dict:
+    """Films and series of any country with exactly these names, for those that the list of `films` does not have."""
+    out: dict[str, list] = {n: [] for n in names}
+    for r in table(
+        f"""SELECT ?name ?film (MIN(YEAR(?d)) AS ?year) (GROUP_CONCAT(DISTINCT ?c; separator=" ") AS ?composer) (GROUP_CONCAT(DISTINCT ?l; separator=" ") AS ?language)
+        WHERE {{ VALUES ?name {{ {" ".join(json.dumps(n, ensure_ascii=False) + "@en" for n in names)} }} VALUES ?kind {{ {MADE_UP} }} ?film rdfs:label ?name ; wdt:P31 ?kind .
+        OPTIONAL {{ ?film wdt:P577|wdt:P580 ?d }} OPTIONAL {{ ?film wdt:P86 ?c }} OPTIONAL {{ ?film wdt:P364 ?l }} }} GROUP BY ?name ?film"""
+    ):
+        out[r["name"]].append({"film": r["film"], "year": r["year"], "composer": r["composer"].split(), "language": r["language"].split()})
+    return out
 
 
 def _values(ids: list[str], text: bool) -> str:
