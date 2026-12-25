@@ -6,7 +6,7 @@ import worker from "../src/index.ts";
 
 const env = rawEnv as unknown as Env & { TEST_MIGRATIONS: Parameters<typeof applyD1Migrations>[1] };
 const call = (path: string, init?: RequestInit) =>
-  worker.fetch(new Request(`https://x.test${path}`, init) as Parameters<typeof worker.fetch>[0], env, {} as ExecutionContext);
+  worker.fetch(new Request(`https://x.test${path}`, init) as Parameters<typeof worker.fetch>[0], env);
 
 beforeEach(async () => { await applyD1Migrations(env.DB, env.TEST_MIGRATIONS); });
 

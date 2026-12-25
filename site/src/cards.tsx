@@ -38,8 +38,7 @@ export function Cards({ page, here }: { page: Page; here: Shown }) {
   );
 }
 
-/** here: the song on screen, or `null` on a page without one */
-export function SongCard({ page, here, dealt, large }: { page: Page; here: Shown | null; dealt: Dealt; large: boolean }) {
+function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt: Dealt; large: boolean }) {
   const { song, reason, mark } = dealt;
   const { facts } = song;
   const id = `song-${song.row}`;
@@ -53,7 +52,7 @@ export function SongCard({ page, here, dealt, large }: { page: Page; here: Shown
       <div class="front">
         <Cover page={page} song={song} />
         <h3 id={id} class={`sign ${sign(facts.title, large ? ROOM.next : ROOM.small)}`}><a {...go}>{facts.title}</a></h3>
-        <p class="facts"><Row facts={nextFacts(facts, here?.facts, reason)} explicit={facts.explicit} /></p>
+        <p class="facts"><Row facts={nextFacts(facts, here.facts, reason)} explicit={facts.explicit} /></p>
         {/* It stands on the line that leads to this card. Its room is that of the reason. The answer to a Like or Skip grows up from there, so nothing moves */}
         <p class="reason" role="status" data-why={reason}><span>{mark ? answer(mark, facts) : reason}</span></p>
       </div>

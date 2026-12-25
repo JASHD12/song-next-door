@@ -1,9 +1,9 @@
-// "Take my songs along": on one device a QR code and a link with everything that the visitor keeps, on the other one what came with them.
+// "Copy my songs to another device": on one device a QR code and a link with everything that the visitor keeps, on the other one what came with them.
 // How the link is written: along.ts. How it leaves the address: came.ts. What comes is from outside, so it goes through the checks of mine.ts.
 import "./along.css";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { myPage } from "./address.ts";
-import { ALONG, fitting, type Load, LONGEST_LINK, type Things, unpack } from "./along.ts";
+import { ALONG, fitting, inside, listed, type Load, LONGEST_LINK, many, type Things, unpack } from "./along.ts";
 import { came } from "./came.ts";
 import { fileOf, restore, saveCopy } from "./copy.ts";
 import { placed } from "./folder.ts";
@@ -22,17 +22,6 @@ type All = { page: Page; lib: Library; own: Own };
 const VERSION = 16;
 /** So long we wait for the songs of a chart that somebody has liked. The same as in page.ts */
 const PATIENCE = 3000;
-
-const many = (count: number, one: string, more = `${one}s`) => `${count.toLocaleString("en-IN")} ${count === 1 ? one : more}`;
-const listed = (parts: (string | false | undefined)[]) => {
-  const some = parts.filter(Boolean);
-  return some.length < 2 ? some.join("") : `${some.slice(0, -1).join(", ")} and ${some.at(-1)}`;
-};
-/** "214 liked songs, 3 lists and 60 songs of your history" */
-function inside({ likes, lately, seen = [], lists, usual }: Things): string {
-  const past = new Set([...lately, ...seen].map(({ id }) => id)).size;
-  return listed([likes.length > 0 && many(likes.length, "liked song"), lists.length > 0 && many(lists.length, "list"), past > 0 && `${many(past, "song")} of your history`, usual && "your music app"]);
-}
 
 export function Along(all: All) {
   usePlace(all.page);
@@ -53,7 +42,7 @@ function Going({ page, own }: All) {
 
   if (!link.all) return (
     <section class="list" aria-labelledby="title">
-      <Head title="Take my songs along" colour={5}><p>There is nothing on this device yet.</p></Head>
+      <Head title="Copy my songs to another device" colour={5}><p>There is nothing on this device yet.</p></Head>
       <div class="notice">
         <p>Open this page on the device that has your songs. You find it there under "Your songs". It shows you a code to scan with this one.</p>
         <a class="button strong" {...page.link("/")}>Pick a song</a>
@@ -63,7 +52,7 @@ function Going({ page, own }: All) {
   const less = (fit: typeof qr) => `${fit.songs.toLocaleString("en-IN")} of your ${many(fit.all, "song")}, the newest likes and lists first`;
   return (
     <section class="list" aria-labelledby="title">
-      <Head title="Take my songs along" colour={5}><p>To another phone or laptop, without a login: {inside(mine)}.</p></Head>
+      <Head title="Copy my songs to another device" colour={5}><p>To another phone or laptop, without a login: {inside(mine)}.</p></Head>
       <div class="two-ways">
         <section aria-labelledby="scan">
           <h2 id="scan">Scan this code</h2>
@@ -139,7 +128,7 @@ function Coming({ code, ...all }: All & { code: string }) {
     <section class="list" aria-labelledby="title">
       <Head title={load ? "This link is newer than this page" : "This link does not work"} colour={5} />
       <div class="notice">
-        <p>{load ? "Load this page anew. Then scan the code or open the link once more." : "A part of it is missing, or it is not as it was. Nothing has changed here. On your other device, open \"Your songs\" and then \"Take my songs along\", and use the new code or link."}</p>
+        <p>{load ? "Load this page anew. Then scan the code or open the link once more." : "A part of it is missing, or it is not as it was. Nothing has changed here. On your other device, open \"Your songs\" and then \"Copy my songs to another device\", and use the new code or link."}</p>
         {load ? <button type="button" class="button strong" onClick={() => location.reload()}>Load anew</button> : <a class="button strong" {...all.page.link(myPage("songs"))}>Your songs</a>}
       </div>
     </section>
@@ -195,12 +184,16 @@ function What({ page, lib, own, load }: All & { load: Load }) {
   // The page is another one then: up to its title, and the reading position with it
   useLayoutEffect(() => { if (done) page.top(); }, [done]);
 
-  const join = () => {
+  /** Everything in the link is new here, so the numbers above say it already */
+  const all = more?.songs === new Set([things.likes, things.lately, things.seen ?? [], ...things.lists.map(({ songs }) => songs)].flat().map(({ id }) => id)).size;
+  /** keep: the answer to the question that stands above the buttons. undefined: it was not asked, because it was answered before */
+  const join = (keep?: boolean) => {
+    if (keep !== undefined) own.answer(keep); // first, so that no second question comes
     restore(own, text);
     dropCode();
     const { likes, lists } = own.mine;
     const full = things.likes.some(({ id }) => !has(likes, id)) || things.lists.some(({ id }) => !lists.some((list) => list.id === id));
-    setDone(`Added: ${news}.${full ? ` There was no room for everything, because a device keeps ${many(MOST.likes, "liked song")} and ${many(MOST.lists, "list")}.` : ""}`);
+    setDone(`Added: ${all ? inside(things) : news}.${full ? ` There was no room for everything, because a device keeps ${many(MOST.likes, "liked song")} and ${many(MOST.lists, "list")}.` : ""}`);
   };
 
   if (done) {
@@ -219,6 +212,8 @@ function What({ page, lib, own, load }: All & { load: Load }) {
     );
   }
   const lists = things.lists.slice(0, 5);
+  /** Nothing is kept without a yes. It is asked here and not afterwards, because whoever overlooked the question then lost all of it */
+  const asked = news !== "" && own.mine.may !== "yes";
   return (
     <section class="list" aria-labelledby="title">
       <Head title="Songs from your other device" colour={5}>
@@ -227,10 +222,20 @@ function What({ page, lib, own, load }: All & { load: Load }) {
       {ready && (
         <div class="notice">
           {lists.length > 0 && <p>Lists: {lists.map(({ id, name }, i) => <span key={id}>{i > 0 && ", "}<bdi>{name}</bdi></span>)}{things.lists.length > lists.length && ` and ${things.lists.length - lists.length} more`}</p>}
-          <p>{news ? `New on this device: ${news}. What is here already stays, and nothing is deleted.` : "Everything that we can take from this link is here already."}</p>
+          <p>{news ? `${all ? "All of it is new on this device." : `New on this device: ${news}.`} What is here already stays, and nothing is deleted.` : "Everything that we can take from this link is here already."}</p>
           {gone > 0 && <p>{many(gone, "song is", "songs are")} not on this site now, and cannot come with a link.</p>}
-          <div class="steps">
-            {news ? <button type="button" class="button strong" onClick={join}>Add them to my songs</button> : <a class="button strong" {...page.link(myPage("songs"))}>Open your songs</a>}
+          {/* The one question, and all three answers to it look alike but for the first, which is why the visitor has come */}
+          {asked && (
+            <div>
+              <h2 id="stay">Keep them on this device?</h2>
+              <p>They then stay in this browser, with your likes, lists and history here. They never reach us, and you can delete them under "Your songs".</p>
+            </div>
+          )}
+          <div class="steps" role="group" aria-labelledby={asked ? "stay" : undefined}>
+            {asked ? <>
+              <button type="button" class="button strong" onClick={() => join(true)}>Yes, add and keep them</button>
+              <button type="button" class="button" onClick={() => join(false)}>Add them only for now</button>
+            </> : news ? <button type="button" class="button strong" onClick={() => join()}>Add them to my songs</button> : <a class="button strong" {...page.link(myPage("songs"))}>Open your songs</a>}
             {news && <button type="button" class="button" onClick={() => { dropCode(); page.instead("/"); }}>No, thank you</button>}
           </div>
           {news && <p>Add them only if the link is your own. They come into this browser, so open the link in the one that you use every day.</p>}

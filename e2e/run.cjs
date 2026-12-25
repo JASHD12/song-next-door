@@ -21,7 +21,7 @@ const PLAIN = { name: "plain", base, port, switches: ["without-full-songs"] };
 /** The site with full songs, and with a pretend list of videos */
 const FULL = { name: "full", base: `http://localhost:${port + 1}`, port: port + 1, switches: ["production", { VITE_FULL: "on" }] };
 const wrangler = [path.join(root, "node_modules/wrangler/bin/wrangler.js")];
-const { VITE_CLIPS, VITE_FULL, VITE_FOLDER, VITE_SERVER, VITE_ASK, ...rest } = process.env; // each build says for itself what it has
+const { VITE_CLIPS, VITE_FULL, VITE_FOLDER, VITE_SERVER, ...rest } = process.env; // each build says for itself what it has
 const env = { ...rest, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const step = (text) => console.log(`ok  ${text}`);
 const SIZES = [{ width: 360, height: 740 }, { width: 1280, height: 800 }];
@@ -57,7 +57,7 @@ async function open(site) {
   site.data = path.join(store, `${site.name}-data`);
   if (site === FULL) writeFileSync(path.join(site.folder, "data/videos.json"), JSON.stringify(videoList()));
   execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", site.data], { cwd: root, env, stdio: "pipe" });
-  site.server = spawn(process.execPath, [...wrangler, "dev", "--local", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", ...alone() });
+  site.server = spawn(process.execPath, [...wrangler, "dev", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", ...alone() });
   for (let i = 0; ; i++) {
     if (await fetch(`${site.base}/api/health`).then((r) => r.ok, () => false)) break;
     assert(i < 120, "the local server did not start");
@@ -139,7 +139,7 @@ async function test(number, text, run, { sizes = SIZES, mode = "ok", how = {}, s
 const BOTH = [PLAIN, FULL];
 
 const search = (page) => page.getByRole("searchbox");
-const results = (page) => page.locator(".found button");
+const results = (page) => page.locator(".found button.line");
 const title = (page) => page.locator("h1");
 /** The text of a part as a screen reader has it, one line for each piece: without our drawn tiles, whose letter only repeats the name beside it */
 const seen = async (part) => {
@@ -218,7 +218,7 @@ const covered = (page, songs = 6) => page.waitForFunction((n) => {
 const full = (part) => part.getByRole("button", { name: /^(Full song|Open in app)$/ });
 const otherApps = full; // on a site without full songs
 const panel = (page) => page.getByRole("dialog");
-// All links of the panel but the two to pages of our own, "Mix with another song" and "Way to another song": test 83 looks at those
+// All links of the panel but the two to pages of our own, "Mix with another song" and "Go from this song to another": test 83 looks at those
 const links = async (page) => {
   await panel(page).waitFor(); // the file with the panel may still be on its way
   return panel(page).locator("a:not(.on-to > a)").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
@@ -2030,7 +2030,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wmix", "wfind", "walong", "wask"];
+const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wmix", "wfind", "walong", "wvisitors"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,

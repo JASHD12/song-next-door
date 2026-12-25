@@ -2,9 +2,7 @@
 
 **Pick a song you love. Get the next one.** A free website for people who like Indian songs, with the international ones that they play too. Choose a song, see one that people often play next and four more, each with its reason. Hear a short clip, then open the full song in the app you already use. No login, no adverts.
 
-### ▶ [Open the site: listen.song-nextdoor.workers.dev](https://listen.song-nextdoor.workers.dev)
-
-**Where it stands:** the website has been online since 25 December 2026. It has 12,634 Indian songs in many languages and 2,000 international ones. The phone app is built and has run in two Android emulators, but it is in no store yet. It will come out for Android first. Neither has been through a planned test on real phones. A richer design is in the making.
+**Where it stands:** website and phone app are built and tested on a computer, with a pretend Apple and a pretend YouTube. The app has also run in two Android emulators. Neither is online or in a store yet, and nobody has tried them on a real phone.
 
 **What the website can do**
 - Find songs, films and singers, also in another spelling or in Hindi letters.
@@ -27,13 +25,13 @@
 Every few months, on a laptop               On every visit, in the visitor's own browser
 public listening file → engine (Python) →   small data files → search and ranking (TypeScript)
                                               └ covers and clips: asked from Apple live, never stored
-Every hour, on Cloudflare
+Every day, on Cloudflare
 Apple's charts for India → new songs → added to search and picks
 ```
 
 - **Engine** (`engine/`): two songs are close when many different people play them within five songs of each other. For songs with few listeners, the same film, singers and language help. It learned from 6.6 million plays of Indian songs and 15.9 million of international ones, by 2,382 members of [ListenBrainz](https://listenbrainz.org).
 - **Page** (`site/`): Preact and TypeScript. The build draws a page for each of the 14,634 songs, so that a shared link shows its title and next songs, and something is there before the script. Search forgives spelling and reads Hindi letters. Search and ranking run in the browser and give the same answers as the engine on 1,110 fixed examples (`check/`).
-- **Server** (`worker/`): one small Cloudflare Worker with a database. It stores taps on the five cards, such as Like and Skip, without knowing who sent them, and reads Apple's charts, one language an hour and the Top 100 at night. Without it, search and picks still work.
+- **Server** (`worker/`): one small Cloudflare Worker with a database. It stores taps on the five cards, such as Like and Skip, without knowing who sent them, and reads the chart once a day. Without it, search and picks still work.
 
 ## Does it work?
 
@@ -71,7 +69,7 @@ npm run check
 
 The cleaned listening data (`data/`) is not in this repo. To make it again, follow the steps at the top of `engine/nextsong/__main__.py`: about two hours, 12 GB of downloads and 16 GB of memory. The website runs without it.
 
-[docs/OWNER.md](docs/OWNER.md) says how to put a copy online on Cloudflare's free plan, [HANDOVER.md](HANDOVER.md) explains every part of it, and [app/README.md](app/README.md) says how to run the app.
+[docs/OWNER.md](docs/OWNER.md) says how to put the site online, [HANDOVER.md](HANDOVER.md) explains every part of it, and [app/README.md](app/README.md) says how to run the app.
 
 Found a wrong song, a strange pick or a fault? Please [open an issue](https://github.com/JASHD12/song-next-door/issues).
 

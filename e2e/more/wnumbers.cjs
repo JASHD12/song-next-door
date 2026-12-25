@@ -84,7 +84,6 @@ module.exports = async (kit) => {
     await page.goto(`${base}/?my=numbers`);
     const button = page.getByRole("button", { name: "Share as a picture" });
     await button.waitFor();
-    await page.waitForLoadState("networkidle"); // our own drawings may still be on their way
     const sent = [];
     page.on("request", (r) => { if (!/^blob:|\/assets\/picture-[\w-]+\.js$|\/fonts\//.test(r.url())) sent.push(r.url()); });
     // Without a share window for files it goes into the downloads.

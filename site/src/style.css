@@ -770,7 +770,7 @@ p.told { font-weight: 700; }
 .flat .name { margin: 0; }
 .flat .mark-tile { align-self: stretch; height: auto; min-height: 3.5rem; aspect-ratio: auto; border-radius: 0; }
 .pair { grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .25rem; }
-.pair li:has(.thing.large) { grid-column: 1 / -1; }
+.pair li:has(.thing.large), .pair li:last-child:nth-child(even) { grid-column: 1 / -1; }
 .thing.large { position: relative; display: flex; flex-direction: column; align-items: start; justify-content: end; gap: .75rem; min-height: 11rem; padding: 1rem; border-radius: var(--R); overflow: hidden; }
 .thing.large .heart { position: absolute; inset: -1.75rem -1rem auto auto; width: 12.5rem; transform: rotate(12deg); }
 .thing.large > span { position: relative; }
@@ -950,6 +950,11 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
 .which li { min-width: 0; padding: .75rem 1rem .5rem; border-radius: var(--R); background: var(--card); }
 .which h3 { font-weight: 700; }
 .which .check { width: 100%; min-height: 3.25rem; gap: .75rem; font-weight: 400; text-align: start; }
+.yes-no { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .25rem .4rem; }
+.yes-no .line { flex: 1 0 100%; min-height: 0; padding: .25rem 0; }
+.yes-no .art { flex: none; width: 3rem; }
+.yes-no .button { flex: 1; min-width: 4rem; min-height: 2.75rem; }
+.yes-no [aria-pressed="true"] { border-color: transparent; background: var(--ink); color: var(--page); }
 .which .name { display: block; font-weight: 600; line-height: 1.25; }
 .which .facts { display: block; font-size: .9rem; line-height: 1.35; }
 .missing { padding: 0 var(--pad) 1rem; }
@@ -978,6 +983,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
   .mast > .choices > :is(button, a) { flex: none; min-width: 9rem; }
   .pair { grid-template-columns: 3fr 2fr; }
   .pair li:has(.thing.large) { grid-area: 1 / 1 / 3; }
+  .pair li:last-child:nth-child(even) { grid-column: 2; }
   .thing.large { min-height: 12rem; height: 100%; }
   .few .art { width: 3.5rem; }
   .voices { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
@@ -1153,6 +1159,22 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .kinds > :first-child > :first-child .facts { color: inherit; }
 .found .all { min-height: 3.25rem; padding-inline-start: 4.5rem; font-weight: 650; }
 .kinds > ul + ul { margin-top: .25rem; padding-top: .25rem; border-top: 1px solid var(--line); }
+/* Beside each song: into a list with it */
+.found li { position: relative; }
+.found .adds .line { padding-inline-end: 3.5rem; }
+.put { position: absolute; inset: 0 0 0 auto; width: 3.25rem; border: 0; background: none; color: inherit; font-size: 1.6rem; font-weight: 400; }
+.kinds > :first-child > :first-child .put { color: var(--on-wall); }
+/* On the page with all results the same button has words where there is room */
+.adding .sign { display: none; }
+@media (max-width: 43.99rem) {
+  .mine li > .adding { min-width: 3rem; }
+  .adding .words { display: none; }
+  .adding .sign { display: inline; font-size: 1.5rem; font-weight: 400; line-height: 1; }
+}
+/* A kind of song was asked for, and not a name: the way to the song finder */
+.none.other { display: block; padding: .75rem var(--pad) var(--pad); border-block: 1px solid var(--line); }
+.other .instead { display: block; margin-top: .6rem; }
+.other .button.strong { border-color: transparent; background: var(--yellow); }
 /* Nothing found, and where to go instead */
 .none { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; align-items: center; padding: var(--pad); }
 .none > :only-child, .instead { grid-column: 1 / -1; }
@@ -1212,6 +1234,16 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .keep { position: fixed; z-index: 1; inset: auto 0 var(--low); max-height: calc(100dvh - var(--low)); padding: .75rem var(--pad); overflow-y: auto; border-top: 1px solid var(--edge); background: var(--soft); box-shadow: var(--shade); }
 .keep h2 { padding: 0; font-size: 1.4rem; }
 .keep p { margin-block: .3rem .75rem; }
+.keep .short { display: none; }
+@media (max-width: 43.99rem) {
+  .keep { padding-block: .6rem .7rem; }
+  .keep h2 { font-size: 1.2rem; }
+  .keep p { margin-block: .2rem .5rem; font-size: .95rem; line-height: 1.3; }
+  /* The visitor has gone on without an answer: the question leaves as much of the page free as it can */
+  .keep.small .all { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } /* still there for a screen reader */
+  .keep.small .short { display: block; font-size: .85rem; }
+  .keep.small h2 { font-size: 1.05rem; }
+}
 /* Both answers look the same */
 .keep .button { flex: 1 1 0; padding-inline: .5rem; white-space: nowrap; }
 /* The page can still be scrolled to its end, and the keyboard does not lead under the question */

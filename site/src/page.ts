@@ -18,7 +18,7 @@ import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { renumber } from "./moved.ts";
 import { type Card, counting, five, type Pick, picks } from "./rank.ts";
-import { ASK_ON, CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
+import { CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
 import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
 import { buttonLanguages, type Facts, factsOf, reasonText } from "./words.ts";
@@ -214,7 +214,7 @@ export class Page {
     this.panel = null; // on some phones Back leaves the page's panel open
     if (this.listening) this.listening.listed = false;
     const turn = ++this.turn;
-    const what = wanted();
+    const what = asked(standing());
     if (!what) return this.start("");
     if ("my" in what || "shared" in what) {
       this.leave();
@@ -244,7 +244,7 @@ export class Page {
     this.show(lib, row);
   }
 
-  /** The visitor chose this song, or heard it to its end: it goes into "Lately played". */
+  /** The visitor chose this song, or heard it to its end: it goes into the history. */
   private kept(row: number): void {
     const [song] = this.lib ? this.shown(this.lib, [row]) : [];
     if (song) this.own?.heard(saved(song));
@@ -362,7 +362,7 @@ export class Page {
 
   /** "Full song": here in the dock if we know its video, otherwise in another app. */
   full(song: Shown): void {
-    if (!this.listening?.videoOf(song.row)) return this.open(song);
+    if (!this.listening?.videoOf(song.row)) return this.open(song, true);
     // While the dock is open, nothing from Apple is on the page, because the dock belongs to YouTube.
     this.player?.stop();
     this.apple?.want([]);
@@ -415,10 +415,14 @@ export class Page {
     return this.wrong.has(this.listening?.videoOf(song.row) ?? "");
   }
 
-  /** Opens the panel of other apps, which stops a clip. null closes it. */
-  open(song: Shown | null): void {
+  /** The panel begins with the other apps, because "Open in app" was tapped. Else with the visitor's lists */
+  apps = false;
+
+  /** Opens the panel of a song, which stops a clip. null closes it. apps: see above */
+  open(song: Shown | null, apps = false): void {
     this.player?.stop();
     this.panel = song;
+    this.apps = apps;
     if (song && this.listening) this.listening.listed = false;
     this.changed();
   }
@@ -737,9 +741,6 @@ export class Page {
     if (this.view.at === "song") this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
   }
 }
-
-/** What the address asks for. "Ask for a song" is a page only where it is switched on. Elsewhere its address leads where every unknown one does */
-export const wanted = (): Asked => (ASK_ON && new URLSearchParams(location.search).get("my") === "ask" ? { my: "ask" } : asked(standing()));
 
 /** Has a link on a page of ours led here? Then it was a tap too: until the songs are loaded, and for a new tab, the browser follows links by itself. */
 const cameFromUs = (): boolean =>
