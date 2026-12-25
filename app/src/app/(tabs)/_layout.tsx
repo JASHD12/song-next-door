@@ -13,7 +13,9 @@ const LINE = 16; // of its name, at the phone's normal size of letters
 export default function TabsLayout() {
   const theme = useTheme();
   const { bottom } = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width } = useWindowDimensions();
+  /** How much its words may grow: "Your songs", 66 wide, has to fit into a third of the bar */
+  const largest = Math.min(2, (width / 3 - 6) / 66);
   const tab = (title: string, icon: IconName) => ({
     title,
     tabBarAccessibilityLabel: title,
@@ -24,11 +26,11 @@ export default function TabsLayout() {
       </View>
     ),
     tabBarLabel: ({ focused }: { focused: boolean }) => (
-      <Text maxFontSizeMultiplier={2} numberOfLines={1} style={{ fontSize: 12, lineHeight: LINE, fontWeight: focused ? "700" : "600", color: focused ? theme.lamp : theme.quiet }}>{title}</Text>
+      <Text maxFontSizeMultiplier={largest} numberOfLines={1} style={{ fontSize: 12, lineHeight: LINE, fontWeight: focused ? "700" : "600", color: focused ? theme.lamp : theme.quiet }}>{title}</Text>
     ),
   });
   // The bar grows with the phone's letters. By itself it would cut them off
-  const height = 14 + ICON + LINE * Math.min(Math.max(fontScale, 1), 2) + bottom;
+  const height = 14 + ICON + LINE * Math.min(Math.max(fontScale, 1), largest) + bottom;
   return (
     <Tabs screenOptions={{ headerShown: false, tabBarStyle: { height, elevation: 0, backgroundColor: theme.card, borderTopColor: theme.line } }} tabBar={(props) => <><MiniPlayer /><BottomTabBar {...props} /></>}>
       <Tabs.Screen name="(home)" options={tab(WORDS.home, "door")} />

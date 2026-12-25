@@ -67,7 +67,7 @@ export function Listen({ id, title, wall, strong = false, onClip, onBadge }: { i
   // While Apple has not answered, the same things stand here unseen, so the room is right at every width and size of text. Of the badge, only its measures.
   return (
     <View style={[styles.listen, room && styles.unseen]} aria-hidden={room}>
-      <View style={[styles.clip, wide(116), silent && styles.unseen]} aria-hidden={silent}>
+      <View style={[styles.clip, wide(130), silent && styles.unseen]} aria-hidden={silent}>
         <Button kind={strong ? "yellow" : "clip"} wall={wall} icon={on ? "stop" : "play"} busy={on && clips.waiting} label={on ? CLIPS.stop : CLIPS.hear} says={on ? CLIPS.stopOf(title) : CLIPS.hearOf(title)} onPress={tap} />
       </View>
       <View style={styles.apple}>
