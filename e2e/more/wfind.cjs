@@ -145,7 +145,7 @@ module.exports = async (kit) => {
     await page.goto(`${base}/?my=mixes`);
     const ways = page.locator(".ways a");
     await ways.first().waitFor();
-    assert.deepEqual(await ways.locator(".name").allInnerTexts(), ["Ten for today", "Song finder"]);
+    assert.deepEqual(await ways.locator(".name").allInnerTexts(), ["Ten for today", "Song finder", "Mix songs", "From song to song"]);
     await tap(ways.first());
     const first = await names(page);
     assert.equal(new Set(first).size, 10);

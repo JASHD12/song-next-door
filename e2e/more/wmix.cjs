@@ -137,6 +137,7 @@ module.exports = async (kit) => {
       await page.locator('[data-songs="open"]').waitFor();
       await tap(page.locator(".song .choices").getByRole("button", { name: /^More/ }).first());
       const { id } = songAt(A);
+      await page.locator("dialog .on-to").waitFor(); // the file with the panel may still be on its way
       assert.deepEqual(await page.locator("dialog .on-to a").evaluateAll((all) => all.map((e) => [e.textContent, e.getAttribute("href"), e.target])), [["Mix with another song", `/?my=blend#${id}`, ""], ["Way to another song", `/?my=way#${id}`, ""]]);
       await tap(page.getByRole("link", { name: entry }));
       await shows(page, title);
