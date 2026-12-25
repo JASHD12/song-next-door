@@ -1271,7 +1271,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .panel .usual select { margin-block: .5rem; background: var(--soft); }
 .panel .ends { display: flex; gap: var(--gap); padding: 1rem var(--pad); }
 .panel .close[aria-disabled="true"] { border-color: transparent; cursor: default; }
-.panel .close { flex: 1; min-height: 3rem; border: 1px solid var(--edge); border-radius: var(--r); background: none; font-weight: 600; }
+.panel .close { flex: 1; min-height: 3.25rem; /* room for "Thank you. We will check it." on two lines */ border: 1px solid var(--edge); border-radius: var(--r); background: none; font-weight: 600; }
 /* While YouTube's player is open, the sheet stands above the dock, never over it. Then nothing from Apple is on the page, so the page may show */
 .panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - 3.5rem); border-top: 1px solid var(--edge); } /* the page's top row stays free, for a tap beside it */
 /* As high as its links: the sentence beside them breaks into two lines where the window is narrow */
