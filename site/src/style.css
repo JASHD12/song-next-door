@@ -663,7 +663,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* The name stays in sight: this bar lies behind the head, and comes out when the head has gone up */
 .stay { position: sticky; top: 3.5rem; z-index: 1; display: flex; align-items: center; height: 2.5rem; margin-bottom: -2.5rem; padding-inline: var(--pad); background: color-mix(in srgb, var(--wall) 70%, var(--page)); color: var(--on-wall); font: 800 1.15rem/1 var(--poster); font-stretch: 88%; }
 .stay span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
-html:has(.stay) { scroll-padding-top: 6.5rem; }
+html.has-bar { scroll-padding-top: 6.5rem; } /* the classes on <html>: on-root.ts */
 .songs > .more { width: auto; margin: 1rem auto 0; padding: 0 2rem; min-height: 3rem; border: 1px solid var(--edge); border-radius: 999px; background: none; color: var(--ink); font: 600 1rem/1 system-ui, sans-serif; }
 @media (max-width: 71.99rem) { :root.docked .stay { display: none; } }
 @media (max-width: 19.99rem), (max-height: 31.25rem) {
@@ -678,7 +678,7 @@ html:has(.stay) { scroll-padding-top: 6.5rem; }
   .songs > .board { grid-template-columns: 14rem minmax(0, 1fr); padding-top: 2rem; --most: 6rem; }
   .songs .who p { font-size: 1.05rem; }
   .stay { top: 4.5rem; }
-  html:has(.stay) { scroll-padding-top: 7.25rem; }
+  html.has-bar { scroll-padding-top: 7.25rem; }
   /* A line for each song, with film, singer and year in columns */
   .songs .lines { display: block; }
   .songs .line > :last-child { flex: 1; }
@@ -747,7 +747,7 @@ html:has(.stay) { scroll-padding-top: 6.5rem; }
 /* ==================== Own pages and mixes ==================== */
 /* Your songs, history, own and shared lists, mixes, numbers, taste, import. Their parts stand in pieces.tsx */
 /* While a page is on its way, its foot stays out of sight, so that it does not jump */
-main:empty, main:has(> .notice[role="status"]:only-child), .shared:not(:has(> ol, > .notice)) { min-height: 100vh; }
+main:empty, main.has-notice, .has-notice main, .shared:not(:has(> ol, > .notice)) { min-height: 100vh; }
 /* The head: a picture, the name and the buttons, in a colour that fades into the page */
 .mast.wall { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; padding: 1.25rem var(--pad) 1rem; background: linear-gradient(var(--wall), var(--page)); color: var(--on-wall); --pic: 6rem; --beside: max(2 * var(--pad) + var(--pic) + 1rem, 100cqi - 36rem); }
 .mast > :is(.windows, .doorway, .mark-tile, .picture) { width: var(--pic); }
@@ -954,7 +954,7 @@ main > .copies > h2 { padding: 0; }
 /* The question of keep.tsx and the dock have their place there. Then the way on waits at the end of the page */
 :root:is(.docked, .asked-to-keep) .onward { position: static; }
 /* The keyboard does not lead under it */
-html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--nav) + 5.5rem); }
+html.has-onward:not(.asked-to-keep, .has-wait, .docked) { scroll-padding-bottom: calc(var(--nav) + 5.5rem); }
 /* A list from another app: what the visitor pastes, and what we have found */
 .paste { max-width: 46rem; padding: .5rem var(--pad) 1rem; }
 .paste h2 { padding: 0; font-size: 1.6rem; }
@@ -1271,8 +1271,8 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 /* Both answers look the same */
 .keep .button { flex: 1 1 0; padding-inline: .5rem; white-space: nowrap; }
 /* The page can still be scrolled to its end, and the keyboard does not lead under the question */
-html:has(.keep) { scroll-padding-bottom: calc(var(--low) + var(--keep) + 1rem); }
-#app:has(.keep) { padding-bottom: calc(var(--low) + var(--keep) + 1rem); }
+html:is(.asked-to-keep, .has-wait) { scroll-padding-bottom: calc(var(--low) + var(--keep) + 1rem); }
+:is(.asked-to-keep, .has-wait) #app { padding-bottom: calc(var(--low) + var(--keep) + 1rem); }
 /* One thing at a time: it waits until the sheet is closed */
 dialog[open] ~ .keep, .keep:has(~ dialog[open]) { visibility: hidden; }
 @media (min-width: 44rem) {

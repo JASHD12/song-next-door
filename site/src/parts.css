@@ -54,7 +54,7 @@
 }
 @media (min-width: 112rem) {
   /* Here the page is still as wide as on a laptop when it makes room for that column: stays in up-next.tsx */
-  body:has(.queue) { padding-inline-end: calc(480px + 2px + 1rem); }
+  .has-queue body { padding-inline-end: calc(480px + 2px + 1rem); }
 }
 
 /* The panel with the keys */

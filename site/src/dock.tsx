@@ -9,6 +9,7 @@ import type { Page, Shown } from "./page.ts";
 import { coming, type Queue } from "./queue.ts";
 import { leftOf, Moon } from "./sleep.tsx";
 import { Row } from "./song.tsx";
+import { Video } from "./video.ts";
 import { shortFacts } from "./words.ts";
 
 /** What to say when no song plays. nowOf() in full-song.tsx goes by the same news */
@@ -88,7 +89,7 @@ export function Dock({ page, listening, song }: { page: Page; listening: Listeni
     if (asks || !room.current) return;
     if (!answered.current) name.current?.focus();
     answered.current = true;
-    listening.show(room.current);
+    listening.show(room.current, Video);
     return () => listening.hide();
   }, [asks]);
 
@@ -109,7 +110,7 @@ export function Dock({ page, listening, song }: { page: Page; listening: Listeni
       {trouble && (
         <div class="word">
           <p role={news === "asleep" ? "status" : "alert"}>{trouble}</p>{/* whoever has fallen asleep is not to be woken up */}
-          {(news === "slow" || news === "away") && go("Try again", () => { if (room.current) listening.show(room.current); })}
+          {(news === "slow" || news === "away") && go("Try again", () => { if (room.current) listening.show(room.current, Video); })}
           {news === "over" && !mine.keep && go("Keep playing", () => listening.keep(true))}
           {news === "asleep" && go("Go on", () => listening.wake())}
         </div>
