@@ -4,7 +4,7 @@ import { ASK, ASK_STEPS } from "../../site/src/ask/settings.ts";
 import { EMPTY, type Line, linesOf, type Plan } from "../../site/src/ask/shapes.ts";
 import { MOST_UNITS, reserve } from "../src/ask/budget.ts";
 import { answerWish } from "../src/ask/index.ts";
-import { forgetKey } from "../src/ask/kept.ts";
+import { cleanUp, forgetKey, keep, placeOf } from "../src/ask/kept.ts";
 import { complete, dearest, failure, MODELS, objectIn, tokens } from "../src/ask/models.ts";
 import { pack, Texts } from "../src/ask/packed.ts";
 import { rowsOf } from "../src/ask/plan.ts";
@@ -375,6 +375,31 @@ describe("kept plans", () => {
     expect(said).toContain("down");
   });
 
+  it("\"for a week at most\", as Privacy says: whenever a wish comes, seven days later the daily job has deleted it and its key", async () => {
+    const DAY = 86_400_000, start = Date.UTC(2026, 11, 20, 0, 5);
+    for (let hours = 0; hours < 24 * 8; hours += 5) {
+      const now = start + hours * 3_600_000;
+      await env.DB.batch(["ask_plans", "ask_keys"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+      forgetKey();
+      await keep(env, await placeOf(env, "a wish", "", now), { plan: EMPTY, vector: "" });
+      expect(await rows("SELECT id FROM ask_plans")).toHaveLength(1);
+      for (let job = Math.floor(now / DAY) * DAY + 21 * 3_600_000 + 23 * 60_000; job <= now + 7 * DAY; job += DAY) if (job > now) await env.DB.batch(cleanUp(env, job));
+      expect([await rows("SELECT id FROM ask_plans"), await rows("SELECT week FROM ask_keys")], new Date(now).toISOString()).toEqual([[], []]);
+    }
+  });
+
+  it("keeping a plan reads a few lines, not all of them: the database may read 5 million a day, for the whole site", async () => {
+    await env.DB.prepare("WITH RECURSIVE n (i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 4999) INSERT INTO ask_plans (id, week, body) SELECT 'x' || i, 0, '' FROM n").run();
+    let read = 0;
+    const DB = { prepare: (sql: string) => ({ bind: (...all: unknown[]) => { const s = env.DB.prepare(sql).bind(...all); return Object.assign(Object.create(s), { first: (c: string) => s.first(c), run: async () => { const got = await s.run(); read += got.meta.rows_read; return got; } }); } }) } as unknown as D1Database;
+    const put = async (wish: string) => keep({ ...env, DB }, await placeOf(env, wish, "", Date.now()), { plan: EMPTY, vector: "" });
+    await put("one");
+    expect(await rows("SELECT id FROM ask_plans WHERE body <> ''")).toHaveLength(1);
+    await put("two"); // 5,000 are there, and that is the most
+    expect(await rows("SELECT id FROM ask_plans WHERE body <> ''")).toHaveLength(1);
+    expect(read).toBeLessThan(50);
+  });
+
   it("a week later the key and its lines are gone", async () => {
     await read(await post(PLAN, on().env));
     await vi.waitFor(async () => expect(await rows("SELECT id FROM ask_plans")).toHaveLength(1));
@@ -410,6 +435,12 @@ describe("the adapter", () => {
   it("tells limit, slow and down apart", () => {
     const why = (m: string, name = "Error") => failure(Object.assign(new Error(m), { name })).why;
     expect([why("3036: x"), why("3007: Request timeout"), why("x", "AbortError"), why("3040: busy"), why("?"), failure("odd").why]).toEqual(["limit", "slow", "slow", "down", "down", "down"]);
+  });
+
+  it("no wish can close the day for everybody: the number has to stand at the beginning, not in words that an error repeats", () => {
+    const why = (m: string) => failure(new Error(m)).why;
+    expect(["3036: You have used up your daily free allocation of 10,000 neurons.", "AiError: 3036: x", "4006: you have used up your daily free allocation of 10,000 neurons"].map(why)).toEqual(["limit", "limit", "limit"]);
+    expect(['AiError: 5006: bad input {"wish":"track 3036"}', '5006: bad input {"wish":"you have used up your daily free allocation"}'].map(why)).toEqual(["down", "down"]);
   });
 
   it("guesses tokens carefully", () => {

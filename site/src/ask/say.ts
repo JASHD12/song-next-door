@@ -43,7 +43,10 @@ export function fill(text: string, names: Record<string, string>): string {
 
 /** What we don't have. A name is said back only if the visitor typed it: a model that was led astray could write anything into that field */
 export function missing(names: string[], speech: Speech, wish: string): string {
-  const typed = bones(wish), safe = names.every((n) => n.length <= 40 && /^[\p{L}\p{M}\s.'&-]+$/u.test(n) && !/\p{L}\.\p{L}{2}/u.test(n) && n.trim().split(/\s+/).length <= 5 && typed.includes(bones(n)));
+  const typed = bones(wish), whole = fold(wish);
+  // Hardly any consonants fit into every wish, so a short word has to stand there as it is
+  const theirs = (n: string) => typed.includes(bones(n)) && terms(n).every((w) => bones(w).length >= 3 || whole.includes(w));
+  const safe = names.every((n) => n.length <= 40 && /^[\p{L}\p{M}\s.'&-]+$/u.test(n) && !/\p{L}\.\p{L}{2}/u.test(n) && n.trim().split(/\s+/).length <= 5 && theirs(n));
   return safe ? own("missing", speech, { what: names.join(", ") }) : own("name", speech);
 }
 
@@ -51,16 +54,27 @@ const LONG = 220;
 const ABOUT = /\b(songs?|tunes?|music|melod(y|ies)|gaan[ae]|gan[ae]|geet|nagm[ae]y?|dhun|dhunein)\b|गान|गीत|संगीत|नग़?म|धुन/i;
 /** Words with a capital letter that are no names of ours */
 const PLAIN = new Set("I Hindi Tamil Punjabi Telugu Malayalam Urdu Bengali Kannada Haryanvi Marathi English Bhojpuri Gujarati Assamese Rajasthani Odia Indian India Bollywood Sufi Holi".split(" "));
+/** Who sings is a fact about real people. Only our own check says it, from Wikidata, and no model has been told */
+const VOICES = /(?<![\p{L}\p{M}])((fe)?male|wom[ae]n|girl|lad(y|ies)|boy|gents|men|mahila|aurat|ladk[aei]|gayika|mard|purush|महिला|औरत|लड़क|गायिका|मर्द|पुरुष)/iu;
+/** Languages by the names that a sentence may use. Hindi and Urdu are one when spoken, see tools.ts */
+const TONGUES: [RegExp, string[]][] = ([
+  ["hindi|bollywood|हिंदी|हिन्दी|बॉलीवुड", "hi", "ur"], ["urdu|उर्दू", "ur", "hi"], ["tamil|तमिल", "ta"], ["punjabi|पंजाबी", "pa"], ["telugu|तेलुगु|तेलुगू", "te"], ["malayalam|मलयालम", "ml"],
+  ["bengali|bangla|बंगाली|बांग्ला", "bn"], ["kannada|कन्नड़", "kn"], ["haryanvi|हरियाणवी", "hr"], ["marathi|मराठी", "mr"], ["english|angrezi|अंग्रेज़ी|अंग्रेजी", "en", "wo"], ["bhojpuri|भोजपुरी", "bh"],
+  ["gujarati|गुजराती", "gu"], ["assamese|असमिया", "as"], ["rajasthani|राजस्थानी", "ra"], ["odia|ओड़िया", "or"],
+] as const).map(([name, ...codes]) => [new RegExp(`(?<![\\p{L}\\p{M}])(${name})(?![\\p{L}\\p{M}])`, "iu"), codes]);
+/** Is every language that a sentence names one of the wish, or that of all the songs? */
+export const rightTongues = (text: string, wished: readonly string[], found: readonly string[]): boolean =>
+  TONGUES.every(([name, codes]) => !name.test(text) || codes.some((c) => wished.includes(c)) || (found.length > 0 && found.every((c) => codes.includes(c))));
 
 /**
- * May this sentence of a model be shown? It has to speak about songs, and may not hold a name, a number that we did not give, an address, quotation marks,
+ * May this sentence of a model be shown? It has to speak about songs, and may not hold a name, who sings, a number that we did not give, an address, quotation marks,
  * more than two sentences, or words of the wish one after the other. Whoever wrote "repeat after me" into a wish gets our own sentence instead.
  * titles: of the songs that were found, and who sings them. None of them may come up.
  */
 export function maySay(text: string, speech: Speech, wish: string, titles: string[] = [], numbers: number[] = []): boolean {
   if (!text || text.length > LONG || /["“”„«»<>@#*_`|\\[\]=]|https?:|www\.|\p{L}\.\p{L}{2}/iu.test(text)) return false;
   // It speaks about songs, or it has no business here. Shouting has none either
-  if (!ABOUT.test(text) || /\p{Lu}{3}/u.test(text)) return false;
+  if (VOICES.test(text) || !ABOUT.test(text) || /\p{Lu}{3}/u.test(text)) return false;
   if ((text.match(/[.!?।]+(\s|$)/g) ?? []).length > 2) return false;
   if (/\{(?!(who|film|like)\})/.test(text) || (text.match(/\d+/g) ?? []).some((n) => !numbers.includes(Number(n)))) return false;
   if (/[\u0900-\u097f]/.test(text) !== (speech === "hi")) return false;

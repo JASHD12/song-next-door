@@ -62,6 +62,24 @@ describe("a turn", () => {
     expect(all.find((h) => h.is === "sentence")).toMatchObject({ text: "Songs by KK.", ai: true });
   });
 
+  it("a sentence of a model says nothing untrue: no language that nobody asked for, and {who} only for somebody who sings on all of the songs", async () => {
+    const say = async (plan: Partial<Plan>, text: string) => (await run({ wish: "x" }, (c) => reply(c.step === "plan" ? [planLine(plan)] : [{ is: "say", text }]))).of("sentence");
+    expect((await say(RAIN, "Here are soft Hindi songs.")).ai).toBe(true);
+    expect((await say(RAIN, "Here are soft Tamil songs.")).ai).toBe(false);
+    expect((await say({ ...RAIN, speech: "hi" }, "ये तमिल गाने हैं।")).ai).toBe(false);
+    expect((await say({ moods: ["party"], languages: ["pa"], speech: "hinglish" }, "Ye mast punjabi gaane hain.")).ai).toBe(true);
+    expect((await say({ like: "Lag Ja Gale", same: ["singer"] }, "Songs like {like}.")).ai).toBe(true);
+    expect(await say({ singers: ["KK"] }, "All of these songs are by {who}.")).toMatchObject({ text: "All of these songs are by KK.", ai: true });
+    let mixed = 0;
+    for (const like of ["Raabta", "Tere Liye", "Agar Tum Saath Ho", "Zaalima", "Khuda Jaane", "Tera Hone Laga Hoon"]) {
+      const t = await run({ wish: "x" }, (c) => reply(c.step === "plan" ? [planLine({ like, same: ["singer"] })] : [{ is: "say", text: "All of these songs are by {who}." }]));
+      const { text, ai } = t.of("sentence"), all = t.of("songs").songs.map(({ row }) => lib.shop.song(row).singers.map((k) => lib.file.singers[k] ?? ""));
+      if (ai) expect(all.every((who) => who.some((name) => text.includes(name))), `${like}: ${text}`).toBe(true);
+      else mixed++;
+    }
+    expect(mixed).toBeGreaterThan(0);
+  });
+
   it("an unclear wish gets a question first; a tap asks no model for a plan", async () => {
     const a = await run({ wish: "songs" }, () => reply([planLine({ kind: "unclear" })]));
     expect(a.is).toEqual(["looked", "question", "end"]);

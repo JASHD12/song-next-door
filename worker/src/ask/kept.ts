@@ -1,10 +1,11 @@
 // Keeps what a model understood from a wish, for the next visitor who types the same. No words of visitors are stored:
 // the line is found by a keyed hash of the wish, and it can only be read by somebody who has the wish. The key is made by the server,
-// lives a week and is then deleted with its lines. Only wishes that stand for themselves come here, no further ones such as "but older".
+// lives six days and is then deleted with its lines. Only wishes that stand for themselves come here, no further ones such as "but older".
 import type { Plan } from "../../../site/src/ask/shapes.ts";
 import type { Env } from "../env.ts";
 
-const WEEK = 7 * 86_400_000;
+// Six days, not seven: the daily job deletes up to 22 hours later, and Privacy promises "a week at most"
+const WEEK = 6 * 86_400_000;
 const MOST = 5000; // lines a week
 const weekOf = (now: number) => Math.floor(now / WEEK);
 const base64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...(b instanceof Uint8Array ? b : new Uint8Array(b))));
@@ -52,7 +53,9 @@ export async function keep(env: Env, { week, id, key }: Place, what: Understood)
   const all = new Uint8Array(12 + text.length);
   all.set(iv);
   all.set(text, 12);
-  await env.DB.prepare("INSERT OR IGNORE INTO ask_plans (id, week, body) SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM ask_plans) < ?").bind(id, week, base64(all), MOST).run();
+  // The lines are not counted one by one: with 5,000 of them that would use up what the free plan lets the whole site read in a day.
+  // The oldest go first, so the numbers of the lines have no gaps
+  await env.DB.prepare("INSERT OR IGNORE INTO ask_plans (id, week, body) SELECT ?, ?, ? WHERE coalesce((SELECT max(rowid) FROM ask_plans) - (SELECT min(rowid) FROM ask_plans) + 1, 0) < ?").bind(id, week, base64(all), MOST).run();
 }
 
 /** The daily job. The days with their counts stay for a year */

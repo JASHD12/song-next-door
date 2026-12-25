@@ -42,6 +42,23 @@ export function voiceOn({ people }: GraphFile, song: Row): number {
   const all = song[SINGERS].map((k) => people[k]?.[1] ?? 0);
   return !all.length || all.includes(0) ? 0 : all.reduce((a, b) => a | b, 0);
 }
+/**
+ * The same for the whole song list, as the page may say it. The graph alone is not enough: whoever composed a song stands there only as composer, also if
+ * the card names them because they sing on it, such as Ankit Tiwari on "Sunn Raha Hai". So everybody whom the card names counts. 0 if one of them is not
+ * known to have the same voice, and if only people who mainly compose are named, because then nobody has said who sings.
+ */
+export function voicesOn(graph: GraphFile, { singers, music, songs }: { singers: string[]; music: number[]; songs: readonly (readonly unknown[])[] }): string {
+  const keys = keysOf(graph), at = new Map<string, Set<number>>(), compose = new Set(music);
+  const put = (name: string, k: number) => { const had = at.get(name); if (had) had.add(k); else at.set(name, new Set([k])); };
+  keys.people.forEach(put);
+  keys.otherPeople.forEach((other, k) => other.forEach((name) => put(name, k)));
+  return graph.songs.map((song, row) => {
+    const voice = voiceOn(graph, song), named = (songs[row]?.[3] ?? []) as number[];
+    if (voice !== 1 && voice !== 2) return voice;
+    const same = named.every((one) => { const who = [...(at.get(fold(singers[one] ?? "")) ?? [])]; return who.length > 0 && who.every((k) => graph.people[k]?.[1] === voice); });
+    return same && !named.every((one) => compose.has(one)) ? voice : 0;
+  }).join("");
+}
 
 /** voices: name, 1 a woman or 2 a man, and the number of the person at Wikidata */
 export interface About { music: string[]; source: string; number: string; says: string; voices: [name: string, voice: number, item: string][] }
