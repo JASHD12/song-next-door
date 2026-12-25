@@ -185,6 +185,26 @@ def federated(people: list[Plays], start: np.ndarray, how: Together, noise: floa
     return w
 
 
+def only_a(people: list[Plays], start: np.ndarray) -> np.ndarray:
+    """Today's order with the best `a`: no pick changes, but the chances get better. What learning must beat in `surprise`."""
+    found = [(sum(x.chances(np.r_[start[:-1], a])[1] / x.moments for x in people), a) for a in np.arange(0.5, 3.01, 0.05)]
+    return np.r_[start[:-1], min(found)[1]]
+
+
+def surprise(m: Moments, t: Traits, w: np.ndarray) -> np.ndarray:
+    """-log of the chance that was given to the song played next, for each moment whose song is in the list; NaN for the
+    others. It sees smaller changes than "is it among the five"."""
+    out = np.full(len(m.songs), np.nan)
+    at = np.flatnonzero((m.songs == m.target[:, None]).any(axis=1))
+    some = m.where(at)
+    factor = np.r_[w[:-1], 0.0][np.where(some.songs[:, :, None] >= 0, t.yes[some.songs], t.none)].sum(axis=2)
+    with np.errstate(divide="ignore"):
+        value = np.where(some.points > 0, w[-1] * np.log(some.points) + factor, -np.inf)
+    best = value.max(axis=1)
+    out[at] = best + np.log(np.exp(value - best[:, None]).sum(axis=1)) - value[some.songs == some.target[:, None]]
+    return out
+
+
 # --- the test --------------------------------------------------------------------------------
 
 

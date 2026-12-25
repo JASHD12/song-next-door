@@ -76,6 +76,17 @@ def test_nobody_sends_more_than_the_limit_and_noise_gets_smaller_with_more_peopl
     assert np.mean(off[:30]) == pytest.approx(1, rel=0.15)  # six numbers, six people: sqrt(6 / 6)
 
 
+def test_surprise_is_the_loss_and_the_best_a_changes_no_pick():
+    m, t = lists()
+    people, start = packed(m, t), device_model.start_of(t)
+    w = np.random.default_rng(5).normal(1, 0.2, 6)
+    assert device_model.surprise(m, t, w).sum() == pytest.approx(sum(x.chances(w)[1] for x in people))
+    m.target[0] = 99
+    assert np.isnan(device_model.surprise(m, t, w)).tolist() == [True] + [False] * (len(m.target) - 1)
+    same, page = device_model.only_a(people, start), Page(*(np.full(100, -1),) * 2, np.arange(100))
+    assert (device_model.right(m, page, t, same) == device_model.right(m, page, t, start)).all()
+
+
 def test_five_are_chosen_as_on_the_site():
     rng = np.random.default_rng(3)
     some = [Song(i, f"song {i % 45}", int(rng.integers(-1, 8)), (int(rng.integers(0, 9)),), 0, "hi") for i in range(60)]

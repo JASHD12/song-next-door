@@ -89,13 +89,21 @@ class Sheet:
 
     moments: Moments
     right: dict[str, np.ndarray]
+    taught: np.ndarray | None = None  # for each moment: had this person's device anything to learn from
 
     def parts(self) -> dict[str, np.ndarray]:
+        out = self._parts()
+        if self.taught is not None:
+            out |= {f"{name}: with earlier plays": keep & self.taught for name, keep in out.items()}
+        return out
+
+    def _parts(self) -> dict[str, np.ndarray]:
         m = self.moments
         return {
             "Indian": ~m.foreign,
             "Indian: album changes": ~m.foreign & ~m.same_film,
             "Indian: never played before": ~m.foreign & ~m.known,
+            "Indian: played before": ~m.foreign & m.known,
             "international": m.foreign,
             "international: album changes": m.foreign & ~m.same_film,
         }

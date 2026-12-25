@@ -14,6 +14,9 @@ Three kinds of points:
     noise once     noise is added only once to the sum of all changes. That needs a protocol in which the server sees only the sum
                    (secure aggregation, https://eprint.iacr.org/2017/281). It is another promise, because one must trust it
 
+"surprise" is a finer measure than the picks: how little chance the model gave to the song that was really played, as an average
+logarithm, less is better. Today's engine never promised chances, so the fair rival there is "today with the best a".
+
 Rounds and clip follow the strength of the noise, see `plan`. They were chosen on the months before May, like the settings of
 device.py. A real site could not try them out for nothing: each trial would cost privacy too.
 
@@ -24,6 +27,8 @@ better than today after an Indian song, whole corrected range above 0. If not, l
 from __future__ import annotations
 
 import numpy as np
+
+from nextsong.trial import per_listener
 
 from .. import device_data, device_model, device_study, limits
 from ..device_model import Together
@@ -75,15 +80,20 @@ def run(room: Room) -> Outcome:
     all_ = device_data.collect(EXPERIMENT.data, s["foreign"], s["most"], s["test"], room.log)
     turns = [device_study.Turn(all_, k, foreign=False) for k in range(5)]
     found: list[dict] = []
+    loss: dict[str, list[np.ndarray]] = {}
     for t in turns:
         out = {TODAY: t.test.today.astype(float), OWN: t.right(t.start, s["ridge own"]).astype(float)}
         central = device_model.learn(t.learners, t.start, s["ridge central"], mean=True)
         out |= {CENTRAL: t.right(central).astype(float), f"{CENTRAL} then own": t.right(central, s["ridge after"]).astype(float)}
         plain = device_model.federated(t.learners, t.start, Together(CHOSEN[0][1].rounds, CHOSEN[0][1].steps, CHOSEN[0][1].pace))
         out |= {"all people no limit": t.right(plain).astype(float), "all people no limit then own": t.right(plain, s["ridge after"]).astype(float)}
+        same = device_model.only_a(t.learners, t.start)
+        for name, w in ((TODAY, t.start), (f"{TODAY} with the best a", same), (CENTRAL, central), ("all people no limit", plain)):
+            loss.setdefault(name, []).append(device_model.surprise(t.test, t.test_traits, w))
         for name, (people, epsilon, noise_of) in points(s).items():
             again = range(1 if not epsilon and not people else s["times"])  # by chance: who teaches, and the noise
             ws = [shared(t, people, epsilon, noise_of, seed) for seed in again]
+            loss.setdefault(name, []).append(np.mean([device_model.surprise(t.test, t.test_traits, w) for w in ws], axis=0))
             out[name] = np.mean([t.right(w) for w in ws], axis=0)
             out[f"{name} then own"] = np.mean([t.right(w, s["ridge after"]) for w in ws], axis=0)
         found.append(out)
@@ -98,6 +108,10 @@ def run(room: Room) -> Outcome:
         again = device_model.epsilon_of(2 * how.clip * how.rounds**0.5 / sigma)
         numbers[f"plan for all people epsilon {e}"] = {"rounds": how.rounds, "clip": how.clip, "noise on each number": round(sigma, 4), "epsilon again": round(again, 3)}
     numbers |= sheet.numbers(TODAY, [MAIN, CHANGE, NEW])
+    numbers["surprise"] = {}
+    for name, some in loss.items():
+        value = np.concatenate(some)
+        numbers["surprise"][name] = round(float(per_listener(value, sheet.moments, ~np.isnan(value))[1].mean()), 4)
     return Outcome(numbers, sheet.leads(MAIN, TODAY) | sheet.leads(NEW, TODAY))
 
 

@@ -199,6 +199,59 @@ For every month from August 2024 to July 2026 the engine was made as it would ha
 
 The report of `python -m lab.drift_report` uses these limits with public data. It looks at all members of ListenBrainz, not at the 2,382 of this test, and nobody has tested the limits there.
 
+## Taste that learns on the own device, and learning together (25 December 2026)
+
+Tried for step C5 of the lab. **Left out, both.** Tuning months only (May to July 2026); the check months stayed closed. Five picks, average of all listeners, strangers, 95% ranges for one idea unless it says otherwise. Engines and facts are open data only, for the 14,634 songs of the site. `engine/lab/results/device-tune.json` and `federated-tune.json` hold everything; `python -m lab run device` (4 minutes) and `run federated` (36 minutes) make them again.
+
+**The model:** 203 numbers over language, years, how well known, singer, composer and three sound values (onsets per second, danceability, loudness). They put the engine's 100 best songs in another order. They learn from the same person's plays of September 2025 to April 2026. A play is a like. The other songs of the engine's list are a weak "no".
+
+**The gate, written before the first look:** after an Indian song at least +0.5 points, whole range above 0 after correction for the number of ideas, and the same where the album changes. A line of its own for songs that the person had not played before, because the site wants to show new songs.
+
+| Lead over today's picks, after an Indian song | All moments | Album changes | **Song not played before** | Song played before |
+|---|---|---|---|---|
+| Today, right | 13.80% | 7.79% | 11.21% | 16.47% |
+| **Own device** | +0.32 (+0.14 to +0.52) | +0.24 (+0.07 to +0.41) | **−0.17 (−0.39 to +0.04)** | +0.77 (+0.39 to +1.17) |
+| Own device, corrected range (30 ideas) | 0.00 to +0.65 | −0.05 to +0.53 | −0.55 to +0.15 | +0.14 to +1.44 |
+| Own device, without sound | +0.23 (+0.06 to +0.42) | +0.16 (−0.01 to +0.32) | −0.24 (−0.46 to −0.04) | +0.54 (+0.20 to +0.87) |
+| Learned centrally, the same for everybody | +0.05 (−0.15 to +0.25) | +0.22 (+0.01 to +0.43) | −0.05 (−0.29 to +0.20) | +0.21 (−0.15 to +0.60) |
+| Central, then own device | +0.22 (−0.02 to +0.47) | +0.39 (+0.15 to +0.63) | −0.22 (−0.51 to +0.05) | +0.70 (+0.24 to +1.20) |
+
+- **The gate is not passed:** the lead is too small, and with the corrected range it is not clear where the album changes.
+- **For new songs there is no gain.** All of it comes from songs that the person knows already. For a site that wants to show new songs this is no win, even if the first column were larger.
+- A third of the people asked (36%) had no usable earlier plays, so nothing changed for them. For the others alone the lead is +0.49 (+0.20 to +0.80), and for new songs −0.27 (−0.61 to +0.06). This was looked up after the first result and decides nothing.
+- **Sound adds a little:** +0.09 (+0.01 to +0.17) for the own device, not clear after correction (−0.04 to +0.22). After an international song, where 85% of the songs have sound facts, the model with sound had −0.04 (−0.27 to +0.19) and the one without +0.12 (−0.01 to +0.26).
+- It fits the try of 24 December: +0.34 alone, with other data and years from Apple.
+- The settings came from the months before May. There the same model had looked better, with moments of the engine's list only and as the best of about 50 variants.
+
+**Learning together: a simulation, nothing ran on real devices.** About 700 real learners in each turn played the devices. Each computes a change on its own plays, cuts it to a fixed length, adds noise itself and sends that. Epsilon counts for all plays of a person and all rounds together (delta 0.00001). Smaller is more private. As a rule of thumb 1 is strong, 10 weak, and from 30 on it promises next to nothing. Lead of the shared numbers alone over today, all moments after an Indian song:
+
+| People who teach | Epsilon 1 | 3 | 10 | 30 | 100 | No noise |
+|---|---|---|---|---|---|---|
+| 100 | −0.96 (−1.22 to −0.71) | −0.11 | −0.05 | +0.03 | +0.06 | +0.01 |
+| 200 | −0.48 (−0.67 to −0.29) | −0.11 | 0.00 | +0.06 | +0.06 | +0.01 |
+| 400 | −0.22 (−0.38 to −0.05) | −0.07 | +0.02 | +0.03 | +0.04 | +0.01 |
+| all, 691 to 715 | −0.12 (−0.26 to +0.02) | −0.06 | **+0.02 (−0.07 to +0.12)** | +0.06 | +0.07 | +0.01 (−0.15 to +0.17) |
+| *2,382, extrapolated* | −0.03 | +0.03 | +0.05 | | | |
+| *10,000, extrapolated* | 0.00 | +0.03 | +0.08 | | | |
+| *100,000, extrapolated* | +0.04 | +0.09 | +0.05 | | | |
+
+Every range without brackets here includes 0; they stand in the result file. The gate (epsilon 10, everybody, +0.5) is not passed: corrected range −0.14 to +0.18.
+
+- **Privacy is not what stops it. There is nothing to gain:** learned in one place, with no privacy at all, the shared numbers bring +0.05. The finer measure says the same: the average surprise about the next song is 3.988 when learned centrally, against 3.991 for today's order with better scaled points, which changes no pick.
+- **Privacy can do harm, though:** with strong privacy and few people the noise makes the picks clearly worse. A small site with 100 people would lose a point at epsilon 1. "0.00" in the lower rows means that the noise no longer hurts, not that something was learned.
+- **The rows in italics are an extrapolation.** The noise is exactly the one that so many people would make together, but the changes are those of the 700. What more people could teach is missing.
+- If noise is added only once to the sum, epsilon 1 has +0.08 (−0.05 to +0.22) with 700 people. That needs [a protocol in which the server sees only the sum](https://eprint.iacr.org/2017/281), and trust in it.
+- Going on from the shared numbers on the own device gives +0.27 to +0.33 with everybody at every epsilon: about the +0.32 of the own device alone.
+
+**How the sums are made:** [federated averaging](https://arxiv.org/abs/1602.05629). Two people count as neighbours whatever they played, so their changes may be twice the clip length apart. Normal noise in several rounds adds up exactly ([Dong, Roth and Su](https://arxiv.org/abs/1905.02383), corollaries 2.13 and 3.3; [Balle and Wang](https://arxiv.org/abs/1805.06530), theorem 8). Google's `dp-accounting` 0.7.0 gave the same epsilon in five cases, to four decimals.
+
+**Weak:**
+- **Nobody ever saw the lists.** Most songs that were "passed over" were never refused, and the data has no skips. Real likes and skips may teach more.
+- Few plays: the middle person taught with 21 moments after an Indian song.
+- "Not played before" means: not in this person's data before May.
+- Only 2,595 of 14,634 songs have an open year, and 3,231 have sound facts.
+- 2,382 people could not be reached: a fifth is kept for the final test, others have too few plays. In the simulation rounds and clip were chosen on public data; a real site would pay for such trials with privacy.
+
 <!-- ask: written by python -m assistant report -->
 ## Moods named by two language models
 

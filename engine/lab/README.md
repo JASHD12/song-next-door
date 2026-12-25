@@ -9,7 +9,7 @@ Here ideas for better picks are tried, one after the other, and each gets the sa
 | Data with a name and a checksum | `data.json`. `data.load` refuses other files |
 | Its settings, numbers, time and memory written down | MLflow, in `runs/` on your disk. No server, no account, nothing is sent |
 | A result file that anybody can check | `results/<name>-tune.json` or `-check.json`, in git |
-| A gate | `gates.py`: the whole range above 0, wider for each idea that was tried |
+| A gate | `gates.py`: the whole range above 0, wider for each idea that was tried. With `least` also a smallest lead |
 | A log of every look | `looks.jsonl`, in git |
 | A place in the list of models | `models.json` → `docs/MODELS.md` |
 
@@ -30,7 +30,7 @@ lab/.venv/bin/python -m lab --help            # the rest
 
 1. **Copy `experiments/world.py`** to `experiments/<name>.py`. It is found by itself. What to fill in stands beside each field in `experiments/__init__.py`.
 2. **Write `run(room)`.** `room.load()` gives plays and facts up to July 2026, `heard.splits()` the five turns: learn from `learners` before `until`, guess the next songs of `strangers`. Use the test that is there: `ruler.py` for Indian songs, `world_pages.Turn` for international ones. Give back the numbers, and for each comparison one difference per listener.
-3. **Say what the gate is before you run it.** Compare with today's engine, not only with simple rivals.
+3. **Say what the gate is before you run it.** Compare with today's engine, not only with simple rivals. `least` asks for a lead of so many points, besides the range above 0.
 4. **Put everything that you chose into `settings`.** Other settings are another idea, and the log counts it. If one run compares several variants, set `tried`.
 5. `python -m lab run <name>`, as often as you like. If the gate says no, stop there and write it down: a careful no is a result.
 6. **When nothing will change any more,** add `"check"` to `months` and run `python -m lab run <name> --check "why now"`. That is the one look at August to December. The lab refuses it before the tuning months are passed, and refuses a second one.
@@ -51,6 +51,7 @@ Only the owner decides what goes online. Then: `python -m lab models use <name> 
 - **Sound facts:** another data set. Lay the files into `$LAB_DATA/<name>/` as `plays.parquet` and `songs.jsonl`, or teach `data.py` a second kind, and write it down with `python -m lab data --add <name> <source> <licence>`. Count first how many songs have sound facts, for each language: that is an experiment without a gate on listeners, so give it a family of its own.
 - **Transformer:** its packages go into a requirements file of its own, so that these tests stay small. Train inside each turn, on `learners` before `until` only. Fix the random seed in `settings`, and run three seeds: if they disagree more than the lead, there is no lead. Its rivals are today's engine and `rivals.nearest_visits`.
 - **Confidence** is done (`experiments/sure.py`): left out, the scores mostly notice that somebody plays an album. A new idea should be judged first where the album changes. `moments.py` has the engine's scores and the place of the next song among all songs of the site, `calibrate.py` reliability and conformal sets.
+- **Taste on the own device, and learning together,** are done (`experiments/device.py`, `federated.py`): left out. What it gains are songs that the person knows already. `device_data.py` has the moments with the engine's 100 best songs, made so that the engine never knows the person who is asked, also for learning. `device_model.py` has the logistic model, federated averaging, and the exact sums for epsilon. A new idea about taste should be judged first on songs that the person has not played (`Indian: never played before`).
 - **Drift** is done (`experiments/drift.py`): old engines against new ones. `aging.py` makes the engine as it would have been in any month.
 
 ## Are the lists on the site getting old?

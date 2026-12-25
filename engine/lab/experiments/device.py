@@ -20,6 +20,8 @@ variants were compared there. They are not counted below, because they did not s
 
 from __future__ import annotations
 
+import numpy as np
+
 from .. import device_data, device_model, device_study, limits
 from . import Experiment, Outcome, Room
 
@@ -48,13 +50,17 @@ def run(room: Room) -> Outcome:
         turns = [device_study.Turn(all_, k, foreign=foreign) for k in range(5)]
         found = [ways(t, device_study.Turn(all_, t.k, ("sound",), foreign=foreign), s) for t in turns]
         sheet = device_study.sheet(turns, found)
+        # Written after the first look, only to explain: a third of the people asked have no earlier plays, and nothing changes for them.
+        sheet.taught = np.concatenate([np.isin(t.test.listener, list(t.own)) for t in turns])
         plays = [x.moments for t in turns for x in t.own.values()]
+        asked = [int(who) in t.own for t in turns for who in np.unique(t.test.listener)]
         side = "international" if foreign else "Indian"
         numbers[f"{side}: learning"] = {
             "columns": len(turns[0].traits.names),
             "learners in a turn at least": min(len(t.learners) for t in turns),
             "learners in a turn at most": max(len(t.learners) for t in turns),
             "moments of the middle person": int(sorted(plays)[len(plays) // 2]),
+            "asked people with earlier plays": round(100 * float(np.mean(asked)), 1),
         }
         parts = [p for p in sheet.parts() if p.startswith(side)]
         numbers |= sheet.numbers(TODAY, parts)
