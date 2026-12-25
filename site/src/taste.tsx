@@ -8,7 +8,7 @@ import { MOST as KEEPS, type Own, saved } from "./mine.ts";
 import { MIX_LIKES } from "./mixes.ts";
 import type { Page } from "./page.ts";
 import { usePlace } from "./place.ts";
-import { Art, nameClass } from "./art.tsx";
+import { Art, dividable } from "./art.tsx";
 import { Front, Head } from "./pieces.tsx";
 import { PlayAll } from "./play-all.tsx";
 import { sign } from "./sign.ts";
@@ -113,7 +113,7 @@ function Singers({ page, lib, on }: Props) {
             <li key={singer}>
               <button type="button" class="face" aria-pressed={chosen} onClick={() => tap(singer)}>
                 <Art colour={colour(i)} year={factsOf(lib, song).year} form="round">{initials(name)}</Art>
-                <span class={nameClass(name)}>{name}</span>{" "}
+                <span class="name">{dividable(name)}</span>{" "}
                 <span class="says"><span>{chosen ? "Chosen" : "Heard in"}</span> <span>{factsOf(lib, song).title}</span></span>
               </button>
             </li>

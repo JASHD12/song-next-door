@@ -191,6 +191,8 @@ export class Page {
   async load(again = false): Promise<void> {
     this.songs = "loading";
     this.awake = true;
+    // A browser may give a page that is opened anew at the same address the step of the one before. That is another visit, and gets cards of its own
+    if (arrival() === "navigate" && stepNow().cards) history.replaceState(null, "");
     if (this.view.at === "song") {
       // After a reload the same five come again. If another song was the first one, that of the build does not stand in its place until then.
       const [first] = stepNow().cards ?? [];
@@ -839,8 +841,9 @@ export class Page {
 }
 
 /** Has a link on a page of ours led here? Then it was a tap too: until the songs are loaded, and for a new tab, the browser follows links by itself. */
-const cameFromUs = (): boolean =>
-  document.referrer.startsWith(`${location.origin}/`) && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "navigate";
+const cameFromUs = (): boolean => document.referrer.startsWith(`${location.origin}/`) && arrival() === "navigate";
+/** "navigate", "reload" or "back_forward" */
+const arrival = () => (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
 
 const pageOf = (lib: Library, row: number): string => {
   const { id, title } = lib.shop.song(row);
