@@ -9,7 +9,7 @@ module.exports = async (kit) => {
   /** The file with the visitor's own pages, and all scripts of ours */
   const OWN = /\/assets\/own-pages-[^/]+\.js$/;
   const SCRIPT = /\/assets\/[^/]+\.js$/;
-  const yours = (page) => page.locator("header .yours");
+  const yours = (page) => page.locator(".yours");
   /** Every script that the page asks for from now on */
   const scripts = (page) => {
     const all = [];
@@ -104,10 +104,10 @@ module.exports = async (kit) => {
   }, { sites: [FULL] });
 
   /**
-   * The most bytes that may travel, packed. This is what stood here on 24 December 2026 and 15 in a hundred more.
+   * The most bytes that may travel, packed. The owner has allowed so much on 25 December 2026, for the richer design.
    * If one of these is passed, first look for what the first view does not need: it can come later, like own-pages.tsx.
    */
-  const MOST = { view: 116_000, scripts: 45_500, styles: 11_500, own: 30_000 };
+  const MOST = { view: 135_000, scripts: 52_000, styles: 17_000, own: 30_000 };
   for (const [number, site] of [["53e", PLAIN], ["53f", FULL]]) {
     await test(number, `the ${site.name} site stays small: its scripts, its styles, its first view and the visitor's own pages`, async () => {
       const file = (name) => readFileSync(path.join(site.folder, name));

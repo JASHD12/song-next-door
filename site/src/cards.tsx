@@ -46,7 +46,7 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
   return (
     <li class={`card wall c${song.colour} ${large ? "large" : ""} ${mark}`}>
       <div class="front">
-        {!large && <Cover page={page} song={song} />}
+        <Cover page={page} song={song} />
         <div>
           <h3 id={id} class={`sign ${sign(facts.title, large ? ROOM.next : ROOM.small)}`}><a {...go}>{facts.title}</a></h3>
           <p class="facts"><Row facts={nextFacts(facts, here.facts, reason)} explicit={facts.explicit} /></p>
@@ -55,7 +55,6 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
         </div>
       </div>
       <div class="hear">
-        {large && <Cover page={page} song={song} />}
         <Listen page={page} song={song} described={id} />
       </div>
       <div class="choices">

@@ -380,12 +380,12 @@ async function pageTests() {
     assert.match(await board(page).innerText(), /Arijit Singh/);
   });
 
-  await test("2d", "every page leads to Your songs from the first moment on, and name, search and link fit side by side on the smallest phone", async ({ page, size, tap, base }) => {
-    const yours = page.locator(".top").getByRole("link", { name: "Your songs", exact: true });
+  await test("2d", "every page leads to Your songs from the first moment on, and name and search fit side by side on the smallest phone", async ({ page, size, tap, base }) => {
+    const yours = page.locator(".nav").getByRole("link", { name: "Your songs", exact: true });
     for (const address of ["/", songPages.get(TUM_HI_HO), ...PAGES.map(([address]) => address)]) {
       await page.goto(base + address);
       const parts = await page.locator(".top > :not(h1)").evaluateAll((all) => all.map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom, name: e.className }; }));
-      assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand", "yours"] : ["brand", "search", "yours"], address);
+      assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand"] : ["brand", "search"], address);
       for (const a of parts) {
         assert(a.left >= 0 && a.right <= size.width, `${address}: "${a.name}" goes from ${a.left} to ${a.right}`);
         for (const b of parts) assert(a === b || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${address}: "${a.name}" and "${b.name}" lie on each other`);
@@ -858,20 +858,16 @@ async function pageTests() {
       };
     }));
     assert.deepEqual(parts, songs.map(({ id }) => ({
-      cover: `https://is1-ssl.mzstatic.com/image/thumb/Music/test/${id}/264x264bb.webp`, whole: true, clip: "Hear a clip",
+      cover: `https://is1-ssl.mzstatic.com/image/thumb/Music/test/${id}/400x400bb.webp`, whole: true, clip: "Hear a clip",
       link: `https://music.apple.com/in/album/test-song/2?i=${id}&uo=4`, badge: "/apple-music-badge.svg", alt: "Listen on Apple Music", high: true, shape: true, seen: 1, filter: "",
       words: true,
     })));
     assert.deepEqual(lookups(calls), [songs.map((s) => s.id)], "one call for all six songs");
-    // The start view has no covers, so it needs no call.
-    await page.goto(base);
-    await ready(page);
-    assert.equal(lookups(calls).length, 1);
-    assert.equal(await page.locator(APPLE).count(), 0);
+    // The covers of the start view: tests 61 and 61 with a letter in more/wlook.cjs.
   });
 
   await test("11c", "if Apple ever drops the sharper covers, those that it names itself are shown", async ({ page }) => {
-    await page.route("**/264x264bb.webp", (route) => route.fulfill({ status: 404, body: "" }));
+    await page.route("**/400x400bb.webp", (route) => route.fulfill({ status: 404, body: "" }));
     await page.goto(`${base}/?song=${TUM_HI_HO}`);
     await covered(page);
     await page.waitForFunction(() => { const all = [...document.querySelectorAll(".cover img")]; return all.length === 6 && all.every((img) => img.complete && img.naturalWidth); });
