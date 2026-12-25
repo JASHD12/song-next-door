@@ -12,12 +12,22 @@ function join(songs: Saved[], more: Saved[], most: number): Saved[] {
 const newestFirst = (songs: Saved[]) => songs.toSorted((a, b) => b.at - a.at);
 
 /** Everything as one file, for a new phone. Without the settings, but with the usual app: the notice of YouTube's player has to be read on each device. */
-export function fileOf({ mine: { likes, lately, seen, lists, usual } }: { mine: Mine }): string {
+export function fileOf({ mine: { likes, lately, seen, lists, usual } }: { mine: Pick<Mine, "likes" | "lately" | "seen" | "lists" | "usual"> }): string {
   return JSON.stringify({ [KEY]: FILE, made: new Date().toISOString(), likes, lately, seen, lists, usual }); // JSON leaves out what there is none of
 }
 
+/** The file for a new phone. The day stands in its name, so that the visitor finds the latest one. */
+export function saveCopy(own: Own): void {
+  const url = URL.createObjectURL(new Blob([fileOf(own)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `song-next-door-${new Date().toLocaleDateString("sv-SE")}.json`; // Swedish dates look like 2026-12-24
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000); // some browsers ask first where to put it
+}
+
 /** Only adds, as long as there is room. Returns how many different songs came in, how many lists, and the usual app if there was none here. null: not our file, and nothing has changed */
-export function restore(own: Own, text: string): { songs: number; lists: number; usual?: string } | null {
+export function restore(own: Pick<Own, "renumber" | "look" | "mine" | "change">, text: string): { songs: number; lists: number; usual?: string } | null {
   let x: Record<string, unknown> = {};
   try {
     if (text.length <= MOST.file) x = Object(JSON.parse(text));

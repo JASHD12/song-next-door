@@ -1328,3 +1328,14 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 @media (min-width: 44rem) and (max-height: 31.25rem) {
   .keep { inset-inline: 1rem; }
 }
+
+/* "Take my songs along": the code and the link, side by side where there is room */
+.two-ways { display: grid; gap: 1.5rem; max-width: 60rem; padding: 1rem var(--pad) 2rem; }
+.two-ways section { min-width: 0; }
+.two-ways h2 { padding: 0; }
+.two-ways p { margin: .35rem 0 .75rem; }
+.two-ways input { display: block; width: 100%; height: 2.75rem; }
+.qr { display: block; width: 100%; max-width: 24rem; border-radius: var(--r); }
+@media (min-width: 44rem) {
+  .two-ways { grid-template-columns: 1fr 1fr; }
+}
