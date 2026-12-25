@@ -1,8 +1,10 @@
 // "Up next": the songs to come, above the dock. Section 7.10 of HANDOVER.md.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { langOf, SongArt } from "./art.tsx";
+import { nowOf, Sound } from "./dock.tsx";
 import type { Library } from "./library.ts";
 import type { Listening } from "./listening.ts";
-import type { Page } from "./page.ts";
+import type { Page, Shown } from "./page.ts";
 import type { Entry, Repeat } from "./queue.ts";
 import { Sheet } from "./sheet.tsx";
 import { SleepTimer } from "./sleep.tsx";
@@ -14,7 +16,8 @@ const REPEAT: Record<Repeat, [says: string, then: Repeat]> = { off: ["Repeat: of
 /** So many songs are drawn at a time: a list has up to 200, and all of this is drawn again with every change */
 const SOME = 30;
 
-export function UpNext({ page, lib, listening }: { page: Page; lib: Library; listening: Listening }) {
+/** song: the one in the dock */
+export function UpNext({ page, lib, listening, song }: { page: Page; lib: Library; listening: Listening; song: Shown }) {
   const { looking, mine, queue } = listening;
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -67,25 +70,28 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
   );
   const [says, then] = REPEAT[queue.repeat];
   return (
-    <Sheet beside class="queue" labelledby="queue" gone={() => page.upNext(false)}>
+    <Sheet beside stays="(min-width: 112rem)" class="queue" labelledby="queue" gone={() => page.upNext(false)}>
       {(close) => (
         <>
           <div class="head">
             <h2 id="queue" tabIndex={-1} ref={heading}>Up next</h2>
             <button type="button" onClick={close}>Close</button>
           </div>
-          {/* A radio goes on whatever the switch says, so the switch would promise something that it does not do */}
-          {listening.radio ? <p class="on-air">Radio: {listening.radio.name}</p> : (
-            <button type="button" class="check" role="switch" aria-checked={mine.keep} onClick={() => listening.keep(!mine.keep)}><span class="box" /> Keep playing similar songs</button>
-          )}
-          <SleepTimer listening={listening} />
+          <p class={`line c${song.colour}`}><SongArt song={song} /><span><span class="now"><Sound /> {nowOf(listening)}</span> <span class="name" lang={langOf(song.facts.title)}>{song.facts.title}</span></span></p>
           <div class="choices" ref={choices}>
-            <button type="button" onClick={() => listening.repeat(then)}>{says}</button>
-            {own > 1 && <button type="button" onClick={() => listening.shuffle()}>Shuffle</button>}
+            <button type="button" class={queue.repeat === "off" ? undefined : "on"} onClick={() => listening.repeat(then)}><Icon path="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3" />{says}</button>
+            {own > 1 && <button type="button" onClick={() => listening.shuffle()}><Icon path="M3 7h4l9 10h4M3 17h4l3-3.300M13.500 9.700 16 7h4M18 4l3 3-3 3M18 14l3 3-3 3" />Shuffle</button>}
             {/* One button that changes, so the reading position stays */}
             {own > 1 ? <button type="button" onClick={() => { say(""); setCleared(listening.clear()); }}>Clear</button>
               : cleared.length > 0 && <button type="button" onClick={() => { listening.putBack(cleared); setCleared([]); }}>Undo</button>}
             <span class="unseen" role="status">{cleared.length > 0 && own < 2 ? "Your songs are out of the queue." : said}</span>
+          </div>
+          <div class="settings">
+            {/* A radio goes on whatever the switch says, so the switch would promise something that it does not do */}
+            {listening.radio ? <p class="on-air"><Icon path="M12 13v7M8.500 15.500a5 5 0 1 1 7 0M5.500 18a9 9 0 1 1 13 0" />Radio: {listening.radio.name}</p> : (
+              <button type="button" class="check" role="switch" aria-checked={mine.keep} onClick={() => listening.keep(!mine.keep)}><span class="box" /> Keep playing similar songs</button>
+            )}
+            <SleepTimer listening={listening} />
           </div>
           {coming.length > 0 ? (
             <>
@@ -93,7 +99,7 @@ export function UpNext({ page, lib, listening }: { page: Page; lib: Library; lis
               <ol ref={list}>
                 {coming.slice(0, most).map((e, i) => (
                   <li key={keyOf(e.row)}>
-                    <button type="button" class="line" onClick={() => { lost.current = i; listening.jump(first + i); }}><span><span id={`coming-${i}`}><SongLine facts={factsOf(lib, e.row)} /></span>{why(e) && <span class="why">{why(e)}</span>}</span></button>
+                    <button type="button" class="line" onClick={() => { lost.current = i; listening.jump(first + i); }}><SongArt song={page.painted([e.row])[0]!} /><span><span id={`coming-${i}`}><SongLine facts={factsOf(lib, e.row)} /></span>{why(e) && <span class="why">{why(e)}</span>}</span></button>
                     {button("Up", "M12 20V5M5 12l7-7 7 7", i, i - 1, i === 0, () => listening.up(first + i))}
                     {button("Down", "M12 4v15M5 12l7 7 7-7", i, i + 1, i === coming.length - 1, () => { setMost(Math.max(most, i + 2)); listening.down(first + i); })}
                     {button("Remove", "M6 6l12 12M18 6 6 18", i, i, false, () => listening.remove(first + i))}
