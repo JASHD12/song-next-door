@@ -29,6 +29,13 @@ const dear = (sheet: string): string[] => [...sheet.replace(/\/\*[^]*?\*\//g, ""
 describe("no :has() makes typing slow: classes on <html> say what is on the page, see on-root.ts", () => {
   const folder = new URL("../src/", import.meta.url);
   for (const name of readdirSync(folder).filter((name) => name.endsWith(".css"))) it(name, () => expect(dear(readFileSync(new URL(name, folder), "utf8"))).toEqual([]));
+  it("whatever the style sheet leaves room for says that it is there", () => {
+    const missing = readdirSync(folder).filter((name) => name.endsWith(".tsx")).flatMap((name) => {
+      const code = readFileSync(new URL(name, folder), "utf8");
+      return Object.entries({ stay: "bar", onward: "onward", queue: "queue" }).filter(([part, says]) => new RegExp(`class=("|{[^}>]*["\`])${part}[" \`]`).test(code) && !code.includes(`useOnRoot("${says}")`)).map(([part]) => `${name}: ${part}`);
+    });
+    expect(missing).toEqual([]);
+  });
   it("the look for them finds what it must, and leaves the others alone", () => {
     const bad = ["html:has(.stay)", ":root:has(.dock)", "body:has(.queue)", "#app:has(.keep)", "main:has(> .notice)", "html.light:not(:has(.keep))", ".facts:has(.explicit)", ":has(.x)", "*:has(b)"];
     expect(dear(bad.map((one) => `${one} .a > b { top: 0; }`).join("\n"))).toEqual(bad);
