@@ -7,7 +7,9 @@ CREATE TABLE IF NOT EXISTS ask_days (
   kept INTEGER NOT NULL DEFAULT 0,                                     -- wishes answered with a kept plan
   calls INTEGER NOT NULL DEFAULT 0,                                    -- calls of models
   failed INTEGER NOT NULL DEFAULT 0,                                   -- requests that a model or the time let down
-  ms INTEGER NOT NULL DEFAULT 0                                        -- time of all requests together
+  ms INTEGER NOT NULL DEFAULT 0,                                       -- time of all requests together
+  aside INTEGER NOT NULL DEFAULT 0,                                    -- the part of "units" that is only set aside for answers that are running
+  last INTEGER NOT NULL DEFAULT 0                                      -- when something was set aside last, milliseconds since 1970
 );
 
 -- A secret for each "week" of six days, made by the server itself. When it goes, nobody can tell any more which wish a line of ask_plans belonged to.

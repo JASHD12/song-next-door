@@ -34,7 +34,7 @@ export const send = (tap: Tap): void => post("/api/event", tap);
 /** The visitor says that this video is not the song. `song` is an Apple song number. */
 export const sendWrong = (song: number, video: string): void => post("/api/wrong", { song, video });
 
-/** What our server says about "Ask for a song". again: the units of the day are used up until then, in milliseconds since 1970. 0: they are not */
+/** What our server says about "Ask for a song". again: there is no room for a wish until then, in milliseconds since 1970. 0: there is */
 export interface MayAsk { on: boolean; again: number }
 let may: Promise<MayAsk | null> | undefined;
 /** Asked once, when somebody opens the search or the page. Nothing about the visitor goes along. null: no answer, so the next one asks again */

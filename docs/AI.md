@@ -16,8 +16,8 @@ The contract:
 Everything that thinks is a function; the page only draws. Load it only when somebody opens the feature (`import()`): 10.5 KB packed, plus `moods.json` (58 KB, 10 KB packed) and `vectors-256-1.bin` (0.47 MB). Read them after the notice, not before.
 
 1. Is `ASK_ON` (`site/src/settings.ts`) true? If not: nothing, no button.
-2. When somebody opens the feature: `GET /api/ask` gives `{"on":true,"again":0}`. `on:false`: the owner has not made the tables yet, so say that it is not there today. `again` over 0: the day is used up until then (milliseconds since 1970).
-3. **The notice, before the first question.** Nothing may be sent before the visitor accepts it. It must say: a language model at Cloudflare reads the typed words; do not write anything private; we do not store them, only for a week and unreadable what the model understood; answers can be wrong. `NOTICE` in `shapes.ts` is its number. New words with a new meaning: raise it. The page remembers the accepted number like its other choices, `turn` sends it, and the server refuses anything else.
+2. When somebody opens the feature: `GET /api/ask` gives `{"on":true,"again":0}`. `on:false`: the owner has not made the tables yet, so say that it is not there today. `again` over 0: there is no room for a wish until then (milliseconds since 1970), often only for minutes.
+3. **The notice, before the first question.** Nothing may be sent before the visitor accepts it. It must say: a language model at Cloudflare reads the typed words; do not write anything private; we do not store them, only for two weeks at most (backups included) and unreadable what the model understood; answers can be wrong. `NOTICE` in `shapes.ts` is its number. New words with a new meaning: raise it. The page remembers the accepted number like its other choices, `turn` sends it, and the server refuses anything else.
 4. `const tools = await openTools(lib, "/data/" + version + "/ask", next)`. `next(rows)` must load the "often played with" lists of these songs, as the page does for picks. Give `searches` from `ASK_SEARCH`. `rest` is called now and then while the word index is built (about 0.14 s on this machine, more on a phone), so that taps are answered.
 5. For every wish or tap: `for await (const h of turn(asked, { tools, send, sid, deep, signal }))`, and draw each `h`.
    - `send`: `(call, signal) => fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(call), signal })`
@@ -31,7 +31,7 @@ Everything that thinks is a function; the page only draws. Load it only when som
 | `songs` | Up to five, `{row, id, reasons, unsure}`. Draw them as everywhere else, by `row`. Reasons are facts that our code checked. `unsure` names what is not known (`mood`, `composer` …): say so at the song |
 | `sentence` (`text`, `ai`) | One or two sentences. `ai: true`: a model wrote it, mark it as such |
 | `question` (`question.choices`, `text`, `beside`) | Buttons. `beside: true`: songs are there too, the question is an offer below them. A choice is `language`, `years`, `mood` (`of`), `any`, or for "Which is closer?" `song` (`of` is a row) and `neither`. At most three in one talk |
-| `sorry` (`why`, `text`, `again`) | No songs. `text` is ready for `other`, `missing`, `unknown`, `none`. It is empty for `limit` (say when it goes on: `again`), `down`, `slow`, `offline`, `refused` (old page: ask to load it again), so the page needs words for those. Offer the usual search |
+| `sorry` (`why`, `text`, `again`) | No songs. `text` is ready for `other`, `missing`, `unknown`, `none`. It is empty for `limit` (say when it goes on: `again`), `busy` (too much at the same moment), `down`, `slow`, `offline`, `refused` (old page: ask to load it again), so the page needs words for those. Offer the usual search |
 | `end` (`talk`, `calls`, `units`, `ms`) | Always the last one |
 
 Order: `working … looked`, then `songs`, `sentence`, perhaps `question`; or `sorry`; or only a `question`. Where facts decide, `songs` comes before the server is asked a second time.
@@ -53,8 +53,8 @@ Try it without an account: `VITE_ASK=on npm run build`, `npx wrangler d1 migrati
 | `{"is":"plan","plan":{…},"vector":"…","model":"…"}` | What was understood (`Plan` in `shapes.ts`), and the wish as 256 numbers from -127 to 127, base64. Empty if that failed |
 | `{"is":"order","songs":[rows],"own":false}` | Only rows that were sent. `own:true`: the model did not help, this is our order |
 | `{"is":"say","text":"…"}` | Checked sentence, or empty. `{who}`, `{film}`, `{like}` are filled in by the page |
-| `{"is":"trouble","why":"limit","again":0}` | limit, slow or down |
-| `{"is":"end","calls":2,"ms":900,"units":1.5,"kept":false}` | Always last. Without it the answer was cut off |
+| `{"is":"trouble","why":"limit","again":0}` | limit, slow or down. An answer with status 429 has `{"error":"limit","again":…}` or `{"error":"busy"}` instead of lines |
+| `{"is":"end","calls":2,"ms":900,"units":1.5}` | Always last. Without it the answer was cut off. For a kept plan `calls` and `units` are what it cost when it was made |
 
 Errors before the lines: 400 `bad_ask`, 403 `origin` or `notice`, 404 (off), 405 `method`, 409 `version` (the page is older than the site), 411 and 413 `size`, 429 `busy` (too many requests) or `limit` with `again`, 503 `off` (tables missing) or `later`.
 
@@ -68,7 +68,7 @@ Errors before the lines: 400 `bad_ask`, 403 `origin` or `notice`, 404 (off), 405
 | Searcher | server, `plan.ts` | Reads at most 24 songs (40 with "deeper") and gives numbers of the list. Only for moods, moments and likeness |
 | Checker | browser, `check.ts` | Our code, no model: in the list, facts right, no song twice, a true reason. A second model for doubtful songs was planned, but plan, numbers, searcher and host already use the four calls, so it was never asked in the contest. It is taken out: the measured results came about without it, and a fifth call would cost units and time without a measured gain |
 | Host | server, `plan.ts` | One or two sentences. It never sees the wish, a name or a song, only fields that our code understood. `maySay` in `say.ts` checks the sentence twice; if it fails, ours is used |
-| Budget | server, `budget.ts` | 4 calls and 20 seconds a turn, 9,000 units a day |
+| Budget | server, `budget.ts` | 4 calls and 20 seconds a turn, 9,000 units a day, opened bit by bit, and a part for each address (section 6) |
 
 **Why the search runs in the browser.** Cloudflare's free plan gives a request 10 ms of computing. Measured in Node on this machine: reading songs.json 12 to 54 ms, opening the library 430 to 510 ms, texts.json 11 to 41 ms, one word search 3 to 21 ms, vectors with 8 bits 6 to 22 ms. The page has the songs already. There a whole search takes 8 ms and the best question 36 ms. The comparison of searches (`docs/ask-results.json`) lost nothing with 1 bit a number, so the browser gets the small file.
 **What the server computes**, measured in Cloudflare's runtime on this machine, with the local database and all of its own work inside: an empty request 5.2 ms; request 1 9.4; with a kept plan 6.7; request 2 6.9; only the sentence 7.1. So ours is 1.5 to 4.2 ms on top. The first request after a start took about 30 ms in all, because it reads the texts of the songs (1.4 MB). Cloudflare forgives single requests over the limit, but only its own numbers will tell: look at "CPU time" after switching it on.
@@ -80,8 +80,19 @@ Not used, on purpose: AI Gateway (keeps prompts by default), Vectorize (a packed
 
 - **Injection:** wishes and song names stand only in the data part of a prompt. More important, a model that obeys an attack gains nothing: it can only name numbers of the list and write a sentence that is checked. `tools/ask/attacks.spec.ts` runs 50 attacks with a model that always obeys, and the contest ran them with three real ones: nothing got through. What stays possible: with `ASK_AGENTS` "one" the sentence comes from a model that has read the wish, so it could say something odd about songs, to the very visitor who asked for it.
 - **Not stored, not logged:** words, addresses, page loads. Logs hold only codes such as `ask: model: down`. A test looks for the words in all tables and logs.
-- **Kept plans:** the same wish again costs nothing. `ask_plans` holds a keyed hash and an encrypted plan that only opens with the wish in hand. The key is made by the server itself, lives six days, and then goes with all its lines. So nothing is older than a week when the daily job has run.
-- **Weak:** the day's units are shared by everybody. The rate limits (60 requests a minute for a page load, 600 for an address) stop accidents, not a person with a script who wants to use up the day. Then everybody sees "limit", but nobody pays. `used` comes from the browser, so a changed page could get more than 4 calls a turn, never more units a day.
+- **Kept plans:** the same wish again costs nothing. `ask_plans` holds a keyed hash and an encrypted plan that only opens with the wish in hand. The key is made by the server itself, lives six days, and then goes with all its lines. So nothing is older than a week when the daily job has run. Cloudflare's backups reach 7 days further back (below), so Privacy and the notice say two weeks. The answer does not say that a plan was a kept one, because that would tell whoever types a wish that somebody has typed just this in the last days. **Who measures can still tell by the speed:** it comes in milliseconds. We leave that, because hiding it would make everybody wait, and it tells neither who nor when.
+- **Addresses:** the part of an address (section 6) is counted in the memory of the running server, never in the database or a log. It shrinks to nothing within hours, and then the address is dropped.
+- **Weak:** one address with a script gets less than half of a day, and the others still find room (a test plays the whole day). But Cloudflare runs several servers, and each counts for itself, so whoever reaches several of them, or has several addresses, gets more. Then everybody hears "come back in about N minutes", but nobody pays. The other side: many phones in India share an address, and share its part. `used` comes from the browser, so a changed page could get more than 4 calls a turn, never more units a day.
+
+**What Cloudflare's documents say**, read on 25 December 2026:
+
+| Question | Answer | Page |
+|---|---|---|
+| Are texts kept? | "Zero data retention: Workers AI processes Customer Content only for as long as needed to provide the service." For standard requests it "does not retain inputs or outputs after they are no longer needed to process the request and deliver the response", with exceptions for legal obligations, and for features that store (batch, AI Gateway's logs), which we do not use. It may keep "operational metadata": account, model, times, sizes, units, "request source", error codes, without the content | [Data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) |
+| Is there training? | "Cloudflare does not use Customer Content processed by Workers AI to train AI models." | the same |
+| For our models too? | Yes. Both pages say "Cloudflare-hosted" and "Zero data retention: Yes" | [Gemma 4 26B](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/), [EmbeddingGemma 2](https://developers.cloudflare.com/workers-ai/models/embeddinggemma-2/) |
+| Do errors repeat the input? | The page does not say. Some messages in its list name a value from the request (5004 a type, 3003 what is missing). So we never log a message, only our own code | [Errors](https://developers.cloudflare.com/workers-ai/platform/errors/) |
+| How far back can the database be put? | "to any minute within the last 7 days on the Workers Free plan or 30 days on the Workers Paid plan". "It is always on." On the paid plan "two weeks" in Privacy and in the notice would be wrong | [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) |
 
 ## 5. Switches, and comparing
 
@@ -112,6 +123,12 @@ Folding the names at build time brings its start from 59 to 71 ms down to 20 to 
 ## 6. Prices and limits
 
 Cloudflare gives 10,000 units (neurons) a day for nothing, from 0:00 UTC (5:30 in India), then every call fails (error 3036). On the free plan nothing can cost money. We stop at 9,000: the dearest case is put on the day's account before a call and the real cost after it. In the contest a wish took 17 units with the chosen model by the tokens that it counted, 30 at most: about 520 wishes a day. The same wish again costs only the choice and the sentence.
+**How the day is shared out** (`budget.ts`), so that nobody can shut the assistant for everybody until midnight:
+- 375 units, a twenty-fourth, are open at 0:00 UTC, and 375 more come every hour, bit by bit. What is not used stays for later. From 23:00 UTC all 9,000 are open.
+- One address gets 125 units an hour, about 7 wishes. While much is left over it is a quarter of that instead.
+- "limit" comes with the time when there is room again, mostly in minutes. If only running answers are in the way, whose units come back in seconds, it is "busy".
+- Each request with a model costs two lines written in `ask_days`, and one line read more if it is refused.
+
 `/api/status` tells the watchman the used share of the 9,000 in percent.
 
 ## 7. For the owner, before it is switched on
@@ -119,7 +136,7 @@ Cloudflare gives 10,000 units (neurons) a day for nothing, from 0:00 UTC (5:30 i
 1. Cloudflare, **D1 SQL database**, `song-next-door`, **Console**. Paste this and press **Execute**. (Cloudflare's build does not make tables. Without them the site works and the assistant stays off.)
 
 ```sql
-CREATE TABLE IF NOT EXISTS ask_days (day TEXT PRIMARY KEY, units INTEGER NOT NULL DEFAULT 0, asks INTEGER NOT NULL DEFAULT 0, kept INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, ms INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ask_days (day TEXT PRIMARY KEY, units INTEGER NOT NULL DEFAULT 0, asks INTEGER NOT NULL DEFAULT 0, kept INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, ms INTEGER NOT NULL DEFAULT 0, aside INTEGER NOT NULL DEFAULT 0, last INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS ask_keys (week INTEGER PRIMARY KEY, key TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ask_plans (id TEXT PRIMARY KEY, week INTEGER NOT NULL, body TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ask_plans_week ON ask_plans (week);

@@ -2,8 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ASK, ASK_STEPS } from "../../site/src/ask/settings.ts";
 import { EMPTY, type Line, linesOf, type Plan } from "../../site/src/ask/shapes.ts";
-import { MOST_UNITS, reserve } from "../src/ask/budget.ts";
-import { answerWish } from "../src/ask/index.ts";
+import { A_THIRD, AN_HOUR, MOST_UNITS, openAt, reserve, settle, Turn } from "../src/ask/budget.ts";
+import { answerWish, mayAsk } from "../src/ask/index.ts";
 import { cleanUp, forgetKey, keep, placeOf } from "../src/ask/kept.ts";
 import { complete, dearest, failure, MODELS, objectIn, tokens } from "../src/ask/models.ts";
 import { pack, Texts } from "../src/ask/packed.ts";
@@ -150,7 +150,7 @@ describe("request 1, the plan", () => {
     const got = of(all, "plan");
     expect(got.plan).toEqual({ ...EMPTY, languages: ["ta"], moods: ["rain"], taste: true });
     expect([got.model, atob(got.vector).length]).toEqual(["@cf/google/embeddinggemma-2", 256]);
-    expect(of(all, "end")).toMatchObject({ calls: 2, kept: false });
+    expect(of(all, "end")).toMatchObject({ calls: 2 });
     expect(ai.asked.map((a) => a.agent).sort()).toEqual(["embed", "plan"]);
     expect(ai.asked.find((a) => a.agent === "embed")?.input).toEqual({ text: [`task: search result | query: ${PLAN.wish}`] });
   });
@@ -282,20 +282,105 @@ describe("the day's account", () => {
     await vi.waitFor(async () => expect(Math.abs(((await day())?.units ?? 0) - end.units * 1000)).toBeLessThan(2));
   });
 
+  const DAY = 86_400_000, HOUR = 3_600_000, MORNING = Date.UTC(2026, 11, 25), NIGHT = MORNING + 23.5 * HOUR;
+  const spend = async (units: number, now: number, aside = 0) => {
+    await env.DB.prepare("INSERT OR REPLACE INTO ask_days (day, units, aside, last) VALUES (?, ?, ?, ?)").bind(new Date(now).toISOString().slice(0, 10), units * 1000, aside * 1000, now).run();
+  };
+  /** A request that cost this much */
+  const paid = async (who: string, now: number, cost: number, most = cost) => {
+    const no = await reserve(env, most, now, who);
+    if (no) return no;
+    const t = new Turn({ calls: 0, ms: 0 }, new AbortController().signal);
+    t.units = cost;
+    await settle(env, now, most, t, false, false, who);
+    return null;
+  };
+
   it("stops at 9,000 units, also if many come at once, and says when it goes on", async () => {
-    const now = Date.UTC(2026, 11, 25, 20), some = await Promise.all(Array.from({ length: 30 }, () => reserve(env, 400, now)));
-    expect(some.filter(Boolean)).toHaveLength(Math.floor(MOST_UNITS / 400));
-    expect(await reserve(env, 400, now)).toBe(false);
-    expect(await reserve(env, 400, now + 5 * 3_600_000)).toBe(true); // the next day
-    await env.DB.prepare("INSERT INTO ask_days (day, units) VALUES (?, 8999000) ON CONFLICT (day) DO UPDATE SET units = 8999000").bind(new Date().toISOString().slice(0, 10)).run();
+    await spend(MOST_UNITS - 400, NIGHT);
+    const some = await Promise.all(Array.from({ length: 30 }, (_, i) => paid(`${address}/${i}`, NIGHT, 40)));
+    expect(some.filter((no) => !no)).toHaveLength(10);
+    expect(await reserve(env, 40, NIGHT, address)).toEqual({ error: "limit", again: MORNING + DAY });
+    expect(await reserve(env, 40, NIGHT + HOUR, address)).toBeNull(); // the next day
+    await spend(MOST_UNITS - 1, Date.now());
     const { ai, env: e } = on();
     for (const body of [PLAN, CHOOSE]) {
       const reply = await post(body, e);
       expect(reply.status).toBe(429);
       const { error: why, again } = await reply.json<{ error: string; again: number }>();
-      expect([why, again % 86_400_000, again > Date.now(), again - Date.now() <= 86_400_000]).toEqual(["limit", 0, true, true]);
+      expect([why, again % DAY, again > Date.now(), again - Date.now() <= DAY]).toEqual(["limit", 0, true, true]);
     }
     expect(ai.asked).toEqual([]);
+  });
+
+  it("opens the day bit by bit: an hour's share at once, what is left over stays, all of it before the day ends", () => {
+    expect([0, 1, 12, 23, 23.9].map((h) => openAt(MORNING + h * HOUR))).toEqual([AN_HOUR, 2 * AN_HOUR, 13 * AN_HOUR, MOST_UNITS, MOST_UNITS]);
+  });
+
+  it("when the share of the hour is gone it goes on within minutes, not at midnight", async () => {
+    await spend(AN_HOUR, MORNING);
+    const no = await reserve(env, 40, MORNING, address);
+    expect(no).toEqual({ error: "limit", again: expect.any(Number) });
+    const again = no?.again ?? 0;
+    expect((again - MORNING) / 60_000).toBeCloseTo(40 / AN_HOUR * 60, 1);
+    expect(await reserve(env, 40, again - 60_000, address)).not.toBeNull();
+    expect(await reserve(env, 40, again, address)).toBeNull();
+  });
+
+  it("one address with a script, all day long, gets less than half, and the others always find room", async () => {
+    let script = 0, others = 0, refused = 0;
+    for (let minute = 0; minute < 24 * 60; minute += 5) {
+      const now = MORNING + minute * 60_000;
+      while (!(await paid(`${address}/script`, now, 17, 45))) script += 17;
+      // 12 visitors an hour
+      if (await paid(`${address}/${minute}`, now, 17, 45)) refused++; else others++;
+    }
+    expect([refused, others]).toEqual([0, 288]);
+    expect(script).toBeGreaterThan(A_THIRD * 20);
+    expect(script).toBeLessThan(MOST_UNITS / 2);
+  });
+
+  it("an address that had its part hears when to come back, and that is true", async () => {
+    let no: Awaited<ReturnType<typeof paid>> = null;
+    for (let i = 0; i < 40 && !no; i++) no = await paid(address, MORNING, 17, 45);
+    expect(no).toMatchObject({ error: "limit" });
+    expect(((no?.again ?? 0) - MORNING) / 60_000).toBeLessThan(45);
+    expect(await paid(`${address}/other`, MORNING, 17, 45)).toBeNull();
+    expect(await reserve(env, 45, no?.again ?? 0, address)).toBeNull();
+    // The address stands nowhere in the database
+    expect(JSON.stringify(await rows("SELECT * FROM ask_days"))).not.toContain("10.9.");
+  });
+
+  it("units that are only set aside for running answers mean \"busy\", not \"come back later\"", async () => {
+    const some = await Promise.all(Array.from({ length: 30 }, (_, i) => reserve(env, 45, MORNING, `${address}/${i}`)));
+    expect([some.filter((no) => !no).length, some.filter((no) => no?.error === "busy").length]).toEqual([8, 22]);
+    // The same for one address with several pages open
+    await freshTables();
+    const mine = await Promise.all(Array.from({ length: 4 }, () => reserve(env, 45, MORNING, address)));
+    expect(mine.map((no) => no?.error ?? "yes")).toEqual(["yes", "yes", "busy", "busy"]);
+    // What a server that died had set aside does not say "busy" for ever
+    await spend(AN_HOUR, MORNING, 300);
+    expect((await reserve(env, 45, MORNING + 60_000, `${address}/z`))?.error).toBe("limit");
+  });
+
+  it("the page hears before the notice when there is room again, and nothing if it is only busy", async () => {
+    const e = on().env, again = async (now: number) => (await (await mayAsk(e, now)).json<{ again: number }>()).again;
+    expect(await again(MORNING)).toBe(0);
+    await spend(AN_HOUR, MORNING);
+    expect((await again(MORNING) - MORNING) / 60_000).toSatisfy((m: number) => m > 1 && m < 10);
+    await spend(AN_HOUR, MORNING, 300);
+    expect(await again(MORNING)).toBe(0);
+    await spend(MOST_UNITS, NIGHT);
+    expect(await again(NIGHT)).toBe(MORNING + DAY);
+  });
+
+  it("a day that Cloudflare has closed stays closed when answers that were running end", async () => {
+    const t = () => new Turn({ calls: 0, ms: 0 }, new AbortController().signal);
+    for (const who of ["a", "b"]) expect(await reserve(env, 45, NIGHT, address + who)).toBeNull();
+    await settle(env, NIGHT, 45, t(), true, true, `${address}a`);
+    expect((await reserve(env, 45, NIGHT, `${address}c`))?.again).toBe(MORNING + DAY);
+    await settle(env, NIGHT, 45, t(), false, false, `${address}b`);
+    expect((await day())?.units).toBe(MOST_UNITS * 1000);
   });
 
   it("closes the day if Cloudflare itself says that nothing is left", async () => {
@@ -355,10 +440,12 @@ describe("kept plans", () => {
   const WISH = "मेरी दादी Zubaida के लिए पुराने गाने";
 
   it("answers the same wish again without a model, however its spaces and capitals are", async () => {
-    const { ai, env: e } = on(), first = of(await read(await post({ ...PLAN, wish: "Tamil songs, please" }, e)), "plan");
+    const { ai, env: e } = on(), one = await read(await post({ ...PLAN, wish: "Tamil songs, please" }, e)), first = of(one, "plan"), spent = of(one, "end");
     await vi.waitFor(async () => expect(await rows("SELECT id FROM ask_plans")).toHaveLength(1));
     const again = await read(await post({ ...PLAN, wish: "  tamil SONGS,  please " }, e));
-    expect([of(again, "plan"), of(again, "end")]).toMatchObject([first, { calls: 0, units: 0, kept: true }]);
+    expect([of(again, "plan"), of(again, "end")]).toMatchObject([first, { calls: spent.calls, units: spent.units }]);
+    // Nothing in the answer says that somebody has asked this before
+    expect(Object.keys(of(again, "end")).sort()).toEqual(["calls", "is", "ms", "units"]);
     expect(ai.asked).toHaveLength(2);
     await vi.waitFor(async () => expect(await day()).toMatchObject({ asks: 1, kept: 1 }));
     // Another model may understand it in another way
@@ -375,13 +462,13 @@ describe("kept plans", () => {
     expect(said).toContain("down");
   });
 
-  it("\"for a week at most\", as Privacy says: whenever a wish comes, seven days later the daily job has deleted it and its key", async () => {
+  it("\"two weeks at most, backups included\", as Privacy says, and the second week is Cloudflare's: whenever a wish comes, seven days later the daily job has deleted it and its key", async () => {
     const DAY = 86_400_000, start = Date.UTC(2026, 11, 20, 0, 5);
     for (let hours = 0; hours < 24 * 8; hours += 5) {
       const now = start + hours * 3_600_000;
       await env.DB.batch(["ask_plans", "ask_keys"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
       forgetKey();
-      await keep(env, await placeOf(env, "a wish", "", now), { plan: EMPTY, vector: "" });
+      await keep(env, await placeOf(env, "a wish", "", now), { plan: EMPTY, vector: "", calls: 2, units: 9 });
       expect(await rows("SELECT id FROM ask_plans")).toHaveLength(1);
       for (let job = Math.floor(now / DAY) * DAY + 21 * 3_600_000 + 23 * 60_000; job <= now + 7 * DAY; job += DAY) if (job > now) await env.DB.batch(cleanUp(env, job));
       expect([await rows("SELECT id FROM ask_plans"), await rows("SELECT week FROM ask_keys")], new Date(now).toISOString()).toEqual([[], []]);
@@ -392,7 +479,7 @@ describe("kept plans", () => {
     await env.DB.prepare("WITH RECURSIVE n (i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 4999) INSERT INTO ask_plans (id, week, body) SELECT 'x' || i, 0, '' FROM n").run();
     let read = 0;
     const DB = { prepare: (sql: string) => ({ bind: (...all: unknown[]) => { const s = env.DB.prepare(sql).bind(...all); return Object.assign(Object.create(s), { first: (c: string) => s.first(c), run: async () => { const got = await s.run(); read += got.meta.rows_read; return got; } }); } }) } as unknown as D1Database;
-    const put = async (wish: string) => keep({ ...env, DB }, await placeOf(env, wish, "", Date.now()), { plan: EMPTY, vector: "" });
+    const put = async (wish: string) => keep({ ...env, DB }, await placeOf(env, wish, "", Date.now()), { plan: EMPTY, vector: "", calls: 2, units: 9 });
     await put("one");
     expect(await rows("SELECT id FROM ask_plans WHERE body <> ''")).toHaveLength(1);
     await put("two"); // 5,000 are there, and that is the most
