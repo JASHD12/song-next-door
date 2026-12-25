@@ -56,8 +56,8 @@ module.exports = async (kit) => {
       const mark = e.querySelector(".mark")?.getBoundingClientRect().left ?? wide;
       if (words.getClientRects().length > 1 || mark < e.getBoundingClientRect().left + 2) out.push(`${says(e)} does not fit into its button`);
     }
-    for (const e of [...document.querySelectorAll(".house .facts, .song .sign, .song .facts, .card .sign, .card .facts, .quick .name, .how .name")].filter(seen)) {
-      const { offsetWidth } = e.closest(":is(.quick, .how) span:has(> .name)") ?? e; // the room for the words, not the words
+    for (const e of [...document.querySelectorAll(".house .facts, .song .sign, .song .facts, .card .sign, .card .facts, .quick .name, .example .name")].filter(seen)) {
+      const { offsetWidth } = e.closest(":is(.quick, .example) span:has(> .name)") ?? e; // the room for the words, not the words
       if (offsetWidth < 100) out.push(`${says(e)} has ${offsetWidth}`);
     }
     return out.slice(0, 6);
@@ -65,7 +65,7 @@ module.exports = async (kit) => {
 
   await test(57, "with letters twice as large everything on a phone can be reached, and every name of a song read", async ({ page, base, tap }) => {
     await letters(page, 200);
-    for (const address of ["/", "/?my=songs", "/?my=likes", "/?my=lately", "/?my=list-7", "/?my=mix-1", "/?my=taste", "/?my=bring", "/?my=numbers", "/?singer=Arijit%20Singh", "/song/tum-hi-ho-1073359419"]) {
+    for (const address of ["/", "/?my=songs", "/?my=likes", "/?my=lately", "/?my=list-7", "/?my=mix-1", "/?my=taste", "/?my=bring", "/?my=numbers", "/?singer=Arijit%20Singh", "/?best=hi-1990", "/song/tum-hi-ho-1073359419"]) {
       await visit(page, base, visitor(), address);
       if (address.includes("mix")) await page.locator(".mix .lines").waitFor();
       if (address.includes("list")) await page.locator(".fits li").first().waitFor();

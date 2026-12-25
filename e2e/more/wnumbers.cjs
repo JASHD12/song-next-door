@@ -104,7 +104,7 @@ module.exports = async (kit) => {
       for (let i = 0; i < dots.length; i += 4 * 7) { const colour = `${dots[i]},${dots[i + 1]},${dots[i + 2]}`; counts[colour] = (counts[colour] ?? 0) + 1; }
       return Object.entries(counts).filter(([, n]) => n > 3000).map(([colour]) => colour);
     }, png.toString("base64"));
-    assert(paints.includes("20,32,74"), `no ink: ${paints}`);
+    assert(paints.includes("28,20,54"), `no ink: ${paints}`);
     assert(paints.length >= 7, `only ${paints}`);
     assert.deepEqual(sent, []);
 

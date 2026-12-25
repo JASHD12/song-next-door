@@ -12,8 +12,8 @@ import { firstLetter, Tile } from "./tile.tsx";
 const styleOf = (text: string) => StyleSheet.flatten(screen.getByText(text, { includeHiddenElements: true }).props.style);
 const measured = (text: string, width: number) => fireEvent(screen.getByText(text), "layout", { nativeEvent: { layout: { x: 0, y: 0, width, height: 0 } } });
 
-it("titles have the room that they have on the website", () => {
-  const site = readFileSync(path.join(__dirname, "../../../site/src/song.tsx"), "utf8");
+it("titles have the room that they had on the website before its new look", () => {
+  const site = readFileSync(path.join(__dirname, "../test/look-before.css"), "utf8");
   const [, song, next, small] = /ROOM = \{ song: ([\d.]+), next: ([\d.]+), small: ([\d.]+)/.exec(site) ?? [];
   expect([song, next, small].map(Number)).toEqual([ROOM.song, ROOM.next, ROOM.small]);
 });

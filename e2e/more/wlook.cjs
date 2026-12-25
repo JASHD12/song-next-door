@@ -102,10 +102,10 @@ module.exports = async (kit) => {
     await covered(page);
   }, { sites: [FULL] });
 
-  await test("61e", "“See how it works” shows a real song, the first of its next songs, and the reason that stands on its card", async ({ page, tap, base }) => {
+  await test("61e", "“Why use this” shows a real song, the first of its next songs, and the reason that stands on its card", async ({ page, tap, base }) => {
     await page.goto(base);
     await ready(page);
-    const how = page.getByRole("region", { name: "See how it works" });
+    const how = page.getByRole("region", { name: "Why use this beside your music app?" });
     const [[from, to], reason] = [await how.locator(".name").allInnerTexts(), await how.locator(".why").innerText()];
     await tap(how.getByRole("link").first());
     await shows(page, from);
@@ -117,7 +117,50 @@ module.exports = async (kit) => {
     await shows(page, "Tamil songs");
     await tap(page.locator(".top .brand"));
     await how.locator(".why").waitFor();
-    assert.deepEqual([await how.locator(".name").allInnerTexts(), await how.locator(".why").innerText()], [[from, to], reason]);
+    assert.deepEqual([await how.locator(".example .name").allInnerTexts(), await how.locator(".why").innerText()], [[from, to], reason]);
+  });
+
+  await test(64, "a first visit: the page says what it is for, and three taps lead from a language to five next songs, where one line says how it goes on", async ({ page, tap, base }) => {
+    await page.goto(base);
+    await ready(page);
+    for (const words of ["Stuck on the same playlist?", "Free. No login."]) assert.equal(await page.locator(".start").getByText(words).isVisible(), true, words);
+    const why = page.getByRole("region", { name: "Why use this beside your music app?" });
+    assert.equal(await why.getByRole("heading", { level: 3 }).count(), 4);
+    assert.equal(await page.locator(".times").getByText("1950s").count(), 1, "from the 1950s on");
+    // Apple's covers stand on this page, and may not promote another service
+    assert.doesNotMatch(await page.locator("body").innerText(), /spotify|youtube|jiosaavn|amazon/i);
+    await tap(page.locator(".languages a", { hasText: "Tamil" }));
+    await shows(page, "Tamil songs");
+    const song = page.locator(".lines a").first();
+    const name = await song.locator(".name").innerText();
+    await tap(song);
+    await shows(page, name);
+    assert.equal((await dealt(page)).length, 5);
+    const tell = page.getByText("Tap one to go on from there.");
+    assert.equal(await tell.isVisible(), true);
+    await tap(page.locator(".card.large h3 a"));
+    await dealt(page);
+    assert.equal(await tell.count(), 0, "it is said once");
+  });
+
+  await test("64b", "who comes back sees first where they stopped and their last songs, the explanation is one line, and nothing moves when it comes", async ({ page, base }) => {
+    const songs = [0, 1, 2].map((row) => ({ id: kit.songAt(row).id, title: kit.songAt(row).name, singer: kit.songAt(row).singer, at: Date.now() - 1000 }));
+    await page.addInitScript((songs) => localStorage.setItem("song-next-door", JSON.stringify({ may: "yes", likes: songs, lately: songs, going: { visit: { at: Date.now(), songs, quiet: false } } })), songs);
+    let come;
+    await page.route("**/data/songs*.json", async (route) => { await new Promise((done) => { come = done; }); await route.continue(); });
+    await page.goto(base);
+    await page.waitForFunction(() => document.querySelector(".quick"));
+    const tops = () => page.evaluate(() => ["#languages", ".languages", "#examples", ".quick", ".short"].map((s) => document.querySelector(s).getBoundingClientRect().top + scrollY));
+    while (!come) await kit.sleep(20);
+    await page.evaluate(() => document.fonts.ready);
+    const was = await tops();
+    come();
+    await page.getByRole("region", { name: "Where you stopped" }).waitFor();
+    assert.deepEqual(await tops(), was);
+    for (const what of [".pitch", ".free", ".purpose"]) assert.equal(await page.locator(what).isVisible(), false, what);
+    assert.equal(await page.locator(".short a").isVisible(), true);
+    await page.getByRole("heading", { name: "Your last songs, and more" }).waitFor();
+    assert.deepEqual(await page.locator(".quick .name").evaluateAll((all) => all.slice(0, 3).map((e) => e.textContent)), songs.map(({ title }) => title));
   });
 
   await test(62, "a shelf is a list with a heading: the keyboard brings every tile into sight, the arrows are for all who need them, and the page never scrolls sideways", async ({ page, size, base }) => {

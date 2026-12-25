@@ -14,7 +14,7 @@ import type { Own } from "./mine.ts";
 import type { Page } from "./page.ts";
 import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
-import { FULL, LINE, NAME, SERVER } from "./settings.ts";
+import { FULL, LINE, NAME, PITCH, SERVER } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
 import { Doors, Start } from "./start.tsx";
 import { UpNext } from "./up-next.tsx";
@@ -48,8 +48,10 @@ export function App({ page }: { page: Page }) {
       <header class={start ? "top start" : "top"}>
         <a class="brand" {...page.link("/")}><Brand /></a>
         {start && <h1 id="title" tabIndex={-1}><Sentences text={LINE} /></h1>}
+        {start && <p class="pitch">{PITCH}</p>}
         {start && <Doors />}
         <Search key={page.forgotten} page={page} />
+        {start && <p class="free">Free. No login.</p>}
       </header>
       <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" ? "" : view.what.startsWith("mix") ? "mixes" : "yours"} />
       <main>
@@ -69,7 +71,7 @@ export function App({ page }: { page: Page }) {
       </main>
       <Foot apart={listening?.open || own?.asks || own?.mine.may === "no"} light={page.awake && own?.mine.light}><KeysLink page={page} /><Theme own={page.awake ? own : null} /></Foot>
       {page.panel && <Panel key={page.panel.row} page={page} song={page.panel} />}
-      {lib && listening?.listed && <UpNext page={page} lib={lib} listening={listening} />}
+      {lib && listening?.listed && playing && <UpNext page={page} lib={lib} listening={listening} song={playing} />}
       {listening && playing && <Dock page={page} listening={listening} song={playing} />}
       {own?.asks && <Keep own={own} />}
       <KeysHelp page={page} />

@@ -109,10 +109,13 @@ export class Page {
   indian = false;
   /** The rows of that chart, in the order of their list. Empty until then, and if our own server knows none */
   onChart: number[] = [];
-  /** What stands under "See how it works". The start page of the build has it; whoever begins elsewhere needs the list of that song first */
+  /** What stands as the example on the start page. The one of the build has it; whoever begins elsewhere needs the list of that song first */
   private how: Front["how"] = null;
   /** The songs of the chart are there, or did not come soon */
   private settled = false;
+
+  /** The visitor has picked no second song yet, so one line says how it goes on */
+  get first(): boolean { return this.memory.visit.length < 2; }
 
   /** The first drawing is done, which is the one of the build. From now on the page may show what only this visitor has */
   awake = false;
@@ -764,7 +767,7 @@ export function songView(lib: Library, paint: Paint, row: number): Extract<View,
   return { at: "song", song, more: moreOf(lib, row) };
 }
 
-/** how: what the start page said before under "See how it works" */
+/** how: what the start page had before as its example */
 export function startView(lib: Library, paint: Paint, gone: Gone = "", how: Front["how"] = null): Beginning {
   const rows = EXAMPLES.map((id) => lib.shop.rowOf.get(id)).filter((row) => row !== undefined);
   const songs = shown(lib, paint, rows);

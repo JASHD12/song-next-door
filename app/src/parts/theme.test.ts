@@ -1,4 +1,4 @@
-// The colours are the website's, and all words can be read on them. Test 14 of section 13 of HANDOVER-APP.md
+// The colours are those that the website had, and all words can be read on them. Test 14 of section 13 of HANDOVER-APP.md
 import { describe, expect, it } from "@jest/globals";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -8,13 +8,13 @@ import { contrast } from "../test/contrast.ts";
 import { DARK, LIGHT, mix } from "./theme.ts";
 
 const WALLS = Array.from({ length: COLOURS }, (_, n) => n);
-const css = readFileSync(path.join(__dirname, "../../../site/src/style.css"), "utf8");
+const css = readFileSync(path.join(__dirname, "../test/look-before.css"), "utf8") // the website has a new look, and the app gets it later;
 const night = css.indexOf("@media (prefers-color-scheme: dark)");
 /** What the style sheet gives to a name, from there on. #fff is #ffffff */
 const value = (name: string, from: number) => new RegExp(`--${name}: #([0-9a-f]+)`).exec(css.slice(from))?.[1]?.replace(/^(.)(.)(.)$/, "$1$1$2$2$3$3");
 
 describe.each<[string, Theme, number]>([["by day", LIGHT, css.indexOf(":root {")], ["by night", DARK, night]])("%s", (_, theme, from) => {
-  it("the colours equal those in site/src/style.css", () => {
+  it("the colours equal those of the website before its new look", () => {
     const names = { page: "page", text: "ink", quiet: "quiet", line: "line", card: "card", soft: "soft", onWall: "on-wall" } as const;
     for (const [ours, theirs] of Object.entries(names)) expect([ours, theme[ours as keyof typeof names]]).toEqual([ours, `#${value(theirs, from)}`]);
     expect([theme.yellow, theme.onYellow]).toEqual([`#${value("yellow", 0)}`, `#${value("on-yellow", 0)}`]);
