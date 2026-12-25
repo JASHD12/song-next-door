@@ -44,7 +44,8 @@ for (const number of all.sort((a, b) => secondsOf(b) - secondsOf(a))) {
 const mine = shares[part - 1].numbers;
 console.log(`${all.length} tests. Part ${part} of ${parts} has ${mine.length}, about ${shares[part - 1].seconds} seconds: ${mine.join(", ")}`);
 
-const run = spawn(process.execPath, [path.join(root, "e2e/run.cjs")], { env: { ...process.env, E2E_ONLY: mine.join(",") }, stdio: ["ignore", "pipe", "inherit"] });
+// E2E_ON: it goes on after a test that fails, so that one run names all of them. It fails all the same
+const run = spawn(process.execPath, [path.join(root, "e2e/run.cjs")], { env: { E2E_ON: "1", ...process.env, E2E_ONLY: mine.join(",") }, stdio: ["ignore", "pipe", "inherit"] });
 const took = {};
 let last = Date.now();
 run.stdout.setEncoding("utf8").on("data", (text) => {

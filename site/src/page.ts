@@ -115,7 +115,7 @@ export class Page {
   private settled = false;
 
   /** The visitor has picked no second song yet, so one line says how it goes on */
-  get first(): boolean { return this.memory.visit.length < 2; }
+  first = true;
 
   /** The first drawing is done, which is the one of the build. From now on the page may show what only this visitor has */
   awake = false;
@@ -669,7 +669,10 @@ export class Page {
   private show(lib: Library, row: number): void {
     const { id } = lib.shop.song(row);
     const same = this.view.at === "song" && this.view.song.id === id;
-    if (!same) this.leave();
+    if (!same) {
+      this.leave();
+      this.first = !this.memory.visit.length; // not after a like either: the line stays as long as the song
+    }
     this.view = songView(lib, this.paint, row);
     // An old link gets today's address. Not a new step.
     const address = placed(this.view.song.page);
