@@ -1,4 +1,4 @@
-// Browser tests from 110 on: what two first-time visitors stumbled over. kit has everything that the tests in ../run.cjs use: see the list there.
+// Browser tests 120 to 128: what two first-time visitors stumbled over. kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
 
 const KEY = "song-next-door";
@@ -18,7 +18,7 @@ module.exports = async (kit) => {
     assert(await wide(v.page), `${what} is wider than the window`);
   };
 
-  await test(110, "ten for today: with too few likes there are songs to like right there with a count, and it says when the ten are ready", async (v) => {
+  await test(120, "ten for today: with too few likes there are songs to like right there with a count, and it says when the ten are ready", async (v) => {
     const { page, base, tap } = v;
     await page.goto(`${base}/?my=today`);
     await says(page, "0 of 5 liked");
@@ -40,7 +40,7 @@ module.exports = async (kit) => {
     assert.equal((await stored(page)).ten.songs.length, 10);
   });
 
-  await test(111, "ten for today: whoever has chosen singers gets them from these singers, with a true reason, also tomorrow", async (v) => {
+  await test(121, "ten for today: whoever has chosen singers gets them from these singers, with a true reason, also tomorrow", async (v) => {
     const { page, base, tap } = v;
     await page.clock.setFixedTime(new Date(2026, 11, 24, 12).getTime());
     await keeps(page, {});
@@ -66,7 +66,7 @@ module.exports = async (kit) => {
     assert.deepEqual((await stored(page)).ten.from, { singers: [chosen], languages: [] });
   });
 
-  await test(112, "bring: songs in one line are read as several, the numbers say so, and a single choice is a question for yes or no", async (v) => {
+  await test(122, "bring: songs in one line are read as several, the numbers say so, and a single choice is a question for yes or no", async (v) => {
     const { page, base, tap } = v;
     const bring = async (text) => {
       await page.goto(`${base}/?my=bring`);
@@ -95,7 +95,7 @@ module.exports = async (kit) => {
     } else assert.fail("this test needs a line with a single choice");
   });
 
-  await test(113, "a search for a kind of song says what the box can do, and leads to the song finder with the language and the years", async (v) => {
+  await test(123, "a search for a kind of song says what the box can do, and leads to the song finder with the language and the years", async (v) => {
     const { page, base, tap } = v;
     for (const [text, name, address] of [["sad song 1990s film", "Song finder: 1990s", "/?my=finder&from=1990&to=1999"], ["90s hindi gaane", "Song finder: Hindi, 1990s", "/?my=finder&in=hi&from=1990&to=1999"], ["purane gaane", "Song finder", "/?my=finder"]]) {
       await page.goto(base);
@@ -122,7 +122,7 @@ module.exports = async (kit) => {
     assert.equal(await page.locator(".found .other").count(), 0);
   });
 
-  await test(114, "a song that leaves the history leaves it everywhere, and comes back everywhere", async (v) => {
+  await test(124, "a song that leaves the history leaves it everywhere, and comes back everywhere", async (v) => {
     const { page, base, tap } = v;
     const rows = [12, 700, 1900];
     const [a, b, c] = saved(rows);
@@ -149,7 +149,7 @@ module.exports = async (kit) => {
     await looks(v, "the history");
   });
 
-  await test(115, "songs go into a list from the results of a search, and the results stay", async (v) => {
+  await test(125, "songs go into a list from the results of a search, and the results stay", async (v) => {
     const { page, base, tap } = v;
     await keeps(page, { lists: [{ id: 7, name: "Road trip", made: 1, songs: [] }] });
     await page.goto(base);
@@ -177,7 +177,7 @@ module.exports = async (kit) => {
     await sheet.getByRole("checkbox", { name: /Road trip/ }).waitFor();
   });
 
-  await test(116, "on a phone the question about keeping hides no tapped button, and gets small when the visitor goes on", async (v) => {
+  await test(126, "on a phone the question about keeping hides no tapped button, and gets small when the visitor goes on", async (v) => {
     const { page, base, tap } = v;
     await page.goto(`${base}/?my=today`);
     const likes = page.locator(".liking button");
@@ -200,7 +200,7 @@ module.exports = async (kit) => {
     assert.equal((await stored(page)).likes.length, 2);
   }, { sizes: SMALL_PHONE });
 
-  await test(117, "a friend who opens a shared list reads what this site is and how to hear the songs", async (v) => {
+  await test(127, "a friend who opens a shared list reads what this site is and how to hear the songs", async (v) => {
     const { page, base, tap } = v;
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => { window.copied = text; } } });
@@ -215,7 +215,7 @@ module.exports = async (kit) => {
     await looks(v, "a shared list");
   });
 
-  await test(118, "a mix of a Hindi and a Tamil song says that each language has its half, and so it is", async ({ page, base }) => {
+  await test(128, "a mix of a Hindi and a Tamil song says that each language has its half, and so it is", async ({ page, base }) => {
     const row = kit.file.songs.findIndex(([, title]) => title.startsWith("Munbe Vaa"));
     await page.goto(`${base}/?my=blend#${KESARIYA}-${songAt(row).id}`);
     await says(page, "15 Hindi and 15 Tamil songs, in turns.");
