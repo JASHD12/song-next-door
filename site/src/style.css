@@ -353,6 +353,8 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .tiles { --tile: 8.5rem; }
 .faces { --tile: 6.5rem; text-align: center; }
 .posters { --tile: 9.5rem; }
+.paths { --tile: min(13rem, 70vw); }
+.paths a { height: 100%; padding: .9rem; background: var(--card); }
 /* A song with its cover, and Apple's badge and credit right below. It is as high without them */
 .tune .cover { display: block; width: 100%; }
 .with { display: grid; grid-template: "clip badge" 2.75rem "courtesy courtesy" 1rem / 2.75rem 1fr; gap: 0 .6rem; align-items: center; margin-top: .4rem; }
@@ -447,6 +449,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .tiles { --tile: 10rem; }
   .faces { --tile: 8rem; }
   .posters { --tile: 12rem; }
+  .paths { --tile: minmax(12rem, 1fr); }
   .houses.quick { grid-template-columns: repeat(3, 1fr); gap: .75rem; }
   .quick a, .quick .art { min-height: 4.5rem; }
   .quick .art { width: 4.5rem; }
@@ -815,7 +818,7 @@ p.few { padding: 0 var(--pad); }
 :is(.mine, .liking) li > button, .fits li button, .moves button { flex: none; min-width: 4.25rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 999px; background: none; font-size: .9rem; font-weight: 600; }
 :is(.mine, .liking) li > button { margin-inline-end: var(--pad); }
 .mine li > button { min-width: 5.75rem; }
-.liking [aria-pressed="true"] { border-color: transparent; background: var(--ink); color: var(--page); }
+:is(.liking, .moves) [aria-pressed="true"] { border-color: transparent; background: var(--ink); color: var(--page); }
 /* Its facts are one line, because there is less room */
 .mine .facts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mine .facts > span { display: inline; }
@@ -833,6 +836,7 @@ p.few { padding: 0 var(--pad); }
 .fresh label { flex: 1; min-width: 0; color: var(--quiet); font-size: .95rem; }
 .fresh input { margin-top: .25rem; font-size: 1rem; }
 .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem .75rem; padding-inline: var(--pad); }
+.ways + h2 { padding-block: 2rem .75rem; }
 .copies { margin-top: 2rem; padding: 0 var(--pad) 1rem; }
 main > .copies > h2 { padding: 0; }
 .copies p { max-width: 44rem; margin: .35rem 0 .75rem; color: var(--quiet); }
@@ -1010,7 +1014,7 @@ html:has(.onward):not(:has(.keep, .dock)) { scroll-padding-bottom: calc(var(--na
   .onward p { flex-basis: 100%; }
 }
 /* ==================== Dock and Up next ==================== */
-/* YouTube's player, the notice, the queue, Play all, the timer */
+/* YouTube's player, the notice, Play all. "Up next" and the timer: parts.css */
 /* While the dock is open nothing from Apple is there. In the room of the clip the song goes into the queue */
 .later { grid-row: clip; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .later button { padding: 0 .125rem; border: 1px solid var(--on-wall); border-radius: var(--r); background: none; font-size: .95rem; font-weight: 600; }
@@ -1038,7 +1042,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
   background: none; color: inherit; font-size: .8rem; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap;
 }
 .dock .tools > * { min-height: 3rem; font-size: .75rem; }
-.dock button svg, .queue svg:not(.art svg, .moon) { flex: none; fill: none; stroke: currentcolor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dock button svg { flex: none; fill: none; stroke: currentcolor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .dock .choices svg { width: 1.75rem; height: 1.75rem; }
 .dock .choices > :nth-child(-n + 2) svg { fill: currentcolor; }
 .dock [aria-haspopup] svg { stroke-width: 4.5; }
@@ -1079,40 +1083,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .answers { display: flex; flex-wrap: wrap; gap: .5rem; animation: unread .8s; }
 .answers .button { flex: 1 1 auto; padding-inline: .9rem; }
 
-/* "Up next": grows out of the dock. The song that plays, what can be done with all, and the songs to come */
-.queue.panel { scroll-padding-top: 4rem; scrollbar-width: thin; border-radius: var(--R); box-shadow: var(--shade); }
-.queue > div { padding: 0 var(--pad) .75rem; }
-.queue .head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; background: var(--card); }
-.queue h2 { font-size: 1.6rem; }
-.queue p.line { min-height: 3.5rem; padding-inline: .5rem; border-radius: var(--r); background: linear-gradient(90deg, var(--wall), var(--deep)); color: var(--on-wall); }
-.queue p.line .art { width: 2.5rem; }
-.queue span.now { display: block; font-size: .85rem; line-height: 1.3; }
-.queue .sound { width: 1rem; height: 1rem; vertical-align: -.15em; }
-.queue :is(.head, .choices) button, .further { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 999px; background: none; font-size: .95rem; font-weight: 600; }
-.queue .choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
-.queue .on { border-color: var(--lamp); color: var(--lamp); }
-.queue .choices svg { width: 1.2rem; height: 1.2rem; }
-.queue .hint { margin: 1rem 0 0; }
-.queue h3 { margin-top: .5rem; font-weight: 700; }
-.queue ol { margin: .25rem calc(-1 * var(--pad)) 0; }
-.queue li { display: flex; align-items: center; padding-inline-end: .5rem; }
-.queue li .line { flex: 1; min-width: 0; padding-inline-end: .25rem; }
-@media (max-width: 19.99rem) { .queue li > .line { flex: 1 0 100%; } } /* large letters: the buttons stand below the name */
-.queue li button[aria-label] { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; }
-.queue li button[aria-disabled] { color: color-mix(in srgb, currentcolor 35%, transparent); cursor: default; } /* at the ends of the list */
-.queue li .art { width: 2.5rem; }
-.queue li .why { color: var(--quiet); font-weight: 400; }
-.queue .further { width: 100%; margin-top: .5rem; }
-/* In the place and as high as the switch that a radio does not need */
-.on-air { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-weight: 600; }
 .moon { flex: none; fill: currentcolor; }
-.settings { display: flex; flex-wrap: wrap; column-gap: .5rem; margin-top: .25rem; }
-.settings .check { gap: .5rem; }
-.sleep { display: contents; } /* so that its choices have a line of their own */
-.sleep .choices { flex-basis: 100%; margin: .1rem 0 .5rem; }
-.sleep .choices [aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
-[aria-expanded="true"] > .fold { transform: scaleY(-1); }
-.check .moon { width: 1.6rem; height: 1.6rem; padding: .1rem; }
 .facts .moon { width: .95em; height: .95em; margin-inline-end: .3em; vertical-align: -.12em; }
 .small-print { color: var(--quiet); font-size: .9rem; }
 
@@ -1127,13 +1098,9 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 
 @media (hover: hover) {
   .dock :is(.tools, .choices) > :not(.source, [aria-expanded="true"]):hover, .dock .line:hover { background: var(--foot); }
-  .queue :is(.head, .choices) button:hover, .play-all button:hover { border-color: var(--ink); }
-  .queue li button[aria-label]:not([aria-disabled]):hover { background: var(--soft); }
+  .play-all button:hover { border-color: var(--ink); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* It comes down to the dock and stops above it: at no moment does it reach the player */
-  @keyframes sink { from { opacity: 0; transform: translateY(-.75rem); } }
-  .queue { animation: sink var(--quick); }
   .dock button svg { transition: transform var(--quick); }
   .dock button:active svg { transform: scale(.85); }
 }
@@ -1148,20 +1115,6 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 }
 @media (min-width: 44rem) and (max-height: 31.25rem) {
   .dock:has(.ask) { width: calc(100% - 2rem); }
-}
-@media (max-width: 71.99rem) and (min-height: 31.26rem), (max-width: 43.99rem), (min-height: 45.01rem) {
-  .queue.panel.beside { bottom: var(--dock); border-bottom: 0; border-radius: var(--R) var(--R) 0 0; } /* in all other windows it stands beside the dock */
-}
-@media (max-width: 43.99rem) and (max-height: 50rem), (max-height: 31.25rem) {
-  .queue p.line { display: none; } /* the dock says the same right below, and the songs to come need the room */
-}
-@media (min-width: 80rem) and (min-height: 45.01rem) {
-  /* "Up next" and the dock are one column on the right, as high as the window */
-  .queue.panel.beside { top: 1rem; height: auto; max-height: none; }
-}
-@media (min-width: 112rem) {
-  /* Here the page is still as wide as on a laptop when it makes room for that column: stays in up-next.tsx */
-  body:has(.queue) { padding-inline-end: calc(480px + 2px + 1rem); }
 }
 @media (max-width: 19.99rem) {
   .play-all p { height: auto; }
@@ -1185,7 +1138,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 }
 
 /* ==================== Search, panel and plain pages ==================== */
-/* What the search finds, the panel with other apps, the question about keeping, keys, About and the others */
+/* What the search finds, the panel with other apps, the question about keeping, the way to the keys. The panel with the keys: parts.css. About and the others: plain.css */
 /* It reaches down to --low, or to the phone's keyboard: search-box.tsx sets the height as soon as it is open */
 :is(.found, .before) {
   position: absolute; inset: calc(100% + .4rem) 0 auto; max-height: calc(100dvh - 4rem - var(--low) - .5rem); overflow-y: auto; overscroll-behavior: contain;
@@ -1213,42 +1166,6 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
   .instead { grid-template-columns: repeat(4, 1fr); }
 }
 
-/* About, Privacy, Terms and "not found" */
-.text { max-width: 46rem; margin-inline: auto; padding: 1.5rem var(--pad) 1rem; line-height: 1.6; }
-.text h1 { margin-bottom: 1.25rem; font: 800 clamp(2.5rem, 12vw, 4.5rem)/.95 var(--poster); font-stretch: 75%; }
-.text h1 + p { font-size: 1.2rem; line-height: 1.5; }
-.text h2 { margin-top: 2.75rem; padding: 0; font-size: 1.75rem; }
-.text > :is(p, ul) { margin-top: .75rem; }
-/* Names in a line of text can be tapped on the whole height of their line, but not beyond: there the next line begins */
-.text a:not(.button, .line) { padding-block: .125rem; }
-.text li { position: relative; padding-inline-start: 1.6rem; }
-.text li + li { margin-top: .6rem; }
-/* A little door before each line */
-.text li::before { content: ""; position: absolute; inset: .3em auto auto 0; width: .75em; height: 1.05em; border-radius: .4em .4em 0 0; background: var(--yellow); }
-.text .button { margin-top: 1rem; }
-.chances { display: grid; gap: .75rem; margin-block: 1.25rem; }
-.chances .wall { border-radius: var(--R); }
-.chances .front { padding-block: 1rem; }
-.chances .front > b { display: block; font: 800 3.5rem/1 var(--poster); font-stretch: 100%; }
-.doors { display: grid; grid-template-columns: repeat(10, minmax(0, 1.5rem)); gap: .3rem; margin-top: .75rem; fill: var(--foot); }
-.doors svg { display: block; width: 100%; }
-.doors svg:first-child { fill: var(--glow); }
-/* "How it picks", drawn in draw.tsx */
-.how { margin: 1rem 0 1.5rem; padding: 1.25rem var(--pad); border: 1px solid var(--line); border-radius: var(--R); background: var(--card); text-align: center; }
-.how svg { display: block; width: 100%; max-width: 27rem; margin: 0 auto .75rem; fill: var(--soft); }
-.how [class^="c"] { fill: var(--glow); }
-.how [class^="c"] .sign { fill: var(--card); }
-.how .who { fill: var(--quiet); }
-.how .bow { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.how figcaption { color: var(--quiet); font-size: .95rem; line-height: 1.45; text-wrap: balance; }
-.text:has(.lost) h1 { text-align: center; }
-.lost { display: grid; justify-items: center; gap: 1rem; text-align: center; }
-.lost .door { grid-area: auto; width: 6.5rem; fill: var(--yellow); }
-.lost .frame { fill: var(--ink); }
-.lost .line { max-width: 26rem; gap: 1rem; padding: .75rem; border-radius: var(--R); background: linear-gradient(100deg, var(--wall), var(--deep)); text-align: start; }
-.lost .art { width: 5.5rem; }
-.lost .name { font: 800 1.75rem/1 var(--poster); font-stretch: 88%; }
-.lost .facts { color: inherit; }
 /* What the site has to say in between */
 .notice { padding: 1.5rem var(--pad); }
 .notice[role="alert"] { max-width: 44rem; margin: 1rem var(--pad); padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--R); background: var(--card); font-size: 1.05rem; }
@@ -1277,7 +1194,6 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .panel.beside { position: fixed; z-index: 3; inset: auto 0 var(--dock); max-height: calc(100dvh - var(--dock) - 3.5rem); border-top: 1px solid var(--edge); } /* the page's top row stays free, for a tap beside it */
 /* As high as its links: the sentence beside them breaks into two lines where the window is narrow */
 @media (min-width: 44rem) {
-  .chances { grid-template-columns: 1fr 1fr; }
   .panel { max-width: 32rem; margin: auto; border-radius: var(--R); }
   .panel.beside { inset: auto 1rem calc(var(--dock) + .5rem) auto; margin: 0; width: calc(480px + 2px); max-height: calc(100dvh - var(--dock) - 1rem); border: 1px solid var(--edge); border-radius: var(--r); }
 }
@@ -1291,9 +1207,6 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 @media (min-width: 72rem) and (min-height: 31.26rem) and (max-height: 45rem) {
   /* Low windows of laptops: above the dock there is not enough height for a list, but there is beside it */
   .panel.beside { inset: auto calc(480px + 2px + 1.5rem) 1rem auto; max-height: calc(100dvh - 2rem); }
-}
-@media (min-width: 72rem) {
-  .text { padding-top: 0; }
 }
 /* "Keep this on your phone?" Above the dock, and never over it */
 .keep { position: fixed; z-index: 1; inset: auto 0 var(--low); max-height: calc(100dvh - var(--low)); padding: .75rem var(--pad); overflow-y: auto; border-top: 1px solid var(--edge); background: var(--soft); box-shadow: var(--shade); }
@@ -1317,18 +1230,7 @@ dialog[open] ~ .keep, .keep:has(~ dialog[open]) { visibility: hidden; }
 .before p { font: 800 1.25rem/1.1 var(--poster); font-stretch: 88%; }
 .before .head button { flex: none; min-height: 3rem; padding: 0 var(--pad); border: 0; background: none; font-weight: 600; }
 .before ul + p { padding: 1rem .75rem .3rem; }
-/* The panel with the keys */
-.keys > div { padding: 1rem var(--pad); }
-.keys .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.keys h2 { font-size: 1.6rem; }
-.keys .head button { min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--r); background: none; font-weight: 600; }
-.keys dl { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; margin: 1rem 0 0; }
-.keys dl > div { display: contents; }
-.keys dt { white-space: nowrap; }
-.keys dd { margin: 0; align-self: center; line-height: 1.25; }
-kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; border: 1px solid var(--quiet); border-bottom-width: 3px; border-radius: var(--r); background: var(--soft); font: 700 .95rem/1 system-ui, sans-serif; }
-.keys .hint { margin: 0; text-align: start; }
-/* The way to it stands beside the links to our other pages, for people with a mouse or a touchpad: they have a keyboard too */
+/* The way to the panel with the keys stands beside the links to our other pages, for people with a mouse or a touchpad: they have a keyboard too */
 .to-keys { display: none; align-items: center; min-height: 2.75rem; margin-inline: -.5rem auto; padding: 0; border: 0; background: none; color: var(--ink); font-size: .95rem; text-decoration: underline; }
 .to-keys.off { display: inline-flex; }
 @media (hover: hover) and (pointer: fine) {
@@ -1340,7 +1242,6 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 @media (max-width: 19.99rem) {
   .foot, .hear { flex-wrap: wrap; }
   .foot nav { flex: 0 1 auto; }
-  .doors { grid-template-columns: repeat(5, minmax(0, 1.5rem)); }
   /* At most half of what the dock leaves. The rest of it can be scrolled to */
   .keep { max-height: calc((100dvh - var(--low)) / 2); }
 }

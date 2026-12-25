@@ -42,6 +42,9 @@ function decades(lib: Library): number[] {
   return found;
 }
 
+/** The first year of the decade of a song, 0 if we can't tell */
+export const decadeFor = (lib: Library, row: number): number => decades(lib)[row] ?? decadeOf(lib.shop.song(row).year);
+
 /** So many songs make a list for a decade */
 const LEAST = 20;
 
@@ -80,7 +83,7 @@ const ofDecade = (lib: Library, code: string, decade: number): List | null => {
   const beside = (other: number | undefined, turn: "earlier" | "later"): Near[] => (other ? [{ text: `${other}s`, to: bestList(code, other), turn }] : []);
   return {
     title: `${name} songs of the ${decade}s`,
-    rows: rowsWith(lib, ({ language, year }, row) => language === code && (decades(lib)[row] ?? decadeOf(year)) === decade),
+    rows: rowsWith(lib, ({ language }, row) => language === code && decadeFor(lib, row) === decade),
     near: [...beside(all[at - 1], "earlier"), { text: `All ${name} songs`, to: languageList(name) }, ...beside(all[at + 1], "later")],
   };
 };

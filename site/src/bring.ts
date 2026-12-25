@@ -6,6 +6,7 @@ import { bones, fold, pairsOf } from "./fold.ts";
 import type { Library } from "./library.ts";
 import { tidy } from "./mine.ts";
 import { baseTitle } from "./rank.ts";
+import { behind, versionOf, wordsOf } from "./versions.ts";
 
 /** What a list says about a song */
 export interface Asked {
@@ -127,25 +128,8 @@ export function readList(text: string): { songs: Asked[]; cut: boolean } {
 
 // ---- Finding ----
 
-/** Words that tell a version from the original. Two songs with different ones are never taken for the same */
-const VERSIONS: [RegExp, string][] = [
-  [/remix|mashup|^mix(es|ed)?$|^(flip|bootleg|dj|edit|medley|jhankar|trap|edm|club|house|dance|lounge|afrobeat)$/, "remix"],
-  [/^(cover|covers|rendition|tribute|recreated|recreation|rebirth|revival|revisited|trending)$/, "cover"],
-  [/^(live|concert|session|sessions|cokestudio|encore)$/, "live"], [/^(unplugged|acoustic|stripped)$/, "unplugged"],
-  [/lofi|^(slowed|reverb|sped|nightcore|8d|chill)$/, "lofi"],
-  [/^(instrumental|karaoke|bgm|theme|score|flute|piano|guitar|violin|sitar|veena|saxophone|interlude|intro|outro)$/, "instrumental"],
-  [/^(reprise|reprised)$/, "reprise"], [/^female$/, "female"], [/^male$/, "male"], [/^duet$/, "duet"], [/^sad$/, "sad"], [/^happy$/, "happy"],
-  [/^(i{2,3}|iv|vi{0,3})$/, "a later part"],
-  [/^(rap|rock|qawwali|ghazal|folk|classical|hiphop|sufi|jazz|romantic|kids|children|extended|short|version|part|pt|vol|chapter)$/, "version"],
-];
-const LANGUAGES = /^(hindi|tamil|telugu|malayalam|kannada|bengali|bangla|marathi|punjabi|gujarati|urdu|haryanvi|bhojpuri|odia|assamese|rajasthani|english|sinhala|nepali|arabic|spanish)$/;
 /** Words that say nothing about which song it is */
 const IDLE = /^(from|feat|ft|featuring|with|and|the|official|full|lyrics?|lyrical|video|audio|music|song|songs|remaster|remastered|original|ost|motion|picture|soundtrack|film|movie|title|track|bonus|single|ep|album|explicit|clean|radio|hd|hq|4k|new|latest|by|singer|singers|sung|(19|20)\d\d)$/;
-
-const wordsOf = (text: string): string[] => text.toLowerCase().replace(/\blo[- ]?fi\b/g, "lofi").replace(/\bcoke studio\b/g, "cokestudio").replace(/\bhip[- ]?hop\b/g, "hiphop").split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
-/** What the words say about the version: "remix", or "in tamil". A number belongs to it as well: "Part 2" */
-const versionOf = (words: string[]): Set<string> =>
-  new Set(words.flatMap((word) => (LANGUAGES.test(word) ? [`in ${word === "bangla" ? "bengali" : word}`] : VERSIONS.filter(([kind]) => kind.test(word)).map(([, name]) => name))));
 
 /** So many letters have to be put in, taken out or changed to make the one from the other */
 function steps(a: string, b: string): number {
@@ -196,11 +180,6 @@ const otherWord = (a: string[], b: string[]): boolean => {
   return a.length === b.length ? a.some((word, i) => startsElse(fold(word), fold(b[i] ?? ""))) : startsElse(fold(mine), fold(theirs));
 };
 
-/** What stands behind the title itself: "(From …)", "- Remix" */
-const behind = (title: string): string => {
-  const cuts = [" (", " [", " - ", " | "].map((sign) => title.indexOf(sign)).filter((i) => i > 0);
-  return cuts.length ? title.slice(Math.min(...cuts)) : "";
-};
 /** Names in a row, one by one */
 const namesIn = (text: string): string[] => text.split(/[,;&/|+()[\]"“”]| (?:feat|ft)\.? | x | and | with | from |^from /i).map((name) => name.trim()).filter(Boolean);
 

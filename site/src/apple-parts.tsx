@@ -3,7 +3,7 @@
 // While the dock is open they are gone, because nothing from Apple may stand beside YouTube's player. The queue uses their room then.
 import { useState } from "preact/hooks";
 import { langOf, SongArt } from "./art.tsx";
-import { Later } from "./dock.tsx";
+import { Later } from "./full-song.tsx";
 import { placed } from "./folder.ts";
 import type { Page, Shown } from "./page.ts";
 import { CLIPS } from "./settings.ts";

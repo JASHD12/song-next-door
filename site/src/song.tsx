@@ -3,7 +3,7 @@ import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { Art, langOf, SongArt } from "./art.tsx";
 import { Cover, Listen } from "./apple-parts.tsx";
-import { FullSong, More } from "./dock.tsx";
+import { FullSong, More } from "./full-song.tsx";
 import { placed } from "./folder.ts";
 import type { More as Lists } from "./lists.ts";
 import type { Page, Shown } from "./page.ts";

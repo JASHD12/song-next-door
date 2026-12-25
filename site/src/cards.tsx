@@ -1,7 +1,7 @@
 // The next songs: one large card and four smaller ones, which all look alike, because the report compares how people like them.
 import { NoSongs } from "./app.tsx";
 import { Cover, Listen } from "./apple-parts.tsx";
-import { FullSong, More } from "./dock.tsx";
+import { FullSong, More } from "./full-song.tsx";
 import type { Dealt, Page, Shown } from "./page.ts";
 import { sign } from "./sign.ts";
 import { ROOM, Row } from "./song.tsx";
