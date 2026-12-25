@@ -236,6 +236,20 @@ def study(log=print) -> dict:
     # Can a measured value stand for "slow" or "lively"? The same question to our own moods.
     out["values_and_moods"] = {name: {m: with_moods(values[name], moods, (m,)) for m in ("party", "calm", "sad")} for name in VALUES}
     out["verdicts"] = verdicts(out)
+    # The classifiers learned from Western music, and more than half of the songs with facts are international ones. So what
+    # passed is asked once more for each half. This only explains; the rules above decide.
+    out["halves"] = {}
+    for half, abroad in (("Indian songs", False), ("International", True)):
+        some = [f for f in songs if bool(f.get("foreign")) == abroad]
+        out["halves"][half] = {}
+        for name, source, title in (*((n, low, n) for n in VALUES), *((n, high, f"guess of {n}") for n in CLASSES)):
+            if out["verdicts"][title] != "passes":
+                continue
+            value = for_songs(some, source, name)
+            mood = "happy" if name == "mood_happy" else "party"
+            one = {"songs": len(value), "same_song": same_song(some, source, (name,)).get(name), "together": together(shop, value), mood: with_moods(value, moods, (mood,))}
+            out["halves"][half][title] = one
+            log(f"  {half:14s} {title:22s} {json.dumps(one)}")
     for name, word in out["verdicts"].items():
         log(f"  {name:28s} {word}")
     return out

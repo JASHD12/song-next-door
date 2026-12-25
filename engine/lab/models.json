@@ -79,5 +79,41 @@
   ],
   "limits": "The gain, +0.28 points (+0.05 to +0.54), stands only in `docs/RESULTS.md`, not in a file that programs read. With a range for the ideas tried since, it might not pass.",
   "back": "Nobody has done it yet. The shipped `songs.json` holds the same factors under `clues`; without that key page and engine use fixed parts (`from_clues`). So: take the key out, and write the site data as a new version"
+ },
+ {
+  "name": "Order of a playlist",
+  "version": "1",
+  "state": "failed",
+  "since": "2026-12-25",
+  "what": "A search for the browser (`engine/lab/order.ts`) with prices learned from the steps of real visits: years, language, film, singer, place in the lists of next songs. No singer twice in a row. The prices of the five turns stand in the result file.",
+  "data": "order a93778bbf3",
+  "experiment": "order",
+  "commit": "586044b85c",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata",
+  "back": "Nothing to take back: it was never on the site",
+  "sha256": "47ebf83f5c49dbdc7581b3995a22a9de98729d57cd4040667af25b7c806b864d",
+  "path": "engine/lab/results/order-tune.json",
+  "numbers": [
+   {
+    "says": "visit: lists over today, tuning months",
+    "from": "engine/lab/results/order-tune.json",
+    "path": "leads/visit: lists over today/lead"
+   },
+   {
+    "says": "visit: lists over chance, tuning months",
+    "from": "engine/lab/results/order-tune.json",
+    "path": "leads/visit: lists over chance/lead"
+   },
+   {
+    "says": "mix: lists over today, tuning months",
+    "from": "engine/lab/results/order-tune.json",
+    "path": "leads/mix: lists over today/lead"
+   },
+   {
+    "says": "mix: lists over chance, tuning months",
+    "from": "engine/lab/results/order-tune.json",
+    "path": "leads/mix: lists over chance/lead"
+   }
+  ]
  }
 ]

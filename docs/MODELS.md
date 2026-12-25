@@ -9,6 +9,7 @@ A model is everything learned from data that the site or the app could use. A mo
 | Clues for chart songs | `2026-12-24` | **in use** | the rebuilt data of 24 December, without a checksum here | MIT, learned from CC0 data |
 | Next songs | `30afcf84fc` | **in use** | Indian lists: the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here. International lists: world 71a5cfa0c2 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata. Song numbers, some years and languages come from Apple |
 | Next songs | `17e7869f99` | **before** | the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here | as above |
+| Order of a playlist | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata |
 
 ## Clues for chart songs 2026-12-24
 
@@ -47,3 +48,15 @@ The same lists for 12,634 Indian songs, before the international ones came in.
 - **Gate:** older than the lab, see `docs/RESULTS.md`
 - **Numbers:** right among five picks, strangers from August to December: 12.8%; lead over the same singer: +7.80 points
 - **Way back:** c83044a has the site data before the 449 corrections
+
+## Order of a playlist 1
+
+A search for the browser (`engine/lab/order.ts`) with prices learned from the steps of real visits: years, language, film, singer, place in the lists of next songs. No singer twice in a row. The prices of the five turns stand in the result file.
+
+- **State:** failed, since 2026-12-25
+- **Made by:** commit `586044b85c`, experiment `order`
+- **Files:** `engine/lab/results/order-tune.json`
+- **Checksum:** `47ebf83f5c49dbdc7581b3995a22a9de98729d57cd4040667af25b7c806b864d`
+- **Gate:** not passed on the tuning months, with a range for 31 ideas
+- **Numbers:** visit: lists over today, tuning months: +0.51 points; visit: lists over chance, tuning months: +6.51 points; mix: lists over today, tuning months: -2.27 points; mix: lists over chance, tuning months: +33.71 points
+- **Way back:** Nothing to take back: it was never on the site

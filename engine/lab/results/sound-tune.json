@@ -868,6 +868,316 @@
    "guess of mood_sad": "same_mood",
    "guess of voice_instrumental": "same_value, nothing to compare with"
   },
+  "halves": {
+   "Indian songs": {
+    "onset_rate": {
+     "songs": 1528,
+     "same_song": {
+      "songs": 170,
+      "alike": {
+       "value": 0.778,
+       "low": 0.696,
+       "high": 0.841
+      }
+     },
+     "together": {
+      "much": {
+       "songs": 420,
+       "mine": 0.4047,
+       "theirs": 0.2214,
+       "times": 1.8281,
+       "low": 1.6776,
+       "high": 1.9973
+      },
+      "little": {
+       "songs": 423,
+       "mine": 0.4634,
+       "theirs": 0.264,
+       "times": 1.7553,
+       "low": 1.5858,
+       "high": 1.9244
+      }
+     },
+     "party": {
+      "songs": 1150,
+      "with_the_mood": 263,
+      "agrees": {
+       "value": 0.8,
+       "low": 0.773,
+       "high": 0.827
+      }
+     }
+    },
+    "average_loudness": {
+     "songs": 1528,
+     "same_song": {
+      "songs": 170,
+      "alike": {
+       "value": 0.661,
+       "low": 0.557,
+       "high": 0.75
+      }
+     },
+     "together": {
+      "much": {
+       "songs": 415,
+       "mine": 0.4579,
+       "theirs": 0.3407,
+       "times": 1.3439,
+       "low": 1.2518,
+       "high": 1.4443
+      },
+      "little": {
+       "songs": 422,
+       "mine": 0.3438,
+       "theirs": 0.291,
+       "times": 1.1812,
+       "low": 1.089,
+       "high": 1.2702
+      }
+     },
+     "party": {
+      "songs": 1150,
+      "with_the_mood": 263,
+      "agrees": {
+       "value": 0.73,
+       "low": 0.695,
+       "high": 0.765
+      }
+     }
+    },
+    "danceability": {
+     "songs": 1528,
+     "same_song": {
+      "songs": 170,
+      "alike": {
+       "value": 0.772,
+       "low": 0.686,
+       "high": 0.837
+      }
+     },
+     "together": {
+      "much": {
+       "songs": 426,
+       "mine": 0.4397,
+       "theirs": 0.2545,
+       "times": 1.7278,
+       "low": 1.5908,
+       "high": 1.8734
+      },
+      "little": {
+       "songs": 419,
+       "mine": 0.3855,
+       "theirs": 0.2311,
+       "times": 1.6678,
+       "low": 1.4986,
+       "high": 1.836
+      }
+     },
+     "party": {
+      "songs": 1150,
+      "with_the_mood": 263,
+      "agrees": {
+       "value": 0.809,
+       "low": 0.781,
+       "high": 0.838
+      }
+     }
+    },
+    "guess of mood_happy": {
+     "songs": 1528,
+     "same_song": {
+      "songs": 170,
+      "alike": {
+       "value": 0.58,
+       "low": 0.449,
+       "high": 0.694
+      }
+     },
+     "together": {
+      "much": {
+       "songs": 421,
+       "mine": 0.3194,
+       "theirs": 0.3049,
+       "times": 1.0477,
+       "low": 0.9774,
+       "high": 1.1165
+      },
+      "little": {
+       "songs": 428,
+       "mine": 0.3229,
+       "theirs": 0.3106,
+       "times": 1.0394,
+       "low": 0.9754,
+       "high": 1.109
+      }
+     },
+     "happy": {
+      "songs": 1150,
+      "with_the_mood": 142,
+      "agrees": {
+       "value": 0.609,
+       "low": 0.558,
+       "high": 0.657
+      }
+     }
+    }
+   },
+   "International": {
+    "onset_rate": {
+     "songs": 1703,
+     "same_song": {
+      "songs": 653,
+      "alike": {
+       "value": 0.752,
+       "low": 0.704,
+       "high": 0.793
+      }
+     },
+     "together": {
+      "much": {
+       "songs": 561,
+       "mine": 0.4345,
+       "theirs": 0.2495,
+       "times": 1.7413,
+       "low": 1.6325,
+       "high": 1.8582
+      },
+      "little": {
+       "songs": 555,
+       "mine": 0.5069,
+       "theirs": 0.2481,
+       "times": 2.0429,
+       "low": 1.8999,
+       "high": 2.2016
+      }
+     },
+     "party": {
+      "songs": 1260,
+      "with_the_mood": 324,
+      "agrees": {
+       "value": 0.733,
+       "low": 0.703,
+       "high": 0.761
+      }
+     }
+    },
+    "average_loudness": {
+     "songs": 1703,
+     "same_song": {
+      "songs": 653,
+      "alike": {
+       "value": 0.607,
+       "low": 0.546,
+       "high": 0.662
+      }
+     },
+     "together": {
+      "much": {
+       "songs": 557,
+       "mine": 0.3759,
+       "theirs": 0.2945,
+       "times": 1.2764,
+       "low": 1.2106,
+       "high": 1.3432
+      },
+      "little": {
+       "songs": 554,
+       "mine": 0.363,
+       "theirs": 0.2678,
+       "times": 1.3554,
+       "low": 1.2784,
+       "high": 1.4365
+      }
+     },
+     "party": {
+      "songs": 1260,
+      "with_the_mood": 324,
+      "agrees": {
+       "value": 0.651,
+       "low": 0.618,
+       "high": 0.682
+      }
+     }
+    },
+    "danceability": {
+     "songs": 1703,
+     "same_song": {
+      "songs": 653,
+      "alike": {
+       "value": 0.729,
+       "low": 0.679,
+       "high": 0.769
+      }
+     },
+     "together": {
+      "much": {
+       "songs": 559,
+       "mine": 0.4491,
+       "theirs": 0.2897,
+       "times": 1.5502,
+       "low": 1.4391,
+       "high": 1.6635
+      },
+      "little": {
+       "songs": 552,
+       "mine": 0.4289,
+       "theirs": 0.268,
+       "times": 1.6001,
+       "low": 1.4942,
+       "high": 1.7103
+      }
+     },
+     "party": {
+      "songs": 1260,
+      "with_the_mood": 324,
+      "agrees": {
+       "value": 0.705,
+       "low": 0.674,
+       "high": 0.735
+      }
+     }
+    },
+    "guess of mood_happy": {
+     "songs": 1695,
+     "same_song": {
+      "songs": 653,
+      "alike": {
+       "value": 0.541,
+       "low": 0.478,
+       "high": 0.596
+      }
+     },
+     "together": {
+      "much": {
+       "songs": 556,
+       "mine": 0.3836,
+       "theirs": 0.3325,
+       "times": 1.1539,
+       "low": 1.1075,
+       "high": 1.2035
+      },
+      "little": {
+       "songs": 550,
+       "mine": 0.3472,
+       "theirs": 0.2926,
+       "times": 1.1867,
+       "low": 1.1185,
+       "high": 1.2513
+      }
+     },
+     "happy": {
+      "songs": 1255,
+      "with_the_mood": 163,
+      "agrees": {
+       "value": 0.731,
+       "low": 0.691,
+       "high": 0.771
+      }
+     }
+    }
+   }
+  },
   "next song": {
    "choices": 349808,
    "listeners": 1152,
