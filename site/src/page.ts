@@ -250,8 +250,11 @@ export class Page {
   /** Goes to a page of this site without loading it anew. A new step for the browser's Back. tapped: the link. To a song, its tile grows into the stage. */
   go(address: string, tapped?: Element): void {
     const what = tapped && asked(new URL(address, location.origin));
-    if (tapped && what && "song" in what && this.lib?.shop.rowOf.has(what.song)) grow(tapped, () => this.goNow(address));
-    else this.goNow(address);
+    // Not while the dock is open: the picture of the page would lie over YouTube's player.
+    if (tapped && what && "song" in what && !this.listening?.open && this.lib?.shop.rowOf.has(what.song)) {
+      this.player?.stop();
+      grow(tapped, () => this.goNow(address));
+    } else this.goNow(address);
   }
 
   private goNow(address: string): void {
