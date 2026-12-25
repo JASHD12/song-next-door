@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { openLibrary } from "../src/library.ts";
 import { type Mine, readMine, type Saved } from "../src/mine.ts";
 import type { Next } from "../src/rank.ts";
-import { filled, newDay, type Plan, planOf, songsOf, swapped, TEN, type Ten, tenOf } from "../src/today.ts";
+import { filled, newDay, type Plan, planOf, songsOf, swapped, TEN, type Ten, tenOf, whyToday } from "../src/today.ts";
 import type { NextFile, SongFile } from "../src/types.ts";
 import { reasonText } from "../src/words.ts";
 
@@ -98,6 +98,61 @@ describe("ten for today", () => {
   });
 });
 
+describe("from chosen singers, when there are too few likes", () => {
+  const place = (name: string) => lib.places.singers.indexOf(name);
+  const tasteOf = (names: string[], languages: string[] = []) => ({ singers: names.map(place), languages });
+  const from = (m: Mine, taste?: ReturnType<typeof tasteOf>, last?: Ten, day = TODAY) => {
+    const plan = planOf(lib, m, day, taste, last)!;
+    shop.next.clear();
+    for (const row of plan.seeds) shop.next.set(row, next.get(row) ?? []);
+    const gone = last ? [...last.songs.map(([id]) => id), ...last.gone] : [];
+    return { plan, ten: newDay(lib, day, filled(lib, plan, m, [], gone), last, plan.taste) };
+  };
+  it.each([[["Arijit Singh"]], [["Sid Sriram", "S. Janaki"]], [["Lata Mangeshkar", "Diljit Dosanjh", "A. R. Rahman", "Shreya Ghoshal", "Kishore Kumar"]]])("%s: ten songs with true reasons, and each singer has a part", (names) => {
+    const { plan, ten } = from(mine(some("hi", 2)), tasteOf(names));
+    expect(plan.seeds.length).toBeLessThanOrEqual(10);
+    expect(ten.from).toEqual({ singers: names, languages: [] });
+    const songs = songsOf(lib, ten);
+    expect(songs).toHaveLength(TEN);
+    const singersOf = (row: number) => shop.song(row).singers.map((k) => lib.places.singers[k]!);
+    for (const song of songs) {
+      expect(some("hi", 2)).not.toContain(song.row);
+      const says = whyToday(lib, song, ten.from);
+      const [, chosen] = /^You chose (.+)$/.exec(says) ?? [];
+      if (chosen) expect(names.includes(chosen) && singersOf(song.row).includes(chosen)).toBe(true);
+      // The song that brought it is one of theirs
+      if (song.because >= 0) expect(singersOf(song.because).some((name) => names.includes(name))).toBe(true);
+      if (song.reason === 0 && song.because >= 0) expect(next.get(song.because)!.some(([other, , why]) => other === song.row && why === 0)).toBe(true);
+      expect(says).not.toBe("");
+    }
+    for (const name of names) expect(songs.some(({ row }) => singersOf(row).includes(name))).toBe(true);
+    const mains = songs.map(({ row }) => shop.song(row).singers[0]);
+    for (const one of mains) expect(mains.filter((other) => other === one).length).toBeLessThanOrEqual(2);
+  });
+  it("the next days know the singers without being told again, and for a week no song comes twice", () => {
+    let ten = from(mine([]), tasteOf(["Arijit Singh", "Shreya Ghoshal"], ["hi"])).ten;
+    const seen = ten.songs.map(([id]) => id);
+    for (let day = 25; day < 31; day++) {
+      ten = from(mine([]), undefined, tenOf({ ten: JSON.parse(JSON.stringify(ten)) }), `2026-12-${day}`).ten;
+      expect(ten.from).toEqual({ singers: ["Arijit Singh", "Shreya Ghoshal"], languages: ["hi"] });
+      seen.push(...ten.songs.map(([id]) => id));
+    }
+    expect([seen.length, new Set(seen).size]).toEqual([70, 70]);
+  });
+  it("another one for a song that is not wanted", () => {
+    const { plan, ten } = from(mine([]), tasteOf(["Arijit Singh"]));
+    const have = songsOf(lib, ten).slice(1);
+    const all = filled(lib, plan, mine([]), have, ten.gone, [songsOf(lib, ten)[0]!.row]);
+    expect([all.length, all.slice(0, 9)]).toEqual([TEN, have]);
+    expect(all[9]!.row).not.toBe(songsOf(lib, ten)[0]!.row);
+  });
+  it("five likes are worth more, languages alone are not enough, and a singer whom we do not have is none", () => {
+    expect(planOf(lib, mine(some("hi", 5)), TODAY, tasteOf(["Arijit Singh"]))?.taste).toBeUndefined();
+    expect(planOf(lib, mine([]), TODAY, tasteOf([], ["hi"]))).toBeNull();
+    expect(planOf(lib, mine([]), TODAY, undefined, { day: TODAY, songs: [], gone: [], from: { singers: ["Nobody At All"], languages: ["hi"] } })).toBeNull();
+  });
+});
+
 describe("in the record", () => {
   const record = (ten: unknown, may = "yes") => tenOf(readMine(JSON.stringify({ may, ten })));
   it("comes back as it was, only after a yes", () => {
@@ -110,6 +165,8 @@ describe("in the record", () => {
     for (const broken of [undefined, null, 7, {}, { day: "today" }, { day: "<b>" }]) expect(record(broken)).toBeUndefined();
     expect(record({ day: TODAY, songs: [[1, 9, -4], "x", [0, 0, 0], [2]], gone: ["x", 5, -1] })).toEqual({ day: TODAY, songs: [[1, 0, 0], [2, 0, 0]], gone: [5] });
     expect(record({ day: TODAY, songs: Array(50).fill([1, 0, 0]), gone: Array(5000).fill(1) })).toMatchObject({ songs: { length: 10 }, gone: { length: 200 } });
+    expect(record({ day: TODAY, from: { singers: ["A", 7, "", "x".repeat(999)], languages: "hi" } })).toEqual({ day: TODAY, songs: [], gone: [], from: { singers: ["A"], languages: [] } });
+    expect(record({ day: TODAY, from: { singers: [] } })).toEqual({ day: TODAY, songs: [], gone: [] });
     expect(songsOf(lib, { day: TODAY, songs: [[1, 0, 0]], gone: [] })).toEqual([]);
   });
 });
