@@ -12,13 +12,13 @@ module.exports = async (kit) => {
   const names = (page, part) => page.locator(`${part} .name`).allTextContents();
   /** Everything that the page asks for from now on */
   const watch = (page) => { const asked = []; page.on("request", (r) => asked.push(`${r.method()} ${r.url()} ${r.postData() ?? ""}`)); return asked; };
-  /** What of it is more than a file of the page itself: the song data, and its icon, for which the browser may ask again at any time. Such a file is there, and nothing hangs on its address. */
+  /** What of it is more than a file of the page itself: the song data, the scripts and styles of its later parts, and its icon, for which the browser may ask again at any time. Such a file is there, and nothing hangs on its address. */
   const sent = (asked, base) => {
     const { folder } = kit.BOTH.find((site) => site.base === base);
     return asked.filter((line) => {
       const [, method, address, body] = /^(\S+) (\S+) ([^]*)$/.exec(line);
       const { origin, pathname } = new URL(address);
-      const own = address === base + pathname && origin === base && (pathname === "/icon.svg" || pathname === "/art.svg" || pathname.startsWith("/data/")) && existsSync(path.join(folder, pathname));
+      const own = address === base + pathname && origin === base && (pathname === "/icon.svg" || pathname === "/art.svg" || pathname.startsWith("/data/") || pathname.startsWith("/assets/")) && existsSync(path.join(folder, pathname));
       return !own || method !== "GET" || body !== "";
     });
   };

@@ -329,7 +329,9 @@ module.exports = async (kit) => {
     await waitFor(page, "Everything is deleted from this device.");
     await tap(box);
     await sleep(100);
-    assert.equal(await page.locator(".before").count(), 0);
+    // Only the way to the song finder stands there, which is there for everybody.
+    assert.equal(await page.locator(".before #found-before").count(), 0);
+    assert.deepEqual(await page.locator(".before .name").allInnerTexts(), ["Song finder"]);
     await box.fill("kesariya");
     await kit.results(page).first().waitFor(); // it still finds
   }, { sizes: [SIZES[0]] });
