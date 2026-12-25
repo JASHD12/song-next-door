@@ -262,6 +262,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* Laptops: the menu is a rail on the left, with the name on top of it */
 @media (min-width: 72rem) {
   :root { --pad: 1.5rem; --nav: 0px; --rail: 6rem; }
+  html { scroll-padding-top: 5rem; }
   h2 { font-size: 1.75rem; }
   .row { gap: 1rem; }
   .top { min-height: 4.5rem; }
@@ -579,8 +580,8 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 
 /* ==================== Lists, films and singers ==================== */
 /* Every list of songs, decades beside a list, songs that fit, singers and films next door */
-/* A list of songs */
-.board:not(.song) { padding: 1rem var(--pad); background: var(--yellow); color: var(--on-yellow); }
+/* The head of a page: the colour of what it is about (c0 to c5), or none, fades into the page */
+.board:not(.song) { padding: 1.25rem var(--pad) 1rem; background: linear-gradient(var(--wall, var(--soft)), var(--page)); }
 .board > h1:not(.sign) { font: 800 clamp(2rem, 11vw, 4.75rem)/.94 var(--poster); font-stretch: 75%; text-wrap: balance; }
 .board > p { margin-top: .35rem; }
 .lines li + li, :is(.found, .before) li + li { border-top: 1px solid var(--line); }
@@ -589,22 +590,66 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .lines li { border-bottom: 1px solid var(--line); }
   .lines li + li { border-top: 0; }
 }
+/* The songs of a language, a decade, a singer or a film: beside its tile the name, true facts, and what can be done with all of them */
+.songs > .board { position: relative; z-index: 1; display: grid; grid-template-columns: 8rem minmax(0, 1fr); align-items: center; gap: 1rem; color: var(--on-wall); }
+.songs .who { container-type: inline-size; --beside: 0px; }
+.songs h1 span { display: block; }
+.songs .kind { margin-bottom: .35rem; font-weight: 600; font-size: .95rem; }
+.songs .sign { font-size: clamp(1.5rem, calc(100cqi * var(--s) / 100), var(--most, 4rem)); }
+.songs .who p { margin-top: .5rem; font-size: .95rem; line-height: 1.35; text-wrap: balance; }
+.songs .who p + p { margin-top: .1rem; }
+.songs .lines li { border: 0; }
+.songs :is(.near, .play-all) { grid-column: 1 / -1; }
+.songs .play-all { padding: 0; background: none; }
+.songs .play-all p { color: inherit; }
+@media (max-width: 43.99rem) { .songs .play-all { min-height: 5.5rem; } }
+.songs > .board > .art { box-shadow: var(--shade); }
+/* A name on a tile is smaller than a letter. */
+.art.script b { font-size: 25cqi; line-height: 1.25; }
+.art.arch b { font-size: 44cqi; }
+/* The name stays in sight: this bar lies behind the head, and comes out when the head has gone up */
+.stay { position: sticky; top: 3.5rem; z-index: 1; display: flex; align-items: center; height: 2.5rem; margin-bottom: -2.5rem; padding-inline: var(--pad); background: color-mix(in srgb, var(--wall) 70%, var(--page)); color: var(--on-wall); font: 800 1.15rem/1 var(--poster); font-stretch: 88%; }
+.stay span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+html:has(.stay) { scroll-padding-top: 6.5rem; }
+.songs > .more { width: auto; margin: 1rem auto 0; padding: 0 2rem; min-height: 3rem; border: 1px solid var(--edge); border-radius: 999px; background: none; color: var(--ink); font: 600 1rem/1 system-ui, sans-serif; }
+@media (max-width: 71.99rem) { :root:has(.dock) .stay { display: none; } }
+@media (max-width: 19.99rem), (max-height: 31.25rem) {
+  .stay { display: none; }
+  .songs > .board { grid-template-columns: minmax(0, 1fr); }
+  .songs > .board > .art { max-width: 8rem; }
+}
+@media (min-width: 44rem) {
+  .songs > .board { grid-template-columns: 11rem minmax(0, 1fr); align-items: end; gap: 1.5rem; }
+}
 @media (min-width: 72rem) {
-  .lines { grid-template-columns: repeat(3, 1fr); }
+  .songs > .board { grid-template-columns: 14rem minmax(0, 1fr); padding-top: 2rem; --most: 6rem; }
+  .songs .who p { font-size: 1.05rem; }
+  .stay { top: 4.5rem; }
+  html:has(.stay) { scroll-padding-top: 7.25rem; }
+  /* A line for each song, with film, singer and year in columns */
+  .songs .lines { display: block; }
+  .songs .line > :last-child { flex: 1; }
+  .songs .line > :last-child > span { display: grid; grid-template-columns: 5fr 4fr 3fr 3rem; align-items: center; column-gap: 1.5rem; }
+  .songs .lines .facts { display: contents; }
+  .songs .facts > span { grid-row: 1 / span 2; padding: 0; color: var(--quiet); font-size: .95rem; line-height: 1.35; }
+  .songs .facts i { display: none; }
+  .songs .film { grid-column: 2; }
+  .songs .singer { grid-column: 3; }
+  .songs .year { grid-column: 4; }
+  .songs .facts > span:not([class]) { grid-area: 2 / 1; }
 }
 /* The row of the last likes on the start view */
-.board :focus-visible { outline-color: var(--on-yellow); }
 /* "Your songs": the two large houses. Their names do not grow beyond what fits on a wall of 17rem */
-.board .button { margin-top: .75rem; border-color: var(--on-yellow); background: var(--on-yellow); color: var(--yellow); }
+.board .button { margin-top: .75rem; }
 .board > p:empty { margin: 0; }
 .board > .told { font-weight: 700; }
 .sorting .line { flex: 1 1 18rem; width: auto; }
 .shared .line > span { min-width: 0; }
-/* From a list to the lists beside it. Five in a row on phones; six and more in two rows that are nearly even */
-.near ul { display: flex; flex-wrap: wrap; gap: var(--gap); padding-block: var(--gap); }
-.near li { flex: 1 1 auto; min-width: 3.75rem; }
-.near ul:has(li:nth-child(6)) > li { min-width: 4.6rem; }
-.near a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .5rem; background: var(--soft); font-weight: 600; text-align: center; text-decoration: none; }
+/* From a language to its decades, and from a decade to those beside it */
+.near ul { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.near a { display: flex; align-items: center; justify-content: center; gap: .3rem; height: 100%; min-height: 2.75rem; padding: .3rem .55rem; border: 1px solid var(--rim); border-radius: 999px; background: color-mix(in srgb, var(--page) 45%, transparent); font-weight: 600; text-align: center; text-decoration: none; }
+@media (max-width: 43.99rem) { .near ul { gap: .4rem; font-size: .9rem; } }
+@media (min-width: 44rem) { .near a { padding-inline: 1rem; } }
 .near .earlier svg { transform: scaleX(-1); }
 .near .later { flex-direction: row-reverse; }
 /* "Songs that fit this list". Its room is there before the songs are, and each line is equally high, whatever stands in it */
@@ -623,30 +668,27 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .fits { --high: 4.75rem; }
   .fits .room { max-width: 56rem; }
 }
-/* "Singers next door": eight houses, whose room is there before their names are. Those do not grow beyond what fits on a wall of 14rem */
-.nearby h2 { padding-block: 2rem .75rem; }
-.nearby .houses { grid-template: repeat(4, minmax(10.5rem, auto)) / 1fr 1fr; }
-.nearby li { min-width: 0; }
-.nearby .empty { padding: .65rem var(--pad); background: var(--soft); color: var(--quiet); }
-.nearby .house { --beside: max(2 * var(--pad), 100cqi - 14rem); grid-template: "sign sign" auto "why why" 1fr "many door" auto / minmax(0, 1fr) auto; gap: .4rem .5rem; padding-top: .65rem; line-height: 1.3; }
-.nearby .why { grid-area: why; display: -webkit-box; align-self: start; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .88rem; }
-.nearby .many { grid-area: many; align-self: end; padding-bottom: .6rem; font-size: .88rem; }
-.nearby .door { width: 1.75rem; margin: 0; }
-@media (min-width: 44rem) {
-  .nearby .houses { grid-template: repeat(2, minmax(10.5rem, auto)) / repeat(4, 1fr); }
-}
-@media (min-width: 72rem) {
-  .nearby .houses { grid-template-rows: repeat(2, minmax(12rem, auto)); }
-  .nearby :is(.why, .many) { font-size: .95rem; }
-  .nearby .door { width: 2.25rem; }
-}
+/* "Singers next door": a shelf of eight, whose room is there before their names are */
+.row.kin { --tile: min(19rem, 82vw); }
+.kin li { display: grid; min-height: 9.75rem; border-radius: var(--R); background: var(--card); }
+.kin .empty { padding: 1rem; color: var(--quiet); }
+.kin a { display: flex; align-items: center; gap: .9rem; padding: .9rem; border-radius: inherit; text-decoration: none; line-height: 1.3; }
+.kin .art { width: 5.5rem; }
+.kin a > :last-child { flex: 1; min-width: 0; }
+.kin .name { display: block; font: 800 1.25rem/1.05 var(--poster); font-stretch: 88%; }
+.kin .why { margin-top: .35rem; }
+.kin .many { display: block; margin-top: .25rem; color: var(--quiet); font-size: .9rem; }
+@media (hover: hover) { .kin a:hover { background: var(--soft); } }
 .liking .line { flex: 1; min-width: 0; padding-inline-end: .5rem; }
 .liking .line > :last-child { min-width: 0; }
 /* There may be a thousand of them: the browser works out only those in sight */
 .bring .lines li { content-visibility: auto; contain-intrinsic-height: auto 3.5rem; }
 @media (max-width: 19.99rem) {
-  .houses, .nearby .houses, .panel ul { grid-template: none / minmax(0, 1fr); }
+  .houses, .panel ul { grid-template: none / minmax(0, 1fr); }
   .fits .why { display: block; }
+  .songs .place { display: none; }
+  .kin a { flex-direction: column; align-items: start; }
+  .kin a > :last-child { flex: none; }
 }
 
 /* ==================== Own pages and mixes ==================== */

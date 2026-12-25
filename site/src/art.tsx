@@ -29,9 +29,9 @@ interface Props {
   /** The year of the song or decade, 0 for none */
   year?: number | string;
   /** The number of the song */
-  id?: number;
-  /** Another form: "round" for singers, "arch" for decades. Without one it is a square */
-  form?: "round" | "arch" | "";
+  id?: number | undefined;
+  /** Another form: "round" for singers, "arch" for decades, "script" for a square with a name. Without one it is a square */
+  form?: "round" | "arch" | "script" | "";
   /** What stands in the calm corner */
   children?: ComponentChildren;
 }

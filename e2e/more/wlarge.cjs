@@ -62,7 +62,7 @@ module.exports = async (kit) => {
 
   await test(57, "with letters twice as large everything on a phone can be reached, and every name of a song read", async ({ page, base, tap }) => {
     await letters(page, 200);
-    for (const address of ["/", "/?my=songs", "/?my=likes", "/?my=lately", "/?my=list-7", "/?my=mix-1", "/?my=taste", "/?my=bring", "/?my=numbers", "/?singer=Arijit%20Singh", "/song/tum-hi-ho-1073359419"]) {
+    for (const address of ["/", "/?my=songs", "/?my=likes", "/?my=lately", "/?my=list-7", "/?my=mix-1", "/?my=taste", "/?my=bring", "/?my=numbers", "/?singer=Arijit%20Singh", "/?best=hi-1990", "/song/tum-hi-ho-1073359419"]) {
       await visit(page, base, visitor(), address);
       if (address.includes("mix")) await page.locator(".mix .lines").waitFor();
       if (address.includes("list")) await page.locator(".fits li").first().waitFor();
