@@ -97,6 +97,8 @@ Build a free website for people who like Indian songs, and the international one
 **Decided by the owner on 25 December 2026**
 1. The site goes online on Cloudflare's free plan at `https://listen.song-nextdoor.workers.dev`. No domain for now, so search engines stay out. The project at Cloudflare is called `listen`, so that the address does not say the name twice; the database is still called `song-next-door`.
 2. It stays free: no payments. No login, no visitor analytics or error reports by other companies, and no second host or database (Vercel, Supabase, Clerk, Stripe, Resend, Pinecone, PostHog and Sentry were looked at and left out).
+3. The website is for the whole world. The phone app comes out for Android only, and in India only. No iPhone app in Apple's store for now, because Apple's account costs $99 a year. Its code stays, and iPhone users have the website.
+4. No login, also not for the listener's own settings: they stay on the phone, and "Save a copy" takes them to a new one.
 
 **Not confirmed by the owner yet:** how points 1 and 2 fit together. That day the owner approved "no own player" in the plan for ML, and YouTube's player on the page in the plan for full songs. We read "own player" as one that streams songs itself. Then both hold.
 
