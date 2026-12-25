@@ -14,7 +14,7 @@ Google's own rules are at the end, each with its address and the day we read it.
 | 2 | **The switch on our website** (`/app.json`). Google forbids features "that are designed to be activated remotely" if they are not documented [3]. | Switching clips **off** is fine at any time. Clips come **on** only in a new version, whose texts and answers name them (part 7). Clips are a part of the build (`clips` in `app/app.config.ts`), so version 1 cannot show them, whatever the website says. |
 | 3 | **The test group.** Without 12 people who stay in the test for 14 days in a row, there is no launch [4]. | Ask 15 to 20 people. See `release.md`. |
 | 4 | **The age.** India's privacy law calls everybody under 18 a child. No rule of Google's says which age fits an app like ours. | We take the careful answer, "18 and over". The owner decides, best with the lawyer. |
-| 5 | **Rough words.** 754 of our 12,634 songs carry Apple's mark "Explicit", and some titles speak of drink. The app shows only names, no words of songs. | Say so in the rating form (part 5). Never pick such a song for a picture. |
+| 5 | **Rough words.** 1,150 of our 14,634 songs carry Apple's mark "Explicit", and some titles speak of drink. The app shows only names, no words of songs. | Say so in the rating form (part 5). Never pick such a song for a picture. |
 | 6 | **The name.** Nobody has searched for "Song Next Door" in the store or in the trademark register. | Owner: search both before the first upload (`docs/OWNER.md`, section 3). A spare name is "Song After This". |
 | 7 | **Names of singers.** Google writes: "Don't use a celebrity's name … without permission" [5]. In the texts below there is none. In real pictures of the app, names of singers can be seen. | We think that this is fine, because the app is about their songs. It is our reading. `pictures.md` has pictures with few names, in case Google objects. |
 | 8 | **The questions of the rating form** can only be seen with an account. | Part 5 has the facts for every subject. The owner chooses the answer that fits the wording. |
@@ -52,7 +52,7 @@ Song Next Door
 
 <!-- at most 80 characters -->
 ```
-Pick an Indian song you love. Get five to play next, each with its reason.
+Pick a song you love, Indian or not. Get five more, each with its reason.
 ```
 
 ### Full description
@@ -63,7 +63,7 @@ Limit: 4,000 characters. Use it exactly like this for version 1, which has no cl
 ```
 Pick a song you love. Get the next one.
 
-Song Next Door is for people who like Indian songs. Choose a song, and the app shows five to play next. Each comes with its reason: often played with your song, from the same film, by the same singer, or popular in the same language.
+Song Next Door is for people who like Indian songs, and international ones too. Choose a song, and the app shows five to play next. Each comes with its reason: often played with your song, from the same film, by the same singer, or popular in the same language.
 
 What you can do
 • Find a song by its title, film or singer. Type it your way, in English or Hindi letters. Small spelling mistakes do not matter.
@@ -81,13 +81,13 @@ What you can do
 • Use the app without a connection. Search and your library work as always, and the next songs then go by film, singer and language.
 
 How it picks
-The app learned from real listening: 6.6 million plays by 2,382 people who share their listening in public. When many of them play two songs close together, the app puts these songs next door to each other. For songs with few plays, it goes by film, singers and language. One of the five is a well-known song in the same language, drawn by chance.
+The app learned from real listening: 6.6 million plays of Indian songs and 15.9 million of international ones, by 2,382 people who share their listening in public. When many of them play two songs close together, the app puts these songs next door to each other. For songs with few plays, it goes by film, singers and language. One of the five is a well-known song in the same language, drawn by chance.
 
 Where the full song plays
 Not in this app. "Open the full song" takes you to the music app that you choose, or to its website. That app decides which songs play there, and it may ask for an account or a plan of its own.
 
 Languages
-Hindi, Tamil, Punjabi, Telugu, Malayalam, Urdu, Bengali, Kannada, Haryanvi, Marathi and English. Hindi, Punjabi and Tamil are strong. The others have fewer listeners behind them, so their picks are weaker.
+Hindi, Tamil, Punjabi, Telugu, Malayalam, Urdu, Bengali, Kannada, Haryanvi, Marathi and English. And international songs. Hindi, Punjabi and Tamil are strong. The others have fewer listeners behind them, so their picks are weaker.
 
 Private
 • No account, no adverts, no tracking.
@@ -114,7 +114,7 @@ Song Next Door is an independent project. It is not connected with any music ser
 | Likes, playlists, history, save and restore | Sections 5 and 7.1, tests 19 to 23 |
 | Share a song or a playlist as a link | `app/src/share.ts`, `app/src/share-list.tsx`. The list travels in the link itself, not over our server. **Only once the website is online** |
 | Works without a connection | Section 6.4, tests 11 and 16 |
-| 6.6 million plays, 2,382 people | `docs/results.json`: `plays` 6,617,510 and `listeners` 2,382 |
+| 6.6 and 15.9 million plays, 2,382 people | `docs/results.json`: `plays` 6,617,510 and `listeners` 2,382 in `data`, `plays` 15,856,671 in `international` |
 | How it picks, strong and weaker languages | The website's About page, `site/about.html` |
 | Opens another app or its website | Section 7.6, test 34 |
 | No account, no adverts, no tracking | Section 2, rule 6. `app/src/rules.test.ts` fails if a new package or permission comes in |
@@ -167,14 +167,14 @@ Monitor and improve > Policy and programs > **App content** [9]. All of them mus
 
 App content > **Content rating** > Start [14]. It asks for an email address: use the project's mailbox. Then for a category: it is not a game and not a social or messaging app, so take the one for all other apps. An office that works for many countries (IARC) gives the rating at once. For India it is its general rating.
 
-**The facts for every subject.** Counted on 24 December 2026 in `site/public/data/17e7869f99/songs.json`, 12,634 songs. The app shows names of songs, films and singers. It shows no words of songs, no videos and no photos.
+**The facts for every subject.** Counted on 24 December 2026 in `site/public/data/30afcf84fc/songs.json`, 14,634 songs. The app shows names of songs, films and singers. It shows no words of songs, no videos and no photos.
 
 | Subject | Fact | Answer that fits |
 |---|---|---|
-| Bad language | The word "Explicit" stands beside 754 songs (6.0%). About 40 titles have a rough word in them. | Yes, but rare and mild: only in titles |
-| Alcohol, tobacco, drugs | About 83 titles (0.7%) name a drink, smoking or a drug, such as "3 Peg". | Yes, named only. Nothing is shown, sold or praised |
-| Sex | About 45 titles (0.4%) are suggestive. No pictures. | Suggestive words only, rare |
-| Violence, weapons | About 35 titles (0.3%) name a weapon or a fight. One is called "Bin Laden". | Named only, rare |
+| Bad language | The word "Explicit" stands beside 1,150 songs (7.9%). About 50 titles have a rough word in them. | Yes, but rare and mild: only in titles |
+| Alcohol, tobacco, drugs | About 95 titles (0.6%) name a drink, smoking or a drug, such as "3 Peg". | Yes, named only. Nothing is shown, sold or praised |
+| Sex | About 55 titles (0.4%) are suggestive. No pictures. | Suggestive words only, rare |
+| Violence, weapons | About 50 titles (0.3%) name a weapon, a fight or a killing, such as "Kill Bill". One is called "Bin Laden". | Named only, rare |
 | Fear | None. | No |
 | Gambling, also with play money | None. | No |
 | Do users meet, chat or share content with each other? | No. Sharing opens the phone's own share window. | No |
@@ -184,7 +184,7 @@ App content > **Content rating** > Start [14]. It asks for an email address: use
 | Is there content that is not in the package, but loaded later? | Yes: newer song lists and chart songs, again names only. With clips on, also clips and covers. | Yes |
 | Is it news or education? | No. | No |
 
-We could not see the exact questions. The counts come from a search for words in the first 12,000 titles, and from reading the 634 titles that came later. They have a few wrong hits, so say "about". Be honest rather than hopeful: a wrong answer can remove the app, a higher rating cannot. **Do the form again** if clips are switched on or artist songs come.
+We could not see the exact questions. The counts come from a search for words in the first 12,000 titles, from reading the 634 titles that came later, and from a search in the 2,000 international titles. They have a few wrong hits, so say "about". Be honest rather than hopeful: a wrong answer can remove the app, a higher rating cannot. **Do the form again** if clips are switched on or artist songs come.
 
 ---
 

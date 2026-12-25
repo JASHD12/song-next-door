@@ -18,7 +18,7 @@ export function AboutPage() {
         parts={[
           { title: "", text: [`${ABOUT.what} ${switches.clips ? ABOUT.clip : ABOUT.noClip}`, ABOUT.free] },
           { title: ABOUT.songs, text: [ABOUT.known, ...(site ? [ABOUT.chart] : []), ...(player.on ? [ABOUT.artists] : [])] },
-          { title: ABOUT.picks, text: [ABOUT.learned, [ABOUT.clues, ABOUT.visit, ABOUT.chance, ABOUT.offline], ABOUT.tested, ABOUT.weaker] },
+          { title: ABOUT.picks, text: [ABOUT.learned, [ABOUT.clues, ABOUT.visit, ABOUT.sides, ABOUT.chance, ABOUT.offline], ABOUT.tested, ABOUT.weaker] },
           { title: ABOUT.thanks, text: [[ABOUT.data, ...(switches.clips ? [ABOUT.apple] : []), ABOUT.letters, ABOUT.code]] },
         ]}
       />

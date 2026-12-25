@@ -45,7 +45,7 @@ Rules, prices, laws and measurements have their own file: [WHOLE-SONGS.md](WHOLE
 | Code: 100,000 calls a day on the free plan | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) |
 | Database: 100,000 rows written and 5 million read a day on the free plan | [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) |
 | Limits per address and per page load | [Rate limit setting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) |
-| Files: 20,000 for each version on the free plan. The site has about 12,300 | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) |
+| Files: 20,000 for each version on the free plan. The site has 15,317, one for each song and two lists of data; that leaves room for about 4,600 more songs | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) |
 | Cloudflare builds from GitHub: 3,000 minutes a month on the free plan | [Limits of builds](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) |
 
 ## GitHub Pages, for the test copy

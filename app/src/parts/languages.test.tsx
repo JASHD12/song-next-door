@@ -14,11 +14,11 @@ function settings(first: Partial<Record<Setting, string>> = {}) {
   return { setting: (name: Setting) => all[name], set: async (name: Setting, value: string | null) => { if (value === null) delete all[name]; else all[name] = value; } };
 }
 
-it("the names in their own letters are the website's, and every language but English has one", () => {
+it("the names in their own letters are the website's, and every language but English has one. International songs have none", () => {
   const site = readFileSync(path.join(__dirname, "../../../site/src/start.tsx"), "utf8");
   const own = /const OWN[^{]*\{(.*?)\};/s.exec(site)?.[1] ?? "";
   expect(Object.fromEntries([...own.matchAll(/(\w+): "([^"]+)"/g)].map(([, code, name]) => [code, name]))).toEqual(OWN_NAMES);
-  expect(LANGUAGES.map(([code]) => code).filter((code) => !OWN_NAMES[code])).toEqual(["en"]);
+  expect(LANGUAGES.map(([code]) => code).filter((code) => !OWN_NAMES[code])).toEqual(["en", "wo"]);
 });
 
 it("keeps the choice in the order of choosing, and drops what is no language of ours", async () => {
