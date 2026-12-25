@@ -38,13 +38,13 @@ No login, no adverts, no payment.
 
 Every rule in section 2 of `HANDOVER.md` holds here too. This is what they mean in an app:
 
-1. **Apple's clip, cover and badge exist only on the song page.** Never in Home, Search, Library, a playlist, the queue, the mini-player, the lock screen, a notification, a shared picture or a store screenshot. Lists show a coloured tile of our own.
+1. **Apple's clip, cover and badge exist only on the song page.** Never in Home, Search, "Your songs", a playlist, the queue, the mini-player, the lock screen, a notification, a shared picture or a store screenshot. Lists show a coloured tile of our own.
 2. **A clip plays only after a tap on it,** one at a time. When it ends, nothing starts. It stops when its page or the app leaves the screen.
 3. **Never save anything of Apple's:** no `downloadFirst`, no `preload`, no database, and `cachePolicy="none"` for covers. Nothing that a server answers stays in the phone's own cache (section 4.4).
-4. **Beside Apple's things, no other service is named.** The button says "Open the full song", without a name or a logo.
+4. **Beside Apple's things, no other service is named.** The button says "Open in app", without a name or a logo.
 5. **No full song without written proof.** Every artist song carries the number of a signed permission. No proof, no song. This includes songs "for testing": use sounds that we made ourselves.
 6. **Nothing is sent about a listener without a clear yes.** No library for adverts, statistics or crash reports.
-7. **No look or word of Spotify's:** no green on black, no round wave icon, no name with "-potify", and none of its names such as Blend, Jam, Wrapped or Canvas. Our look is a street of painted houses (section 7.7).
+7. **No look or word of Spotify's:** no green on black, no round wave icon, no name with "-potify", and none of its names such as Blend, Jam, Wrapped or Canvas. Our look is a street of doors in our own colours and patterns (section 7.7).
 8. **No hidden switches.** What the site can switch off from afar (section 7.4) is written into the notes for both stores.
 9. **A public repo holds no songs, no permissions, no contracts and no signing keys.**
 
@@ -104,6 +104,7 @@ app/
   store/               for the owner: release.md first, then android.md, ios.md, pictures.md, review-notes.md
   tools/data.mjs       writes src/data.ts and src/selfcheck/examples.json
   tools/look.mjs       after an export: is the test code left out of a normal build?
+  tools/patterns.mjs   draws the patterns of the tiles from the website's art.svg (section 7.7)
   tools/look/          pictures of any page in a browser (section 4.7)
   tools/release-check.mjs   looks into a finished build (test 49)
   tools/               also fonts.py, licences.mjs, pictures.cjs
@@ -123,7 +124,7 @@ app/
     find/  mixes/      decades, chart, next door, ideas for a playlist; mixes
     apple/             clip, cover, badge, other apps, /app.json, the question and the sending of taps
     player/            section 8
-    parts/             row, card, tile, painted title (sign.tsx), buttons, menu, panels, colours
+    parts/             row, card, tile, painted title (sign.tsx), head of a list (board.tsx), shelf (street.tsx), buttons, menu, panels, colours
     selfcheck/         only in test builds
     test/  whole/      stand-ins for tests; whole stories on a pretend phone
 ```
@@ -373,10 +374,10 @@ All of it is worked out on the phone by the website's files, and nothing is sent
 | **Welcome**, first start | 1. Languages, several or "Skip". 2. "Where do you listen to full songs?": YouTube, Spotify, YouTube Music, Amazon Music, JioSaavn, Apple Music, "Ask me each time". 3. The question of section 7.5. Question 2 is missing without `ONE_TAP`, question 3 without a site. It comes again until the last one is answered or passed over. A link that opened the app shows its song first, and Welcome comes at the next start |
 | **Home** | From top to bottom: name and search box. Notices, if there are any: trouble with the library, "Please update the app". "Next after *title*", five songs with their reasons, or without a visit the six `EXAMPLES` under "Try one of these". "Mixes for you". "Full songs by artists" (if there are any). For each chosen language "Best known in *language*", 12 songs and "All". "Go back in time". "Lately on Apple's India chart", only songs that our list did not have. Whoever chose no language gets the first three of `LANGUAGES` |
 | **Search** | Search box. Five songs from `find` on every pause in typing (80 ms), up to three films and three singers or composers whose name, or a word of it, begins with the typed text, and artist songs. Chart songs that come late stand below as "More songs". The sentence of `nothingFound` appears only if all of these are empty. Before typing: the last five finds (kept only while the app runs), `LANGUAGES`, decades, the chart |
-| **Library** | "Liked songs", the playlists, "History", and a wall that leads to "Your songs in numbers". A wheel at the top leads to Settings |
+| **Your songs**, in the code `library` | "Liked songs", "History", a wall that leads to "Your songs in numbers", and the playlists. A wheel at the top leads to Settings |
 | **Playlist, Liked songs** | Search inside from ten songs on. "Edit" in a playlist: move, take out, rename, delete, with "Undo". Share. Below a playlist, ideas for more songs |
-| **Song page** | On a wall of the song's colour: painted title, film, singers, year, language, "Explicit". Cover, "Hear a clip", badge with "provided courtesy of iTunes". "Open the full song", Like, "Add to playlist", Share. Film and singers lead to their lists where `moreOf` has an address for them, the language always. Below: five cards and "Five more" |
-| A card | On a wall of its own colour: painted title, `nextFacts`, the reason, cover, clip and badge as above, Like, Skip, "Open the full song". A tap on its front goes to that song |
+| **Song page** | On a wall of the song's colour: painted title, film, singers, year, language, "Explicit". Cover, "Hear a clip", badge with "provided courtesy of iTunes". "Open in app", Like, "Add to playlist", Share. Film and singers lead to their lists where `moreOf` has an address for them, the language always. Below: five cards and "Five more" |
+| A card | On a wall of its own colour: painted title, `nextFacts`, the reason, cover, clip and badge as above, Like, Skip, "Open in app". A tap on its front goes to that song |
 | **List** | The songs of a film, singer, language, decade or the chart. A language has a row of its decades. Below it, singers or films next door |
 | **Mix** | Its 30 songs with their reasons, and "Keep as a playlist". The page stays as it was opened |
 | **Your songs in numbers** | Songs, singers, films, languages, decades, and Share |
@@ -386,10 +387,10 @@ All of it is worked out on the phone by the website's files, and nothing is sent
 | **Settings** | Languages, usual app, the question with today's answer, "Save data" (only with the player), "Save my library", "Restore", "Clear history", About, Privacy policy, Licences, Contact, version and build. All of these pages are in the app itself |
 
 - Every row in a list has: tile, title, `shortFacts`, and a menu with Like, "Add to playlist" and Share, for an artist song also "Play next" and "Add to queue". A tap opens the song page. For an artist song in a list, a tap plays it.
-- **Tile:** the first letter of the title on the colour of its wall. It stands where other apps show a cover.
+- **Tile:** the first letter of the title and the pattern of its decade, on the colour of its wall (section 7.7). It stands where other apps show a cover, and on a song page without clips too.
 - **Walls:** one `Paint` for the whole run of the app. Songs from one film share a colour, two different songs on a page never do, and a song keeps its colour when it is opened. Artist songs take the sum of the letters of their id, modulo 6.
 - **Home's five cards** come from `deal`, but they carry no Like or Skip and do not go into `shown`. They are dealt again only when the newest song of the visit has changed.
-- **A song that has left our list** is in the library, but has no row, and most of the website's functions need one. Its page is made from the table `songs`: title, film, singers, Like, "Add to playlist", "Open the full song", and the line "This song is no longer in our list." No cards, no clip, no Share, and it goes neither into the visit nor into the history.
+- **A song that has left our list** is in the library, but has no row, and most of the website's functions need one. Its page is made from the table `songs`: title, film, singers, Like, "Add to playlist", "Open in app", and the line "This song is no longer in our list." No cards, no clip, no Share, and it goes neither into the visit nor into the history.
 - If the site has no address yet (`SITE` is empty): no Share button, no chart songs, stand-in lists only. Everything else works.
 
 ### 7.2 What happens when
@@ -401,9 +402,9 @@ All of it is worked out on the phone by the website's files, and nothing is sent
 | taps Skip on a card | the card says "Skipped" and the words of `answer`. Its text and wall fade, its badge does not | skips | `skip` |
 | taps "Five more" | five new cards | no change | nothing |
 | starts a clip on a card | the button says "Stop" | no change | `clip` |
-| taps the badge or "Open the full song" of a card | the other app opens | no change | `open` |
+| taps the badge or "Open in app" of a card | the other app opens | no change | `open` |
 | taps Like at the top of the song page or in a list | the heart is filled; a second tap empties it | liked songs only | nothing |
-| taps clip, badge or "Open the full song" at the top of the song page | as on a card | no change | nothing |
+| taps clip, badge or "Open in app" at the top of the song page | as on a card | no change | nothing |
 
 A vote on a card cannot be taken back, as on the website. The song itself can be taken out of the liked songs. Votes come only from cards on a song page, never from Home or a list.
 
@@ -425,7 +426,7 @@ A vote on a card cannot be taken back, as on the website. The song itself can be
 
 - `clips` comes from `APP_CLIPS` in `site/src/settings.ts`, which the owner sets to `android`, `ios` or `android,ios`. For tests on your own computer, `VITE_APP_CLIPS` takes its place while building. A build without clips writes `false` for both. So the owner's switch for the website (`VITE_CLIPS=off`, or `npm run deploy-without-clips`) takes the clips off the app too, within an hour.
 - The app asks at every start, and again when the last answer is more than an hour old and a song page opens, the app comes back to one, or the hour ends on an open one. **Without an answer it is "off".** Clips, covers and badges appear only while a yes is less than an hour old. The answer is never stored: without a connection, no clip could play anyway.
-- With clips off, the app makes no call to Apple. "Open the full song" may then name its services, Apple Music included.
+- With clips off, the app makes no call to Apple. "Open in app" may then name its services, Apple Music included.
 - `oldest` comes from `APP_OLDEST` (Android, iPhone). A build with a lower `versionCode` or `buildNumber` shows "Please update the app" at the top of Home. Nothing else stops working.
 - Tests use a pretend answer. Test 33 needs the real file.
 
@@ -441,27 +442,39 @@ Apple wants a clear yes, even for data that names nobody. Both buttons look the 
 - With a yes, the app also asks for Apple's charts of the chosen languages (6.5). The server stores nothing of that.
 - The report then counts votes from the website and the app together.
 
-### 7.6 "Open the full song"
-- The website calls this button "Full song". Here it needs the longer name, because artist songs play in full in the app itself.
+### 7.6 "Open in app"
+- The same words as on the website. They fit here too: the songs of artists play in full in this app, and this button leads to another one.
 - With a usual app chosen, one tap opens it at the search for title and main singer, with the addresses of section 7.6 of `HANDOVER.md`. For Apple Music, it is the link of the badge, or the search of section 7.5 of `HANDOVER.md` if there is no badge.
 - With "Ask me each time", it opens a panel that covers the whole screen, with the names in plain text, no cover, no clip and no badge. As on the website, it does not name Apple Music while clips are on, because the badge is on the page below. The panel can also remember the choice.
 - **Why one tap is allowed:** the listener chose the service, not we, and beside Apple's clip no service is named. This is our reading of Apple's rules, and the owner asks Apple about it. If Apple says no, or has not answered before the launch, set `ONE_TAP = false` in `src/settings.ts`: then the button always opens the panel.
 - Open links with `Linking.openURL`. The phone picks the app or the browser. Do not ask which apps are installed.
 
 ### 7.7 Look and access
-The look that the website had before its new design of 25 December 2026, a street of painted houses. The app keeps it until it gets the new look too (approved by the owner, a later step). Its colours and the room for titles are in `app/src/test/look-before.css`, and two tests compare the app with them. When the app gets the new look, delete that file and compare with `site/src/style.css` and `site/src/song.tsx` again.
+The look of the website since 25 December 2026 (`HANDOVER.md`, section 7.7). The colours stand in `app/src/parts/theme.ts`, and `theme.test.ts` compares every one with `site/src/style.css`; `sign.test.tsx` compares the room for titles with `site/src/song.tsx`. So whoever changes the website's colours has to change the app's too.
 
 | | Light | Dark |
 |---|---|---|
-| Page, text, quiet text | `#ffffff`, `#14204a`, `#4a5270` | `#0f1836`, `#fff6e6`, `#f0dcc0` |
-| Lines, cards, soft areas | `#d9ddea`, `#ffffff`, `#eceff6` | `#34406a`, `#17224a`, `#1c2850` |
-| Yellow, text on it | `#ffc31f`, `#14204a` | the same |
-| Walls 0 to 5 | `#ffb3c6` `#ff9b55` `#bddb82` `#6bb8ea` `#5ecaa8` `#cbb0f2` | `#82305a` `#6e2d0d` `#335f1e` `#1a5488` `#0b454a` `#43308c` |
-| Foot of each wall, for its buttons | `#ff8fab` `#f5813a` `#a3c95f` `#4ba3dd` `#3fb591` `#b491e8` | `#9b3f6d` `#8a3d17` `#44762b` `#2768a1` `#155a60` `#5641a6` |
+| Page, text, quiet text | `#fbf8f3`, `#1c1436`, `#594f78` | `#100d1f`, `#fff6e6`, `#bcb3d8` |
+| Cards, soft areas | `#ffffff`, `#eee8f6` | `#1b1732`, `#29224a` |
+| Lines, edge of what can be tapped | `#ddd4ea`, `#7d7199` | `#362e5c`, `#8075ab` |
+| Yellow, text on it | `#ffc31f`, `#1a1230` | `#ffc31f`, `#1a1230` |
+| `lamp`: the current place, a heart | `#1c1436` | `#ffc31f` |
+| Text on a wall | `#1c1436` | `#fff6e6` |
+| Walls 0 to 5 | `#ffb3c6` `#ff9b55` `#bddb82` `#6bb8ea` `#5ecaa8` `#cbb0f2` | `#842a56` `#843a11` `#33601f` `#1a5490` `#0c5759` `#4c35a3` |
+| `deep`: where a wall fades to | `#ffd3de` `#ffd0a8` `#dcefb8` `#b5def8` `#b0ead6` `#e4d5fb` | `#35122e` `#3a180e` `#142c19` `#0f224c` `#0a2935` `#201851` |
+| `foot`: buttons on it | `#ff8fab` `#f5813a` `#a3c95f` `#4ba3dd` `#3fb591` `#b491e8` | `#9e3d6c` `#9b4c1d` `#44772c` `#2766a4` `#17696a` `#5e45b6` |
+| `glow`: large signs, bars | `#d6336c` `#c94f0a` `#4e8a12` `#1467b8` `#0d7f6d` `#6a3fd0` | `#ff6fa5` `#ff9142` `#a6e05a` `#5fb4ff` `#3fdcc0` `#a78bff` |
+| `rim`: lines around it | `#f0799a` `#e58344` `#8db546` `#4a9bd4` `#3aab8a` `#a37fdf` | `#b8487d` `#bd6330` `#5c9a3a` `#3b82c4` `#2a8f8b` `#7c62d6` |
+| `tint`: words in its colour on the page | `#8c1c47` `#853407` `#365f0c` `#0f4b86` `#0a5a4e` `#4c2a9e` | `#ffc6da` `#ffd2af` `#d6f2b0` `#c3e3ff` `#b4f2e4` `#dacfff` |
 
-- Text on a wall: `#14204a` in light, `#fff6e6` in dark.
-- **Yellow is only for the app's own voice:** the head of Home and of a list, "Five more", the chosen tab, and in the dark the clip buttons.
-- **Painted titles** with `Sign`: `room` 0.17 for the song on screen, 0.28 for the first card, 0.21 for the others, as the website had them before. Everything else in the phone's own font. Tamil, Telugu and other scripts fall back to it by themselves.
+- **Walls fade.** A card and a tile go from `wall` to `deep`, a head of a page from `wall` to the page. React Native draws them with `backgroundImage`; a plain `backgroundColor` lies below, in case a phone does not. The page of a song has light behind its picture. Corners: 8 for buttons, tiles and covers, 16 for cards. Between two things 8, from the edge of the screen 16.
+- **Yellow is only for the app's own voice:** the main button of a page, "Five more", the clip of the song on screen and of the first card, "Play", and in the dark the current place.
+- **Artwork of our own:** a tile has the first letter of the title and the pattern of its decade, the same as on the website. The app has no way to draw the website's `art.svg` without another package, so `node app/tools/patterns.mjs` makes small pictures of it in `assets/patterns/` (0.4 MB) and `parts/patterns.ts`. `sign.test.tsx` fails if the drawings or the colours have changed since. Decades and mixes are doors with the same patterns.
+- **Painted titles** with `Sign`: `room` 0.38 for the song on screen, 0.28 for the first card, 0.26 for the others, as on the website. Page titles and headings are in the same font, everything else in the phone's own. Tamil, Telugu and other scripts fall back to it by themselves.
+- **The reason** is a sign on the upper edge of its card, and a line joins it to the card before.
+- **A list** has no lines between its songs. Its head has a picture, the name and the buttons (`parts/board.tsx`). An empty page has five doors, one sentence and one yellow button.
+- **The bar at the bottom** has the signs of the website: door, lens, heart. The current place has a line over it too, so it does not depend on its colour.
+- **Light or dark** follows the phone. The website is dark unless the visitor chooses "Light".
 - Cards 2 to 5 look alike in every way, because the report compares how people like them. Nothing moves by itself.
 - Everything that can be tapped is at least 48 by 48 and has a label for the screen reader. Text grows with the phone's setting, up to twice the size (titles of pages up to 1.3 times), and nothing is cut off at a width of 360. Painted titles do not grow: they already fill their wall. A quick second tap on the same button does not count.
 - Android's Back closes a panel first, then goes one page back, then leaves the app.
@@ -658,6 +671,15 @@ The folder, the icons, the scripts and the checks are made. What still counts:
 
 **Goals on a cheap phone** (my choice, not measured): the first screen within 2 seconds, the songs open within 5, results within 100 ms after a pause in typing. If opening takes longer, prepare the search index in advance while the app is built, and load it ready-made. The website's files stay unchanged, and the examples of `check/` prove the new way too. Do this only if the numbers demand it.
 
+**What the website has and the app does not** (25 December 2026). None of it is decided for the app; ask the owner first.
+
+- The five new features of section 7.14 of `HANDOVER.md`: the song finder, "Ten for today", "Mix songs", "From song to song", and taking the songs along to another device. The app has "Save my library" as a file.
+- The assistant that answers in words, once the website has it.
+- "Start with singers you like". The app asks for languages only.
+- Mixes as a place of its own in the bar at the bottom. In the app they stand on Home.
+- Song covers on the start page. The app may not show them there (section 2, rule 1).
+- A tap on the reason that explains it, the choice "Light", the parts that say how the site works, and bringing songs from another service.
+
 ---
 
 ## 13. Tests
@@ -713,7 +735,7 @@ Tests without a number: mixes, numbers, decades, ideas and next door (`mixes/`, 
 11. J: a `next` file that fails or takes longer than five seconds gives five stand-in cards without a message. Cards on screen do not change when the real list comes later.
 12. J: `/song/tum-hi-ho-1073359419`, an old title with the same number, and `/?song=1073359419` open that song, and Back leads to Home. `/?singer=`, `/?film=` and `/?language=` open the list. Share gives the address that the website uses. An unknown number waits three seconds at most for the chart songs, then says "We don't have this song any more."
 13. J: the visit: five newest count; more than four hours and a song from Search start a new one; a song from Home continues; it survives a restart; skips of the past 30 days do not come back; cards still come after 50 times "Five more".
-14. J: every card shows the text of `reasonText`, unchanged. Songs from one film share a colour, two others on a page never do, and a song keeps its colour when it is opened. The colours equal those in `app/src/test/look-before.css` (section 7.7).
+14. J: every card shows the text of `reasonText`, unchanged. Songs from one film share a colour, two others on a page never do, and a song keeps its colour when it is opened. The colours equal those in `site/src/style.css` (section 7.7).
 15. J: a title of 300 letters, one with `<b>` in it and one in Tamil letters are shown in full. How they look is part of test 18.
 16. E, Android: in airplane mode from the very first start, in a build whose `EXPO_PUBLIC_SITE` is set: search, open a song, five cards, no error text.
 17. J: chart songs are found by search and open from a link. Without an answer from `/api/new`, nothing looks broken.
@@ -734,12 +756,12 @@ Tests without a number: mixes, numbers, decades, ideas and next door (`mixes/`, 
 26. J: wherever a cover or clip is, the badge with the right link and "provided courtesy of iTunes" are in the same card. Without a good badge link, there is neither.
 27. J: no code of the app uses `downloadFirst`, `preload` or `setActiveForLockScreen` with a clip, and every cover has `cachePolicy="none"`.
 28. J: many song pages quickly one after the other make at most 15 calls in 60 seconds. After an error there is none for a minute. Hidden pages ask for nothing.
-29. J: clips are off if `/app.json` was not read since the start, says no, is broken, or is older than an hour. Then there is no call to Apple at all, and "Open the full song" still works, also for a song that has left our list.
+29. J: clips are off if `/app.json` was not read since the start, says no, is broken, or is older than an hour. Then there is no call to Apple at all, and "Open in app" still works, also for a song that has left our list.
 30. W: the build writes `/app.json` from `APP_CLIPS` and `APP_OLDEST`, and a build without clips writes `false` twice.
 31. J: beside a clip, cover or badge, no other service is named. The panel covers everything. All links are right. With `ONE_TAP = false`, the panel always opens.
 32. J: without an answer, or with a no, nothing is ever sent. With a yes, the body is right. Nothing is sent for the song at the top, for Home, or for cards dealt with a stand-in list. `sid` changes with a new visit.
 33. H, on Android now, on an iPhone in step 8: with the real Apple, a site on your own computer (section 4.7) and `VITE_APP_CLIPS=android,ios`: five clips, covers, badges. The badge looks like the website's and leads to the song. Afterwards the app's folders hold no clip and no cover. Look with `adb shell run-as` in a debug build (`npm run android`), because a release build does not let you.
-34. H, on Android now, on an iPhone in step 8: "Open the full song" for all six apps of Welcome, with the app installed and without it.
+34. H, on Android now, on an iPhone in step 8: "Open in app" for all six apps of Welcome, with the app installed and without it.
 
 **Step 5**
 
@@ -817,6 +839,7 @@ All sources are in `docs/SOURCES.md`.
 - **The name in the two stores.** The owner looks for it before the first upload.
 - **`expo-audio` with a list of songs over hours,** and swapping a web address for a file while the song before it plays. We only read its code. If it fails, replace it behind `Sound`.
 - **R2 on Jio and Airtel:** how fast a song starts.
+- **The new look:** seen only as a web page in a browser (section 4.7), not on a phone or in an emulator. Look first at the fading walls, the round corners of pictures, and how fast a long list scrolls.
 - **Painted titles:** the cut fonts look right in two emulators, but nobody has seen them on a real phone. If a phone breaks a line differently, `Sign` can take a slightly smaller size.
 - **App links** on a `workers.dev` address, and if Cloudflare serves the folder `/.well-known/`.
 - **A computer that stands in for the site** (section 4.7).

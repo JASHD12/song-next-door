@@ -81,7 +81,7 @@ HOW IT PICKS
 The app learned from real listening: 6.6 million plays of Indian songs and 15.9 million of international ones, by 2,382 people who share their listening in public. When many of them play two songs close together, the app puts these songs next door to each other. For songs with few plays, it goes by film, singers and language. One of the five is a well-known song in the same language, drawn by chance.
 
 WHERE THE FULL SONG PLAYS
-Not in this app. "Open the full song" takes you to the music app that you choose, or to its website. That app decides which songs play there, and it may ask for an account or a plan of its own.
+Not in this app. "Open in app" takes you to the music app that you choose, or to its website. That app decides which songs play there, and it may ask for an account or a plan of its own.
 
 LANGUAGES
 Hindi, Tamil, Punjabi, Telugu, Malayalam, Urdu, Bengali, Kannada, Haryanvi, Marathi and English. And international songs. Hindi, Punjabi and Tamil are strong. The others have fewer listeners behind them, so their picks are weaker.

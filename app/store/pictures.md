@@ -5,7 +5,7 @@ For the owner, and for the agent who takes them. Written on 24 December 2026. **
 ## 1. What never gets into a picture
 
 - **No cover, no clip button, no badge of Apple's** (`HANDOVER-APP.md`, section 2). Take all pictures while clips are off, as they are in version 1. Then none can be there. This stays so when clips come.
-- **No name or logo of another music service.** So no picture of the second question at the start, and none of the panel "Open the full song".
+- **No name or logo of another music service.** So no picture of the second question at the start, and none of the panel "Open in app".
 - **No song with "Explicit" beside it,** and none whose title speaks of drink, drugs, weapons or sex. Apple wants pictures that a child of four may see, whatever the rating of the app [1].
 - **No line "Self-check".** Only test builds have it. Take the pictures from a normal build.
 - No hand, no frame of a phone, no "download now", no price, no praise, no numbers [1] [2].
@@ -20,11 +20,11 @@ Most people see only the first two or three.
 
 | | What is on the screen | The line above it | Alt text for Google (at most 140 characters) |
 |---|---|---|---|
-| 1 | The page of "Kesariya", scrolled to the top: its painted title, "Open the full song", and the top of the first pick | `Pick a song you love` | The page of a song. Its title is painted large on a coloured wall, with the film, the singers and a Like button. |
+| 1 | The page of "Kesariya", scrolled to the top: its painted title, "Open in app", and the top of the first pick | `Pick a song you love` | The page of a song. Its title is painted large on a coloured wall, with the film, the singers and a Like button. |
 | 2 | The same page, scrolled down until two or three picks fill the screen and their reasons can be read | `Five to play next, each with its reason` | Next songs as coloured walls, each with its title, its reason, and buttons for Like and Skip. |
 | 3 | Search, with `तुम ही हो` typed and the keyboard put away | `Search in English or Hindi letters` | A search in Hindi letters finds the song, with other songs of the same film below it. |
 | 4 | A playlist of your own with about eight songs, called "Songs for the road" | `Make your own playlists` | A playlist called Songs for the road, with a coloured tile, title, film and singer for each song. |
-| 5 | Home in the dark look, scrolled so that two languages can be seen | `Eleven languages, light or dark` | The first page in dark colours, with rows of painted houses for songs in Hindi and Tamil. |
+| 5 | Home in the dark look, scrolled so that two languages can be seen | `Eleven languages, light or dark` | The first page in dark colours, with rows of coloured tiles for songs in Hindi and Tamil. |
 
 **If the store gets only two** (Google's least number), take 1 and 2.
 

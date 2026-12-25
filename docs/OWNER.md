@@ -218,7 +218,7 @@ Then try this:
 3. Make a playlist and look below it for ideas.
 4. Save the library, and restore it.
 5. Switch on airplane mode. Search, next songs and the library should still work.
-6. Tap "Open the full song" with the music apps that you have. Does the right song come up?
+6. Tap "Open in app" with the music apps that you have. Does the right song come up?
 7. Tell the agent the name of the phone, how long the first start took, and everything that looks wrong. A picture of the screen helps.
 
 ### The letter to Apple
@@ -228,7 +228,7 @@ Send it through the [contact form](https://itunesaffiliate.phgsupport.com/hc/en-
 > I run a free website for people in India who like Indian songs, and I plan a free app for Android and iPhone. There are no adverts and no income. Both use your Search API (lookup, country=IN).
 > A 30-second preview is streamed only after a tap, one at a time. Nothing is saved. Every cover and preview stands beside the unchanged "Listen on Apple Music" badge, which links to that song, with the words "provided courtesy of iTunes".
 > 1. May the Android app show previews and covers in this way too?
-> 2. On the same page is a button "Open the full song". It names no service. It opens the music app that the listener has chosen before, which can be Apple Music or another one. Is that allowed?
+> 2. On the same page is a button "Open in app". It names no service. It opens the music app that the listener has chosen before, which can be Apple Music or another one. Is that allowed?
 > 3. Later the app may also play full songs by artists who gave me written permission, on separate pages without your content. Is that a problem for you?
 > Thank you.
 
