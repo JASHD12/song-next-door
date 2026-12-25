@@ -76,6 +76,10 @@ def section(r: dict) -> str:
         "|---|---|---|---|",
         *(f"| {way} | {n:,} | {_share(same, n)} | {_share(one, n)} |" for way, (n, same, one) in g["agree"].items()),
         "",
+        "The soundtrack's credit is wrong too often and is not used alone. The low numbers of the writer come from works that name both a writer and "
+        "a composer, who are then mostly two people; "
+        "how often a writer who stands alone made the music cannot be seen here.",
+        "",
         f"Years: {g['years']['songs']:,} songs have both the year of their film and a first release at MusicBrainz. "
         f"In {_share(g['years']['within a year'], g['years']['songs'])} they are at most a year apart, "
         f"for films before 1990 in {_share(g['years'].get('before 1990, within a year', 0), g['years'].get('before 1990', 0))}. "
@@ -87,7 +91,7 @@ def section(r: dict) -> str:
         f"The questions are made from the graph itself. So the first line of the table shows only that the tool works: "
         f"it gave the right answer to {t['tool_right']} of {t['questions']}. "
         "The other lines show what a search without steps finds. The mark is the share of right songs among the first ten (or among as many as there are); "
-        f"questions for a name are left out, which leaves {' + '.join(str(n) for _, n in sorted(t['about_songs'].items()))} for one, two and three steps.",
+        f"questions for a name are left out, which leaves {', '.join(str(n) for _, n in sorted(t['about_songs'].items()))} for one, two and three steps.",
         "",
         "| Search | One step | Two steps | Three steps |",
         "|---|---|---|---|",
@@ -114,6 +118,13 @@ def section(r: dict) -> str:
         out += [f"| {k} | {n} | {'; '.join(x['song'] + ': ' + x['seen'] for x in seen if x['kind'] == k)} |" for k, n in kinds.most_common()]
         out.append("")
     out += [
+        "Most of these links are the strong ones. For the indirect ways the comparison above says more. Where they differ from the work, one sees these kinds of error "
+        '(examples looked at by hand, not counted): one song of a film by a guest ("Lungi Dance"); '
+        'a remake or an old tune, where the film\'s composer stands for the first one ("Aap Jaisa Koi"); '
+        "one of several composers of a film missing at Wikidata; the composer of the score taken for that of the songs; "
+        'a composer who only sang ("Dhoom Again"); one member instead of the group ("Kaal Dhamaal"); '
+        'and works at MusicBrainz that are wrong themselves ("Jhalak Dikhla Ja" of 2006 with the composer of a later remake).',
+        "",
         "With thirty answers this is a rough number. The questions start from the 6,000 best-known songs, and less known songs have thinner data.",
         "",
         "### Size",

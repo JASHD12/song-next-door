@@ -248,7 +248,8 @@ def test_the_shared_cases():
 def test_a_film_has_the_name_that_people_use():
     from assistant.graph.build import Film, Films, Graph, _name_films
 
-    got = {"name 0": [{"film": "Q1", "x": "Immortal Love", "year": "1972"}, {"film": "Q2", "x": "Brahmastra Part One", "year": "2022"}], "other 0": [{"film": "Q1", "x": "Amar Prem"}]}
+    named = [{"film": "Q1", "x": "Immortal Love", "year": "1972"}, {"film": "Q2", "x": "Brahmastra Part One", "year": "2022"}]
+    got = {"name 0": named, "other 0": [{"film": "Q1", "x": "Amar Prem"}]}
     films = [Film("Immortal Love", item="Q1", songs={0, 1}), Film("Brahmastra Part One", item="Q2", songs={2, 3, 4}), Film("We Are Family", songs={5, 6, 7})]
     names = ["Amar Prem", "Amar Prem", "Brahmastra", "Brahmastra", "Brahmastra", "Something Else", "Something Else", "Something Else"]
     _name_films(Graph([], films, []), Films(got, {}), [{"film": n} for n in names], [[] for _ in names])

@@ -39,5 +39,5 @@ At most 8 steps, 120 letters in a name, 50 songs in an answer, 60 people or film
 
 ## When the list of songs changes
 
-`python -m assistant facts` (see `../HOW-IT-FITS.md`), then `python -m assistant.graph fetch`, `build`, `test`, `encode`, `test`, `live`, judge `checked.tsv` again, `report`.
+`python -m assistant label facts` (see `../HOW-IT-FITS.md`), then `python -m assistant.graph fetch`, `build`, `test`, `encode`, `test`, `live`, judge `checked.tsv` again, `report`.
 To read a newer weekly file of MusicBrainz, delete the folder `mbdump` in `SONG_GRAPH`. New songs need that too: it keeps only what the old list needed.
