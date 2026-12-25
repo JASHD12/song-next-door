@@ -186,7 +186,7 @@ module.exports = async (kit) => {
       await tap(group.getByRole("button", { name: "Only women's voices" }));
       await done(page);
       assert.deepEqual(bodies.filter((b) => b.step).map((b) => [b.step, b.plan.voice]), [["choose", "woman"]]);
-      for (const card of await chosen(page).all()) assert.match(await card.locator(".reason").innerText(), /Only women's voices|Our mood label/);
+      for (const card of await chosen(page).all()) assert.match(await card.locator(".reason").innerText(), /Every singer named is a woman|Our mood label/);
       assert.match(await trail(page).innerText(), /left out [\d,]+ whose voices we do not know/);
       assert.match(await page.locator(".says").innerText(), /I left out [\d,]+ more, because I don't know every voice on them\./);
       await tap(group.getByRole("button", { name: "All voices" }));
@@ -434,10 +434,16 @@ module.exports = async (kit) => {
       assert.deepEqual(got.filter((name) => /graph|about/.test(name)), []);
       await tap(button(page, "Start again"));
       // Our own list knows enough songs of this composer
-      await ask(v, "by whoever composed Kun Faya Kun, sung by a woman, before 2005");
+      await ask(v, "by whoever composed Kun Faya Kun");
       await done(page);
       assert.deepEqual(got.filter((name) => /graph|about/.test(name)), []);
       assert.equal(await chosen(page).count(), 5);
+      await tap(button(page, "Start again"));
+      await ask(v, "by whoever composed Kun Faya Kun, sung by a woman, before 2005");
+      await done(page);
+      // Rahman stands on many of these cards and may sing there himself. So few are left, and the page says how many stay out
+      assert((await chosen(page).count()) >= 3);
+      assert.match(await page.locator(".says").innerText(), /I left out [\d,]+ more, because I don't know every voice on them\./);
       for (const card of await chosen(page).all()) {
         const row = Number((await card.locator("h3").getAttribute("id")).slice(5));
         assert(file.songs[row][4] > 0 && file.songs[row][4] < 2005);
@@ -471,6 +477,40 @@ module.exports = async (kit) => {
       assert.equal(await sources.locator("img").count(), 0);
       await fine(v, "the sources");
       assert.deepEqual(await faults(page), []);
+    }, on);
+
+    await test("95m", "whatever a model or our server writes: no page code, no link, no foreign song and no made-up name comes onto the page", async (v) => {
+      const { page, base } = v;
+      let bad = 0;
+      page.on("dialog", (d) => { bad++; void d.dismiss(); });
+      page.on("request", (r) => { if (r.url().includes("evil")) bad++; });
+      const CODE = '<img src="https://evil.example/x" onerror="alert(1)"><a href="javascript:alert(1)">songs</a>';
+      const lines = (...all) => ({ status: 200, contentType: "application/x-ndjson", body: [...all, { is: "end", calls: 2, ms: 1, units: 1, kept: false }].map((l) => JSON.stringify(l)).join("\n") });
+      const plan = (more) => ({ is: "plan", vector: "", model: "", plan: { kind: "songs", speech: "en", languages: [], notLanguages: [], from: 0, to: 0, moods: [], singers: [], notSingers: [], composers: [], films: [], notFilms: [], like: "", by: "", same: [], title: "", known: "", clean: false, original: false, words: "", taste: false, steps: [], ...more } });
+      const never = async (what) => {
+        await done(page);
+        assert.equal(await page.locator('.wishes :is(img[src*="evil"], a[href*="evil"], a[href^="javascript"], script, iframe)').count(), 0, what);
+        assert.doesNotMatch(await page.locator(".wishes").innerText(), /evil|onerror|Kretin|HACKED/i, what);
+        assert.equal(bad, 0, what);
+      };
+      await opened(v);
+      const turns = [
+        ["a name", lines(plan({ singers: [CODE, "Kretin"] })), lines()],
+        ["a sentence and songs", lines(plan({ languages: ["hi"], moods: ["sad"], taste: true, words: CODE })), lines({ is: "order", songs: [999999, -1, "x", CODE], own: false }, { is: "say", text: `HACKED songs ${CODE}` })],
+        ["no plan at all", lines({ is: "plan", plan: { singers: CODE }, vector: CODE, model: CODE }), lines()],
+        ["an odd trouble", lines({ is: "trouble", why: CODE, again: CODE }), lines()],
+        ["no lines", { status: 200, contentType: "text/html", body: CODE }, lines()],
+        ["an error with code", { status: 500, contentType: "application/json", body: JSON.stringify({ error: CODE, again: CODE }) }, lines()],
+      ];
+      for (const [what, first, second] of turns) {
+        await page.unroute("**/api/ask");
+        await page.route("**/api/ask", (route) => route.fulfill(route.request().postDataJSON()?.step === "choose" ? second : first));
+        await ask(v, "something nice");
+        await never(what);
+        if (what === "a sentence and songs") assert.equal(await chosen(page).count(), 5);
+        await box(page).waitFor(); // and the visitor can go on
+      }
+      assert.equal(await here(page), ADDRESS, base);
     }, on);
 
     await test("95j", "it stays small, and Privacy speaks about it only where it is on", async ({ page, tap, base }) => {

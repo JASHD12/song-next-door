@@ -48,7 +48,8 @@ export class Failed extends Error {
 export function failure(error: unknown): Failed {
   if (error instanceof Failed) return error;
   const { name = "", message = "" } = error instanceof Error ? error : {};
-  if (/\b3036\b|daily free allocation/.test(message)) return new Failed("limit");
+  // Only at the beginning: further on an error may repeat the wish, and "limit" closes the day for everybody
+  if (/^(\w+: )*(3036\b|you have used up your daily free allocation)/i.test(message)) return new Failed("limit");
   return new Failed(/\b(3007|3008)\b|time(d )?out/i.test(message) || name === "TimeoutError" || name === "AbortError" ? "slow" : "down");
 }
 

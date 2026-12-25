@@ -118,6 +118,26 @@ describe("composers", () => {
 });
 
 describe("voices", () => {
+  /** Everybody whom the card names, from our own song list */
+  const credited = (row: number) => lib.shop.song(row).singers.map((k) => lib.file.singers[k] ?? "");
+  it("says \"only\" of nobody's voice if the card names somebody else too: the graph had put singers who also compose among the composers alone", () => {
+    const at = (title: string, ...who: string[]) => { const row = lib.file.songs.findIndex(([, t], r) => t === title && who.every((w) => credited(r).includes(w))); if (row < 0) throw new Error(title); return moods.voices?.[row]; };
+    expect(at("Sunn Raha Hai", "Ankit Tiwari", "Shreya Ghoshal")).toBe("0");
+    expect(at("Bom Diggy Diggy", "Zack Knight", "Jasmin Walia")).toBe("0");
+    expect(at("Tum Hi Ho Bandhu", "Neeraj Shridhar", "Kavita Seth")).toBe("0");
+    expect(at("Lag Ja Gale Se Phir", "Lata Mangeshkar")).toBe("1");
+    expect(at("Tum Hi Ho", "Arijit Singh")).toBe("2");
+  });
+  it("says nothing of a song that names only its composer: \"Kudmayi (Female Vocals)\" by Pritam is not sung by men alone", () => {
+    const row = lib.file.songs.findIndex(([, t]) => t === "Kudmayi (Female Vocals)");
+    expect([credited(row), moods.voices?.[row]]).toEqual([["Pritam"], "0"]);
+    lib.file.songs.forEach((s, r) => { if (s[3].every((k) => lib.file.music.includes(k))) expect(moods.voices?.[r]).toMatch(/[03]/); });
+  });
+  it("is never the other one than a title says", () => {
+    const wrong = lib.file.songs.flatMap(([, title], r) => ((/\bfemale\b/i.test(title) && moods.voices?.[r] === "2") || (/\bmale (version|vocals?|voice)\b/i.test(title) && moods.voices?.[r] === "1") ? [title] : []));
+    expect(wrong).toEqual([]);
+  });
+
   it("\"only women\" takes only songs on which the voice of everybody is known, and counts what it leaves out", async () => {
     const { songs, found } = await five(make(), { voice: "woman", languages: ["hi"], to: 1999 });
     expect(songs).toHaveLength(5);
@@ -125,7 +145,7 @@ describe("voices", () => {
       expect(song(row).voices.every((v) => v === 1)).toBe(true);
       expect(reasons).toContainEqual({ is: "voice", of: "woman" });
     }
-    const unknown = graph.songs.filter((_, r) => { const s = lib.shop.song(r); return ["hi", "ur", ""].includes(s.language) && s.year <= 1999 && (!song(r).voices.length || song(r).voices.includes(0)); }).length;
+    const unknown = graph.songs.filter((_, r) => { const s = lib.shop.song(r); return ["hi", "ur", ""].includes(s.language) && s.year <= 1999 && moods.voices?.[r] === "0"; }).length;
     expect(found.left).toBeGreaterThan(0);
     expect(found.left).toBeLessThanOrEqual(unknown);
   });
@@ -136,7 +156,7 @@ describe("voices", () => {
     expect(t.of("sentence").text).toContain(`I left out ${left.toLocaleString("en-IN")} more, because I don't know every voice on them.`);
     expect(looked(t.of("looked")).slice(1)).toEqual([expect.stringMatching(/^checked language, years and voices: \d+ fit/), `left out ${left.toLocaleString("en-IN")} whose voices we do not know`]);
     expect(checked(plan({ voice: "man" }))).toBe("voices");
-    expect(whyOf(lib, 0, [{ is: "voice", of: "woman" }], [])).toBe("Only women's voices");
+    expect(whyOf(lib, 0, [{ is: "voice", of: "woman" }], [])).toBe("Every singer named is a woman");
     expect((await ask(make(), "sirf female voice", { speech: "hinglish", languages: ["hi"] })).of("sentence").text).toContain("aur gaane maine chhod diye");
   });
 
@@ -191,7 +211,10 @@ describe("questions over several steps", () => {
   });
   it("and without them: composer and years from the measured form, the voice from our rule", async () => {
     const t = await ask(make(), "songs by whoever composed Kun Faya Kun, sung by a woman, before 2005", { like: "Kun Faya Kun", same: ["composer"], to: 2004 });
-    expect(t.of("songs").songs).toHaveLength(5);
+    // Rahman is named on many of these cards and may sing there himself. Those stay out, and that is said
+    const sure = graph.songs.flatMap((s, r) => (moods.voices?.[r] === "1" && song(r).composers.includes("A. R. Rahman") && song(r).year > 0 && song(r).year < 2005 ? [lib.shop.base(r)] : []));
+    expect(t.of("songs").songs).toHaveLength(Math.min(5, new Set(sure).size));
+    expect([t.of("songs").songs.length > 2, (t.of("looked").left ?? 0) > 20]).toEqual([true, true]);
     t.of("songs").songs.forEach(({ row }) => right(row));
   });
   it("a song at the beginning is found as elsewhere, also when several have its name", async () => {

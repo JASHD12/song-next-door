@@ -39,13 +39,13 @@ export function whyOf(lib: Library, row: number, reasons: Reason[], unsure: Open
 function reasonOf(lib: Library, row: number, r: Exclude<Reason, { is: "mood" }>): string {
   const facts = factsOf(lib, row);
   switch (r.is) {
-    case "title": return "The song you named";
+    case "title": return "The song we think you named"; // a title is found by its sound too, and a model has read the wish
     case "language": return `In ${languageName(lib, r.of)}`;
     case "film": return `From the ${facts.filmKind.toLowerCase()} ${r.of}`;
     case "singers": return `With ${r.of}`;
     case "composer": return `Music by ${r.of}`;
     case "years": return `From ${facts.year}`;
-    case "voice": return r.of === "woman" ? "Only women's voices" : "Only men's voices";
+    case "voice": return r.of === "woman" ? "Every singer named is a woman" : "Every singer named is a man";
     case "known": return `${r.of === "well" ? "Well" : "Less"} known${facts.language ? ` in ${facts.language}` : ""}`;
   }
   const from = lib.shop.rowOf.get(r.of);
@@ -65,7 +65,7 @@ export function aboutOf(lib: Library, reasons: Reason[], unsure: Open[]): string
   const says = reasons.map((r): string => {
     switch (r.is) {
       case "mood": return "Two AI models labelled our songs, and a mood counts only where both agree. It can still be wrong.";
-      case "voice": return "Wikidata says so of everybody who sings on it.";
+      case "voice": return "Wikidata says so of everybody who is named on it. Somebody who is not named may sing along.";
       case "composer": return "Our song list, MusicBrainz or Wikidata names them.";
       case "often played with": return `At least three listeners who share their music history in public played this song and ${title(r.of)} close together.`;
       case "fans also play": return "At least five listeners who share their music history in public play the main singers of both songs.";

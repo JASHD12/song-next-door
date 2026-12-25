@@ -6,7 +6,7 @@ Real models have answered in a contest (section 9), but not at Cloudflare itself
 ## 1. For whoever changes the page
 
 **Where it is.** `site/src/ask-page.tsx` and `ask.css` draw it, at `/?my=ask`. `ask/session.ts` holds what stands there and calls `turn`, `ask/tell.ts` has its words, `ask/changes.ts` the quick changes. The button in the search is `AskDoor` in `search-box.tsx`. The yes to the notice is `wishes` in the record on the device (`mine.ts`). `wanted` in `page.ts` knows the address only where the feature is on.
-- **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" takes only songs on which we know every voice, and says how many it left out.
+- **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" takes only songs on which we know the voice of everybody whom the card names, and says how many it left out. The reason on the card says just that: "Every singer named is a woman".
 - **Like and Skip** on the five songs count for the rest of the talk: a liked song is a start for the search, songs of a skipped film or singer stay out.
 - **The words** are only in memory and in the requests: not in the address, the history or the record. So Back finds the answer, and a reload does not.
 - **Browser tests** 95 to 95l. Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
@@ -80,7 +80,7 @@ Not used, on purpose: AI Gateway (keeps prompts by default), Vectorize (a packed
 
 - **Injection:** wishes and song names stand only in the data part of a prompt. More important, a model that obeys an attack gains nothing: it can only name numbers of the list and write a sentence that is checked. `tools/ask/attacks.spec.ts` runs 50 attacks with a model that always obeys, and the contest ran them with three real ones: nothing got through. What stays possible: with `ASK_AGENTS` "one" the sentence comes from a model that has read the wish, so it could say something odd about songs, to the very visitor who asked for it.
 - **Not stored, not logged:** words, addresses, page loads. Logs hold only codes such as `ask: model: down`. A test looks for the words in all tables and logs.
-- **Kept plans:** the same wish again costs nothing. `ask_plans` holds a keyed hash and an encrypted plan that only opens with the wish in hand. The key is made by the server itself, lives a week, and then goes with all its lines.
+- **Kept plans:** the same wish again costs nothing. `ask_plans` holds a keyed hash and an encrypted plan that only opens with the wish in hand. The key is made by the server itself, lives six days, and then goes with all its lines. So nothing is older than a week when the daily job has run.
 - **Weak:** the day's units are shared by everybody. The rate limits (60 requests a minute for a page load, 600 for an address) stop accidents, not a person with a script who wants to use up the day. Then everybody sees "limit", but nobody pays. `used` comes from the browser, so a changed page could get more than 4 calls a turn, never more units a day.
 
 ## 5. Switches, and comparing
@@ -100,7 +100,7 @@ Another prompt: raise `VERSION` in `prompts.ts`. `tools/ask/contest.spec.ts` the
 
 | File | Loaded | For |
 |---|---|---|
-| a figure for each song in `moods.json` | with the page of the assistant | "Only women's voices": only songs on which the voice of everybody is known (1,206 with women alone, 4,074 with men alone, 7,571 of 14,634 not known). The answer says how many were left out for that |
+| a figure for each song in `moods.json` | with the page of the assistant | "Only women's voices": only songs on which the voice of everybody whom the card names is known (581 with women alone, 3,078 with men alone, 9,192 of 14,634 not known). Composers whom the card names count too, because many of them sing: the graph alone had 1,206 and 4,074, and "Sunn Raha Hai", whose card names Ankit Tiwari beside Shreya Ghoshal, counted as "only women" there. Songs that name only composers are not known. The answer says how many were left out for that |
 | `graph.json`, 364 KB packed, names folded already | when a wish asks for a composer and our own list has fewer than five songs that surely fit, or does not know the name | more composers: it knows them for 9,230 songs |
 | `about/0.json` to `about/63.json`, about 8 KB packed each | when somebody opens "Who made these songs" below an answer | composer, voices, links to Wikidata and MusicBrainz. Below the cards, never on them: Apple's covers may not stand beside links to others |
 

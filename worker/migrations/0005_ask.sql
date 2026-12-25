@@ -10,9 +10,9 @@ CREATE TABLE IF NOT EXISTS ask_days (
   ms INTEGER NOT NULL DEFAULT 0                                        -- time of all requests together
 );
 
--- A secret for each week, made by the server itself. When it goes, nobody can tell any more which wish a line of ask_plans belonged to.
+-- A secret for each "week" of six days, made by the server itself. When it goes, nobody can tell any more which wish a line of ask_plans belonged to.
 CREATE TABLE IF NOT EXISTS ask_keys (
-  week INTEGER PRIMARY KEY,                                            -- weeks since 1970
+  week INTEGER PRIMARY KEY,                                            -- times of six days since 1970
   key TEXT NOT NULL
 );
 
