@@ -63,9 +63,8 @@ describe("which songs fit", () => {
 describe("the way out when nothing fits", () => {
   const sure = (w: Wish) => { expect(found(lib, w)).toEqual([]); const way = wayOut(lib, w); expect(found(lib, way.wish)).toHaveLength(way.songs); expect(way.songs).toBeGreaterThan(0); return way; };
   it("names the answer without which most songs fit", () => {
-    expect(sure(wish({ language: "ta", singer: "Taylor Swift", from: 1960, to: 1960 }))).toMatchObject({ names: ["Taylor Swift"], wish: { language: "ta", from: 1960 } });
-    // No Tamil song of the 1960s is among the well-known ones, and she sings none. So without one of these answers still nothing fits
-    expect(sure(wish({ language: "ta", singer: "Taylor Swift", from: 1960, to: 1960, known: "well" })).names.length).toBe(2);
+    // We have no Tamil song of the 1960s, and she sings none in Tamil. So without only one of these answers still nothing fits
+    expect(sure(wish({ language: "ta", singer: "Taylor Swift", from: 1960, to: 1960 }))).toMatchObject({ names: ["the years", "Taylor Swift"], wish: { language: "ta", from: 0, singer: "" } });
     expect(sure(wish({ singer: "Arijit Singh", from: 1960, to: 1960 }))).toMatchObject({ names: ["the years"], wish: { singer: "Arijit Singh", from: 0, to: 0 } });
     expect(sure(wish({ language: "ta", singer: "Arijit Singh", from: 1960, to: 1960 })).names).toEqual(["the years"]);
   });
