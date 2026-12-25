@@ -5,8 +5,8 @@
   "compatibility_date": "2026-12-01",
   // Everything except /api/ is a plain file: free and unlimited. Only /api/ runs code, and the list of videos, which may not be given out after 30 days.
   "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/data/videos.json"] },
-  // Replace the made-up id with the real one from `npx wrangler d1 create song-next-door`. An id is not a secret.
-  "d1_databases": [{ "binding": "DB", "database_name": "song-next-door", "database_id": "00000000-0000-0000-0000-000000000001", "migrations_dir": "worker/migrations" }],
+  // The owner's database at Cloudflare. An id is not a secret. Somebody else who runs this site puts their own here (docs/OWNER.md, section 4).
+  "d1_databases": [{ "binding": "DB", "database_name": "song-next-door", "database_id": "7038f0e8-c4ff-423d-aecc-9e5b3a05d78c", "migrations_dir": "worker/migrations" }],
   "ratelimits": [
     { "name": "PER_TAB", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
     // Many Indian phones share one address, so this limit is wide.
