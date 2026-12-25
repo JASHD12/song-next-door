@@ -97,7 +97,7 @@ export const Brand = () => (
 /** Dark is the standard. The class is what style.css goes by; public/theme.js sets it before the first drawing. */
 function Theme({ own }: { own: Own | null }) {
   const light = own?.mine.light === true;
-  const was = useRef<boolean>();
+  const was = useRef<boolean | undefined>(undefined);
   useLayoutEffect(() => {
     if (!own) return; // while it is the page that the build has drawn
     const before = was.current;

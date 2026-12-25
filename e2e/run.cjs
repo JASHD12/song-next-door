@@ -380,12 +380,12 @@ async function pageTests() {
     assert.match(await board(page).innerText(), /Arijit Singh/);
   });
 
-  await test("2d", "every page leads to Your songs from the first moment on, and name, search and link fit side by side on the smallest phone", async ({ page, size, tap, base }) => {
-    const yours = page.locator(".top").getByRole("link", { name: "Your songs", exact: true });
+  await test("2d", "every page leads to Your songs from the first moment on, and name and search fit side by side on the smallest phone", async ({ page, size, tap, base }) => {
+    const yours = page.locator(".nav").getByRole("link", { name: "Your songs", exact: true });
     for (const address of ["/", songPages.get(TUM_HI_HO), ...PAGES.map(([address]) => address)]) {
       await page.goto(base + address);
       const parts = await page.locator(".top > :not(h1)").evaluateAll((all) => all.map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom, name: e.className }; }));
-      assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand", "yours"] : ["brand", "search", "yours"], address);
+      assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand"] : ["brand", "search"], address);
       for (const a of parts) {
         assert(a.left >= 0 && a.right <= size.width, `${address}: "${a.name}" goes from ${a.left} to ${a.right}`);
         for (const b of parts) assert(a === b || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${address}: "${a.name}" and "${b.name}" lie on each other`);
