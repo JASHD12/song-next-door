@@ -5,7 +5,7 @@ import type { Library } from "./library.ts";
 import { type Mine, MOST, type Own, saved } from "./mine.ts";
 import { type Mix, MIX_LIKES, mixDay, mixes, mixReason, mixSongs, type MixSong } from "./mixes.ts";
 import type { Page } from "./page.ts";
-import { Doors, Head, Nothing } from "./pieces.tsx";
+import { Doors, Head, Mark, Nothing, Thing } from "./pieces.tsx";
 import { PlayAll } from "./play-all.tsx";
 import { Beginning } from "./saved-songs.tsx";
 import { Shelf } from "./shelf.tsx";
@@ -38,6 +38,14 @@ export function MixPage({ page, lib, own, number }: { page: Page; lib: Library; 
   );
 }
 
+/** The other ways to songs that this page leads to */
+const Ways = ({ page }: { page: Page }) => (
+  <ul class="ways">
+    <li><Thing page={page} what="blend" name="Mix songs" says="Choose 2 to 5 songs, get 30 that fit them all" picture={<Mark sign="blend" colour={4} />} kind="flat" /></li>
+    <li><Thing page={page} what="way" name="From song to song" says="Choose two songs, see how one leads to the other" picture={<Mark sign="way" colour={2} />} kind="flat" /></li>
+  </ul>
+);
+
 /** Five doors, and a light goes on with each like. */
 const NoMixes = ({ page, own, title }: { page: Page; own: Own; title: string }) => (
   <>
@@ -46,6 +54,7 @@ const NoMixes = ({ page, own, title }: { page: Page; own: Own; title: string }) 
         <p>{missing(own.mine)}</p>
       </Nothing>
     </section>
+    {title === "Mixes" && <Ways page={page} />}
     <Beginning page={page} />
   </>
 );
@@ -57,6 +66,8 @@ export function MixesPage({ page, lib, own }: { page: Page; lib: Library; own: O
   return (
     <section class="list" aria-labelledby="title">
       <Head title="Mixes" colour={0}><p>Made on this device from the songs that you like. New every day.</p></Head>
+      <Ways page={page} />
+      <h2>Your mixes of today</h2>
       <ul class="mixes">{all.map((mix) => <MixTile key={mix.number} page={page} mix={mix} />)}</ul>
     </section>
   );

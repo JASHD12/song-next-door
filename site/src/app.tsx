@@ -51,7 +51,7 @@ export function App({ page }: { page: Page }) {
         {start && <Doors />}
         <Search key={page.forgotten} page={page} />
       </header>
-      <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" ? "" : view.what.startsWith("mix") ? "mixes" : "yours"} />
+      <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" ? "" : /^(mix|blend|way)/.test(view.what) ? "mixes" : "yours"} />
       <main>
         {songs === "failed" && view.at !== "song" && <NoSongs page={page} />}
         {view.at === "song" ? (
@@ -64,7 +64,7 @@ export function App({ page }: { page: Page }) {
         ) : view.at === "start" ? (
           <Start page={page} view={view} />
         ) : view.at === "my" || view.at === "shared" ? (
-          lib && own && <OwnPages page={page} lib={lib} own={own} view={view} />
+          lib && own && <OwnPages key={view.at === "my" && /^(blend|way)$/.test(view.what) ? `${view.what} ${page.look.count}` : ""} page={page} lib={lib} own={own} view={view} />
         ) : songs !== "failed" && <p class="notice" role="status">{view.chart ? "Looking for this song…" : "Loading songs…"}</p>}
       </main>
       <Foot apart={listening?.open || own?.asks || own?.mine.may === "no"} light={page.awake && own?.mine.light}><KeysLink page={page} /><Theme own={page.awake ? own : null} /></Foot>

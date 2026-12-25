@@ -8,12 +8,12 @@ export const LEAST_SONGS = 2, MOST_SONGS = 5;
 export const BLEND = 30;
 /** So many lists of next songs are asked for in all. Each may be in a pack of its own, of about 25 KB */
 const LISTS = 10;
-/** Of ten songs that follow each other, so many come from each start song, if it has so many */
-const BLOCK = 10, SHARE = 2;
+/** Of ten songs that follow each other, so many come from the start songs in turns. The rest are the best of all, whoever brings them */
+const BLOCK = 10, TURNS = 9;
 /** So many songs by one main singer or from one film: at first, and if there are too few */
 const EACH = [2, 4, BLEND];
 /** So many songs of a language are called popular, as in mixes.ts */
-const KNOWN = 200;
+const KNOWN = 500;
 
 /** How well a song fits a start song, from 0 to 1. What people played counts most; what only stands in songs.json counts less */
 const SAME_FILM = 0.2, SAME_SINGER = 0.15, SAME_LANGUAGE = 0.05, SAME_TIME = 0.03;
@@ -102,7 +102,7 @@ export function blend(lib: Library, from: number[]): Pick[] {
         block.push({ pick, at });
         return (more = true);
       };
-      for (let turn = 0; turn < SHARE; turn++) from.forEach((_, i) => { if (block.length < room) take(i); });
+      for (let turn = 0; turn < Math.max(2, Math.floor(TURNS / from.length)); turn++) from.forEach((_, i) => { if (block.length < room) take(i); });
       while (block.length < room && take(null));
       out.push(...block.sort((a, b) => a.at - b.at).map(({ pick }) => pick));
     }

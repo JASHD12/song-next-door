@@ -1328,3 +1328,12 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 @media (min-width: 44rem) and (max-height: 31.25rem) {
   .keep { inset-inline: 1rem; }
 }
+
+/* ==================== Mix songs, and from song to song ==================== */
+.pick { max-width: 44rem; padding: 1rem var(--pad) 0; }
+.pick .line { padding-inline: .5rem; border-radius: var(--r); }
+.pick .line:hover { background: var(--soft); }
+.on { display: grid; gap: .5rem; padding: 1rem var(--pad) 0; }
+.on .button { display: flex; align-items: center; min-height: 3rem; }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1rem var(--pad) .5rem; }
+.do > p { flex-basis: 100%; }
