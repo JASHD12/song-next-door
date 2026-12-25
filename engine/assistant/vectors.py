@@ -1,11 +1,12 @@
 """Vectors of the song texts, made offline on the processor, and the small file that a search can read.
 
-`encode` and `rerank` need the libraries of requirements-models.txt in an environment of their own (HOW-IT-FITS.md). All
+`encoder` and `rerank` need the libraries of requirements-models.txt in an environment of their own (HOW-IT-FITS.md). All
 the rest needs only numpy. The models and their exact versions are pinned here; licences are in docs/SOURCES.md.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import struct
 from dataclasses import dataclass
@@ -35,20 +36,49 @@ EMBEDDERS = {
 RERANKER = ("BAAI/bge-reranker-base", "2cfc18c9415c912f9d8155881c133215df768a70")
 
 
-def encode(which: str, texts: list[str], wishes: bool, threads: int = 2, log=print) -> np.ndarray:
+def encoder(e: Embedder, threads: int = 2):
+    """texts -> vectors at full size. Loads the model."""
     import torch
     from sentence_transformers import SentenceTransformer
 
     torch.set_num_threads(threads)
-    e = EMBEDDERS[which]
     model = SentenceTransformer(e.name, revision=e.version, device="cpu", model_kwargs={"dtype": torch.bfloat16})
     model.max_seq_length = 256
-    out = []
-    for i in range(0, len(texts), 512):
-        some = [(e.wish if wishes else e.song) + t for t in texts[i : i + 512]]
-        out.append(model.encode(some, prompt="", batch_size=32, convert_to_numpy=True, show_progress_bar=False).astype(np.float32))
-        log(f"{which}: {min(i + 512, len(texts)):,} of {len(texts):,}")
-    return shortened(np.concatenate(out), e.size)
+    return lambda some: model.encode(some, prompt="", batch_size=32, convert_to_numpy=True, show_progress_bar=False).astype(np.float32)
+
+
+class Kept:
+    """Vectors that were made before, one for each text. The files only grow, so a run can be stopped and started again."""
+
+    PART = 512
+
+    def __init__(self, folder: Path, e: Embedder, wishes: bool) -> None:
+        folder.mkdir(parents=True, exist_ok=True)
+        self.e, self.before = e, e.wish if wishes else e.song
+        name = hashlib.sha256(json.dumps([e.name, e.version, self.before]).encode()).hexdigest()[:10]
+        self.texts, self.numbers = folder / f"{name}.jsonl", folder / f"{name}.f32"
+        lines = self.texts.read_text(encoding="utf8").split("\n") if self.texts.exists() else []
+        self.at = {json.loads(x): i for i, x in enumerate(x for x in lines if x)}
+
+    def missing(self, some: list[str]) -> list[str]:
+        return [t for t in dict.fromkeys(some) if t not in self.at]
+
+    def make(self, some: list[str], model=None, log=print) -> None:
+        model = model or encoder(self.e)
+        for i in range(0, len(some), self.PART):
+            part = some[i : i + self.PART]
+            v = shortened(model([self.before + t for t in part]), self.e.size).astype("<f4")
+            with self.numbers.open("ab") as out:
+                out.truncate(len(self.at) * self.e.size * 4)  # what a run left that died before it wrote the texts
+                out.write(v.tobytes())
+            with self.texts.open("a", encoding="utf8") as out:
+                out.write("".join(json.dumps(t, ensure_ascii=False) + "\n" for t in part))
+            self.at |= {t: len(self.at) + k for k, t in enumerate(part)}
+            log(f"{self.e.name}: {i + len(part):,} of {len(some):,}", flush=True)
+
+    def of(self, some: list[str]) -> np.ndarray:
+        every = np.fromfile(self.numbers, "<f4").reshape(-1, self.e.size)
+        return every[[self.at[t] for t in some]]
 
 
 def rerank(pairs: list[tuple[str, str]], threads: int = 2) -> np.ndarray:

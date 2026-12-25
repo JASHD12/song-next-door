@@ -96,7 +96,9 @@ def search(s: dict) -> str:
         "- *Mood:* nobody judged the songs. The number is the share of the ten that people play near songs with this mood, language and decade. "
         "It is small by nature: a song has 30 such neighbours among 14,634. "
         "Only the comparison between the rows means something, and the first row is the zero mark.",
-        "- **Not shown:** how people really write, if a mood is right, if anybody likes the songs. The templates and the reading of wishes by rules come from the same hand, which flatters the filters. The golden set with real wishes must repeat this.",
+        "- **Not shown:** how people really write, if a mood is right, if anybody likes the songs. "
+        "The templates and the reading of wishes by rules come from the same hand, which flatters the filters. "
+        "The golden set with real wishes must repeat this.",
         "",
         "### Size of the vectors",
         "",

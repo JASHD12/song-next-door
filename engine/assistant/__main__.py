@@ -16,7 +16,6 @@ folder SONG_LABELS, large files that can be made again in SONG_VECTORS; both are
 from __future__ import annotations
 
 import gzip
-import hashlib
 import json
 import os
 import sys
@@ -150,20 +149,15 @@ def texts() -> None:
         print(f"  {c.kind:6s} {c.typed}   [{len(c.right) or len(c.seeds)}]")
 
 
-def _vectors(which: str, kind: str, some: list[str], wishes: bool, make: bool = False):
-    """Kept under a name made from the texts and the model, so that nothing old is ever taken for new."""
-    import numpy as np
+def _vectors(which: str, some: list[str], wishes: bool, make: bool = False):
+    from .vectors import EMBEDDERS, Kept
 
-    from .vectors import EMBEDDERS, encode
-
-    e = EMBEDDERS[which]
-    name = hashlib.sha256(json.dumps([e.name, e.version, e.wish if wishes else e.song, some], ensure_ascii=False).encode()).hexdigest()[:12]
-    file = WORK / f"{which}-{kind}-{name}.npy"
-    if not file.exists():
+    kept = Kept(WORK, EMBEDDERS[which], wishes)
+    if missing := kept.missing(some):
         if not make:
-            sys.exit(f"{file.name} is missing: run the step 'encode {which}' first")
-        np.save(file, encode(which, some, wishes))
-    return np.load(file)
+            sys.exit(f"{len(missing):,} vectors are missing: run the step 'encode {which}' first")
+        kept.make(missing)
+    return kept.of(some)
 
 
 def encode(*which: str) -> None:
@@ -171,17 +165,17 @@ def encode(*which: str) -> None:
 
     songs, plain, wishes = _load(ASK / "texts.json")["texts"], _load(WORK / "texts-without.json"), _load(WORK / "wishes.json")
     for w in which or EMBEDDERS:
-        _vectors(w, "wishes", wishes, True, True)
-        _vectors(w, "songs", songs, False, True)
+        _vectors(w, wishes, True, True)
+        _vectors(w, songs, False, True)
         if w == "gemma":
-            _vectors(w, "songs-without-moods", plain, False, True)
+            _vectors(w, plain, False, True)
 
 
 def _close(which: str, forms: list[tuple[int, int]], songs: str = "songs"):
     from .compare import sizes
 
     some = _load(ASK / "texts.json")["texts"] if songs == "songs" else _load(WORK / "texts-without.json")
-    v, q = _vectors(which, songs, some, False), _vectors(which, "wishes", _load(WORK / "wishes.json"), True)
+    v, q = _vectors(which, some, False), _vectors(which, _load(WORK / "wishes.json"), True)
     return sizes(v, q, [f for f in forms if f[0] <= v.shape[1]])
 
 
@@ -277,7 +271,7 @@ def compare() -> None:
                 **{k: float(bench.marks(lambda i, c=c: bench.by_meaning(i, c), bench.at("check", k)).mean()) for k in c_.KINDS},
                 "joined": {k: float(bench.marks(lambda i, c=c: bench.all_joined(i, c, s), bench.at("check", k)).mean()) for k in c_.KINDS},
             }
-    v = v_.shortened(_vectors(which, "songs", songs, False), SMALL)
+    v = v_.shortened(_vectors(which, songs, False), SMALL)
     e = v_.EMBEDDERS[which]
     about = {"data": VERSION, "texts": v_text(), "model": e.name, "version": e.version, "cloudflare": e.cloudflare, "wish": e.wish}
     for old in ASK.glob("vectors*"):

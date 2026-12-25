@@ -1,10 +1,9 @@
 import numpy as np
 import pytest
 
-from assistant import moods, texts, vectors, words
 from assistant import cases as c_
 from assistant import compare as cmp
-from assistant import report
+from assistant import moods, report, texts, vectors, words
 from assistant.wish import Reader, Wish
 from nextsong import label, rank
 from nextsong.incoming import Places
@@ -105,6 +104,26 @@ def test_the_small_file_is_read_as_it_was_written(tmp_path):
     (tmp_path / "v.bin").write_bytes(b"SNDX" + (tmp_path / "v.bin").read_bytes()[4:])
     with pytest.raises(ValueError):
         vectors.read(tmp_path / "v.bin")
+
+
+def test_vectors_are_made_once_and_a_broken_run_goes_on(tmp_path):
+    e = vectors.Embedder("m", "v", "c", 4, "wish: ", "")
+    asked = []
+
+    def model(some):
+        asked.extend(some)
+        return np.array([[len(t), 1, 2, 3, 9] for t in some], np.float32)
+
+    kept = vectors.Kept(tmp_path, e, True)
+    kept.make(kept.missing(["a", "bb", "a"]), model, lambda *_, **__: None)
+    assert asked == ["wish: a", "wish: bb"]
+    with kept.numbers.open("ab") as out:
+        out.write(b"torn")
+    again = vectors.Kept(tmp_path, e, True)
+    assert again.missing(["bb", "c"]) == ["c"]
+    again.make(["c"], model, lambda *_, **__: None)
+    got = vectors.Kept(tmp_path, e, True).of(["c", "a", "bb"])
+    assert got.shape == (3, 4) and np.allclose(got[:, 0] / got[:, 1], [7, 7, 8])
 
 
 # ---- Moods
