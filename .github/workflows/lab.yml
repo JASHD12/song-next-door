@@ -1,0 +1,62 @@
+# The lab's own checks: its tests on made-up data, the gates on the stored result files, and the image for training.
+# Actions and machine as in checks.yml: the reasons stand there. No listening data and no key is needed, and nothing is sent anywhere.
+# Real experiments do not run here: the data is not public, and a check month must not be looked at by a machine that nobody asked.
+name: Lab
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - engine/lab/**
+      - engine/nextsong/**
+      - engine/tests/made_up.py
+      - engine/pyproject.toml
+      - docs/MODELS.md
+      - docs/RESULTS.md
+      - docs/results.json
+      - site/public/data/**
+      - .github/workflows/lab.yml
+  workflow_dispatch:
+
+concurrency:
+  group: lab-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MLFLOW_DISABLE_TELEMETRY: "true"
+  DO_NOT_TRACK: "true"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lab:
+    name: Lab tests and gates
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: engine/lab/requirements.txt
+      - run: make -C engine/lab test
+      - run: make -C engine/lab gates
+
+  image:
+    name: Image for training
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make -C engine/lab image
+      - run: docker run --rm --network none song-next-door-lab test
