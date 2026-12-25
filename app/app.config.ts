@@ -25,7 +25,7 @@ const config: ExpoConfig = {
   icon: "./assets/icon.png",
   android: {
     package: "com.songnextdoor.app", // the owner may change it before the first upload, never after
-    versionCode: 2,                  // one higher with every upload
+    versionCode: 3,                  // one higher with every upload
     adaptiveIcon: { foregroundImage: "./assets/icon-front.png", monochromeImage: "./assets/icon-one-colour.png", backgroundColor: "#ffc31f" },
     blockedPermissions: ["SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "VIBRATE", "RECORD_AUDIO", "WAKE_LOCK"].map((name) => `android.permission.${name}`),
     // Android asks the website if it agrees (autoVerify). Only then does a link open the app without a question. Every other page stays in the browser
