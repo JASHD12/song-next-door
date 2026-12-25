@@ -59,7 +59,8 @@ INCLUDED = 2.00
 MOST_MONEY = 1.00  # dollars, for all calls ever made with one folder. The owner's limit
 # What the owner allowed for each purpose. A new line only after the owner's own yes. "contest": evals/contest.py. The owner allowed 0.90 for the
 # contest and the training of a small model together, and the contest may take no more than this of it.
-APPROVED = {"moods": MOST_MONEY, "contest": 0.60}
+# "pupil": engine/pupil, training and teacher together. 0 locks it. It waits for the owner's second yes, then at most 0.37: what the contest left.
+APPROVED = {"moods": MOST_MONEY, "contest": 0.60, "pupil": 0.0}
 MOST_TOKENS = 12_000_000
 TRIAL_MONEY = 0.15  # dollars, for the 200 songs with all models together
 CAUTION = 1.15  # the forecast is taken so much higher, for answers that must be asked for twice
