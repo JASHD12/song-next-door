@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: path.join(import.meta.dirname, mode === "pages" ? "dist-pages" : "dist"),
       emptyOutDir: true,
+      // Without the 400 bytes that make old browsers load the second script a little earlier. They load it all the same, and every visitor saves them
+      modulePreload: { polyfill: false },
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
     plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices)],

@@ -3,33 +3,32 @@
 import { type ComponentChildren, Fragment } from "preact";
 import { useLayoutEffect, useReducer, useRef } from "preact/hooks";
 import { Cards } from "./cards.tsx";
-import { Dock } from "./dock.tsx";
 import { placed } from "./folder.ts";
 import { Keep } from "./keep.tsx";
-import { KeysHelp, KeysLink, useKeys } from "./keys.tsx";
+import { KeysLink, useKeys } from "./keys.tsx";
+import { Late, useLate } from "./late.tsx";
 import { OwnPages } from "./later.tsx";
 import { SongList } from "./list.tsx";
 import { Nav } from "./nav.tsx";
 import type { Own } from "./mine.ts";
 import type { Page } from "./page.ts";
-import { Panel } from "./panel.tsx";
 import { Search } from "./search-box.tsx";
 import { FULL, LINE, NAME, PITCH, SERVER } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
 import { Doors, Start } from "./start.tsx";
-import { UpNext } from "./up-next.tsx";
 
 export function App({ page }: { page: Page }) {
   const [, draw] = useReducer((n: number) => n + 1, 0);
   useLayoutEffect(() => page.watch(() => draw(undefined)), [page]);
 
-  const { lib, listening, own, playing, songs, view } = page;
+  const { lib, listening, own, songs, view } = page;
   // The visitor's own pages change their heading by themselves, so the window takes its title from there.
   useLayoutEffect(() => {
     const title = view.at === "song" ? view.song.facts.title : view.at === "list" ? view.title : view.at === "my" || view.at === "shared" ? document.querySelector("h1")?.textContent : "";
     document.title = title ? `${title} | ${NAME}` : NAME;
   });
   useKeys(page);
+  useLate(page);
 
   // After a choice: up to the song or the new cards, and the reading position with it. Never without a choice.
   useLayoutEffect(() => {
@@ -70,11 +69,8 @@ export function App({ page }: { page: Page }) {
         ) : songs !== "failed" && <p class="notice" role="status">{view.chart ? "Looking for this song…" : "Loading songs…"}</p>}
       </main>
       <Foot apart={listening?.open || own?.asks || own?.mine.may === "no"} light={page.awake && own?.mine.light}><KeysLink page={page} /><Theme own={page.awake ? own : null} /></Foot>
-      {page.panel && <Panel key={page.panel.row} page={page} song={page.panel} />}
-      {lib && listening?.listed && playing && <UpNext page={page} lib={lib} listening={listening} song={playing} />}
-      {listening && playing && <Dock page={page} listening={listening} song={playing} />}
+      <Late page={page} />
       {own?.asks && <Keep own={own} />}
-      <KeysHelp page={page} />
     </>
   );
 }

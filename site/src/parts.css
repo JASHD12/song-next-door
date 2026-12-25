@@ -1,0 +1,69 @@
+/* "Up next" and the panel with the keys. Comes with parts.tsx, after style.css, which has everything that they share with other panels */
+/* "Up next": grows out of the dock. The song that plays, what can be done with all, and the songs to come */
+.queue.panel { scroll-padding-top: 4rem; scrollbar-width: thin; border-radius: var(--R); box-shadow: var(--shade); }
+.queue > div { padding: 0 var(--pad) .75rem; }
+.queue .head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; background: var(--card); }
+.queue svg:not(.art svg, .moon) { flex: none; fill: none; stroke: currentcolor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.queue h2 { font-size: 1.6rem; }
+.queue p.line { min-height: 3.5rem; padding-inline: .5rem; border-radius: var(--r); background: linear-gradient(90deg, var(--wall), var(--deep)); color: var(--on-wall); }
+.queue p.line .art { width: 2.5rem; }
+.queue span.now { display: block; font-size: .85rem; line-height: 1.3; }
+.queue .sound { width: 1rem; height: 1rem; vertical-align: -.15em; }
+.queue :is(.head, .choices) button, .further { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 999px; background: none; font-size: .95rem; font-weight: 600; }
+.queue .choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.queue .on { border-color: var(--lamp); color: var(--lamp); }
+.queue .choices svg { width: 1.2rem; height: 1.2rem; }
+.queue .hint { margin: 1rem 0 0; }
+.queue h3 { margin-top: .5rem; font-weight: 700; }
+.queue ol { margin: .25rem calc(-1 * var(--pad)) 0; }
+.queue li { display: flex; align-items: center; padding-inline-end: .5rem; }
+.queue li .line { flex: 1; min-width: 0; padding-inline-end: .25rem; }
+.queue li button[aria-label] { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; }
+.queue li button[aria-disabled] { color: color-mix(in srgb, currentcolor 35%, transparent); cursor: default; } /* at the ends of the list */
+.queue li .art { width: 2.5rem; }
+.queue li .why { color: var(--quiet); font-weight: 400; }
+.queue .further { width: 100%; margin-top: .5rem; }
+/* In the place and as high as the switch that a radio does not need */
+.on-air { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-weight: 600; }
+.settings { display: flex; flex-wrap: wrap; column-gap: .5rem; margin-top: .25rem; }
+.settings .check { gap: .5rem; }
+.sleep { display: contents; } /* so that its choices have a line of their own */
+.sleep .choices { flex-basis: 100%; margin: .1rem 0 .5rem; }
+.sleep .choices [aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+[aria-expanded="true"] > .fold { transform: scaleY(-1); }
+.check .moon { width: 1.6rem; height: 1.6rem; padding: .1rem; }
+@media (hover: hover) {
+  .queue :is(.head, .choices) button:hover { border-color: var(--ink); }
+  .queue li button[aria-label]:not([aria-disabled]):hover { background: var(--soft); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* It comes down to the dock and stops above it: at no moment does it reach the player */
+  @keyframes sink { from { opacity: 0; transform: translateY(-.75rem); } }
+  .queue { animation: sink var(--quick); }
+}
+@media (max-width: 71.99rem) and (min-height: 31.26rem), (max-width: 43.99rem), (min-height: 45.01rem) {
+  .queue.panel.beside { bottom: var(--dock); border-bottom: 0; border-radius: var(--R) var(--R) 0 0; } /* in all other windows it stands beside the dock */
+}
+@media (max-width: 43.99rem) and (max-height: 50rem), (max-height: 31.25rem) {
+  .queue p.line { display: none; } /* the dock says the same right below, and the songs to come need the room */
+}
+@media (min-width: 80rem) and (min-height: 45.01rem) {
+  /* "Up next" and the dock are one column on the right, as high as the window */
+  .queue.panel.beside { top: 1rem; height: auto; max-height: none; }
+}
+@media (min-width: 112rem) {
+  /* Here the page is still as wide as on a laptop when it makes room for that column: stays in up-next.tsx */
+  body:has(.queue) { padding-inline-end: calc(480px + 2px + 1rem); }
+}
+
+/* The panel with the keys */
+.keys > div { padding: 1rem var(--pad); }
+.keys .head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.keys h2 { font-size: 1.6rem; }
+.keys .head button { min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--r); background: none; font-weight: 600; }
+.keys dl { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; margin: 1rem 0 0; }
+.keys dl > div { display: contents; }
+.keys dt { white-space: nowrap; }
+.keys dd { margin: 0; align-self: center; line-height: 1.25; }
+kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; border: 1px solid var(--quiet); border-bottom-width: 3px; border-radius: var(--r); background: var(--soft); font: 700 .95rem/1 system-ui, sans-serif; }
+.keys .hint { margin: 0; text-align: start; }

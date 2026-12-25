@@ -15,8 +15,10 @@ if (root && ready) {
   document.addEventListener("focusin", ({ target }) => {
     if (target instanceof Element && !target.matches(":active")) target.closest(".row > li, .languages li, .times ul > li")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
+  // The style sheet of a later file did not come. The builder's code would take its <link> for loaded, and the next try would show that file without its look.
+  addEventListener("vite:preloadError", () => { for (const link of document.head.querySelectorAll<HTMLLinkElement>("link[rel=stylesheet]")) if (!link.sheet) link.remove(); });
   hydrate(<App page={page} />, root);
   void page.load();
   const what = asked(standing()); // the file of the visitor's own pages comes side by side with the songs
-  if (what && ("my" in what || "shared" in what)) ownPages().catch(() => { /* the page itself asks again, and says so */ });
+  if (what && ("my" in what || "shared" in what)) ownPages("my" in what ? what.my : "").catch(() => { /* the page itself asks again, and says so */ });
 }

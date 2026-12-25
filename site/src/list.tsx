@@ -5,10 +5,10 @@ import { type Asked, asked } from "./address.ts";
 import { Arrow } from "./cards.tsx";
 import type { Library } from "./library.ts";
 import type { Near } from "./lists.ts";
+import { Nearby } from "./nearby.tsx";
 import type { Page, View } from "./page.ts";
 import { PlayAll } from "./play-all.tsx";
 import { Radio } from "./radio.tsx";
-import { Related } from "./related.tsx";
 import { sign } from "./sign.ts";
 import { SongRow } from "./song.tsx";
 import { OWN } from "./start.tsx";
@@ -40,7 +40,7 @@ export function SongList({ page, list }: { page: Page; list: List }) {
       </div>
       <ol class="lines">{songs.map((song, i) => <li key={song.id}><SongRow page={page} song={song} n={i + 1} /></li>)}</ol>
       {songs.length < all && <button type="button" class="more" onClick={() => page.longer()}>More songs</button>}
-      {page.lib && seed && !("song" in seed) && <Related key={JSON.stringify(seed)} page={page} lib={page.lib} what={seed} />}
+      {page.lib && seed && !("song" in seed) && <Nearby key={JSON.stringify(seed)} page={page} lib={page.lib} what={seed} />}
     </section>
   );
 }

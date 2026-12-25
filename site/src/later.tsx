@@ -1,15 +1,30 @@
-// The visitor's own pages are in a file of their own, own-pages.tsx, because most visits never open them. It comes with the first one that is opened.
+// Pages in files of their own, because most visits never open them: own-pages.tsx with those that belong together,
+// and one for each other. A page and all that comes with it has a limit: see test 53e.
+// A file comes with the first of its pages that is opened.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { OwnPages as Pages } from "./own-pages.tsx";
 
-let here: typeof Pages | null = null;
-let coming: Promise<void> | null = null;
+type Draws = typeof Pages;
+/** The files, by the page that needs them: see My in address.ts. All others are in "own" */
+const FILES: Record<string, () => Promise<Draws>> = {
+  own: () => import("./own-pages.tsx").then((file) => file.OwnPages),
+  numbers: () => import("./numbers.tsx").then((file) => file.Numbers),
+  taste: () => import("./taste.tsx").then((file) => file.Taste),
+  bring: () => import("./bring.tsx").then((file) => file.Bring),
+};
+const fileOf = (what: string) => (what in FILES ? what : "own");
+const here = new Map<string, Draws>();
+const coming = new Map<string, Promise<void>>();
 
-/** Loads the file once, unless loading failed. */
-export function ownPages(): Promise<void> {
-  coming ??= import("./own-pages.tsx").then((file) => { here = file.OwnPages; });
-  coming.catch(() => { coming = null; });
-  return coming;
+/** Loads the file of a page once, unless loading failed. */
+export function ownPages(what = ""): Promise<void> {
+  const name = fileOf(what);
+  let file = coming.get(name);
+  if (!file) {
+    coming.set(name, (file = FILES[name]!().then((draws) => { here.set(name, draws); })));
+    file.catch(() => coming.delete(name));
+  }
+  return file;
 }
 
 /** Is this script itself still on our server? 200: yes. 404: no, so the site has a new version since the page was opened. 0: the server does not answer */
@@ -21,7 +36,7 @@ const online = (): Promise<number> => fetch(import.meta.url, { method: "HEAD", c
  * tapped: "Try again" did not help either. Then that is right in any case, because some browsers remember that a file was not there.
  * Returns false if it stays.
  */
-async function anew(busy: boolean, tapped: boolean): Promise<boolean> {
+export async function anew(busy: boolean, tapped: boolean): Promise<boolean> {
   const status = await online();
   const step = history.state as { anew?: boolean } | null; // stays when the page is loaded anew
   if (tapped ? status !== 200 && status !== 404 : status !== 404 || busy || step?.anew) return false;
@@ -30,12 +45,13 @@ async function anew(busy: boolean, tapped: boolean): Promise<boolean> {
   return true;
 }
 
-export function OwnPages(all: Parameters<typeof Pages>[0]) {
-  const { page, own } = all;
+export function OwnPages(all: Parameters<Draws>[0]) {
+  const { page, own, view } = all;
+  const what = view.at === "my" ? view.what : "";
   const [failed, fail] = useState(false);
   const place = useRef<HTMLDivElement>(null);
   const load = (tapped: boolean) => {
-    ownPages().then(
+    ownPages(what).then(
       // The visitor may have gone on meanwhile, to another page or into the search box.
       () => place.current && page.arrived(document.activeElement === place.current),
       async () => {
@@ -44,10 +60,10 @@ export function OwnPages(all: Parameters<typeof Pages>[0]) {
       },
     );
   };
-  // Also when the file came just after this was drawn: then nothing else would draw the page again.
-  useEffect(() => { if (place.current) load(false); }, []);
+  // Also when the file came just after this was drawn: then nothing else would draw the page again. And once more when the next page needs another file.
+  useEffect(() => { if (place.current) load(false); }, [fileOf(what)]);
 
-  const Here = here;
+  const Here = here.get(fileOf(what));
   if (Here) return <Here {...all} />;
   return (
     <div class="notice" id="title" tabIndex={-1} role="status" ref={place}>

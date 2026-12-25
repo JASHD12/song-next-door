@@ -1,7 +1,7 @@
 // "Up next": the songs to come, above the dock. Section 7.10 of HANDOVER.md.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { langOf, SongArt } from "./art.tsx";
-import { nowOf, Sound } from "./dock.tsx";
+import { nowOf, Sound } from "./full-song.tsx";
 import type { Library } from "./library.ts";
 import type { Listening } from "./listening.ts";
 import type { Page, Shown } from "./page.ts";
