@@ -1,7 +1,7 @@
 {
 "source": "Wikidata, CC0",
 "read": "2026-12-25",
-"asked": 450,
+"asked": 2062,
 "of": 5758,
 "people": {
 "A. R. Rahman": [
@@ -488,6 +488,9 @@
 "कमल हासन",
 "कमल हसन"
 ],
+"Bombay Jayashri": [
+"बॉम्बे जयश्री"
+],
 "Madhushree": [
 "मधुश्री"
 ],
@@ -571,17 +574,114 @@
 "Unni Menon": [
 "उण्णिमेनोन"
 ],
+"Aditya Gadhvi": [
+"आदित्य गढ़वी"
+],
+"Coldplay": [
+"कोल्डप्ले"
+],
 "Rihanna": [
 "रिहाना"
+],
+"Zubeen Garg": [
+"जुबिन गर्ग"
+],
+"Shafqat Amanat Ali": [
+"शफ़क़त अमानत अली"
+],
+"Farhan Akhtar": [
+"फरहान अख्तर"
+],
+"Richa Sharma": [
+"ऋचा शर्मा"
+],
+"Mamta Sharma": [
+"ममता शर्मा"
+],
+"Ali Zafar": [
+"अली ज़फ़र",
+"अली जफ़र",
+"अली जफर"
+],
+"Geeta Dutt": [
+"गीता दत्त"
+],
+"Bela Shende": [
+"बेला शेंडे"
+],
+"Geetha Madhuri": [
+"गीता माधुरी"
+],
+"Swapnil Bandodkar": [
+"स्वप्नील बांदोडकर"
+],
+"Indian Ocean": [
+"इंडियन ओशॅन"
+],
+"Amit Kumar": [
+"अमित कुमार"
+],
+"P. Jayachandran": [
+"जयचंद्रन"
+],
+"Dua Lipa": [
+"ड्यूआ लिपा"
 ],
 "David Guetta": [
 "डेविड गेट्टा"
 ],
+"Maroon 5": [
+"मरून ५"
+],
+"Anand-Milind": [
+"आनंद-मिलिंद"
+],
+"Jasleen Royal": [
+"जसलीन कौर रॉयल"
+],
+"Mohammed Irfan": [
+"मोहम्मद इरफान अली"
+],
+"Shruti Haasan": [
+"श्रुति हासन"
+],
+"Ismail Darbar": [
+"इस्माइल दरबार"
+],
 "John Lennon": [
 "जॉन लेनन"
 ],
+"Loy Mendonsa": [
+"लॉय मेंडोंसा"
+],
+"Aastha Gill": [
+"आस्था गिल"
+],
+"Jyotica Tangri": [
+"ज्योतिका टांगरी"
+],
+"Akhil": [
+"अखिल"
+],
 "Amitabh Bachchan": [
 "अमिताभ बच्चन"
+],
+"Andrea Jeremiah": [
+"एंड्रिया जेरेमिया"
+],
+"Megha": [
+"मेघा"
+],
+"Ghulam Ali": [
+"ग़ुलाम अली",
+"गुलाम अली"
+],
+"Selena Gomez": [
+"सेलिना गोमेज़",
+"सेलीन गोमेज़"
+],
+"KSHMR": [
+"कॅश्मीर्"
 ],
 "Kurt Cobain": [
 "कर्ट कोबेन"
@@ -589,29 +689,244 @@
 "Paul McCartney": [
 "पॉल मॅक्कार्टनी"
 ],
+"Kavita Seth": [
+"कविता सेठ"
+],
+"Aditi Singh Sharma": [
+"अदिति सिंह शर्मा"
+],
+"Siddharth Mahadevan": [
+"सिद्धार्थ महादेवन"
+],
+"Shweta Pandit": [
+"श्वेता पंडित"
+],
+"Vinod Rathod": [
+"विनोद राठौड़"
+],
+"Khayyam": [
+"खय्याम"
+],
+"Suresh Peters": [
+"सुरेश पेटर्स"
+],
+"Sunitha Upadrashta": [
+"सुनीता उपद्रष्टा"
+],
+"Mankirt Aulakh": [
+"मनकीरत औलख",
+"मनकीरत औल्लख"
+],
+"Jassa Dhillon": [
+"जस्सा ढिल्लों"
+],
 "Nirvana": [
 "निर्वाना"
+],
+"Ayushmann Khurrana": [
+"आयुष्मान खुराना"
+],
+"Ravi": [
+"रवि"
+],
+"Salil Chowdhury": [
+"सलिल चौधरी"
+],
+"Suresh Wadkar": [
+"सुरेश वाडेकर",
+"सुरेश ईश्वर वाडकर"
+],
+"Shail Hada": [
+"शैल हाड़ा"
+],
+"Usha Uthup": [
+"ऊषा उत्थुप",
+"उषा उथुप"
+],
+"Uttam Singh": [
+"उत्तम सिंह"
+],
+"Pitbull": [
+"पिटबुल"
+],
+"Hard Kaur": [
+"हार्ड कौर"
+],
+"Charlie Puth": [
+"चार्ली पुथ",
+"चार्ल्स पुथ"
 ],
 "Queen": [
 "क्वीन"
 ],
+"Jal": [
+"जल"
+],
+"Neeraj Shridhar": [
+"नीरज श्रीधर"
+],
+"Shruti Pathak": [
+"श्रुति पाठक"
+],
+"Stebin Ben": [
+"स्टेबिन बेन"
+],
+"Labh Janjua": [
+"लाभ जांजुआ"
+],
+"Sandesh Shandilya": [
+"संदेश शांडिल्य",
+"सन्देश शांडिल्य"
+],
+"Hema Sardesai": [
+"हेमा सरदेसाई"
+],
+"Millind Gaba": [
+"मिलिन्द गाबा"
+],
+"Bhupinder Singh": [
+"भूपेन्द्र सिंह"
+],
+"Mahendra Kapoor": [
+"महेन्द्र कपूर",
+"महेंद्र कपूर"
+],
+"Babbu Maan": [
+"बब्बु मान"
+],
+"Timbaland": [
+"टिम्बालैंड"
+],
+"Calvin Harris": [
+"केल्विन हैरिस"
+],
+"XXXTENTACION": [
+"एक्स एक्स एक्स टेंटैसियोन"
+],
+"Shraddha Pandit": [
+"श्रद्धा पंडित"
+],
+"Avadhoot Gupte": [
+"अवधूत गुप्ते"
+],
+"Akhil Sachdeva": [
+"अखिल सचदेवा"
+],
+"Anupama": [
+"अनुपमा"
+],
+"Falguni Pathak": [
+"फाल्गुनी पाठक"
+],
+"Lisa Mishra": [
+"लिसा मिश्रा"
+],
+"Babul Supriyo": [
+"बाबुल सुप्रियो"
+],
+"Mehdi Hassan": [
+"मेहदी हसन"
+],
+"Baba Sehgal": [
+"बाबा सहगल",
+"बाबा सेहगल"
+],
+"P. Susheela": [
+"पी सुशीला"
+],
+"Bheems Ceciroleo": [
+"भीम्स सेसिरोलेओ"
+],
+"Ravindra Jain": [
+"रवीन्द्र जैन"
+],
 "Lady Gaga": [
 "लेडी गागा"
+],
+"Charli xcx": [
+"चार्ली एक्ससीएक्स"
+],
+"Shiv-Hari": [
+"शिव-हरि"
 ],
 "Akon": [
 "एकॉन"
 ],
+"Falak Shabbir": [
+"फलक शब्बीर"
+],
+"Momina Mustehsan": [
+"मोमिना मुस्तेहसन"
+],
+"Sushma Shrestha": [
+"सुषमा श्रेष्ठ"
+],
+"Akriti Kakkar": [
+"आकृति कक्कड़"
+],
+"Farhan Saeed": [
+"फ़रहान सईद"
+],
+"Viju Shah": [
+"विजू शाह"
+],
+"Deepu": [
+"दीपू"
+],
 "Adele": [
 "अडेल"
+],
+"Avicii": [
+"अवीचि"
 ],
 "Green Day": [
 "ग्रीन डे"
 ],
+"Tochi Raina": [
+"तोची रैना"
+],
+"Sona Mohapatra": [
+"सोना मोहपात्रा"
+],
+"Nakash Aziz": [
+"नकाश अज़ीज़"
+],
+"Nachiketa Chakraborty": [
+"नचिकेता चक्रवर्ती"
+],
+"Raam Laxman": [
+"रामलक्ष्मण",
+"राम-लक्ष्मण"
+],
 "Aamir Khan": [
 "आमिर ख़ान"
 ],
+"Sunanda Sharma": [
+"सुनंदा शर्मा"
+],
+"Martin Garrix": [
+"मार्टिन गैरिक्स"
+],
+"Hans Zimmer": [
+"हांस त्सिमर"
+],
+"Bhavatharini": [
+"भावथरिनी"
+],
+"Nicki Minaj": [
+"निकी मिनाज"
+],
 "Zedd": [
 "ज़ेड"
+],
+"JAY-Z": [
+"जे-ज़ी"
+],
+"Piyush Mishra": [
+"पीयूष मिश्रा"
+],
+"will.i.am": [
+"विल.आई.एम"
 ],
 "Metallica": [
 "मेटालिका"
@@ -622,8 +937,57 @@
 "Malcolm Young": [
 "माल्कम यंग"
 ],
+"Jaidev": [
+"जयदेव"
+],
+"Shae Gill": [
+"शे गिल"
+],
+"Gippy Grewal": [
+"गिप्पी ग्रेवाल"
+],
+"Chitra Singh": [
+"चित्रा सिंह"
+],
+"Ila Arun": [
+"ईला अरुण"
+],
+"Mohammed Aziz": [
+"मुहम्मद अज़ीज़",
+"मोहम्मद अज़ीज़"
+],
 "Snoop Dogg": [
 "स्नूप डॉग"
+],
+"Shirley Setia": [
+"शर्ली सेतिया"
+],
+"Bhuvan Bam": [
+"भुवन बाम"
+],
+"Jaspinder Narula": [
+"जसपिंदर नरूला"
+],
+"Sudesh Bhosle": [
+"सुदेश भोंसले"
+],
+"Shamshad Begum": [
+"शमशाद बेगम"
+],
+"Haripriya": [
+"हरिप्रिया"
+],
+"Anjan Dutt": [
+"अंजन दत्त"
+],
+"Sandeep Khare": [
+"संदीप खरे"
+],
+"Aarya Ambekar": [
+"आर्या अम्बेकर"
+],
+"Sabrina Carpenter": [
+"सबरीना कारपेंटर"
 ],
 "Ellie Goulding": [
 "इल्ली गौल्डिंग"
@@ -634,17 +998,116 @@
 "Britney Spears": [
 "ब्रिट्नी स्पीयर्स"
 ],
+"Sivakarthikeyan": [
+"सिवकार्थिकेयन"
+],
+"Moheener Ghoraguli": [
+"मोहिनर घोड़ागुली"
+],
+"Sanjeev Darshan": [
+"संजीव-दर्शन"
+],
+"Nazia Hassan": [
+"नाज़िया हसन"
+],
+"Sting": [
+"स्टिंग"
+],
+"Rabbi Shergill": [
+"रब्बी शेरगिल"
+],
+"Sapna Awasthi": [
+"सपना अवस्थी"
+],
+"Krishna Beuraa": [
+"कृष्णा बेउरा"
+],
+"Quratulain Balouch": [
+"क़ुरतुलैन बलोच"
+],
+"Saba Azad": [
+"सबा आज़ाद"
+],
+"Roshini": [
+"रोशिनी"
+],
+"Pankaj Udhas": [
+"पंकज उधास"
+],
+"Siddharth": [
+"सिद्धार्थ"
+],
+"Rahul Raj": [
+"राहुल राज"
+],
+"Mohana Bhogaraju": [
+"मोहना भोगराजू"
+],
+"Vani Jairam": [
+"वाणी जयराम"
+],
+"Puneeth Rajkumar": [
+"पुनीत राजकुमार"
+],
 "Bob Dylan": [
 "बॉब डिलन"
+],
+"Dinesh Kanagaratnam": [
+"दिनेश कनगरत्नम"
+],
+"BLACKPINK": [
+"ब्लैकपिंक"
 ],
 "System of a Down": [
 "सिस्टम ऑफ़ अ डाउन"
 ],
+"J-Hope": [
+"जे-होप"
+],
 "David Bowie": [
 "डेविड बोवी"
 ],
+"Sanam Puri": [
+"सनम पुरी"
+],
+"Roshan": [
+"रोशन"
+],
+"Imran Khan": [
+"इमरान ख़ान"
+],
+"Javed-Mohsin": [
+"जावेद-मोहसिन"
+],
+"Malgudi Subha": [
+"मालगाड़ी सुभा"
+],
+"Monty Sharma": [
+"मॉन्टी शर्मा"
+],
+"Sapna Mukherjee": [
+"सपना मुखर्जी"
+],
 "Salman Khan": [
 "सलमान ख़ान"
+],
+"Aadesh Shrivastava": [
+"आदेश श्रीवास्तव"
+],
+"Yugendran": [
+"युगेन्दरन"
+],
+"Arif Lohar": [
+"आरिफ़ लोहार"
+],
+"Nora Fatehi": [
+"नोरा फ़तेही"
+],
+"Dulquer Salmaan": [
+"दुलकर सलमान"
+],
+"Manhar Udhas": [
+"मनहर उधास"
 ],
 "Madonna": [
 "मैडोना"
@@ -845,6 +1308,2006 @@
 "films": {
 "Vikram": [
 "विक्रम"
+],
+"Saiyaara": [
+"सैयारा"
+],
+"Animal": [
+"ऍनीमल"
+],
+"3": [
+"3"
+],
+"Gully Boy": [
+"गली बॉय"
+],
+"Hridayam": [
+"हृदयम्"
+],
+"Dev.D": [
+"देव-डी"
+],
+"Zindagi Na Milegi Dobara": [
+"ज़िन्दगी न मिलेगी दोबारा",
+"ज़िंदगी न मिलेगी दोबारा",
+"जिंदगी न मिलेगी दोबारा"
+],
+"Sita Ramam": [
+"सीता रामम"
+],
+"Dhurandhar": [
+"धुरंधर"
+],
+"Rockstar": [
+"रॉकस्टार"
+],
+"Ae Dil Hai Mushkil": [
+"ऐ दिल है मुश्किल"
+],
+"Metro... In Dino": [
+"मेट्रो... इन दिनों"
+],
+"Veer-Zaara": [
+"वीर-ज़ारा"
+],
+"Roja": [
+"रोजा"
+],
+"Bombay": [
+"बॉम्बे"
+],
+"Delhi-6": [
+"दिल्ली 6"
+],
+"Life in a... Metro": [
+"लाइफ़ इन ए... मेट्रो"
+],
+"96": [
+"96"
+],
+"Jailer": [
+"जेलर"
+],
+"Enthiran": [
+"एंदिरन"
+],
+"Yeh Jawaani Hai Deewani": [
+"ये जवानी है दीवानी"
+],
+"Ajab Prem Ki Ghazab Kahani": [
+"अजब प्रेम की ग़ज़ब कहानी"
+],
+"Aashiqui 2": [
+"आशिकी 2"
+],
+"Om Shanti Om": [
+"ओम शांति ओम"
+],
+"Jab We Met": [
+"जब वी मेट",
+"जब वी मैट"
+],
+"Anjaana Anjaani": [
+"अनजाना अनजानी"
+],
+"Jodhaa Akbar": [
+"जोधा अकबर"
+],
+"Bajrangi Bhaijaan": [
+"बजरंगी भाईजान"
+],
+"Dil Chahta Hai": [
+"दिल चाहता है"
+],
+"Rang De Basanti": [
+"रंग दे बसंती",
+"रंगदे बसंती"
+],
+"Rocky Aur Rani Ki Prem Kahani": [
+"रॉकी और रानी की प्रेम कहानी"
+],
+"Street Dancer 3D": [
+"स्ट्रीट डांसर"
+],
+"Half Girlfriend": [
+"हाफ गर्लफ्रेंड"
+],
+"Saathiya": [
+"साथिया"
+],
+"Bajirao Mastani": [
+"बाजीराव मस्तानी"
+],
+"Premam": [
+"प्रेमम्"
+],
+"Hum Dil De Chuke Sanam": [
+"हम दिल दे चुके सनम"
+],
+"Guru": [
+"गुरु"
+],
+"Tamasha": [
+"तमाशा"
+],
+"Kabir Singh": [
+"कबीर सिंह"
+],
+"Cocktail": [
+"कॉकटेल"
+],
+"Roy": [
+"रॉय"
+],
+"Vinnaithaandi Varuvaayaa": [
+"विन्नईतांदी वरुवाया"
+],
+"Queen": [
+"क्वीन"
+],
+"Dilwale": [
+"दिलवाले"
+],
+"Goliyon Ki Rasleela Ram-Leela": [
+"गोलियों की रासलीला रामलीला"
+],
+"Kuch Kuch Hota Hai": [
+"कुछ कुछ होता है"
+],
+"Kabhi Khushi Kabhie Gham": [
+"कभी ख़ुशी कभी ग़म"
+],
+"Alaipayuthey": [
+"अलैपायुते"
+],
+"Taal": [
+"ताल"
+],
+"Saajan": [
+"साजन"
+],
+"Dil To Pagal Hai": [
+"दिल तो पागल है"
+],
+"Tere Naam": [
+"तेरे नाम"
+],
+"Aashiqui": [
+"आशिकी"
+],
+"Kadhalar Dhinam": [
+"कादलर दिनम"
+],
+"Ok Jaanu": [
+"ओके जानू"
+],
+"Zeher": [
+"ज़हर"
+],
+"Bhaag Milkha Bhaag": [
+"भाग मिल्खा भाग"
+],
+"Rehnaa Hai Terre Dil Mein": [
+"रहना है तेरे दिल में"
+],
+"Tere Ishk Mein": [
+"तेरे इश्क में"
+],
+"Desi Boyz": [
+"देसी बॉयज"
+],
+"Jab Harry Met Sejal": [
+"जब हैरी मेट सेजल"
+],
+"Love Aaj Kal": [
+"लव आज कल"
+],
+"Singh Is Kinng": [
+"सिंह इज़ किंग",
+"सिंह इज किंग"
+],
+"Main Hoon Na": [
+"मैं हूँ ना"
+],
+"Band Baaja Baaraat": [
+"बैंड बाजा बारात"
+],
+"Kal Ho Naa Ho": [
+"कल हो ना हो"
+],
+"Dear Zindagi": [
+"डियर ज़िन्दगी"
+],
+"Dilwale Dulhania Le Jayenge": [
+"दिलवाले दुल्हनिया ले जायेंगे"
+],
+"Taare Zameen Par": [
+"तारे ज़मीन पर",
+"तारे जमीन पर"
+],
+"Petta": [
+"पेट्टा"
+],
+"Rangeela": [
+"रंगीला"
+],
+"Premalu": [
+"प्रेमलु"
+],
+"Marco": [
+"मार्को"
+],
+"Prince": [
+"प्रिंस"
+],
+"Jannat": [
+"जन्नत"
+],
+"Rab Ne Bana Di Jodi": [
+"रब ने बना दी जोड़ी",
+"रब ने बना दी जोडी"
+],
+"Fitoor": [
+"फितूर"
+],
+"Awarapan": [
+"आवारापन"
+],
+"Hasee Toh Phasee": [
+"हंसी तो फंसी"
+],
+"Sonu Ke Titu Ki Sweety": [
+"सोनू के टीटू की स्वीटी"
+],
+"Student of the Year": [
+"स्टुडेंट ऑफ़ द ईयर",
+"स्टूडेंट ऑफ द इयर"
+],
+"Brahmastra": [
+"ब्रह्मास्त्र"
+],
+"Ek Villain": [
+"एक विलन"
+],
+"Murder 2": [
+"मर्डर २"
+],
+"Andhadhun": [
+"अंधाधुन"
+],
+"Jhoom Barabar Jhoom": [
+"झूम बराबर झूम"
+],
+"Lootera": [
+"लुटेरा"
+],
+"Chennai Express": [
+"चेन्नई एक्सप्रेस"
+],
+"Jab Tak Hai Jaan": [
+"जब तक है जान"
+],
+"Jannat 2": [
+"जन्नत 2"
+],
+"Khamoshiyan": [
+"खामोशियाँ"
+],
+"Luka Chuppi": [
+"लूका छुपी"
+],
+"Mere Brother Ki Dulhan": [
+"मेरे ब्रदर की दुल्हन"
+],
+"Baar Baar Dekho": [
+"बार बार देखो"
+],
+"Dostana": [
+"दोस्ताना"
+],
+"Hamari Adhuri Kahani": [
+"हमारी अधूरी कहानी"
+],
+"Sultan": [
+"सुल्तान"
+],
+"Tu Jhoothi Main Makkaar": [
+"तू झूठी मैं मक्कार"
+],
+"Agneepath": [
+"अग्निपथ"
+],
+"Qala": [
+"कला"
+],
+"Dabangg": [
+"दबंग"
+],
+"Yaariyan": [
+"यारियां"
+],
+"Dhoom 3": [
+"धूम 3",
+"धूम ३"
+],
+"Swades": [
+"स्वदेस",
+"स्वदेश"
+],
+"Gehraiyaan": [
+"गहराइयाँ"
+],
+"Saaho": [
+"साहो"
+],
+"Mohabbatein": [
+"मोहब्बतें"
+],
+"Paiyaa": [
+"पाइया"
+],
+"Bodyguard": [
+"बॉडीगार्ड"
+],
+"Maine Pyar Kiya": [
+"मैंने प्यार किया"
+],
+"Kaho Naa... Pyaar Hai": [
+"कहो ना प्यार है"
+],
+"Lagaan": [
+"लगान"
+],
+"Cocktail 2": [
+"कॉकटेल २"
+],
+"Marjaavaan": [
+"मरजावां"
+],
+"Ko": [
+"को"
+],
+"Guntur Kaaram": [
+"गुंटूर कारम"
+],
+"Kabhi Kabhie": [
+"कभी कभी"
+],
+"Aradhana": [
+"आराधना"
+],
+"Rowdy Rathore": [
+"रावड़ी राठौर"
+],
+"Kho Gaye Hum Kahan": [
+"खो गए हम कहाँ"
+],
+"Gunday": [
+"गुंडे"
+],
+"Doctor": [
+"डॉक्टर"
+],
+"Lakshya": [
+"लक्ष्य"
+],
+"Udta Punjab": [
+"उड़ता पंजाब"
+],
+"Raja Hindustani": [
+"राजा हिन्दुस्तानी"
+],
+"Deewana": [
+"दीवाना"
+],
+"Mankatha": [
+"मनकथा"
+],
+"The Greatest of All Time": [
+"द ग्रेटेस्ट ऑफ ऑल टाइम"
+],
+"Kantara": [
+"कांतारा"
+],
+"Race Gurram": [
+"रेस गुर्रम"
+],
+"Jaane Tu... Ya Jaane Na": [
+"जाने तू ... या जाने ना",
+"जाने तू या जाने ना"
+],
+"Agent Vinod": [
+"एजंट विनोद",
+"एजेंट विनोद"
+],
+"Bachna Ae Haseeno": [
+"बचना ऐ हसीनो"
+],
+"Jawan": [
+"जवान"
+],
+"Humpty Sharma Ki Dulhania": [
+"हम्प्टी शर्मा की दुल्हनिया"
+],
+"Ramaiya Vasta Vaiya": [
+"रमैया वस्तावैया"
+],
+"Teri Baaton Mein Aisa Uljha Jiya": [
+"तेरी बातों में ऐसा उलझा जिया"
+],
+"Kabhi Alvida Naa Kehna": [
+"कभी अलविदा ना कहना"
+],
+"Tum Mile": [
+"तुम मिले"
+],
+"Khiladi 786": [
+"खिलाड़ी 786"
+],
+"Phata Poster Nikla Hero": [
+"फटा पोस्टर निकला हीरो"
+],
+"Crook": [
+"क्रूक"
+],
+"Laila Majnu": [
+"लैला मजनू"
+],
+"Kalank": [
+"कलंक",
+"कलङ्क"
+],
+"Gangster": [
+"गैंगस्टर"
+],
+"Jalebi": [
+"जलेबी"
+],
+"Sanam Re": [
+"सनम रे"
+],
+"Bhool Bhulaiyaa": [
+"भूल भुलैया"
+],
+"Jug Jugg Jeeyo": [
+"जुग जुग जीयो"
+],
+"Partner": [
+"पार्टनर"
+],
+"Dil Se": [
+"दिल से"
+],
+"Sanam Teri Kasam": [
+"सनम तेरी कसम"
+],
+"Badrinath Ki Dulhania": [
+"बद्रीनाथ की दुल्हनिया"
+],
+"Baadshaho": [
+"बादशाहो"
+],
+"Kaminey": [
+"कमीने"
+],
+"Bunty Aur Babli": [
+"बंटी और बबली"
+],
+"Bhool Bhulaiyaa 3": [
+"भूल भुलैया 3"
+],
+"Pyaasa": [
+"प्यासा"
+],
+"Omkara": [
+"ओमकारा"
+],
+"Hum Kisise Kum Naheen": [
+"हम किसी से कम नहीं"
+],
+"Meri Pyaari Bindu": [
+"मेरी प्यारी बिंदु"
+],
+"Laal Singh Chaddha": [
+"लाल सिंह चड्ढा"
+],
+"Hindi Medium": [
+"हिंदी मीडियम"
+],
+"Student of the Year 2": [
+"स्टूडेंट ऑफ़ द ईयर 2"
+],
+"Aksar": [
+"अक्सर"
+],
+"Dangal": [
+"दंगल",
+"दन्गल्",
+"दङ्गल्"
+],
+"Fanaa": [
+"फ़ना"
+],
+"Atrangi Re": [
+"अतरंगी रे"
+],
+"Gulaal": [
+"गुलाल"
+],
+"Judwaa 2": [
+"जुड़वा 2"
+],
+"Ishaqzaade": [
+"इशकजादे"
+],
+"Ghajini": [
+"गजनी"
+],
+"Oh My Kadavule": [
+"ओह माय कडवुले"
+],
+"Shiddat": [
+"शिद्दत"
+],
+"Salaam-e-Ishq": [
+"सलाम-ए-इश्क़"
+],
+"Maari": [
+"मारी"
+],
+"Jagga Jasoos": [
+"जग्गा जासूस"
+],
+"Thiruchitrambalam": [
+"तिरुचित्रम्बालम"
+],
+"Devdas": [
+"देवदास"
+],
+"Namastey London": [
+"नमस्ते लंदन"
+],
+"Raavanan": [
+"रावण"
+],
+"Ghilli": [
+"घिल्ली"
+],
+"Kabali": [
+"कबाली"
+],
+"Yuva": [
+"युवा"
+],
+"Hum Tum": [
+"हम तुम"
+],
+"Teesri Manzil": [
+"तीसरी मंज़िल"
+],
+"Muqaddar Ka Sikandar": [
+"मुकद्दर का सिकन्दर"
+],
+"Haider": [
+"हैदर"
+],
+"Ramayana": [
+"रामायणम्"
+],
+"Baazigar": [
+"बाज़ीगर"
+],
+"Ishq": [
+"इश्क"
+],
+"King of Kotha": [
+"किंग ऑफ़ कोठा"
+],
+"Garam Masala": [
+"गरम मसाला"
+],
+"Vishwaroopam": [
+"विश्वरूपम"
+],
+"Blue": [
+"ब्लू"
+],
+"Fiza": [
+"फिज़ा"
+],
+"Dil Bechara": [
+"दिल बेचारा"
+],
+"Jilla": [
+"जिला"
+],
+"Theri": [
+"थेरी"
+],
+"Kasoor": [
+"कसूर"
+],
+"Radhe Shyam": [
+"राधे श्याम"
+],
+"Bheeshma Parvam": [
+"भीष्म पर्वम"
+],
+"Pokkiri": [
+"पोक्किरी"
+],
+"Velayudham": [
+"वेलयुधम"
+],
+"Srimanthudu": [
+"स्रिमन्थुडऊ"
+],
+"Varsham": [
+"वर्शम"
+],
+"Bhediya": [
+"भेड़िया"
+],
+"Badlapur": [
+"बदलापुर"
+],
+"Chandni Chowk to China": [
+"चाँदनी चौक टू चाइना"
+],
+"Kalyug": [
+"कलयुग"
+],
+"Karthik Calling Karthik": [
+"कार्तिक कॉलिंग कार्तिक"
+],
+"Shershaah": [
+"शेरशाह"
+],
+"Stree": [
+"स्त्री"
+],
+"Chhichhore": [
+"छिछोरे"
+],
+"Bang Bang": [
+"बैंग बैंग"
+],
+"Hum Dono": [
+"हम दोनों"
+],
+"Stree 2": [
+"स्त्री 2"
+],
+"Shivaay": [
+"शिवाय"
+],
+"Dil Dhadakne Do": [
+"दिल धड़कने दो"
+],
+"Murder 3": [
+"मर्डर 3"
+],
+"Ek Tha Tiger": [
+"एक था टाइगर"
+],
+"Murder": [
+"मर्डर"
+],
+"Kedarnath": [
+"केदारनाथ"
+],
+"Woh Kaun Thi": [
+"वो कौन थी"
+],
+"Rustom": [
+"रुस्तम"
+],
+"Kick": [
+"किक"
+],
+"Saawariya": [
+"सांवरिया",
+"साँवरिया"
+],
+"Sarfarosh": [
+"सरफ़रोश"
+],
+"Yes Boss": [
+"येस बॉस"
+],
+"Raabta": [
+"राब्ता"
+],
+"Khoobsurat": [
+"खूबसूरत"
+],
+"Veer": [
+"वीर"
+],
+"De De Pyaar De": [
+"दे दे प्यार दे"
+],
+"Padosan": [
+"पड़ोसन"
+],
+"Boss": [
+"बॉस"
+],
+"De Dana Dan": [
+"दे दना दन"
+],
+"Pardes": [
+"परदेस",
+"परदेश"
+],
+"Housefull": [
+"हाउसफुल"
+],
+"Simmba": [
+"सिम्बा"
+],
+"Kesari": [
+"केसरी"
+],
+"Tum Bin 2": [
+"तुम बिन 2"
+],
+"Kurbaan": [
+"कुर्बान"
+],
+"Dabangg 2": [
+"दबंग 2"
+],
+"Padmaavat": [
+"पद्मावत"
+],
+"Don": [
+"डॉन"
+],
+"Geetha Govindam": [
+"गीता गोविंदम"
+],
+"Jism 2": [
+"जिस्म २"
+],
+"Dum Laga Ke Haisha": [
+"दम लगा के हईशा"
+],
+"Ghar": [
+"घर"
+],
+"Saagar": [
+"सागर"
+],
+"English Vinglish": [
+"इंग्लिश विंग्लिश"
+],
+"Ludo": [
+"लूडो",
+"लुडो"
+],
+"Chalte Chalte": [
+"चलते चलते"
+],
+"Gangubai Kathiawadi": [
+"गंगूबाई काठियावाड़ी"
+],
+"Satte Pe Satta": [
+"सत्ते पे सत्ता"
+],
+"Housefull 2": [
+"हाउसफुल २"
+],
+"Baadshah": [
+"बादशाह"
+],
+"Raaz": [
+"राज़"
+],
+"Retro": [
+"रेट्रो"
+],
+"Awarapan 2": [
+"आवारापन - 2"
+],
+"Sholay": [
+"शोले"
+],
+"Shaadi Mein Zaroor Aana": [
+"शादी में ज़रूर आना"
+],
+"Disco Dancer": [
+"डिस्को डांसर"
+],
+"Pati Patni Aur Woh": [
+"पति पत्नी और वो"
+],
+"Sairat": [
+"सैराट"
+],
+"Ta Ra Rum Pum": [
+"ता रा रम पम"
+],
+"Mohra": [
+"मोहरा"
+],
+"Main Vaapas Aaunga": [
+"मैं वापस आऊंगा"
+],
+"Kabhi Haan Kabhi Naa": [
+"कभी हाँ कभी ना"
+],
+"Chand Mera Dil": [
+"चांद मेरा दिल"
+],
+"Aandhi": [
+"आँधी"
+],
+"Bharat": [
+"भारत"
+],
+"Angrezi Medium": [
+"अंग्रेज़ी मिडियम",
+"अंग्रेज़ी माध्यम"
+],
+"Ek Paheli Leela": [
+"एक पहेली लीला"
+],
+"Jigarthanda DoubleX": [
+"जिगरथंडा डबलएक्स"
+],
+"Krrish": [
+"कृष",
+"क्रिस"
+],
+"Varisu": [
+"वारिस"
+],
+"Dhoom": [
+"धूम"
+],
+"Mersal": [
+"मेर्सल"
+],
+"Tholi Prema": [
+"तोली प्रेम"
+],
+"Ek Villain Returns": [
+"एक विलेन रिटर्न्स"
+],
+"Namak Halaal": [
+"नमक हलाल"
+],
+"24": [
+"24"
+],
+"Kuruvi": [
+"कुरुवी"
+],
+"Hero": [
+"हीरो"
+],
+"Bhool Bhulaiyaa 2": [
+"भूल भुलैया 2",
+"भूल भुलैया २"
+],
+"Baaghi 2": [
+"बाग़ी २"
+],
+"Ustad Hotel": [
+"उस्ताद होटल"
+],
+"Jagame Thandhiram": [
+"जगमे तंदीराम"
+],
+"Karz": [
+"कर्ज़"
+],
+"Bommarillu": [
+"बोम्मरिल्लु"
+],
+"Vivegam": [
+"विवेगाम"
+],
+"Kaante": [
+"काँटे"
+],
+"Shyam Singha Roy": [
+"श्याम सिंघा रॉय"
+],
+"Masoom": [
+"मासूम"
+],
+"Shaan": [
+"शान"
+],
+"Pakeezah": [
+"पाक़ीज़ा",
+"पाकीज़ा"
+],
+"Satyaprem Ki Katha": [
+"सत्यप्रेम की कथा"
+],
+"Thuppakki": [
+"तुप्पाकी"
+],
+"Abhimaan": [
+"अभिमान"
+],
+"Udaan": [
+"उड़ान"
+],
+"Border 2": [
+"बॉर्डर 2"
+],
+"Thallumaala": [
+"थल्लुमाला"
+],
+"Josh": [
+"जोश"
+],
+"Bigil": [
+"बिगिल"
+],
+"Singam": [
+"सिंगम"
+],
+"Neelakasham Pachakadal Chuvanna Bhoomi": [
+"नीलाकाशम पच्चकडल चुवन्न भूमि"
+],
+"Safar": [
+"सफर"
+],
+"Dhruva": [
+"ध्रुव"
+],
+"Charlie": [
+"चार्ली"
+],
+"Dasavathaaram": [
+"दशावतारम"
+],
+"Aśoka": [
+"अशोका"
+],
+"Gabbar Singh": [
+"गब्बर सिंह"
+],
+"Magadheera": [
+"मगधीरा"
+],
+"Mera Naam Joker": [
+"मेरा नाम जोकर"
+],
+"Jogwa": [
+"जोगवा"
+],
+"Jawani Diwani": [
+"जवानी दीवानी"
+],
+"Pati Patni Aur Woh Do": [
+"पति पत्नी और वो दो"
+],
+"Gharshana": [
+"घर्शना"
+],
+"The RajaSaab": [
+"राजासाब"
+],
+"Sarkar": [
+"सरकार"
+],
+"Heeramandi": [
+"हीरामंडी"
+],
+"Shehzada": [
+"शहज़ादा"
+],
+"Karan Arjun": [
+"करन अर्जुन"
+],
+"Rangasthalam": [
+"रंगस्थलम"
+],
+"Jab Pyaar Kisise Hota Hai": [
+"जब प्यार किसी से होता है"
+],
+"Har Dil Jo Pyar Karega": [
+"हर दिल जो प्यार करेगा"
+],
+"Kedi Billa Killadi Ranga": [
+"केडी बिल्ला किल्दी रंगा"
+],
+"Billa 2": [
+"बिल्ला २"
+],
+"Ved": [
+"वेड"
+],
+"Amar Akbar Anthony": [
+"अमर अकबर अ‍ॅन्थनी",
+"अमर अकबर एन्थनी",
+"अमर अकबर एन्थोनी"
+],
+"Arjun Reddy": [
+"अर्जुन रेड्डी"
+],
+"Fukrey": [
+"फुकरे"
+],
+"Vicky Donor": [
+"विकी डोनर"
+],
+"Phantom": [
+"फैंटम"
+],
+"Laapataa Ladies": [
+"लापता लेडीज"
+],
+"Befikre": [
+"बेफिक्रे"
+],
+"Phillauri": [
+"फिल्लौरी"
+],
+"Airlift": [
+"एयरलिफ्ट"
+],
+"Dum Maaro Dum": [
+"दम मारो दम"
+],
+"Tees Maar Khan": [
+"तीसमार खां"
+],
+"Mere Jeevan Saathi": [
+"मेरे जीवन साथी"
+],
+"Munjya": [
+"मुंजा"
+],
+"Bareilly Ki Barfi": [
+"बरेली की बर्फी"
+],
+"Happy Ending": [
+"हैपी एंडिंग"
+],
+"Ragini MMS 2": [
+"रागिनी एमएमएस २"
+],
+"Tanu Weds Manu": [
+"तनु वेड्स मनु"
+],
+"My Name Is Khan": [
+"माय नेम इज़ ख़ान"
+],
+"Khakee": [
+"ख़ाकी"
+],
+"Azhar": [
+"अजहर"
+],
+"Param Sundari": [
+"परम सुंदरी",
+"परम सुन्दरी"
+],
+"Besharam": [
+"बेशरम",
+"बेशर्म"
+],
+"Yaadon Ki Baaraat": [
+"यादों की बारात"
+],
+"Kati Patang": [
+"कटी पतंग"
+],
+"Satyameva Jayate 2": [
+"सत्यमेव जयते 2"
+],
+"Biwi No.1": [
+"बीवी नं. 1"
+],
+"Veere Di Wedding": [
+"वीरे डी वेडिंग"
+],
+"Tere Naal Love Ho Gaya": [
+"तेरे नाल लव हो गया"
+],
+"Loveyatri": [
+"लवयात्री",
+"लवरात्री"
+],
+"Pyaar Kiya To Darna Kya": [
+"प्यार किया तो डरना क्या"
+],
+"Guzaarish": [
+"गुजारिश"
+],
+"Raajneeti": [
+"राजनीति"
+],
+"Main Tera Hero": [
+"मैं तेरा हीरो"
+],
+"Baazaar": [
+"बाजार"
+],
+"Zero": [
+"ज़ीरो"
+],
+"Hate Story 2": [
+"हेट स्टोरी 2"
+],
+"Pathaan": [
+"पठान"
+],
+"Anand": [
+"आनन्द"
+],
+"Main Khiladi Tu Anari": [
+"मैं खिलाड़ी तू अनाड़ी"
+],
+"Roohi": [
+"रूही"
+],
+"Ajanabee": [
+"अजनबी"
+],
+"The Shaukeens": [
+"शौकीन"
+],
+"War 2": [
+"वॉर 2"
+],
+"Shubh Mangal Zyada Saavdhan": [
+"शुभ मंगल ज़्यादा सावधान"
+],
+"Aashiq Banaya Aapne": [
+"आशिक बनाया आपने"
+],
+"Silsila": [
+"सिलसिला"
+],
+"Yaarana": [
+"याराना"
+],
+"Housefull 5": [
+"हाउसफुल 5"
+],
+"Parineeta": [
+"परिणीता",
+"परिनीता"
+],
+"Manmarziyaan": [
+"मनमर्जियां"
+],
+"Qayamat Se Qayamat Tak": [
+"क़यामत से क़यामत तक"
+],
+"Bala": [
+"बाला"
+],
+"Shuddh Desi Romance": [
+"शुद्ध देसी रोमांस"
+],
+"Mausam": [
+"मौसम"
+],
+"Players": [
+"प्लेयर्स"
+],
+"Arth": [
+"अर्थ"
+],
+"Zid": [
+"ज़िद"
+],
+"Vidaa Muyarchi": [
+"विदामुयार्ची"
+],
+"Umrao Jaan": [
+"उमराव जान"
+],
+"Tum Bin": [
+"तुम बिन"
+],
+"Farzi": [
+"फ़र्ज़ी"
+],
+"Kaththi": [
+"कथ्थी"
+],
+"Kashmir Ki Kali": [
+"कश्मीर की कली"
+],
+"Singham": [
+"सिंघम"
+],
+"Adipurush": [
+"आदिपुरुष"
+],
+"Chori Chori": [
+"चोरी चोरी"
+],
+"Dhaam Dhoom": [
+"धाम धूम"
+],
+"Mitron": [
+"मित्रों"
+],
+"Dream Girl": [
+"ड्रीम गर्ल"
+],
+"King": [
+"किंग"
+],
+"Kaabil": [
+"काबिल"
+],
+"Anari": [
+"अनाड़ी"
+],
+"Entertainment": [
+"एंटरटेनमेंट"
+],
+"Thani Oruvan": [
+"तानी ओरुवन"
+],
+"Vishwatma": [
+"विश्वात्मा"
+],
+"Agnyaathavaasi": [
+"अग्न्याथवासी"
+],
+"Gori Tere Pyaar Mein": [
+"गोरी तेरे प्यार में"
+],
+"Thamma": [
+"थामा"
+],
+"Go Goa Gone": [
+"गो गोआ गॉन"
+],
+"Jabariya Jodi": [
+"जबरिया जोड़ी"
+],
+"Amar Prem": [
+"अमर प्रेम"
+],
+"Dil Hai Tumhaara": [
+"दिल है तुम्हारा"
+],
+"Manjummel Boys": [
+"मंजुम्मेल बॉयज़"
+],
+"Sirf Tum": [
+"सिर्फ तुम"
+],
+"Heroine": [
+"हीरोइन"
+],
+"Mere Yaar Ki Shaadi Hai": [
+"मेरे यार की शादी है"
+],
+"Aayirathil Oruvan": [
+"आयिरथिल ओरुवन"
+],
+"Tezaab": [
+"तेज़ाब"
+],
+"Aar Paar": [
+"आर-पार",
+"आर पार"
+],
+"Dil Hai Ke Manta Nahin": [
+"दिल है के मानता नहीं",
+"दिल है कि मानता नहीं"
+],
+"Chak De! India": [
+"चक दे इंडिया"
+],
+"Salaam Namaste": [
+"सलाम नमस्ते"
+],
+"Yaariyan 2": [
+"यारियां २"
+],
+"Maine Pyaar Kyun Kiya": [
+"मैंने प्यार क्यूँ किया"
+],
+"Hai Jawani Toh Ishq Hona Hai": [
+"है जवानी तो इश्क होना है"
+],
+"Wajah Tum Ho": [
+"वजह तुम हो"
+],
+"Vikrant Rona": [
+"विक्रांत रोना"
+],
+"Akele Hum Akele Tum": [
+"अकेले हम अकेले तुम"
+],
+"Hum Hain Rahi Pyar Ke": [
+"हम हैं राही प्यार के"
+],
+"Jaan-E-Mann": [
+"जानेमन"
+],
+"Baaghi 4": [
+"बाग़ी 4"
+],
+"Yodha": [
+"योद्धा"
+],
+"Shootout at Wadala": [
+"शूटआऊट ऍट वडाला"
+],
+"Raid 2": [
+"रेड 2"
+],
+"Teraa Surroor": [
+"तेरा सुरूर"
+],
+"Caravan": [
+"कारवाँ"
+],
+"Ghulam": [
+"ग़ुलाम"
+],
+"Thalapathi": [
+"थलापति"
+],
+"Ninnu Kori": [
+"निन्नू कोरि"
+],
+"Pokiri": [
+"पोकिरी"
+],
+"Manmadhan": [
+"मनमदन"
+],
+"Kushi": [
+"खुशी",
+"कुशी"
+],
+"Amar Singh Chamkila": [
+"अमर सिंह चमकीला"
+],
+"Don 2": [
+"डॉन २"
+],
+"Mere Sanam": [
+"मेरे सनम"
+],
+"Kandukondain Kandukondain": [
+"कन्दुकोंदैन कन्दुकोंदैन"
+],
+"Kismat": [
+"किस्मत"
+],
+"Khaleja": [
+"खलेजा"
+],
+"Mujhse Dosti Karoge": [
+"मुझसे दोस्ती करोगे"
+],
+"Secret Superstar": [
+"सीक्रेट सुपरस्टार"
+],
+"Qurbani": [
+"कुर्बानी"
+],
+"Agar Tum Na Hote": [
+"अगर तुम ना होते"
+],
+"Jewel Thief": [
+"ज्वैलथीफ",
+"ज्वेल थीफ़"
+],
+"Phir Bhi Dil Hai Hindustani": [
+"फिर भी दिल है हिन्दुस्तानी"
+],
+"Prem Ratan Dhan Payo": [
+"प्रेम रत्न धन पायो"
+],
+"Ijaazat": [
+"इजाज़त"
+],
+"Fidaa": [
+"फिदा"
+],
+"Mayanadhi": [
+"मायानदी"
+],
+"Bend It Like Beckham": [
+"बेन्ड इट लाइक बेकहम"
+],
+"Iruvar": [
+"इरुवर"
+],
+"Chitchor": [
+"चितचोर"
+],
+"Pellichoopulu": [
+"पेल्लीचूपुलु"
+],
+"Patthar Ke Sanam": [
+"पत्थर के सनम"
+],
+"Khamoshi": [
+"ख़ामोशी"
+],
+"2.0": [
+"2.0"
+],
+"Naayak": [
+"नायक"
+],
+"Chandni": [
+"चाँदनी"
+],
+"Oopiri": [
+"ऊपिरी"
+],
+"Pyaar To Hona Hi Tha": [
+"प्यार तो होना ही था"
+],
+"Gharaonda": [
+"घरौंदा"
+],
+"Shankar Dada MBBS": [
+"शंकर दादा एम.बी.बी.एस"
+],
+"A Aa": [
+"अ आ"
+],
+"Munna Bhai M.B.B.S.": [
+"मुन्ना भाई एमबीबीएस"
+],
+"Upkar": [
+"उपकार"
+],
+"Gudumba Shankar": [
+"गुदुम्बा शंकर"
+],
+"Humko Deewana Kar Gaye": [
+"हमको दीवाना कर गये"
+],
+"Yaadein": [
+"यादें"
+],
+"Uppena": [
+"उप्पेना"
+],
+"Lucifer": [
+"लूसिफ़ेर"
+],
+"Vivah": [
+"विवाह"
+],
+"Attack": [
+"अटैक"
+],
+"Jagadeka Veerudu Athiloka Sundari": [
+"जगदेका वेरुदु अतिलोका सुंदरी"
+],
+"Ekk Deewana Tha": [
+"एक दीवाना था"
+],
+"Adhurs": [
+"अधुर्स"
+],
+"Geetanjali": [
+"गीतांजली"
+],
+"Anwar": [
+"अनवर"
+],
+"Woh Lamhe": [
+"वो लम्हे"
+],
+"Tiger Zinda Hai": [
+"टाइगर ज़िंदा है"
+],
+"Sooryavanshi": [
+"सूर्यवंशी"
+],
+"Ikkis": [
+"इक्कीस"
+],
+"Chor Nikal Ke Bhaga": [
+"चोर निकल के भागा"
+],
+"Ishqiya": [
+"इश्किया"
+],
+"Dus": [
+"दस"
+],
+"Jo Jeeta Wohi Sikandar": [
+"जो जीता वही सिकन्दर"
+],
+"Batti Gul Meter Chalu": [
+"बत्ती गुल मीटर चालू"
+],
+"Paap": [
+"पाप"
+],
+"Dishoom": [
+"डिशूम"
+],
+"Solva Saal": [
+"सोलवाँ साल"
+],
+"Raaz 3": [
+"राज़ 3",
+"राज 3",
+"राज ३"
+],
+"Dunki": [
+"डंकी"
+],
+"Soorma": [
+"सूरमा"
+],
+"Kalakar": [
+"कलाकार"
+],
+"Bees Saal Baad": [
+"बीस साल बाद"
+],
+"R... Rajkumar": [
+"आर राजकुमार"
+],
+"Zara Hatke Zara Bachke": [
+"ज़रा हटके ज़रा बचके"
+],
+"Mimi": [
+"मिमी"
+],
+"Aakrosh": [
+"आक्रोश"
+],
+"Shaandaar": [
+"शानदार"
+],
+"Ki & Ka": [
+"की एंड का"
+],
+"Darr": [
+"डर"
+],
+"Khatta Meetha": [
+"खट्टा मीठा"
+],
+"Ek Ladki Ko Dekha Toh Aisa Laga": [
+"एक लड़की को देखा तो ऐसा लगा"
+],
+"Ungli": [
+"उंगली"
+],
+"Happy Bhaag Jayegi": [
+"हैप्पी भाग जाएगी"
+],
+"Break Ke Baad": [
+"ब्रेक के बाद"
+],
+"Kill Dil": [
+"किल दिल"
+],
+"Anamika": [
+"अनामिका"
+],
+"Bluffmaster": [
+"ब्लफ़ मास्टर"
+],
+"7 Khoon Maaf": [
+"७ खून माफ़"
+],
+"Yeh Vaada Raha": [
+"ये वादा रहा"
+],
+"Dharmatma": [
+"धर्मात्मा"
+],
+"Hate Story 3": [
+"हेट स्टोरी 3"
+],
+"Jai Veeru": [
+"जय वीरू"
+],
+"Junooniyat": [
+"जुनूनियत"
+],
+"Shor": [
+"शोर"
+],
+"Brahmachari": [
+"ब्रह्मचारी"
+],
+"Julie": [
+"जूली"
+],
+"Mohenjo Daro": [
+"मोहनजो दड़ो"
+],
+"Kambakkht Ishq": [
+"कमबख़्त इश्क़"
+],
+"Kuch Naa Kaho": [
+"कुछ ना कहो"
+],
+"F.A.L.T.U": [
+"फालतू"
+],
+"Nikaah": [
+"निकाह"
+],
+"Lage Raho Munna Bhai": [
+"लगे रहो मुन्ना भाई"
+],
+"Kudrat": [
+"कुदरत"
+],
+"Waisa Bhi Hota Hai Part II": [
+"वैसा भी होता है - द्वितीय"
+],
+"Sanju": [
+"संजू"
+],
+"Khel Khel Mein": [
+"खेल खेल में"
+],
+"Kuch Kuch Locha Hai": [
+"कुछ कुछ लोचा है"
+],
+"Mismatched": [
+"मिसमैच्ड"
+],
+"Gol Maal": [
+"गोल माल"
+],
+"Udta Teer": [
+"उड़ता तीर"
+],
+"Patiala House": [
+"पटियाला हाउस"
+],
+"Do Lafzon Ki Kahani": [
+"दो लफ़्ज़ों की कहानी"
+],
+"Behen Hogi Teri": [
+"बेहेन होगी तेरी"
+],
+"Raavan": [
+"रावण"
+],
+"Wanted": [
+"वांटेड"
+],
+"Goodbye": [
+"गुडबाय"
+],
+"Asli-Naqli": [
+"असली नकली"
+],
+"Baaghi 3": [
+"बाग़ी 3"
+],
+"Prem Pujari": [
+"प्रेम पुजारी"
+],
+"Vedhalam": [
+"वेदालम"
+],
+"Vendhu Thanindhathu Kaadu": [
+"वेन्दु तानिन्दतु काडू"
+],
+"Luck": [
+"लक"
+],
+"Bhooth Bangla": [
+"भूत बंगला"
+],
+"Wazir": [
+"वज़ीर"
+],
+"Bhoothnath Returns": [
+"भूतनाथ रिटर्न्स"
+],
+"Aloo Chaat": [
+"आलू चाट"
+],
+"Rocky": [
+"रॉकी"
+],
+"Jhankaar Beats": [
+"झंकार बीट्स"
+],
+"Bewafaa": [
+"बेवफ़ा"
+],
+"Govinda Naam Mera": [
+"गोविंदा नाम मेरा"
+],
+"Hum Aapke Hain Koun": [
+"हम आपके हैं कौन"
+],
+"Tumhari Sulu": [
+"तुम्हारी सुलु"
+],
+"Pukar": [
+"पुकार"
+],
+"Ori Devuda": [
+"ओरि देवुडा"
+],
+"Waqt": [
+"वक़्त"
+],
+"Ginny Weds Sunny": [
+"गिन्नी वेड्स सनी"
+],
+"Aa Gale Lag Jaa": [
+"आ गले लग जा"
+],
+"Chalti Ka Naam Gaadi": [
+"चलती का नाम गाड़ी"
+],
+"Major Saab": [
+"मेजर साब"
+],
+"Sadma": [
+"सदमा"
+],
+"Bell Bottom": [
+"बेल बॉटम"
+],
+"Pyaar Mein Kabhi Kabhi": [
+"प्यार में कभी कभी"
+],
+"Border": [
+"बॉर्डर"
+],
+"Sangharsh": [
+"संघर्ष"
+],
+"Golmaal Returns": [
+"गोलमाल रिटर्न्स"
+],
+"Puli": [
+"पुली"
+],
+"Satya": [
+"सत्या"
+],
+"Son of Sardaar": [
+"सन ऑफ सरदार"
+],
+"Jab Jab Phool Khile": [
+"जब जब फूल खिले"
+],
+"Rakshak": [
+"रक्षक"
+],
+"Sarkaru Vaari Paata": [
+"सरकारू वारि पाटा"
+],
+"Lawaaris": [
+"लावारिस"
+],
+"Bhool Chuk Maaf": [
+"भूल चूक माफ"
+],
+"Moondram Pirai": [
+"मूंड्रम पिरई"
+],
+"Thakshak": [
+"तक्षक"
+],
+"Madhumati": [
+"मधुमती"
+],
+"Sadak": [
+"सड़क"
+],
+"Dil Maange More": [
+"दिल माँगे मोर"
+],
+"Hamraaz": [
+"हमराज़"
+],
+"Krrish 3": [
+"कृष ३"
+],
+"Badhaai Do": [
+"बधाई दो"
+],
+"Black Friday": [
+"ब्लैक फ्राइडे"
+],
+"Dum": [
+"दम"
+],
+"Housefull 4": [
+"हाउसफुल 4"
+],
+"Merry Christmas": [
+"मेरी क्रिसमस"
+],
+"Govindudu Andarivadele": [
+"गोविंदुडु अंधारीवदेले"
+],
+"Shootout at Lokhandwala": [
+"शूट आउट एट लोखंडवाला"
+],
+"Qarib Qarib Singlle": [
+"क़रीब क़रीब सिंगल"
+],
+"Cobra": [
+"कोबरा"
+],
+"Made in China": [
+"मेड इन चाइना"
+],
+"Aarzoo": [
+"आरज़ू"
+],
+"Maachis": [
+"माचिस"
+],
+"Hello Brother": [
+"हैलो ब्रदर"
+],
+"Raazi": [
+"राज़ी"
+],
+"Barsaat": [
+"बरसात"
+],
+"Chhalaang": [
+"छलांग"
+],
+"Ajnabee": [
+"अजनबी"
+],
+"Vaastav": [
+"वास्तव"
+],
+"Hungama": [
+"हंगामा"
+],
+"Billa": [
+"बिल्ला"
+],
+"Kaal": [
+"काल"
+],
+"Jawaani Jaaneman": [
+"जवानी जानेमन"
+],
+"Okkadu": [
+"ओक्कडू"
+],
+"Alone": [
+"अलोन"
+],
+"Beta": [
+"बेटा"
+],
+"Luck by Chance": [
+"लक बाय चांस"
+],
+"Jazbaa": [
+"जज़्बा"
+],
+"Golmaal 3": [
+"गोलमाल 3"
+],
+"Kingdom": [
+"किंगडम"
+],
+"Tridev": [
+"त्रिदेव"
+],
+"Imtihaan": [
+"इम्तिहान"
+],
+"Hey Ram": [
+"हे राम"
+],
+"Mahanati": [
+"महानटी"
+],
+"Do Raaste": [
+"दो रास्ते"
+],
+"Ram Lakhan": [
+"राम लखन",
+"रामलखन"
+],
+"Sardar Ka Grandson": [
+"सरदार का ग्रैंडसन"
+],
+"Aravinda Sametha Veera Raghava": [
+"अरविंद समेता वीर राघवा"
+],
+"Chandramukhi": [
+"चंद्रमुखी"
+],
+"Hanu Man": [
+"हनु मान"
+],
+"Pyaar Tune Kya Kiya": [
+"प्यार तूने क्या किया"
+],
+"Kyaa Dil Ne Kahaa": [
+"क्या दिल ने कहा"
+],
+"Eega": [
+"ईगा"
+],
+"Khandaani Shafakhana": [
+"खानदानी शफाखाना"
+],
+"1920 London": [
+"1920 लंदन"
+],
+"Sulaikha Manzil": [
+"सुलेखा मंज़िल"
+],
+"Murari": [
+"मुरारी"
+],
+"Pyaar Ke Side Effects": [
+"प्यार के साइड इफेक्ट्स"
+],
+"Dil Kya Kare": [
+"दिल क्या करे"
+],
+"Zubeidaa": [
+"ज़ुबैदा"
+],
+"Kaalia": [
+"कालिया"
+],
+"Janbaaz": [
+"जाँबाज़"
+],
+"Tiger 3": [
+"टाइगर 3"
+],
+"Angadi Theru": [
+"अंगाडि तेरु"
+],
+"Dasara": [
+"दसरा"
+],
+"Karthikeya": [
+"कार्तिकेय"
+],
+"Waltair Veerayya": [
+"वाल्टेयर वीरय्या"
+],
+"Fukrey Returns": [
+"फुकरे रिटर्न्स"
+],
+"Mann": [
+"मन"
+],
+"Ghanchakkar": [
+"घनचक्कर"
+],
+"Phool Aur Kaante": [
+"फूल और काँटे"
+],
+"Jigarthanda": [
+"जिगरठंडा"
+],
+"Darbar": [
+"दरबार"
+],
+"Hum Tumhare Hain Sanam": [
+"हम तुम्हारे हैं सनम"
 ]
 }
 }

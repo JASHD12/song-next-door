@@ -14,7 +14,13 @@ from collections import Counter
 LEAST = 500  # with fewer there is too little to learn from. Then dpo.py stops and gives the card back
 A_WISH = 2  # pairs
 KIND, SPEECH = 0.25, 0.40  # no kind of mistake is more than a quarter of the pairs, no language more than two fifths
-NAMES = ("singers", "composers", "films", "notSingers", "notFilms", "like", "by", "title", "words")
+# Fields that go wrong together. A form with several mistakes counts for the first of these groups
+GROUPS = (
+    ("years", ("from", "to")),
+    ("people", ("singers", "composers", "notSingers", "by")),
+    ("films", ("films", "notFilms")),
+    ("titles", ("title", "like", "same", "words")),
+)
 
 
 def form(said: str | None) -> dict | None:
@@ -54,7 +60,7 @@ def mistake(right: dict, wrong: dict | None) -> str:
     if a["kind"] != b["kind"]:
         return "kind"
     wrong_fields = [k for k in sorted({*a, *b}) if a.get(k) != b.get(k)]
-    for group, fields in (("years", ("from", "to")), ("names", NAMES)):
+    for group, fields in GROUPS:
         if any(k in fields for k in wrong_fields):
             missing = all(k not in b for k in wrong_fields)
             return f"{group} left out" if missing else group
@@ -94,20 +100,20 @@ def pairs(rows: list[dict], said: dict[str, list[str]], seed: int, kind: float =
 
 
 def balanced(found: list[dict], kind: float, speech: float) -> list[dict]:
-    """Drops the last ones of whatever there is too much of, until every share fits."""
-    kept = list(found)
-    while True:
-        for key, share in (("mistake", kind), ("speech", speech)):
-            count = Counter(p[key] for p in kept)
-            # With too few different ones no share could ever fit
-            over = {k: int(share * len(kept)) for k, n in count.items() if n > max(1, share * len(kept)) and len(count) * share > 1}
-            if over:
-                break
-        else:
-            return kept
-        left, out = Counter(), []
-        for p in kept:
-            left[p[key]] += 1
-            if p[key] not in over or left[p[key]] <= over[p[key]]:
-                out.append(p)
-        kept = out
+    """Drops one pair after the other from what there is too much of, until every share fits. All at once would drop far more than needed."""
+    heaps: dict[tuple, list[int]] = {}
+    for i, p in enumerate(found):
+        heaps.setdefault((p["mistake"], p["speech"]), []).append(i)
+    count = [Counter(p["mistake"] for p in found), Counter(p["speech"] for p in found)]
+    shares = [share if len(c) * share > 1 else 1 for c, share in zip(count, (kind, speech), strict=True)]  # with too few different ones no share could ever fit
+    while total := count[0].total():
+        over = {k: [max(0, c[x] - max(1, share * total)) for c, x, share in zip(count, k, shares, strict=True)] for k, heap in heaps.items() if heap}
+        # What is too much in both ways goes first
+        worst = max(over, key=lambda k: (sum(x > 0 for x in over[k]), sum(over[k]), len(heaps[k]), k))
+        if not any(over[worst]):
+            break
+        heaps[worst].pop()
+        for c, x in zip(count, worst, strict=True):
+            c[x] -= 1
+    kept = {i for heap in heaps.values() for i in heap}
+    return [p for i, p in enumerate(found) if i in kept]
