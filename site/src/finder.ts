@@ -28,24 +28,41 @@ const WELL = 1 / 4;
 const LESS = 1 / 2;
 
 /** What does not change while the page is open, worked out when it is first asked for */
-interface Facts { /** From 0, the best-known song of its language, up to 1. By row */ place: number[]; twins: Map<string, number[]>; versions: Map<number, boolean> }
+interface Facts {
+  /** From 0, the best-known song of its language, up to 1. By row */
+  place: number[];
+  /** Rows of the songs with the same title, read up to the row `read` */
+  twins: Map<string, number[]>;
+  read: number;
+  /** By row: is it a version of another song? Known up to the row `judged` */
+  versions: Map<number, boolean>;
+  judged: number;
+}
 const known = new WeakMap<Library, Facts>();
 function factsOf(lib: Library): Facts {
   let facts = known.get(lib);
   if (!facts) {
     const { shop } = lib;
     const place: number[] = [];
-    const twins = new Map<string, number[]>();
     const languages = new Map<string, number[]>();
-    const add = (all: Map<string, number[]>, key: string, row: number) => { const rows = all.get(key); if (rows) rows.push(row); else all.set(key, [row]); };
-    for (let row = 0; row < shop.shipped; row++) {
-      add(languages, shop.song(row).language, row);
-      add(twins, shop.base(row), row);
-    }
+    for (let row = 0; row < shop.shipped; row++) add(languages, shop.song(row).language, row);
     for (const rows of languages.values()) for (const [i, row] of rows.entries()) place[row] = i / rows.length;
-    known.set(lib, (facts = { place, twins, versions: new Map() }));
+    known.set(lib, (facts = { place, twins: new Map(), read: 0, versions: new Map(), judged: 0 }));
   }
   return facts;
+}
+const add = (all: Map<string, number[]>, key: string, row: number) => { const rows = all.get(key); if (rows) rows.push(row); else all.set(key, [row]); };
+
+/**
+ * Finds out which of the next songs are versions of others. true: all are done. On a cheap phone all of them together take a second, so the
+ * page does it in small pieces. Whoever asks for songs without versions before that waits for the rest at once.
+ */
+export function learnVersions(lib: Library, most: number): boolean {
+  const facts = factsOf(lib);
+  const { shop } = lib;
+  for (; most > 0 && facts.read < shop.shipped; most--) add(facts.twins, shop.base(facts.read), facts.read++);
+  for (; most > 0 && facts.judged < shop.shipped; most--) version(lib, facts.judged++);
+  return facts.judged === shop.shipped;
 }
 
 const version = (lib: Library, row: number): boolean => {
@@ -89,7 +106,10 @@ const QUESTIONS: Question[] = [
   {
     name: () => "“No remixes and other versions”",
     none: { plain: false },
-    fits: (lib, { plain }) => (plain ? (row) => !version(lib, row) : undefined),
+    fits: (lib, { plain }) => {
+      if (plain) learnVersions(lib, Infinity);
+      return plain ? (row) => !version(lib, row) : undefined;
+    },
   },
 ];
 

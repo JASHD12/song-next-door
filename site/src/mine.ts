@@ -12,7 +12,7 @@ export const KEY = "song-next-door";
 /** Goes up when the notice about YouTube's player says something new. Then every visitor sees it again. */
 export const NOTICE = 1;
 /** The most that we keep. title and name: letters, of a title or singer and of the name of a list. songs: in one list. file: letters in a file that comes in */
-export const MOST = { title: 200, name: 80, likes: 2000, lately: 200, seen: 200, lists: 100, songs: 500, file: 10_000_000 };
+export const MOST = { title: 200, name: 80, likes: 2000, lately: 200, seen: 200, lists: 100, songs: 500, gone: 200, file: 10_000_000 };
 /** For a list without a name, so that it can be read and tapped */
 const NAMELESS = "My list";
 
@@ -36,6 +36,16 @@ export interface OwnList {
   made: number;
   /** In the visitor's order, each song once */
   songs: Saved[];
+}
+
+/** The songs of a day: see today.ts */
+export interface Ten {
+  /** From mixDay() */
+  day: string;
+  /** Each with the reason that the ranking gave, and the number of the like that brought it, 0 for none */
+  songs: [id: number, reason: number, because: number][];
+  /** Songs of earlier days, and those that the visitor did not want. Newest first */
+  gone: number[];
 }
 
 export interface Mine {
@@ -63,6 +73,8 @@ export interface Mine {
   usual?: string;
   /** The visitor has switched to light colours. Missing: dark, the standard. public/theme.js reads it before the page is drawn */
   light?: true;
+  /** "Ten for today". Missing until that page is opened. Not in the copy for another phone */
+  ten?: Ten;
 }
 type Player = Pick<Mine, "agreed" | "keep" | "small">;
 
@@ -107,6 +119,18 @@ export function thingsFrom(x: Partial<Record<keyof Mine, unknown>>): Pick<Mine, 
   return { likes: each(x.likes, songFrom, MOST.likes), lately: each(x.lately, songFrom, MOST.lately), ...(seen.length && { seen }), lists: each(x.lists, listFrom, MOST.lists) };
 }
 
+function tenFrom(x: unknown): Ten | null {
+  const { day, songs, gone } = Object(x);
+  if (typeof day !== "string" || !/^\d{4}-\d\d-\d\d$/.test(day)) return null;
+  const id = (x: unknown) => whole(x, 999_999_999_999);
+  const some = (x: unknown, most: number): unknown[] => (Array.isArray(x) ? x.slice(0, most) : []);
+  return {
+    day,
+    songs: some(songs, 10).map((x): Ten["songs"][number] => { const [song, reason, because] = some(x, 3); return [id(song), whole(reason, 5), id(because)]; }).filter(([song]) => song),
+    gone: some(gone, MOST.gone).map(id).filter(Boolean),
+  };
+}
+
 /** The record as it was written. What is missing or makes no sense is as on the first visit. */
 export function readMine(text: string | null): Mine {
   let x: Partial<Record<keyof Mine, unknown>> = {};
@@ -116,7 +140,8 @@ export function readMine(text: string | null): Mine {
   const may = x.may === "yes" ? "yes" : "";
   const going = may && readGoing(x.going, { song: songFrom, line: tidy });
   const usual = may && tidy(x.usual, MOST.name);
-  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }), ...(may && x.light === true && { light: true as const }) };
+  const ten = may && tenFrom(x.ten);
+  return { agreed: whole(x.agreed, 1000), keep: x.keep === true, small: x.small === true, may, keys: !may || x.keys !== false, ...thingsFrom(may ? x : {}), ...(going && { going }), ...(usual && { usual }), ...(may && x.light === true && { light: true as const }), ...(ten && { ten }) };
 }
 
 export const has = (songs: Saved[], id: number) => songs.some((song) => song.id === id);

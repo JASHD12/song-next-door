@@ -109,7 +109,8 @@ export function Search({ page }: { page: Page }) {
     const seen = new Set(finds.map(({ row }) => row));
     return rowsOf(lib, own.mine.lately).filter((row) => !seen.has(row)).slice(0, BEFORE);
   }, [lib, open, text, finds, own?.mine]);
-  const before = Boolean(lib) && open && !text && finds.length + lately.length > 0;
+  const before = Boolean(lib) && open && !text;
+  const had = finds.length + lately.length > 0;
 
   // All the room below the box, down to the phone's keyboard or to what stands at the bottom of the window. No style sheet knows how high a
   // keyboard is. Where the box stands low, as on the start view, it goes up first: else three songs would have room.
@@ -247,10 +248,12 @@ export function Search({ page }: { page: Page }) {
       )}
       {before && (
         <div class="before">
-          <div class="head">
-            <p id="found-before">{finds.length ? "Your last finds" : LATELY}</p>
-            <button type="button" onClick={() => { input.current?.focus(); setOpen(false); }}>Close</button>
-          </div>
+          {had && (
+            <div class="head">
+              <p id="found-before">{finds.length ? "Your last finds" : LATELY}</p>
+              <button type="button" onClick={() => { input.current?.focus(); setOpen(false); }}>Close</button>
+            </div>
+          )}
           {finds.length > 0 && (
             <ul aria-labelledby="found-before">
               {finds.map((found) => (
@@ -262,6 +265,7 @@ export function Search({ page }: { page: Page }) {
           )}
           {finds.length > 0 && lately.length > 0 && <p id="played-before">{LATELY}</p>}
           {lately.length > 0 && <ul aria-labelledby={finds.length ? "played-before" : "found-before"}>{songLines(lately)}</ul>}
+          <ul aria-label="Not sure what to type?"><li><a class="line" {...leads(myPage("finder"))}><Line name="Song finder" facts={["Choose language, years or singer"]} colour={3} /></a></li></ul>
         </div>
       )}
     </div>

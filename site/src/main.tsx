@@ -14,5 +14,5 @@ if (root && ready) {
   hydrate(<App page={page} />, root);
   void page.load();
   const what = asked(standing()); // the file of the visitor's own pages comes side by side with the songs
-  if (what && ("my" in what || "shared" in what)) ownPages().catch(() => { /* the page itself asks again, and says so */ });
+  if (what && ("my" in what || "shared" in what)) ownPages("my" in what ? what.my : "").catch(() => { /* the page itself asks again, and says so */ });
 }

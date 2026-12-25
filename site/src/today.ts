@@ -1,0 +1,68 @@
+// "Ten for today": ten songs a day that go with the visitor's likes, made on this device. Nothing is sent, and nothing plays by itself.
+// They come from the mixes of the day (mixes.ts), a few from each. Once made they are kept in the visitor's record (mine.ts), so that they
+// stay the same all day whatever is liked meanwhile. The page is today.tsx.
+import type { Library } from "./library.ts";
+import { type Mine, MOST, rowsOf, type Ten } from "./mine.ts";
+import { type Mix, mixes, mixSongs } from "./mixes.ts";
+import type { Pick } from "./rank.ts";
+import type { Reason } from "./types.ts";
+
+export const TEN = 10;
+/** So many by one main singer, unless there are too few others */
+const EACH = 2;
+
+/** seeds: rows of the likes whose next songs are needed, ten at most, each in a file of about 25 KB */
+export interface Plan { mixes: Mix[]; seeds: number[] }
+
+/** What the ten of a day are made from. null: too few likes */
+export function planOf(lib: Library, mine: Parameters<typeof mixes>[1], day: string): Plan | null {
+  const all = mixes(lib, mine, day);
+  // The last one, "Something new", takes some of its seeds from every group of likes
+  const seeds = all.at(-1)?.seeds ?? [];
+  const some = all.map((mix): Mix => ({ ...mix, own: [], seeds: seeds.filter((row) => mix.from.includes(row)) })).filter((mix) => mix.seeds.length);
+  return some.length ? { mixes: some, seeds } : null;
+}
+
+/** Rows of the songs that the visitor has had: in the likes, in lists, played or looked at lately. And those of the earlier days */
+const had = (lib: Library, { likes, lately, seen = [], lists }: Mine): number[] => rowsOf(lib, [...likes, ...lately, ...seen, ...lists.flatMap(({ songs }) => songs)]);
+
+/**
+ * Fills up to ten: one from each mix in turn, those with a like behind them first. have: what stands there already. gone: numbers of songs
+ * that must not come again. The lists of next songs must be there for plan.seeds. If there are too few songs that are new to the visitor,
+ * those follow that they have had, and last those of earlier days, but never a like or one of today.
+ */
+export function filled(lib: Library, plan: Plan, mine: Mine, have: Pick[], gone: number[], skipped: number[] = []): Pick[] {
+  const { shop } = lib;
+  const ten = [...have];
+  const never = [...have.map(({ row }) => row), ...rowsOf(lib, mine.likes), ...skipped];
+  const before = rowsOf(lib, gone.map((id) => ({ id })));
+  for (const out of [[...never, ...before, ...had(lib, mine)], [...never, ...before], never]) for (const each of [EACH, Infinity]) {
+    if (ten.length >= TEN) break;
+    const lists = plan.mixes.map((mix) => mixSongs(lib, { ...mix, known: [...mix.known, ...out] }));
+    const turns = Array.from({ length: Math.max(...lists.map((list) => list.length)) }, (_, i) => lists.flatMap((list) => list.slice(i, i + 1))).flat();
+    for (const { row, reason, because } of [...turns.filter((pick) => pick.because >= 0), ...turns.filter((pick) => pick.because < 0)]) {
+      if (ten.length >= TEN) break;
+      const main = (at: number) => shop.song(at).singers[0];
+      if (ten.some((other) => shop.base(other.row) === shop.base(row)) || (main(row) !== undefined && ten.filter((other) => main(other.row) === main(row)).length >= each)) continue;
+      ten.push({ row, reason, because });
+    }
+  }
+  return ten;
+}
+
+const idOf = (lib: Library, row: number) => (row < 0 ? 0 : lib.shop.song(row).id);
+const kept = (lib: Library, songs: Pick[]): Ten["songs"] => songs.map(({ row, reason, because }) => [idOf(lib, row), reason, idOf(lib, because)]);
+
+/** The record for a new day. The songs of the day before must not come back soon. */
+export const newDay = (lib: Library, day: string, songs: Pick[], before?: Ten): Ten =>
+  ({ day, songs: kept(lib, songs), gone: [...(before?.songs ?? []).map(([id]) => id), ...(before?.gone ?? [])].slice(0, MOST.gone) });
+
+/** The record after "Not this one": another song stands in its place. */
+export const swapped = (lib: Library, ten: Ten, id: number, song: Pick): Ten =>
+  ({ ...ten, songs: ten.songs.map((one) => (one[0] === id ? kept(lib, [song])[0]! : one)), gone: [id, ...ten.gone].slice(0, MOST.gone) });
+
+/** The songs of the record that we (still) have. A reason that names a like which we do not know any more says less than before, never something wrong. */
+export const songsOf = (lib: Library, ten: Ten): Pick[] => ten.songs.flatMap(([id, reason, like]) => {
+  const row = lib.shop.rowOf.get(id);
+  return row === undefined ? [] : [{ row, reason: reason as Reason, because: lib.shop.rowOf.get(like) ?? -1 }];
+});
