@@ -22,8 +22,8 @@ interface Props {
   colour: number;
   /** The year of the song or decade, 0 for none */
   year?: number | string;
-  /** Another form: "round" for singers, "arch" for decades. Without one it is a square */
-  form?: "round" | "arch" | "";
+  /** Another form: "round" for singers, "arch" for decades, "script" for a square with a name. Without one it is a square */
+  form?: "round" | "arch" | "script" | "";
   /** What stands in the calm corner */
   children?: ComponentChildren;
 }

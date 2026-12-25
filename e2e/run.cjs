@@ -366,7 +366,7 @@ async function pageTests() {
     const inFilm = file.songs.filter(([, , film]) => film === file.songs.find(([id]) => id === TUM_HI_HO)[2]).map(([, name]) => name);
     await says(page, `${inFilm.length} songs, best known first`);
     assert.deepEqual(await page.locator(".lines .name").allInnerTexts(), inFilm);
-    assert.equal(new Set(await page.locator(".lines .number").evaluateAll((all) => all.map((n) => n.className))).size, 1, "songs from one film have one colour");
+    assert.equal(new Set(await page.locator(".lines .art").evaluateAll((all) => all.map((n) => n.className))).size, 1, "songs from one film have one colour");
     await page.reload();
     await shows(page, "Songs from Aashiqui 2");
     await page.goBack();
