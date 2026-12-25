@@ -2,9 +2,9 @@
 
 Prepared 23 December 2026, brought up to date on 25 December 2026, with the new design. This file is complete on its own. If anything you were told earlier differs, follow this file. Where the code differs, the code is right, except for the rules in section 2: then ask.
 
-**Status.** The website is built: steps 1 to 13 of section 9, then the new design, five more ways to find a song (7.14) and the watchman (8.6). **It is online since 25 December 2026** at https://listen.song-nextdoor.workers.dev, without full songs and still with the look before. Cloudflare builds it from `main`. The new design goes there only with the owner's yes. The phone app is built too, without songs by artists, and is in no store. All tests use a pretend Apple and a pretend YouTube, and nobody has tested site or app on a real phone (section 10).
+**Status.** The website is built: steps 1 to 13 of section 9, then the new design, five more ways to find a song (7.14) and the watchman (8.6). **It is online since 25 December 2026** at https://listen.song-nextdoor.workers.dev, without full songs, and since that day with the new design. Cloudflare builds it from `main`. Something new goes there only with the owner's yes. The phone app is built too, without songs by artists, and is in no store. All tests use a pretend Apple and a pretend YouTube, and nobody has tested site or app on a real phone (section 10).
 
-**What waits for the owner** is in `docs/OWNER.md`: the yes to the new design, a Google key for the list of videos, and the open questions. Without that list (section 5) the build leaves full songs out by itself. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip.
+**What waits for the owner** is in `docs/OWNER.md`: the tables of the watchman (section 4 there), a Google key for the list of videos, and the open questions. Without that list (section 5) the build leaves full songs out by itself. The code is public at https://github.com/JASHD12/song-next-door, without `data/`, which is only in the owner's zip.
 
 **Better picks with the help of ML,** still free: the plan with its open steps is `docs/ML-PLAN.md`. Built so far: learned clues for chart songs, 634 more songs for thin languages, and new songs from Apple's charts of 14 languages. The gain is small, and most other ideas did not help (`docs/RESULTS.md`). The site does not wait for the rest.
 
@@ -636,7 +636,7 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | Work | Waits for |
 |---|---|
 | The first real run of `npm run videos` (step 11): compare 200 drawn matches by title and credits, at least 196 right, otherwise stricter rules and a new draw. Then write the share of songs with a video, language by language, into `docs/WHOLE-SONGS.md` | The owner's Google key |
-| The new design, the pages of 7.14 and the watchman go online with a push to `main`. The lines for the watchman's tables are in `docs/OWNER.md`, section 4 | The owner's yes |
+| The watchman's tables: the lines are in `docs/OWNER.md`, section 4. Until then `/api/status` answers `tables` | The owner, 2 minutes |
 | Why no chart songs come (8.3): the log at Cloudflare, or `/api/status` once it is online. Then see how a link looks in WhatsApp | The owner |
 | The choice of songs, singers and films on the start page, mixes and ways, the words for moods in `kind.ts` | People who know the music, and Hindi (`docs/OWNER.md`, section 10) |
 | A tap on a reason outside the cards explains nothing: in mixes, "Ten for today", own and shared lists and "Up next" it opens or plays the song, because the whole line is one link (7.4). It needs a button beside the link, as on a card, and words for the reasons that only lists have ("You liked this", "In both") | Nobody |
