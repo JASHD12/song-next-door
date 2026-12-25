@@ -15,7 +15,7 @@ export const Room = () => (
   <div class="going wait" aria-hidden="true">
     <h2>Where you stopped</h2>
     <div>
-      <span class="line"><span class="number" /><span><span class="name">Go on with a song</span> <span class="facts">A film, a singer</span></span></span>
+      <span class="line"><span class="art" /><span><span class="name">Go on with a song</span> <span class="facts">A film, a singer</span></span></span>
       <p>{FULL && <span class="button strong">Play it, and 2 more songs</span>}<span class="button">Not now</span></p>
     </div>
   </div>

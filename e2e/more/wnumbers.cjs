@@ -21,7 +21,7 @@ module.exports = async (kit) => {
       ...some(1, (song) => song.language === "pa" && song.year === 2024 && song.singers[0] !== arijit),
     ];
   };
-  const house = (page, over) => page.locator(".tell > li").filter({ has: page.getByRole("heading", { name: over }) });
+  const house = (page, over) => page.locator(".telling > li").filter({ has: page.getByRole("heading", { name: over }) });
   /** Width and height from the head of a PNG file */
   const sizeOf = (png) => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
@@ -72,11 +72,11 @@ module.exports = async (kit) => {
     await keeps(page, { likes: twelve().slice(0, 9).map((row) => saved(row, NOW)) });
     await page.goto(`${base}/?my=numbers`);
     await says(page, "Ten songs make a street that has something to tell. You have 9, so 1 more to go.");
-    assert.equal(await page.locator(".tell").count(), 0);
+    assert.equal(await page.locator(".telling").count(), 0);
     assert.equal(await page.getByRole("button", { name: "Share as a picture" }).count(), 0);
     await fine(v, "too few songs");
     await tap(page.getByRole("link", { name: "Find songs" }));
-    await kit.ready(page);
+    await page.getByRole("heading", { name: "Your last songs" }).waitFor(); // the start page of somebody with six likes or more
   });
 
   await test("43c", "the picture is a PNG of 1080 by 1920 with paint on it, made without any call, for the share window or the downloads", async ({ page, base, tap }) => {
@@ -124,7 +124,7 @@ module.exports = async (kit) => {
     await page.addInitScript(() => { delete HTMLCanvasElement.prototype.toBlob; });
     await keeps(page, { likes: twelve().map((row) => saved(row, NOW)) });
     await page.goto(`${base}/?my=numbers`);
-    await page.locator(".tell > li").first().waitFor();
+    await page.locator(".telling > li").first().waitFor();
     assert.equal(await page.getByRole("button", { name: "Share as a picture" }).count(), 0);
   }, { sizes: [SIZES[0]] });
 };
