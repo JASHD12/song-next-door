@@ -11,7 +11,7 @@
     "build": "vite build",
     "build-pages": "vite build --mode pages",
     "dryrun": "wrangler deploy --dry-run",
-    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --test-scheduled",
+    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local --test-scheduled",
     "e2e": "node e2e/run.cjs",
     "launch-check": "node tools/launch-check.ts",
     "deploy": "npm run check && npm run launch-check && wrangler d1 migrations apply DB --remote && wrangler deploy",

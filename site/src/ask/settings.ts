@@ -1,5 +1,5 @@
 // The switches of "Ask for a song". Apart from settings.ts, because our server reads them too, and that file only runs in a page.
-// For tries, a variable of the server takes the place of a line: npx wrangler dev --var ASK:on --var ASK_MODEL:glm
+// For tries, a variable of the server takes the place of a line: npx wrangler dev --var ASK:on --var ASK_MODEL:glm. docs/AI.md, section 5
 
 /** "on" or "off". Off: no button, no files, and the server says "not found" as for any unknown address. Only the owner switches it on */
 export const ASK: string = "off";

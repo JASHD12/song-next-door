@@ -2,7 +2,7 @@
 // the page and the same code as our server.
 //
 //   npm run ask-exam -- --out one.jsonl                            the stand-in: plans written by hand (tools/ask/recorded.jsonl). No model is asked
-//   npm run ask-exam -- --at http://localhost:8787 --out qwen.jsonl  a running server with real models: npx wrangler dev --var ASK:on
+//   npm run ask-exam -- --at http://localhost:8787 --out qwen.jsonl  a running server with real models: VITE_ASK=on npm run build, then npx wrangler dev --var ASK:on
 //   … --agents one, --searches words,played, --wishes FILE         what is compared. With --at, the server's own settings count for agents and model
 //
 // Then, in engine/: python -m evals score ../one.jsonl --each

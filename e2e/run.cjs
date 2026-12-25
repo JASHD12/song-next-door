@@ -57,7 +57,7 @@ async function open(site) {
   site.data = path.join(store, `${site.name}-data`);
   if (site === FULL) writeFileSync(path.join(site.folder, "data/videos.json"), JSON.stringify(videoList()));
   execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", site.data], { cwd: root, env, stdio: "pipe" });
-  site.server = spawn(process.execPath, [...wrangler, "dev", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", ...alone() });
+  site.server = spawn(process.execPath, [...wrangler, "dev", "--local", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", ...alone() });
   for (let i = 0; ; i++) {
     if (await fetch(`${site.base}/api/health`).then((r) => r.ok, () => false)) break;
     assert(i < 120, "the local server did not start");
