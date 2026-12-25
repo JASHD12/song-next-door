@@ -30,7 +30,7 @@ RESULTS, REPORT = HOME / "docs/ask-results.json", HOME / "docs/RESULTS.md"
 VERSION = json.loads((SITE / "version.json").read_text(encoding="utf8"))["version"]
 ASK = HOME / "ask" / VERSION
 SMALL = 256  # numbers in a vector on the site
-FORMS = [(1024, 32), (768, 32), (512, 32), (SMALL, 32), (SMALL, 8), (SMALL, 1), (128, 8)]
+FORMS = [(1024, 32), (768, 32), (512, 32), (SMALL, 32), (SMALL, 8), (SMALL, 9), (SMALL, 1), (128, 8)]
 GROUPS = {"Hindi and Urdu": ("hi", "ur"), "Punjabi and Haryanvi": ("pa", "hr"), "Tamil, Telugu, Malayalam, Kannada": ("ta", "te", "ml", "kn"), "International": ("wo",)}
 
 
@@ -227,8 +227,6 @@ def rerank() -> None:
 
 
 def compare() -> None:
-    import numpy as np
-
     from . import compare as c_
     from . import vectors as v_
     from .words import Weights
@@ -255,6 +253,7 @@ def compare() -> None:
         "Meaning (Qwen3)": lambda i: bench.by_meaning(i, close["qwen"][SMALL, 32]),
         "Meaning (EmbeddingGemma 2)": lambda i: bench.by_meaning(i, close["gemma"][SMALL, 32]),
         "Words and meaning": lambda i: bench.all_joined(i, small, replace(s, filters=0.0, strict=False)),
+        "Words and filters": lambda i: bench.all_joined(i, small, replace(s, meaning=0.0)),
         "Words, meaning and filters": lambda i: bench.all_joined(i, small, s),
         "The same and a reranker": c_.reranked(bench, small, last, points),
         "Words, texts without moods": without.by_words,
@@ -276,11 +275,9 @@ def compare() -> None:
     about = {"data": VERSION, "texts": v_text(), "model": e.name, "version": e.version, "cloudflare": e.cloudflare, "wish": e.wish}
     for old in ASK.glob("vectors*"):
         old.unlink()
-    file = ASK / f"vectors-{SMALL}-8.bin"
-    v_.write(file, v, 8, about)
+    for bits in (1, 8):
+        v_.write(ASK / f"vectors-{SMALL}-{bits}.bin", v, bits, about)
     ship = {f.name: [f.stat().st_size, len(gzip.compress(f.read_bytes(), 9))] for f in sorted(ASK.iterdir())}
-    one = np.packbits(v > 0, axis=1).tobytes()
-    ship["1 bit for each number, not shipped"] = [len(one), len(gzip.compress(one, 9))]
     _result("search", {"chosen": chosen | {"reranker": last.reranker}, "table": found, "forms": forms, "files": ship})
     write_report()
 
