@@ -1229,8 +1229,8 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .chances .wall { border-radius: var(--R); }
 .chances .front { padding-block: 1rem; }
 .chances .front > b { display: block; font: 800 3.5rem/1 var(--poster); font-stretch: 100%; }
-.doors { display: grid; grid-template-columns: repeat(10, 1.5rem); gap: .3rem; margin-top: .75rem; fill: var(--foot); }
-.doors svg { width: 1.5rem; height: 2rem; }
+.doors { display: grid; grid-template-columns: repeat(10, minmax(0, 1.5rem)); gap: .3rem; margin-top: .75rem; fill: var(--foot); }
+.doors svg { display: block; width: 100%; }
 .doors svg:first-child { fill: var(--glow); }
 /* "How it picks", drawn in draw.tsx */
 .how { margin: 1rem 0 1.5rem; padding: 1.25rem var(--pad); border: 1px solid var(--line); border-radius: var(--R); background: var(--card); text-align: center; }
@@ -1339,7 +1339,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 @media (max-width: 19.99rem) {
   .foot, .hear { flex-wrap: wrap; }
   .foot nav { flex: 0 1 auto; }
-  .doors { grid-template-columns: repeat(5, 1.5rem); }
+  .doors { grid-template-columns: repeat(5, minmax(0, 1.5rem)); }
   /* At most half of what the dock leaves. The rest of it can be scrolled to */
   .keep { max-height: calc((100dvh - var(--low)) / 2); }
 }
