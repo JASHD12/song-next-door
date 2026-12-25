@@ -4,10 +4,16 @@ import type { ComponentChildren } from "preact";
 import { placed } from "./folder.ts";
 import type { Shown } from "./page.ts";
 
-/** The pattern of a year: one for each decade from the 1950s to the 2020s. Without a year: the doors of this site */
-export function patternOf(year: number | string): string {
+/** Most songs are from these decades, so there are more patterns for them, or a shelf would look all the same */
+const MORE: Record<number, number> = { 2010: 2, 2020: 3 };
+
+/** The pattern of a year: one for each decade from the 1950s to the 2020s. Without a year: the doors of this site. id: of the song, which keeps its pattern everywhere */
+export function patternOf(year: number | string, id = 0): string {
   const y = Number(year);
-  return y ? `t${Math.min(Math.max(y - (y % 10), 1950), 2020)}` : "door";
+  if (!y) return "door";
+  const decade = Math.min(Math.max(y - (y % 10), 1950), 2020);
+  const one = id % (MORE[decade] ?? 1);
+  return `t${decade}${one ? `-${one}` : ""}`;
 }
 
 const SCRIPTS: [RegExp, string][] = [[/\p{Script=Devanagari}/u, "hi"], [/\p{Script=Tamil}/u, "ta"], [/\p{Script=Telugu}/u, "te"], [/\p{Script=Malayalam}/u, "ml"], [/\p{Script=Kannada}/u, "kn"], [/\p{Script=Bengali}/u, "bn"], [/\p{Script=Gurmukhi}/u, "pa"], [/\p{Script=Gujarati}/u, "gu"], [/\p{Script=Arabic}/u, "ur"], [/\p{Script=Oriya}/u, "or"]];
@@ -22,6 +28,8 @@ interface Props {
   colour: number;
   /** The year of the song or decade, 0 for none */
   year?: number | string;
+  /** The number of the song */
+  id?: number;
   /** Another form: "round" for singers, "arch" for decades. Without one it is a square */
   form?: "round" | "arch" | "";
   /** What stands in the calm corner */
@@ -29,12 +37,12 @@ interface Props {
 }
 
 /** A drawn tile. It is as wide as its place, and only to look at: what it stands for is written beside it. */
-export const Art = ({ colour, year = 0, form = "", children }: Props) => (
+export const Art = ({ colour, year = 0, id = 0, form = "", children }: Props) => (
   <span class={`art c${colour} ${form}`} aria-hidden="true">
-    <svg><use href={`${placed("/art.svg")}#${patternOf(year)}`} /></svg>
+    <svg><use href={`${placed("/art.svg")}#${patternOf(year, id)}`} /></svg>
     {children && <b>{children}</b>}
   </span>
 );
 
 /** The tile of a song: its colour, its decade and its first letter */
-export const SongArt = ({ song }: { song: Shown }) => <Art colour={song.colour} year={song.facts.year}>{letterOf(song.facts.title)}</Art>;
+export const SongArt = ({ song }: { song: Shown }) => <Art colour={song.colour} year={song.facts.year} id={song.id}>{letterOf(song.facts.title)}</Art>;

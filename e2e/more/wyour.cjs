@@ -237,26 +237,35 @@ module.exports = async (kit) => {
     assert.deepEqual((await record(page)).lists, before.lists);
   });
 
-  await test("35bd", "the start view shows the last likes, below everything, and nothing above moves", async (v) => {
+  await test("35bd", "the start view begins with the visitor's last songs, in the places of the examples, and nothing moves", async (v) => {
     const { page, tap, base } = v;
+    const tiles = (page) => page.locator(".quick .name").allInnerTexts();
     await visit(page, base, null, "/");
     await ready(page);
-    assert.equal(await page.getByRole("heading", { name: "Your songs" }).count(), 0, "a row without songs");
+    const examples = await tiles(page);
+    assert.equal(examples.length, 6);
 
+    // The songs come late. Two of the six are the visitor's own then, and all the rest stands where it was.
     let go;
     const wait = new Promise((done) => { go = done; });
     await page.route(/\/data\/\w+\/songs\.json/, async (route) => { await wait; await route.continue(); });
-    await visit(page, base, { likes: kept(5) }, "/");
-    const [before, count] = [await places(page, "header *, main *"), await page.locator("main > *").count()];
+    await visit(page, base, { likes: kept(2) }, "/");
+    const parts = "header *, main > *, .quick li, .languages li, .times li";
+    await page.evaluate(() => document.fonts.ready);
+    const before = await places(page, parts);
     go();
     await ready(page);
-    const row = page.locator("main > section").filter({ has: page.getByRole("heading", { name: "Your songs" }) });
-    await row.waitFor();
-    unmoved(before, (await places(page, "header *, main *")).slice(0, before.length));
-    assert(count > 0);
-    assert.deepEqual(await row.locator(".name").allInnerTexts(), [...kept(3).map((s) => s.title), "All your songs"]);
-    await fine(v, "start with a row");
-    await tap(row.getByRole("link", { name: "All your songs" }));
+    const own = kept(2).map((s) => s.title);
+    await page.waitForFunction((name) => document.querySelector(".quick .name").textContent === name, own[0]);
+    unmoved(before, await places(page, parts));
+    assert.deepEqual(await tiles(page), [...own, ...examples.filter((name) => !own.includes(name))].slice(0, 6));
+    await fine(v, "start with two songs of the visitor's own");
+
+    // Six of them: then all are, and the heading says so.
+    await visit(page, base, { likes: kept(7) }, "/");
+    await page.getByRole("heading", { name: "Your last songs" }).waitFor();
+    assert.deepEqual(await tiles(page), kept(6).map((s) => s.title));
+    await tap(page.locator(".nav").getByRole("link", { name: "Your songs" }));
     await shows(page, "Your songs");
     assert.equal(await here(page), "/?my=songs");
 
