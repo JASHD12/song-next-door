@@ -140,15 +140,6 @@ def test_far_apart_is_measured_against_chance():
     assert order_exam.apart(songs, [(0, 1), (1, 2)], 12) == (pytest.approx(20.0), 100.0)
 
 
-def test_only_a_way_that_is_better_everywhere_passes():
-    def result(low: float) -> dict:
-        ways = {"new": {"closer than today": [1, low, 2], "closer than chance": [5, 4, 6]}}
-        return {"visit": {"ways": {"new": {"closer than today": [1, 0.5, 2], "closer than chance": [5, 4, 6]}}}, "mix": {"ways": ways}}
-
-    assert order_exam.passes(result(0.1), "new")
-    assert not order_exam.passes(result(-0.1), "new")
-
-
 def test_songs_are_found_by_number_or_by_title_and_singer():
     ours = [{"row": 0, "title": "Kesariya", "singers": ["Arijit Singh"], "mbids": ["m1"]}, {"row": 1, "title": "Sahiba", "singers": ["Aditya Rikhari"]}]
     clean = [

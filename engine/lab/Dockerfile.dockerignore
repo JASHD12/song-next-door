@@ -4,6 +4,8 @@
 !engine/tests/made_up.py
 !engine/pyproject.toml
 !engine/lab
+!engine/assistant
+!engine/studies
 !docs/RESULTS.md
 !docs/results.json
 !docs/MODELS.md

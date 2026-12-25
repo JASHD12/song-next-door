@@ -1,6 +1,5 @@
-"""Which sound facts of AcousticBrainz can be used for our songs? Needs lab.sound_fetch first.
-
-python -m lab.sound writes docs/lab-sound.json: how many songs have any, and three tests for each value.
+"""Which sound facts of AcousticBrainz can be used for our songs? The experiment is experiments/sound.py.
+It says how many songs have any, and makes three tests for each value.
 
 1. The same song twice. Two recording numbers of one song (another album, another file) should give the same value.
 2. Played together, as in assistant/moods.py. Around a song with much of something, are more of the songs that people play
@@ -26,11 +25,11 @@ from assistant.moods import Neighbours
 from nextsong.lines import json_lines
 from nextsong.rank import Shop
 
+from .data import HOME
 from .order import keys_fit, tempo_apart
-from .sound_fetch import CLASSES, FACTS, HOME, SOUND, recordings
+from .sound_fetch import CLASSES, FACTS, SOUND, recordings
 
-RESULT = HOME / "lab-sound" / "docs" / "lab-sound.json"
-MOODS = HOME / "lab-sound" / "ask" / "30afcf84fc" / "moods.json"
+MOODS = HOME / "ask" / "30afcf84fc" / "moods.json"
 RULES = {
     "enough_songs": 40,  # percent of our songs. With fewer the facts are for those songs only, or dropped
     "same_tempo": 80,  # percent of song pairs within 4 percent, for "slow" and "fast". With double and half: enough for steps between songs
@@ -66,23 +65,23 @@ def by_recording(files: list[dict], names: tuple[str, ...]) -> dict[str, dict[st
     return out
 
 
-def coverage(songs: list[dict], there: set[str]) -> dict[str, list[int]]:
-    """language -> [songs, with a recording number, with sound facts]"""
-    out: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0])
+def coverage(songs: list[dict], there: set[str]) -> dict[str, dict[str, int]]:
+    out: dict[str, dict[str, int]] = defaultdict(lambda: dict.fromkeys(("songs", "with a number", "with sound facts"), 0))
     for f in songs:
         name = "International" if f.get("foreign") else f.get("language", "Language not in the open facts")
         for k in (name, "All"):
-            out[k][0] += 1
-            out[k][1] += bool(f["mbids"])
-            out[k][2] += any(m in there for m in f["mbids"])
-    return dict(sorted(out.items(), key=lambda x: (x[0] != "All", -x[1][0])))
+            out[k]["songs"] += 1
+            out[k]["with a number"] += bool(f["mbids"])
+            out[k]["with sound facts"] += any(m in there for m in f["mbids"])
+    return dict(sorted(out.items(), key=lambda x: (x[0] != "All", -x[1]["songs"])))
 
 
-def spread(values: np.ndarray, of: Callable[[np.ndarray], float]) -> list[float]:
-    """[value, low, high] when the rows are drawn again and again."""
+def spread(values: np.ndarray, of: Callable[[np.ndarray], float]) -> dict[str, float]:
+    """The value and its 95% range when the rows are drawn again and again."""
     rng = np.random.default_rng(1)
     drawn = [of(values[rng.integers(0, len(values), len(values))]) for _ in range(AGAIN)]
-    return [round(float(x), 3) for x in (of(values), *np.nanquantile(drawn, (0.025, 0.975)))]
+    found = (of(values), *np.nanquantile(drawn, (0.025, 0.975)))
+    return {k: round(float(x), 3) for k, x in zip(("value", "low", "high"), found, strict=True)}
 
 
 def alike(rows: np.ndarray) -> float:
@@ -142,17 +141,17 @@ def thirds(shop: Shop, value: dict[int, float]) -> tuple[set[int], set[int]]:
 
 def together(shop: Shop, value: dict[int, float]) -> dict[str, dict]:
     around = Neighbours(shop, set(value))
-    return {k: asdict(around.judge(rows)) for k, rows in zip(("much", "little"), thirds(shop, value), strict=True)}
+    return {k: {name: round(x, 4) for name, x in asdict(around.judge(rows)).items()} for k, rows in zip(("much", "little"), thirds(shop, value), strict=True)}
 
 
-def by_luck(shop: Shop, value: dict[int, float], times: int = 20) -> list[int]:
-    """[how many invented values pass test 2, how many there were]: the values are dealt out anew."""
+def by_luck(shop: Shop, value: dict[int, float], times: int = 20) -> dict[str, int]:
+    """How many invented values pass test 2: the values are dealt out anew."""
     rng, rows = np.random.default_rng(2), sorted(value)
     passed = 0
     for _ in range(times):
         fake = dict(zip(rows, rng.permutation([value[r] for r in rows]).tolist(), strict=True))
         passed += all(v["low"] > RULES["together"] for v in together(shop, fake).values())
-    return [passed, times]
+    return {"passed": passed, "of": times}
 
 
 def higher(rows: np.ndarray) -> float:
@@ -179,7 +178,33 @@ def for_songs(songs: list[dict], values: dict[str, dict[str, float]], name: str)
     return out
 
 
-def main(log=print) -> dict:
+def verdicts(out: dict) -> dict[str, str]:
+    """What the rules say about each value: "passes", or the tests that it failed."""
+    said = {}
+    for name in (*VALUES, "key"):
+        same, failed = out["same_song"][name], []
+        if name == "tempo":
+            failed += ["same_tempo"] if same["same"]["value"] < RULES["same_tempo"] else []
+            failed += ["same_tempo_or_double"] if same["same_or_double"]["value"] < RULES["same_tempo"] else []
+        elif name == "key":
+            failed += ["same_key"] if same["same"]["value"] < RULES["same_key"] else []
+        elif same["alike"]["low"] < RULES["same_value"]:
+            failed.append("same_value")
+        if name != "key" and any(out["together"][name][k]["low"] <= RULES["together"] for k in ("much", "little")):
+            failed.append("together")
+        said[name] = ", ".join(failed) or "passes"
+    for name, one in out["moods"].items():
+        failed = ["same_value"] if one["same_song"]["alike"]["low"] < RULES["same_value"] else []
+        failed += ["together"] if any(one["together"][k]["low"] <= RULES["together"] for k in ("much", "little")) else []
+        if name in OURS:
+            failed += ["same_mood"] if one["ours"]["agrees"]["low"] < RULES["same_mood"] else []
+        else:
+            failed.append("nothing to compare with")
+        said[f"guess of {name}"] = ", ".join(failed) or "passes"
+    return said
+
+
+def study(log=print) -> dict:
     from studies import website
 
     songs = recordings()
@@ -188,8 +213,9 @@ def main(log=print) -> dict:
     capped = {f["row"]: f.get("mbids", []) for f in json_lines(FACTS)}
     table = coverage(songs, there)
     five = sum(any(m in there for m in capped[f["row"]]) for f in songs)
-    out: dict = {"rules": RULES, "coverage": table, "songs_with_facts_by_the_first_five_numbers": five, "recordings_there": len(there), "recordings_asked": len(counts)}
-    for k, (n, m, x) in table.items():
+    out: dict = {"coverage": table, "songs_with_facts_by_the_first_five_numbers": five, "recordings_there": len(there), "recordings_asked": len(counts)}
+    for k, one in table.items():
+        n, m, x = one.values()
         log(f"{k:32s} {n:6,} songs {m:6,} with a number {x:5,} with sound facts {100 * x / n:5.1f}%")
     shop, _ = website()
     low = by_recording(json_lines(SOUND / "low.jsonl"), VALUES)
@@ -209,13 +235,7 @@ def main(log=print) -> dict:
         out["moods"][name] = one | ({"ours": with_moods(value, moods, OURS[name])} if name in OURS else {})
     # Can a measured value stand for "slow" or "lively"? The same question to our own moods.
     out["values_and_moods"] = {name: {m: with_moods(values[name], moods, (m,)) for m in ("party", "calm", "sad")} for name in VALUES}
-    RESULT.write_text(json.dumps(out, indent=1) + "\n")
-    for part in ("same_song", "together", "together_by_luck", "moods", "values_and_moods"):
-        log(f"\n{part}")
-        for k, v in out[part].items() if isinstance(out[part], dict) else [("", out[part])]:
-            log(f"  {k:20s} {json.dumps(v)}")
+    out["verdicts"] = verdicts(out)
+    for name, word in out["verdicts"].items():
+        log(f"  {name:28s} {word}")
     return out
-
-
-if __name__ == "__main__":
-    main()

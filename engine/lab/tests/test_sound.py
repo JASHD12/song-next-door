@@ -32,7 +32,7 @@ def test_a_recording_has_the_middle_value_of_its_files():
 
 def test_coverage_counts_each_song_once():
     songs = [{"language": "Hindi", "mbids": [ONE, TWO]}, {"language": "Hindi", "mbids": []}, {"foreign": True, "language": "English", "mbids": [TWO]}]
-    assert sound.coverage(songs, {ONE, TWO}) == {"All": [3, 2, 2], "Hindi": [2, 1, 1], "International": [1, 1, 1]}
+    assert {k: list(v.values()) for k, v in sound.coverage(songs, {ONE, TWO}).items()} == {"All": [3, 2, 2], "Hindi": [2, 1, 1], "International": [1, 1, 1]}
 
 
 def test_two_recordings_of_one_song():
@@ -42,9 +42,9 @@ def test_two_recordings_of_one_song():
         songs.append({"mbids": [f"{i}a", f"{i}b"]})
         values |= {f"{i}a": {"tempo": tempo, "key": 3}, f"{i}b": {"tempo": tempo * (2 if i % 2 else 1), "key": 3}}
     found = sound.same_song(songs, values, ("tempo",))
-    assert found["tempo"]["same"][0] == 50 and found["tempo"]["same_or_double"][0] == 100
-    assert found["tempo"]["same_or_double_by_luck"][0] < 40
-    assert found["key"]["same"][0] == 100
+    assert found["tempo"]["same"]["value"] == 50 and found["tempo"]["same_or_double"]["value"] == 100
+    assert found["tempo"]["same_or_double_by_luck"]["value"] < 40
+    assert found["key"]["same"]["value"] == 100
 
 
 def test_agreement_with_moods():
@@ -63,8 +63,20 @@ def test_a_value_that_listeners_follow_passes_and_a_dealt_one_does_not():
         shop.next[i] = [(int(j), 1, PLAYED) for j in np.argsort(np.abs(value - value[i]))[1:16]]
     real = dict(enumerate(value.tolist()))
     assert all(v["low"] > 1.5 for v in sound.together(shop, real).values())
-    passed, times = sound.by_luck(shop, real)
-    assert passed <= times / 4
+    luck_ = sound.by_luck(shop, real)
+    assert luck_["passed"] <= luck_["of"] / 4
+
+
+def test_the_rules_decide():
+    fine, bad = {"alike": {"low": 0.6}}, {"alike": {"low": 0.4}}
+    good = {"much": {"low": 1.1}, "little": {"low": 1.2}}
+    values = dict.fromkeys(sound.VALUES, fine) | {"replay_gain": bad, "tempo": {"same": {"value": 70}, "same_or_double": {"value": 85}}, "key": {"same": {"value": 71}}}
+    moods = {"mood_sad": {"same_song": fine, "together": good, "ours": {"agrees": {"low": 0.61}}}, "gender": {"same_song": bad, "together": good}}
+    together = dict.fromkeys(sound.VALUES, good) | {"danceability": {"much": {"low": 1.1}, "little": {"low": 0.9}}}
+    said = sound.verdicts({"same_song": values, "together": together, "moods": moods})
+    assert said["onset_rate"] == said["key"] == said["guess of mood_sad"] == "passes"
+    assert (said["tempo"], said["replay_gain"], said["danceability"]) == ("same_tempo", "same_value", "together")
+    assert said["guess of gender"] == "same_value, nothing to compare with"
 
 
 def test_only_choices_between_known_songs_count():

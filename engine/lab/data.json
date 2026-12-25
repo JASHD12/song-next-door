@@ -10,5 +10,16 @@
   "made": "2026-12-24, python -m nextsong world",
   "source": "ListenBrainz full export of 15 December 2026, MusicBrainz, Wikidata",
   "licence": "CC0"
+ },
+ "order": {
+  "version": "a93778bbf3",
+  "files": {
+   "plays.parquet": "ba9a8130e7f5324109fd16d96f1267ba0dc5d2fe1a1ca72fcda041ede5d921ff",
+   "songs.jsonl": "95d98877140a8051d8dd1a5bfc191ad913a98f44b3d32facdfab0129a9d59028"
+  },
+  "plays": 9441347,
+  "songs": 14634,
+  "source": "The plays of world 71a5cfa0c2 of the 14,634 songs of the site 30afcf84fc, with open facts: python -m lab.order_data",
+  "licence": "CC0"
  }
 }

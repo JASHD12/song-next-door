@@ -1,9 +1,6 @@
 """Do songs that real listeners play one after the other stand closer together in the order of order.py than in today's?
 
-python -m lab.order_exam tune      May to July 2026, as often as you like
-python -m lab.order_exam check "lists"     August to December 2026: once, one way, and only if it passed before
-
-Both write docs/lab-order.json.
+The experiment is experiments/order.py: python -m lab run order.
 
 Two questions, both about people whose plays nobody learned from:
 
@@ -23,46 +20,28 @@ from __future__ import annotations
 
 import gc
 import itertools
-import json
-import sys
 from dataclasses import dataclass, field
 
 import numpy as np
 from scipy import sparse
 
-from nextsong import choose, songs
+from nextsong import choose
 from nextsong import language as lang
 from nextsong.engine import Clues, Engine
-from nextsong.evaluate import TUNE, Lesson, Split, check_splits, tuning_splits
-from nextsong.score import Plays, Settings
+from nextsong.evaluate import TUNE, Lesson, Split
+from nextsong.score import Plays, Settings, listeners_per_song
 from nextsong.titles import roles
 from nextsong.trial import per_listener, spread
 
 from . import order_learn
 from .order import Facts, Way, arrange, tables
-from .order_data import OUT
-from .sound_fetch import HOME
 
-RESULT = HOME / "lab-sound" / "docs" / "lab-order.json"
 LEAST, MOST, EACH = 6, 30, 40
 LEARN = 8  # months of visits before May that teach the prices. The lists for that lesson end where these months begin
 VISITS = 12  # visits of one listener that teach
 LISTED = 100  # songs in a list of next songs, as on the site
 PLAIN = ("years", "language", "film", "singer")
 LISTS = (*PLAIN, "lists")
-LISTS = (*PLAIN, "lists")
-WAYS = {
-    "facts": Way(PLAIN, 0, 0.3),
-    "facts, smooth": Way(PLAIN, 0.5, 0.5),
-    "lists": Way(LISTS, 0, 0.3),
-    "lists, smooth": Way(LISTS, 0.5, 0.5),
-    # Only to understand the result. They cannot pass: the first one hardly changes today's order, it moves only songs whose
-    # singer would come twice in a row. The others break the owner's rule about that.
-    "today, singers apart": Way(PLAIN, 0, 100),
-    "facts, singers free": Way(PLAIN, 0, 0.3, ban=0),
-    "lists, singers free": Way(LISTS, 0, 0.3, ban=0),
-}
-NOT_FOR_USE = ("today, singers apart", "facts, singers free", "lists, singers free")
 
 
 def facts_of(facts: list[dict], language: np.ndarray, film: np.ndarray, sound: dict[int, tuple[float, int]] | None = None) -> Facts:
@@ -147,6 +126,9 @@ def look(order: list[int], f: Facts) -> dict[str, float]:
 
 
 def turn(plays: Plays, facts: list[dict], split: Split, sound: dict | None, ways: dict[str, Way], log=print) -> tuple[dict[str, Sheet], dict]:
+    # The engine weighs languages by the listeners of a song. Those in the file come from all months, so they are counted anew.
+    reach = listeners_per_song(plays.where(split.learners[plays.listener] & (plays.month < TUNE - LEARN)))
+    facts = [f | {"listeners": int(n)} for f, n in zip(facts, reach, strict=True)]
     sure = {i: f["sure_language"] for i, f in enumerate(facts) if "sure_language" in f}
     # 1. The prices: lists from before, choices of the last months before May. Always the same months, also for the check.
     before = Split(split.learners, split.strangers, TUNE - LEARN, TUNE)
@@ -212,69 +194,27 @@ class Who:
     listener: np.ndarray
 
 
-def lead(sheet: Sheet, way: str, against: str | None, measure: str = "far") -> tuple[float, float, float]:
-    """How much closer `way` is than `against`, for chance than 100. Listeners with three lists or more, each counts once."""
+def leads(sheet: Sheet, way: str, against: str | None, measure: str = "far") -> np.ndarray:
+    """For each listener how much closer `way` is than `against`, for chance than 100. Listeners with three lists or more."""
     mine = np.array(sheet.rows[way][measure])
     theirs = np.full(len(mine), 100.0) if against is None else np.array(sheet.rows[against][measure])
-    return spread(per_listener(theirs - mine, Who(np.array(sheet.listener)))[1])
+    return per_listener(theirs - mine, Who(np.array(sheet.listener)))[1]
 
 
 def summary(sheets: dict[str, Sheet], ways: list[str]) -> dict:
     out: dict = {}
     for kind, sheet in sheets.items():
         who = Who(np.array(sheet.listener))
-        one: dict = {"lists": len(sheet.listener), "listeners": len(per_listener(np.zeros(len(sheet.listener)), who)[0]), "ways": {}}
+        one: dict = {"lists": len(sheet.listener), "listeners": len(per_listener(np.zeros(len(sheet.listener)), who)[0])}
         for way in ("today", "one by chance", *ways):
-            rows = {}
+            rows: dict = {}
             for m, v in sheet.rows[way].items():
                 value = np.array(v, float)
                 if not np.isnan(value).all():
                     rows[m] = round(float(per_listener(value, who, ~np.isnan(value))[1].mean()), 2)
-            rows["closer than chance"] = [round(x, 2) for x in lead(sheet, way, None)]
-            if way in ways:
-                rows["closer than today"] = [round(x, 2) for x in lead(sheet, way, "today")]
-            one["ways"][way] = rows
+            for name, against in (("closer than chance", None), ("closer than today", "today")):
+                if against is None or way in ways:
+                    rows[name] = dict(zip(("lead", "low", "high"), (round(x, 2) + 0.0 for x in spread(leads(sheet, way, against))), strict=True))
+            one[way] = rows
         out[kind] = one
     return out
-
-
-def passes(result: dict, way: str) -> bool:
-    """The gate, written before the first look at any month: in both questions the whole range is above 0, against today's order and against chance."""
-    return all(result[k]["ways"][way][x][1] > 0 for k in ("visit", "mix") for x in ("closer than today", "closer than chance"))
-
-
-def show(result: dict, log=print) -> None:
-    for kind, one in result.items():
-        log(f"{kind}: {one['lists']:,} lists of {one['listeners']:,} listeners")
-        for way, rows in one["ways"].items():
-            log(f"  {way:18s} " + "  ".join(f"{k} {v}" for k, v in rows.items()))
-
-
-def measure(months: str, ways: dict[str, Way], sound: dict | None = None, folds: int = 5, log=print) -> dict:
-    plays, facts = songs.read(OUT)
-    people = int(plays.listener.max()) + 1
-    splits = check_splits(people) if months == "check" else tuning_splits(people)
-    done = [turn(plays, facts, s, sound, ways, log) for s in splits[:folds]]
-    result = summary(together([d[0] for d in done]), list(ways))
-    show(result, log)
-    return result | {"prices": [d[1] for d in done]}
-
-
-def main(months: str, *names: str) -> None:
-    ways = {n: WAYS[n] for n in names} if names else WAYS
-    if months == "check":
-        old = json.loads(RESULT.read_text()) if RESULT.exists() else {}
-        if "check" in old:
-            raise SystemExit("The check months were already looked at.")
-        if len(names) != 1 or names[0] in NOT_FOR_USE or not passes(old["tune"], names[0]):
-            raise SystemExit("Only one way may be checked, and only one that passed on May to July.")
-    result = measure(months, ways)
-    for way in ways:
-        if way not in NOT_FOR_USE:
-            print(f"{way}: {'passes' if passes(result, way) else 'does not pass'}")
-    old = json.loads(RESULT.read_text()) if RESULT.exists() else {}
-    RESULT.write_text(json.dumps(old | {months: result}, indent=1) + "\n")
-
-
-if __name__ == "__main__":
-    main(*sys.argv[1:])
