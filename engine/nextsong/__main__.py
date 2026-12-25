@@ -30,6 +30,7 @@ Then run tune, "test --rehearse" while anything still changes, and once at the e
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
@@ -411,6 +412,11 @@ def label(*words: str) -> None:
     if what == "all":
         purse = lb.Purse(folder / "spent.jsonl")
         both = [m for m in lb.MODELS if m.short in lb.PAIR]
+        alone = (folder / "running").open("w")
+        try:
+            fcntl.flock(alone, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            sys.exit("another run uses this folder already")
         try:
             lb.check_prices(both, lb.prices())
             lb.ask_all(both, facts, tags, folder, purse, log=log)

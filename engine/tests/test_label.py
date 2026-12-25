@@ -310,6 +310,37 @@ def test_all_songs_are_asked_once_and_a_second_run_goes_on(tmp_path):
     assert not again.bodies
 
 
+def test_a_tag_named_twice_counts_once_and_saves_the_other_nine(tmp_path):
+    server = Server(reply([["sad", "sad", "rain"], *[["happy"]] * 9]))
+    got, _ = run(tmp_path, server)
+    assert got[100] == ["sad", "rain"] and got[109] == ["happy"] and len(server.bodies) == 1
+    for text in ("sorry", "[1]", '{"1": ["sad"], "1": []}', '{"1": [["sad"]]}', '{"1": 5}'):
+        assert lb.each_tag_once(text) == text  # for the strict reader
+
+
+def test_what_ten_songs_spoil_is_asked_again_in_small_groups(tmp_path):
+    run(tmp_path, Server(), 10)
+    sizes = []
+
+    def server(body):
+        n = len(json.loads(body["messages"][1]["content"]))
+        sizes.append(n)
+        return reply([["sad"]] * n) if n <= lb.FEW else reply([["no such tag"]] * n)
+
+    lb.ask_all([SMALL], songs(20), TAGS, tmp_path, lb.Purse(tmp_path / "spent.jsonl"), server, quiet, quiet)
+    assert sizes == [10] * lb.TRIES + [lb.FEW] * 5
+    assert len(lb.Answers(tmp_path, SMALL).got) == 20
+
+
+def test_each_purpose_has_the_limit_that_the_owner_approved(tmp_path):
+    assert lb.APPROVED == {"moods": 1.0}
+    assert lb.Purse(tmp_path / "s.jsonl").money == 1.0
+    with pytest.raises(ValueError):
+        lb.Purse(tmp_path / "s.jsonl", 1.01)
+    with pytest.raises(KeyError):
+        lb.Purse(tmp_path / "s.jsonl", 0.1, purpose="something else")
+
+
 def test_one_refusal_stops_all_calls(tmp_path):
     run(tmp_path, Server(), 10)
     bodies = []

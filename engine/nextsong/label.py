@@ -45,6 +45,7 @@ UNSURE = "not sure"
 GROUPS = ("mood", "occasion", "kind")
 MOST_TAGS = 5
 EACH = 10  # songs in one call
+FEW = 2  # songs in one call for those that got no good answer among ten
 ANSWER = 700  # tokens that one answer may have. Ten songs need about 150
 TRIES = 3
 PAUSE = 1.0  # seconds between two calls
@@ -55,6 +56,7 @@ SEED, SAMPLE = 20261224, 200
 # The Pro plan includes 2 dollars a month for all of Hugging Face's computing. Nobody can raise this from the command line.
 INCLUDED = 2.00
 MOST_MONEY = 1.00  # dollars, for all calls ever made with one folder. The owner's limit
+APPROVED = {"moods": MOST_MONEY}  # what the owner allowed for each purpose. A new line only after the owner's own yes
 MOST_TOKENS = 12_000_000
 TRIAL_MONEY = 0.15  # dollars, for the 200 songs with all models together
 CAUTION = 1.15  # the forecast is taken so much higher, for answers that must be asked for twice
@@ -282,12 +284,15 @@ class Purse:
     """Counts tokens and dollars of all calls ever made with this folder, and says no before a limit can be passed.
 
     Before each call the most that it can cost is written down. Afterwards the real cost takes its place. If the program
-    dies in between, or no answer comes, the full amount counts.
+    dies in between, or no answer comes, the full amount counts. Each purpose has a file of its own, and only one program
+    at a time may use a file.
     """
 
-    def __init__(self, file: Path, money: float = MOST_MONEY, tokens: int = MOST_TOKENS) -> None:
-        if not (0 < money <= MOST_MONEY < INCLUDED) or not 0 < tokens <= MOST_TOKENS:
-            raise ValueError(f"the limit is {MOST_MONEY} dollars and {MOST_TOKENS:,} tokens at most")
+    def __init__(self, file: Path, money: float | None = None, tokens: int = MOST_TOKENS, purpose: str = "moods") -> None:
+        most = APPROVED[purpose]
+        money = most if money is None else money
+        if not (0 < money <= most < INCLUDED) or not 0 < tokens <= MOST_TOKENS:
+            raise ValueError(f"the limit for {purpose} is {most} dollars and {MOST_TOKENS:,} tokens at most")
         self.file, self.money, self.tokens = file, money, tokens
         self.lock, self.closed = Lock(), False
         self.calls: dict[int, tuple[int, float]] = {}
@@ -371,6 +376,18 @@ def about(model: Model, song: dict, all_tags: list[Tag]) -> str:
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
+def each_tag_once(text: str) -> str:
+    """The same answer, where a tag that a song got twice counts once. Everything else stays as it is, for `read_answer` to judge."""
+    try:
+        got = json.loads(text, object_pairs_hook=_no_doubles)
+    except (json.JSONDecodeError, BadAnswer):
+        return text
+    if not isinstance(got, dict):
+        return text
+    plain = {k: list(dict.fromkeys(v)) if isinstance(v, list) and all(isinstance(t, str) for t in v) else v for k, v in got.items()}
+    return json.dumps(plain, ensure_ascii=False)
+
+
 class Answers:
     """What one model said, in a file that only grows."""
 
@@ -415,7 +432,15 @@ def _patience(headers: dict, attempt: int) -> float:
 
 
 def ask(
-    model: Model, songs: list[dict], all_tags: list[Tag], folder: Path, purse: Purse, send: Post = post, rest: Callable[[float], None] = time.sleep, log=print
+    model: Model,
+    songs: list[dict],
+    all_tags: list[Tag],
+    folder: Path,
+    purse: Purse,
+    send: Post = post,
+    rest: Callable[[float], None] = time.sleep,
+    log=print,
+    each: int = EACH,
 ) -> dict[int, list[str]]:
     """Song id -> tags. Asks only for songs without an answer. A song whose answers stay bad is left out."""
     answers, names = Answers(folder, model), [t.name for t in all_tags]
@@ -423,8 +448,8 @@ def ask(
     open_ = [s for s in songs if key[s["id"]] not in answers.got]
     log(f"{model.name}: {len(songs) - len(open_)} songs answered before, {len(open_)} to ask")
     bad = 0  # calls in a row that brought nothing
-    for start in range(0, len(open_), EACH):
-        some = open_[start : start + EACH]
+    for start in range(0, len(open_), each):
+        some = open_[start : start + each]
         for attempt in range(TRIES):
             status, headers, reply = _call(model, some, all_tags, purse, send)
             if status in (400, 401, 402, 403, 404, 422):
@@ -432,7 +457,7 @@ def ask(
                 raise Stop(f"{why} ({status}): {reply.get('said', '')}")
             if status == 200:
                 try:
-                    got = read_answer(reply["choices"][0]["message"]["content"] or "", len(some), names)
+                    got = read_answer(each_tag_once(reply["choices"][0]["message"]["content"] or ""), len(some), names)
                 except (BadAnswer, KeyError, IndexError, TypeError) as e:
                     log(f"  songs {start + 1} to {start + len(some)}: {e}, asking again" if attempt + 1 < TRIES else f"  given up: {e}")
                 else:
@@ -478,9 +503,14 @@ def ask_all(models: list[Model], songs: list[dict], all_tags: list[Tag], folder:
     if whole > purse.money:
         raise Stop("the forecast is higher than the limit, so nothing was asked")
 
+    for each in (EACH, FEW):  # one odd song spoils the answer for all ten, so the rest is asked again in small groups
+        _round(models, songs, all_tags, folder, purse, send, rest, log, each)
+
+
+def _round(models, songs, all_tags, folder, purse, send, rest, log, each: int) -> None:
     def work(job: tuple[Model, list[dict]]) -> None:
         try:
-            ask(job[0], job[1], all_tags, folder, purse, send, rest, log)
+            ask(job[0], job[1], all_tags, folder, purse, send, rest, log, each)
         except Stop:
             purse.closed = True
             raise
@@ -489,7 +519,7 @@ def ask_all(models: list[Model], songs: list[dict], all_tags: list[Tag], folder:
     for m in models:
         got = Answers(folder, m).got
         open_ = [s for s in songs if about(m, s, all_tags) not in got]
-        size = max(EACH, math.ceil(len(open_) / CALLS / EACH) * EACH)
+        size = max(each, math.ceil(len(open_) / CALLS / each) * each)
         jobs += [(m, open_[i : i + size]) for i in range(0, len(open_), size)]
     if not jobs:
         return
