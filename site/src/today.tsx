@@ -132,7 +132,7 @@ const SOME = 10;
 
 /** Too few likes, or only songs that are too new for us: songs to like, right here, with a count. ready: there is enough now, and open shows the ten */
 function Few({ page, lib, own, ready, open }: { page: Page; lib: Library; own: Own; ready: boolean; open: () => void }) {
-  useOnRoot("leads");
+  useOnRoot("onward");
   const likes = own.mine.likes.length;
   const more = MIX_LIKES - likes;
   // Well-known songs in the languages that the visitor has chosen, or that their likes are in. As they were when the page came, so that nothing moves

@@ -68,7 +68,7 @@ export function OwnPages(all: Parameters<Draws>[0]) {
   useEffect(() => { if (place.current) load(false); }, [fileOf(what)]);
 
   const Here = here[fileOf(what)];
-  useOnRoot("coming", !Here); // the page is empty but for this
+  useOnRoot("notice", !Here); // the page is empty but for this
   if (Here) return <Here {...all} />;
   return (
     <div class="notice" id="title" tabIndex={-1} role="status" ref={place}>

@@ -144,16 +144,18 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/src/sign.ts`, `wall.ts` | How large and wide a title is painted; the colour of its wall | Built |
 | `site/src/apple.ts`, `player.ts`, `apps.ts`, `share.ts` | Calls to Apple and their limits; the one clip player; links to other apps; sharing | Built |
 | `site/src/app.tsx`, `search-box.tsx`, `start.tsx`, `list.tsx`, `song.tsx`, `cards.tsx`, `apple-parts.tsx`, `panel.tsx`, `keys.tsx`, `keys-help.tsx`, `nearby.tsx`, `words.ts`, `style.css`, `plain.css` | How it looks and what it says. `plain.css` is only for About, Privacy, Terms and "not found" | Built |
-| `site/src/why.ts`, `told.ts` | The reason on a card and what a tap on it explains; the line after a skip (7.4) | Built |
+| `site/src/why.ts`, `explain.ts`, `told.ts` | The reason on a card; what a tap on it explains; the line after a skip (7.4) | Built |
 | `site/src/front.ts`, `kind.ts` | What the start page shows; does somebody search for a kind of song instead of a name (7.2) | Built. The words in `kind.ts` are lists made by hand |
 | `site/src/nav.tsx`, `art.tsx`, `shelf.tsx`, `grow.ts`, `site/public/theme.js`, `art.svg` | The menu with "Light"; our drawn tiles; a row of tiles; the tile that grows into the song; colours and who comes back, before the first drawing | Built |
 | `site/src/usual.tsx`, `chosen.tsx` | The usual music app (7.6) | Built |
 | `site/src/videos.ts` | Which YouTube video belongs to which song, and until when we may use that | Built |
-| `site/src/video.ts`, `queue.ts`, `listening.ts`, `radio.ts`, `timer.ts` | YouTube's player through its documented script; the queue as plain functions; what happens when a song ends or fails; the picks of a radio; the sleep timer's clock | Built |
+| `site/src/video.ts`, `queue.ts`, `listening.ts`, `radio.ts`, `radio-next.ts`, `timer.ts` | YouTube's player through its documented script; the queue as plain functions; what happens when a song ends or fails; the picks of a radio; the sleep timer's clock | Built |
 | `tools/match.ts` | Does this video belong to a song of ours? Plain functions. Section 7.11 | Built. After a change count up `RULES` in `youtube.ts` |
 | `tools/youtube.ts`, `videos.ts`, `old.ts` | Collects the list of videos; the command around it, with network and files; deletes what is 30 days old | Built. Not yet tried with the real YouTube |
 | `tools/channels.tsv`, `wrong-videos.tsv` | The channels that count; the videos that must not be used for a song | Add to them |
-| `site/src/late.tsx`, `parts.tsx`, `parts.css` | The dock, "Up next", the panel of a song, the help for the keys and "singers next door" are in one later file, `parts.tsx`. `late.tsx` asks for it as soon as the page is awake, and says so when it is slow or missing | Built. **Nothing in the first script may import `parts.tsx`, `dock.tsx`, `panel.tsx`, `up-next.tsx` or `sheet.tsx`** (test 53f) |
+| `site/src/late.tsx`, `parts.tsx`, `parts.css` | The dock, "Up next", the panel of a song, the help for the keys and "singers next door" are in one later file, `parts.tsx`. `late.tsx` asks for it as soon as the page is awake, and says so when it is slow or missing | Built. **Nothing in the first script may import `parts.tsx`, `dock.tsx`, `video.ts`, `panel.tsx`, `up-next.tsx` or `sheet.tsx`** (test 53f) |
+| `site/src/extra.ts` | The second later file: `explain.ts`, `kind.ts` and `radio-next.ts`. `page.bring()` loads it, and `page.extra` has it | Built. **Nothing in the first script may import these three** (test 53f) |
+| `site/src/on-root.ts` | `useOnRoot("bar")`: the class `has-bar` on `<html>` as long as that part of the page is there (7.7) | Built |
 | `site/src/full-song.tsx`, `dock.tsx`, `up-next.tsx`, `sheet.tsx`, `play-all.tsx`, `radio.tsx`, `sleep.tsx` | The dock with its notice, and the buttons that play or queue a song; "Up next"; the frame of all panels; the buttons above a list; the sleep timer | Built |
 | `site/src/moved.ts`, `copy.ts` | Old Apple numbers in what a visitor kept (section 5); "Save a copy" and bringing it back. `copy.ts` comes with "Your songs", because the scripts of the first view are at the limit of test 53f | Built |
 | `site/src/mine.ts`, `keep.tsx` | The one record on the visitor's device, which the app reads too; the question before anything is kept | Built. Every new entry goes through `mine.ts` |
@@ -283,11 +285,11 @@ five(lib.shop, visit, skipped, shown, Math.random()); // the five cards
 3. Ask `/api/new` in the background. If it answers, call `addChart`. If not, carry on without a word. A search that is open then gets the new songs below those already listed. When a song is on screen and its five cards are there, ask for the chart of its language too (`/api/new?chart=kn`), once for each language. The cards on the page stay; the next five can have a song from it. The list of videos comes in the same way, only on a site with full songs (7.9).
 4. If the songs cannot be loaded: "Could not load the songs. Check your connection." and a "Try again" button.
 5. The visitor's own pages (`/?my=…`) and shared lists have a script of their own. If it does not come: "Could not load this page. Check your connection." and "Try again".
-6. The dock, "Up next", the panels and "Singers next door" come in one later file (`late.tsx`), asked for as soon as the page is awake. Whoever needs it earlier reads "One moment…", or "Could not load this. Check your connection." with "Try again".
+6. The dock, "Up next", the panels and "Singers next door" come in one later file (`late.tsx`), asked for as soon as the page is awake. Whoever needs it earlier reads "One moment…", or "Could not load this. Check your connection." with "Try again". A smaller one (`extra.ts`) comes with a song on screen, an open search box or a radio. If it is missing, a tap on a reason says so and the next tap asks again; the search finds names all the same.
 7. While a `next` file loads: empty cards for those that will come, and "Loading the next songs…". If it cannot be loaded, in place of the cards: "Could not load the next songs." and "Try again".
 
 ### 7.2 Search and start view
-- Show the five results of `find` on every letter typed: title, film or album, main singer, year. Tapping one picks it, and so does Enter for the first one. Below them up to three films and three singers, by the beginning of any word, also in a similar spelling (`find-names.ts`), and "All N songs found", which leads to a list. The + beside a song, there too, puts it into a list, and the results stay.
+- Show the five results of `find` on every letter typed: title, film or album, main singer, year. Tapping one picks it, and so does Enter for the first one. Below them up to three films and three singers, by the beginning of any word, also in a similar spelling (`find-names.ts`), and "All N songs found", which leads to a list. The + beside a song, there too, puts it into a list, and the results stay. The names are read in small pieces once the songs are there. Whoever types before that gets the songs at once, and films and singers come below them a moment later.
 - **Whoever asks for a kind of song** ("sad songs", "90s gaane") reads that the box finds songs, films and singers but no moods, with a button to the song finder that has the language, years and singer from these words (`kind.ts`). It stands above the results only when the words are surely no name. It guesses no mood.
 - The empty box shows the last three finds of this visit, after a yes up to three songs from the history, and the song finder.
 - After a pick the box is empty again, and the keyboard's place moves to the title of the song on screen.
@@ -362,7 +364,7 @@ When `src` is `new`, the text is instead "Lately on Apple's India chart", or for
 - X is an earlier song: "Same film as X", "Also by *singer*, like X", "In Hindi, like X". 0 and 3 stay as above.
 - 4 and chart songs always stay as above.
 
-The singer whom a reason names stands beside the main singer, in lists too (`heardIn`), so everybody can see that it is true. **A tap on the reason** of a card explains it (`explained`): three listeners for 0, five for 3, the chart, or that it is a guess. In lists a tap opens the song.
+The singer whom a reason names stands beside the main singer, in lists too (`heardIn`), so everybody can see that it is true. **A tap on the reason** of a card explains it (`explained` in `explain.ts`): three listeners for 0, five for 3, the chart, or that it is a guess. In lists a tap opens the song.
 
 ### 7.5 Apple: covers, clips and badge
 - One call per set of cards, straight from the browser. (Whoever lands on the page of a song makes two: one for the song and card 1 at once, one for the other four.) The address: `https://itunes.apple.com/lookup?id=<numbers, separated by commas>&country=IN`. Ask only for songs you have not asked about yet: the song on screen and the five cards, six at most.
@@ -417,8 +419,8 @@ Large rows with plain names, one below the other, and our own tile beside the ti
 - Songs marked `explicit` show a small "Explicit" label.
 - Do not show a language called "Other".
 - Letters twice as large as usual hide nothing and cut nothing off (browser tests 57 to 57e). A long name is divided only with a hyphen (`dividable` in `art.tsx`).
-- **No `:has()` on `:root`, and none on something that every line of a list has.** The browser then works out the styles of the whole page for every letter typed. They are classes: `docked` and `asked-to-keep` on `<html>`, `.facts.told`.
-- **Sizes that must hold** (browser tests 53e and 53f), packed: first view 135,000 bytes, its scripts 52,000, styles 17,000, each own page with all scripts and styles that it loads 30,000, the dock and the panels 12,000 (this one is ours, not the owner's). The owner allowed these for the new look. They are not to be raised again without asking. The scripts stand at 51.4 KB with full songs: whoever adds to them first moves something into a later file.
+- **No `:has()` on `:root`, and none on something that every line of a list has.** The browser then works out the styles of the whole page for every letter typed. The same holds for `<body>`, `#app` and `<main>`. They are classes: `docked`, `asked-to-keep` and those that begin with `has-` on `<html>` (`on-root.ts`), `.facts.told`. A unit test (`look.spec.ts`) finds new ones.
+- **Sizes that must hold** (browser tests 53e and 53f), packed: first view 135,000 bytes, its scripts 52,000, styles 17,000, each own page with all scripts and styles that it loads 30,000, the dock and the panels 12,000 (this one is ours, not the owner's). The owner allowed these for the new look. They are not to be raised again without asking. What comes with a song on screen or an open search box has 4,000, ours too. The scripts stand at 47.7 KB with full songs, and shall stay near that: whoever adds to them first moves something into a later file. The dock and the panels stand at 11.6 of 12 KB.
 - **Keys on a computer** (`keys.tsx`): / search, L like, F five more, K or Space pause, N next, P back, Q "Up next", ? the list of keys, which leaves the page in sight. Not while somebody types, and they can be switched off.
 - It works in Chrome 111 and Safari 16.4 (both from 2023) and newer. That is what Vite builds for by default. Do not use newer functions.
 
@@ -635,7 +637,7 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | The new design, the pages of 7.14 and the watchman go online with a push to `main`. The lines for the watchman's tables are in `docs/OWNER.md`, section 4 | The owner's yes |
 | Why no chart songs come (8.3): the log at Cloudflare, or `/api/status` once it is online. Then see how a link looks in WhatsApp | The owner |
 | The choice of songs, singers and films on the start page, mixes and ways, the words for moods in `kind.ts` | People who know the music, and Hindi (`docs/OWNER.md`, section 10) |
-| A tap on a reason in a list, which opens the song instead of explaining it (7.4) | Nobody |
+| A tap on a reason outside the cards explains nothing: in mixes, "Ten for today", own and shared lists and "Up next" it opens or plays the song, because the whole line is one link (7.4). It needs a button beside the link, as on a card, and words for the reasons that only lists have ("You liked this", "In both") | Nobody |
 | The report at 900 votes (8.4) | Visitors |
 | Bhojpuri and Gujarati on the start view, and the 634 songs added for thin languages | People who know the songs |
 | The list of videos after 30 days without a deploy (7.11): a deploy every month, or our server hands the list out and stops by itself | The owner's choice |
@@ -730,7 +732,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 42 to 42c | Songs that fit a list |
 | 43 to 43d | Your songs in numbers |
 | 44, 44b | The sleep timer |
-| 45 to 45j | Films and singers in the search, all songs found, last finds, the room above the phone's keyboard (45i), nothing found (45j) |
+| 45 to 45k | Films and singers in the search, all songs found, last finds, the room above the phone's keyboard (45i), nothing found (45j), typing before the names are read (45k) |
 | 46 to 46e | Keys |
 | 47 to 47c | `/app.json`, the files for the app's links, the app's privacy page |
 | 48 | "Wrong video?" stands only in "More" of the song that plays, and our server keeps song and video once |
@@ -739,7 +741,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 50 to 50e | Start with singers you like, and "Delete everything" after it |
 | 51 to 51d | Where you stopped |
 | 52 to 52d | Bring songs from another app |
-| 53 to 53i | Slow and missing connections, own pages that do not load, sizes, and the later file with the dock and the panels (53g to 53i) |
+| 53 to 53j | Slow and missing connections, own pages that do not load, sizes, and the later file with the dock and the panels (53g to 53i), and the one behind the reasons (53j) |
 | 54 to 54d | Repairs of the player: among them the phone's Back (54c) and two tabs (54d) |
 | 56 | All parts together on small phones. There is no 55 |
 | 57 to 57e | Letters twice as large, and the reading position |

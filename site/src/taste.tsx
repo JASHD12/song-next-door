@@ -49,7 +49,7 @@ interface Props { page: Page; lib: Library; own: Own; /** To the next question *
 
 /** With the choice, or without one. */
 const Onward = ({ says, chosen, next, on, children }: { says: string; chosen: number; next: string; on: () => void; children?: ComponentChildren }) => {
-  useOnRoot("leads");
+  useOnRoot("onward");
   return (
     <div class="onward">
       <p role="status">{says}</p>

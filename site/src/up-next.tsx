@@ -19,7 +19,7 @@ const SOME = 30;
 
 /** song: the one in the dock */
 export function UpNext({ page, lib, listening, song }: { page: Page; lib: Library; listening: Listening; song: Shown }) {
-  useOnRoot("queued");
+  useOnRoot("queue");
   const { looking, mine, queue } = listening;
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLOListElement>(null);
