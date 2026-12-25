@@ -8,7 +8,7 @@ export const WIDE = 1080;
 export const HIGH = 1920;
 /** The walls by day and their feet, as in style.css: the picture is the same in dark mode, because others see it too */
 export const WALLS: [wall: string, foot: string][] = [["#ffb3c6", "#ff8fab"], ["#ff9b55", "#f5813a"], ["#bddb82", "#a3c95f"], ["#6bb8ea", "#4ba3dd"], ["#5ecaa8", "#3fb591"], ["#cbb0f2", "#b491e8"]];
-export const INK = "#1c1436";
+export const INK = "#14204a";
 export const YELLOW = "#ffc31f";
 
 /** Between two houses, and from the edge of a house to its words */

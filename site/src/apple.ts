@@ -53,16 +53,15 @@ export class Apple {
   /**
    * A new set of cards is on the page: one call for the songs that nobody asked about yet.
    * When the calls of this minute are used up it waits; a newer set of cards takes the place of one that still waits.
-   * most: so many songs at once. The start page asks for all its covers in one call.
    * For a minute after an error there is no call at all, and none by itself afterwards: the next set of cards asks again.
    */
-  want(ids: number[], most = SONGS): void {
+  want(ids: number[]): void {
     clearTimeout(this.waiting);
     const now = performance.now();
-    const fresh = ids.filter((id) => !this.asked.has(id) && !ownNumber(id)).slice(0, most);
+    const fresh = ids.filter((id) => !this.asked.has(id) && !ownNumber(id)).slice(0, SONGS);
     if (!fresh.length || now < this.quietUntil) return;
     const oldest = this.calls.length < MOST ? undefined : this.calls[0];
-    if (oldest !== undefined && now <= oldest + MINUTE) this.waiting = setTimeout(() => this.want(ids, most), oldest + MINUTE + 50 - now);
+    if (oldest !== undefined && now <= oldest + MINUTE) this.waiting = setTimeout(() => this.want(ids), oldest + MINUTE + 50 - now);
     else {
       this.calls = [...this.calls, now].slice(-MOST);
       void this.ask(fresh);
