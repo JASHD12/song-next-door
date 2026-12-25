@@ -451,6 +451,12 @@ module.exports = async (kit) => {
       assert.equal(got.filter((name) => name === "graph.json").length, 1);
       assert.equal(await chosen(page).count(), 5);
       for (const card of await chosen(page).all()) assert.match(await card.locator(".reason").innerText(), /Music by Shankar-Jaikishan/);
+      // With the search box comes the file that explains reasons on the page of a song (extra.ts). Its words would be untrue here
+      const extra = page.waitForResponse(/\/assets\/extra-.*\.js$/);
+      await tap(search(page));
+      await extra;
+      await page.keyboard.press("Escape");
+      await sleep(300);
       // A tap on it says where we know it from, in the words of this page: there is no song on screen that led to it
       await tap(chosen(page).first().locator(".reason button"));
       assert.equal(await chosen(page).first().locator(".about").innerText(), "Our song list, MusicBrainz or Wikidata names them.");
