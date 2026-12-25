@@ -144,6 +144,9 @@ The 2,000 best known ones have about 160 listeners or more. Songs with fewer tha
 
 To repeat it: `engine/nextsong/world.py` reads the songs, `world_gate.py` holds both questions.
 
+<!-- ask: written by python -m assistant report -->
+<!-- ask: end -->
+
 ## What these numbers do not show
 
 - **If people like the picks.** A song that somebody did not play next may still have been a good pick. That needs `TASTE-TEST.md` and, later, live ratings.
