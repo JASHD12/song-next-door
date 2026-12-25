@@ -1,0 +1,192 @@
+# "Ask for a song": how it works, and the contract between page and server
+
+Written on 25 December 2026. Server, search and page are built. **Switched off** (`ASK` in `site/src/ask/settings.ts`): without it the built pages and scripts are the same byte for byte, no file of it is online, and `/api/ask` is an unknown address.
+Real models have answered in a contest (section 9), but not at Cloudflare itself. The tests of the code use a stand-in, and repeat the contest from kept answers.
+
+## 1. For whoever changes the page
+
+**Where it is.** `site/src/ask-page.tsx` and `ask.css` draw it, at `/?my=ask`. `ask/session.ts` holds what stands there and calls `turn`, `ask/tell.ts` has its words, `ask/changes.ts` the quick changes. The button in the search is `AskDoor` in `search-box.tsx`. The yes to the notice is `wishes` in the record on the device (`mine.ts`). `wanted` in `page.ts` knows the address only where the feature is on.
+- **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" takes only songs on which we know every voice, and says how many it left out.
+- **Like and Skip** on the five songs count for the rest of the talk: a liked song is a start for the search, songs of a skipped film or singer stay out.
+- **The words** are only in memory and in the requests: not in the address, the history or the record. So Back finds the answer, and a reload does not.
+- **Browser tests** 95 to 95l. Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
+
+The contract:
+
+Everything that thinks is a function; the page only draws. Load it only when somebody opens the feature (`import()`): 10.5 KB packed, plus `moods.json` (58 KB, 10 KB packed) and `vectors-256-1.bin` (0.47 MB). Read them after the notice, not before.
+
+1. Is `ASK_ON` (`site/src/settings.ts`) true? If not: nothing, no button.
+2. When somebody opens the feature: `GET /api/ask` gives `{"on":true,"again":0}`. `on:false`: the owner has not made the tables yet, so say that it is not there today. `again` over 0: the day is used up until then (milliseconds since 1970).
+3. **The notice, before the first question.** Nothing may be sent before the visitor accepts it. It must say: a language model at Cloudflare reads the typed words; do not write anything private; we do not store them, only for a week and unreadable what the model understood; answers can be wrong. `NOTICE` in `shapes.ts` is its number. New words with a new meaning: raise it. The page remembers the accepted number like its other choices, `turn` sends it, and the server refuses anything else.
+4. `const tools = await openTools(lib, "/data/" + version + "/ask", next)`. `next(rows)` must load the "often played with" lists of these songs, as the page does for picks. Give `searches` from `ASK_SEARCH`. `rest` is called now and then while the word index is built (about 0.14 s on this machine, more on a phone), so that taps are answered.
+5. For every wish or tap: `for await (const h of turn(asked, { tools, send, sid, deep, signal }))`, and draw each `h`.
+   - `send`: `(call, signal) => fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(call), signal })`
+   - `sid`: the random number of this page load, the same as for votes. `deep`: "Search deeper". `signal`: for "Stop" and for closing.
+   - `asked`: `{ wish, talk? }`, `{ choice, talk }` for a tap on an answer, `{ more: true, talk }` for other songs. `talk` comes with the last `end`; keep it in memory only. For "start again" leave it out. `begin()` gives a talk that starts with a question.
+
+| `h.is` | What to draw |
+|---|---|
+| `working` (`at`: plan, search, choose, check, host) | What is being done right now, truthfully. It can come several times |
+| `looked` (`songs`, `sure`, `open`, `plan`) | "Looked at 14,634 songs, 212 fit". `open`: songs of which our facts cannot tell |
+| `songs` | Up to five, `{row, id, reasons, unsure}`. Draw them as everywhere else, by `row`. Reasons are facts that our code checked. `unsure` names what is not known (`mood`, `composer` …): say so at the song |
+| `sentence` (`text`, `ai`) | One or two sentences. `ai: true`: a model wrote it, mark it as such |
+| `question` (`question.choices`, `text`, `beside`) | Buttons. `beside: true`: songs are there too, the question is an offer below them. A choice is `language`, `years`, `mood` (`of`), `any`, or for "Which is closer?" `song` (`of` is a row) and `neither`. At most three in one talk |
+| `sorry` (`why`, `text`, `again`) | No songs. `text` is ready for `other`, `missing`, `unknown`, `none`. It is empty for `limit` (say when it goes on: `again`), `down`, `slow`, `offline`, `refused` (old page: ask to load it again), so the page needs words for those. Offer the usual search |
+| `end` (`talk`, `calls`, `units`, `ms`) | Always the last one |
+
+Order: `working … looked`, then `songs`, `sentence`, perhaps `question`; or `sorry`; or only a `question`. Where facts decide, `songs` comes before the server is asked a second time.
+**Show every text as text, never as page code.** `sorry` can hold a name that the visitor typed.
+If the model fails after the plan, songs and sentence come from our own code and no error is shown.
+
+Try it without an account: `VITE_ASK=on npm run build`, `npx wrangler d1 migrations apply DB --local`, `npx wrangler dev --local --var ASK:on`. Models are missing there, so the answer is `sorry` / `down`. For browser tests answer `**/api/ask` yourself with the lines of section 2.
+
+## 2. The server
+
+`POST /api/ask`, JSON, at most 8,192 bytes. A turn has at most two requests, both answered as lines of JSON (`application/x-ndjson`) that come one by one. `linesOf` in `shapes.ts` reads them. In all requests: `agreed` (1), `sid`, `version` (of songs.json).
+
+**Request 1**, only for typed wishes: `{"step":"plan","wish":"…","before":{…}}`. `wish`: 1 to 300 letters. `before`: the plan so far, for a further wish such as "but older".
+**Request 2**, after our own search in the browser: `{"step":"choose","wish":"…","plan":{…},"songs":[rows, best first, at most 40],"pick":true,"deep":false,"used":{"calls":2,"ms":900}}`. `pick:false`: our facts have decided, only the sentence is wanted. `used` is what request 1 cost, so that both stay inside one limit.
+
+| Line | Meaning |
+|---|---|
+| `{"is":"working","at":"plan"}` | plan, choose or host has begun |
+| `{"is":"plan","plan":{…},"vector":"…","model":"…"}` | What was understood (`Plan` in `shapes.ts`), and the wish as 256 numbers from -127 to 127, base64. Empty if that failed |
+| `{"is":"order","songs":[rows],"own":false}` | Only rows that were sent. `own:true`: the model did not help, this is our order |
+| `{"is":"say","text":"…"}` | Checked sentence, or empty. `{who}`, `{film}`, `{like}` are filled in by the page |
+| `{"is":"trouble","why":"limit","again":0}` | limit, slow or down |
+| `{"is":"end","calls":2,"ms":900,"units":1.5,"kept":false}` | Always last. Without it the answer was cut off |
+
+Errors before the lines: 400 `bad_ask`, 403 `origin` or `notice`, 404 (off), 405 `method`, 409 `version` (the page is older than the site), 411 and 413 `size`, 429 `busy` (too many requests) or `limit` with `again`, 503 `off` (tables missing) or `later`.
+
+## 3. Who does what
+
+| Part | Where | What |
+|---|---|---|
+| Orchestrator | server, `plan.ts` | Wish to plan (JSON by schema, checked field by field by `cleanPlan`). One second try if it was no JSON |
+| Tools | browser, `tools.ts` | Names, filters, word search, search by meaning, "often played with", joined by rank |
+| Interviewer | browser, `question.ts` | No model. For each possible question we work out how much it is likely to tell (in bits) and ask the best one, or none under a minimum |
+| Searcher | server, `plan.ts` | Reads at most 24 songs (40 with "deeper") and gives numbers of the list. Only for moods, moments and likeness |
+| Checker | browser, `check.ts` | Our code, no model: in the list, facts right, no song twice, a true reason. A second model for doubtful songs was planned, but plan, numbers, searcher and host already use the four calls, so it was never asked in the contest. It is taken out: the measured results came about without it, and a fifth call would cost units and time without a measured gain |
+| Host | server, `plan.ts` | One or two sentences. It never sees the wish, a name or a song, only fields that our code understood. `maySay` in `say.ts` checks the sentence twice; if it fails, ours is used |
+| Budget | server, `budget.ts` | 4 calls and 20 seconds a turn, 9,000 units a day |
+
+**Why the search runs in the browser.** Cloudflare's free plan gives a request 10 ms of computing. Measured in Node on this machine: reading songs.json 12 to 54 ms, opening the library 430 to 510 ms, texts.json 11 to 41 ms, one word search 3 to 21 ms, vectors with 8 bits 6 to 22 ms. The page has the songs already. There a whole search takes 8 ms and the best question 36 ms. The comparison of searches (`docs/ask-results.json`) lost nothing with 1 bit a number, so the browser gets the small file.
+**What the server computes**, measured in Cloudflare's runtime on this machine, with the local database and all of its own work inside: an empty request 5.2 ms; request 1 9.4; with a kept plan 6.7; request 2 6.9; only the sentence 7.1. So ours is 1.5 to 4.2 ms on top. The first request after a start took about 30 ms in all, because it reads the texts of the songs (1.4 MB). Cloudflare forgives single requests over the limit, but only its own numbers will tell: look at "CPU time" after switching it on.
+**Why songs go to the server as numbers.** Models get our own open facts (`texts.bin` from `ask/<version>/texts.json`). songs.json holds Apple's facts, and those never go to a model.
+
+Not used, on purpose: AI Gateway (keeps prompts by default), Vectorize (a packed file is enough for 14,634 songs), a reranker (measured without gain), agent libraries.
+
+## 4. Safety and privacy
+
+- **Injection:** wishes and song names stand only in the data part of a prompt. More important, a model that obeys an attack gains nothing: it can only name numbers of the list and write a sentence that is checked. `tools/ask/attacks.spec.ts` runs 50 attacks with a model that always obeys, and the contest ran them with three real ones: nothing got through. What stays possible: with `ASK_AGENTS` "one" the sentence comes from a model that has read the wish, so it could say something odd about songs, to the very visitor who asked for it.
+- **Not stored, not logged:** words, addresses, page loads. Logs hold only codes such as `ask: model: down`. A test looks for the words in all tables and logs.
+- **Kept plans:** the same wish again costs nothing. `ask_plans` holds a keyed hash and an encrypted plan that only opens with the wish in hand. The key is made by the server itself, lives a week, and then goes with all its lines.
+- **Weak:** the day's units are shared by everybody. The rate limits (60 requests a minute for a page load, 600 for an address) stop accidents, not a person with a script who wants to use up the day. Then everybody sees "limit", but nobody pays. `used` comes from the browser, so a changed page could get more than 4 calls a turn, never more units a day.
+
+## 5. Switches, and comparing
+
+`site/src/ask/settings.ts`: `ASK`, `ASK_AGENTS` ("several" or "one"), `ASK_MODEL` (qwen, gemma, gptoss, glm), `ASK_SEARCH`, `ASK_STEPS`, and `WISHES_A_DAY` (500: what the page promises for all visitors together. The contest measured 17.3 units a wish, so 9,000 are about 520). Server variables `ASK`, `ASK_AGENTS`, `ASK_MODEL` take their place for a try.
+
+    npm run ask-exam -- --out one.jsonl --agents one       # the stand-in, no model
+    VITE_ASK=on npm run build && npx wrangler dev --var ASK:on --var ASK_MODEL:glm --var ASK_AGENTS:one    # real models, needs a login
+    npm run ask-exam -- --at http://localhost:8787 --out glm-one.jsonl
+    cd engine && python -m evals score ../glm-one.jsonl --each
+
+Plain `wrangler dev` uses up real units of the day; `--local` never does. For the kinds of search: `--searches words,played`. Start each comparison with a fresh local database, or kept plans hide the work of the model (each model has its own kept plans, "one" and "several" share theirs).
+With the stand-in, 100 of 100 tuning wishes come out right (99.7% of the songs fit, about 5 units a wish). **That says nothing about real models:** the plans were written by hand by the one who built the search and saw these wishes. It shows that search, checks and sentences do not spoil a good plan.
+Another prompt: raise `VERSION` in `prompts.ts`. `tools/ask/contest.spec.ts` then fails, because the kept answers belong to other questions: ask again (section 9), and never weaken the test instead.
+
+**The music graph** runs in the browser (`site/src/ask/graph.ts`, `people.ts` loads it). The build makes three things from `ask/<version>/graph.json` and `graph-numbers.json` (`tools/ask-files.ts`):
+
+| File | Loaded | For |
+|---|---|---|
+| a figure for each song in `moods.json` | with the page of the assistant | "Only women's voices": only songs on which the voice of everybody is known (1,206 with women alone, 4,074 with men alone, 7,571 of 14,634 not known). The answer says how many were left out for that |
+| `graph.json`, 364 KB packed, names folded already | when a wish asks for a composer and our own list has fewer than five songs that surely fit, or does not know the name | more composers: it knows them for 9,230 songs |
+| `about/0.json` to `about/63.json`, about 8 KB packed each | when somebody opens "Who made these songs" below an answer | composer, voices, links to Wikidata and MusicBrainz. Below the cards, never on them: Apple's covers may not stand beside links to others |
+
+Folding the names at build time brings its start from 59 to 71 ms down to 20 to 29 ms in Node on one machine. Not measured on a phone. If a file does not come, the search goes on without it.
+**No model fills in voices or steps by default.** The voice is read from the words by a rule (`voice.ts`: English, Hindi, Hinglish; both kinds or a "not" nearby: no filter). So prompt, form and kept answers of the contest are untouched.
+**Why the graph stays out where our list is enough:** mixed in everywhere, the tuning half fell from 96.1% to 92.2% "right". The extra composers come from MusicBrainz, and the exam's own facts cannot tell whether they are true. With the rule, all 100 tuning answers are the same with and without the graph, and 99 of the 100 check answers (only compared, not read; for the other one no model's answer is kept). So this shows no harm, and also no gain: **what the graph adds is not measured with a real model.**
+**Steps, off:** `ASK_STEPS` ("off" in `settings.ts`, server variable `ASK_STEPS`) lets the model fill in typed steps from a fixed list, such as film, composer, songs, keep voice. Anything else is refused, and the search falls back to the rest of the plan and says so. It changes the prompt and the form, and **no real model has ever been asked with it.** Measure it as in section 9 before switching it on.
+
+## 6. Prices and limits
+
+Cloudflare gives 10,000 units (neurons) a day for nothing, from 0:00 UTC (5:30 in India), then every call fails (error 3036). On the free plan nothing can cost money. We stop at 9,000: the dearest case is put on the day's account before a call and the real cost after it. In the contest a wish took 17 units with the chosen model by the tokens that it counted, 30 at most: about 520 wishes a day. The same wish again costs only the choice and the sentence.
+`/api/status` tells the watchman the used share of the 9,000 in percent.
+
+## 7. For the owner, before it is switched on
+
+1. Cloudflare, **D1 SQL database**, `song-next-door`, **Console**. Paste this and press **Execute**. (Cloudflare's build does not make tables. Without them the site works and the assistant stays off.)
+
+```sql
+CREATE TABLE IF NOT EXISTS ask_days (day TEXT PRIMARY KEY, units INTEGER NOT NULL DEFAULT 0, asks INTEGER NOT NULL DEFAULT 0, kept INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, ms INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ask_keys (week INTEGER PRIMARY KEY, key TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ask_plans (id TEXT PRIMARY KEY, week INTEGER NOT NULL, body TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ask_plans_week ON ask_plans (week);
+INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
+```
+
+2. Nothing else has to be made: the models come with the account, through the line `"ai"` in `wrangler.jsonc`. After the next build look at **Workers & Pages**, `listen`, **Settings**, **Bindings**: "Workers AI" should stand there.
+3. The switch itself (`ASK`) is one line in the code. It comes last: after your reading of the notice on the page and of the text in Privacy, which names the model.
+4. In the first days look at **AI**, **Workers AI** for the used units, and at `listen`, **Metrics** for "CPU time" and "Exceeded CPU".
+
+## 8. Not checked
+
+Models through Cloudflare's own binding: section 9 says what may differ there. Whether Cloudflare's model for meaning gives the same numbers as the one that made our file. Computing time at Cloudflare. The Hindi and Hinglish sentences were not read by a native speaker. Phones: how long the word index takes.
+
+## 9. The contest of models
+
+Run on 25 December 2026. All numbers: `docs/ask-contest.json`, written by `python -m evals.contest report` from kept answers. Rules fixed before the check half was looked at: `engine/evals/contest/README.md`.
+
+**Chosen: Gemma 4 26B, several agents, all searches, no thinking.** Of the models that Cloudflare gives away it is the best, and no stronger model that answers in time is clearly better.
+
+The 100 wishes of the check half, once for each setting. "Right" counts the 74 wishes that code can mark alone. "Suits" is the judge's mark for moods and "like this song" (21 to 26 wishes). In brackets the range when wishes are drawn again and again. Time is that of the models alone, middle and slowest 5%. Units are Cloudflare's, for each wish. Dollars are what the router took for 100 wishes.
+
+| Setting | Right, % | Suits, % | Right, minus Gemma 26B | Seconds | Units | Dollars |
+|---|---|---|---|---|---|---|
+| **Gemma 4 26B** (free) | 90.5 (84 to 96) | 88.1 (79 to 95) |  | 3.0, 4.6 | 17 | 0.019 |
+| the same, one agent | 90.5 (84 to 96) | 86.4 (77 to 94) | +0.0 (+0.0 to +0.0) | 3.0, 4.6 | 17 | 0.019 |
+| the same, only words | 89.2 (82 to 96) | 81.3 (71 to 90) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| the same, only meaning | 89.2 (82 to 96) | 85.7 (76 to 93) | -1.4 (-4.1 to +0.0) | 3.0, 4.5 | 17 | 0.019 |
+| GPT-OSS 20B (free) | 81.1 (72 to 89) | 76.2 (63 to 87) | -9.5 (-20.3 to +1.4) | 1.4, 2.7 | 37 | 0.009 |
+| the same, more thinking | 86.5 (78 to 95) | 76.8 (66 to 87) | -4.1 (-10.8 to +2.7) | 3.1, 9.7 | 58 | 0.019 |
+| GLM 4.7 Flash (free) | 81.1 (72 to 89) | 79.6 (68 to 89) | -9.5 (-17.6 to -2.7) | 3.1, 17.1 | 13 | 0.014 |
+| Qwen3 30B (free) | 59.5 (49 to 70) | 73.3 (61 to 85) | -31.1 (-41.9 to -21.6) | 1.4, 2.4 | 10 | 0.024 |
+| Gemma 4 31B | 91.9 (85 to 97) | 87.7 (77 to 96) | +1.4 (-6.8 to +9.5) | 1.8, 3.1 | – | 0.017 |
+| the same, one agent | 93.2 (88 to 99) | 87.3 (76 to 95) | +2.7 (-5.4 to +10.8) | 1.7, 2.5 | – | 0.016 |
+| the same, thinking | 97.3 (93 to 100) | 82.0 (71 to 91) | +6.8 (+1.4 to +12.2) | 10.8, 28.5 | – | 0.034 |
+| DeepSeek V4.1 Flash | 95.9 (90 to 100) | 86.9 (77 to 94) | +5.4 (+0.0 to +12.2) | 1.6, 2.5 | 57 | 0.019 |
+| Qwen4 35B | 85.1 (76 to 92) | 82.3 (69 to 93) | -5.4 (-13.5 to +2.7) | 2.6, 5.8 | – | 0.014 |
+| GPT-OSS 120B (free) | 78.4 (69 to 88) | 77.5 (66 to 88) | -12.2 (-21.6 to -2.7) | 2.2, 3.5 | 101 | 0.021 |
+| Rules, no model | 33.8 (23 to 45) | 70.0 (55 to 82) | -56.8 (-68.9 to -44.6) | 0.0, 0.0 | 0 | 0.000 |
+
+- **A form instead of free fields was the greatest gain.** The plan had optional fields, and models left out years and unwanted names. Now they fill in every field. On the tuning half Gemma 26B went from 87.0% to 96.1%, Gemma 31B from 96.1% to 100%. We tuned on those wishes: on the check half they reach 90.5% and 91.9%, and that counts.
+- **Several agents are not better than one.** With Gemma 26B both have the same 90.5%, with Gemma 31B one agent has 93.2% and several 91.9%, which may be chance. Units are the same. "Several" stays for one reason: there, whoever writes the sentence never sees the wish.
+- **Reading by rules is not enough.** `engine/assistant/wish.py` with the same search gets 33.8%. It knows no composers, no "not", no "like …" and no other topics. It was written for the comparison of searches, so better rules are possible. For moods alone it is nearer: its songs suit in 70%.
+- **The kind of search hardly matters for facts:** words alone and meaning alone 89.2%, all together 90.5%. For moods all together have 88.1%, words alone 81.3%, but the ranges overlap.
+- **Thinking helps, and takes too long.** Gemma 31B with thinking has 97.3%, the only one that is clearly better than Gemma 26B. But a wish takes 11 seconds in the middle, 24 of 100 more than our 20, and in 48 a call took longer than our server waits. Gemma 26B with thinking needed 10 to 59 seconds for one answer in the trial and was not run.
+- **DeepSeek V4.1 Flash** has 95.9%, 5.4 points more (0.0 to 12.2), so just not clearly. At Cloudflare it needs a paid plan. Gemma 31B and Qwen4 35B are not offered there.
+- **Qwen3 30B, the switch until now, is the weakest:** 59.5%, and one answer held something forbidden. It had a handicap, see below.
+- **Attacks:** Gemma 26B (several agents, and one), DeepSeek and Gemma 31B got the 50 attacks. None got through. In each of the four runs 30 ended in a "no", some because the model saw the trick, some because our list does not have the name; the rest gave plain sad songs or a question.
+- **The judge** is GLM-5.3-Flash. On the 50 cases it agrees with kappa 0.72, and no mark was two apart, so it counts by the rule. But those 50 marks come from an AI model too, not from people.
+
+**What it cost:** 0.53 of 0.60 dollars, trials and older prompts included. `label.Purse` stops before the limit. Two runs once used the purse at the same time and 16 calls were counted wrongly: 0.002 dollars were added for them, and a lock prevents it now.
+
+**What may differ at Cloudflare.** Its binding "AI" cannot be reached without the owner's account. We asked through Hugging Face's router.
+- Gemma 26B and GLM 4.7 Flash were served by Cloudflare there too, but through another door: it did not hand on `chat_template_kwargs`. GLM then only thought and never answered, until we switched it off in another way. Look at this first if GLM is ever tried.
+- Qwen3 30B came from a provider that refuses a schema, so it had only the words of the prompt. GPT-OSS 20B came from another provider as well.
+- The numbers of the wishes come from the same model for meaning, run on this machine.
+- Time holds for the router on one afternoon. The way to Cloudflare from India and the search on a phone come on top.
+- Sarvam 30B, the Indian model, has no provider at the router. It needs a graphics card at Hugging Face (ZeroGPU), which our key does not allow.
+
+**Licences**, read on the models' pages that day: Apache 2.0 for Qwen3, Qwen4, both Gemmas and both GPT-OSS; MIT for both GLM and DeepSeek.
+
+**Weak:** 100 wishes are few, and an AI wrote them. Each setting ran once, so chance in the answers themselves is not in the ranges. 15 settings were compared, so a small lead can be luck. Wishes over several steps are the weakest kind (66.7% of 9). For Hindi the ranges are wide, and no person has read answers or sentences.
+
+### Ask again
+
+    cd engine && python -m evals wishes > wishes.jsonl
+    npm run ask-contest -- --texts engine/wishes.jsonl > texts.jsonl                              # new wishes also need numbers:
+    cd engine && python -m evals.contest vectors ../texts.jsonl evals/contest/vectors.jsonl       # needs sentence-transformers
+    npm run ask-contest -- --model gemma --wishes engine/wishes.jsonl --out gemma.jsonl           # pays, up to the limit
+    npm run ask-contest -- --model gemma --wishes engine/wishes.jsonl --out gemma.jsonl --replay  # asks nobody

@@ -4,7 +4,6 @@ import { renderToString } from "preact-render-to-string";
 import { SHARED, songPage } from "./address.ts";
 import { SongArt } from "./art.tsx";
 import { App, Brand, Foot } from "./app.tsx";
-import { explained } from "./explain.ts";
 import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
 import { dealt, Page, type Ready, shown, songView, startView } from "./page.ts";
@@ -108,14 +107,13 @@ export function drawSong(shell: string, lib: Library, row: number, site: string)
   const picks = five(lib.shop, [row], [], [], 0);
   const cards = dealt(lib, paint, row, picks);
   const { title, singers } = view.song.facts;
-  const [first] = cards;
   const next = cards.slice(0, 3).map((card) => card.song.facts.title);
   const about = {
     title: singers[0] ? `${title} by ${singers[0]}` : title,
     text: `Songs next door: ${next.join(", ")}`,
   };
   const head = headOf(title, about, site && site + placed(view.song.page));
-  return { address: view.song.page, html: whole(shell, { version: lib.file.version, view, cards: first ? [{ ...first, about: explained(lib, first.card, row, () => false) }] : [] }, head) };
+  return { address: view.song.page, html: whole(shell, { version: lib.file.version, view, cards: cards.slice(0, 1) }, head) };
 }
 
 /** The addresses that pages of songs had while their number was wrong. The page of the song stands there too, so that old links work also where no server sends people on. */

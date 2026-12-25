@@ -1,9 +1,8 @@
 // Loads parts.tsx: the panel, "Up next", the dock and the help for the keys. It is asked for as soon as the page is awake, so it does not hold up
 // the first picture, and is there before anybody needs it. If it is not, because the connection is slow or gone, the page says so. No button
 // stays silent.
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { anew } from "./later.tsx";
-import { useOnRoot } from "./on-root.ts";
 import type { Page } from "./page.ts";
 
 let here: typeof import("./parts.tsx") | null = null;
@@ -11,8 +10,6 @@ let coming: Promise<void> | null = null;
 
 /** A wait shorter than this needs no words: they would only flash up */
 const SHORT = 400;
-export const SLOW = "One moment…";
-export const FAILED = "Could not load this. Check your connection.";
 
 /** Loads the file once, unless loading failed. */
 function load(page: Page): Promise<void> {
@@ -42,21 +39,20 @@ export function Late({ page }: { page: Page }) {
 
 /** The visitor wants something that is still on its way. It stands where the question about keeping does, and looks the same. */
 function Wait({ page }: { page: Page }) {
-  const [says, say] = useState<"" | typeof SLOW | typeof FAILED>("");
+  const [says, say] = useState<"" | "One moment…" | "Could not load this. Check your connection.">("");
   const from = useRef(document.activeElement as HTMLElement | null);
   const first = useRef<HTMLButtonElement>(null);
-  const failed = says === FAILED;
-  useOnRoot("wait", says !== "");
+  const failed = says.startsWith("Could");
   const ask = (tapped: boolean) => {
     say("");
-    const slow = setTimeout(() => say((now) => now || SLOW), SHORT);
+    const slow = setTimeout(() => say((now) => now || "One moment…"), SHORT);
     load(page).catch(async () => {
-      if (!tapped || !(await anew(true, true))) say(FAILED); // anew: some browsers remember that a file was not there
+      if (!tapped || !(await anew(true, true))) say("Could not load this. Check your connection."); // anew: some browsers remember that a file was not there
     }).finally(() => clearTimeout(slow));
   };
   useEffect(() => ask(false), []);
   // The visitor has asked for it, so the reading position goes to the way on, and back again.
-  useLayoutEffect(() => { if (failed) first.current?.focus({ preventScroll: true }); }, [failed]);
+  useEffect(() => { if (failed) first.current?.focus({ preventScroll: true }); }, [failed]);
   const back = () => from.current?.focus({ preventScroll: true });
 
   if (!says) return null;
