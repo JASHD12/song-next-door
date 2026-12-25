@@ -108,10 +108,13 @@ const Covers = ({ page, id, title, songs, to, says }: { page: Page; id: string; 
   <Shelf id={id} title={title} kind="covers" to={to} says={says}>{songs.map((song) => <CoverTile key={song.id} page={page} song={song} name={`${id}-${song.row}`} />)}</Shelf>
 );
 
+/** An empty line that is as high as one with words */
+const GAP = "\u00a0";
+
 /** Songs of Apple's India chart. Its answer comes late, so its room is kept until then, and where nobody knows the chart it has well-known new songs. */
 function Lately({ page, popular }: { page: Page; popular: Shown[] }) {
   const songs = useMemo(() => page.lately, [page.charted, page.lib]);
-  if (!songs) return <div class="shelf wait" aria-hidden="true"><Shelf id="wait" title="" kind="covers">{popular.slice(0, 8).map(({ id }) => <li key={id}><span class="art" /></li>)}</Shelf></div>;
+  if (!songs) return <div class="shelf wait" aria-hidden="true"><Shelf id="wait" title={GAP} kind="covers">{popular.map(({ id }) => <li key={id}><span class="art" /><span class="name">{GAP}</span><span class="facts" /><span class="with next" /></li>)}</Shelf></div>;
   return page.onChart.length
     ? <Covers page={page} id="lately" title={CHART} songs={songs} to={page.link(chartList)} />
     : <Covers page={page} id="lately" title="Hindi songs of the 2020s" songs={songs} to={page.link(bestList("hi", 2020))} />;
@@ -121,12 +124,12 @@ function Lately({ page, popular }: { page: Page; popular: Shown[] }) {
 const How = ({ page, how }: { page: Page; how: Front["how"] }) => (
   <section class="how" aria-labelledby="how">
     <h2 id="how">See how it works</h2>
-    {how && (
-      <ol>
+    <ol>
+      {how && <>
         <li><span class="step">You pick a song</span><HowSong page={page} song={how.song} /></li>
         <li><span class="step">We show one that fits, and say why</span><span class="why">{how.reason}</span><HowSong page={page} song={how.next} /></li>
-      </ol>
-    )}
+      </>}
+    </ol>
   </section>
 );
 

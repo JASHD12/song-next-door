@@ -109,6 +109,8 @@ export class Page {
   indian = false;
   /** The rows of that chart, in the order of their list. Empty until then, and if our own server knows none */
   onChart: number[] = [];
+  /** What stands under "See how it works". The start page of the build has it; whoever begins elsewhere needs the list of that song first */
+  private how: Front["how"] = null;
   /** The songs of the chart are there, or did not come soon */
   private settled = false;
 
@@ -132,6 +134,7 @@ export class Page {
     this.view = ready.view;
     this.cards = ready.cards;
     this.early = ready.cards.length > 0;
+    if (ready.view.at === "start") this.how = ready.view.front?.how ?? null;
     if (typeof document !== "object") return;
     this.own = new Own(() => {
       this.steer();
@@ -629,8 +632,7 @@ export class Page {
     const { lib } = this;
     if (!lib) return;
     this.leave();
-    const how = this.view.at === "start" ? this.view.front?.how : undefined; // the build has drawn it, and here its list may be missing
-    this.view = startView(lib, this.paint, gone, how);
+    this.view = startView(lib, this.paint, gone, this.how);
     this.askApple();
     this.changed();
     const first = this.view.songs[0];
@@ -639,6 +641,7 @@ export class Page {
     this.files.next(lib, [first.row]).then(() => {
       if (turn !== this.turn || this.view.at !== "start") return;
       this.view = startView(lib, this.paint, gone);
+      this.how = this.view.front?.how ?? null;
       this.changed();
     }, () => { /* then its place stays empty */ });
   }
