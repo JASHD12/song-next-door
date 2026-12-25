@@ -172,6 +172,8 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 }
 .row::-webkit-scrollbar { display: none; }
 .row > li { min-width: 0; scroll-snap-align: start; }
+/* The keyboard brings a tile whole into the window, and the row does not slide back from there */
+:is(.row, .languages, .times ul):focus-within { scroll-snap-type: none; }
 /* They come when the row has been measured, and lie where nothing has to make room for them */
 .arrows { position: absolute; inset: -.6rem var(--pad) auto auto; display: none; gap: .5rem; background: var(--page); }
 .arrows button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); }
@@ -213,11 +215,13 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   :root:has(.dock) .nav ul { display: flex; height: 3.5rem; padding-inline-end: .25rem; }
   :root:has(.dock) .nav li:nth-child(-n + 2) { display: none; }
   :root:has(.dock) .nav a { padding-inline: .4rem; font-size: .7rem; }
-  :root:has(.dock) .top { padding-inline-end: 8rem; }
+  :root:has(.dock) .top:not(.start) { padding-inline-end: 8rem; }
 }
+/* The top row of the start page goes up with the page, and the two with it */
+@media (min-width: 20rem) and (max-width: 71.99rem) { :root:has(.start):has(.dock) .nav { position: absolute; } }
 @media (max-width: 29.99rem) { :root:has(.dock) .brand > span { position: absolute; clip-path: inset(50%); } }
 /* With the phone's keyboard open there is no room for a menu */
-@media (max-width: 71.99rem) and (max-height: 31.25rem) {
+@media (min-width: 20rem) and (max-width: 71.99rem) and (max-height: 31.25rem) {
   :root:not(:has(.dock)) { --nav: 0px; }
   :root:not(:has(.dock)) .nav { position: static; border-top: 0; }
   :root:not(:has(.dock)) .nav ul { height: 3.5rem; }
@@ -285,7 +289,8 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* Large letters on a phone. These widths count in the letters that the visitor has set in the browser: with letters of the usual size
    every phone is wider. What stands side by side elsewhere stands one below the other here, and only the dock and the question about keeping stay in sight */
 @media (max-width: 19.99rem) {
-  :root, :root:has(.dock) { --nav: 0px; }
+  :root, :root:has(.dock) { --nav: 0px; --pad: .75rem; }
+  .arrows { position: static; margin-top: .5rem; }
   html { scroll-padding-top: 0; }
   .top, :root:has(.dock) .top { position: relative; padding-inline-end: var(--pad); }
   .nav, :root:has(.dock) .nav { position: static; border-top: 0; }
@@ -430,6 +435,15 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .top:not(.start) .search { order: 1; flex-basis: 100%; }
   .languages { display: flex; flex-wrap: wrap; }
   .houses.quick { grid-template-columns: 1fr; }
+  .start .search input { padding-inline: .9rem; }
+  .languages a { flex-direction: column; justify-content: center; gap: 0; padding: .25rem .9rem; border-radius: var(--R); }
+  .quick .art { width: 2.5rem; }
+  .how .art, .how li + li::before { display: none; }
+  .how a > :last-child { padding-inline-start: .75rem; }
+  .how li + li { padding: 0; }
+  .row { --tile: min(12rem, 100vw - 3rem); }
+  .row :is(.name, .facts), .quick .facts { white-space: normal; }
+  .quick .name { display: block; }
 }
 
 /* ==================== Song page and cards ==================== */
@@ -440,6 +454,12 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .song { position: relative; overflow: hidden; }
 .song > .art { display: none; }
 .song > :not(.art) { position: relative; }
+@media (max-width: 43.99rem) {
+  .song.much { --cover: 5.75rem; grid-template: "cover sign" auto "facts facts" auto "hear hear" auto "choices choices" auto / var(--cover) minmax(0, 1fr); }
+  .much .front { display: contents; }
+  .much .sign { grid-area: sign; align-self: center; }
+  .much .facts { grid-area: facts; margin-top: 0; }
+}
 .song > .cover { grid-area: cover; width: 100%; box-shadow: var(--shade); }
 .song .front { grid-area: front; align-self: center; padding: 0; }
 .song .sign { padding-bottom: .06em; }
@@ -485,13 +505,11 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .card .sign a::after { content: ""; position: absolute; inset: 0; }
 .card .front :is(.cover, .facts, .reason) { pointer-events: none; }
 .card .facts { margin-top: .3rem; }
-/* It lies on the line between two songs. Its room is that of the longest of its three texts */
-.reason { grid-area: 1 / 1 / 2 / 3; display: grid; margin: -.85rem -.25rem .4rem; font-weight: 600; }
-.reason > span { place-self: start; padding: .2rem .7rem; border: 1px solid var(--rim); border-radius: 1rem; background: var(--page); color: var(--tint); }
-.reason::before, .reason::after { padding: .2rem .7rem; border: 1px solid; }
-.reason > span, .reason::before, .reason::after { grid-area: 1 / 1; }
-.reason::before { content: attr(data-liked); visibility: hidden; }
-.reason::after { content: attr(data-skipped); visibility: hidden; }
+/* It lies on the line between two songs. Its room is that of the reason, also when the answer to a tap stands there: that one is smaller and grows into the gap above */
+.reason { grid-area: 1 / 1 / 2 / 3; position: relative; margin: -.85rem -.25rem .4rem; font-weight: 600; }
+.reason::before { content: attr(data-why); display: block; width: fit-content; visibility: hidden; }
+.reason::before, .reason > span { padding: .2rem .7rem; border: 1px solid var(--rim); }
+.reason > span { position: absolute; inset: auto auto 0 0; border-radius: 1rem; background: var(--page); color: var(--tint); }
 .reason, .card .facts { font-size: .9rem; line-height: 1.3; }
 .large { --rim: var(--glow); }
 .large .facts { font-size: 1rem; line-height: 1.35; }
@@ -500,6 +518,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .card:not(.large) .clip { background: var(--on-wall); color: var(--wall); }
 /* As wide as "Skipped" from the start, so that a tap moves nothing */
 .card .choices > .vote { flex: 1 0 4rem; }
+:is(.liked, .skipped) .reason > span { font-size: .8rem; line-height: 1.2; }
 .vote[aria-disabled] { cursor: default; }
 .liked .vote:first-child, .skipped .vote + .vote { background: var(--on-wall) !important; color: var(--wall) !important; }
 .liked .vote + .vote, .skipped .vote:first-child { color: color-mix(in srgb, var(--on-wall) 45%, var(--wall)) !important; }
@@ -546,6 +565,15 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .card.empty { min-height: 16.25rem; }
   .large .facts { font-size: 1.1rem; }
   .song > .art { position: absolute; inset: 0 0 auto auto; display: block; width: 26rem; background: none; opacity: .5; mask-image: linear-gradient(200deg, #000 20%, transparent 75%); -webkit-mask-image: linear-gradient(200deg, #000 20%, transparent 75%); }
+}
+@media (max-width: 19.99rem) {
+  /* A song takes the whole width: its cover above, its name and facts below */
+  .song, .song.much { --cover: 8rem; grid-template: "cover" auto "front" auto "hear" auto "choices" auto / minmax(0, 1fr); --beside: calc(2 * var(--pad)); }
+  .much .front { display: block; }
+  .card .front, .large .front { grid-template: auto auto auto auto / minmax(0, 1fr); --beside: calc(2 * var(--pad)) !important; }
+  .card .front > :is(.sign, .facts) { grid-column: 1; }
+  .reason { grid-area: 1 / 1; }
+  .card .cover, .card.large .cover { grid-area: 2 / 1; width: 6.5rem; margin-bottom: .5rem; }
 }
 
 /* ==================== Lists, films and singers ==================== */
@@ -1145,6 +1173,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
      and the question takes at most half of what the dock leaves, as above */
   :root:has(.keep, .dock) { scroll-padding-top: 0; }
   :root:has(.keep, .dock) .top { position: relative; }
+  :root:has(.dock) .nav { position: absolute; }
   .keep { max-height: calc((100dvh - var(--low)) / 2); padding-block: .35rem; }
 }
 @media (min-width: 40rem) and (max-height: 31.25rem) {
