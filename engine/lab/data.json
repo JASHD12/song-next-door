@@ -1,0 +1,14 @@
+{
+ "world": {
+  "version": "71a5cfa0c2",
+  "files": {
+   "plays.parquet": "96b2e7341289ebe11588bec91eaff76d78b44e87dc5afc03a8cfa6ea8b94d332",
+   "songs.jsonl": "dfc1c39109d9bc39e7d1fc53ec1d1cb5a37c3b4a838124cf2f456d0e917a41c8"
+  },
+  "plays": 22547901,
+  "songs": 233750,
+  "made": "2026-12-24, python -m nextsong world",
+  "source": "ListenBrainz full export of 15 December 2026, MusicBrainz, Wikidata",
+  "licence": "CC0"
+ }
+}

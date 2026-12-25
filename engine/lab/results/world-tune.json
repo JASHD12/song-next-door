@@ -1,0 +1,241 @@
+{
+ "experiment": "world",
+ "family": "after an international song",
+ "months": "tune",
+ "question": "Does today's engine beat popular songs and songs by the same artist after an international song?",
+ "data": {
+  "name": "world",
+  "version": "71a5cfa0c2"
+ },
+ "engine": "e2f6688f84",
+ "settings": {
+  "songs": 12000,
+  "foreign": 2000,
+  "site": "17e7869f99"
+ },
+ "tools": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pyarrow": "27.0.0"
+ },
+ "gate": [
+  "engine over most played",
+  "engine over same artist"
+ ],
+ "leads": {
+  "engine over most played": {
+   "listeners": 821,
+   "lead": 13.528,
+   "ranges": {
+    "1": [
+     12.197,
+     14.9
+    ],
+    "2": [
+     12.007,
+     15.107
+    ],
+    "5": [
+     11.797,
+     15.342
+    ],
+    "10": [
+     11.657,
+     15.518
+    ],
+    "20": [
+     11.53,
+     15.661
+    ],
+    "50": [
+     11.365,
+     15.819
+    ],
+    "100": [
+     11.251,
+     15.982
+    ]
+   }
+  },
+  "engine over same artist": {
+   "listeners": 821,
+   "lead": 2.999,
+   "ranges": {
+    "1": [
+     2.153,
+     3.87
+    ],
+    "2": [
+     2.034,
+     3.997
+    ],
+    "5": [
+     1.9,
+     4.141
+    ],
+    "10": [
+     1.798,
+     4.245
+    ],
+    "20": [
+     1.709,
+     4.35
+    ],
+    "50": [
+     1.616,
+     4.46
+    ],
+    "100": [
+     1.539,
+     4.526
+    ]
+   }
+  },
+  "engine over engine before the rule": {
+   "listeners": 821,
+   "lead": 0.095,
+   "ranges": {
+    "1": [
+     -0.031,
+     0.222
+    ],
+    "2": [
+     -0.049,
+     0.24
+    ],
+    "5": [
+     -0.071,
+     0.263
+    ],
+    "10": [
+     -0.085,
+     0.28
+    ],
+    "20": [
+     -0.1,
+     0.293
+    ],
+    "50": [
+     -0.116,
+     0.312
+    ],
+    "100": [
+     -0.129,
+     0.325
+    ]
+   }
+  }
+ },
+ "numbers": {
+  "moments": 32000,
+  "listeners": 821,
+  "engine": {
+   "right": 14.94,
+   "low": 13.55,
+   "high": 16.3,
+   "album changes": 9.1
+  },
+  "engine before the rule": {
+   "right": 14.84,
+   "low": 13.48,
+   "high": 16.15,
+   "album changes": 9.03
+  },
+  "most played": {
+   "right": 1.41,
+   "low": 1.18,
+   "high": 1.66,
+   "album changes": 1.46
+  },
+  "same artist": {
+   "right": 11.94,
+   "low": 10.79,
+   "high": 13.09,
+   "album changes": 8.36
+  },
+  "engine over most played": {
+   "lead": 13.53,
+   "low": 12.11,
+   "high": 14.93
+  },
+  "engine over same artist": {
+   "lead": 3.0,
+   "low": 2.14,
+   "high": 3.87
+  },
+  "engine before the rule over most played": {
+   "lead": 13.43,
+   "low": 12.03,
+   "high": 14.8
+  },
+  "engine before the rule over same artist": {
+   "lead": 2.9,
+   "low": 2.03,
+   "high": 3.77
+  },
+  "engine over engine before the rule": {
+   "lead": 0.09,
+   "low": -0.04,
+   "high": 0.22
+  }
+ },
+ "known": [
+  {
+   "number": "engine before the rule/right",
+   "document": 14.78,
+   "here": 14.84,
+   "difference": 0.06,
+   "fits": true,
+   "quote": "On the tuning months the picks after a foreign song had 14.78% with a lead of 2.88 (2.03 to 3.75), before the rule."
+  },
+  {
+   "number": "engine before the rule over same artist/lead",
+   "document": 2.88,
+   "here": 2.9,
+   "difference": 0.02,
+   "fits": true,
+   "quote": "On the tuning months the picks after a foreign song had 14.78% with a lead of 2.88 (2.03 to 3.75), before the rule."
+  },
+  {
+   "number": "engine before the rule over same artist/low",
+   "document": 2.03,
+   "here": 2.03,
+   "difference": 0.0,
+   "fits": true,
+   "quote": "On the tuning months the picks after a foreign song had 14.78% with a lead of 2.88 (2.03 to 3.75), before the rule."
+  },
+  {
+   "number": "engine before the rule over same artist/high",
+   "document": 3.75,
+   "here": 3.77,
+   "difference": 0.02,
+   "fits": true,
+   "quote": "On the tuning months the picks after a foreign song had 14.78% with a lead of 2.88 (2.03 to 3.75), before the rule."
+  },
+  {
+   "number": "engine over engine before the rule/lead",
+   "document": 0.1,
+   "here": 0.09,
+   "difference": -0.01,
+   "fits": true,
+   "quote": "After a foreign song only foreign ones count; that made +0.10 (−0.03 to +0.22) on the tuning months."
+  },
+  {
+   "number": "engine over engine before the rule/low",
+   "document": -0.03,
+   "here": -0.04,
+   "difference": -0.01,
+   "fits": true,
+   "quote": "After a foreign song only foreign ones count; that made +0.10 (−0.03 to +0.22) on the tuning months."
+  },
+  {
+   "number": "engine over engine before the rule/high",
+   "document": 0.22,
+   "here": 0.22,
+   "difference": 0.0,
+   "fits": true,
+   "quote": "After a foreign song only foreign ones count; that made +0.10 (−0.03 to +0.22) on the tuning months."
+  }
+ ]
+}
