@@ -18,8 +18,6 @@ const FILES: Record<string, () => Promise<Draws>> = {
   blend: pair,
   way: pair,
   along: () => import("./along-page.tsx").then((file) => file.Along),
-  // Written out, so that the build leaves the file out when the feature is off
-  ...(import.meta.env.VITE_ASK === "on" ? { ask: () => import("./ask-page.tsx").then((file) => file.Ask) } : {}),
 };
 const fileOf = (what: string) => (FILES[what] ? what : "");
 const here: Record<string, Draws> = {};

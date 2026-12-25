@@ -70,6 +70,9 @@ module.exports = async (kit) => {
   await test("45b", "whoever types fast and deletes again always sees what belongs to the letters in the box", async (v) => {
     const { page } = v;
     await start(v);
+    // Films and singers are read in a moment after the songs (test 45k). Only then is a line that is missing a fault
+    await search(page).fill("arijit");
+    await names(page).filter({ hasText: "Arijit Singh" }).first().waitFor();
     /** What the page shows for this text when there was all the time in the world */
     const calm = async (text) => {
       await search(page).fill("");
@@ -199,8 +202,6 @@ module.exports = async (kit) => {
     // The names of the singers next door come when they are near the window. Here they come first, so that only the box can move something.
     await page.locator(".nearby").evaluate((street) => street.scrollIntoView({ behavior: "instant" }));
     await page.locator(".nearby a").first().waitFor();
-    // Their patterns come from a file of their own (art.svg), and have no size before it is there
-    await page.waitForFunction(() => [...document.querySelectorAll(".nearby use")].every((use) => use.getBoundingClientRect().width > 0));
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     const still = await places(page);
     await tap(search(page));

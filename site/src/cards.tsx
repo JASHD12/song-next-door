@@ -51,8 +51,7 @@ function About({ page, dealt: { about, card, knew }, here }: { page: Page; dealt
   return <span class="about">{extra && lib ? extra.explained(lib, card, here, () => knew === true) : about ?? (failed ? FAILED : SLOW)}</span>;
 }
 
-/** here: the song on screen, or `null` on a page without one. There the card brings the words for its reason along */
-export function SongCard({ page, here, dealt, large }: { page: Page; here: Shown | null; dealt: Dealt; large: boolean }) {
+function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt: Dealt; large: boolean }) {
   const { song, reason, mark } = dealt;
   const [open, turn] = useState(false);
   const { facts } = song;
@@ -67,11 +66,11 @@ export function SongCard({ page, here, dealt, large }: { page: Page; here: Shown
       <div class="front">
         <Cover page={page} song={song} />
         <h3 id={id} class={`sign ${sign(facts.title, large ? ROOM.next : ROOM.small)}`}><a {...go}>{facts.title}</a></h3>
-        <p class="facts"><Row facts={nextFacts(facts, here?.facts, reason)} explicit={facts.explicit} /></p>
+        <p class="facts"><Row facts={nextFacts(facts, here.facts, reason)} explicit={facts.explicit} /></p>
         {/* It stands on the line that leads to this card. Its room is that of the reason. The answer to a Like or Skip grows up from there, so nothing moves. A tap explains it */}
         <p class={open ? "reason open" : "reason"} role="status" data-why={reason}>
           <button type="button" aria-expanded={open} aria-describedby={id} onClick={() => turn(!open)}><span>{mark ? answer(mark, facts) : reason}</span></button>
-          {open && (here ? <About page={page} dealt={dealt} here={here.row} /> : <span class="about">{dealt.about}</span>)}
+          {open && <About page={page} dealt={dealt} here={here.row} />}
         </p>
       </div>
       <div class="hear">

@@ -87,35 +87,7 @@ it("our server keeps no log of calls, and no internet address", () => {
   const code = (file: string) => read("worker/src", file).replace(/\/\*[^]*?\*\/|(^|\s)\/\/.*$/gm, "");
   const files = readdirSync(path.join(website, "worker/src"), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".ts"));
   const naming = (what: RegExp) => files.flatMap((file) => (code(file).match(what) ?? []).map((line) => `${file}: ${line.trim()}`));
-  expect(naming(/^.*(cf-connecting-ip|x-forwarded-for|x-real-ip|request\.cf\b).*$/gim).toSorted()).toEqual([
-    // "Ask for a song" and the door for other programs. Where the address goes from there stands below, line by line
-    'ask/index.ts: const who = homeOf(request.headers.get("cf-connecting-ip") ?? "none"), began = Date.now();',
-    'mcp/door.ts: const home = homeOf(request.headers.get("cf-connecting-ip") ?? "none");',
-    'tap.ts: const address = request.headers.get("cf-connecting-ip") ?? "none";',
-  ]);
-  const uses = (file: string, name: string) => (code(file).match(new RegExp(`^.*\\b${name}\\b.*$`, "gm")) ?? []).map((line) => line.trim());
-  expect(uses("mcp/door.ts", "home")).toEqual([
-    'const home = homeOf(request.headers.get("cf-connecting-ip") ?? "none");',
-    "for (const [limit, key] of [[env.PER_ADDRESS, home], [env.PER_TAB, `program ${home}`]] as const) {",
-  ]);
-  expect(uses("ask/index.ts", "who")).toEqual([
-    'const who = homeOf(request.headers.get("cf-connecting-ip") ?? "none"), began = Date.now();',
-    'if (!(await env.PER_ADDRESS.limit({ key: who })).success) return json({ error: "busy" }, 429);',
-    "const no = await reserve(env, most, now, who);",
-    'await settle(env, now, most, turn, trouble !== null, trouble?.why === "limit", who);',
-  ]);
-  // The share of an hour: the address is the key of a list in the working memory. No line that names it touches the database or the log
-  expect(uses("ask/budget.ts", "who")).toEqual([
-    "function partOf(who: string, now: number) {",
-    "const mine = parts.get(who) ?? { units: 0, aside: 0, at: now };",
-    "parts.set(who, mine);",
-    "export async function reserve(env: Env, units: number, now: number, who: string): Promise<No | null> {",
-    "const n = Math.ceil(units * FINE), mine = partOf(who, now), before = mine.units, running = mine.aside;",
-    "export async function settle(env: Env, now: number, reserved: number, turn: Turn, failed: boolean, full: boolean, who: string): Promise<void> {",
-    "const n = Math.ceil(reserved * FINE), mine = parts.get(who);",
-  ]);
-  // Nor does the list itself leave the working memory
-  expect(uses("ask/budget.ts", "parts").filter((line) => /prepare|bind|console|json|return/i.test(line))).toEqual([]);
+  expect(naming(/^.*(cf-connecting-ip|x-forwarded-for|x-real-ip|request\.cf\b).*$/gim)).toEqual(['tap.ts: const address = request.headers.get("cf-connecting-ip") ?? "none";']);
   const [, saving = ""] = code("tap.ts").split("export async function saveTap");
   expect(saving.match(/^.*\baddress\b.*$/gm)?.map((line) => line.trim())).toEqual([
     'const address = request.headers.get("cf-connecting-ip") ?? "none";',

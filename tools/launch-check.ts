@@ -5,7 +5,7 @@ import path from "node:path";
 import { loadEnv } from "vite";
 import { appChoices } from "./app-files.ts";
 import { clean } from "./old.ts";
-import { appConfig, check, checkApp, checkBranch, databaseId, setting, tryDatabaseId } from "./ready.ts";
+import { appConfig, check, checkApp, databaseId, setting } from "./ready.ts";
 
 const root = path.join(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -35,8 +35,7 @@ const app = checkApp({
   config: existsSync(path.join(root, "app/app.config.ts")) ? appConfig(read("app/app.config.ts")) : null,
   trying: Object.keys(loadEnv("production", path.join(root, "site"), "VITE_APP_")), // the same places in which the build looks
 });
-const branch = checkBranch({ branch: process.env["WORKERS_CI_BRANCH"], live: databaseId(read("wrangler.jsonc")), trying: tryDatabaseId(read("wrangler.jsonc")) });
-const problems = [...site.problems, ...app.problems, ...branch];
+const problems = [...site.problems, ...app.problems];
 for (const text of [...site.reminders, ...app.reminders]) console.log(`Reminder: ${text}`);
 for (const text of problems) console.error(`Not ready: ${text}`);
 if (problems.length) process.exitCode = 1;

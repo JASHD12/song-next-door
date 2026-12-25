@@ -187,8 +187,6 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `worker/migrations/0002_wrong_videos.sql`, `0003_language_charts.sql`, `0004_watchman.sql` | The tables of 8.5, of the charts by language (8.3), and of 8.6 | The same. The owner's guide holds all of them as text to paste, so a new table belongs there too |
 | `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
-| `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Never tried at Cloudflare |
-| `worker/src/mcp/`, `tools/ask/mcp-files.ts`, `worker/migrations/0006_programs.sql` | The doors for other programs, `/mcp` and `/a2a`: `docs/AI.md`, section 10 | Built, switched off |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is the owner's |
 | `HANDOVER-APP.md` | Everything about the phone app | Keep it correct |
 | `app/` | The phone app. `app/README.md` says how to run it, `app/RELEASES.md` and `app/store/` hold the way into the stores | Built, without songs by artists |
@@ -519,7 +517,7 @@ All of it is worked out on the device, and nothing is sent.
 
 ## 8. The server
 
-One Cloudflare Worker (`worker/src/`). Everything outside `/api/` is a plain file and never reaches your code, but for one: `/data/videos.json` goes through `videos.ts`, which answers 410 `{"error":"old"}` when the list is 30 days old. That is one call of the free 100,000 a day for each visitor and hour. `/mcp`, `/a2a` and `/.well-known/agent-card.json` go through it too, for other programs. They are switched off and then answer like any unknown address (`docs/AI.md`, section 10).
+One Cloudflare Worker (`worker/src/`). Everything outside `/api/` is a plain file and never reaches your code, but for one: `/data/videos.json` goes through `videos.ts`, which answers 410 `{"error":"old"}` when the list is 30 days old. That is one call of the free 100,000 a day for each visitor and hour.
 
 ### 8.1 `POST /api/event`
 
@@ -568,7 +566,7 @@ At 21:23 UTC, the Top 100 and the cleaning:
 4. Otherwise save each song: `trackId`, `trackName`, `artistName` → credit, `collectionName` → album (empty if missing), year of `releaseDate`, `primaryGenreName` → genre, `trackExplicitness` = `explicit`, place on the chart, last seen now. A song that is already there gets the new place and `last_seen`; `first_seen` stays. Cut every text at 300 characters.
 5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago, of all charts, events older than 180 days, and reports of wrong videos older than 30 days.
 
-Try it locally: start `npx wrangler dev --local --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+*+*+*+*"`. That makes up to two real calls to Apple. The hour of now decides which chart is read, so add `&time=` as described below. (`/__scheduled` does not work here, because almost everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead. `GET /api/health` says if the server reaches its database.
+Try it locally: start `npx wrangler dev --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+*+*+*+*"`. That makes up to two real calls to Apple. The hour of now decides which chart is read, so add `&time=` as described below. (`/__scheduled` does not work here, because almost everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead. `GET /api/health` says if the server reaches its database.
 
 **The charts by language,** hours 0 to 13 UTC: the hour is the place of the language in `GENRES` (`chart.ts`), so hour 4 is Kannada. Each language is new once a day.
 1. Read `https://itunes.apple.com/in/rss/topsongs/limit=60/genre=<number>/json`. The numbers of the songs are in `feed.entry[].id.attributes["im:id"]`.
@@ -762,7 +760,6 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 80 to 84 | "Mix songs" and "From song to song" |
 | 85 to 89 | The song finder and "Ten for today" |
 | 90 to 94 | "Copy my songs to another device" |
-| 96 | Switched off, the doors for other programs leave no trace |
 | 110 to 112 | Back, Forward and a reload find the same five (110), a tap on a reason explains it (111), what a skip did (112) |
 | 113 to 116 | Tab leads out of the question about keeping (113), the help for the keys (114), long names (115), "Light" always in sight (116) |
 | 120 to 128 | What two agents stumbled over who tried the site like first-time visitors: ten for today with few likes (120) or chosen singers (121), several songs in one line (122), a search for a kind of song (123), one history (124), songs into a list from the results (125), the small question (126), a newcomer with a shared list (127), a mix over two languages (128) |

@@ -148,7 +148,6 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
   };
 
   const { may, agreed } = own.mine;
-  const asks = import.meta.env.VITE_ASK === "on" && own.mine.wishes; // the yes to "Ask for a song" can be all that is kept
   return (
     <section class="copies" aria-labelledby="copies">
       <h2 id="copies">Keep a copy</h2>
@@ -159,7 +158,7 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
         {filled && <button type="button" class="button" onClick={() => { saveCopy(own); say("The copy is saved. Look among your downloads."); }}>Save a copy</button>}
         <button type="button" class="button" onClick={() => file.current?.click()}>Bring back a copy</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => void back(e.currentTarget)} />
-        {(filled || may === "yes" || agreed > 0 || asks) && <button ref={remove} type="button" class="button" aria-expanded={sure} onClick={() => ask(!sure)}>Delete everything on this device</button>}
+        {(filled || may === "yes" || agreed > 0) && <button ref={remove} type="button" class="button" aria-expanded={sure} onClick={() => ask(!sure)}>Delete everything on this device</button>}
       </div>
       <p class="told" role="status">{says}</p>
       {sure && (

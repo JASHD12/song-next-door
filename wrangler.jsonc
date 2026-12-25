@@ -3,8 +3,8 @@
   "name": "listen", // the first part of the address: listen.song-nextdoor.workers.dev. The same name as the project at Cloudflare
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
-  // Everything except /api/ is a plain file: free and unlimited. Only /api/ runs code, and the list of videos, which may not be given out after 30 days. The last three are for other programs: off, they answer like any unknown address (worker/src/mcp/settings.ts).
-  "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/data/videos.json", "/mcp", "/a2a", "/.well-known/agent-card.json"] },
+  // Everything except /api/ is a plain file: free and unlimited. Only /api/ runs code, and the list of videos, which may not be given out after 30 days.
+  "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/data/videos.json"] },
   // The owner's database at Cloudflare. An id is not a secret. Somebody else who runs this site puts their own here (docs/OWNER.md, section 4).
   "d1_databases": [{ "binding": "DB", "database_name": "song-next-door", "database_id": "7038f0e8-c4ff-423d-aecc-9e5b3a05d78c", "migrations_dir": "worker/migrations" }],
   "ratelimits": [
@@ -12,23 +12,6 @@
     // Many Indian phones share one address, so this limit is wide.
     { "name": "PER_ADDRESS", "namespace_id": "1002", "simple": { "limit": 600, "period": 60 } }
   ],
-  // Cloudflare's models, for "Ask for a song". Nothing calls them while ASK in site/src/ask/settings.ts is "off". There are no local ones:
-  // "wrangler dev --local" starts without them and without an account, plain "wrangler dev" asks the real ones and uses up units of the day.
-  "ai": { "binding": "AI" },
   "triggers": { "crons": ["23 * * * *"] }, // every hour the count of votes, in the first 14 one language, and the Top 100 at 2:53 at night in India
-  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
-  // Only for "wrangler preview", the copy of the branch "ask-try" at an address of its own, where "Ask for a song" is tried with the real model:
-  // docs/OWNER.md, section 4. "wrangler deploy" never reads this. Nothing is taken over from above but the files, the date and the log, so every
-  // line that the server needs stands here again. The models are the account's own, and so are their free units of the day.
-  "previews": {
-    "vars": { "ASK": "on" },
-    // PUT THE ID OF THE DATABASE song-next-door-try HERE, never that of song-next-door. Until then "wrangler preview" and the launch check refuse
-    "d1_databases": [{ "binding": "DB", "database_name": "song-next-door-try", "database_id": "<REPLACE_ME>" }],
-    // Numbers of their own, because equal ones count together with the live site
-    "ratelimits": [
-      { "name": "PER_TAB", "namespace_id": "2001", "simple": { "limit": 60, "period": 60 } },
-      { "name": "PER_ADDRESS", "namespace_id": "2002", "simple": { "limit": 600, "period": 60 } }
-    ],
-    "ai": { "binding": "AI" }
-  }
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }
