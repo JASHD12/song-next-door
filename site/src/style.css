@@ -530,8 +530,8 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .street h2 { padding: .25rem .5rem 0; scroll-margin-top: 3.5rem; }
 /* On the line of the heading */
 .begin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: .75rem; }
-.told { flex-basis: 100%; }
-:is(.tell, .told) { padding-inline: .5rem; color: var(--quiet); font-size: .9rem; line-height: 1.3; }
+.did { flex-basis: 100%; }
+:is(.tell, .did) { padding-inline: .5rem; color: var(--quiet); font-size: .9rem; line-height: 1.3; }
 .returning .tell { display: none; }
 .cards { display: grid; gap: 1.1rem .75rem; padding-top: 1.1rem; }
 .card { position: relative; display: flex; flex-direction: column; border-radius: var(--R); --pad: .75rem; }
@@ -549,11 +549,11 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 /* It lies on the line between two songs. Its room is that of the reason, also when the answer to a tap stands there: that one is smaller and grows into the gap above */
 .reason { grid-area: 1 / 1 / 2 / 3; position: relative; margin: -.85rem -.25rem .4rem; font-weight: 600; }
 .reason::before { content: attr(data-why); display: block; width: fit-content; visibility: hidden; }
-.reason::before, .reason button > span { padding: .2rem 1.7rem .2rem .7rem; border: 1px solid var(--rim); }
+.reason::before, .reason button > span { padding: .2rem 1.5rem .2rem .7rem; text-wrap: balance; border: 1px solid var(--rim); }
 /* The button is higher than what it shows, so that a finger meets it */
 .reason > button { position: absolute; inset: auto auto -.6rem 0; min-height: 2.75rem; padding: .6rem 0; border: 0; background: none; font: inherit; text-align: start; pointer-events: auto; }
 .reason button > span { position: relative; display: block; border-radius: 1rem; background: var(--page); color: var(--tint); }
-.reason button > span::after { content: "?"; position: absolute; inset: auto .6rem calc(50% - .6rem) auto; opacity: .8; }
+.reason button > span::after { content: "?"; position: absolute; inset: auto .5rem calc(50% - .6rem) auto; opacity: .8; }
 .reason.open > button { inset: -.6rem auto auto 0; }
 .about { display: block; padding: .5rem .25rem .1rem; font-weight: 400; }
 .reason, .card .facts { font-size: .9rem; line-height: 1.3; }
@@ -564,8 +564,10 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .card:not(.large) .clip { background: var(--on-wall); color: var(--wall); }
 /* Lower on phones, so that two of them fit into a window */
 @media (min-width: 20rem) and (max-width: 43.99rem) {
-  .card .cover { width: 5rem; }
-  .card .front { --beside: calc(2 * var(--pad) + 5.75rem); }
+  .cards { gap: .95rem; padding-top: 1rem; }
+  .card .hear { padding-block: .3rem .25rem; }
+  .card .choices { padding-bottom: .25rem; }
+  .reason { margin-bottom: .3rem; }
   .large .cover { width: 5.75rem; }
   .large .front { --beside: calc(2 * var(--pad) + 6.5rem); }
 }

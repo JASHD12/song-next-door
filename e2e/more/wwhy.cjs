@@ -153,7 +153,7 @@ module.exports = async (kit) => {
         const range = document.createRange();
         range.setStart(node, index);
         range.setEnd(node, index + word.length);
-        return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size > 1;
+        return new Set([...range.getClientRects()].filter(({ width }) => width > 0).map(({ top }) => Math.round(top))).size > 1;
       }).map(([word]) => word);
     }));
     await page.goto(base);

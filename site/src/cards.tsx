@@ -19,7 +19,7 @@ export function Cards({ page, here }: { page: Page; here: Shown }) {
         <h2 id="next" tabIndex={-1} aria-describedby={page.told ? "told" : undefined}>Next songs</h2>
         {/* Once, on the first song of a visit. Beside the heading, so that it takes no room. Who has been here before knows it: see theme.js */}
         {page.first && <p class="tell">Tap one to go on from there.</p>}
-        {page.told && <p class="told" id="told">{page.told}</p>}
+        {page.told && <p class="did" id="told">{page.told}</p>}
       </div>
       <ul class="cards" aria-busy={loading}>
         {cards.map((dealt, i) => <SongCard key={dealt.song.id} page={page} here={here} dealt={dealt} large={i === 0} />)}
