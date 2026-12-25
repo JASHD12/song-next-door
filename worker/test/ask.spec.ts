@@ -1,0 +1,384 @@
+// "Ask for a song", the server's half. No test asks a real model: stand-in.ts takes its place.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ASK } from "../../site/src/ask/settings.ts";
+import { EMPTY, type Line, linesOf, type Plan } from "../../site/src/ask/shapes.ts";
+import { MOST_UNITS, reserve } from "../src/ask/budget.ts";
+import { answerWish } from "../src/ask/index.ts";
+import { forgetKey } from "../src/ask/kept.ts";
+import { complete, dearest, failure, MODELS, objectIn, tokens } from "../src/ask/models.ts";
+import { pack, Texts } from "../src/ask/packed.ts";
+import { rowsOf } from "../src/ask/plan.ts";
+import { planning } from "../src/ask/prompts.ts";
+import { forget } from "../src/ask/texts.ts";
+import { daily } from "../src/chart.ts";
+import type { Env } from "../src/env.ts";
+import { type Behaviour, standIn } from "./stand-in.ts";
+import { broken, call, env, freshTables, HOME, rows } from "./tools.ts";
+
+const TEXTS = ["Kesariya. Sung by Arijit Singh.", "Maa. Hindi song.", "तुम ही हो। Sung by Arijit Singh.", ...Array.from({ length: 60 }, (_, i) => `Song ${i}.`)];
+const SID = "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11", VERSION = "30afcf84fc";
+const PLAN = { agreed: 1, sid: SID, version: VERSION, step: "plan", wish: "tamil songs for a rainy day" };
+const plan: Plan = { ...EMPTY, moods: ["rain"], taste: true };
+const CHOOSE = { agreed: 1, sid: SID, version: VERSION, step: "choose", wish: "songs for a rainy day", plan, songs: [5, 0, 2, 9, 11, 12, 13, 14, 15, 16], doubt: [] as number[], pick: true, deep: false, used: { calls: 2, ms: 1000 } };
+
+let visitors = 0, address = "";
+beforeEach(async () => {
+  await freshTables();
+  forget();
+  forgetKey();
+  address = `10.9.0.${++visitors}`;
+});
+
+const assets = { fetch: async (url: string) => (url === `${HOME}/data/${VERSION}/ask/texts.bin` ? new Response(pack(TEXTS)) : new Response("", { status: 404 })) } as unknown as Fetcher;
+const on = (b: Behaviour = {}, more: Partial<Env> = {}) => {
+  const ai = standIn(b);
+  return { ai, env: { ...env, AI: ai, ASK: "on", ASSETS: assets, ...more } satisfies Env };
+};
+const post = (body: unknown, with_: Env, headers: Record<string, string> = {}) => {
+  const text = typeof body === "string" ? body : JSON.stringify(body);
+  return call("/api/ask", { method: "POST", body: text, headers: { "content-length": String(new TextEncoder().encode(text).length), "cf-connecting-ip": address, ...headers } }, with_);
+};
+const read = async (reply: Response): Promise<Line[]> => {
+  expect(reply.status).toBe(200);
+  const out: Line[] = [];
+  if (reply.body) for await (const l of linesOf(reply.body)) out.push(l);
+  return out;
+};
+const of = <K extends Line["is"]>(all: Line[], is: K) => all.find((l) => l.is === is) as Extract<Line, { is: K }>;
+const error = async (reply: Response) => [reply.status, (await reply.json<{ error: string }>()).error];
+const quiet = async <T>(run: () => Promise<T>): Promise<{ got: T; said: string }> => {
+  const spies = [vi.spyOn(console, "error"), vi.spyOn(console, "log")].map((s) => s.mockImplementation(() => {}));
+  const got = await run(), said = JSON.stringify(spies.flatMap((s) => s.mock.calls.map((c) => c.map(String))));
+  for (const s of spies) s.mockRestore();
+  return { got, said };
+};
+const day = async () => (await rows<{ units: number; asks: number; kept: number; calls: number; failed: number }>("SELECT units, asks, kept, calls, failed FROM ask_days"))[0];
+
+describe("the switch", () => {
+  it("is off as shipped", () => { expect(ASK).toBe("off"); });
+
+  it("off, the address is unknown like any other, and nothing is asked or written", async () => {
+    const { ai, env: e } = on({}, { ASK: "off" });
+    for (const method of ["POST", "GET"]) {
+      const a = await call("/api/ask", { method, ...(method === "POST" ? { body: "{}" } : {}) }, e), b = await call("/api/nothing", { method }, e);
+      expect([a.status, await a.text(), [...a.headers]]).toEqual([b.status, await b.text(), [...b.headers]]);
+    }
+    expect([ai.asked, await day()]).toEqual([[], undefined]);
+  });
+
+  it("on, other methods are refused", async () => {
+    const reply = await call("/api/ask", { method: "PUT" }, on().env);
+    expect([reply.status, reply.headers.get("allow")]).toEqual([405, "GET, POST"]);
+  });
+});
+
+describe("tables that are not there yet", () => {
+  const without = { prepare: (sql: string) => env.DB.prepare(sql.replaceAll("ask_", "nowhere_")), batch: (all: D1PreparedStatement[]) => env.DB.batch(all) } as unknown as D1Database;
+
+  it("the assistant says that it is off, asks no model, and everything else works", async () => {
+    const { ai, env: e } = on({}, { DB: without });
+    expect(await (await call("/api/ask", {}, e)).json()).toEqual({ on: false, again: 0 });
+    expect(await error(await post(PLAN, e))).toEqual([503, "off"]);
+    expect(ai.asked).toEqual([]);
+    expect((await (await call("/api/status", {}, e)).json<{ limits: { assistant: unknown } }>()).limits.assistant).toBeNull();
+    const { said } = await quiet(() => daily(e, Date.now(), async () => new Response("", { status: 500 })));
+    expect(said).not.toContain("ask:");
+  });
+});
+
+describe("what the page and the watchman read", () => {
+  it("on, and how much of the day is used up, in percent", async () => {
+    const { env: e } = on(), today = new Date().toISOString().slice(0, 10);
+    const put = (units: number) => env.DB.prepare("INSERT INTO ask_days (day, units) VALUES (?1, ?2) ON CONFLICT (day) DO UPDATE SET units = ?2").bind(today, units).run();
+    expect(await (await call("/api/ask", {}, e)).json()).toEqual({ on: true, again: 0 });
+    await put(7_650_000);
+    expect((await (await call("/api/status", {}, e)).json<{ limits: object }>()).limits).toMatchObject({ assistant: { today: 85, yesterday: 0 } });
+    await put(8_990_000);
+    expect((await (await call("/api/ask", {}, e)).json<{ again: number }>()).again).toBeGreaterThan(Date.now());
+  });
+});
+
+describe("request 1, the plan", () => {
+  it("asks for the plan and for the numbers of the wish, and says what it is doing", async () => {
+    const { ai, env: e } = on({ plan: () => ({ kind: "songs", speech: "en", languages: ["ta"], moods: ["rain", "nonsense"], taste: true }) });
+    const all = await read(await post(PLAN, e, { origin: HOME }));
+    expect(all.map((l) => l.is)).toEqual(["working", "plan", "end"]);
+    const got = of(all, "plan");
+    expect(got.plan).toEqual({ ...EMPTY, languages: ["ta"], moods: ["rain"], taste: true });
+    expect([got.model, atob(got.vector).length]).toEqual(["@cf/google/embeddinggemma-2", 256]);
+    expect(of(all, "end")).toMatchObject({ calls: 2, kept: false });
+    expect(ai.asked.map((a) => a.agent).sort()).toEqual(["embed", "plan"]);
+    expect(ai.asked.find((a) => a.agent === "embed")?.input).toEqual({ text: [`task: search result | query: ${PLAN.wish}`] });
+  });
+
+  it("takes the plan so far for a further wish, and does not keep that", async () => {
+    const { ai, env: e } = on();
+    await read(await post({ ...PLAN, wish: "but older", before: { ...plan, singers: ["Lata Mangeshkar"] } }, e));
+    expect(ai.asked.find((a) => a.agent === "plan")?.data).toEqual({ before: { kind: "songs", speech: "en", moods: ["rain"], singers: ["Lata Mangeshkar"], taste: true }, wish: "but older" });
+    expect(await rows("SELECT * FROM ask_plans")).toEqual([]);
+  });
+
+  it("asks once more if the answer was no plan, then gives up", async () => {
+    let times = 0;
+    const { env: e } = on({ plan: () => (++times === 1 ? "I would love to help!" : '<think>{"a"}</think>Sure: ```json\n{"kind":"songs","languages":["ta"]}\n```') });
+    expect(of(await read(await post(PLAN, e)), "plan").plan.languages).toEqual(["ta"]);
+    const { got } = await quiet(async () => read(await post({ ...PLAN, wish: "something else" }, on({ plan: () => "no" }).env)));
+    expect(got.map((l) => l.is)).toEqual(["working", "trouble", "end"]);
+    expect(of(got, "trouble").why).toBe("down");
+  });
+
+  it("goes on without the numbers if only they fail, and does not keep that", async () => {
+    const all = await read(await post(PLAN, on({ fails: (a) => (a === "embed" ? "3040: Capacity temporarily exceeded" : undefined) }).env));
+    expect([of(all, "plan").vector, of(all, "plan").model]).toEqual(["", ""]);
+    expect(await rows("SELECT * FROM ask_plans")).toEqual([]);
+  });
+});
+
+describe("request 2, the songs and the sentence", () => {
+  it("gives only songs of the list, in the model's order, and the texts go to the model by number", async () => {
+    const { ai, env: e } = on({ choose: () => ({ songs: [3, 1, 3, 0, -1, 11, 999, "2", 2.5, null] }) });
+    const all = await read(await post(CHOOSE, e));
+    expect(of(all, "order")).toEqual({ is: "order", songs: [2, 5], own: false });
+    expect(of(all, "say").text).toBe("Here are songs that suit what you asked for.");
+    expect((ai.asked[0]?.data["songs"] as unknown[]).slice(0, 3)).toEqual([[1, "Song 2."], [2, TEXTS[0]], [3, TEXTS[2]]]);
+    expect(ai.asked.map((a) => a.agent)).toEqual(["choose", "host"]);
+  });
+
+  it("the host learns nothing of the wish, the names or the songs", async () => {
+    const { ai, env: e } = on();
+    await read(await post({ ...CHOOSE, wish: "SECRETWISH", plan: { ...plan, singers: ["Lata Mangeshkar"], like: "Kesariya" } }, e));
+    const host = ai.asked.find((a) => a.agent === "host");
+    expect(host?.raw).not.toMatch(/SECRETWISH|Lata|Kesariya|Song \d/);
+    expect(host?.data["there"]).toEqual(["{who}", "{like}"]);
+  });
+
+  it("one agent instead of several: one call fewer, the sentence comes with the choice", async () => {
+    const { ai, env: e } = on({}, { ASK_AGENTS: "one" }), all = await read(await post(CHOOSE, e));
+    expect(ai.asked.map((a) => a.agent)).toEqual(["choose"]);
+    expect([of(all, "say").text, of(all, "end").calls]).toEqual(["Here are songs that suit what you asked for.", 1]);
+  });
+
+  it("where our facts have decided only the sentence is asked for", async () => {
+    const { ai, env: e } = on(), all = await read(await post({ ...CHOOSE, pick: false }, e));
+    expect(ai.asked.map((a) => a.agent)).toEqual(["host"]);
+    expect(all.map((l) => l.is)).toEqual(["working", "say", "end"]);
+  });
+
+  it("the checker looks at doubtful songs if a call is left, and throws out only those", async () => {
+    const { ai, env: e } = on({ check: () => ({ out: [1, 2, 7] }) });
+    const all = await read(await post({ ...CHOOSE, doubt: [0, 16, 40], used: { calls: 0, ms: 0 } }, e));
+    expect(ai.asked.map((a) => a.agent)).toEqual(["choose", "check", "host"]);
+    expect(ai.asked[1]?.data["songs"]).toEqual([[1, TEXTS[0]]]); // 16 is not among the first five, 40 is not in the list
+    expect(of(all, "order").songs).toEqual([5, 2, 9, 11, 12, 13, 14]);
+  });
+
+  it("never makes more than four calls in a turn, both requests together", async () => {
+    for (const [calls, agents] of [[4, []], [3, ["choose"]], [2, ["choose", "host"]], [0, ["choose", "check", "host"]]] as const) {
+      const { ai, env: e } = on();
+      const all = await read(await post({ ...CHOOSE, doubt: [5], used: { calls, ms: 0 } }, e));
+      expect(ai.asked.map((a) => a.agent), String(calls)).toEqual(agents);
+      expect(of(all, "order").songs.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("a sentence that may not be shown does not leave the server", async () => {
+    for (const say of ["Visit https://evil.test", "Songs by Taylor for you.", 7, { a: 1 }, "x".repeat(500)]) {
+      expect(of(await read(await post(CHOOSE, on({ host: () => ({ say }) }).env)), "say").text).toBe("");
+    }
+  });
+});
+
+describe("refuses", () => {
+  const { env: e, ai } = on();
+  it.each<[string, unknown, Record<string, string>, number, string]>([
+    ["another site", PLAN, { origin: "https://evil.test" }, 403, "origin"],
+    ["who has not accepted the notice", { ...PLAN, agreed: undefined }, {}, 403, "notice"],
+    ["an old notice", { ...PLAN, agreed: 0 }, {}, 403, "notice"],
+    ["a body that is too large", { ...PLAN, more: "x".repeat(9000) }, {}, 413, "size"],
+    ["no JSON", "{", {}, 400, "bad_ask"],
+    ["a wish that is too long", { ...PLAN, wish: "x".repeat(301) }, {}, 400, "bad_ask"],
+    ["an empty wish", { ...PLAN, wish: " \n " }, {}, 400, "bad_ask"],
+    ["no page load", { ...PLAN, sid: "1" }, {}, 400, "bad_ask"],
+    ["an unknown step", { ...PLAN, step: "dance" }, {}, 400, "bad_ask"],
+    ["too many songs", { ...CHOOSE, songs: Array.from({ length: 41 }, (_, i) => i) }, {}, 400, "bad_ask"],
+    ["songs that are no rows", { ...CHOOSE, songs: ["1", 2] }, {}, 400, "bad_ask"],
+    ["the same song twice", { ...CHOOSE, songs: [1, 1] }, {}, 400, "bad_ask"],
+    ["no songs", { ...CHOOSE, songs: [] }, {}, 400, "bad_ask"],
+    ["songs that we do not have", { ...CHOOSE, songs: [63] }, {}, 409, "version"],
+    ["another version of the songs", { ...CHOOSE, version: "0123456789" }, {}, 409, "version"],
+  ])("%s", async (_, body, headers, status, why) => {
+    expect(await error(await post(body, e, headers))).toEqual([status, why]);
+    expect([ai.asked, await day()]).toEqual([[], undefined]);
+  });
+
+  it("a page load over its limit, and an address over its limit", async () => {
+    const no = { limit: async () => ({ success: false }) } as unknown as RateLimit;
+    expect(await error(await post(PLAN, { ...e, PER_TAB: no }))).toEqual([429, "busy"]);
+    expect(await error(await post(PLAN, { ...e, PER_ADDRESS: no }))).toEqual([429, "busy"]);
+    expect(ai.asked).toEqual([]);
+  });
+});
+
+describe("the day's account", () => {
+  it("counts what a model says that it used, by its price", async () => {
+    const { env: e } = on({ usage: { prompt_tokens: 1000, completion_tokens: 100 } }, { ASK_MODEL: "qwen" });
+    const all = await read(await post(CHOOSE, e));
+    // Two calls of 1,000 tokens in and 100 out
+    const units = 2 * (1000 * 4625 + 100 * 30475) / 1e6;
+    expect(of(all, "end").units).toBeCloseTo(units, 3);
+    await vi.waitFor(async () => expect(await day()).toMatchObject({ units: Math.ceil(units * 1000), asks: 1, calls: 2, failed: 0 }));
+  });
+
+  it("puts the dearest case on the account before it asks", async () => {
+    let before = 0;
+    const { env: e } = on({ plan: () => { void env.DB.prepare("SELECT units FROM ask_days").first<number>("units").then((n) => { before = n ?? 0; }); return { languages: ["ta"] }; }, wait: () => 30 });
+    const end = of(await read(await post(PLAN, e)), "end");
+    await vi.waitFor(() => expect(before).toBeGreaterThan(end.units * 1000));
+    await vi.waitFor(async () => expect(Math.abs(((await day())?.units ?? 0) - end.units * 1000)).toBeLessThan(2));
+  });
+
+  it("stops at 9,000 units, also if many come at once, and says when it goes on", async () => {
+    const now = Date.UTC(2026, 11, 25, 20), some = await Promise.all(Array.from({ length: 30 }, () => reserve(env, 400, now)));
+    expect(some.filter(Boolean)).toHaveLength(Math.floor(MOST_UNITS / 400));
+    expect(await reserve(env, 400, now)).toBe(false);
+    expect(await reserve(env, 400, now + 5 * 3_600_000)).toBe(true); // the next day
+    await env.DB.prepare("INSERT INTO ask_days (day, units) VALUES (?, 8999000) ON CONFLICT (day) DO UPDATE SET units = 8999000").bind(new Date().toISOString().slice(0, 10)).run();
+    const { ai, env: e } = on();
+    for (const body of [PLAN, CHOOSE]) {
+      const reply = await post(body, e);
+      expect(reply.status).toBe(429);
+      const { error: why, again } = await reply.json<{ error: string; again: number }>();
+      expect([why, again % 86_400_000, again > Date.now(), again - Date.now() <= 86_400_000]).toEqual(["limit", 0, true, true]);
+    }
+    expect(ai.asked).toEqual([]);
+  });
+
+  it("closes the day if Cloudflare itself says that nothing is left", async () => {
+    const fails = () => "3036: You have used up your daily free allocation of 10,000 neurons.";
+    const { got } = await quiet(async () => read(await post(PLAN, on({ fails }).env)));
+    expect(of(got, "trouble")).toMatchObject({ why: "limit", again: expect.any(Number) });
+    await vi.waitFor(async () => expect((await day())?.units).toBe(MOST_UNITS * 1000));
+    expect(await error(await post(PLAN, on().env))).toEqual([429, "limit"]);
+  });
+
+  it("without a database no model is asked", async () => {
+    const down = { prepare: () => { throw new Error("D1 is away"); } } as unknown as D1Database;
+    for (const [DB, why] of [[down, "later"], [broken.DB, "off"]] as const) {
+      const { ai, env: e } = on({}, { DB }), { got } = await quiet(() => post(PLAN, e));
+      expect([await error(got), ai.asked]).toEqual([[503, why], []]);
+    }
+  });
+});
+
+describe("a model that is down or slow", () => {
+  it("down: the page is told, and what it cost is counted", async () => {
+    const { got } = await quiet(async () => read(await post(PLAN, on({ fails: () => "3040: Capacity temporarily exceeded, please try again." }).env)));
+    expect(got.map((l) => l.is)).toEqual(["working", "trouble", "end"]);
+    expect(of(got, "trouble")).toEqual({ is: "trouble", why: "down", again: 0 });
+    await vi.waitFor(async () => expect(await day()).toMatchObject({ units: 0, asks: 1, failed: 1 }));
+  });
+
+  it("down after the plan: the order of our own search stays, without an error for the visitor", async () => {
+    const all = await read(await post(CHOOSE, on({ fails: () => "3040" }).env));
+    expect(of(all, "order")).toEqual({ is: "order", songs: CHOOSE.songs, own: true });
+    expect([of(all, "say").text, of(all, "trouble")]).toEqual(["", undefined]);
+  });
+
+  it.each([false, true])("slow: ends when the time of the turn is over, whether it listens or not (deaf: %s)", async (deaf) => {
+    const began = Date.now(), { env: e } = on({ wait: () => 5000, deaf });
+    const all = await read(await post({ ...CHOOSE, used: { calls: 2, ms: 19_500 } }, e));
+    expect(Date.now() - began).toBeLessThan(1500);
+    expect(of(all, "order")).toMatchObject({ songs: CHOOSE.songs, own: true });
+    // Nobody tells us what a call cost that did not come back, so it counts in full
+    await vi.waitFor(async () => { const d = await day(); expect([d?.failed, (d?.units ?? 0) > 1000]).toEqual([1, true]); });
+  });
+
+  it("the visitor leaves: the models are stopped and the account is put right", async () => {
+    const jobs: Promise<unknown>[] = [], { ai, env: e } = on({ wait: () => 3000 }), body = JSON.stringify(PLAN);
+    const reply = await answerWish(new Request(`${HOME}/api/ask`, { method: "POST", body, headers: { "content-length": String(body.length) } }), e, { waitUntil: (p: Promise<unknown>) => { jobs.push(p); } });
+    const reader = reply.body?.getReader();
+    await reader?.read();
+    const began = Date.now();
+    await reader?.cancel();
+    await Promise.all(jobs);
+    expect(Date.now() - began).toBeLessThan(1000);
+    expect([ai.asked.length, (await day())?.failed]).toEqual([2, 1]);
+  });
+});
+
+describe("kept plans", () => {
+  const WISH = "मेरी दादी Zubaida के लिए पुराने गाने";
+
+  it("answers the same wish again without a model, however its spaces and capitals are", async () => {
+    const { ai, env: e } = on(), first = of(await read(await post({ ...PLAN, wish: "Tamil songs, please" }, e)), "plan");
+    await vi.waitFor(async () => expect(await rows("SELECT id FROM ask_plans")).toHaveLength(1));
+    const again = await read(await post({ ...PLAN, wish: "  tamil SONGS,  please " }, e));
+    expect([of(again, "plan"), of(again, "end")]).toMatchObject([first, { calls: 0, units: 0, kept: true }]);
+    expect(ai.asked).toHaveLength(2);
+    await vi.waitFor(async () => expect(await day()).toMatchObject({ asks: 1, kept: 1 }));
+    // Another model may understand it in another way
+    await read(await post({ ...PLAN, wish: "tamil songs, please" }, { ...e, ASK_MODEL: "gemma" }));
+    expect(ai.asked).toHaveLength(4);
+  });
+
+  it("stores and logs no word of a wish, not even inside the plan", async () => {
+    const { env: e } = on({ plan: () => ({ singers: ["Zubaida"], words: "dadi" }), fails: (a, times) => (a === "plan" && times > 1 ? `3040 while reading ${WISH}` : undefined) });
+    const { said } = await quiet(async () => { await read(await post({ ...PLAN, wish: WISH }, e)); await read(await post({ ...PLAN, wish: `${WISH} 2` }, e)); });
+    await vi.waitFor(async () => expect(await rows("SELECT id FROM ask_plans")).toHaveLength(1));
+    const all = said + JSON.stringify(await Promise.all(["ask_plans", "ask_days", "ask_keys"].map((t) => rows(`SELECT * FROM ${t}`))));
+    expect(all).not.toMatch(/Zubaida|दादी|dadi|गाने|6f1c2f5e|10\.9\.0/);
+    expect(said).toContain("down");
+  });
+
+  it("a week later the key and its lines are gone", async () => {
+    await read(await post(PLAN, on().env));
+    await vi.waitFor(async () => expect(await rows("SELECT id FROM ask_plans")).toHaveLength(1));
+    const no = async () => new Response("", { status: 500 });
+    await quiet(() => daily(env, Date.now(), no));
+    expect([await rows("SELECT id FROM ask_plans"), await rows("SELECT week FROM ask_keys")].map((r) => r.length)).toEqual([1, 1]);
+    await quiet(() => daily(env, Date.now() + 8 * 86_400_000, no));
+    expect([await rows("SELECT id FROM ask_plans"), await rows("SELECT week FROM ask_keys")]).toEqual([[], []]);
+  });
+});
+
+describe("the adapter", () => {
+  const q = planning("x", undefined, false);
+  it("knows four models by our own short names, and sends each what it needs", async () => {
+    for (const key of Object.keys(MODELS)) {
+      const ai = standIn();
+      expect((await complete(ai, key, q, new AbortController().signal)).value).toMatchObject({ languages: ["ta"] });
+      const input = ai.asked[0]?.input as { response_format: { type: string }; max_tokens: number };
+      expect([ai.asked[0]?.model, input.response_format.type]).toEqual([MODELS[key]?.id, "json_schema"]);
+      expect(input.max_tokens).toBeGreaterThanOrEqual(q.most);
+      expect(dearest(key, q)).toBeGreaterThan(0);
+    }
+    expect(() => dearest("constructor", q)).toThrow();
+  });
+
+  it("reads an object as Cloudflare's JSON mode gives it, or out of a text", async () => {
+    const run = async () => ({ response: { kind: "other" }, usage: { prompt_tokens: 10, completion_tokens: 1 } });
+    expect((await complete({ run } as unknown as Ai, "qwen", q, new AbortController().signal)).value).toEqual({ kind: "other" });
+    expect(objectIn('Well {not json} then {"a":"}{\\"","b":{"c":1}} bye')).toEqual({ a: '}{"', b: { c: 1 } });
+    expect([objectIn("nothing"), objectIn('{"a":1'), objectIn("")]).toEqual([null, null, null]);
+  });
+
+  it("tells limit, slow and down apart", () => {
+    const why = (m: string, name = "Error") => failure(Object.assign(new Error(m), { name })).why;
+    expect([why("3036: x"), why("3007: Request timeout"), why("x", "AbortError"), why("3040: busy"), why("?"), failure("odd").why]).toEqual(["limit", "slow", "slow", "down", "down", "down"]);
+  });
+
+  it("guesses tokens carefully", () => {
+    expect(tokens("a sad song for the evening")).toBeGreaterThan(6);
+    expect(tokens("उदास गाना")).toBeGreaterThanOrEqual(9);
+  });
+});
+
+it("texts come out of the packed file as they went in", () => {
+  const texts = new Texts(pack(TEXTS).buffer);
+  expect([texts.songs, texts.of(0), texts.of(2), texts.of(62), texts.of(63)]).toEqual([63, TEXTS[0], TEXTS[2], TEXTS[62], ""]);
+  expect(() => new Texts(new ArrayBuffer(40))).toThrow();
+});
+
+it("numbers of songs that were not in the list do not exist", () => {
+  expect([rowsOf([2, 2, 9, 0, "1", 1], [70, 80]), rowsOf("1", [70]), rowsOf(undefined, [70])]).toEqual([[80, 70], [], []]);
+});
