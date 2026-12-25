@@ -80,7 +80,7 @@ export function Search({ page }: { page: Page }) {
       const trial = document.createElement("div");
       trial.className = "unseen";
       box.current?.append(trial);
-      render(<div class="found"><div class="kinds"><ul>{songLines(rows)}</ul><ul class="others">{nameLines(inOrder(findNames(lib, FIRST, rows)))}</ul></div></div>, trial);
+      render(<div class="found"><div class="kinds"><ul>{songLines(rows)}</ul><ul class="names-found">{nameLines(inOrder(findNames(lib, FIRST, rows)))}</ul></div></div>, trial);
       trial.getBoundingClientRect(); // makes the browser work out how it looks
       render(null, trial);
       trial.remove();
@@ -245,7 +245,7 @@ export function Search({ page }: { page: Page }) {
                   {first.all > first.rows.length && <li key="all"><a class="line all" {...leads(findList(text), { at: findList(text), name: `“${text.trim()}”`, facts: [every], colour: colourOf(text) })}>{every}</a></li>}
                 </ul>
               )}
-              {first.names.length > 0 && <ul class="others" aria-label="Films and singers">{nameLines(first.names)}</ul>}
+              {first.names.length > 0 && <ul class="names-found" aria-label="Films and singers">{nameLines(first.names)}</ul>}
               {late.rows.length + late.names.length > 0 && <ul class="late" aria-label="More">{songLines(late.rows)}{nameLines(late.names)}</ul>}
             </div>
           )}
