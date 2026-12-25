@@ -143,9 +143,11 @@ const results = (page) => page.locator(".found button");
 const title = (page) => page.locator("h1");
 /** Waits until this text stands on the page. */
 const says = (page, text) => page.getByText(text, { exact: true }).first().waitFor();
+/** Above the six tiles of the start view. Whoever has opened a song finds it there, before the examples */
+const EXAMPLES = /^(Start with one of these|Your last songs(, and more)?)$/;
 /** Waits until the start view is there and the songs are loaded. */
 const ready = async (page) => {
-  await page.getByRole("heading", { name: "Start with one of these" }).waitFor();
+  await page.getByRole("heading", { name: EXAMPLES }).waitFor();
   await page.locator('[data-songs="open"]').waitFor();
 };
 const houses = (page) => page.locator(".houses a");
@@ -393,7 +395,7 @@ async function pageTests() {
     for (const address of ["/", songPages.get(TUM_HI_HO), ...PAGES.map(([address]) => address)]) {
       await page.goto(base + address);
       const parts = await page.locator(".top > :not(h1, .lane)").evaluateAll((all) => all.map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom, name: e.className }; }));
-      assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand"] : ["brand", "search"], address);
+      assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand"] : address === "/" ? ["brand", "free", "pitch", "search"] : ["brand", "search"], address);
       for (const a of parts) {
         assert(a.left >= 0 && a.right <= size.width, `${address}: "${a.name}" goes from ${a.left} to ${a.right}`);
         for (const b of parts) assert(a === b || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${address}: "${a.name}" and "${b.name}" lie on each other`);
@@ -515,7 +517,7 @@ async function pageTests() {
     await shows(page, name);
     await says(page, "Could not load the songs. Check your connection.");
     await tap(page.locator(".brand"));
-    await page.getByRole("heading", { name: "Start with one of these" }).waitFor();
+    await page.getByRole("heading", { name: EXAMPLES }).waitFor();
     await tap(houses(page).first());
     await shows(page, "Kesariya");
     await says(page, "Could not load the songs. Check your connection.");
