@@ -176,8 +176,8 @@ export function readCall(x: unknown): Call | null {
 
 // ---- The answers. One JSON object a line, in this order. A line that a reader does not know is skipped
 
-/** limit: no units are left for now. busy: too much at the same moment. down: the model fails. slow: the time is over */
-export type Trouble = "limit" | "busy" | "down" | "slow";
+/** limit: the units of the day are used up. down: the model fails. slow: the time is over */
+export type Trouble = "limit" | "down" | "slow";
 export type Line =
   /** What our server is doing now, for the visitor */
   | { is: "working"; at: "plan" | "choose" | "host" }
@@ -188,8 +188,8 @@ export type Line =
   /** One or two sentences, checked, with {who}, {film} and {like} to be filled in by the page. "": the page writes its own */
   | { is: "say"; text: string }
   | { is: "trouble"; why: Trouble; /** milliseconds since 1970 when it may be tried again, 0: now */ again: number }
-  /** Always last. Whether the plan was a kept one stays on the server: it would tell that somebody has typed just this wish */
-  | { is: "end"; calls: number; ms: number; units: number };
+  /** Always last */
+  | { is: "end"; calls: number; ms: number; units: number; kept: boolean };
 
 /** The lines of an answer, one by one, however the network has cut them */
 export async function* linesOf(body: ReadableStream<Uint8Array>): AsyncGenerator<Line> {

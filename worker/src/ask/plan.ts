@@ -17,7 +17,7 @@ export const TIMES = { plan: 9000, embed: 4000, choose: 8000, host: 4000 };
 const ask = (s: Setup, turn: Turn, q: Question, most: number): Promise<unknown> => turn.call(most, dearest(s.model, q), (signal) => complete(s.ai, s.model, q, signal));
 
 /** The most that each request can cost, for the day's account */
-export function planCost(s: Setup, c: Pick<PlanCall, "wish" | "before">): number {
+export function planCost(s: Setup, c: PlanCall): number {
   return 2 * dearest(s.model, planning(c.wish, c.before, s.graph)) + (s.meaning ? embedPrice(c.wish) : 0);
 }
 export function chooseCost(s: Setup, c: ChooseCall, texts: Texts): number {
@@ -26,7 +26,7 @@ export function chooseCost(s: Setup, c: ChooseCall, texts: Texts): number {
 }
 
 /** Two calls at once: the plan, and the wish as numbers. One more if the answer was no plan. Without numbers the search goes on without them */
-export async function understand(s: Setup, turn: Turn, c: PlanCall, tell: Tell): Promise<Pick<Understood, "plan" | "vector">> {
+export async function understand(s: Setup, turn: Turn, c: PlanCall, tell: Tell): Promise<Understood> {
   tell({ is: "working", at: "plan" });
   const numbers = s.meaning
     ? turn.call(TIMES.embed, embedPrice(c.wish), async (signal) => ({ value: await embed(s.ai, c.wish, signal), units: embedPrice(c.wish) })).catch(() => "")

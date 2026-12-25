@@ -89,18 +89,16 @@ export function choiceText(lib: Library, c: Choice): string {
   }
 }
 
-/** When there are units again, on the visitor's own clock */
+/** When the units of the day begin anew, on the visitor's own clock */
 export function when(again: number, now = new Date()): string {
   const at = new Date(again), time = at.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
   return at.toDateString() === now.toDateString() ? `at ${time}` : `tomorrow at ${time}`;
 }
 export type Why = Of<"sorry">["why"] | "stopped" | "files";
 /** Why there are no songs. `other`, `missing`, `unknown` and `none` bring their own words, in the language of the wish */
-export function sorryText(why: Why, again = 0, now = Date.now()): string {
-  const minutes = Math.ceil((again - now) / 60_000);
+export function sorryText(why: Why, again = 0): string {
   switch (why) {
-    case "limit": return `The AI has answered as many wishes as it can for now.${!again ? "" : minutes > 90 ? ` It goes on ${when(again)}.` : ` Come back in about ${Math.max(1, minutes)} ${minutes > 1 ? "minutes" : "minute"}.`} Search and song finder work as always.`;
-    case "busy": return "The AI is busy. Try again in a moment. Search and song finder work without it.";
+    case "limit": return `The AI has answered as many wishes as it can today.${again ? ` It goes on ${when(again)}.` : ""} Search and song finder work as always.`;
     case "down": return "The AI does not answer right now. Search and song finder work without it.";
     case "slow": return "This took too long, so we stopped. Try again, or search without the AI.";
     case "offline": return "We cannot reach our server. Check your connection.";

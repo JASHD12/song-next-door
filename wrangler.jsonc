@@ -3,8 +3,8 @@
   "name": "listen", // the first part of the address: listen.song-nextdoor.workers.dev. The same name as the project at Cloudflare
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
-  // Everything except /api/ is a plain file: free and unlimited. Only /api/ runs code, and the list of videos, which may not be given out after 30 days.
-  "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/data/videos.json"] },
+  // Everything except /api/ is a plain file: free and unlimited. Only /api/ runs code, and the list of videos, which may not be given out after 30 days. The last three are for other programs: off, they answer like any unknown address (worker/src/mcp/settings.ts).
+  "assets": { "directory": "dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/data/videos.json", "/mcp", "/a2a", "/.well-known/agent-card.json"] },
   // The owner's database at Cloudflare. An id is not a secret. Somebody else who runs this site puts their own here (docs/OWNER.md, section 4).
   "d1_databases": [{ "binding": "DB", "database_name": "song-next-door", "database_id": "7038f0e8-c4ff-423d-aecc-9e5b3a05d78c", "migrations_dir": "worker/migrations" }],
   "ratelimits": [

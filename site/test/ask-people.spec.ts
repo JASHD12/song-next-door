@@ -204,37 +204,16 @@ describe("questions over several steps", () => {
   const STEPS: Step[] = [{ from: "film", is: "Rockstar" }, { to: "composer" }, { to: "songs" }, { keep: "voice", is: "woman", only: true }, { keep: "years", before: 2005 }];
   const right = (row: number) => { const s = song(row); expect([s.composers.includes("A. R. Rahman"), s.voices.every((v) => v === 1), s.year > 0 && s.year < 2005]).toEqual([true, true, true]); };
 
-  const sure = () => new Set(graph.songs.flatMap((s, r) => (moods.voices?.[r] === "1" && song(r).composers.includes("A. R. Rahman") && song(r).year > 0 && song(r).year < 2005 ? [lib.shop.base(r)] : [])));
-
   it("the composer of a film, sung by women, before 2005: with the steps of a model", async () => {
     const { songs } = await five(make(), { steps: STEPS, to: 2004 });
-    // Three at present, not five: Rahman stands on many of these cards himself, so on those not only women are named
-    expect(songs).toHaveLength(Math.min(5, sure().size));
-    expect(songs.length).toBeGreaterThan(2);
+    expect(songs).toHaveLength(5);
     songs.forEach(({ row }) => right(row));
-  });
-  it("the voice counts for everybody whom the card names, not only for the singers that the graph knows", async () => {
-    // "Sunn Raha Hai" names Ankit Tiwari beside Shreya Ghoshal, and the graph knows only her
-    const row = lib.file.songs.findIndex(([, title], r) => /^Sunn Raha Hai/.test(title) && song(r).voices.length > 0 && song(r).voices.every((v) => v === 1) && moods.voices?.[r] !== "1");
-    expect(row).toBeGreaterThan(-1);
-    const tools = make(), film: Step[] = [{ from: "film", is: "Aashiqui 2" }, { to: "songs" }];
-    const found = async (steps: Step[]) => (await tools.find(tools.understand(plan({ steps })), null)).rows;
-    expect(await found(film)).toContain(row);
-    const women = await found([...film, { keep: "voice", is: "woman", only: true }]);
-    expect(women).not.toContain(row);
-    for (const r of women) expect(tools.voice(r)).toBe("woman");
-    // At least one woman: the songs of both are there too
-    for (const r of await found([...film, { keep: "voice", is: "woman" }])) expect(["woman", "both"]).toContain(tools.voice(r));
-  });
-  it("a voice in the middle of the way is refused: there the graph would have to count by itself", async () => {
-    const t = await ask(make(), "x", { steps: [{ from: "film", is: "Rockstar" }, { to: "songs" }, { keep: "voice", is: "man", only: true }, { to: "singer" }, { to: "songs" }], languages: ["ta"] });
-    expect(t.of("songs").songs).toHaveLength(5);
-    expect(t.of("sentence").text).toContain("I could not check every part of your wish.");
   });
   it("and without them: composer and years from the measured form, the voice from our rule", async () => {
     const t = await ask(make(), "songs by whoever composed Kun Faya Kun, sung by a woman, before 2005", { like: "Kun Faya Kun", same: ["composer"], to: 2004 });
     // Rahman is named on many of these cards and may sing there himself. Those stay out, and that is said
-    expect(t.of("songs").songs).toHaveLength(Math.min(5, sure().size));
+    const sure = graph.songs.flatMap((s, r) => (moods.voices?.[r] === "1" && song(r).composers.includes("A. R. Rahman") && song(r).year > 0 && song(r).year < 2005 ? [lib.shop.base(r)] : []));
+    expect(t.of("songs").songs).toHaveLength(Math.min(5, new Set(sure).size));
     expect([t.of("songs").songs.length > 2, (t.of("looked").left ?? 0) > 20]).toEqual([true, true]);
     t.of("songs").songs.forEach(({ row }) => right(row));
   });

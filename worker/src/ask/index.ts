@@ -5,7 +5,7 @@ import { readBody } from "../body.ts";
 import type { Env } from "../env.ts";
 import { json } from "../reply.ts";
 import { homeOf } from "../tap.ts";
-import { countKept, midnight, noTable, reserve, roomFor, settle, Turn } from "./budget.ts";
+import { countKept, midnight, noTable, reserve, settle, Turn, used } from "./budget.ts";
 import { keep, type Place, placeOf, recall } from "./kept.ts";
 import { Failed, failure, MODELS } from "./models.ts";
 import { choose, chooseCost, planCost, type Setup, understand } from "./plan.ts";
@@ -22,7 +22,6 @@ function setup(env: Env): Setup | null {
   if (!env.AI || !Object.hasOwn(MODELS, model)) return null;
   return { ai: env.AI, model, alone: (env.ASK_AGENTS ?? ASK_AGENTS) === "one", meaning: searches.includes("meaning"), graph: (env.ASK_STEPS ?? ASK_STEPS) === "on" };
 }
-const spent = ({ calls, units }: Turn) => ({ calls, units: Math.round(units * 1000) / 1000 });
 const later = (error: unknown) => {
   if (noTable(error)) return json({ error: "off" }, 503); // switched on, but the owner has not made the tables yet
   // Only the kind of error: a message might hold words of the wish
@@ -44,14 +43,13 @@ function lines(work: (tell: (line: Line) => void, gone: AbortSignal) => Promise<
   return new Response(body, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
 }
 
-/** GET /api/ask: may the page show the button? Asked once, when somebody opens the search. Off without tables, and `again` says when there is room for a wish, if there is none now */
+/** GET /api/ask: may the page show the button? Asked once, when somebody opens the search. Off without tables, and `again` says when a used-up day ends */
 export async function mayAsk(env: Env, now = Date.now()): Promise<Response> {
   try {
-    const s = setup(env);
-    if (!s) return json({ on: false, again: 0 });
-    return json({ on: true, again: await roomFor(env, planCost(s, { wish: "" }), now) });
+    const share = await used(env, now);
+    if (!share || !setup(env)) return json({ on: false, again: 0 });
+    return json({ on: true, again: share.today >= 99 ? midnight(now) : 0 });
   } catch (error) {
-    if (noTable(error)) return json({ on: false, again: 0 });
     return later(error);
   }
 }
@@ -60,8 +58,7 @@ export async function answerWish(request: Request, env: Env, ctx?: Pick<Executio
   // The same checks in the same order as for a tap, see tap.ts
   const { origin } = new URL(request.url), from = request.headers.get("origin");
   if (from !== null && from !== origin) return json({ error: "origin" }, 403);
-  const who = homeOf(request.headers.get("cf-connecting-ip") ?? "none"), began = Date.now();
-  if (!(await env.PER_ADDRESS.limit({ key: who })).success) return json({ error: "busy" }, 429);
+  if (!(await env.PER_ADDRESS.limit({ key: homeOf(request.headers.get("cf-connecting-ip") ?? "none") })).success) return json({ error: "busy" }, 429);
   const body = await readBody(request, MOST_BYTES);
   if (typeof body === "number") return json({ error: "size" }, body);
   let raw: unknown = null;
@@ -81,8 +78,7 @@ export async function answerWish(request: Request, env: Env, ctx?: Pick<Executio
       if (had) {
         return lines(async (tell) => {
           tell({ is: "plan", plan: had.plan, vector: had.vector, model: had.vector ? MEANING.model : "" });
-          // What it cost when it was made. With zeros the page would tell that somebody has asked just this before
-          tell({ is: "end", calls: had.calls, ms: Date.now() - began, units: had.units });
+          tell({ is: "end", calls: 0, ms: Date.now() - now, units: 0, kept: true });
           await countKept(env, now);
         }, ctx);
       }
@@ -90,8 +86,7 @@ export async function answerWish(request: Request, env: Env, ctx?: Pick<Executio
     const texts = call.step === "choose" ? await textsOf(env, origin, call.version) : null;
     if (call.step === "choose" && (!texts || call.songs.some((row) => row >= texts.songs))) return json({ error: "version" }, 409);
     const most = call.step === "plan" ? planCost(s, call) : texts ? chooseCost(s, call, texts) : 0;
-    const no = await reserve(env, most, now, who);
-    if (no) return json(no, 429);
+    if (!(await reserve(env, most, now))) return json({ error: "limit", again: midnight(now) }, 429);
 
     return lines(async (tell, gone) => {
       const turn = new Turn(call.step === "choose" ? call.used : { calls: 0, ms: 0 }, gone);
@@ -100,15 +95,15 @@ export async function answerWish(request: Request, env: Env, ctx?: Pick<Executio
         if (call.step === "plan") {
           const got = await understand(s, turn, call, tell);
           // Without the numbers it is only half of an answer, so the next visitor asks again
-          if (place && (got.vector || !s.meaning || got.plan.kind === "other")) await keep(env, place, { ...got, ...spent(turn) }).catch(() => {});
+          if (place && (got.vector || !s.meaning || got.plan.kind === "other")) await keep(env, place, got).catch(() => {});
         } else if (texts) trouble = await choose(s, turn, call, texts, tell);
       } catch (error) {
         trouble = failure(error);
         tell({ is: "trouble", why: trouble.why, again: trouble.why === "limit" ? midnight(now) : 0 });
       }
       if (trouble) console.error("ask: model:", trouble.why); // a code, never the message
-      tell({ is: "end", ms: turn.took(), ...spent(turn) });
-      await settle(env, now, most, turn, trouble !== null, trouble?.why === "limit", who);
+      tell({ is: "end", calls: turn.calls, ms: turn.took(), units: Math.round(turn.units * 1000) / 1000, kept: false });
+      await settle(env, now, most, turn, trouble !== null, trouble?.why === "limit");
     }, ctx);
   } catch (error) {
     return later(error);

@@ -25,7 +25,7 @@ export type Reason =
   | { is: "same film" | "same singer" | "often played with" | "fans also play"; /** Apple number of the other song */ of: number };
 
 /** The music graph: rows that the steps of a plan lead to, or in plain words why they lead nowhere. missing: a name that it does not have */
-export type Graph = (steps: Step[]) => Promise<{ rows: number[] } | { say: string; missing?: string }>;
+export type Graph = (steps: Step[]) => Promise<{ rows: number[]; /** songs whose voices it does not know */ left?: number } | { say: string; missing?: string }>;
 /** What the music graph knows about composers: people.ts. Loaded only for a wish that needs it */
 export interface People {
   who: (name: string) => number | null;
@@ -256,26 +256,13 @@ export class Tools {
     return versions || !VERSION.test(s.title);
   }
 
-  /**
-   * The steps of a plan. The graph never hears of the voice: it knows only its own singers, and a card often names more people than those.
-   * So our figures decide about the songs at the end. A voice before further steps can't be decided there, and is refused.
-   */
-  private async walk(steps: Step[], graph: Graph): Promise<{ rows: number[]; left: number } | { say: string; missing?: string }> {
-    const voices = steps.filter((s) => s["keep"] === "voice"), after = steps.slice(steps.findIndex((s) => s["keep"] === "voice"));
-    if (voices.some((s) => s["is"] !== "woman" && s["is"] !== "man") || (voices.length && after.some((s) => "to" in s))) return { say: "" };
-    const got = await graph(steps.filter((s) => !voices.includes(s)));
-    if (!("rows" in got) || !voices.length) return "rows" in got ? { ...got, left: 0 } : got;
-    const rows = got.rows.filter((row) => { const v = this.voice(row); return voices.every((s) => v !== null && (v === s["is"] || (v === "both" && s["only"] !== true))); });
-    return rows.length ? { rows, left: got.rows.filter((row) => this.voice(row) === null).length } : { say: "" };
-  }
-
   /** All searches, joined by place. vector: the wish as the model sees it, null without the search by meaning */
   async find(w: Want, vector: ArrayLike<number> | null): Promise<Found> {
     const { shop } = this.lib, { plan: p } = w, on = (s: Search) => this.searches.has(s);
     let steps: Set<number> | null = null, loose = false, left = 0, unheard = 0;
     if (p.steps.length && this.graph && on("graph")) {
-      const got = await this.walk(p.steps, this.graph);
-      if ("rows" in got) [steps, unheard] = [new Set(got.rows), got.left];
+      const got = await this.graph(p.steps);
+      if ("rows" in got) [steps, unheard] = [new Set(got.rows), got.left ?? 0];
       // The rest of the plan may still say enough. If it says nothing, no song is better than any song
       else if (empty({ ...p, steps: [] })) return { rows: [], doubt: new Map(), sure: 0, open: 0, say: got.say, ...(got.missing ? { missing: got.missing } : {}) };
       else loose = true;

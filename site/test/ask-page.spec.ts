@@ -44,12 +44,7 @@ describe("words", () => {
   it("has words for every answer and every failure", () => {
     expect(([[0, 1989], [1990, 2009], [2010, 0]] as [number, number][]).map((of) => choiceText(lib, { is: "years", of }))).toEqual(["1989 and before", "1990 to 2009", "2010 and later"]);
     expect([choiceText(lib, { is: "mood", of: "sad" }), choiceText(lib, { is: "language", of: "ta" }), choiceText(lib, { is: "neither" })]).toEqual(["Sad", "Tamil", "Neither"]);
-    for (const why of ["limit", "busy", "down", "slow", "offline", "refused", "stopped", "files"] as const) expect(sorryText(why)).not.toBe("");
-    // Minutes while it is a matter of minutes, and never "today", because the day is opened bit by bit
-    const at = Date.UTC(2026, 11, 25, 9);
-    expect(sorryText("limit", at + 6.2 * 60_000, at)).toContain("Come back in about 7 minutes.");
-    expect(sorryText("limit", at + 1000, at)).toContain("Come back in about 1 minute.");
-    expect(sorryText("limit", at + 5 * 3_600_000, at)).toMatch(/It goes on (tomorrow )?at \d+:\d\d/);
+    for (const why of ["limit", "down", "slow", "offline", "refused", "stopped", "files"] as const) expect(sorryText(why)).not.toBe("");
     const now = new Date(2026, 11, 25, 22), morning = new Date(2026, 11, 26, 5, 30);
     expect(when(+morning, now)).toMatch(/^tomorrow at 5:30/);
     expect(when(+morning, new Date(2026, 11, 26, 1))).toMatch(/^at 5:30/);
@@ -76,7 +71,7 @@ describe("quick changes", () => {
 describe("the session", () => {
   const calls: Call[] = [], files: string[] = [];
   let answer: (call: Call) => Line[] | Promise<Line[]>;
-  const reply = (lines: Line[]) => new Response([...lines, { is: "end", calls: 2, ms: 5, units: 1 }].map((l) => `${JSON.stringify(l)}\n`).join(""));
+  const reply = (lines: Line[]) => new Response([...lines, { is: "end", calls: 2, ms: 5, units: 1, kept: false }].map((l) => `${JSON.stringify(l)}\n`).join(""));
   beforeEach(() => {
     calls.length = files.length = 0;
     answer = (c) => (c.step === "plan" ? [{ is: "plan", plan: plan({ singers: ["Kumar Sanu"], from: 1990, to: 1999 }), vector: "", model: "" }] : []);
