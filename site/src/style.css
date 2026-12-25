@@ -737,7 +737,7 @@ main:empty, main:has(> .notice[role="status"]:only-child), .shared:not(:has(> ol
 .mast .front p:empty { margin: 0; }
 .mast > .choices { grid-column: 1 / -1; padding: 0; }
 .mast > .choices > :is(button, a) { flex: 1 1 auto; padding-inline: 1rem; border-radius: 999px; text-decoration: none; }
-.told { font-weight: 700; }
+p.told { font-weight: 700; }
 /* Pictures: a house front with four windows, three doors, a sign, a heart */
 .windows { display: grid; gap: 2px; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; }
 .windows .art { height: 100%; aspect-ratio: auto; border-radius: 0; }
