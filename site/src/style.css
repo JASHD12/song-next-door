@@ -1337,3 +1337,9 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
 .on .button { display: flex; align-items: center; min-height: 3rem; }
 .do { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1rem var(--pad) .5rem; }
 .do > p { flex-basis: 100%; }
+/* A way goes down, also where there is room beside it. A line leads from tile to tile */
+.lines.steps-on { display: block; max-width: 44rem; }
+.steps-on li { position: relative; }
+.steps-on li + li { border: 0; }
+.steps-on li + li::before { content: ""; position: absolute; inset: -1rem auto calc(100% - 1rem) calc(var(--pad) + 3.75rem); width: 2px; background: var(--lamp); }
+.pick .hint { text-align: start; }

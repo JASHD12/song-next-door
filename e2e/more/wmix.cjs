@@ -25,11 +25,13 @@ module.exports = async (kit) => {
     await page.keyboard.press("Enter");
     await shows(page, "Mix songs");
     await says(page, "Choose two to five songs. You get 30 that fit them all.");
+    await says(page, "Or take one of these:");
+    assert.equal(await page.locator(".pick .line").count(), 5);
     await fine(v, "nothing chosen");
     const choose = async (label, song) => {
       await field(page, label).focus();
       await page.keyboard.type(`${song.name} ${song.singer}`.slice(0, 60));
-      await page.locator(".pick .line").first().waitFor();
+      await page.getByRole("list", { name: "Songs", exact: true }).waitFor();
       await page.keyboard.press("Enter");
       await page.locator(".mine .name", { hasText: song.name }).first().waitFor();
       await focused(page, "one-more");
@@ -78,7 +80,7 @@ module.exports = async (kit) => {
     await page.goto(`${base}/?my=mixes`);
     await page.goto(`${base}/?my=blend#${songAt(A).id}-9000000001`);
     await says(page, "One song of this link is not on this site now.");
-    await field(page, "One more song").fill("qqqqzzzz");
+    await field(page, "One more song").fill("xqzt");
     await page.getByText("We don't have this song yet").first().waitFor();
     await page.goto(`${base}/?my=mixes`);
     await page.goto(`${base}/?my=blend%23${songAt(A).id}-${songAt(B).id}`);
@@ -100,7 +102,7 @@ module.exports = async (kit) => {
     for (const [label, song] of [["First song", a], ["Last song", b]]) {
       await field(page, label).focus();
       await page.keyboard.type(`${song.name} ${song.singer}`.slice(0, 60));
-      await page.locator(".pick .line").first().waitFor();
+      await page.getByRole("list", { name: "Songs", exact: true }).waitFor();
       await page.keyboard.press("Enter");
       await focused(page, label === "First song" ? "last-song" : "change-last");
     }
@@ -159,12 +161,16 @@ module.exports = async (kit) => {
       await page.goto(`${base}/?my=mixes`);
       await page.goto(base + address);
       await page.locator(".lines .why").nth(3).waitFor();
-      const all = page.locator(".play-all button", { hasText: "Play all" });
-      assert.equal(await all.count(), v.base && kit.FULL.base === base ? 1 : await all.count());
       await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
       await fine(v, `${address} with large letters`);
       const cut = await page.evaluate(() => [...document.querySelectorAll(".list :is(.name, .why, button, .button, h1, h2)")].filter((e) => e.checkVisibility() && (e.getBoundingClientRect().right > innerWidth + 1 || (e.matches("button, .button") && e.scrollWidth > e.clientWidth + 1))).map((e) => e.textContent));
       assert.deepEqual(cut, [], "cut off");
     }
+    const all = button(page, "Play all");
+    if (base !== FULL.base) return assert.equal(await all.count(), 0);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await tap(all);
+    await kit.agree(page, tap);
+    await kit.plays(page, [A, B].map(songAt).find(({ row }) => hasVideo(row)));
   }, { sizes: [SIZES[0]], sites: BOTH });
 };

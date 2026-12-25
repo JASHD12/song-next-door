@@ -48,7 +48,7 @@ export function BlendPage({ page, lib, own }: { page: Page; lib: Library; own: O
         </ol>
       )}
       {all && (rows.length < MOST_SONGS
-        ? <ChooseSong page={page} lib={lib} id="one-more" label={["First song", "One more song"][rows.length] ?? "Add another song"} out={rows} take={(row) => choose([...rows, row], "one-more", `${lib.shop.song(row).title} is in the mix.`)} />
+        ? <ChooseSong page={page} lib={lib} id="one-more" label={["First song", "One more song"][rows.length] ?? "Add another song"} out={rows} begins={rows.length < LEAST_SONGS} take={(row) => choose([...rows, row], "one-more", `${lib.shop.song(row).title} is in the mix.`)} />
         : <p class="hint" id="one-more" tabIndex={-1}>That is all there is room for. Take one out to add another.</p>)}
       <p class="unseen" role="status">{said}</p>
       {enough && <Mixed key={rows.join()} page={page} lib={lib} own={own} rows={rows} name={`Mix of ${namesOf(songs)}`} />}

@@ -48,7 +48,7 @@ export function WayPage({ page, lib, own }: { page: Page; lib: Library; own: Own
         const name = ENDS[end]!;
         return song
           ? <ul key={name} class="lines mine" aria-label={end ? "Last song" : "First song"}><li><Picked page={page} song={song} id={`change-${name}`} says="Change" away={() => choose(end, -1)} /></li></ul>
-          : <ChooseSong key={name} page={page} lib={lib} id={`${name}-song`} label={end ? "Last song" : "First song"} out={there} take={(row) => choose(end, row)} />;
+          : <ChooseSong key={name} page={page} lib={lib} id={`${name}-song`} label={end ? "Last song" : "First song"} out={there} begins={end === 0 || there.length > 0} take={(row) => choose(end, row)} />;
       })}
       <p class="unseen" role="status">{said}</p>
       {from >= 0 && to >= 0 && <Steps key={`${from}-${to}`} page={page} lib={lib} own={own} from={from} to={to} />}

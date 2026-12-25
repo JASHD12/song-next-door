@@ -5,7 +5,7 @@ import { LONGEST, myPage } from "./address.ts";
 import { SongArt } from "./art.tsx";
 import { fold } from "./fold.ts";
 import type { Library } from "./library.ts";
-import { MOST, type Own, saved } from "./mine.ts";
+import { MOST, type Own, rowsOf, saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
 import { NAME } from "./settings.ts";
 import { share } from "./share.ts";
@@ -31,10 +31,17 @@ export function useRows(page: Page, lib: Library, ids: number[]): number[] | nul
   return open ? null : rows;
 }
 
-/** A field that finds one song. id: of the field, so that the reading position can go there. out: rows that are chosen already */
-export function ChooseSong({ page, lib, id, label, out, take }: { page: Page; lib: Library; id: string; label: string; out: number[]; take: (row: number) => void }) {
+/** A field that finds one song. id: of the field, so that the reading position can go there. out: rows that are chosen already. begins: before anybody types, a few songs to tap */
+export function ChooseSong({ page, lib, id, label, out, take, begins }: { page: Page; lib: Library; id: string; label: string; out: number[]; begins: boolean; take: (row: number) => void }) {
   const [text, type] = useState("");
   const songs = useMemo(() => page.painted(text.trim() ? lib.index.find(text, SONGS + out.length).filter((row) => !out.includes(row)).slice(0, SONGS) : []), [text, out.join(), page.charted]);
+  // What this visitor likes or played, else the songs that the start page begins with
+  const some = useMemo(() => {
+    if (!begins) return [];
+    const { likes = [], lately = [] } = page.own?.mine ?? {};
+    const rows = [...rowsOf(lib, [...likes.slice(0, SONGS), ...lately.slice(0, SONGS)]), ...(page.beginning()?.songs.map(({ row }) => row) ?? [])];
+    return page.painted([...new Set(rows)].filter((row) => !out.includes(row)).slice(0, SONGS));
+  }, [begins, out.join()]);
   const nothing = text.trim() && !songs.length ? nothingFound(text, fold(text)) : "";
   const choose = (row: number) => { type(""); take(row); };
   return (
@@ -43,9 +50,10 @@ export function ChooseSong({ page, lib, id, label, out, take }: { page: Page; li
         <label>{label} <input id={id} type="search" placeholder="Song, film or singer" autocomplete="off" autocapitalize="off" spellcheck={false} enterkeyhint="done" maxLength={LONGEST} value={text} onInput={(e) => type(e.currentTarget.value)} /></label>
       </form>
       <p class={nothing ? "hint" : "unseen"} role="status">{nothing || (songs.length ? `${count(songs.length)} found` : "")}</p>
-      {songs.length > 0 && (
-        <ul aria-label="Songs">
-          {songs.map((song) => <li key={song.id}><button type="button" class="line" onClick={() => choose(song.row)}><SongArt song={song} /><SongLine facts={song.facts} /></button></li>)}
+      {!text.trim() && some.length > 0 && <p id={`${id}-some`} class="hint">Or take one of these:</p>}
+      {(text.trim() ? songs : some).length > 0 && (
+        <ul {...(text.trim() ? { "aria-label": "Songs" } : { "aria-labelledby": `${id}-some` })}>
+          {(text.trim() ? songs : some).map((song) => <li key={song.id}><button type="button" class="line" onClick={() => choose(song.row)}><SongArt song={song} /><SongLine facts={song.facts} /></button></li>)}
         </ul>
       )}
     </div>
