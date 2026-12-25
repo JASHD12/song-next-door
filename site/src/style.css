@@ -1207,8 +1207,8 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .instead .button { padding-inline: .5rem; text-align: center; min-height: 2.75rem; border-color: var(--line); background: var(--soft); }
 @container finds (min-width: 36rem) {
   .kinds { display: grid; align-items: start; }
-  .kinds:has(> ul + .others) { grid-template-columns: 1.25fr 1fr; }
-  .kinds > ul + .others { margin: 0; padding: 0; border: 0; }
+  .kinds:has(> ul + .names-found) { grid-template-columns: 1.25fr 1fr; }
+  .kinds > ul + .names-found { margin: 0; padding: 0; border: 0; }
   .kinds > .late { grid-column: 1 / -1; }
   .instead { grid-template-columns: repeat(4, 1fr); }
 }
