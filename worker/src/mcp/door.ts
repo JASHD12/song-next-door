@@ -2,6 +2,7 @@
 import { readBody } from "../body.ts";
 import type { Env } from "../env.ts";
 import { homeOf } from "../tap.ts";
+import { dayIsFull } from "./day.ts";
 
 const MOST_BYTES = 8192;
 
@@ -14,8 +15,8 @@ export const reply = (body: unknown, status = 200, headers: Record<string, strin
 export const refuse = (status: number, code: number, message: string, id?: Id, data?: unknown, headers?: Record<string, string>) =>
   reply({ jsonrpc: "2.0", ...(id !== undefined && { id }), error: { code, message, ...(data !== undefined && { data }) } }, status, headers);
 
-/** The call, or the answer that turns it away. Nobody's address, words or numbers are stored or logged */
-export async function knock(request: Request, env: Pick<Env, "PER_ADDRESS" | "PER_TAB">): Promise<Call | Response> {
+/** The call, or the answer that turns it away. Nobody's address, words or numbers are stored or logged, only how many calls the day had */
+export async function knock(request: Request, env: Env): Promise<Call | Response> {
   if (request.method !== "POST") return refuse(405, -32600, "Only POST", undefined, undefined, { allow: "POST" });
   // Programs send no Origin. A page of somebody else's does, and must not use its visitors' browsers for this
   const from = request.headers.get("origin");
@@ -26,6 +27,8 @@ export async function knock(request: Request, env: Pick<Env, "PER_ADDRESS" | "PE
   for (const [limit, key] of [[env.PER_ADDRESS, home], [env.PER_TAB, `program ${home}`]] as const) {
     if (!(await limit.limit({ key })).success) return refuse(429, 429, "Too many calls. Try again in a minute", undefined, undefined, { "retry-after": "60" });
   }
+  const full = await dayIsFull(env);
+  if (full) return full;
   if (!/^application\/json\s*(;|$)/i.test(request.headers.get("content-type") ?? "")) return refuse(415, -32600, "Content-Type must be application/json");
   const body = await readBody(request, MOST_BYTES);
   if (typeof body === "number") return refuse(body, -32600, body === 411 ? "Content-Length is missing" : `At most ${MOST_BYTES} bytes`);

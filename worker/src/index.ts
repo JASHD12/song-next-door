@@ -18,7 +18,7 @@ export default {
     // For other programs. Switched off, these are unknown addresses like any other
     if (pathname === "/mcp" && mcpIsOn(env)) return answerMcp(request, env);
     if (pathname === "/a2a" && a2aIsOn(env)) return answerA2a(request, env);
-    if (pathname === "/.well-known/agent-card.json" && a2aIsOn(env)) return agentCard(request);
+    if (pathname === "/.well-known/agent-card.json" && a2aIsOn(env)) return agentCard(request, env);
     if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (pathname === "/api/event") return request.method === "POST" ? saveEvent(request, env) : wrongMethod("POST");
     if (pathname === "/api/wrong") return request.method === "POST" ? saveWrong(request, env) : wrongMethod("POST");

@@ -2,6 +2,7 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import type { GraphFile } from "../../site/src/ask/graph-file.ts";
 import { Index } from "../../site/src/search.ts";
@@ -123,3 +124,16 @@ it("ways: every step was often played with the one before it, no song comes twic
   expect(found).toBeGreaterThan(300);
   expect([ways.find(0, 0), ways.find(0, many), ways.find(many, 0)]).toEqual([null, null, null]);
 }, 60_000);
+
+it("the lines that the owner pastes make the same table as the migration", () => {
+  const read = (name: string) => readFileSync(path.join(root, name), "utf8"), pasted = /```sql\n([^`]*0006_programs[^`]*)```/.exec(read("docs/AI.md"))?.[1] ?? "";
+  const table = (sql: string) => {
+    const db = new DatabaseSync(":memory:");
+    db.exec("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT UNIQUE)");
+    db.exec(sql);
+    db.exec(sql); // twice does no harm
+    expect(() => db.exec("INSERT INTO programs VALUES (2, '', 0)")).toThrow("CHECK");
+    return db.prepare("PRAGMA table_info(programs)").all();
+  };
+  expect(table(pasted)).toEqual(table(read("worker/migrations/0006_programs.sql")));
+});

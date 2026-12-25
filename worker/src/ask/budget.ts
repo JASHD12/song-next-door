@@ -7,7 +7,7 @@ export const MOST_UNITS = 9000; // a day
 const FINE = 1000; // the table counts thousandths
 const DAY = 86_400_000;
 
-const dayOf = (now: number) => new Date(now).toISOString().slice(0, 10);
+export const dayOf = (now: number) => new Date(now).toISOString().slice(0, 10);
 /** When Cloudflare's day ends: 0:00 UTC, half past five in the morning in India */
 export const midnight = (now: number): number => (Math.floor(now / DAY) + 1) * DAY;
 

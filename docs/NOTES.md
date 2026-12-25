@@ -2,6 +2,11 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-25, doors for other programs, assumed: the numbers of the songs, which are Apple's, may be in the answers, because they stand in the addresses of our pages. Everything else is an open fact.
+- 2026-12-25, doors for other programs, assumed: the server of MCP also speaks the two versions before the current one. The official client library still begins with them.
+- 2026-12-25, doors for other programs, a trap: vitest takes `import { version } from "….json"`, wrangler's bundler does not, and `wrangler dev` then waits without a word. `npm run dryrun` shows it.
+- 2026-12-25, doors for other programs, not checked: a finished AI program, the time at Cloudflare, and if the Privacy page needs a sentence before they are switched on (we store and log nothing).
+- 2026-12-25, doors for other programs, a limit that is no wall: Cloudflare counts every call that starts our server, also one that we turn away. The limit of the day only makes honest programs stop.
 - 2026-12-25, typing, measured in Chromium slowed 4 times on a busy machine, 20 letters typed and deleted on the start page, middle of 7 runs each: 283 ms of style work with `:has()` on `<html>`, `<body>`, `#app` and `<main>`, 235 with classes. The `:has()` that are left hang on single cards and tiles.
 - 2026-12-25, typing, cause found: "tu" took 197 to 278 ms when somebody typed right after the songs had come, because the search read all 13,461 names of films and singers in one go. Songs no longer wait for the names: 38 to 46 ms (five runs each, limit 50). Folding each word of a name only once was tried and gained nothing in the browser. Whether the 52 ms of test 20 below had the same cause is not known: that test waits longer before it types.
 - 2026-12-25, smaller first scripts, checked: 34 pages and states of pages at 360 and 1280 pixels, dark and light, and 6 with the dock, also at 1900: computed styles, places and texts of 57,884 elements are the same as before, pictures differ by at most 26 pixels, by 11 of 255. Not checked: Safari, Firefox, a real slow phone network.
@@ -187,10 +192,6 @@ Newest first. One line each: the date, the part, what you assumed, measured or c
 - 2026-12-23, step 4: measured: with one song in the visit, "Five more" gives five cards 28 times in a row for a typical song (300 songs tried, the shortest run was 3). After that come sets with fewer cards.
 - 2026-12-23, step 3: checked once with a script, not kept as a test: all 12,000 songs as the only song of a visit give five cards (one song gives four), and no card is called a guess when the ranking gave a better reason. That the ranking's reasons are true was not checked again; the engine's tests do that.
 - 2026-12-23, step 2: "search box, always there" is read as: it stays in sight while the page scrolls. The name of the site scrolls away on a phone.
-- 2026-12-25, doors for other programs, assumed: the numbers of the songs, which are Apple's, may be in the answers, because they stand in the addresses of our pages. Everything else is an open fact.
-- 2026-12-25, doors for other programs, assumed: the server of MCP also speaks the two versions before the current one. The official client library still begins with them.
-- 2026-12-25, doors for other programs, a trap: vitest takes `import { version } from "….json"`, wrangler's bundler does not, and `wrangler dev` then waits without a word. `npm run dryrun` shows it.
-- 2026-12-25, doors for other programs, not checked: a finished AI program, the time at Cloudflare, and if the Privacy page needs a sentence before they are switched on (we store and log nothing).
 
 ## Report to the owner
 

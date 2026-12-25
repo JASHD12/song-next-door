@@ -3,6 +3,7 @@
 // https://a2a-protocol.org/v1.0.0/specification and https://github.com/a2aproject/A2A/blob/main/specification/a2a.proto
 import { LONGEST } from "../../../site/src/address.ts";
 import type { Env } from "../env.ts";
+import { dayIsFull } from "./day.ts";
 import { broke, type Id, isObject, knock, refuse, reply } from "./door.ts";
 import { A2A } from "./settings.ts";
 import { Songs, type Told, Wrong } from "./songs.ts";
@@ -32,8 +33,10 @@ const card = (origin: string) => ({
 const EXAMPLES: Record<string, object> = { search_songs: { text: "Kesariya" }, next_songs: { song: 1635014240, most: 3 }, way_between: { from: 1635014240, to: 1338741073 } };
 
 /** GET /.well-known/agent-card.json */
-export function agentCard(request: Request): Response {
+export async function agentCard(request: Request, env: Env): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return refuse(405, -32600, "Only GET", undefined, undefined, { allow: "GET, HEAD" });
+  const full = await dayIsFull(env);
+  if (full) return full;
   const headers = { "cache-control": "public, max-age=3600", etag: `"${VERSION}"` };
   if (request.headers.get("if-none-match") === headers.etag) return new Response(null, { status: 304, headers });
   const { status, headers: all, body } = reply(card(new URL(request.url).origin), 200, headers);

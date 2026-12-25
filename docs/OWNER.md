@@ -168,7 +168,7 @@ Look at 900 ratings. If it says "No clear difference", look once more at 1,800, 
 - **Google.** The song pages ask search engines to stay out until the site has its own address. With a `.com` (about $11 a year at Cloudflare) the agent can open the first 1,500. See section 10 of `HANDOVER.md`.
 - **Fresh data** every few months: the agent runs the steps listed in `engine/nextsong/__main__.py`. About two hours, 12 GB of downloads, 16 GB of memory.
 - **The public repo:** `data/` and `raw/` stay out (`.gitignore` does that). Put the name you want people to see into `LICENSE`.
-- **Other AI programs may ask our songs (MCP and A2A):** built and switched off. The switches are `MCP` and `A2A` in `worker/src/mcp/settings.ts`. Tell an agent to set them to `"on"`, last, when the assistant has run well for a while. How to connect a program: `docs/AI.md`, section 10.
+- **Other AI programs may ask our songs (MCP and A2A):** built and switched off. The switches are `MCP` and `A2A` in `worker/src/mcp/settings.ts`. Tell an agent to set them to `"on"`, last, when the assistant has run well for a while. A table comes first. That and how to connect a program: `docs/AI.md`, section 10.
 
 ## 8. The phone app
 The app is built, without full songs by artists. It ran in two pretend phones, Android 7 and Android 16. Nobody has seen it on a real phone yet. Two files say how it goes on: `app/README.md` how to build and run it, `app/store/release.md` the way into Google Play, step by step.
