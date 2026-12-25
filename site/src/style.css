@@ -1382,6 +1382,7 @@ kbd { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.7
   .ask-for { grid-template-columns: repeat(4, 1fr); }
   .ask-for .usual { grid-column: auto; }
   .ask-for .check { width: fit-content; }
+  .shut .ahead { flex: none; }
 }
 @media (min-width: 72rem) {
   .ask-for .whole:nth-child(4) { grid-column: 4; grid-row: 1; }
