@@ -46,10 +46,10 @@ export function answers(tools: Tools, row: number, q: Pick<Question, "is" | "cho
   });
   const sum = fits.reduce((a, b) => a + b, 0), real = q.choices.filter((c) => c.is !== "any").length;
   // A song that no choice fits, or of which we do not know it: "all the same", or any of them
-  const unknown = sum === 0;
+  const unknown = sum === 0, any = q.choices.length > real ? (unknown ? 0.5 : ANY) : 0;
   return q.choices.map((c, i) => {
-    if (c.is === "any") return unknown ? 0.5 : ANY;
-    return unknown ? 0.5 / real : (1 - ANY) * ((1 - SLIP) * ((fits[i] ?? 0) / sum) + SLIP / real);
+    if (c.is === "any") return any;
+    return unknown ? (1 - any) / real : (1 - any) * ((1 - SLIP) * ((fits[i] ?? 0) / sum) + SLIP / real);
   });
 }
 

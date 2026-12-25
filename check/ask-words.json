@@ -1,5 +1,5 @@
 {
- "about": "Word search of the assistant: engine/assistant/words.py wrote these points, site/src/ask/words.ts has to give the same ones (site/test/ask-search.spec.ts).",
+ "about": "Word search of the assistant. engine/tests/test_ask_words.py and site/test/ask-search.spec.ts have to come to these points. Words that only make a sentence, such as song or play, are left out in Python only.",
  "songs": [
   {
    "title": "Kesariya",
@@ -39,7 +39,7 @@
    ]
   },
   {
-   "title": "Track 11",
+   "title": "Level 11",
    "film": "",
    "names": []
   },
@@ -157,11 +157,11 @@
    ]
   },
   {
-   "asked": "track 11",
+   "asked": "level 11",
    "points": [
     [
      5,
-     3.115068481
+     7.674062822
     ]
    ]
   },

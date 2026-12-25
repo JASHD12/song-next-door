@@ -17,6 +17,8 @@ function initials(asked: string, name: string): boolean {
   return short.length <= 3 && short === n.slice(0, -1).map((w) => w.charAt(0)).join("");
 }
 
+const CLEAR = 10; // times as many songs, so that a longer name is meant
+
 interface Known { places: number[]; songs: number }
 
 class Book {
@@ -41,11 +43,13 @@ class Book {
   find(asked: string): number[] {
     const key = fold(asked), words = terms(asked), frame = bones(key);
     const same = this.exact.get(letters(asked)) ?? this.folded.get(key);
-    if (same) return same.places;
-    if (key.length < 3) return [];
+    if (key.length < 3) return same?.places ?? [];
     const most = (fits: (one: { name: string; words: Set<string> }) => boolean) =>
       this.all.reduce<Known | null>((top, one) => ((top?.songs ?? 0) < one.known.songs && fits(one) ? one.known : top), null);
-    return (most((one) => words.length > 0 && words.every((w) => one.words.has(w))) ?? most((one) => initials(asked, one.name))
+    const part = most((one) => words.length > 0 && words.every((w) => one.words.has(w)));
+    // "Arijit" is somebody with one song here, but whoever types it means Arijit Singh
+    if (same) return part && part.songs >= CLEAR * same.songs ? part.places : same.places;
+    return (part ?? most((one) => initials(asked, one.name))
       ?? (frame.length >= 4 ? most((one) => bones(fold(one.name)) === frame) : null))?.places ?? [];
   }
 }

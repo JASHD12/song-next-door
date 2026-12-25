@@ -1,6 +1,6 @@
 // Sentences. Our own ones, in the three ways of writing that visitors use, and the check of the one that a model wrote.
 // Names of songs, films and people are always filled in here, from our list. No model writes them.
-import { fold } from "../fold.ts";
+import { bones, fold } from "../fold.ts";
 import { baseTitle } from "../rank.ts";
 import type { Speech } from "./shapes.ts";
 import { terms } from "./words.ts";
@@ -57,5 +57,5 @@ export function maySay(text: string, speech: Speech, wish: string, titles: strin
   const said = terms(text), asked = ` ${terms(wish).join(" ")} `;
   for (let i = 0; i + 3 <= said.length; i++) if (asked.includes(` ${said.slice(i, i + 3).join(" ")} `)) return false;
   const all = fold(text);
-  return !titles.some((t) => { const b = baseTitle(t); return b.length >= 6 && all.includes(b); });
+  return !titles.some((t) => { const b = baseTitle(t); return b.length >= 6 && (all.includes(b) || said.some((w) => w.length >= 6 && bones(w) === bones(b))); });
 }
