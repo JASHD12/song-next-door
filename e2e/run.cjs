@@ -403,9 +403,9 @@ async function pageTests() {
     await page.route("**/songs.json", async (route) => { await sleep(2000); await route.continue(); });
     await page.goto(base, { waitUntil: "commit" });
     await search(page).pressSequentially("tumhi");
-    assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").some((r) => r.name.endsWith(".js") && r.responseEnd)), false, "the script was there already");
+    assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").some((r) => r.name.includes("/assets/") && r.name.endsWith(".js") && r.responseEnd)), false, "the script was there already");
     // Then the songs come late.
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some((r) => r.name.endsWith(".js") && r.responseEnd));
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some((r) => r.name.includes("/assets/") && r.name.endsWith(".js") && r.responseEnd));
     await says(page, "Loading songs…");
     await search(page).pressSequentially(" ho");
     assert.equal(await results(page).count(), 0);

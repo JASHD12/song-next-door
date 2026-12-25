@@ -23,8 +23,11 @@ module.exports = async (kit) => {
     });
   };
   const open = async (page, base) => {
+    // The page asks for the chart just before its heading is there, but we may hear of that a little later. A test that listens from then on must not take it for something new.
+    const asks = page.waitForRequest(`${base}/api/new`);
     await page.goto(`${base}/?my=bring`);
     await shows(page, "Bring your songs");
+    await asks;
   };
   const paste = async (page, tap, text) => {
     await field(page).fill(text);
