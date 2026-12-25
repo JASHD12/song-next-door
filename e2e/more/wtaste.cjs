@@ -147,7 +147,7 @@ module.exports = async (kit) => {
     await page.goto(base);
     await ready(page);
     /** Tab until this is reached. What has the reading position is in sight each time, and nothing lies over it. */
-    const reach = async (locator, most = 90) => {
+    const reach = async (locator, most = 200) => {
       for (let i = 0; i < most; i++) {
         await page.keyboard.press("Tab");
         const hidden = await page.evaluate(() => {

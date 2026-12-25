@@ -14,7 +14,11 @@ export function Cards({ page, here }: { page: Page; here: Shown }) {
   const empty = loading ? [0, 1, 2, 3, 4].slice(cards.length) : [];
   return (
     <section class="street" aria-labelledby="next">
-      <h2 id="next" tabIndex={-1}>Next songs</h2>
+      <div class="begin">
+        <h2 id="next" tabIndex={-1}>Next songs</h2>
+        {/* Once, on the first song of a visit. Beside the heading, so that it takes no room. Who has been here before knows it: see theme.js */}
+        {page.first && <p class="tell">Tap one to go on from there.</p>}
+      </div>
       <ul class="cards" aria-busy={loading}>
         {cards.map((dealt, i) => <SongCard key={dealt.song.id} page={page} here={here} dealt={dealt} large={i === 0} />)}
         {empty.map((n) => <li key={n} class={n ? "card empty" : "card empty large"}>{n === cards.length && <p role="status">Loading the next songs…</p>}</li>)}

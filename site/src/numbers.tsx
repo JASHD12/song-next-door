@@ -31,7 +31,7 @@ export function Numbers({ page, lib, own }: { page: Page; lib: Library; own: Own
       ) : (
         <>
           <Head title="Your songs in numbers" colour={4}><p>Counted on this device. Nobody else sees it.</p></Head>
-          <ul class="tell">
+          <ul class="telling">
             {all.map((fact, i) => <House key={fact.about} page={page} fact={fact} songs={fact.rows.flatMap((row) => shown.get(row) ?? [])} colour={shown.get(fact.rows[0] ?? -1)?.colour ?? i % COLOURS} />)}
           </ul>
           <SharePicture all={() => facts(n, true)} />
