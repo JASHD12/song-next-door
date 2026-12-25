@@ -21,7 +21,10 @@ const KNOWN: [Wish["known"], string][] = [["", "All"], ["well", "Well known"], [
 
 const songs = (count: number) => (count === 1 ? "1 song" : `${count.toLocaleString("en-IN")} songs`);
 
-export function Finder({ page, lib }: { page: Page; lib: Library }) {
+/** Drawn anew with every page that is opened: another choice may stand in the address then */
+export const Finder = (all: { page: Page; lib: Library }) => <Finding key={all.page.look.count} {...all} />;
+
+function Finding({ page, lib }: { page: Page; lib: Library }) {
   const [{ stranger, ...first }] = useState(() => wishOf(lib, location.search));
   const [wish, set] = useState<Wish>(first);
   // On the way back the list is as long as it was

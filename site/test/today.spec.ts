@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { openLibrary } from "../src/library.ts";
-import { type Mine, readMine, type Saved, type Ten } from "../src/mine.ts";
+import { type Mine, readMine, type Saved } from "../src/mine.ts";
 import type { Next } from "../src/rank.ts";
-import { filled, newDay, type Plan, planOf, songsOf, swapped, TEN } from "../src/today.ts";
+import { filled, newDay, type Plan, planOf, songsOf, swapped, TEN, type Ten, tenOf } from "../src/today.ts";
 import type { NextFile, SongFile } from "../src/types.ts";
 import { reasonText } from "../src/words.ts";
 
@@ -99,7 +99,7 @@ describe("ten for today", () => {
 });
 
 describe("in the record", () => {
-  const record = (ten: unknown, may = "yes") => readMine(JSON.stringify({ may, ten })).ten;
+  const record = (ten: unknown, may = "yes") => tenOf(readMine(JSON.stringify({ may, ten })));
   it("comes back as it was, only after a yes", () => {
     const ten = newDay(lib, TODAY, make(mine(some("hi", 5))).songs);
     expect(record(ten)).toEqual(ten);

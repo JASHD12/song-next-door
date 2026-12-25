@@ -9,17 +9,21 @@ import { Head, Nothing } from "./pieces.tsx";
 import { usePlace } from "./place.ts";
 import { SongRow } from "./song.tsx";
 import { useStay } from "./stay.ts";
-import { filled, newDay, planOf, songsOf, swapped } from "./today.ts";
+import { filled, newDay, planOf, songsOf, swapped, tenOf } from "./today.ts";
 import { reasonText } from "./words.ts";
 
 const TITLE = "Ten for today";
 const NO_NET = "Check your connection.";
 
-export function Today({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
+/** Drawn anew with every page that is opened, also after midnight */
+export const Today = (all: { page: Page; lib: Library; own: Own }) => <Tens key={all.page.look.count} {...all} />;
+
+function Tens({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
   usePlace(page);
   // As it was when the page was opened: nothing changes under the visitor's hands, not even at four in the morning.
   const [day] = useState(() => mixDay(new Date()));
-  const { ten, likes } = own.mine;
+  const { likes } = own.mine;
+  const ten = useMemo(() => tenOf(own.mine), [own.mine.ten]);
   const here = ten?.day === day ? ten : undefined;
   const songs = useMemo(() => (here ? songsOf(lib, here) : []), [here]);
   const plan = useMemo(() => planOf(lib, own.mine, day), [likes]);
@@ -29,7 +33,10 @@ export function Today({ page, lib, own }: { page: Page; lib: Library; own: Own }
     set("loading");
     void page.fetched(plan.seeds).then((came) => {
       if (!came) return set("failed");
-      own.change((mine) => (mine.ten?.day === day ? mine : { ...mine, ten: newDay(lib, day, filled(lib, plan, mine, [], [...(mine.ten?.songs ?? []).map(([id]) => id), ...(mine.ten?.gone ?? [])], page.memory.skipped), mine.ten) }));
+      own.change((mine) => {
+        const last = tenOf(mine);
+        return last?.day === day ? mine : { ...mine, ten: newDay(lib, day, filled(lib, plan, mine, [], [...(last?.songs ?? []).map(([id]) => id), ...(last?.gone ?? [])], page.memory.skipped), last) };
+      });
     });
   };
   useEffect(load, []);
@@ -47,7 +54,7 @@ export function Today({ page, lib, own }: { page: Page; lib: Library; own: Own }
     tell(null);
     const came = plan !== null && await page.fetched(plan.seeds);
     go(-1);
-    const now = own.mine.ten;
+    const now = tenOf(own.mine);
     if (!now || now.day !== day) return;
     if (plan && !came) return tell({ at, text: `Could not load another song. ${NO_NET}` });
     const have = songsOf(lib, now);
@@ -56,7 +63,10 @@ export function Today({ page, lib, own }: { page: Page; lib: Library; own: Own }
     if (!next) return tell({ at, text: "We have no other song for today." });
     place.current = { at: `not-${at}`, top: button.getBoundingClientRect().top };
     say(`${song.facts.title} is gone. Here is ${lib.shop.song(next.row).title}.`);
-    own.change((mine) => (mine.ten?.day === day ? { ...mine, ten: swapped(lib, mine.ten, song.id, next) } : mine));
+    own.change((mine) => {
+      const ten = tenOf(mine);
+      return ten?.day === day ? { ...mine, ten: swapped(lib, ten, song.id, next) } : mine;
+    });
   };
 
   /** The number of the list that the visitor made of them. null: not yet. 0: there are too many lists */

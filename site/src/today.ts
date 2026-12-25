@@ -2,7 +2,7 @@
 // They come from the mixes of the day (mixes.ts), a few from each. Once made they are kept in the visitor's record (mine.ts), so that they
 // stay the same all day whatever is liked meanwhile. The page is today.tsx.
 import type { Library } from "./library.ts";
-import { type Mine, MOST, rowsOf, type Ten } from "./mine.ts";
+import { type Mine, rowsOf } from "./mine.ts";
 import { type Mix, mixes, mixSongs } from "./mixes.ts";
 import type { Pick } from "./rank.ts";
 import type { Reason } from "./types.ts";
@@ -10,6 +10,34 @@ import type { Reason } from "./types.ts";
 export const TEN = 10;
 /** So many by one main singer, unless there are too few others */
 const EACH = 2;
+
+/** So many songs that must not come back soon */
+const GONE = 200;
+
+/** The songs of a day, as they stand in the record */
+export interface Ten {
+  /** From mixDay() */
+  day: string;
+  /** Each with the reason that the ranking gave, and the number of the like that brought it, 0 for none */
+  songs: [id: number, reason: number, because: number][];
+  /** Songs of earlier days, and those that the visitor did not want. Newest first */
+  gone: number[];
+}
+
+const whole = (x: unknown, most: number): number => (typeof x === "number" && Number.isInteger(x) && x > 0 && x <= most ? x : 0);
+const some = (x: unknown, most: number): unknown[] => (Array.isArray(x) ? x.slice(0, most) : []);
+const number = (x: unknown) => whole(x, 999_999_999_999);
+
+/** What of it makes sense. The record lies on the visitor's device, where anything may have happened to it */
+export function tenOf({ ten }: { ten?: unknown }): Ten | undefined {
+  const { day, songs, gone } = Object(ten);
+  if (typeof day !== "string" || !/^\d{4}-\d\d-\d\d$/.test(day)) return undefined;
+  return {
+    day,
+    songs: some(songs, TEN).map((x): Ten["songs"][number] => { const [song, reason, because] = some(x, 3); return [number(song), whole(reason, 5), number(because)]; }).filter(([song]) => song),
+    gone: some(gone, GONE).map(number).filter(Boolean),
+  };
+}
 
 /** seeds: rows of the likes whose next songs are needed, ten at most, each in a file of about 25 KB */
 export interface Plan { mixes: Mix[]; seeds: number[] }
@@ -55,11 +83,11 @@ const kept = (lib: Library, songs: Pick[]): Ten["songs"] => songs.map(({ row, re
 
 /** The record for a new day. The songs of the day before must not come back soon. */
 export const newDay = (lib: Library, day: string, songs: Pick[], before?: Ten): Ten =>
-  ({ day, songs: kept(lib, songs), gone: [...(before?.songs ?? []).map(([id]) => id), ...(before?.gone ?? [])].slice(0, MOST.gone) });
+  ({ day, songs: kept(lib, songs), gone: [...(before?.songs ?? []).map(([id]) => id), ...(before?.gone ?? [])].slice(0, GONE) });
 
 /** The record after "Not this one": another song stands in its place. */
 export const swapped = (lib: Library, ten: Ten, id: number, song: Pick): Ten =>
-  ({ ...ten, songs: ten.songs.map((one) => (one[0] === id ? kept(lib, [song])[0]! : one)), gone: [id, ...ten.gone].slice(0, MOST.gone) });
+  ({ ...ten, songs: ten.songs.map((one) => (one[0] === id ? kept(lib, [song])[0]! : one)), gone: [id, ...ten.gone].slice(0, GONE) });
 
 /** The songs of the record that we (still) have. A reason that names a like which we do not know any more says less than before, never something wrong. */
 export const songsOf = (lib: Library, ten: Ten): Pick[] => ten.songs.flatMap(([id, reason, like]) => {
