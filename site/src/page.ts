@@ -16,14 +16,14 @@ import { again, type Mark, type Stored, stored, waits } from "./step.ts";
 import { Own, rowsOf, saved } from "./mine.ts";
 import { Player } from "./player.ts";
 import { EMPTY, type Queue } from "./queue.ts";
-import { drawn, type OnAir, radioOf, type Seed } from "./radio.ts";
+import { drawn, nextSongs, type OnAir, radioOf, type Seed, weighed } from "./radio.ts";
 import { renumber } from "./moved.ts";
 import { type Card, counting, five, type Pick, picks } from "./rank.ts";
-import { CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
+import { ASK_ON, CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
 import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
 import { afterSkips } from "./told.ts";
-import { cardReason } from "./why.ts";
+import { cardReason, explained } from "./why.ts";
 import { buttonLanguages, type Facts, factsOf } from "./words.ts";
 
 /** A song as the page shows it */
@@ -41,8 +41,8 @@ export interface Shown {
   chart?: string;
 }
 
-/** A song on a card. card: who picked it, and why. about: what a tap on the reason explains, only in the page that the build has drawn. knew: the visitor liked the song that brought it before it was dealt */
-export interface Dealt { song: Shown; reason: string; about?: string; card: Card; knew?: true; mark: Mark }
+/** A song on a card. card: who picked it, and why. about: what a tap on the reason explains */
+export interface Dealt { song: Shown; reason: string; about: string; card: Card; mark: Mark }
 
 /** What a link asked for that we do not have. chart: our server knows no songs of Apple's chart */
 export type Gone = "" | "song" | "list" | "chart";
@@ -113,22 +113,6 @@ export class Page {
   readonly own: Own | null = null;
   /** Where to look after a change that the visitor asked for: at a height, or at the new cards. count goes up each time. quiet: the reading position stays where it is */
   look: { at: number | "cards"; count: number; quiet?: boolean } = { at: 0, count: 0 };
-
-  /** The file extra.ts, once it is here */
-  extra: typeof import("./extra.ts") | null = null;
-  private bringing: Promise<void> | undefined;
-
-  /** Loads it once, unless loading failed. */
-  bring(): Promise<void> {
-    if (!this.bringing) {
-      this.bringing = import("./extra.ts").then((file) => {
-        this.extra = file;
-        this.changed();
-      });
-      this.bringing.catch(() => { this.bringing = undefined; });
-    }
-    return this.bringing;
-  }
 
   /** Goes up when songs of one of Apple's charts have come, because a search may then find more than before */
   charted = 0;
@@ -250,7 +234,7 @@ export class Page {
     if (this.listening) this.listening.listed = false;
     const turn = ++this.turn;
     this.stamp();
-    const what = asked(standing());
+    const what = wanted();
     if (!what) return this.start("");
     if ("my" in what || "shared" in what) {
       this.leave();
@@ -559,9 +543,6 @@ export class Page {
 
   /** The next songs of the radio that is on. queue: rows of all songs in the queue */
   private async fromRadio(lib: Library, radio: OnAir, queue: number[], most: number): Promise<Pick[]> {
-    await this.bring().catch(() => { /* the next time again. Until then only the song that plays is there */ });
-    if (!this.extra) return [];
-    const { nextSongs, weighed } = this.extra;
     const course = { ...radio, songs: queue.slice(radio.from), gone: [...queue.slice(0, radio.from), ...radio.gone] };
     const rows = weighed(radio, course);
     const lists = this.files.next(lib, rows).catch(() => { /* then the best-known songs of that language and time follow */ });
@@ -863,6 +844,9 @@ export class Page {
   }
 }
 
+/** What the address asks for. "Ask for a song" is a page only where it is switched on. Elsewhere its address leads where every unknown one does */
+export const wanted = (): Asked => (ASK_ON && new URLSearchParams(location.search).get("my") === "ask" ? { my: "ask" } : asked(standing()));
+
 /** Has a link on a page of ours led here? Then it was a tap too: until the songs are loaded, and for a new tab, the browser follows links by itself. */
 const cameFromUs = (): boolean => document.referrer.startsWith(`${location.origin}/`) && arrival() === "navigate";
 /** "navigate", "reload" or "back_forward" */
@@ -887,8 +871,7 @@ export function dealt(lib: Library, paint: Paint, onScreen: number, cards: Card[
   const [, ...songs] = shown(lib, paint, [onScreen, ...cards.map((card) => card.row)]);
   return songs.flatMap((song, i) => {
     const card = cards[i];
-    const knew = card && card.because >= 0 && liked(lib.shop.song(card.because).id);
-    return card ? [{ song, reason: cardReason(lib, card, onScreen, liked), card, ...(knew && { knew }), mark: "" as const }] : [];
+    return card ? [{ song, reason: cardReason(lib, card, onScreen, liked), about: explained(lib, card, onScreen, liked), card, mark: "" as const }] : [];
   });
 }
 

@@ -11,7 +11,6 @@ import { PlayAll } from "./play-all.tsx";
 import { Radio } from "./radio.tsx";
 import { sign } from "./sign.ts";
 import { SongRow } from "./song.tsx";
-import { useOnRoot } from "./on-root.ts";
 import { OWN } from "./start.tsx";
 import { COLOURS } from "./wall.ts";
 
@@ -21,7 +20,6 @@ type List = Extract<View, { at: "list" }>;
 const HIGH = 0.5;
 
 export function SongList({ page, list }: { page: Page; list: List }) {
-  useOnRoot("bar"); // the bar with its name
   const { title, songs, all, order, about, near, rows, seed } = list;
   // Worked out once: the address may change before this page does.
   const { colour, year, id, form, says } = useMemo(() => faceOf(page.lib, asked(location), list), [rows]);

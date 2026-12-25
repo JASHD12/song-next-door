@@ -6,19 +6,21 @@
   "engines": { "node": ">=22.19" },
   "scripts": {
     "check": "npm run typecheck && npm test && npm run build && npm run dryrun && npm run e2e",
-    "typecheck": "tsc -p site && tsc -p worker && tsc -p tools",
+    "typecheck": "tsc -p site && tsc -p worker && tsc -p tools && tsc -p tools/ask",
     "test": "vitest run",
     "build": "vite build",
     "build-pages": "vite build --mode pages",
     "dryrun": "wrangler deploy --dry-run",
-    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --test-scheduled",
+    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local --test-scheduled",
     "e2e": "node e2e/run.cjs",
     "launch-check": "node tools/launch-check.ts",
     "deploy": "npm run check && npm run launch-check && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "deploy-without-clips": "npm run launch-check && vite build --mode without-clips && wrangler deploy",
     "deploy-without-full-songs": "npm run launch-check && vite build --mode without-full-songs && wrangler deploy",
     "report": "node tools/report.ts",
-    "videos": "node tools/videos.ts"
+    "videos": "node tools/videos.ts",
+    "ask-exam": "node --experimental-transform-types --no-warnings tools/ask/exam.ts",
+    "ask-contest": "node --experimental-transform-types --no-warnings tools/ask/contest.ts"
   },
   "dependencies": {
     "preact": "11.3.0"

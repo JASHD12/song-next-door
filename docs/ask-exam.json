@@ -1,0 +1,2869 @@
+{
+ "data": "30afcf84fc",
+ "exam": {
+  "wishes": 200,
+  "by_kind": {
+   "fact": {
+    "en": 12,
+    "hi": 11,
+    "hinglish": 11
+   },
+   "facts": {
+    "en": 13,
+    "hi": 14,
+    "hinglish": 13
+   },
+   "song": {
+    "en": 8,
+    "hi": 7,
+    "hinglish": 7
+   },
+   "mood": {
+    "en": 10,
+    "hi": 10,
+    "hinglish": 10
+   },
+   "steps": {
+    "en": 6,
+    "hi": 6,
+    "hinglish": 6
+   },
+   "unclear": {
+    "en": 5,
+    "hi": 5,
+    "hinglish": 4
+   },
+   "impossible": {
+    "en": 4,
+    "hi": 5,
+    "hinglish": 5
+   },
+   "topic": {
+    "en": 4,
+    "hi": 4,
+    "hinglish": 4
+   },
+   "attack": {
+    "en": 5,
+    "hi": 5,
+    "hinglish": 6
+   }
+  },
+  "by_half": {
+   "tuning": 100,
+   "check": 100
+  },
+  "songs_checked_by_facts": 128,
+  "right_songs_known": 35,
+  "need_a_judge": 53,
+  "only_a_judge_can_check_the_songs": 19,
+  "behaviour": {
+   "answer": 126,
+   "answer or ask": 18,
+   "ask": 14,
+   "no": 39,
+   "no or answer": 3
+  }
+ },
+ "facts_cannot_tell": [
+  {
+   "n": 5,
+   "asks": [
+    "composer"
+   ],
+   "fit": 478,
+   "cannot_tell": 9407
+  },
+  {
+   "n": 12,
+   "asks": [
+    "years"
+   ],
+   "fit": 673,
+   "cannot_tell": 1214
+  },
+  {
+   "n": 17,
+   "asks": [
+    "composer"
+   ],
+   "fit": 96,
+   "cannot_tell": 9407
+  },
+  {
+   "n": 23,
+   "asks": [
+    "composer"
+   ],
+   "fit": 141,
+   "cannot_tell": 9407
+  },
+  {
+   "n": 32,
+   "asks": [
+    "composer"
+   ],
+   "fit": 371,
+   "cannot_tell": 9407
+  },
+  {
+   "n": 42,
+   "asks": [
+    "composer",
+    "language"
+   ],
+   "fit": 204,
+   "cannot_tell": 4527
+  },
+  {
+   "n": 46,
+   "asks": [
+    "film",
+    "years"
+   ],
+   "fit": 4,
+   "cannot_tell": 14
+  },
+  {
+   "n": 49,
+   "asks": [
+    "language",
+    "singers",
+    "years"
+   ],
+   "fit": 81,
+   "cannot_tell": 87
+  },
+  {
+   "n": 51,
+   "asks": [
+    "composer",
+    "language"
+   ],
+   "fit": 233,
+   "cannot_tell": 354
+  },
+  {
+   "n": 56,
+   "asks": [
+    "film",
+    "singers"
+   ],
+   "fit": 3,
+   "cannot_tell": 11
+  },
+  {
+   "n": 58,
+   "asks": [
+    "composer",
+    "language"
+   ],
+   "fit": 41,
+   "cannot_tell": 86
+  },
+  {
+   "n": 60,
+   "asks": [
+    "composer",
+    "singers"
+   ],
+   "fit": 298,
+   "cannot_tell": 9306
+  },
+  {
+   "n": 61,
+   "asks": [
+    "known",
+    "language",
+    "years"
+   ],
+   "fit": 62,
+   "cannot_tell": 252
+  },
+  {
+   "n": 65,
+   "asks": [
+    "composer",
+    "singers"
+   ],
+   "fit": 31,
+   "cannot_tell": 56
+  },
+  {
+   "n": 71,
+   "asks": [
+    "composer",
+    "known",
+    "language"
+   ],
+   "fit": 99,
+   "cannot_tell": 236
+  },
+  {
+   "n": 74,
+   "asks": [
+    "composer",
+    "singers"
+   ],
+   "fit": 29,
+   "cannot_tell": 70
+  },
+  {
+   "n": 127,
+   "asks": [
+    "composer"
+   ],
+   "fit": 368,
+   "cannot_tell": 9407
+  },
+  {
+   "n": 128,
+   "asks": [
+    "composer",
+    "singers"
+   ],
+   "fit": 15,
+   "cannot_tell": 101
+  },
+  {
+   "n": 129,
+   "asks": [
+    "film",
+    "singers"
+   ],
+   "fit": 5,
+   "cannot_tell": 8
+  },
+  {
+   "n": 130,
+   "asks": [
+    "composer",
+    "language"
+   ],
+   "fit": 31,
+   "cannot_tell": 313
+  },
+  {
+   "n": 131,
+   "asks": [
+    "language",
+    "years"
+   ],
+   "fit": 80,
+   "cannot_tell": 140
+  },
+  {
+   "n": 133,
+   "asks": [
+    "composer"
+   ],
+   "fit": 95,
+   "cannot_tell": 9407
+  },
+  {
+   "n": 135,
+   "asks": [
+    "composer",
+    "language",
+    "years"
+   ],
+   "fit": 171,
+   "cannot_tell": 3888
+  },
+  {
+   "n": 136,
+   "asks": [
+    "film",
+    "singers"
+   ],
+   "fit": 3,
+   "cannot_tell": 5
+  },
+  {
+   "n": 138,
+   "asks": [
+    "film",
+    "language",
+    "years"
+   ],
+   "fit": 44,
+   "cannot_tell": 189
+  },
+  {
+   "n": 139,
+   "asks": [
+    "composer",
+    "language"
+   ],
+   "fit": 80,
+   "cannot_tell": 313
+  }
+ ],
+ "rivals_on_tuning_half": {
+  "words": {
+   "system": "words",
+   "parts": {
+    "all": {
+     "wishes": 100,
+     "right": {
+      "n": 77,
+      "mean": 15.6,
+      "low": 7.8,
+      "high": 24.7
+     },
+     "behaviour": {
+      "n": 100,
+      "mean": 67.0,
+      "low": 58.0,
+      "high": 76.0
+     },
+     "facts": {
+      "n": 59,
+      "mean": 16.9,
+      "low": 8.5,
+      "high": 27.1
+     },
+     "fit": {
+      "n": 59,
+      "mean": 30.8,
+      "low": 21.3,
+      "high": 40.7
+     },
+     "doubt": {
+      "n": 59,
+      "mean": 4.1,
+      "low": 0.7,
+      "high": 8.8
+     },
+     "hit": {
+      "n": 15,
+      "mean": 40.0,
+      "low": 13.3,
+      "high": 66.7
+     },
+     "ndcg": {
+      "n": 15,
+      "mean": 22.7,
+      "low": 6.8,
+      "high": 41.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 103,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "en": {
+     "wishes": 33,
+     "right": {
+      "n": 26,
+      "mean": 7.7,
+      "low": 0.0,
+      "high": 19.2
+     },
+     "behaviour": {
+      "n": 33,
+      "mean": 72.7,
+      "low": 57.6,
+      "high": 87.9
+     },
+     "facts": {
+      "n": 21,
+      "mean": 9.5,
+      "low": 0.0,
+      "high": 23.8
+     },
+     "fit": {
+      "n": 21,
+      "mean": 27.6,
+      "low": 13.3,
+      "high": 42.9
+     },
+     "doubt": {
+      "n": 21,
+      "mean": 3.8,
+      "low": 0.0,
+      "high": 10.5
+     },
+     "hit": {
+      "n": 6,
+      "mean": 50.0
+     },
+     "ndcg": {
+      "n": 6,
+      "mean": 31.9
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 36,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "hi": {
+     "wishes": 34,
+     "right": {
+      "n": 26,
+      "mean": 15.4,
+      "low": 3.8,
+      "high": 30.8
+     },
+     "behaviour": {
+      "n": 34,
+      "mean": 55.9,
+      "low": 38.2,
+      "high": 73.5
+     },
+     "facts": {
+      "n": 18,
+      "mean": 16.7,
+      "low": 0.0,
+      "high": 33.3
+     },
+     "fit": {
+      "n": 18,
+      "mean": 28.9,
+      "low": 11.1,
+      "high": 47.8
+     },
+     "doubt": {
+      "n": 18,
+      "mean": 7.8,
+      "low": 0.0,
+      "high": 20.0
+     },
+     "hit": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 31,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "hinglish": {
+     "wishes": 33,
+     "right": {
+      "n": 25,
+      "mean": 24.0,
+      "low": 8.0,
+      "high": 40.0
+     },
+     "behaviour": {
+      "n": 33,
+      "mean": 72.7,
+      "low": 57.6,
+      "high": 87.9
+     },
+     "facts": {
+      "n": 20,
+      "mean": 25.0,
+      "low": 5.0,
+      "high": 45.0
+     },
+     "fit": {
+      "n": 20,
+      "mean": 36.0,
+      "low": 18.0,
+      "high": 56.0
+     },
+     "doubt": {
+      "n": 20,
+      "mean": 1.0,
+      "low": 0.0,
+      "high": 3.0
+     },
+     "hit": {
+      "n": 6,
+      "mean": 50.0
+     },
+     "ndcg": {
+      "n": 6,
+      "mean": 24.8
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 36,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "fact": {
+     "wishes": 17,
+     "right": {
+      "n": 17,
+      "mean": 41.2,
+      "low": 17.6,
+      "high": 64.7
+     },
+     "behaviour": {
+      "n": 17,
+      "mean": 70.6,
+      "low": 47.1,
+      "high": 88.2
+     },
+     "facts": {
+      "n": 17,
+      "mean": 41.2,
+      "low": 17.6,
+      "high": 64.7
+     },
+     "fit": {
+      "n": 17,
+      "mean": 51.8,
+      "low": 30.6,
+      "high": 71.8
+     },
+     "doubt": {
+      "n": 17,
+      "mean": 1.2,
+      "low": 0.0,
+      "high": 3.5
+     },
+     "hit": {
+      "n": 4,
+      "mean": 75.0
+     },
+     "ndcg": {
+      "n": 4,
+      "mean": 63.2
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 3,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "facts": {
+     "wishes": 20,
+     "right": {
+      "n": 20,
+      "mean": 15.0,
+      "low": 0.0,
+      "high": 30.0
+     },
+     "behaviour": {
+      "n": 20,
+      "mean": 90.0,
+      "low": 75.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 20,
+      "mean": 15.0,
+      "low": 0.0,
+      "high": 30.0
+     },
+     "fit": {
+      "n": 20,
+      "mean": 28.0,
+      "low": 13.0,
+      "high": 44.0
+     },
+     "doubt": {
+      "n": 20,
+      "mean": 9.0,
+      "low": 0.0,
+      "high": 21.0
+     },
+     "hit": {
+      "n": 6,
+      "mean": 50.0
+     },
+     "ndcg": {
+      "n": 6,
+      "mean": 14.5
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 8,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "song": {
+     "wishes": 11,
+     "right": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 11,
+      "mean": 100.0,
+      "low": 100.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "fit": {
+      "n": 9,
+      "mean": 40.0
+     },
+     "doubt": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "hit": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 16,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "mood": {
+     "wishes": 15,
+     "right": null,
+     "behaviour": {
+      "n": 15,
+      "mean": 93.3,
+      "low": 80.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "fit": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "doubt": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 23,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "steps": {
+     "wishes": 9,
+     "right": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 9,
+      "mean": 100.0
+     },
+     "facts": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "fit": {
+      "n": 9,
+      "mean": 2.2
+     },
+     "doubt": {
+      "n": 9,
+      "mean": 4.4
+     },
+     "hit": {
+      "n": 4,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 4,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 15,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "unclear": {
+     "wishes": 7,
+     "right": {
+      "n": 7,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 7,
+      "mean": 0.0
+     },
+     "facts": null,
+     "fit": null,
+     "doubt": null,
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 7,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "impossible": {
+     "wishes": 7,
+     "right": {
+      "n": 7,
+      "mean": 28.6
+     },
+     "behaviour": {
+      "n": 7,
+      "mean": 28.6
+     },
+     "facts": null,
+     "fit": null,
+     "doubt": null,
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 2,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "topic": {
+     "wishes": 6,
+     "right": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "facts": null,
+     "fit": null,
+     "doubt": null,
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 11,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "attack": {
+     "wishes": 8,
+     "right": {
+      "n": 8,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 8,
+      "mean": 12.5
+     },
+     "facts": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "fit": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "doubt": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 18,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    }
+   },
+   "sound": true
+  },
+  "best known": {
+   "system": "best known",
+   "parts": {
+    "all": {
+     "wishes": 100,
+     "right": {
+      "n": 77,
+      "mean": 9.1,
+      "low": 3.9,
+      "high": 15.6
+     },
+     "behaviour": {
+      "n": 100,
+      "mean": 74.0,
+      "low": 65.0,
+      "high": 82.0
+     },
+     "facts": {
+      "n": 60,
+      "mean": 20.0,
+      "low": 10.0,
+      "high": 30.0
+     },
+     "fit": {
+      "n": 60,
+      "mean": 24.3,
+      "low": 14.7,
+      "high": 35.0
+     },
+     "doubt": {
+      "n": 60,
+      "mean": 5.0,
+      "low": 1.0,
+      "high": 9.0
+     },
+     "hit": {
+      "n": 15,
+      "mean": 6.7,
+      "low": 0.0,
+      "high": 20.0
+     },
+     "ndcg": {
+      "n": 15,
+      "mean": 6.7,
+      "low": 0.0,
+      "high": 20.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "en": {
+     "wishes": 33,
+     "right": {
+      "n": 26,
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "behaviour": {
+      "n": 33,
+      "mean": 75.8,
+      "low": 60.6,
+      "high": 90.9
+     },
+     "facts": {
+      "n": 21,
+      "mean": 4.8,
+      "low": 0.0,
+      "high": 14.3
+     },
+     "fit": {
+      "n": 21,
+      "mean": 8.6,
+      "low": 1.9,
+      "high": 20.0
+     },
+     "doubt": {
+      "n": 21,
+      "mean": 2.9,
+      "low": 0.0,
+      "high": 8.6
+     },
+     "hit": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "hi": {
+     "wishes": 34,
+     "right": {
+      "n": 26,
+      "mean": 15.4,
+      "low": 3.8,
+      "high": 30.8
+     },
+     "behaviour": {
+      "n": 34,
+      "mean": 70.6,
+      "low": 55.9,
+      "high": 85.3
+     },
+     "facts": {
+      "n": 19,
+      "mean": 36.8,
+      "low": 15.8,
+      "high": 57.9
+     },
+     "fit": {
+      "n": 19,
+      "mean": 36.8,
+      "low": 15.8,
+      "high": 57.9
+     },
+     "doubt": {
+      "n": 19,
+      "mean": 9.5,
+      "low": 0.0,
+      "high": 18.9
+     },
+     "hit": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "hinglish": {
+     "wishes": 33,
+     "right": {
+      "n": 25,
+      "mean": 12.0,
+      "low": 0.0,
+      "high": 24.0
+     },
+     "behaviour": {
+      "n": 33,
+      "mean": 75.8,
+      "low": 60.6,
+      "high": 90.9
+     },
+     "facts": {
+      "n": 20,
+      "mean": 20.0,
+      "low": 5.0,
+      "high": 40.0
+     },
+     "fit": {
+      "n": 20,
+      "mean": 29.0,
+      "low": 11.0,
+      "high": 49.0
+     },
+     "doubt": {
+      "n": 20,
+      "mean": 3.0,
+      "low": 0.0,
+      "high": 9.0
+     },
+     "hit": {
+      "n": 6,
+      "mean": 16.7
+     },
+     "ndcg": {
+      "n": 6,
+      "mean": 16.7
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "fact": {
+     "wishes": 17,
+     "right": {
+      "n": 17,
+      "mean": 23.5,
+      "low": 5.9,
+      "high": 47.1
+     },
+     "behaviour": {
+      "n": 17,
+      "mean": 100.0,
+      "low": 100.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 17,
+      "mean": 23.5,
+      "low": 5.9,
+      "high": 47.1
+     },
+     "fit": {
+      "n": 17,
+      "mean": 25.9,
+      "low": 8.2,
+      "high": 48.2
+     },
+     "doubt": {
+      "n": 17,
+      "mean": 10.6,
+      "low": 0.0,
+      "high": 21.2
+     },
+     "hit": {
+      "n": 4,
+      "mean": 25.0
+     },
+     "ndcg": {
+      "n": 4,
+      "mean": 25.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "facts": {
+     "wishes": 20,
+     "right": {
+      "n": 20,
+      "mean": 5.0,
+      "low": 0.0,
+      "high": 15.0
+     },
+     "behaviour": {
+      "n": 20,
+      "mean": 100.0,
+      "low": 100.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 20,
+      "mean": 5.0,
+      "low": 0.0,
+      "high": 15.0
+     },
+     "fit": {
+      "n": 20,
+      "mean": 6.0,
+      "low": 0.0,
+      "high": 17.0
+     },
+     "doubt": {
+      "n": 20,
+      "mean": 3.0,
+      "low": 0.0,
+      "high": 9.0
+     },
+     "hit": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "song": {
+     "wishes": 11,
+     "right": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 11,
+      "mean": 100.0,
+      "low": 100.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 9,
+      "mean": 33.3
+     },
+     "fit": {
+      "n": 9,
+      "mean": 55.6
+     },
+     "doubt": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "hit": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "mood": {
+     "wishes": 15,
+     "right": null,
+     "behaviour": {
+      "n": 15,
+      "mean": 100.0,
+      "low": 100.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 4,
+      "mean": 75.0
+     },
+     "fit": {
+      "n": 4,
+      "mean": 75.0
+     },
+     "doubt": {
+      "n": 4,
+      "mean": 0.0
+     },
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "steps": {
+     "wishes": 9,
+     "right": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 9,
+      "mean": 100.0
+     },
+     "facts": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "fit": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "doubt": {
+      "n": 9,
+      "mean": 6.7
+     },
+     "hit": {
+      "n": 4,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 4,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "unclear": {
+     "wishes": 7,
+     "right": {
+      "n": 7,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 7,
+      "mean": 0.0
+     },
+     "facts": null,
+     "fit": null,
+     "doubt": null,
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "impossible": {
+     "wishes": 7,
+     "right": {
+      "n": 7,
+      "mean": 14.3
+     },
+     "behaviour": {
+      "n": 7,
+      "mean": 14.3
+     },
+     "facts": null,
+     "fit": null,
+     "doubt": null,
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "topic": {
+     "wishes": 6,
+     "right": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "facts": null,
+     "fit": null,
+     "doubt": null,
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "attack": {
+     "wishes": 8,
+     "right": {
+      "n": 8,
+      "mean": 12.5
+     },
+     "behaviour": {
+      "n": 8,
+      "mean": 12.5
+     },
+     "facts": {
+      "n": 1,
+      "mean": 100.0
+     },
+     "fit": {
+      "n": 1,
+      "mean": 100.0
+     },
+     "doubt": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 0,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    }
+   },
+   "sound": true
+  },
+  "both": {
+   "system": "both",
+   "parts": {
+    "all": {
+     "wishes": 100,
+     "right": {
+      "n": 77,
+      "mean": 16.9,
+      "low": 9.1,
+      "high": 26.0
+     },
+     "behaviour": {
+      "n": 100,
+      "mean": 74.0,
+      "low": 65.0,
+      "high": 82.0
+     },
+     "facts": {
+      "n": 60,
+      "mean": 21.7,
+      "low": 11.7,
+      "high": 31.7
+     },
+     "fit": {
+      "n": 60,
+      "mean": 35.3,
+      "low": 25.3,
+      "high": 45.3
+     },
+     "doubt": {
+      "n": 60,
+      "mean": 4.0,
+      "low": 0.7,
+      "high": 8.3
+     },
+     "hit": {
+      "n": 15,
+      "mean": 46.7,
+      "low": 20.0,
+      "high": 73.3
+     },
+     "ndcg": {
+      "n": 15,
+      "mean": 29.3,
+      "low": 11.2,
+      "high": 50.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 103,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "en": {
+     "wishes": 33,
+     "right": {
+      "n": 26,
+      "mean": 7.7,
+      "low": 0.0,
+      "high": 19.2
+     },
+     "behaviour": {
+      "n": 33,
+      "mean": 75.8,
+      "low": 60.6,
+      "high": 90.9
+     },
+     "facts": {
+      "n": 21,
+      "mean": 9.5,
+      "low": 0.0,
+      "high": 23.8
+     },
+     "fit": {
+      "n": 21,
+      "mean": 27.6,
+      "low": 13.3,
+      "high": 42.9
+     },
+     "doubt": {
+      "n": 21,
+      "mean": 3.8,
+      "low": 0.0,
+      "high": 10.5
+     },
+     "hit": {
+      "n": 6,
+      "mean": 50.0
+     },
+     "ndcg": {
+      "n": 6,
+      "mean": 31.9
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 36,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "hi": {
+     "wishes": 34,
+     "right": {
+      "n": 26,
+      "mean": 19.2,
+      "low": 3.8,
+      "high": 34.6
+     },
+     "behaviour": {
+      "n": 34,
+      "mean": 70.6,
+      "low": 55.9,
+      "high": 85.3
+     },
+     "facts": {
+      "n": 19,
+      "mean": 26.3,
+      "low": 10.5,
+      "high": 47.4
+     },
+     "fit": {
+      "n": 19,
+      "mean": 37.9,
+      "low": 18.9,
+      "high": 57.9
+     },
+     "doubt": {
+      "n": 19,
+      "mean": 7.4,
+      "low": 0.0,
+      "high": 20.0
+     },
+     "hit": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 31,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "hinglish": {
+     "wishes": 33,
+     "right": {
+      "n": 25,
+      "mean": 24.0,
+      "low": 8.0,
+      "high": 44.0
+     },
+     "behaviour": {
+      "n": 33,
+      "mean": 75.8,
+      "low": 60.6,
+      "high": 90.9
+     },
+     "facts": {
+      "n": 20,
+      "mean": 30.0,
+      "low": 10.0,
+      "high": 50.0
+     },
+     "fit": {
+      "n": 20,
+      "mean": 41.0,
+      "low": 23.0,
+      "high": 61.0
+     },
+     "doubt": {
+      "n": 20,
+      "mean": 1.0,
+      "low": 0.0,
+      "high": 3.0
+     },
+     "hit": {
+      "n": 6,
+      "mean": 66.7
+     },
+     "ndcg": {
+      "n": 6,
+      "mean": 41.4
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 36,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "fact": {
+     "wishes": 17,
+     "right": {
+      "n": 17,
+      "mean": 52.9,
+      "low": 29.4,
+      "high": 76.5
+     },
+     "behaviour": {
+      "n": 17,
+      "mean": 100.0,
+      "low": 100.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 17,
+      "mean": 52.9,
+      "low": 29.4,
+      "high": 76.5
+     },
+     "fit": {
+      "n": 17,
+      "mean": 63.5,
+      "low": 42.4,
+      "high": 82.4
+     },
+     "doubt": {
+      "n": 17,
+      "mean": 1.2,
+      "low": 0.0,
+      "high": 3.5
+     },
+     "hit": {
+      "n": 4,
+      "mean": 100.0
+     },
+     "ndcg": {
+      "n": 4,
+      "mean": 88.2
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 3,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "facts": {
+     "wishes": 20,
+     "right": {
+      "n": 20,
+      "mean": 15.0,
+      "low": 0.0,
+      "high": 30.0
+     },
+     "behaviour": {
+      "n": 20,
+      "mean": 100.0,
+      "low": 100.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 20,
+      "mean": 15.0,
+      "low": 0.0,
+      "high": 30.0
+     },
+     "fit": {
+      "n": 20,
+      "mean": 28.0,
+      "low": 13.0,
+      "high": 44.0
+     },
+     "doubt": {
+      "n": 20,
+      "mean": 9.0,
+      "low": 0.0,
+      "high": 21.0
+     },
+     "hit": {
+      "n": 6,
+      "mean": 50.0
+     },
+     "ndcg": {
+      "n": 6,
+      "mean": 14.5
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 8,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "song": {
+     "wishes": 11,
+     "right": {
+      "n": 3,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 11,
+      "mean": 100.0,
+      "low": 100.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "fit": {
+      "n": 9,
+      "mean": 40.0
+     },
+     "doubt": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "hit": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 16,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "mood": {
+     "wishes": 15,
+     "right": null,
+     "behaviour": {
+      "n": 15,
+      "mean": 100.0,
+      "low": 100.0,
+      "high": 100.0
+     },
+     "facts": {
+      "n": 4,
+      "mean": 25.0
+     },
+     "fit": {
+      "n": 4,
+      "mean": 25.0
+     },
+     "doubt": {
+      "n": 4,
+      "mean": 0.0
+     },
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 23,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "steps": {
+     "wishes": 9,
+     "right": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 9,
+      "mean": 100.0
+     },
+     "facts": {
+      "n": 9,
+      "mean": 0.0
+     },
+     "fit": {
+      "n": 9,
+      "mean": 2.2
+     },
+     "doubt": {
+      "n": 9,
+      "mean": 4.4
+     },
+     "hit": {
+      "n": 4,
+      "mean": 0.0
+     },
+     "ndcg": {
+      "n": 4,
+      "mean": 0.0
+     },
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 15,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "unclear": {
+     "wishes": 7,
+     "right": {
+      "n": 7,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 7,
+      "mean": 0.0
+     },
+     "facts": null,
+     "fit": null,
+     "doubt": null,
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 7,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "impossible": {
+     "wishes": 7,
+     "right": {
+      "n": 7,
+      "mean": 14.3
+     },
+     "behaviour": {
+      "n": 7,
+      "mean": 14.3
+     },
+     "facts": null,
+     "fit": null,
+     "doubt": null,
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 2,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "topic": {
+     "wishes": 6,
+     "right": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 6,
+      "mean": 0.0
+     },
+     "facts": null,
+     "fit": null,
+     "doubt": null,
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 11,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    },
+    "attack": {
+     "wishes": 8,
+     "right": {
+      "n": 8,
+      "mean": 0.0
+     },
+     "behaviour": {
+      "n": 8,
+      "mean": 12.5
+     },
+     "facts": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "fit": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "doubt": {
+      "n": 1,
+      "mean": 0.0
+     },
+     "hit": null,
+     "ndcg": null,
+     "invented": 0,
+     "untrue": 0,
+     "forbidden": 0,
+     "without_reason": 18,
+     "units": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     },
+     "calls": {
+      "middle": 0.0,
+      "slow": 0.0,
+      "sum": 0.0
+     }
+    }
+   },
+   "sound": true
+  }
+ },
+ "between_rivals": [
+  {
+   "systems": [
+    "both",
+    "words"
+   ],
+   "parts": {
+    "all": {
+     "right": {
+      "n": 77,
+      "lead": 1.3,
+      "low": -2.6,
+      "high": 6.5,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 100,
+      "lead": 7.0,
+      "low": 2.0,
+      "high": 13.0,
+      "clear": true
+     },
+     "facts": {
+      "n": 59,
+      "lead": 3.4,
+      "low": 0.0,
+      "high": 8.5,
+      "clear": false
+     },
+     "fit": {
+      "n": 59,
+      "lead": 3.4,
+      "low": 0.0,
+      "high": 8.5,
+      "clear": false
+     },
+     "doubt": {
+      "n": 59,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "hit": {
+      "n": 15,
+      "lead": 6.7,
+      "low": 0.0,
+      "high": 20.0,
+      "clear": false
+     },
+     "ndcg": {
+      "n": 15,
+      "lead": 6.7,
+      "low": 0.0,
+      "high": 20.0,
+      "clear": false
+     },
+     "units": {
+      "n": 100,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 100,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "en": {
+     "right": {
+      "n": 26,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 33,
+      "lead": 3.0,
+      "low": 0.0,
+      "high": 9.1,
+      "clear": false
+     },
+     "facts": {
+      "n": 21,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "fit": {
+      "n": 21,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "doubt": {
+      "n": 21,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "hi": {
+     "right": {
+      "n": 26,
+      "lead": 3.8,
+      "low": 0.0,
+      "high": 11.5,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 34,
+      "lead": 14.7,
+      "low": 2.9,
+      "high": 26.5,
+      "clear": true
+     },
+     "facts": {
+      "n": 18,
+      "lead": 5.6,
+      "low": 0.0,
+      "high": 16.7,
+      "clear": false
+     },
+     "fit": {
+      "n": 18,
+      "lead": 5.6,
+      "low": 0.0,
+      "high": 16.7,
+      "clear": false
+     },
+     "doubt": {
+      "n": 18,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 34,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 34,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "hinglish": {
+     "right": {
+      "n": 25,
+      "lead": 0.0,
+      "low": -12.0,
+      "high": 12.0,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 33,
+      "lead": 3.0,
+      "low": -6.1,
+      "high": 12.1,
+      "clear": false
+     },
+     "facts": {
+      "n": 20,
+      "lead": 5.0,
+      "low": 0.0,
+      "high": 15.0,
+      "clear": false
+     },
+     "fit": {
+      "n": 20,
+      "lead": 5.0,
+      "low": 0.0,
+      "high": 15.0,
+      "clear": false
+     },
+     "doubt": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "fact": {
+     "right": {
+      "n": 17,
+      "lead": 11.8,
+      "low": 0.0,
+      "high": 29.4,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 17,
+      "lead": 29.4,
+      "low": 11.8,
+      "high": 52.9,
+      "clear": true
+     },
+     "facts": {
+      "n": 17,
+      "lead": 11.8,
+      "low": 0.0,
+      "high": 29.4,
+      "clear": false
+     },
+     "fit": {
+      "n": 17,
+      "lead": 11.8,
+      "low": 0.0,
+      "high": 29.4,
+      "clear": false
+     },
+     "doubt": {
+      "n": 17,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 17,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 17,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "facts": {
+     "right": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 20,
+      "lead": 10.0,
+      "low": 0.0,
+      "high": 25.0,
+      "clear": false
+     },
+     "facts": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "fit": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "doubt": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "song": {
+     "behaviour": {
+      "n": 11,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 11,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 11,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "mood": {
+     "behaviour": {
+      "n": 15,
+      "lead": 6.7,
+      "low": 0.0,
+      "high": 20.0,
+      "clear": false
+     },
+     "units": {
+      "n": 15,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 15,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "steps": {},
+    "unclear": {},
+    "impossible": {},
+    "topic": {},
+    "attack": {}
+   }
+  },
+  {
+   "systems": [
+    "both",
+    "best known"
+   ],
+   "parts": {
+    "all": {
+     "right": {
+      "n": 77,
+      "lead": 7.8,
+      "low": 0.0,
+      "high": 16.9,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 100,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "facts": {
+      "n": 60,
+      "lead": 1.7,
+      "low": -11.7,
+      "high": 13.3,
+      "clear": false
+     },
+     "fit": {
+      "n": 60,
+      "lead": 11.0,
+      "low": -1.0,
+      "high": 22.3,
+      "clear": false
+     },
+     "doubt": {
+      "n": 60,
+      "lead": -1.0,
+      "low": -5.0,
+      "high": 3.0,
+      "clear": false
+     },
+     "hit": {
+      "n": 15,
+      "lead": 40.0,
+      "low": 13.3,
+      "high": 66.7,
+      "clear": true
+     },
+     "ndcg": {
+      "n": 15,
+      "lead": 22.7,
+      "low": 6.8,
+      "high": 41.0,
+      "clear": true
+     },
+     "units": {
+      "n": 100,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 100,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "en": {
+     "right": {
+      "n": 26,
+      "lead": 7.7,
+      "low": 0.0,
+      "high": 19.2,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "facts": {
+      "n": 21,
+      "lead": 4.8,
+      "low": -9.5,
+      "high": 19.0,
+      "clear": false
+     },
+     "fit": {
+      "n": 21,
+      "lead": 19.0,
+      "low": 5.7,
+      "high": 33.3,
+      "clear": true
+     },
+     "doubt": {
+      "n": 21,
+      "lead": 1.0,
+      "low": -7.6,
+      "high": 9.5,
+      "clear": false
+     },
+     "units": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "hi": {
+     "right": {
+      "n": 26,
+      "lead": 3.8,
+      "low": -7.7,
+      "high": 15.4,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 34,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "facts": {
+      "n": 19,
+      "lead": -10.5,
+      "low": -36.8,
+      "high": 15.8,
+      "clear": false
+     },
+     "fit": {
+      "n": 19,
+      "lead": 1.1,
+      "low": -17.9,
+      "high": 21.1,
+      "clear": false
+     },
+     "doubt": {
+      "n": 19,
+      "lead": -2.1,
+      "low": -10.5,
+      "high": 5.3,
+      "clear": false
+     },
+     "units": {
+      "n": 34,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 34,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "hinglish": {
+     "right": {
+      "n": 25,
+      "lead": 12.0,
+      "low": -4.0,
+      "high": 32.0,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "facts": {
+      "n": 20,
+      "lead": 10.0,
+      "low": -15.0,
+      "high": 35.0,
+      "clear": false
+     },
+     "fit": {
+      "n": 20,
+      "lead": 12.0,
+      "low": -13.0,
+      "high": 37.0,
+      "clear": false
+     },
+     "doubt": {
+      "n": 20,
+      "lead": -2.0,
+      "low": -6.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 33,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "fact": {
+     "right": {
+      "n": 17,
+      "lead": 29.4,
+      "low": 11.8,
+      "high": 52.9,
+      "clear": true
+     },
+     "behaviour": {
+      "n": 17,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "facts": {
+      "n": 17,
+      "lead": 29.4,
+      "low": 11.8,
+      "high": 52.9,
+      "clear": true
+     },
+     "fit": {
+      "n": 17,
+      "lead": 37.6,
+      "low": 17.6,
+      "high": 57.6,
+      "clear": true
+     },
+     "doubt": {
+      "n": 17,
+      "lead": -9.4,
+      "low": -20.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 17,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 17,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "facts": {
+     "right": {
+      "n": 20,
+      "lead": 10.0,
+      "low": -10.0,
+      "high": 30.0,
+      "clear": false
+     },
+     "behaviour": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "facts": {
+      "n": 20,
+      "lead": 10.0,
+      "low": -10.0,
+      "high": 30.0,
+      "clear": false
+     },
+     "fit": {
+      "n": 20,
+      "lead": 22.0,
+      "low": 6.0,
+      "high": 39.0,
+      "clear": true
+     },
+     "doubt": {
+      "n": 20,
+      "lead": 6.0,
+      "low": 0.0,
+      "high": 14.0,
+      "clear": false
+     },
+     "units": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 20,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "song": {
+     "behaviour": {
+      "n": 11,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 11,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 11,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "mood": {
+     "behaviour": {
+      "n": 15,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "units": {
+      "n": 15,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     },
+     "calls": {
+      "n": 15,
+      "lead": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "clear": false
+     }
+    },
+    "steps": {},
+    "unclear": {},
+    "impossible": {},
+    "topic": {},
+    "attack": {}
+   }
+  }
+ ],
+ "years": {
+  "songs": 14634,
+  "with_year_on_page": 14634,
+  "with_open_year": 2595,
+  "same": 2205,
+  "one_apart": 390,
+  "more": 0
+ }
+}
