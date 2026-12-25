@@ -60,9 +60,14 @@ module.exports = async (kit) => {
     assert.equal(await lines(page).count(), 24);
     await page.getByLabel("Language").selectOption({ label: "Hindi" });
     await counts(page, songs(inFile(({ language }) => language === "hi")));
-    await page.getByLabel("From").selectOption("2000");
-    await page.getByLabel("To", { exact: true }).selectOption("1990"); // the other end goes along
-    assert.equal(await page.getByLabel("From").inputValue(), "1990");
+    // One decade is one choice. The second field comes with it, and makes it longer
+    assert.equal(await page.getByLabel("Up to").count(), 0);
+    await page.getByLabel("Years").selectOption("2000");
+    assert.equal(await page.getByLabel("Up to").inputValue(), "2000");
+    await page.getByLabel("Up to").selectOption({ label: "Today" });
+    assert.equal((await here(page)).includes("&to="), false);
+    await page.getByLabel("Up to").selectOption({ label: "Only the 2000s" });
+    await page.getByLabel("Years").selectOption("1990");
     const nineties = ({ language, year }) => language === "hi" && year >= 1990 && year < 2000;
     await counts(page, songs(parseInt(listed)));
     assert(Math.abs(parseInt(listed) - inFile(nineties)) < 5, listed);
@@ -123,7 +128,7 @@ module.exports = async (kit) => {
     await tap(out);
     await counts(page, songs(without));
     assert.equal(await focused(page), "fit");
-    assert.equal(await page.getByLabel("From").inputValue(), "0");
+    assert.equal(await page.getByLabel("Years").inputValue(), "0");
     await tap(button(page, "Clear"));
     await counts(page, songs(file.songs.length));
     assert.equal(await here(page), FINDER);
@@ -292,7 +297,7 @@ module.exports = async (kit) => {
     await keyboard.press("Enter");
     await go(/No remixes/);
     await keyboard.press("Space");
-    await page.waitForFunction(() => /best known first|No song/.test(document.querySelector("#fit").textContent));
+    await page.waitForFunction(() => /least known first|No song/.test(document.querySelector("#fit").textContent));
     assert((await here(page)).includes("known=less") && (await here(page)).includes("versions=no"));
     await go(/^Clear/);
     await keyboard.press("Enter");
