@@ -2,6 +2,7 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-25, README: "five ways to find a song" is counted as one picked song and the four pages of `WAYS`. The pictures were taken in Chromium with a pretend Apple whose covers fail, badge and credit hidden. Online, `/api/new` had no chart songs that morning, so the README says that none have come through yet: change that sentence when they do. How GitHub itself shows the page was not seen.
 - 2026-12-25, doors for other programs, assumed: the numbers of the songs, which are Apple's, may be in the answers, because they stand in the addresses of our pages. Everything else is an open fact.
 - 2026-12-25, doors for other programs, assumed: the server of MCP also speaks the two versions before the current one. The official client library still begins with them.
 - 2026-12-25, doors for other programs, a trap: vitest takes `import { version } from "….json"`, wrangler's bundler does not, and `wrangler dev` then waits without a word. `npm run dryrun` shows it.
