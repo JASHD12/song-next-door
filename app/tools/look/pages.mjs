@@ -75,7 +75,12 @@ async function pictures(browser, base, address, asked, said) {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (wide > 0) say(`the page is ${wide} wider than the screen`);
     for (const colorScheme of asked.schemes) {
-      if (colorScheme !== asked.schemes[0]) { await page.emulateMedia({ colorScheme }); await page.waitForTimeout(1500); }
+      if (colorScheme !== asked.schemes[0]) {
+        // In the browser, react-native-web begins to listen for the change a moment after a row is there: new rows would miss it and stay light. A phone has no such gap
+        await page.waitForTimeout(1500);
+        await page.emulateMedia({ colorScheme });
+        await page.waitForTimeout(700);
+      }
       for (const fault of await faults(page)) say(`${colorScheme === "dark" ? "dark: " : ""}${fault}`);
       const more = steps.some((words) => words.startsWith("scroll")) ? 0 : await page.evaluate(() => Math.max(0, ...globalThis.scrollers().map((box) => box.scrollHeight - box.clientHeight)));
       all.push({ name: `${address} ${colorScheme}`, height: HIGH, png: await page.screenshot() });
