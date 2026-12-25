@@ -17,6 +17,7 @@ module.exports = async (kit) => {
     const { page, base, tap } = v;
     await begin(page, base, tap);
     const where = async () => {
+      await sleep(200); // a button that was tapped is a little smaller for a moment
       const [player, name, ...keys] = await Promise.all([box(dock(page).locator("iframe")), box(dock(page).locator(".line")), ...["Back", "Next", "Up next", "More"].map((word) => box(button(dock(page), word)))]);
       return { player, name: name.y, keys };
     };

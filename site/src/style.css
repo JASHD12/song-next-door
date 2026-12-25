@@ -541,7 +541,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .large :is(.reason) { order: -1; }
   .card.empty { min-height: 16.25rem; }
   .large .facts { font-size: 1.1rem; }
-  .song > .art { position: absolute; inset: 0 0 auto auto; display: block; width: 26rem; background: none; opacity: .5; mask-image: linear-gradient(200deg, #000 20%, transparent 75%); -webkit-mask-image: linear-gradient(200deg, #000 20%, transparent 75%); }
+  .song > .art { pointer-events: none; position: absolute; inset: 0 0 auto auto; display: block; width: 26rem; background: none; opacity: .5; mask-image: linear-gradient(200deg, #000 20%, transparent 75%); -webkit-mask-image: linear-gradient(200deg, #000 20%, transparent 75%); }
 }
 
 /* ==================== Lists, films and singers ==================== */
@@ -926,6 +926,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
   .play-all p { height: 1.9rem; padding-top: .4rem; }
 }
 @media (max-width: 22rem) {
+  .dock .choices { gap: 0; padding-inline: .25rem; }
   .dock.small { grid-template-columns: 200px minmax(0, 1fr); }
   .small .screen { width: 200px; }
 }
@@ -978,7 +979,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .play-all { min-height: 6.25rem; padding: .75rem var(--pad) 0; }
 .play-all p { color: var(--quiet); font-size: .9rem; line-height: 1.3rem; }
 .play-all .choices { display: flex; gap: var(--gap); }
-.play-all button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--card); font-weight: 650; }
+.play-all button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--card); font-weight: 650; white-space: nowrap; }
 .play-all .strong { border-color: transparent; background: var(--yellow); color: var(--on-yellow); }
 /* The song that plays, in a list */
 .number.now { background: var(--on-wall); color: var(--wall); font-size: .8rem; line-height: .95; font-stretch: 75%; text-align: center; }
@@ -1029,7 +1030,6 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 @media (max-width: 19.99rem) {
   .play-all p { height: auto; }
   .play-all .choices { flex-wrap: wrap; }
-  .play-all button { flex: 1 1 auto; padding-inline: .5rem; }
   /* The dock: its buttons in as many rows as they need */
   .dock { grid-template: "word" auto "screen" auto "name" auto "tools" auto "choices" auto / minmax(0, 1fr); overflow-y: auto; }
   .dock.small { grid-template: "word word" auto "screen name" 1fr "choices tools" auto / 200px minmax(0, 1fr); }
