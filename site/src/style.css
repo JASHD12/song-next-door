@@ -876,9 +876,6 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 .queue li button[aria-label] { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; }
 .queue li button[aria-disabled] { color: color-mix(in srgb, currentcolor 35%, transparent); cursor: default; } /* at the ends of the list */
 .queue li .art { width: 2.5rem; }
-.queue li .facts { margin: 0; clip-path: none; }
-.queue li .facts :is(span, i) { display: inline; margin: 0; padding: 0; }
-.queue li .facts .explicit { display: inline-block; padding-inline: .35em; }
 .queue li .why { color: var(--quiet); font-weight: 400; }
 .queue .further { width: 100%; margin-top: .5rem; }
 /* In the place and as high as the switch that a radio does not need */
@@ -909,9 +906,9 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
   .queue li button[aria-label]:not([aria-disabled]):hover { background: var(--soft); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* It comes from behind the dock, never across the player */
-  @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
-  .queue { animation: rise var(--quick); }
+  /* It comes down to the dock and stops above it: at no moment does it reach the player */
+  @keyframes sink { from { opacity: 0; transform: translateY(-.75rem); } }
+  .queue { animation: sink var(--quick); }
   .dock button svg { transition: transform var(--quick); }
   .dock button:active svg { transform: scale(.85); }
 }
@@ -935,7 +932,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 @media (max-width: 71.99rem) and (min-height: 31.26rem), (max-width: 43.99rem), (min-height: 45.01rem) {
   .queue.panel.beside { bottom: var(--dock); border-bottom: 0; border-radius: var(--R) var(--R) 0 0; } /* in all other windows it stands beside the dock */
 }
-@media (max-width: 43.99rem) and (max-height: 50rem) {
+@media (max-width: 43.99rem) and (max-height: 50rem), (max-height: 31.25rem) {
   .queue p.line { display: none; } /* the dock says the same right below, and the songs to come need the room */
 }
 @media (min-width: 80rem) and (min-height: 45.01rem) {
