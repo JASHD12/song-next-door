@@ -1,9 +1,17 @@
 # "Ask for a song": how it works, and the contract between page and server
 
-Written on 25 December 2026. The server's side and the search are built, the page is not. **Switched off** (`ASK` in `site/src/ask/settings.ts`): without it the built pages and scripts are the same byte for byte, no file of it is online, and `/api/ask` is an unknown address.
+Written on 25 December 2026. Server, search and page are built. **Switched off** (`ASK` in `site/src/ask/settings.ts`): without it the built pages and scripts are the same byte for byte, no file of it is online, and `/api/ask` is an unknown address.
 No real model has answered yet. All tests use a stand-in with answers written by hand.
 
-## 1. For whoever builds the page
+## 1. For whoever changes the page
+
+**Where it is.** `site/src/ask-page.tsx` and `ask.css` draw it, at `/?my=ask`. `ask/session.ts` holds what stands there and calls `turn`, `ask/tell.ts` has its words, `ask/changes.ts` the quick changes. The button in the search is `AskDoor` in `search-box.tsx`. The yes to the notice is `wishes` in the record on the device (`mine.ts`). `wanted` in `page.ts` knows the address only where the feature is on.
+- **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" is missing: our data does not say who sings with which voice.
+- **Like and Skip** on the five songs count for the rest of the talk: a liked song is a start for the search, songs of a skipped film or singer stay out.
+- **The words** are only in memory and in the requests: not in the address, the history or the record. So Back finds the answer, and a reload does not.
+- **Browser tests** 95 to 95j. Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
+
+The contract:
 
 Everything that thinks is a function; the page only draws. Load it only when somebody opens the feature (`import()`): 10.5 KB packed, plus `moods.json` (58 KB, 10 KB packed) and `vectors-256-1.bin` (0.47 MB). Read them after the notice, not before.
 
@@ -19,7 +27,7 @@ Everything that thinks is a function; the page only draws. Load it only when som
 | `h.is` | What to draw |
 |---|---|
 | `working` (`at`: plan, search, choose, check, host) | What is being done right now, truthfully. It can come several times |
-| `looked` (`songs`, `sure`, `open`) | "Looked at 14,634 songs, 212 fit". `open`: songs of which our facts cannot tell |
+| `looked` (`songs`, `sure`, `open`, `plan`) | "Looked at 14,634 songs, 212 fit". `open`: songs of which our facts cannot tell |
 | `songs` | Up to five, `{row, id, reasons, unsure}`. Draw them as everywhere else, by `row`. Reasons are facts that our code checked. `unsure` names what is not known (`mood`, `composer` …): say so at the song |
 | `sentence` (`text`, `ai`) | One or two sentences. `ai: true`: a model wrote it, mark it as such |
 | `question` (`question.choices`, `text`, `beside`) | Buttons. `beside: true`: songs are there too, the question is an offer below them. A choice is `language`, `years`, `mood` (`of`), `any`, or for "Which is closer?" `song` (`of` is a row) and `neither`. At most three in one talk |

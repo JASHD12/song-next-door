@@ -17,6 +17,7 @@
 .answer > .steps p { flex: 1 1 12rem; }
 .answer.wait { min-height: 70vh; } /* the box and the foot of the page come back with the answer, and not under a finger */
 .answer .cards { padding-top: 1.4rem; }
+.answer .card::before { display: none; } /* these songs do not follow one another */
 .says small { display: block; margin-top: .4rem; color: var(--quiet); font-size: .85rem; }
 .turns { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1rem var(--pad) 0; }
 .turns .button { border-radius: 999px; }

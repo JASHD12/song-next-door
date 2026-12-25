@@ -12,7 +12,8 @@ export interface MoodFile { data: string; tags: string[]; songs: number[][] }
 
 /** Why a song is there. Each one is checked against our facts before it is given out. engine/evals/facts.py checks the same kinds again */
 export type Reason =
-  | { is: "language" | "film" | "singers" | "composer" | "title" | "mood"; of: string }
+  | { is: "language" | "film" | "singers" | "composer" | "title"; of: string }
+  | { is: "mood"; of: string }
   | { is: "known"; of: "well" | "less" }
   | { is: "years"; of: [number, number] }
   | { is: "same film" | "same singer" | "often played with" | "fans also play"; /** Apple number of the other song */ of: number };

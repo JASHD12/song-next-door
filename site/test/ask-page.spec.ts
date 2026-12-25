@@ -36,6 +36,7 @@ describe("words", () => {
   it("gives two reasons that are facts of the song, and what we do not know about it", () => {
     const row = lib.shop.songs.findIndex((_, r) => { const s = lib.shop.song(r); return s.language === "hi" && s.year === 1994; });
     expect(whyOf(lib, row, [{ is: "language", of: "hi" }, { is: "years", of: [1990, 1999] }, { is: "known", of: "well" }], ["mood"])).toBe("In Hindi · From 1994 · Mood not known");
+    expect(whyOf(lib, row, [{ is: "mood", of: "sad" }, { is: "mood", of: "rain" }, { is: "language", of: "hi" }], [])).toBe("Our mood label: sad and rain · In Hindi");
     const a = lib.shop.rowOf.get(1073359419) ?? -1;
     expect(whyOf(lib, row, [{ is: "often played with", of: 1073359419 }], [])).toBe(`Often played with ${factsOf(lib, a).title}`);
     expect(whyOf(lib, row, [{ is: "often played with", of: 1 }], [])).toBe("");

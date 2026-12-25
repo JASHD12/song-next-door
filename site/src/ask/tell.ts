@@ -33,9 +33,10 @@ export function looked({ songs, sure, open, plan }: Of<"looked">): string[] {
 const NOT_KNOWN: Record<Open, string> = { language: "Language not known", years: "Year not known", composer: "Composer not known", known: "Not sure how well known", mood: "Mood not known" };
 /** Two reasons are enough. Then, just as plainly, what we do not know about the song */
 export function whyOf(lib: Library, row: number, reasons: Reason[], unsure: Open[]): string {
-  return [...new Set(reasons.map((r) => reasonOf(lib, row, r)).filter(Boolean))].slice(0, 2).concat(unsure.map((o) => NOT_KNOWN[o])).join(" · ");
+  const moods = reasons.flatMap((r) => (r.is === "mood" ? [r.of] : []));
+  return [...new Set(reasons.map((r) => (r.is === "mood" ? `Our mood label: ${list(moods)}` : reasonOf(lib, row, r))).filter(Boolean))].slice(0, 2).concat(unsure.map((o) => NOT_KNOWN[o])).join(" · ");
 }
-function reasonOf(lib: Library, row: number, r: Reason): string {
+function reasonOf(lib: Library, row: number, r: Exclude<Reason, { is: "mood" }>): string {
   const facts = factsOf(lib, row);
   switch (r.is) {
     case "title": return "The song you named";
@@ -43,7 +44,6 @@ function reasonOf(lib: Library, row: number, r: Reason): string {
     case "film": return `From the ${facts.filmKind.toLowerCase()} ${r.of}`;
     case "singers": return `With ${r.of}`;
     case "composer": return `Music by ${r.of}`;
-    case "mood": return `Our mood label: ${r.of}`;
     case "years": return `From ${facts.year}`;
     case "known": return `${r.of === "well" ? "Well" : "Less"} known${facts.language ? ` in ${facts.language}` : ""}`;
   }
