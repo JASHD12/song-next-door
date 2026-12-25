@@ -278,7 +278,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 @media (min-width: 100rem) {
   :root { --rail: 13rem; }
   .nav ul { margin-top: 5.5rem; padding-inline: .75rem; }
-  .nav a { display: flex; justify-content: start; gap: .9rem; min-height: 3.25rem; padding-inline: .75rem; border-radius: var(--r); font-size: 1rem; }
+  .nav a { display: flex; align-items: center; justify-content: start; gap: .9rem; min-height: 3.25rem; padding-inline: .75rem; border-radius: var(--r); font-size: 1rem; }
   .nav [aria-current] { background: var(--soft); }
   .brand { flex-direction: row; justify-content: start; min-height: 5rem; padding-inline-start: 1.25rem; font-size: 1.35rem; text-align: start; }
 }
@@ -404,8 +404,8 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .times { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 72rem) {
-  .start { padding-block: 2.5rem 1.75rem; margin-bottom: 1.25rem; }
-  .start > :not(.lane) { flex: 0 0 min(40rem, 58%); }
+  .start { flex-flow: column nowrap; align-items: flex-start; padding-block: 2.5rem 1.75rem; margin-bottom: 1.25rem; }
+  .start > :not(.lane) { flex: none; width: min(40rem, 58%); }
   .start h1 { font-size: min(5.75rem, 6.2vw); white-space: nowrap; }
   .start .search input { height: 4rem; padding-inline-start: 1.5rem; font-size: 1.2rem; }
   .lane { position: absolute; inset: auto var(--pad) 0 auto; display: flex; align-items: flex-end; gap: .75rem; width: 37%; height: 15rem; }
@@ -449,7 +449,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .song .hear { grid-area: hear; padding: 0; }
 .song .choices { grid-area: choices; padding: 0; }
 .song .facts { margin-top: .4rem; line-height: 1.5; font-size: .95rem; }
-.song .facts a { padding-block: .125rem; }
+.song .facts a { padding-block: .2rem; }
 .song .listen { grid-template: "clip badge" 2.125rem "clip courtesy" 1rem / 1fr auto; gap: 0 .75rem; }
 .hear { display: flex; align-items: flex-start; padding: .6rem var(--pad); }
 .hear:empty { padding: 0; }
@@ -488,7 +488,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .card .facts { margin-top: .3rem; }
 /* It lies on the line between two songs. Its room is that of the longest of its three texts */
 .reason { grid-area: 1 / 1 / 2 / 3; display: grid; margin: -.85rem 0 .6rem; font-weight: 600; }
-.reason > span { justify-self: start; padding: .2rem .8rem; border: 1px solid var(--rim); border-radius: 1rem; background: var(--page); color: var(--tint); }
+.reason > span { place-self: start; padding: .2rem .8rem; border: 1px solid var(--rim); border-radius: 1rem; background: var(--page); color: var(--tint); }
 .reason::before, .reason::after { padding: .2rem .8rem; border: 1px solid; }
 .reason > span, .reason::before, .reason::after { grid-area: 1 / 1; }
 .reason::before { content: attr(data-liked); visibility: hidden; }
@@ -537,7 +537,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   /* It is there before the four beside it, and grows with them */
   .large .front { grid-template: auto auto auto 1fr / 1fr; --beside: calc(2 * var(--pad)); }
   .large .reason { grid-area: auto; }
-  .large .cover { grid-row: auto; order: 0; width: min(100%, 19rem); margin-bottom: 1rem; }
+  .large .cover { grid-row: auto; order: 0; width: min(100%, 15rem); margin-bottom: .75rem; }
   .large :is(.reason) { order: -1; }
   .card.empty { min-height: 16.25rem; }
   .large .facts { font-size: 1.1rem; }
