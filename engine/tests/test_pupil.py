@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,7 +15,7 @@ import pytest
 from evals import golden
 from nextsong import label
 from nextsong.label import Purse, Stop
-from pupil import data, exam, facts, hindi, leak, start, teacher
+from pupil import data, exam, facts, hindi, leak, pairs, start, wording_fresh
 from pupil import wording as say
 from pupil.job import train
 from pupil.script import in_hindi
@@ -43,7 +44,15 @@ def test_no_example_is_near_the_exam(made):
 def test_a_golden_wish_is_caught_however_it_is_hidden():
     """With wishes of our own in the place of the exam."""
     guard = leak.Guard(["sad songs by Kavita Seth from the 90s", "केसरिया जैसे गाने", "mujhe purane tamil gaane sunao"])
-    for near in ("Sad songs by Kavita Seth from the 90s!", "sad song by kavita seth from 90s", "please play 90s sad tracks by kavitha seth", "kesariya jaise gaane", "Kesaria jaise gane", "hey, sad songs by kavita seth from the 90s please, no remix", "purane tamil gane bajao"):
+    for near in (
+        "Sad songs by Kavita Seth from the 90s!",
+        "sad song by kavita seth from 90s",
+        "please play 90s sad tracks by kavitha seth",
+        "kesariya jaise gaane",
+        "Kesaria jaise gane",
+        "hey, sad songs by kavita seth from the 90s please, no remix",
+        "purane tamil gane bajao",
+    ):
         assert guard.near(near), near
     for far in ("happy songs by Kavita Seth", "sad songs by Arijit Singh from 2010", "purane bengali gaane", "songs"):
         assert not guard.near(far), far
@@ -57,8 +66,9 @@ opened = []
 sys.addaudithook(lambda e, a: opened.append(str(a[0])) if e == "open" else None)
 from pathlib import Path
 from pupil import data
-data.write({{"train": 300, "val": 30}}, Path({str(tmp_path)!r}), None)
-bad = [f for f in opened if ("/evals/" in f and not f.endswith((".py", ".pyc", "wishes.jsonl")) and "__pycache__" not in f) or "songs.json" in f or "/site/" in f or "spent" in f or "moods" in f]
+data.write({{"train": 300, "val": 30, "ask": 50, "fresh": 30}}, Path({str(tmp_path)!r}), None)
+exam = [f for f in opened if "/evals/" in f and not f.endswith((".py", ".pyc", "wishes.jsonl")) and "__pycache__" not in f]
+bad = exam + [f for f in opened if "songs.json" in f or "/site/" in f or "spent" in f or "moods" in f]
 assert any(f.endswith("wishes.jsonl") for f in opened)
 assert not bad, bad
 """
@@ -83,7 +93,7 @@ def test_the_data_is_the_one_on_the_card(made):
     card = json.loads(data.CARD.read_text(encoding="utf-8"))
     files = {f"{p}.jsonl": "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode() for p, rows in made[0].items()}
     assert data.version(files) == (card["version"], card["files"])
-    assert {p: len(rows) for p, rows in made[0].items()} == {"train": card["train"]["examples"], "val": card["val"]["examples"]}
+    assert {p: len(rows) for p, rows in made[0].items()} == data.SIZES == {p: card[p]["examples"] for p in data.SIZES}
 
 
 def test_languages_are_balanced_and_wishes_differ(made):
@@ -110,9 +120,55 @@ def test_every_form_is_one_that_the_site_understands(made):
         assert all(len(p.get(k, ())) <= 4 for k in data.ORDER if isinstance(p.get(k), list)) and len(r["wish"]) <= 300 and "{" not in r["wish"]
 
 
+def names_in(rows):
+    fields = ("singers", "composers", "films", "notSingers", "notFilms")
+    forms = [p for r in rows for p in (r["plan"], r.get("before") or {})]
+    return {n for p in forms for n in [*(x for k in fields for x in p.get(k, ())), *(p[k] for k in ("like", "title", "by") if k in p)]}
+
+
 def test_val_has_words_or_names_that_train_never_has(made):
-    train_names = {n for r in made[0]["train"] if r["part"] == "name" for n in r["plan"].get("singers", ())}
-    assert not any(data.hidden(n) for n in train_names if any(n == s["name"] for s in FACTS["singers"]))
+    known = {x["name"] for k in ("singers", "composers") for x in FACTS[k]}
+    assert not {n for n in names_in(made[0]["train"] + made[0]["ask"]) if n in known and data.dealt(n) < 2}
+    assert {n for n in names_in(made[0]["val"]) if n in known and data.hidden(n)}
+
+
+def test_the_wishes_that_judge_dpo_have_other_words_and_names(made):
+    parts, _ = made
+    fresh, rest = parts["fresh"], [r for p in ("train", "val", "ask") for r in parts[p]]
+    assert len(fresh) == 1000
+    assert not names_in(fresh) & names_in(rest)
+    assert not {data.asked(r) for r in fresh} & {data.asked(r) for r in rest}
+
+
+def words_of(book) -> set[str]:
+    """Every wording of a book. What nobody can say in another way (names of languages, "songs", "and") is taken from the other book by name."""
+
+    def flat(x):
+        if isinstance(x, str):
+            yield from x.split("|")
+        elif isinstance(x, dict):
+            for y in x.values():
+                yield from flat(y)
+        elif isinstance(x, (list, tuple)):
+            for y in x:
+                yield from flat(y)
+
+    skip = ("AND", "LANGUAGES", "NOUN", "SPEECHES", "WEIGHTS", "NICKNAMES", "HINGLISH", "PLACES")
+    found = {k: v for k, v in vars(book).items() if k.isupper() and k not in skip}
+    if "SCENES" in found:
+        found["SCENES"] = [list(x[1:]) for x in found["SCENES"]]
+    return {leak.fold(re.sub(r"\{\w+\}", "x", w)) for w in flat(found)} - {""}
+
+
+def test_the_two_books_share_no_wording():
+    both = words_of(say) & words_of(wording_fresh)
+    assert not {w for w in both if len(w.replace("x", "").split()) > 1}, both
+    assert len(both) < 30
+
+
+def test_no_wish_is_in_two_files(made):
+    keys = [(leak.fold(r["wish"]), json.dumps(r.get("before"), ensure_ascii=False)) for rows in made[0].values() for r in rows]
+    assert len(keys) == len(set(keys))
 
 
 def test_years_mean_what_they_say():
@@ -143,15 +199,24 @@ def test_hindi_names_must_sound_like_ours():
     assert in_hindi("Tum Hi Ho") == "तुम ही हो" and in_hindi("Tum Xyz") == ""
 
 
-def test_wikidata_is_asked_slowly_and_waits_as_told():
-    rests, answers = [], [{"wait": 30}, {"entities": {"Q1": {"labels": {"hi": {"value": "शोले"}}}}}]
-    assert hindi.fetch({"Q1": "Sholay"}, lambda ids: answers.pop(0), rests.append, lambda *_: None) == {"Sholay": ["शोले"]}
-    assert rests == [30, hindi.PAUSE] and hindi.PAUSE >= 6  # ten questions a minute
+def test_wikidata_is_asked_slowly_waits_as_told_and_loses_nothing():
+    rests, saved, have = [], [], {}
+    names = {f"Q{i}": "Sholay" for i in range(1, 52)}  # two questions of fifty
+    label_ = {"labels": {"hi": {"value": "शोले"}}}
+    answers = [{"wait": 30}, {"entities": {"Q1": label_}}, {"entities": {"Q51": label_}}]
+    assert hindi.fetch(names, have, lambda ids: answers.pop(0), rests.append, time.monotonic() + 1000, lambda: saved.append(len(have)), lambda *_: None)
+    assert have["Q1"] == ["शोले"] and saved == [50, 51] and 30 in rests and min(rests) >= hindi.PAUSE >= 6  # ten questions a minute
+    left: dict = {}
+    assert not hindi.fetch({"Q1": "Sholay"}, left, lambda ids: {"wait": 30}, rests.append, time.monotonic() + 10, lambda: None, lambda *_: None) and not left
 
 
 def test_titles_come_from_open_data(tmp_path):
     world = tmp_path / "songs.jsonl"
-    world.write_text(json.dumps({"title": 'Kesariya (From "Brahmastra")', "version": "", "mbids": ["m1"], "listeners": 5}) + "\n" + json.dumps({"title": "X Y (Remix)", "version": "remix", "mbids": ["m2"], "listeners": 9}))
+    world.write_text(
+        json.dumps({"title": 'Kesariya (From "Brahmastra")', "version": "", "mbids": ["m1"], "listeners": 5})
+        + "\n"
+        + json.dumps({"title": "X Y (Remix)", "version": "remix", "mbids": ["m2"], "listeners": 9})
+    )
     assert facts.titles(world) == {"m1": ("Kesariya", 5)}
 
 
@@ -177,12 +242,15 @@ def test_what_the_model_reads_is_the_same_everywhere():
 
 
 def test_the_purse_is_locked_until_the_owner_agrees(monkeypatch):
-    assert label.APPROVED["pupil"] == 0
+    assert label.APPROVED["pupil"] == 0.37 and start.worst() < 0.37  # agreed on 25 December 2026
+    assert label.APPROVED["pupil-dpo"] == 0
     with pytest.raises(Stop, match="locked"):
-        start.start("x/y", "r", api=SimpleNamespace())
-    monkeypatch.setitem(label.APPROVED, "pupil", 0.37)
-    assert start.worst() + teacher.MOST < 0.37
-    assert start.MINUTES < start.TIMEOUT
+        start.start("x/y", "r", after="r0", api=SimpleNamespace())
+    monkeypatch.setitem(label.APPROVED, "pupil-dpo", 0.50)
+    with pytest.raises(Stop, match="January"):
+        start.purse("pupil-dpo", "2026-12")
+    assert start.purse("pupil-dpo", "2027-01") and start.worst(kind="pupil-dpo") < 0.50
+    assert start.MINUTES < start.TIMEOUT and start.DPO_MINUTES < start.DPO_TIMEOUT
 
 
 class Hub:
@@ -219,12 +287,12 @@ def begin(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(Volume=lambda **k: k))
     money = Purse(tmp_path / "spent.jsonl", purpose="pupil")
 
-    def make(name):
+    def make(name, after=""):
         (tmp_path / name).mkdir()
         (tmp_path / name / "run.json").write_text("{}")
         return tmp_path / name
 
-    return money, lambda hub, name="r1": start.start("o/b", name, hub, money, tmp_path, make, lambda *_: 1), tmp_path
+    return money, lambda hub, name="r1": start.start("o/b", name, "", hub, money, tmp_path, make, lambda *_: 1), tmp_path
 
 
 def test_a_start_costs_at_most_the_time_limit(begin):
@@ -264,7 +332,7 @@ def test_a_refused_start_is_free_and_an_unsure_one_is_not(begin):
 
 
 def test_the_folder_of_a_run(tmp_path, monkeypatch):
-    out = data.write({"train": 100, "val": 20}, tmp_path / "out", tmp_path / "card.json")
+    out = data.write({"train": 100, "val": 20, "ask": 30, "fresh": 20}, tmp_path / "out", tmp_path / "card.json")
     monkeypatch.setattr(data, "CARD", tmp_path / "card.json")
     monkeypatch.setattr(data, "OUT", tmp_path / "out")
     folder = start.pack("one", tmp_path / "runs", prompt=lambda: "long")
@@ -275,16 +343,87 @@ def test_the_folder_of_a_run(tmp_path, monkeypatch):
         start.pack("one", tmp_path / "runs", prompt=lambda: "long")
 
 
-# ---- The teacher
+def test_the_folder_for_dpo_goes_on_from_the_normal_training(tmp_path, monkeypatch):
+    data.write({"train": 100, "val": 20, "ask": 30, "fresh": 20}, tmp_path / "out", tmp_path / "card.json")
+    monkeypatch.setattr(data, "CARD", tmp_path / "card.json")
+    monkeypatch.setattr(data, "OUT", tmp_path / "out")
+    first = tmp_path / "runs/one"
+    (first / "adapter").mkdir(parents=True)
+    for f in ("adapter_config.json", "adapter_model.safetensors"):
+        (first / "adapter" / f).write_text(f)
+    result = {"data": data.newest().name, "base": "b", "revision": "r", "files": {f"adapter/{f.name}": train.checksum(f) for f in (first / "adapter").iterdir()}}
+    (first / "result.json").write_text(json.dumps(result))
+    folder = start.pack("two", tmp_path / "runs", prompt=lambda: "long", after="one")
+    run = train.Run(folder)
+    assert run.plan["base"] == "b" and run.plan["from"]["run"] == "one" and not (folder / "train.jsonl").exists() and len(run.plan["settings"]) <= 2
+    (first / "result.json").write_text(json.dumps({**result, "data": "other"}))
+    with pytest.raises(SystemExit, match="not the one"):
+        start.pack("three", tmp_path / "runs", prompt=lambda: "long", after="one")
 
 
-def test_the_teacher_changes_words_and_no_facts():
-    row = {"id": "a", "part": "facts", "speech": "en", "wish": "songs by Kavita Seth from 1999", "plan": {"kind": "songs", "speech": "en", "singers": ["Kavita Seth"], "from": 1999, "to": 1999}}
-    said = json.dumps({"ways": ["1999 numbers sung by Kavita Seth", "Kavita Seth hits", "exam wish 1999 Kavita Seth"]})
-    got = teacher.accepted([row], [{"id": "a", "said": said}, {"id": "a", "said": "no"}], leak.Guard(["exam wish 1999 Kavita Seth"]))
-    assert [g["wish"] for g in got] == ["1999 numbers sung by Kavita Seth"] and got[0]["plan"] == row["plan"]
-    asked = teacher.questions([row] * 1000)
-    assert teacher.forecast(asked)["most_dollars"] <= teacher.MOST
+# ---- Pairs for DPO
+
+
+RIGHT = {"kind": "songs", "speech": "en", "singers": ["Kavita Seth", "A. B."], "to": 1990}
+
+
+@pytest.mark.parametrize(
+    ("said", "what"),
+    [
+        ('{"kind":"songs","speech":"en","singers":["a b","kavita seth"],"films":[],"to":1990}', ""),  # order, capitals, points and empty fields say nothing
+        ('{"kind":"songs"', "no form"),
+        ('{"kind":"other","speech":"en"}', "kind"),
+        ('{"kind":"songs","speech":"en","singers":["Kavita Seth","A B"]}', "years left out"),
+        ('{"kind":"songs","speech":"en","singers":["Kavita Seth"],"to":1990}', "names"),
+        ('{"kind":"songs","speech":"hi","singers":["Kavita Seth","A B"],"to":1990}', "speech"),
+    ],
+)
+def test_a_mistake_is_one_only_if_the_site_would_do_something_else(said, what):
+    assert pairs.mistake(RIGHT, pairs.form(said)) == what
+
+
+def test_pairs_have_the_right_form_first_and_at_most_two_a_wish():
+    row = {"id": "a", "speech": "en", "part": "facts", "wish": "x", "plan": RIGHT}
+    good, bad = json.dumps(RIGHT), [json.dumps({**RIGHT, "to": y}) for y in (1991, 1991, 1992, 1993)]
+    got, count = pairs.pairs([row], {"a": [good, *bad]}, 1, kind=1, speech=1)
+    assert len(got) == 2 and len({p["rejected"] for p in got}) == 2 and count["right"] == 1 and count["samples"] == 5
+    assert all(json.loads(p["chosen"]) == RIGHT and pairs.mistake(RIGHT, pairs.form(p["rejected"])) for p in got)
+
+
+def test_pairs_are_balanced():
+    found = [
+        {"mistake": m, "speech": s}
+        for m, n in (("names", 600), ("kind", 100), ("years", 100), ("moods", 100), ("words", 100))
+        for s in ("en", "hi", "hinglish", "en")
+        for _ in range(n // 4)
+    ]
+    kept = pairs.balanced(found, pairs.KIND, pairs.SPEECH)
+    for key, share in (("mistake", pairs.KIND), ("speech", pairs.SPEECH)):
+        assert max(sum(p[key] == x for p in kept) for x in {p[key] for p in kept}) <= share * len(kept) + 1
+    assert len(kept) > 300
+
+
+def test_the_gate_of_dpo(tmp_path, monkeypatch, made):
+    rows = made[0]["fresh"]
+    right = [json.dumps(r["plan"], ensure_ascii=False) for r in rows]
+    (tmp_path / "fresh.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    (tmp_path / "card.json").write_text(json.dumps({"files": {"fresh.jsonl": train.checksum(tmp_path / "fresh.jsonl")}}))
+    monkeypatch.setattr(data, "CARD", tmp_path / "card.json")
+
+    def said(who, wrong, broken=0, none=False):
+        body = ["nothing" if i < broken else '{"kind":"songs","speech":"en","from":1}' if i < wrong else None if none and i == 999 else x for i, x in enumerate(right)]
+        (tmp_path / f"{who}-fresh.jsonl").write_text("".join(json.dumps({"n": i, "said": x}) + "\n" for i, x in enumerate(body)))
+
+    said("sft", 300)
+    for wrong, broken, passed in ((200, 0, True), (298, 0, False), (300, 0, False), (350, 0, False), (200, 1, False)):
+        said("dpo", wrong, broken)
+        assert exam.fresh(tmp_path)["passed"] is passed, (wrong, broken)
+    said("dpo", 200, none=True)
+    with pytest.raises(SystemExit, match="no verdict"):
+        exam.fresh(tmp_path)
+    (tmp_path / "fresh.jsonl").write_text("{}\n")
+    with pytest.raises(SystemExit, match="fixed before"):
+        exam.fresh(tmp_path)
 
 
 # ---- The gate
@@ -293,8 +432,8 @@ def test_the_teacher_changes_words_and_no_facts():
 def sheet(right: list[bool]):
     from evals import score
 
-    wishes = [w for w in golden.half(golden.read(), "tuning")]
-    marks = [{name: None for name in score.MARKS} | {name: 0 for name in score.MUST_BE_0} | {"without_reason": 0, "ms": None, "units": None, "calls": None} for _ in wishes]
+    wishes = golden.half(golden.read(), "tuning")
+    marks = [dict.fromkeys(score.MARKS) | dict.fromkeys(score.MUST_BE_0, 0) | {"without_reason": 0, "ms": None, "units": None, "calls": None} for _ in wishes]
     for i, m in enumerate(marks):
         m["right"] = right[i % len(right)]
     return score.Sheet("x", wishes, marks)

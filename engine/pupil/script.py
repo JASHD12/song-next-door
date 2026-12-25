@@ -16,7 +16,7 @@ channa चन्ना|mereya मेरेया|ve वे|tenu तेनू|nu 
 aashiqui आशिक़ी|aashiq आशिक़|humsafar हमसफ़र|humdum हमदम|hamdard हमदर्द|rehna रहना|jeena जीना|marna मरना|marjaavaan मरजावाँ|chal चल|chalo चलो|chale चले|chaiyya छैयाँ|chhod छोड़|milan मिलन|mil मिल|mile मिले|milna मिलना|chahe चाहे
 lag लग|gale गले|baby बेबी|naam नाम|baat बात|baatein बातें|baaten बातें|awaaz आवाज़|geet गीत|gaana गाना|sur सुर|taal ताल|bulleya बुल्लेया|jogi जोगी|heer हीर|ranjha राँझा|patola पटोला|jhumka झुमका|nazar नज़र|chehra चेहरा|husn हुस्न
 adhoora अधूरा|adhura अधूरा|pehla पहला|pehli पहली|pehle पहले|aakhri आख़िरी|naya नया|nayi नई|purani पुरानी|purana पुराना|sach सच|jhooth झूठ|wada वादा|vaada वादा|kasam क़सम|intezaar इंतज़ार|intezar इंतज़ार|tanha तन्हा|tanhai तन्हाई|akela अकेला
-""" # fmt: skip
+"""  # fmt: skip
 WORDS = dict(pair.split(" ", 1) for line in _WORDS.strip().splitlines() for pair in line.split("|"))
 
 

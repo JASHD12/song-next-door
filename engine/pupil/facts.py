@@ -88,7 +88,7 @@ def build(graph: dict, numbers: dict, named: dict[str, tuple[str, int]], hindi: 
 
 def write(folder: Path, world: Path) -> None:
     if hashlib.sha256(world.read_bytes()).hexdigest() != WORLD:
-        raise SystemExit("This is not the file songs.jsonl of the lab's data \"world\" 71a5cfa0c2")
+        raise SystemExit('This is not the file songs.jsonl of the lab\'s data "world" 71a5cfa0c2')
     graph, numbers, labels = (json.loads(f.read_text(encoding="utf-8")) for f in (folder / "graph.json", folder / "graph-numbers.json", hindi.FILE))
     body = build(graph, numbers, titles(world), labels)
     head = {"source": "MusicBrainz, ListenBrainz (world 71a5cfa0c2) and Wikidata", "licence": "CC0", "graph": graph["data"]}

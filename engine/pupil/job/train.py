@@ -15,7 +15,7 @@
 # [tool.uv.sources]
 # torch = { index = "cu126" }
 # ///
-"""Trains the pupil on a rented card, and asks it and the untrained model the test's wishes. It runs alone: nothing of this repo is there.
+"""Trains the pupil on a rented card, and then asks it and the untrained model the test's wishes. It runs alone: nothing of this repo is there.
 
     uv run train.py --work /work/<run>
 
@@ -173,14 +173,17 @@ def answer_all(run: Run, who: str, model, tokenizer, system: str, most: int, kee
         began = time.monotonic()
         said = ask(model, tokenizer, system, rows, most, run.plan["ask_at_once"], run, keep)
         write(file, "".join(json.dumps({"n": r.get("n", r.get("id")), "said": s}, ensure_ascii=False) + "\n" for r, s in zip(rows, said, strict=True)))
-        run.say(f"{who} asked: {name}", unanswered=sum(s is None for s in said), took=round(time.monotonic() - began), **(score(rows, said) if name == "val" else {"wishes": len(rows)}))
+        run.say(
+            f"{who} asked: {name}", unanswered=sum(s is None for s in said), took=round(time.monotonic() - began), **(score(rows, said) if name == "val" else {"wishes": len(rows)})
+        )
 
 
 # ---- Learning
 
 
 def steps_that_fit(trainer, rows: list[dict], size: int, seconds: float, epochs: float, tries: int) -> tuple[int, float]:
-    """Measures a few batches with the trainer's own sum (it counts more than the loss, which takes time), and says how many fit into the time. The number is written down, so the training can be repeated.
+    """Measures a few batches with the trainer's own sum (it counts more than the loss, which takes time), and says how many fit.
+    The number is written down, so the training can be repeated.
     With a guess in its place the learning rate would not have come down when the time is over."""
     import torch
 
@@ -228,12 +231,15 @@ def train(run: Run, model, tokenizer) -> dict:
 
     settings = SFTConfig(
         output_dir=str(folder), max_steps=1, per_device_train_batch_size=p["batch"], per_device_eval_batch_size=p["batch"], learning_rate=p["learning_rate"],
-        lr_scheduler_type="cosine", warmup_steps=p["warmup_steps"], weight_decay=0.01, max_grad_norm=1.0, logging_steps=p["log_every"], eval_strategy="steps", eval_steps=p["save_every"],
+        lr_scheduler_type="cosine", warmup_steps=p["warmup_steps"], weight_decay=0.01, max_grad_norm=1.0, logging_steps=p["log_every"], eval_strategy="steps",
+        eval_steps=p["save_every"],
         save_strategy="steps", save_steps=p["save_every"], save_total_limit=2, seed=p["seed"], data_seed=p["seed"], fp16=cuda and not bf16, bf16=bf16, use_cpu=not cuda,
         gradient_checkpointing=False, max_length=p["most_tokens"], packing=False, report_to="none", dataloader_num_workers=0, disable_tqdm=True,
     )  # fmt: skip
     lora = LoraConfig(r=p["rank"], lora_alpha=2 * p["rank"], lora_dropout=0.05, target_modules="all-linear", task_type="CAUSAL_LM")
-    trainer = SFTTrainer(model=model, args=settings, train_dataset=Dataset.from_list(rows), eval_dataset=Dataset.from_list(checks), processing_class=tokenizer, peft_config=lora, callbacks=[Watch()])
+    trainer = SFTTrainer(
+        model=model, args=settings, train_dataset=Dataset.from_list(rows), eval_dataset=Dataset.from_list(checks), processing_class=tokenizer, peft_config=lora, callbacks=[Watch()]
+    )
 
     for weight in trainer.model.parameters():
         if weight.requires_grad:
@@ -244,6 +250,8 @@ def train(run: Run, model, tokenizer) -> dict:
     else:
         room = run.left() - p["seconds_for_the_test"]
         number, a_step = steps_that_fit(trainer, rows, p["batch"], room, p["epochs"], p["measure"])
+        if number * p["batch"] < p["least_epochs"] * len(rows):
+            raise SystemExit(f"only {number} steps fit into {room:.0f} seconds: too few to learn from, so the card is given back")
         steps = {"steps": number, "seconds_a_step": round(a_step, 3), "tokens_a_second": round(p["batch"] * statistics.mean(len(r["input_ids"]) for r in rows) / a_step)}
         write(chosen, json.dumps(steps))
     trainer.args.max_steps = steps["steps"]
@@ -285,10 +293,11 @@ def main() -> None:
         raise SystemExit("There is no card here: nothing is trained on the processor for money")  # a wrong driver must not cost the whole time
     kind = torch.float32 if not cuda else torch.bfloat16 if torch.cuda.is_bf16_supported(including_emulation=False) else torch.float16
     tokenizer = AutoTokenizer.from_pretrained(p["base"], revision=p["revision"], trust_remote_code=False)
-    model = AutoModelForCausalLM.from_pretrained(p["base"], revision=p["revision"], dtype=kind, trust_remote_code=False, use_safetensors=True, attn_implementation="sdpa").to("cuda" if cuda else "cpu")
+    model = AutoModelForCausalLM.from_pretrained(p["base"], revision=p["revision"], dtype=kind, trust_remote_code=False, use_safetensors=True, attn_implementation="sdpa").to(
+        "cuda" if cuda else "cpu"
+    )
     run.say("model loaded", card=torch.cuda.get_device_name() if cuda else "none", kind=str(kind))
 
-    answer_all(run, "base", model, tokenizer, p["base_system"], p["base_most"], p["seconds_for_the_test"])
     if (run.work / "learned.json").exists():
         learned = json.loads((run.work / "learned.json").read_text())
         model = peft.PeftModel.from_pretrained(model, str(run.work / "adapter"))
@@ -297,24 +306,33 @@ def main() -> None:
         # Read again from what was saved: the file is what will be used, not what is in memory
         del model
         gc.collect()
-        model = AutoModelForCausalLM.from_pretrained(p["base"], revision=p["revision"], dtype=kind, trust_remote_code=False, use_safetensors=True, attn_implementation="sdpa").to("cuda" if cuda else "cpu")
+        model = AutoModelForCausalLM.from_pretrained(p["base"], revision=p["revision"], dtype=kind, trust_remote_code=False, use_safetensors=True, attn_implementation="sdpa").to(
+            "cuda" if cuda else "cpu"
+        )
         model = peft.PeftModel.from_pretrained(model, str(run.work / "adapter"))
     run.say("learned", steps=learned["done"], of=learned["steps"])
     answer_all(run, "pupil", model, tokenizer, p["system"], p["most_written"], 20)
+    # The untrained model comes last, so that it can never take the time for learning. In a first practice it left one single step
+    with model.disable_adapter():
+        answer_all(run, "base", model, tokenizer, p["base_system"], p["base_most"], 20)
 
     val = run.examples("val.jsonl")
     said = [x["said"] for x in lines(run.work / "pupil-val.jsonl")]
     base_said = [x["said"] for x in lines(run.work / "base-val.jsonl")]
-    made = [run.work / "adapter" / f for f in ("adapter_config.json", "adapter_model.safetensors")] + [run.work / f"{w}-{n}.jsonl" for w in ("base", "pupil") for n in ("exam", "val")]
+    made = [run.work / "adapter" / f for f in ("adapter_config.json", "adapter_model.safetensors")] + [
+        run.work / f"{w}-{n}.jsonl" for w in ("base", "pupil") for n in ("exam", "val")
+    ]
     result = {
-        "run": p["run"], "base": p["base"], "revision": p["revision"], "data": p["data"], "seed": p["seed"], "settings": {k: p[k] for k in ("batch", "learning_rate", "rank", "epochs", "warmup_steps", "most_tokens")},
+        "run": p["run"], "base": p["base"], "revision": p["revision"], "data": p["data"], "seed": p["seed"],
+        "settings": {k: p[k] for k in ("batch", "learning_rate", "rank", "epochs", "warmup_steps", "most_tokens")},
         "learned": learned, "val": {"pupil": score(val, said), "base": score(val[: len(base_said)], base_said)}, "files": {str(f.relative_to(run.work)): checksum(f) for f in made},
         "seconds": run.times | {"all": round(time.monotonic() - BEGAN)}, "card": torch.cuda.get_device_name() if cuda else "none",
         "most_memory_gb": round(torch.cuda.max_memory_allocated() / 1e9, 1) if cuda else None,
         "versions": {"python": platform.python_version(), "torch": torch.__version__, "transformers": transformers.__version__, "trl": trl.__version__, "peft": peft.__version__},
     }  # fmt: skip
     write(run.work / "result.json", json.dumps(result, indent=1, ensure_ascii=False) + "\n")
-    run.say("done", exact=result["val"]["pupil"]["exact"])
+    missing = sum(x["said"] is None for w in ("base", "pupil") for n in ("exam", "val") for x in lines(run.work / f"{w}-{n}.jsonl"))
+    run.say("done", exact=result["val"]["pupil"]["exact"], unanswered=missing)
 
 
 if __name__ == "__main__":

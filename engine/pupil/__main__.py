@@ -11,7 +11,7 @@ from pathlib import Path
 from evals.facts import REPO
 from nextsong.label import Stop
 
-from . import data, exam, facts, hindi, start, teacher
+from . import data, exam, facts, hindi, start
 from .leak import Guard
 
 
@@ -23,14 +23,15 @@ def forecast() -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="python -m pupil", description=__doc__)
-    p.add_argument("command", choices=("hindi", "facts", "data", "leak", "forecast", "teacher", "pack", "start", "fetch", "stop", "test"))
+    p.add_argument("command", choices=("hindi", "facts", "data", "leak", "count", "forecast", "pack", "start", "fetch", "stop", "test", "fresh"))
     p.add_argument("run", nargs="?", default="")
     p.add_argument("--world", type=Path)
     p.add_argument("--bucket", default="")
     p.add_argument("--half", choices=("tuning", "check"), default="tuning")
     p.add_argument("--why", default="")
+    p.add_argument("--after", default="", help="the run of the normal training that DPO goes on from")
+    p.add_argument("--dpo", type=Path)
     p.add_argument("--rules", action="store_true")
-    p.add_argument("--run", dest="ask", action="store_true")
     a = p.parse_args()
     folder = REPO / "ask" / json.loads((REPO / "engine/pupil/facts.json").read_text(encoding="utf-8"))["graph"] if facts.FILE.exists() else next((REPO / "ask").iterdir())
     name = Path(a.run).name or time.strftime("%Y%m%d-%H%M", time.gmtime())
@@ -49,30 +50,26 @@ def main() -> None:
         print(f"{count} examples, too near to the exam: {dict(guard.dropped) or 'none'}")
         sys.exit(bool(guard.dropped))
     elif a.command == "forecast":
-        print(json.dumps(forecast(), indent=1))
-    elif a.command == "teacher":
-        rows = data.rows_in(data.newest() / "train.jsonl")
-        print(json.dumps(teacher.forecast(teacher.questions(rows))))
-        if a.ask:
-            print(teacher.run(rows, start.purse()))
-        else:
-            for q in teacher.questions(rows)[:3]:
-                print(q["asked"]["messages"][1]["content"])
+        print(json.dumps({"pupil": forecast(), "pupil-dpo": start.forecast_dpo()}, indent=1))
+    elif a.command == "count":
+        print(data.count(start.BASE, start.REVISION))
     elif a.command == "pack":
-        print(start.pack(name))
+        print(start.pack(name, after=a.after))
     elif a.command == "start":
         if not a.bucket:
             p.error("--bucket NAME/song-next-door-lab")
-        print(f"job {start.start(a.bucket, name)}, run {name}")
+        print(f"job {start.start(a.bucket, name, a.after)}, run {name}")
     elif a.command == "fetch":
         print(start.fetch(name))
     elif a.command == "stop":
         known = json.loads((start.RUNS / name / "job.json").read_text(encoding="utf-8"))
         start.hub().cancel_job(job_id=known["job"])
+    elif a.command == "fresh":
+        print(json.dumps(exam.fresh(Path(a.run)), indent=1))
     elif a.rules:
         sys.exit(not exam.rules_again())
     else:
-        exam.test(Path(a.run), a.half, a.why)
+        exam.test(Path(a.run), a.half, a.why, a.dpo)
 
 
 if __name__ == "__main__":

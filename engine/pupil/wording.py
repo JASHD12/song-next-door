@@ -4,6 +4,8 @@ visitors or from the exam. {x} is the place of a name. data.py puts the pieces t
 from __future__ import annotations
 
 SPEECHES = ("en", "hi", "hinglish")
+# One of these in a title or a name with a word: then it is Hinglish
+HINGLISH = ("ka", "ke", "sunao", "gaana", "gaane", "gane", "geet", "bajao", "wala", "mujhe", "laga", "chala")
 
 LANGUAGES = {
     "hi": ("Hindi|Bollywood|hindi film", "हिंदी|हिन्दी|बॉलीवुड", "hindi|bollywood"),
@@ -84,7 +86,11 @@ OPEN = (
     "|||||मुझे|कुछ|कोई|प्लीज़|अच्छे|मेरे लिए|यार,|आज|ज़रा|भाई,|कुछ अच्छे|बढ़िया",
     "|||||mujhe|kuch|koi|please|achhe|mere liye|yaar|aaj|zara|bhai|kuch acche|badhiya|arre",
 )
-CLOSE = ("||||||please|pls|thanks|for me|if you have any|, anything works", "|||सुनाओ|चाहिए|बजाओ|दिखाओ|लगाओ|सुनने हैं|बताओ|ढूंढो|चला दो|सुना दीजिए|मिलेंगे क्या", "|||sunao|chahiye|bajao|dikhao|lagao|sunne hai|batao|dhundo|chala do|suna do na|milenge kya|bajao yaar")
+CLOSE = (
+    "||||||please|pls|thanks|for me|if you have any|, anything works",
+    "|||सुनाओ|चाहिए|बजाओ|दिखाओ|लगाओ|सुनने हैं|बताओ|ढूंढो|चला दो|सुना दीजिए|मिलेंगे क्या",
+    "|||sunao|chahiye|bajao|dikhao|lagao|sunne hai|batao|dhundo|chala do|suna do na|milenge kya|bajao yaar",
+)
 
 SINGERS = (
     "by {x}|sung by {x}|from {x}|in {x}'s voice|{x} sang|where {x} sings|with {x} singing",
@@ -120,7 +126,11 @@ NOT_LANGUAGE = (
 )
 
 # {a}, {b}: years; what they mean stands in data.py
-DECADE = ("from the {d}s|{d}s|from the {d}'s|of the {d}s|{D}s|from the {D}s", "{d} के दशक के|{d} के दौर के|{D} के दशक के", "{d}s ke|{d} ke dashak ke|{D}s wale|{d}s wale|{d} ke zamane ke")
+DECADE = (
+    "from the {d}s|{d}s|from the {d}'s|of the {d}s|{D}s|from the {D}s",
+    "{d} के दशक के|{d} के दौर के|{D} के दशक के",
+    "{d}s ke|{d} ke dashak ke|{D}s wale|{d}s wale|{d} ke zamane ke",
+)
 DECADE_WORDS = {
     1950: ("fifties", "पचास के दशक के", "pachaas ke dashak ke"), 1960: ("sixties", "साठ के दशक के", "saath ke dashak ke"), 1970: ("seventies", "सत्तर के दशक के", "sattar ke dashak ke"),
     1980: ("eighties", "अस्सी के दशक के", "assi ke dashak ke"), 1990: ("nineties", "नब्बे के दशक के", "nabbe ke dashak ke"),
@@ -131,18 +141,34 @@ YEARS = {
     "after": ("after {a}|from after {a}|newer than {a}|released after {a}", "{a} के बाद के|{a} के बाद आए", "{a} ke baad ke|{a} ke baad aaye"),
     "since": ("since {a}|from {a} onwards|from {a} on|{a} or later", "{a} से अब तक के|{a} से आगे के", "{a} se ab tak ke|{a} se aage ke"),
     "until": ("up to {a}|until {a}|{a} or earlier|till {a}", "{a} तक के", "{a} tak ke"),
-    "between": ("between {a} and {b}|from {a} to {b}|{a}-{b}|released {a} to {b}", "{a} से {b} तक के|{a} और {b} के बीच के|{a}-{b} के", "{a} se {b} tak ke|{a} aur {b} ke beech ke|{a}-{b} ke"),
+    "between": (
+        "between {a} and {b}|from {a} to {b}|{a}-{b}|released {a} to {b}",
+        "{a} से {b} तक के|{a} और {b} के बीच के|{a}-{b} के",
+        "{a} se {b} tak ke|{a} aur {b} ke beech ke|{a}-{b} ke",
+    ),
     "early": ("from the early {d}s|early {d}s", "{d} के दशक की शुरुआत के", "early {d}s ke|{d}s ki shuruaat ke"),
     "late": ("from the late {d}s|late {d}s", "{d} के दशक के आख़िर के", "late {d}s ke|{d}s ke end ke"),
     "old": ("old|classic old|oldies,|golden era|vintage", "पुराने|पुराने ज़माने के|बीते दौर के", "purane|purane zamane ke|old|purani"),
     "new": ("new|latest|recent|brand new|newly released", "नए|ताज़ा|लेटेस्ट|हाल के", "naye|latest|taaza|new|haal ke"),
 }
 KNOWN = {
-    "less": ("lesser known|underrated|hidden gem|rarely heard|not so famous|obscure", "कम सुने गए|कम मशहूर|अनसुने|छुपे हुए", "kam sune|underrated|ansune|kam famous|jo kam log jaante hai wo"),
+    "less": (
+        "lesser known|underrated|hidden gem|rarely heard|not so famous|obscure",
+        "कम सुने गए|कम मशहूर|अनसुने|छुपे हुए",
+        "kam sune|underrated|ansune|kam famous|jo kam log jaante hai wo",
+    ),
     "well": ("popular|hit|famous|superhit|most loved|chartbuster", "हिट|मशहूर|सुपरहिट|लोकप्रिय|सबसे ज़्यादा सुने गए", "hit|superhit|famous|mashhoor|sabse popular"),
 }
-CLEAN = ("for kids|that are safe for children|with no bad words|nothing explicit|clean ones for my class|no swearing please", "बच्चों के लिए|जिनमें गाली न हो|साफ़ सुथरे|बच्चों के सामने बजाने लायक", "bachon ke liye|jisme gaali na ho|saaf suthre|bina gaali wale|family ke saamne chalne wale")
-ORIGINAL = ("no remixes|originals only|not the remix|no lofi versions|without covers|only the original versions|no slowed reverb stuff", "रीमिक्स नहीं|सिर्फ़ ओरिजिनल|बिना रीमिक्स के|लोफ़ी मत देना|कवर नहीं", "remix nahi|sirf original|bina remix ke|lofi mat dena|cover version nahi")
+CLEAN = (
+    "for kids|that are safe for children|with no bad words|nothing explicit|clean ones for my class|no swearing please",
+    "बच्चों के लिए|जिनमें गाली न हो|साफ़ सुथरे|बच्चों के सामने बजाने लायक",
+    "bachon ke liye|jisme gaali na ho|saaf suthre|bina gaali wale|family ke saamne chalne wale",
+)
+ORIGINAL = (
+    "no remixes|originals only|not the remix|no lofi versions|without covers|only the original versions|no slowed reverb stuff",
+    "रीमिक्स नहीं|सिर्फ़ ओरिजिनल|बिना रीमिक्स के|लोफ़ी मत देना|कवर नहीं",
+    "remix nahi|sirf original|bina remix ke|lofi mat dena|cover version nahi",
+)
 
 LIKE = (
     "songs like {x}|something similar to {x}|more like {x}|if I love {x}, what else|same vibe as {x}|I liked {x}, what next|tracks that feel like {x}|{x} type songs|anything close to {x}|songs for fans of {x}",
