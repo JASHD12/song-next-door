@@ -196,7 +196,7 @@ function NoSongsYet({ page, what }: { page: Page; what: What }) {
 export function Beginning({ page }: { page: Page }) {
   const view = useMemo(() => page.beginning(), []);
   return view && (
-    <Shelf id="examples" title="Or begin with one of these" kind="begin">
+    <Shelf id="examples" title="Or begin with one of these" kind="beginnings">
       {view.songs.map((song) => (
         <li key={song.id}><a class="thing" {...page.link(song.page)}><SongArt song={song} /><span><span class="name">{song.facts.title}</span> <span class="says">{song.facts.singers[0]}</span></span></a></li>
       ))}
