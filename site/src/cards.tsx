@@ -1,8 +1,9 @@
 // The next songs: one large card and four smaller ones, which all look alike, because the report compares how people like them.
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { NoSongs } from "./app.tsx";
 import { Cover, Listen } from "./apple-parts.tsx";
 import { FullSong, More } from "./full-song.tsx";
+import { FAILED, SLOW } from "./late.tsx";
 import type { Dealt, Page, Shown } from "./page.ts";
 import { sign } from "./sign.ts";
 import { ROOM, Row } from "./song.tsx";
@@ -10,6 +11,8 @@ import { answer, nextFacts } from "./words.ts";
 
 export function Cards({ page, here }: { page: Page; here: Shown }) {
   const { cards, songs, street } = page;
+  // Before anybody taps on a reason
+  useEffect(() => { page.bring().catch(() => { /* a tap asks again */ }); }, []);
   const loading = street === "loading" && songs !== "failed";
   /** Empty walls for the cards that will come, as high as they will be */
   const empty = loading ? [0, 1, 2, 3, 4].slice(cards.length) : [];
@@ -40,8 +43,16 @@ export function Cards({ page, here }: { page: Page; here: Shown }) {
   );
 }
 
+/** What the reason on a card means, after a tap on it. The first card has it from the build, until the songs are there */
+function About({ page, dealt: { about, card, knew }, here }: { page: Page; dealt: Dealt; here: number }) {
+  const [failed, fail] = useState(false);
+  useEffect(() => { page.bring().catch(() => fail(true)); }, []);
+  const { extra, lib } = page;
+  return <span class="about">{extra && lib ? extra.explained(lib, card, here, () => knew === true) : about ?? (failed ? FAILED : SLOW)}</span>;
+}
+
 function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt: Dealt; large: boolean }) {
-  const { song, reason, mark, about } = dealt;
+  const { song, reason, mark } = dealt;
   const [open, turn] = useState(false);
   const { facts } = song;
   const id = `song-${song.row}`;
@@ -59,7 +70,7 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
         {/* It stands on the line that leads to this card. Its room is that of the reason. The answer to a Like or Skip grows up from there, so nothing moves. A tap explains it */}
         <p class={open ? "reason open" : "reason"} role="status" data-why={reason}>
           <button type="button" aria-expanded={open} aria-describedby={id} onClick={() => turn(!open)}><span>{mark ? answer(mark, facts) : reason}</span></button>
-          {open && <span class="about">{about}</span>}
+          {open && <About page={page} dealt={dealt} here={here.row} />}
         </p>
       </div>
       <div class="hear">

@@ -55,11 +55,16 @@ export const look = (hidden: boolean) => {
 };
 export const soon = () => vi.advanceTimersByTimeAsync(0);
 
+let Player: typeof import("../src/video.ts").Video;
+/** The dock gives the player its room. */
+export const show = (l: Listening) => l.show({ append: () => {}, replaceChildren: () => {} } as unknown as HTMLElement, Player);
+
 /** The dock is open, and song 1 plays. keep: our picks go on after it. */
 export async function open(keep = true) {
   vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ agreed: 1, keep, small: false }), setItem: () => {} });
   vi.resetModules(); // video.ts remembers that it has YouTube's script
-  const [{ Listening }, { Own }] = await Promise.all([import("../src/listening.ts"), import("../src/mine.ts")]);
+  const [{ Listening }, { Own }, video] = await Promise.all([import("../src/listening.ts"), import("../src/mine.ts"), import("../src/video.ts")]);
+  Player = video.Video;
   const l = new Listening({ tell: () => {}, after: (...asked) => yt.after(...asked), heard: (row) => yt.heard.push(row), passed: () => {} }, new Own(() => {}));
   l.know(Array.from({ length: 100 }, (_, row) => `v${row}`));
   start(l, 1);
@@ -70,7 +75,7 @@ type Listening = Awaited<ReturnType<typeof open>>;
 /** The visitor opens the dock with this song. */
 export function start(l: Listening, row: number): void {
   l.play(row);
-  l.show({ append: () => {}, replaceChildren: () => {} } as unknown as HTMLElement);
+  show(l);
 }
 /** The visitor closes the dock. */
 export function shut(l: Listening): void {

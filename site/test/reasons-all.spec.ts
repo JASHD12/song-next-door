@@ -6,7 +6,8 @@ import { openLibrary } from "../src/library.ts";
 import { choose, deal, NOTHING, skip } from "../src/memory.ts";
 import { FANS, FILM, GUESS, type Next, PLAYED, POPULAR, SINGER, WORLD } from "../src/rank.ts";
 import type { NextFile, SongFile } from "../src/types.ts";
-import { cardReason, explained } from "../src/why.ts";
+import { explained } from "../src/explain.ts";
+import { cardReason } from "../src/why.ts";
 import { factsOf, nextFacts } from "../src/words.ts";
 
 const data = path.join(import.meta.dirname, "../public/data");

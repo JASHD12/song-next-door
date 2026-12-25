@@ -6,7 +6,6 @@ import { findList, languageList, LONGEST, myPage } from "./address.ts";
 import { Art, langOf, letterOf } from "./art.tsx";
 import { findNames, inOrder, learnNames, nameFacts, nameList, typedPart } from "./find-names.ts";
 import { fold } from "./fold.ts";
-import { kindOf } from "./kind.ts";
 import { rowsOf } from "./mine.ts";
 import type { Page } from "./page.ts";
 import { Row } from "./song.tsx";
@@ -59,6 +58,9 @@ export function Search({ page }: { page: Page }) {
       setOpen(true);
     }
   }, []);
+
+  // "Sad songs": kind.ts comes when the box is opened. Without it the search only finds names
+  useEffect(() => { if (open) page.bring().catch(() => { /* the next time again */ }); }, [open]);
 
   // The list closes when the visitor turns to something else. Not when the phone's keyboard is put away: then they want to see the list.
   useEffect(() => {
@@ -114,8 +116,8 @@ export function Search({ page }: { page: Page }) {
     if (!lib || !named || !text.trim()) return null;
     const typed = fold(text);
     const exact = first.rows.some((row) => lib.shop.base(row) === typed) || first.names.some(({ name }) => fold(name) === typed);
-    return kindOf(text, buttonLanguages(lib), lib.places.singers, first.rows.length + first.names.length > 0, exact);
-  }, [first]);
+    return page.extra?.kindOf(text, buttonLanguages(lib), lib.places.singers, first.rows.length + first.names.length > 0, exact) ?? null;
+  }, [first, page.extra]);
   // Until the songs are there: that they are coming, as soon as somebody types
   const nothing = !lib ? (page.songs === "loading" && text.trim() ? "Loading songs…" : "") : songs + names || kind || !named ? "" : nothingFound(text, fold(text));
   const there = open && (songs + names > 0 || kind !== null || nothing !== "");
