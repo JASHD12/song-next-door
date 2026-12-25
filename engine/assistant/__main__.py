@@ -146,7 +146,7 @@ def texts() -> None:
     long = sorted(len(t) for t in _load(ASK / "texts.json")["texts"])
     print(f"{len(docs):,} texts, half of them up to {long[len(long) // 2]} letters, the longest {long[-1]}; {len(some)} wishes")
     for c in some[:: len(some) // 24]:
-        print(f"  {c.kind:6s} {c.typed}   [{len(c.right) or len(c.seeds)}]")
+        print(f"  {c.kind:6s} {c.typed}   [{len(c.right)}]")
 
 
 def _vectors(which: str, some: list[str], wishes: bool, make: bool = False):
@@ -186,7 +186,7 @@ def _bench(with_moods: bool = True):
     from .wish import Reader
 
     shop, places, kept, docs = _docs(with_moods)
-    return Bench(shop, docs, kept, Reader(label.tags()), _wishes(shop, places, kept))
+    return Bench(shop, docs, kept, Reader(label.tags(), places.singers, places.films), _wishes(shop, places, kept))
 
 
 def choose() -> None:

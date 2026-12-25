@@ -7,6 +7,7 @@ Words are compared in the folded form of nextsong/search.py, so "udaas", "udas" 
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from nextsong.label import Tag
@@ -30,6 +31,9 @@ _EMPTY = """
 EMPTY = {fold(w) for w in _EMPTY.split()}
 
 
+_WORD = re.compile(r"[^\s,.!?;:()\"]+")
+
+
 @dataclass(frozen=True)
 class Wish:
     language: str = ""
@@ -37,20 +41,31 @@ class Wish:
     until: int = 0
     moods: tuple[str, ...] = ()
     no_remix: bool = False
-    rest: tuple[str, ...] = ()  # words that are none of this, as typed: perhaps a title or a name
+    singers: frozenset[int] = frozenset()  # places in the lists of songs.json. Several people or films can share a name
+    films: frozenset[int] = frozenset()
+    rest: tuple[str, ...] = ()  # words that are none of this, as typed: perhaps a title
 
     @property
     def empty(self) -> bool:
-        return not (self.language or self.until or self.moods)
+        return not (self.language or self.until or self.moods or self.singers or self.films)
 
 
 class Reader:
-    def __init__(self, tags: list[Tag]) -> None:
+    def __init__(self, tags: list[Tag], singers: Sequence[str] = (), films: Sequence[str] = ()) -> None:
         self.mood: dict[tuple[str, ...], str] = {}
         for t in tags:
             for phrase in (t.name, *t.english, *t.hinglish, *t.hindi):
                 self.mood.setdefault(tuple(fold(w) for w in phrase.split()), t.name)
         self.longest = max(map(len, self.mood))
+        # "3", "Party" and "Love Songs" are films or albums too, but in a wish they are mostly just words
+        taken = EMPTY | _LANGUAGE.keys() | {w for words in self.mood for w in words}
+        self.names: dict[tuple[str, ...], tuple[set[int], set[int]]] = {}
+        for which, names in enumerate((singers, films)):
+            for i, name in enumerate(names):
+                words = tuple(f for w in _WORD.findall(name.lower()) if (f := fold(w)))
+                if sum(map(len, words)) >= 4 and not all(w in taken for w in words):
+                    self.names.setdefault(words, (set(), set()))[which].add(i)
+        self.most = max(map(len, self.names), default=0)
 
     def read(self, wish: str) -> Wish:
         low = wish.lower()
@@ -58,12 +73,22 @@ class Reader:
         if no_remix:
             low = re.sub(r"\b(no|without|not a|bina) remix\w*|बिना रीमिक्स", " ", low)
         language, since, until, moods, rest = "", 0, 0, [], []
-        words = re.findall(r"[^\s,.!?;:()\"]+", low)
+        people: set[int] = set()
+        films: set[int] = set()
+        words = _WORD.findall(low)
+        folded = tuple(map(fold, words))
         at = 0
         while at < len(words):
             word, plain = words[at], fold(words[at])
             decade = re.fullmatch(r"(?:(19|20))?([0-9])0(?:'?s)?", word)
             step = 1
+            name = next((n for n in range(self.most, 0, -1) if folded[at : at + n] in self.names), 0)
+            if name:
+                people |= self.names[folded[at : at + name]][0]
+                films |= self.names[folded[at : at + name]][1]
+                rest += words[at : at + name]
+                at += name
+                continue
             size = next((n for n in range(self.longest, 0, -1) if tuple(map(fold, words[at : at + n])) in self.mood), 0)
             if plain in _LANGUAGE:
                 language = language or _LANGUAGE[plain]
@@ -79,10 +104,10 @@ class Reader:
                 until = until or OLD_UNTIL
             elif size:
                 step = size
-                name = self.mood[tuple(map(fold, words[at : at + size]))]
-                if name not in moods:
-                    moods.append(name)
+                mood = self.mood[tuple(map(fold, words[at : at + size]))]
+                if mood not in moods:
+                    moods.append(mood)
             elif plain not in EMPTY:
                 rest.append(word)
             at += step
-        return Wish(language, since, until, tuple(moods), no_remix, tuple(rest))
+        return Wish(language, since, until, tuple(moods), no_remix, frozenset(people), frozenset(films), tuple(rest))

@@ -56,6 +56,13 @@ def test_wishes(typed, wish):
     assert READ(typed) == wish
 
 
+def test_names_are_found_whole():
+    read = Reader(TAGS, ["Arijit Singh", "Jogi", "Singh"], ["Arijit", "Rockstar", "3", "Rockstar", "Sad Songs"]).read
+    wish = read("sad arijeet singh songs from Rockstar 3")
+    assert wish == Wish(moods=("sad",), singers=frozenset([0]), films=frozenset([1, 3]), rest=("arijeet", "singh", "rockstar", "3"))
+    assert read("3 songs").empty and read("sad songs") == Wish(moods=("sad",))
+
+
 # ---- Word search
 
 DOCS = [
@@ -188,7 +195,7 @@ def bench():
     some = c_.cases(shop, places, sad, TAGS)
     names = {"hi": "Hindi", "pa": "Punjabi", "ta": "Tamil"}
     docs = [texts.Doc(i, s.title, places.films[s.film], (places.singers[s.singers[0]],), (), names[s.language], s.year, tuple(sad.get(i, ()))) for i, s in enumerate(shop.songs)]
-    return cmp.Bench(shop, docs, sad, Reader(TAGS), some)
+    return cmp.Bench(shop, docs, sad, Reader(TAGS, places.singers, places.films), some)
 
 
 def test_the_wishes_are_the_same_each_time_and_the_halves_share_nothing():
@@ -219,8 +226,9 @@ def test_marks_and_the_searches():
     facts = b.at("check", "facts")[0]
     assert b.mark(facts, sorted(b.cases[facts].right)) == 1
     mood = b.at("check", "mood")
-    near = lambda i: sorted(set().union(*(b.near[s] for s in b.cases[i].seeds if s in b.near)))  # noqa: E731
-    assert b.mark(mood[0], near(mood[0])[:10]) > 0 and b.mark(mood[0], []) == 0
+    ok = sorted(b.cases[mood[0]].right)
+    assert b.mark(mood[0], [r for r in ok if r % 3 == 0][:10]) == 1 and b.mark(mood[0], [r for r in ok if r % 3][:10]) == 0
+    assert b.mark(mood[0], [r for r in range(400) if r not in ok][:10]) == 0 and b.mark(mood[0], []) == 0
     # with songs that really hang together, moods must beat the best known songs of the language
     plain = b.marks(lambda i: b.filters(i, moods=False), mood).mean()
     assert b.marks(b.by_words, mood).mean() > plain and b.marks(b.filters, mood).mean() > plain

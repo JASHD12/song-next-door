@@ -27,6 +27,7 @@ class Weights:
     names: float = 2.0
     facts: float = 1.0  # language and decade
     moods: float = 1.0
+    known: float = 0.5  # words that the reader took for a language, a year or a mood. They can still stand in a title
     frame: float = 0.4  # the frame of consonants, against the word itself
     k: float = 1.2
     b: float = 0.5
@@ -44,7 +45,7 @@ def _frame(term: str) -> str:
 class Words:
     def __init__(self, docs: list[Doc], w: Weights | None = None) -> None:
         w = w or Weights()
-        self.size = len(docs)
+        self.w, self.size = w, len(docs)
         found: dict[str, dict[int, float]] = defaultdict(dict)
         length = np.zeros(len(docs))
         for i, d in enumerate(docs):
@@ -54,11 +55,11 @@ class Words:
                     count[t] += weight
                     if f := _frame(t):
                         count[f] += weight * w.frame
+            length[i] = sum(count.values())  # only of words. What is marked "#" is there or not, whatever else is written
             count[f"#{d.language}"] += w.facts * bool(d.language)
             count[f"#{d.year // 10 * 10}"] += w.facts * bool(d.year)
             for m in d.moods:
                 count[f"#{m}"] += w.moods
-            length[i] = sum(count.values())
             for t, n in count.items():
                 if n > 0:
                     found[t][i] = n
@@ -67,19 +68,21 @@ class Words:
         for t, some in found.items():
             at, n = np.fromiter(some, np.int64), np.fromiter(some.values(), float)
             rare = math.log(1 + (self.size - len(at) + 0.5) / (len(at) + 0.5))
-            self.lists[t] = at, rare * n * (w.k + 1) / (n + w.k * norm[at])
+            self.lists[t] = at, rare * n * (w.k + 1) / (n + w.k * (1 if t[0] == "#" else norm[at]))
 
     def scores(self, typed: str, wish: Wish, language: str = "") -> np.ndarray:
         """typed: the wish as written. wish: what wish.py read out of it. language: the English name of wish.language."""
         asked = [t for t in terms(typed) if t not in EMPTY]
+        rest = {t for w in wish.rest for t in terms(w)}
         some = [*asked, *(f for t in asked if (f := _frame(t))), *(f"#{m}" for m in wish.moods)]
+        light = {x for t in asked if t not in rest for x in (t, _frame(t))} if not wish.empty else set()
         some += [f"#{language}"] if language else []
         some += [f"#{y}" for y in range(wish.since // 10 * 10, wish.until + 1, 10)] if wish.since else []
         out = np.zeros(self.size)
         for t in dict.fromkeys(some):
             if t in self.lists:
                 at, points = self.lists[t]
-                out[at] += points
+                out[at] += points * (self.w.known if t in light else 1)
         return out
 
 

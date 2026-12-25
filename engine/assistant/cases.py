@@ -3,8 +3,9 @@
 Three kinds, each in English, Hinglish and Hindi letters (names and titles stay in Latin letters):
   title   one song that somebody has in mind, half of the time with a slip of the finger. Right: that song.
   facts   "Tamil songs by X from the 2010s". Right: what the website's own facts say, so a filter must win here by construction.
-  mood    "sad Punjabi songs". Nobody judged these. Instead: how many of the ten songs found do people really play near other
-          songs with that mood, language and decade? Songs of the same film or with a shared singer do not count.
+  mood    "sad Punjabi songs". Nobody judged these. Instead: of the songs that people really play around the ten found ones,
+          how many carry the mood? The mood of a found song itself never counts, nor do songs of its film or its singers.
+          A found song in another language or decade counts as zero.
 
 Half of the wishes are for choosing settings, the other half for the numbers that are published. A song, or a mood in one
 language, is in one half only.
@@ -19,7 +20,7 @@ import random
 import re
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from nextsong.examples import spoiled
 from nextsong.incoming import Places
@@ -60,7 +61,7 @@ class Case:
     half: str
     typed: str
     right: frozenset[int] = frozenset()
-    seeds: tuple[int, ...] = field(default=())  # for a mood: the songs whose neighbours judge it
+    mood: str = ""
 
 
 def _language(code: str, way: str) -> str:
@@ -151,8 +152,12 @@ def _moods(shop: Shop, moods: dict[int, list[str]], tags: list[Tag], rng: random
         count[half] += 1
         facts = {"mood": rng.choice(words[mood][way]), "language": _language(code, way), "tens": tens, "short": tens % 100 if tens < 2000 else tens}
         fits = [t for t in MOOD[way] if ("{tens}" in t or "{short}" in t) == bool(tens)]
-        out.append(Case("mood", way, half, rng.choice(fits).format(**facts), seeds=tuple(boxes[mood, code, tens])))
+        out.append(Case("mood", way, half, rng.choice(fits).format(**facts), _in_box(shop, code, tens), mood))
     return out
+
+
+def _in_box(shop: Shop, code: str, tens: int) -> frozenset[int]:
+    return frozenset(r for r in range(shop.shipped) if shop.songs[r].language == code and (not tens or shop.songs[r].year // 10 * 10 == tens))
 
 
 def cases(shop: Shop, places: Places, moods: dict[int, list[str]], tags: list[Tag]) -> list[Case]:

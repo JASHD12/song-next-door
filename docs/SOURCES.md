@@ -139,6 +139,25 @@ Read on 24 December 2026, without an account.
 
 The costs come from our real questions, counted with each model's own tokenizer, ten songs in a call, three tags for every song, no answer asked for twice. The higher number also counts the description of the answer's form, because we do not know if the provider charges it. Neither licence sets a condition for what a model writes, so we may keep the tags and show them. That is our reading, not a lawyer's.
 
+## Models for "Ask for a song"
+
+Read on 25 December 2026. All run offline on our processor to make the files; Cloudflare serves models of the same name for the wish of a visitor.
+
+| Model, version (commit) | Licence at Hugging Face | At Cloudflare |
+|---|---|---|
+| [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B), 97b0c61 | Apache 2.0, not gated | [`@cf/qwen/qwen3-embedding-0.6b`](https://developers.cloudflare.com/workers-ai/models/qwen3-embedding-0.6b/), $0.0118 per million tokens. The page names no setting for the size |
+| [embeddinggemma-2](https://huggingface.co/google/embeddinggemma-2), f9972ac | Apache 2.0, not gated. (The older embeddinggemma-300m is gated) | [`@cf/google/embeddinggemma-2`](https://developers.cloudflare.com/workers-ai/models/embeddinggemma-2/), $0.0017 per million tokens, 128, 256, 512 or 768 numbers |
+| [bge-reranker-base](https://huggingface.co/BAAI/bge-reranker-base), 2cfc18c | MIT | [`@cf/baai/bge-reranker-base`](https://developers.cloudflare.com/workers-ai/models/bge-reranker-base/), $0.00311 per million tokens |
+
+| Fact | Source |
+|---|---|
+| `wrangler deploy` makes KV, R2, D1 and some others by itself, also from GitHub. Vectorize is not on that list | [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/) |
+| The token that Workers Builds makes has no right for Vectorize | [Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) |
+| An index is made with Wrangler, the `cf` tool or the REST API. The pages do not name the dashboard. Its size can't be changed later | [Create indexes](https://developers.cloudflare.com/vectorize/best-practices/create-indexes/) |
+| Vectorize, free: 5 million numbers stored, 30 million asked for in a month; (songs + questions) x numbers count | [Pricing](https://developers.cloudflare.com/vectorize/platform/pricing/) |
+| Up to 1,000 vectors in one call from a Worker | [Limits](https://developers.cloudflare.com/vectorize/platform/limits/) |
+| Workers, free: 10 ms of processor time for a request, 128 MB, 50 calls to others and 1,000 to Cloudflare's own services; one file of the site 25 MiB at most | [Limits](https://developers.cloudflare.com/workers/platform/limits/) |
+
 ## Others who do something similar
 
 [Gaana](https://apps.apple.com/us/app/id585270521) recommends songs inside its own app. [Spotalike](https://spotalike.com/en) makes lists of similar songs in general. [reZonance](https://github.com/rezonance-india/rezonance) is a hobby project. In three web searches we found no public website made for Indian songs. That is not proof that there is none.

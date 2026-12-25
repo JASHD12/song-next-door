@@ -18,6 +18,7 @@ from nextsong.rank import Shop
 
 from . import vectors
 from .cases import Case
+from .moods import Neighbours
 from .texts import FOREIGN, Doc
 from .wish import Reader, Wish
 from .words import Weights, Words, best, joined
@@ -55,13 +56,11 @@ class Bench:
         self.wishes = [reader.read(c.typed) for c in some]
         self.fits = [fits(shop, w) for w in self.wishes]
         self.weigh(weights or Weights())
-        self.near: dict[int, frozenset[int]] = {}
-        for row in {r for c in some for r in c.seeds}:
-            a = shop.songs[row]
-            near = [r for r, _, why in shop.next.get(row, ()) if why == rank.PLAYED][:DEEP]
-            ok = [r for r in near if not (a.film >= 0 and shop.songs[r].film == a.film) and not {*a.singers} & {*shop.songs[r].singers}]
-            if ok:
-                self.near[row] = frozenset(ok)
+        self.near = Neighbours(shop, set(range(shop.shipped))).near
+        self.with_mood: dict[str, set[int]] = defaultdict(set)
+        for row, some_ in moods.items():
+            for m in some_:
+                self.with_mood[m].add(row)
 
     def weigh(self, weights: Weights) -> None:
         words = Words(self.docs, weights)
@@ -77,6 +76,11 @@ class Bench:
         if w.empty:
             return []
         rows = np.flatnonzero(self.fits[i])
+        songs = self.shop.songs
+        if w.singers or w.films:
+            by, of = ([r for r in rows if w.singers & {*songs[r].singers}], [r for r in rows if songs[r].film in w.films])
+            both = [r for r in by if r in set(of)]
+            rows = both or sorted({*by, *of})  # one name can be a singer and a film
         return [int(r) for r in rows if not moods or all(m in self.moods.get(int(r), ()) for m in w.moods)][:FIRST]
 
     def by_words(self, i: int, strict: bool = False) -> list[int]:
@@ -102,8 +106,13 @@ class Bench:
         ten = found[:SHOWN]
         if c.kind == "facts":
             return len(c.right & set(ten)) / min(SHOWN, len(c.right))
-        seeds = [s for s in c.seeds if s in self.near]
-        return float(np.mean([len(self.near[s] & set(ten)) / SHOWN for s in seeds])) if seeds else 0.0
+        # A song that nobody plays near others can't be judged. It is left out if it has the right language and decade
+        some = [self.around(r, c.mood) if r in c.right else 0.0 for r in ten if r not in c.right or r in self.near]
+        return float(np.mean(some)) if some else 0.0
+
+    def around(self, row: int, mood: str) -> float:
+        """Share of the songs played around this one that carry the mood."""
+        return sum(r in self.with_mood[mood] for r in self.near[row]) / len(self.near[row])
 
     def marks(self, search: Callable[[int], list[int]], at: list[int]) -> np.ndarray:
         return np.array([self.mark(i, search(i)) for i in at])
@@ -116,18 +125,14 @@ KINDS = ("title", "facts", "mood")
 
 
 def total(bench: Bench, search: Callable[[int], list[int]], half: str = "tune") -> float:
-    """One number for choosing: each kind counts the same, a mood against the filters without moods, which are its zero mark."""
-    out = 0.0
-    for kind in KINDS:
-        at = bench.at(half, kind)
-        mean = bench.marks(search, at).mean()
-        if kind == "mood":
-            mean /= max(bench.marks(lambda i: bench.filters(i, moods=False), at).mean(), 1e-9) * 4  # four times as good counts as 1
-        out += float(mean) / len(KINDS)
-    return out
+    """One number for choosing: each kind counts the same."""
+    return float(np.mean([bench.marks(search, bench.at(half, k)).mean() for k in KINDS]))
 
 
-WEIGHTS = [Weights(title=t, names=n, moods=m, frame=f, b=b) for t, n, m, f, b in itertools.product((2.0, 4.0), (1.0, 2.0), (1.0, 3.0), (0.2, 0.5), (0.3, 0.7))]
+WEIGHTS = [
+    Weights(title=t, names=n, moods=m, facts=a, known=x, frame=f)
+    for t, n, m, a, x, f in itertools.product((2.0, 4.0), (1.0, 2.0), (1.0, 3.0), (1.0, 3.0), (0.0, 0.3, 1.0), (0.2, 0.5))
+]
 SETTINGS = [Settings(k, meaning, filters, strict) for k, meaning, filters, strict in itertools.product((10, 60), (0.5, 1.0), (0.0, 0.5, 1.0, 2.0), (True, False))]
 
 

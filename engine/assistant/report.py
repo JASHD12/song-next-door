@@ -75,7 +75,7 @@ def search(s: dict) -> str:
         f"Written by `python -m assistant compare`. The wishes were made from data by fixed templates in English, Hinglish and Hindi letters ({TITLES}, {FACTS} and {MOODS} "
         f"of each kind at most to choose settings, as many others for these numbers: {size['title']}, {size['facts']} and {size['mood']}). 95% ranges in brackets.",
         "",
-        "| Search | One song in mind: among five | Singer, film, language, decade: right among ten | Mood: played near such songs, among ten |",
+        "| Search | One song in mind: among five | Singer, film, language, decade: right among ten | Mood: among the songs played around the ten |",
         "|---|---|---|---|",
     ]
     out += [f"| {name} | {_mean(r['title']['mean'])} | {_mean(r['facts']['mean'])} | {_mean(r['mood']['mean'])} |" for name, r in table.items()]
@@ -92,9 +92,11 @@ def search(s: dict) -> str:
         "",
         "**How to read this.**",
         "- *One song:* half of the wishes have a slip of the finger. Everything is about finding a name again.",
-        "- *Facts:* right is what the website's own filter says. So the filters win here by construction. The column shows how much words and meaning lose without them.",
-        "- *Mood:* nobody judged the songs. The number is the share of the ten that people play near songs with this mood, language and decade. "
-        "It is small by nature: a song has 30 such neighbours among 14,634. "
+        "- *Facts:* right is what the website's own facts say, and the filters use the same facts. So they win here by construction. "
+        "The column shows how much words and meaning lose without them.",
+        "- *Mood:* nobody judged the songs. Of the songs that people play around the ten found ones, this share carries the mood. "
+        "The mood of the found songs themselves does not count, nor do songs of the same film or singers, "
+        "and a song in another language or decade counts as zero. "
         "Only the comparison between the rows means something, and the first row is the zero mark.",
         "- **Not shown:** how people really write, if a mood is right, if anybody likes the songs. "
         "The templates and the reading of wishes by rules come from the same hand, which flatters the filters. "
