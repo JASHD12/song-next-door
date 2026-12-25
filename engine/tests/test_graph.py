@@ -20,7 +20,7 @@ FACTS = [
 
 
 def rec(title, credit, date="", groups=()):
-    return {"title": title, "credit": [[mb, n, n] for mb, n in credit], "date": date, "groups": dict(groups)}
+    return {"id": title, "title": title, "credit": [[mb, n, n] for mb, n in credit], "date": date, "groups": dict(groups)}
 
 
 def album(title, credit, date, kinds=("Soundtrack",)):
@@ -38,7 +38,6 @@ BOX = {
         "r6": rec("Something else", [("x", "Nobody")], "1990"),
         "gone": None,
     },
-    "moved": {"gone": None},
     "more_films": {},
     "named": {},
     "works": {"r0": [{"id": "w0", "title": "Rain", "languages": ["hin"], "people": [["composer", "v", "Ravi Rao"], ["lyricist", "s", "Sen"]]}], "r2": []},
@@ -58,6 +57,11 @@ BOX = {
         "language": [{"film": "Q12", "x": "Q5885"}],
     },
 }  # fmt: skip
+
+
+for number, r in BOX["recordings"].items():
+    if r:
+        r["id"] = number
 
 
 @pytest.fixture(scope="module")
@@ -227,12 +231,6 @@ def test_a_stopped_run_goes_on(tmp_path):
     kept = fetch.Kept(file)
     kept.fill(["a", "b", "c"], 2, lambda some: asked.extend(some) or {"b": 2}, log=lambda *a, **k: None)
     assert asked == ["b", "c"] and fetch.Kept(file).got == {"a": 1, "b": 2, "c": None}
-
-
-def test_only_core_data_is_kept():
-    release = {"status": "Bootleg", "release-group": {"id": "g"}}
-    r = {"title": "T", "tags": [{"name": "sad"}], "rating": 5, "artist-credit": [{"artist": {"id": "a", "name": "A"}}], "releases": [release]}
-    assert fetch.recording(r) == {"title": "T", "credit": [["a", "A", "A"]], "date": "", "groups": {}}
 
 
 # ---- The same answers as the website's module

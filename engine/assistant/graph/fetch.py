@@ -1,8 +1,7 @@
-"""Asks MusicBrainz and Wikidata, politely, and keeps every answer in a folder outside git, so that a stopped run goes on.
+"""Asks Wikidata (CC0), politely, and keeps every answer in a folder outside git, so that a stopped run goes on.
 
-MusicBrainz allows one question a second. Its search takes many numbers at once, so 18,000 recordings need about 750
-questions. Only core data (CC0) is kept: names, numbers, credits, dates, roles. Tags and ratings, which are not CC0, are
-thrown away before anything is written. Wikidata (CC0) gets one question at a time.
+One question at a time, some seconds apart, many numbers in one question. MusicBrainz comes from its weekly file, see dump.py;
+only live.py asks its server, one question a second.
 
 About people we keep a name, a role, and for "sung by a woman" what Wikidata says in "sex or gender" (P21).
 """
@@ -21,13 +20,10 @@ import urllib.request
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from nextsong.rank import base_title
-from nextsong.search import fold
-
 AGENT = {"User-Agent": "song-graph/0.1"}  # no name and no address of anybody
 MB, WD = "https://musicbrainz.org/ws/2/", "https://query.wikidata.org/sparql"
 APART = {MB: 1.2, WD: 3.0}  # seconds between two questions
-MANY, PEOPLE, SONGS = 100, 300, 12  # numbers of recordings, people, and titles in one question
+PEOPLE = 300  # numbers in one question
 TRIES = 40  # MusicBrainz turns many questions away when it is busy, whoever asks, and says "again in 1 second"
 LANDS = "wd:Q668 wd:Q843 wd:Q902"  # India, Pakistan, Bangladesh
 YEARS = (1900, 1950, 1965, 1980, 1990, 1998, 2004, 2008, 2012, 2016, 2020, 2031)
@@ -83,79 +79,6 @@ class Kept:
             if n % 25 == 0:
                 log(f"{self.file.stem}: {n * many + len(part):,} of {len(open_):,}", flush=True)
         return self.got
-
-
-# ---- MusicBrainz
-
-
-def _search(kind: str, query: str, most: int = 100) -> list[dict]:
-    out: list[dict] = []
-    while True:
-        how = urllib.parse.urlencode({"query": query, "fmt": "json", "limit": most, "offset": len(out)})
-        body = json.loads(ask(f"{MB}{kind}?{how}"))
-        some = body.get(kind + "s", [])
-        out += some
-        if not some or most < 100 or len(out) >= min(body.get("count", 0), 1000):
-            return out
-
-
-def _credit(some: list[dict] | None) -> list[list[str]]:
-    return [[c["artist"]["id"], c["artist"]["name"], c.get("name") or c["artist"]["name"]] for c in some or ()]
-
-
-def recording(r: dict) -> dict:
-    """The parts of a recording that are core data and that we use."""
-    groups = {}
-    for x in r.get("releases", ()):
-        g = x.get("release-group") or {}
-        if g.get("id") and x.get("status", "Official") == "Official":
-            date = min(filter(None, (groups.get(g["id"], {}).get("date"), x.get("date"))), default="")
-            groups[g["id"]] = {"title": g.get("title", ""), "kinds": g.get("secondary-types", []), "credit": _credit(x.get("artist-credit")), "date": date}
-    return {"title": r["title"], "credit": _credit(r.get("artist-credit")), "date": r.get("first-release-date", ""), "groups": groups}
-
-
-def recordings(ids: list[str]) -> dict:
-    return {r["id"]: recording(r) for r in _search("recording", f"rid:({' OR '.join(ids)})")}
-
-
-def moved(ids: list[str]) -> dict:
-    """A recording that was merged into another one is not in the search, but its old number still leads there."""
-    try:
-        r = json.loads(ask(f"{MB}recording/{ids[0]}?fmt=json&inc=artist-credits+releases+release-groups"))
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return {}
-        raise
-    return {ids[0]: recording(r) | {"id": r["id"]}}
-
-
-def works(ids: list[str]) -> dict:
-    """recording -> the works that it performs, with composers, lyricists and language of the words."""
-    out: dict[str, list] = {}
-    for w in _search("work", f"rid:({' OR '.join(ids)})"):
-        people = [[x["type"], x["artist"]["id"], x["artist"]["name"]] for x in w.get("relations", ()) if "artist" in x]
-        one = {"id": w["id"], "title": w["title"], "languages": w.get("languages", []), "people": people}
-        for x in w.get("relations", ()):
-            if x["type"] == "performance" and x.get("recording", {}).get("id") in ids:
-                out.setdefault(x["recording"]["id"], []).append(one)
-    return out
-
-
-def _quoted(text: str) -> str:
-    return '"' + text.replace("\\", " ").replace('"', " ") + '"'
-
-
-def by_name(keys: list[str]) -> dict:
-    """ "title|singer" -> recordings with this title by this singer, a few songs in one question."""
-    pairs = [k.partition("|")[::2] for k in keys]
-    some = _search("recording", " OR ".join(f"(recording:{_quoted(t)} AND artist:{_quoted(s)})" for t, s in pairs))
-    out: dict[str, dict] = {k: {} for k in keys}
-    for r in some:
-        names = {fold(n) for c in r.get("artist-credit", ()) for n in (c.get("name", ""), c["artist"]["name"])}
-        for key, (title, singer) in zip(keys, pairs, strict=True):
-            if base_title(r["title"]) == base_title(title) and fold(singer) in names and len(out[key]) < 10:
-                out[key][r["id"]] = recording(r)
-    return out
 
 
 # ---- Wikidata

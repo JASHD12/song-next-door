@@ -1,6 +1,6 @@
 """The music graph, step by step. Run in the engine folder: python -m assistant.graph <step>
 
-  fetch     asks MusicBrainz and Wikidata (some hours the first time; can be stopped and started again)
+  fetch     reads MusicBrainz's weekly file (half an hour, needs lbzip2) and asks Wikidata; can be stopped and started again
   build     joins the answers -> ask/<version>/graph.json and graph-numbers.json, coverage and how well the ways agree
   shared    the cases that Python and TypeScript must both pass -> check/graph.json
   encode *  vectors of the sixty questions
@@ -22,40 +22,40 @@ from pathlib import Path
 from nextsong.search import fold
 
 from .. import __main__ as main
-from . import fetch as f_
-from .build import film_name_shown
 
 KEPT = Path(os.environ.get("SONG_GRAPH") or main.HOME.parent / "song-graph").resolve()
 RESULTS = main.HOME / "docs/graph-results.json"
 BEGIN, END = "<!-- graph: written by python -m assistant.graph report -->", "<!-- graph: end -->"
-BOXES = ("films", "more_films", "recordings", "moved", "works", "named", "items", "people")
+BOXES = ("films", "more_films", "recordings", "works", "named", "items", "people")
 
 
-def _box(name: str) -> f_.Kept:
-    return f_.Kept(KEPT / f"{name}.jsonl")
+def _box(name: str):
+    from .fetch import Kept
+
+    return Kept(KEPT / f"{name}.jsonl")
 
 
 def fetch() -> None:
+    from . import dump
+    from . import fetch as f_
+    from .build import film_name_shown
+
     KEPT.mkdir(exist_ok=True)
     facts = main._facts()
     films = f_.films(_box("films"))
-    ids = [i for f in facts for i in f.get("mbids", ())]
-    found = _box("recordings").fill(ids, f_.MANY, f_.recordings)
-    now = _box("moved").fill([i for i in ids if not found[i]], 1, f_.moved)
-    # A song without a recording is looked for by its title and first singer.
-    open_ = [f for f in facts if f.get("singers") and not any(found.get(i) or now.get(i) for i in f.get("mbids", ()))]
-    named = _box("named").fill([f"{f['title']}|{f['singers'][0]}" for f in open_], f_.SONGS, f_.by_name)
-    others = [i for some in named.values() for i in some or ()]
-    works = _box("works").fill([*(i for i in ids if found[i]), *(r["id"] for r in now.values() if r), *others], f_.MANY, f_.works)
-    recs = [r for some in (found, now, *(x or {} for x in named.values())) for r in some.values() if r]
+    read = dump.read(facts, KEPT / "mbdump")
+    for name, some in read.items():
+        (KEPT / f"{name}.jsonl").unlink(missing_ok=True)
+        _box(name).add(some)
+    recs = [r for some in (read["recordings"], *read["named"].values()) for r in some.values() if r]
     ours = {fold(r["x"]) for key, rows in films.items() if key.split()[0] in ("name", "other") for r in rows}
     names = {film_name_shown(g["title"]) for r in recs for g in r["groups"].values() if "Soundtrack" in g["kinds"]} | {f["film"] for f in facts if "film" in f}
     more = _box("more_films").fill(sorted(n for n in names if fold(n) and fold(n) not in ours), 100, f_.named_films)
     people = {c[0] for r in recs for credit in (r["credit"], *(g["credit"] for g in r["groups"].values() if "Soundtrack" in g["kinds"])) for c in credit}
-    people |= {mb for some in works.values() for w in some or () for _, mb, _ in w["people"]}
+    people |= {mb for some in read["works"].values() for w in some for _, mb, _ in w["people"]}
     items = _box("items").fill(sorted(people), f_.PEOPLE, f_.items)
     wanted = {i for some in items.values() for i in some or ()} | {r["x"] for key in ("composer", "lyricist") for r in films[key] if r["x"].startswith("Q")}
-    wanted |= {x.rsplit("/", 1)[-1] for some in more.values() for r in some or () for x in r["composer"]}
+    wanted |= {x for some in more.values() for r in some or () for x in r["composer"] if x.startswith("Q")}
     about = _box("people")
     about.fill(sorted(wanted), f_.PEOPLE, f_.people)
     about.fill(sorted({m for p in list(about.got.values()) for m in (p or {}).get("member", ()) if m.startswith("Q")}), f_.PEOPLE, f_.people)
