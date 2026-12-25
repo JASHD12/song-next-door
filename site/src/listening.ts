@@ -5,7 +5,7 @@ import * as Q from "./queue.ts";
 import type { OnAir, Radio } from "./radio.ts";
 import type { Pick } from "./rank.ts";
 import { Timer } from "./timer.ts";
-import { type News, Video } from "./video.ts";
+import type { News, Video } from "./video.ts";
 
 /** What the page does for the dock. */
 export interface Host {
@@ -205,10 +205,10 @@ export class Listening {
     this.own.set({ agreed: NOTICE, keep });
   }
 
-  /** The dock is there: room is where the player goes. Again after trouble: a new player, because the old one may never have come. */
-  show(room: HTMLElement): void {
+  /** The dock is there: room is where the player goes. Player: it comes with the dock, in the same file. Again after trouble: a new player, because the old one may never have come. */
+  show(room: HTMLElement, Player: typeof Video): void {
     this.hide();
-    this.video = new Video(room, (news) => this.hear(news));
+    this.video = new Player(room, (news) => this.hear(news));
     this.fails = 0;
     this.go(this.queue);
   }

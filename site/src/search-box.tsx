@@ -1,16 +1,13 @@
 // The search box, always at the top. Results lie over the page, so that nothing below them moves: songs first, then films and singers,
 // each with a tile of our own: a square for a song or a film, a round one for a singer.
-import { type ComponentChildren, render } from "preact";
+import { render } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { findList, languageList, LONGEST, myPage } from "./address.ts";
 import { Art, langOf, letterOf } from "./art.tsx";
 import { findNames, inOrder, learnNames, nameFacts, nameList, typedPart } from "./find-names.ts";
-import { carried, type MayAsk, mayAsk } from "./events.ts";
 import { fold } from "./fold.ts";
-import { kindOf } from "./kind.ts";
 import { rowsOf } from "./mine.ts";
 import type { Page } from "./page.ts";
-import { ASK_ON } from "./settings.ts";
 import { Row } from "./song.tsx";
 import { COLOURS, Paint } from "./wall.ts";
 import { buttonLanguages, factsOf, nothingFound, shortFacts } from "./words.ts";
@@ -62,6 +59,9 @@ export function Search({ page }: { page: Page }) {
     }
   }, []);
 
+  // "Sad songs": kind.ts comes when the box is opened. Without it the search only finds names
+  useEffect(() => { if (open) page.bring().catch(() => { /* the next time again */ }); }, [open]);
+
   // The list closes when the visitor turns to something else. Not when the phone's keyboard is put away: then they want to see the list.
   useEffect(() => {
     // The panel for the lists opens above the results, and gives them back.
@@ -74,11 +74,14 @@ export function Search({ page }: { page: Page }) {
     };
   }, []);
 
+  /** All names of films and singers have been read. Until then the songs do not wait for them: on a cheap phone they stood still for a quarter of a second */
+  const [named, name] = useState(false);
   // Films and singers are read in small pieces, so that the page can answer taps in between. Then one search that nobody sees, with
   // its list: the first one takes twice as long as all others, because the browser gets its code, letters and tiles ready. So the first letters do not wait for that.
   useEffect(() => {
     if (!lib) return;
     let timer = setTimeout(function next() { timer = learnNames(lib, 500) ? setTimeout(() => {
+      name(true);
       const rows = lib.index.find(FIRST, SONGS);
       const trial = document.createElement("div");
       trial.className = "unseen";
@@ -94,9 +97,11 @@ export function Search({ page }: { page: Page }) {
   const find = () => {
     const all = lib?.index.find(text, Infinity) ?? [];
     const rows = all.slice(0, SONGS);
-    return { rows, all: all.length, names: lib ? inOrder(findNames(lib, text, rows)) : [], charted };
+    return { rows, all: all.length, names: lib && named ? inOrder(findNames(lib, text, rows)) : [], charted, named };
   };
-  const first = useMemo(find, [lib, text]);
+  const songsFirst = useMemo(find, [lib, text]);
+  // Whoever has typed before the names were read gets them now, in their place below the songs, and those stay as they are
+  const first = useMemo(() => (lib && named && !songsFirst.named ? { ...songsFirst, names: inOrder(findNames(lib, text, songsFirst.rows)) } : songsFirst), [songsFirst, named]);
   // Songs of the chart that come after the last letter stand below everything else, so that nothing moves under a finger. So do their films and singers.
   const late = useMemo(() => {
     if (first.charted === charted) return { rows: [], names: [] };
@@ -108,13 +113,13 @@ export function Search({ page }: { page: Page }) {
   const names = first.names.length + late.names.length;
   /** "Sad songs", "90s gaane": no name, so the song finder is what they want. The assistant that answers such questions gets its place here too */
   const kind = useMemo(() => {
-    if (!lib || !text.trim()) return null;
+    if (!lib || !named || !text.trim()) return null;
     const typed = fold(text);
     const exact = first.rows.some((row) => lib.shop.base(row) === typed) || first.names.some(({ name }) => fold(name) === typed);
-    return kindOf(text, buttonLanguages(lib), lib.places.singers, first.rows.length + first.names.length > 0, exact);
-  }, [first]);
+    return page.extra?.kindOf(text, buttonLanguages(lib), lib.places.singers, first.rows.length + first.names.length > 0, exact) ?? null;
+  }, [first, page.extra]);
   // Until the songs are there: that they are coming, as soon as somebody types
-  const nothing = !lib ? (page.songs === "loading" && text.trim() ? "Loading songs…" : "") : songs + names || kind ? "" : nothingFound(text, fold(text));
+  const nothing = !lib ? (page.songs === "loading" && text.trim() ? "Loading songs…" : "") : songs + names || kind || !named ? "" : nothingFound(text, fold(text));
   const there = open && (songs + names > 0 || kind !== null || nothing !== "");
   /** Not with the colours of the page: its walls may not change while somebody types */
   const tileOf = (row: number): Tile | null => lib && { colour: paint.page([lib.shop.song(row)])[0] ?? 0, year: lib.shop.song(row).year };
@@ -167,12 +172,6 @@ export function Search({ page }: { page: Page }) {
       if (found) remember(found);
       close();
     } };
-  };
-
-  /** To "Ask for a song". What was typed goes along on this page only, and is sent to nobody */
-  const asks = () => {
-    const { href, onClick } = leads(myPage("ask"));
-    return { href, onClick: (e: MouseEvent) => { carried.wish = text; onClick(e); } };
   };
 
   /**
@@ -233,10 +232,7 @@ export function Search({ page }: { page: Page }) {
   const Other = kind && (
     <div class="none other">
       <p role="status">{kind.says}</p>
-      <p class="instead">
-        <a class="button strong" {...leads(kind.to)}>{kind.name}</a>
-        {ASK_ON && <AskDoor><a class="button" {...asks()}>{ASK_NAME}</a></AskDoor>}
-      </p>
+      <p class="instead"><a class="button strong" {...leads(kind.to)}>{kind.name}</a></p>
     </div>
   );
   const every = `All ${first.all.toLocaleString("en-IN")} songs found`;
@@ -261,7 +257,6 @@ export function Search({ page }: { page: Page }) {
                 <p class="instead">
                   <a class="button" {...leads(myPage("taste"))}>Singers you like</a>
                   {buttonLanguages(lib).slice(0, 3).map(([code, name]) => <a key={code} class="button" {...leads(languageList(name))}>{name} songs</a>)}
-                  {ASK_ON && <AskDoor><a class="button" {...asks()}>{ASK_NAME}</a></AskDoor>}
                 </p>
               )}
             </div>
@@ -300,7 +295,7 @@ export function Search({ page }: { page: Page }) {
           )}
           {finds.length > 0 && lately.length > 0 && <p id="played-before">{LATELY}</p>}
           {lately.length > 0 && <ul aria-labelledby={finds.length ? "played-before" : "found-before"}>{songLines(lately)}</ul>}
-          <ul aria-label="Not sure what to type?"><li><a class="line" {...leads(myPage("finder"))}><Line name="Song finder" facts={["Choose language, years or singer"]} colour={3} /></a></li>{ASK_ON && <AskDoor><li><a class="line" {...asks()}><Line name={ASK_NAME} facts={["In your own words. An AI reads them"]} colour={5} /></a></li></AskDoor>}</ul>
+          <ul aria-label="Not sure what to type?"><li><a class="line" {...leads(myPage("finder"))}><Line name="Song finder" facts={["Choose language, years or singer"]} colour={3} /></a></li></ul>
         </div>
       )}
     </div>
@@ -308,12 +303,3 @@ export function Search({ page }: { page: Page }) {
 }
 
 const LATELY = "From your history";
-
-const ASK_NAME = "Ask for a song";
-let known: MayAsk | null = null;
-/** The way to "Ask for a song", as soon as our server says that it is on. It stands last where it comes, so nothing moves when the answer is late */
-function AskDoor({ children }: { children: ComponentChildren }) {
-  const [on, open] = useState(known?.on);
-  useEffect(() => { void mayAsk().then((may) => { known = may; open(may?.on); }); }, []);
-  return on ? <>{children}</> : null;
-}

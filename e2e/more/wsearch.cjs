@@ -199,8 +199,6 @@ module.exports = async (kit) => {
     // The names of the singers next door come when they are near the window. Here they come first, so that only the box can move something.
     await page.locator(".nearby").evaluate((street) => street.scrollIntoView({ behavior: "instant" }));
     await page.locator(".nearby a").first().waitFor();
-    // Their patterns come from a file of their own (art.svg), and have no size before it is there
-    await page.waitForFunction(() => [...document.querySelectorAll(".nearby use")].every((use) => use.getBoundingClientRect().width > 0));
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     const still = await places(page);
     await tap(search(page));
@@ -256,6 +254,31 @@ module.exports = async (kit) => {
     const now = await lines(page);
     assert.deepEqual(now.slice(0, texts.length), texts);
     unmoved(there, (await places(page, ".found li")).slice(0, texts.length));
+  });
+
+  await test("45k", "whoever types as soon as the songs are there gets songs at once. Films and singers come below them when their names are read", async ({ page, base }) => {
+    // "arijit" is typed in the same moment, and what the box says is read before the page can go on with anything else.
+    await page.addInitScript(() => {
+      window.first = new Promise((done) => {
+        new MutationObserver(async (_, watch) => {
+          if (!document.querySelector("[data-songs=open]")) return;
+          watch.disconnect();
+          const box = document.querySelector("#q");
+          box.focus();
+          box.value = "arijit";
+          box.dispatchEvent(new InputEvent("input", { bubbles: true }));
+          for (let i = 0; i < 5; i++) await Promise.resolve();
+          done({ songs: [...document.querySelectorAll("ul[aria-label=Songs] li")].map((e) => e.textContent), names: document.querySelectorAll(".names-found li").length, says: document.querySelector(".found")?.textContent });
+        }).observe(document, { subtree: true, childList: true, attributes: true });
+      });
+    });
+    await page.goto(base);
+    const first = await page.evaluate(() => window.first);
+    assert.equal(first.songs.length, 6, "five songs and the way to all");
+    assert.equal(first.names, 0, "the songs have waited for the names");
+    await names(page).filter({ hasText: "Arijit Singh" }).first().waitFor();
+    assert.deepEqual((await lines(page)).slice(0, 6).length, 6);
+    assert.deepEqual(await page.locator("ul[aria-label=Songs] li").evaluateAll((all) => all.map((e) => e.textContent)), first.songs);
   });
 
   await test("45i", "the list ends above the phone's keyboard, also on the start view, and its last line can be reached", async ({ page, base }) => {

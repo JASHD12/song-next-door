@@ -6,6 +6,7 @@ import { myPage } from "./address.ts";
 import type { Library } from "./library.ts";
 import { MOST as KEEPS, type Own, saved } from "./mine.ts";
 import { MIX_LIKES } from "./mixes.ts";
+import { useOnRoot } from "./on-root.ts";
 import type { Page } from "./page.ts";
 import { usePlace } from "./place.ts";
 import { Art, dividable } from "./art.tsx";
@@ -47,13 +48,16 @@ export function Taste({ page, lib, own }: { page: Page; lib: Library; own: Own }
 interface Props { page: Page; lib: Library; own: Own; /** To the next question */ on: () => void }
 
 /** With the choice, or without one. */
-const Onward = ({ says, chosen, next, on, children }: { says: string; chosen: number; next: string; on: () => void; children?: ComponentChildren }) => (
-  <div class="onward">
-    <p role="status">{says}</p>
-    {children}
-    <button type="button" class="button ahead" onClick={on}>{chosen ? next : "Skip"}</button>
-  </div>
-);
+const Onward = ({ says, chosen, next, on, children }: { says: string; chosen: number; next: string; on: () => void; children?: ComponentChildren }) => {
+  useOnRoot("onward");
+  return (
+    <div class="onward">
+      <p role="status">{says}</p>
+      {children}
+      <button type="button" class="button ahead" onClick={on}>{chosen ? next : "Skip"}</button>
+    </div>
+  );
+};
 const Back = ({ says }: { says: string }) => <button type="button" class="button" onClick={() => history.back()}>{says}</button>;
 
 function Languages({ page, lib, on }: Props) {

@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from "preact/hooks";
 import { chosen, decadesIn, finderPage, found, learnVersions, NOTHING, singersLike, wayOut, type Wish, wishOf, yearsFrom } from "./finder.ts";
 import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
+import { useOnRoot } from "./on-root.ts";
 import type { Page } from "./page.ts";
 import { usePlace } from "./place.ts";
 import { NAME } from "./settings.ts";
@@ -26,6 +27,7 @@ const songs = (count: number) => (count === 1 ? "1 song" : `${count.toLocaleStri
 export const Finder = (all: { page: Page; lib: Library }) => <Finding key={all.page.look.count} {...all} />;
 
 function Finding({ page, lib }: { page: Page; lib: Library }) {
+  useOnRoot("onward");
   const [{ stranger, ...first }] = useState(() => wishOf(lib, location.search));
   const [wish, set] = useState<Wish>(first);
   // On the way back the list is as long as it was

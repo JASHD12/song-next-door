@@ -13,7 +13,7 @@ import { Light, Nav } from "./nav.tsx";
 import type { Own } from "./mine.ts";
 import type { Page } from "./page.ts";
 import { Search } from "./search-box.tsx";
-import { ASK_ON, FULL, LINE, NAME, PITCH, SERVER } from "./settings.ts";
+import { FULL, LINE, NAME, PITCH, SERVER } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
 import { Doors, Start } from "./start.tsx";
 
@@ -53,8 +53,8 @@ export function App({ page }: { page: Page }) {
         <Search key={page.forgotten} page={page} />
         {start && <p class="free">Free. No login.</p>}
       </header>
-      <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" || (ASK_ON && view.what === "ask") ? "" : /^(mix|finder|today|blend|way)/.test(view.what) ? "mixes" : "yours"}>{light}</Nav>
-      <main>
+      <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" ? "" : /^(mix|finder|today|blend|way)/.test(view.what) ? "mixes" : "yours"}>{light}</Nav>
+      <main class={view.at === "waiting" && songs !== "failed" ? "has-notice" : undefined}>
         {songs === "failed" && view.at !== "song" && <NoSongs page={page} />}
         {view.at === "song" ? (
           <>

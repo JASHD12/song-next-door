@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { addChart } from "../src/library.ts";
 import type { Card } from "../src/rank.ts";
 import type { Reason } from "../src/types.ts";
-import { cardReason, explained } from "../src/why.ts";
+import { explained } from "../src/explain.ts";
+import { cardReason } from "../src/why.ts";
 import { factsOf, nextFacts } from "../src/words.ts";
 import { ROW, small } from "./small.ts";
 

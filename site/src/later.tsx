@@ -2,6 +2,7 @@
 // and one for each other. A page and all that comes with it has a limit: see test 53e.
 // A file comes with the first of its pages that is opened.
 import { useEffect, useRef, useState } from "preact/hooks";
+import { useOnRoot } from "./on-root.ts";
 import type { OwnPages as Pages } from "./own-pages.tsx";
 
 type Draws = typeof Pages;
@@ -17,8 +18,6 @@ const FILES: Record<string, () => Promise<Draws>> = {
   blend: pair,
   way: pair,
   along: () => import("./along-page.tsx").then((file) => file.Along),
-  // Written out, so that the build leaves the file out when the feature is off
-  ...(import.meta.env.VITE_ASK === "on" ? { ask: () => import("./ask-page.tsx").then((file) => file.Ask) } : {}),
 };
 const fileOf = (what: string) => (FILES[what] ? what : "");
 const here: Record<string, Draws> = {};
@@ -69,6 +68,7 @@ export function OwnPages(all: Parameters<Draws>[0]) {
   useEffect(() => { if (place.current) load(false); }, [fileOf(what)]);
 
   const Here = here[fileOf(what)];
+  useOnRoot("notice", !Here); // the page is empty but for this
   if (Here) return <Here {...all} />;
   return (
     <div class="notice" id="title" tabIndex={-1} role="status" ref={place}>
