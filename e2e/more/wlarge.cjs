@@ -56,7 +56,7 @@ module.exports = async (kit) => {
       const mark = e.querySelector(".mark")?.getBoundingClientRect().left ?? wide;
       if (words.getClientRects().length > 1 || mark < e.getBoundingClientRect().left + 2) out.push(`${says(e)} does not fit into its button`);
     }
-    for (const e of [...document.querySelectorAll(".house .facts, .song .sign, .song .facts, .card .sign, .card .facts, .quick .name, .example .name")].filter(seen)) {
+    for (const e of [...document.querySelectorAll(".house .facts, .song .sign, .song .facts, .card .sign, .card .facts, .quick .name, .example .name, .thing .name")].filter(seen)) {
       const { offsetWidth } = e.closest(":is(.quick, .example) span:has(> .name)") ?? e; // the room for the words, not the words
       if (offsetWidth < 100) out.push(`${says(e)} has ${offsetWidth}`);
     }

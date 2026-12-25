@@ -12,7 +12,7 @@ export const KEY = "song-next-door";
 /** Goes up when the notice about YouTube's player says something new. Then every visitor sees it again. */
 export const NOTICE = 1;
 /** The most that we keep. title and name: letters, of a title or singer and of the name of a list. songs: in one list. file: letters in a file that comes in */
-export const MOST = { title: 200, name: 80, likes: 2000, lately: 200, lists: 100, songs: 500, file: 10_000_000 };
+export const MOST = { title: 200, name: 80, likes: 2000, lately: 200, seen: 200, lists: 100, songs: 500, file: 10_000_000 };
 /** For a list without a name, so that it can be read and tapped */
 const NAMELESS = "My list";
 
@@ -53,6 +53,8 @@ export interface Mine {
   likes: Saved[];
   /** Newest first, 200 at most */
   lately: Saved[];
+  /** The history: every song whose page was open, newest first, 200 at most. Missing if there is none. Apart from `lately`, because a page looked at says less than a song that was played or opened in an app: no mix and no number is built on it */
+  seen?: Saved[];
   /** In the order in which they were made, 100 at most, with 500 songs each */
   lists: OwnList[];
   /** Where the visitor stopped, for two weeks: see going-on.ts. Missing if there is nothing to go on with */
@@ -99,9 +101,11 @@ function listFrom(x: unknown): OwnList | null {
   return list.id ? list : null;
 }
 
-/** Likes, songs lately played and lists, in a record or in a file */
-export const thingsFrom = (x: Partial<Record<keyof Mine, unknown>>): Pick<Mine, "likes" | "lately" | "lists"> =>
-  ({ likes: each(x.likes, songFrom, MOST.likes), lately: each(x.lately, songFrom, MOST.lately), lists: each(x.lists, listFrom, MOST.lists) });
+/** Likes, songs lately played, the history and lists, in a record or in a file */
+export function thingsFrom(x: Partial<Record<keyof Mine, unknown>>): Pick<Mine, "likes" | "lately" | "seen" | "lists"> {
+  const seen = each(x.seen, songFrom, MOST.seen);
+  return { likes: each(x.likes, songFrom, MOST.likes), lately: each(x.lately, songFrom, MOST.lately), ...(seen.length && { seen }), lists: each(x.lists, listFrom, MOST.lists) };
+}
 
 /** The record as it was written. What is missing or makes no sense is as on the first visit. */
 export function readMine(text: string | null): Mine {
@@ -122,6 +126,12 @@ function byTime(songs: Saved[], song: Saved, most: number): Saved[] {
   const at = songs.findIndex((other) => other.at <= song.at);
   return songs.toSpliced(at < 0 ? songs.length : at, 0, song).slice(0, most);
 }
+/** The record with this history. An empty one is left out */
+const withSeen = ({ seen: _, ...mine }: Mine, seen: Saved[]): Mine => (seen.length ? { ...mine, seen } : mine);
+/** Likes and history in one row, newest first, each song once: for the quick tiles of the start page */
+export const latest = ({ likes, seen = [] }: Pick<Mine, "likes" | "seen">, most: number): Saved[] =>
+  each([...likes, ...seen].sort((a, b) => b.at - a.at), (song) => song as Saved, most);
+
 /** A change of the record. It may be done once more, on top of what another tab has written. If there is nothing to change, it returns the same record */
 type Edit = (mine: Mine) => Mine;
 
@@ -136,6 +146,8 @@ export class Own {
   private text: string | null | undefined;
   /** It has a yes in it */
   private held = false;
+  /** The browser was asked on this visit to keep the record for good */
+  private lasting = false;
   /** Gives songs that had a wrong number the right one: moved.ts */
   renumber: Renumber = (things) => things;
 
@@ -155,6 +167,18 @@ export class Own {
   know(renumber: Renumber): void {
     this.renumber = renumber;
     this.now = renumber(this.now);
+    this.last();
+  }
+
+  /**
+   * After a yes: asks the browser not to clear this record by itself when room gets short. Once a visit, because a browser that says no to a
+   * new visitor may say yes later. Browsers built on Chromium and WebKit decide by themselves. Firefox would show a question of its own, so not there.
+   */
+  private last(): void {
+    if (this.lasting || !this.stored) return;
+    this.lasting = true;
+    const { storage, userAgent } = navigator;
+    if (/Chrom|Safari/.test(userAgent)) void storage?.persist?.().catch(() => { /* then it stays as it was */ });
   }
 
   /** Never change it from outside. Each change makes a new one */
@@ -178,6 +202,7 @@ export class Own {
         this.now = { ...this.now, may: "yes" };
       }
       this.write();
+      this.last();
       this.asking = this.refusing; // it did not work, and the page says so
     } else if (!this.now.may) this.now = { ...this.now, may: "no" };
     this.tell();
@@ -229,6 +254,18 @@ export class Own {
   }
   /** Takes it out of "Lately played". */
   unheard(id: number): void { this.change((mine) => (has(mine.lately, id) ? { ...mine, lately: without(mine.lately, id) } : mine)); }
+
+  /** The page of a song was open: it goes into the history. Several come back at once after "Clear history". Nobody is asked because of it. song.at: as for like */
+  saw(...songs: Saved[]): void {
+    const all = songs.map(songFrom).filter((s) => s !== null);
+    this.change((mine) => {
+      const { seen = [] } = mine;
+      const next = all.reduce((seen, s) => (seen.some(({ id, at }) => id === s.id && at >= s.at) ? seen : byTime(without(seen, s.id), s, MOST.seen)), seen);
+      return next === seen ? mine : withSeen(mine, next);
+    });
+  }
+  /** Takes one song out of the history. Without a number: all of them */
+  unsaw(id?: number): void { this.change((mine) => (mine.seen && (!id || has(mine.seen, id)) ? withSeen(mine, id ? without(mine.seen, id) : []) : mine)); }
 
   /** Where the visitor is now: see going-on.ts. Kept only after a yes, and nobody is asked because of it */
   leave(part: Partial<Going>): void {

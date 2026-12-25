@@ -18,7 +18,7 @@ export function OwnPages({ view, ...all }: { page: Page; lib: Library; own: Own;
   if (view.at === "shared") return <SharedList {...all} />;
   const { what } = view;
   if (what === "songs") return <YourSongs {...all} />;
-  if (what === "likes" || what === "lately") return <SavedSongs key={what} {...all} what={what} />;
+  if (what === "likes" || what === "lately" || what === "history") return <SavedSongs key={what} {...all} what={what} />;
   if (what === "numbers") return <Numbers {...all} />;
   if (what === "taste") return <Taste {...all} />;
   if (what === "bring") return <Bring {...all} />;

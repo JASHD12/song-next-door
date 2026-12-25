@@ -41,6 +41,7 @@ describe("addresses", () => {
     const pages: My[] = ["songs", "likes", "lately", "numbers", "taste", "bring", "mix-2", "list-17"];
     for (const what of pages) expect(at(myPage(what)), what).toEqual({ my: what });
     expect(myPage("songs")).toBe("/?my=songs");
+    expect(at(myPage("history"))).toEqual({ my: "history" });
     for (const word of ["other", "mix", "list-", "list-1x", "mix--1", "list-1234567890", "Likes"]) expect(at(`/?my=${word}`), word).toEqual({ my: "songs" });
     expect([numberOf("mix-2"), numberOf("list-17"), numberOf("likes")]).toEqual([2, 17, NaN]);
   });

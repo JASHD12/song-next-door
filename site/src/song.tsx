@@ -23,11 +23,14 @@ export function Row({ facts, explicit, kinds }: { facts: ComponentChildren[]; ex
   return <>{all.map((fact, i) => <span key={i} class={kinds?.[i]}>{i > 0 && <i> · </i>}{fact}</span>)}</>;
 }
 
+/** The tile of a song in a line. While the song plays it says so, in the same size */
+export const SongTile = ({ page, song }: { page: Page; song: Shown }) => (page.listening?.now === song.row ? <span class={`art now c${song.colour}`}><b>Playing now</b></span> : <SongArt song={song} />);
+
 /** The line of a song in every list, about 60 pixels high. n: its place. why: the reason why it is there.. */
 export const SongRow = ({ page, song, n, why }: { page: Page; song: Shown; n?: number | undefined; why?: string | undefined }) => (
   <a class="line" {...page.link(song.page)}>
     {n && <span class="place" aria-hidden="true">{n}</span>}
-    {page.listening?.now === song.row ? <span class={`art now c${song.colour}`}><b>Playing now</b></span> : <SongArt song={song} />}
+    <SongTile page={page} song={song} />
     <span><SongLine facts={song.facts} />{why && <> <span class="why">{why}</span></>}</span>
   </a>
 );

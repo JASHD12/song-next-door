@@ -6,9 +6,11 @@ import type { Library } from "./library.ts";
 import type { Own } from "./mine.ts";
 import { ENOUGH, type Fact, facts, type Named, numbers } from "./numbers.ts";
 import type { Page, Shown } from "./page.ts";
+import { Head, Nothing } from "./pieces.tsx";
 import { sign } from "./sign.ts";
 import { SongLine } from "./song.tsx";
-import { Door, OWN, WEB } from "./start.tsx";
+import { Chevron } from "./shelf.tsx";
+import { OWN, WEB } from "./start.tsx";
 import { COLOURS } from "./wall.ts";
 
 /** How high the large words may be, as a part of their house's width */
@@ -22,13 +24,14 @@ export function Numbers({ page, lib, own }: { page: Page; lib: Library; own: Own
   const more = ENOUGH - n.songs;
   return (
     <section class="numbers" aria-labelledby="title">
-      <div class="board">
-        <h1 id="title" tabIndex={-1}>Your songs in numbers</h1>
-        <p>{more > 0 ? `Ten songs make a street that has something to tell. ${n.songs ? `You have ${n.songs}, so ${more} more to go.` : "Like a song, or put it in a list, and it begins."}` : "Counted on this device. Nobody else sees it."}</p>
-      </div>
-      {more > 0 ? <div class="notice"><a class="button strong" {...page.link("/")}>Find songs</a></div> : (
+      {more > 0 ? (
+        <Nothing title="Your songs in numbers" lit={Math.floor(n.songs / 2)} action={<a class="button strong" {...page.link("/")}>Find songs</a>}>
+          <p>Ten songs make a street that has something to tell. {n.songs ? `You have ${n.songs}, so ${more} more to go.` : "Like a song, or put it in a list, and it begins."}</p>
+        </Nothing>
+      ) : (
         <>
-          <ul class="tell">
+          <Head title="Your songs in numbers" colour={4}><p>Counted on this device. Nobody else sees it.</p></Head>
+          <ul class="telling">
             {all.map((fact, i) => <House key={fact.about} page={page} fact={fact} songs={fact.rows.flatMap((row) => shown.get(row) ?? [])} colour={shown.get(fact.rows[0] ?? -1)?.colour ?? i % COLOURS} />)}
           </ul>
           <SharePicture all={() => facts(n, true)} />
@@ -45,11 +48,11 @@ function House({ page, fact, songs, colour }: { page: Page; fact: Fact; songs: S
     <>
       <h2><span class="over">{over}</span> <span class={`sign ${sign(big, ROOM)}`}>{big}</span></h2>
       {under && <p>{under}</p>}
-      {to && <Door />}
+      {to && <Chevron />}
     </>
   );
   return (
-    <li class={`wall c${colour}`}>
+    <li class={`wall c${colour} ${about === "songs" ? "first" : ""}`}>
       {to ? <a class="says" {...page.link(to)}>{front}</a> : <div class="says">{front}</div>}
       {bars.length > 0 && <Bars about={about} over={over} all={bars} />}
       {names.length > 0 && <Names page={page} all={names} />}
@@ -79,7 +82,7 @@ function Bars({ about, over, all }: { about: Fact["about"]; over: string; all: F
           {all.map(({ key, name, songs }) => (
             <li key={key}>
               <span>{OWN[key] && <b lang={WEB[key] ?? key}>{OWN[key]}</b>} {name}</span>
-              <span class="bar" style={part(songs)}><b>{songs}</b></span>
+              <span><span class="bar" style={part(songs)} /><b>{songs}</b></span>
             </li>
           ))}
         </ul>

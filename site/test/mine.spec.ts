@@ -1,7 +1,7 @@
 // What stays on the visitor's device: when it is written, what several tabs do to each other, and that nothing strange gets in.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fileOf, restore } from "../src/copy.ts";
-import { type Mine, MOST, Own, readMine, rowsOf, type Saved, saved, tidy } from "../src/mine.ts";
+import { latest, type Mine, MOST, Own, readMine, rowsOf, type Saved, saved, tidy } from "../src/mine.ts";
 import { renumber } from "../src/moved.ts";
 import { factsOf } from "../src/words.ts";
 import { ROW, small } from "./small.ts";
@@ -704,4 +704,83 @@ describe("a song that had a wrong number", () => {
     own.know(renumber(MOVED));
     expect([kept.size, own.asks]).toEqual([0, false]);
   });
+});
+
+describe("the history", () => {
+  it("holds every song whose page was open, newest first and once, apart from lately, and nobody is asked because of it", () => {
+    const tab = open();
+    on(tab, (own) => { own.saw(song(1, 10)); own.saw(song(2, 20)); own.saw(song(1, 30)); });
+    expect([ids(tab.own.mine.seen!), tab.own.mine.lately, tab.own.asks, kept.size]).toEqual([[1, 2], [], false, 0]);
+    // The yes keeps what was open before it, too. A no keeps nothing.
+    on(tab, (own) => own.like(song(3)));
+    on(tab, (own) => own.answer(true));
+    expect([ids(record().seen), record().lately]).toEqual([[1, 2], []]);
+    expect(ids(open().own.mine.seen!)).toEqual([1, 2]);
+    kept.clear();
+    const other = open();
+    on(other, (own) => { own.like(song(3)); own.answer(false); own.saw(song(4)); });
+    expect(kept.size).toBe(0);
+  });
+
+  it("is the same in two tabs, has room for 200, and one song or all of it can go and come back", () => {
+    kept.set(KEY, JSON.stringify({ may: "yes", likes: [song(9)] })); // a record from before there was a history
+    const [a, b] = [open(), open()];
+    expect(a.own.mine.seen).toBeUndefined();
+    on(a, (own) => own.saw(song(1)));
+    on(b, (own) => own.saw(song(2)));
+    expect([ids(a.own.mine.seen!), ids(b.own.mine.seen!)]).toEqual([[2, 1], [2, 1]]);
+    on(a, (own) => own.unsaw(2));
+    expect(ids(b.own.mine.seen!)).toEqual([1]);
+    on(b, (own) => own.saw(...songs(1, 230)));
+    expect([a.own.mine.seen!.length, ids(a.own.mine.seen!).slice(0, 2)]).toEqual([MOST.seen, [230, 229]]);
+    const all = a.own.mine.seen!;
+    on(a, (own) => own.unsaw());
+    expect([b.own.mine.seen, record().seen]).toEqual([undefined, undefined]);
+    on(a, (own) => own.saw(...all));
+    expect(b.own.mine.seen).toEqual(all);
+    on(a, (own) => own.forget());
+    expect([a.own.mine.seen, b.own.mine.seen, kept.size]).toEqual([undefined, undefined, 0]);
+  });
+
+  it("goes along in a copy, follows a corrected number, and stays in memory when the store is full", () => {
+    kept.set(KEY, JSON.stringify({ may: "yes", seen: [song(11, 9), song(1, 5), song(12, 3), null, { id: "x" }] }));
+    const tab = open();
+    tab.own.know(renumber(new Map([[11, 1], [12, 2]])));
+    expect(ids(tab.own.mine.seen!)).toEqual([1, 2]);
+    const text = fileOf(tab.own);
+    kept.clear();
+    const other = open();
+    expect(restore(other.own, text)).toEqual({ songs: 2, lists: 0 });
+    expect(restore(other.own, text)).toEqual({ songs: 0, lists: 0 });
+    expect(ids(other.own.mine.seen!)).toEqual([1, 2]);
+    other.own.answer(true);
+    store.room = 5;
+    other.own.saw(song(7, 99));
+    expect([ids(other.own.mine.seen!), other.own.refused]).toEqual([[7, 1, 2], true]);
+  });
+
+  it("stands in one row with the likes for the start page, newest first and each song once", () => {
+    const { own } = open();
+    own.like(song(1, 50));
+    own.saw(song(2, 60), song(1, 20), song(3, 40));
+    expect(ids(latest(own.mine, 6))).toEqual([2, 1, 3]);
+    expect(ids(latest(own.mine, 2))).toEqual([2, 1]);
+  });
+});
+
+it("after a yes the browser is asked once to keep the record for good, but not Firefox, which would show a question of its own", () => {
+  const persist = vi.fn(() => Promise.resolve(false));
+  vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36", storage: { persist } });
+  const { own } = open();
+  own.know((things) => things);
+  own.like(song(1));
+  expect(persist).not.toHaveBeenCalled();
+  own.answer(true);
+  own.know((things) => things);
+  expect(persist).toHaveBeenCalledTimes(1);
+  open().own.know((things) => things); // a later visit: a browser that said no may say yes now
+  expect(persist).toHaveBeenCalledTimes(2);
+  vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0", storage: { persist } });
+  open().own.know((things) => things);
+  expect(persist).toHaveBeenCalledTimes(2);
 });

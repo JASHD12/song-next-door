@@ -18,7 +18,7 @@ module.exports = async (kit) => {
     return asked.filter((line) => {
       const [, method, address, body] = /^(\S+) (\S+) ([^]*)$/.exec(line);
       const { origin, pathname } = new URL(address);
-      const own = address === base + pathname && origin === base && (pathname === "/icon.svg" || pathname.startsWith("/data/")) && existsSync(path.join(folder, pathname));
+      const own = address === base + pathname && origin === base && (pathname === "/icon.svg" || pathname === "/art.svg" || pathname.startsWith("/data/")) && existsSync(path.join(folder, pathname));
       return !own || method !== "GET" || body !== "";
     });
   };

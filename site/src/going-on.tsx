@@ -1,5 +1,6 @@
 // On the start view: going on where the visitor stopped the last time. Only for those who have said yes to the question in keep.tsx.
 import { useRef, useState } from "preact/hooks";
+import { SongArt } from "./art.tsx";
 import { playText, queueAgain } from "./going-on.ts";
 import type { Library } from "./library.ts";
 import { type Own, rowsOf } from "./mine.ts";
@@ -7,7 +8,6 @@ import type { Page } from "./page.ts";
 import { EMPTY, playing } from "./queue.ts";
 import { FULL } from "./settings.ts";
 import { Row } from "./song.tsx";
-import { Letter } from "./start.tsx";
 import { shortFacts } from "./words.ts";
 
 /** Its room, until the songs are open: with words of the same length that nobody sees. Only for those who stopped somewhere: see theme.js */
@@ -15,7 +15,7 @@ export const Room = () => (
   <div class="going wait" aria-hidden="true">
     <h2>Where you stopped</h2>
     <div>
-      <span class="line"><span class="number" /><span><span class="name">Go on with a song</span> <span class="facts">A film, a singer</span></span></span>
+      <span class="line"><span class="art" /><span><span class="name">Go on with a song</span> <span class="facts">A film, a singer</span></span></span>
       <p>{FULL && <span class="button strong">Play it, and 2 more songs</span>}<span class="button">Not now</span></p>
     </div>
   </div>
@@ -55,7 +55,7 @@ export function GoingOn({ page, lib, own }: { page: Page; lib: Library; own: Own
       <h2 id="going">Where you stopped</h2>
       <div>
         <a class="line" href={link.href} onClick={(e) => { page.resume(left.visit); link.onClick(e); }}>
-          <Letter title={facts.title} colour={song.colour} />
+          <SongArt song={song} />
           <span><span class="name">Go on with {facts.title}</span> <span class="facts"><Row facts={shortFacts(facts)} explicit={facts.explicit} /></span></span>
         </a>
         <p>

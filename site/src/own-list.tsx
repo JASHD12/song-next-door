@@ -6,10 +6,12 @@ import { myPage, songLink } from "./address.ts";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type OwnList, rowsOf, type Saved, saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
-import { Plate, PlayAll } from "./play-all.tsx";
+import { Front, Head, useSome } from "./pieces.tsx";
+import { PlayAll } from "./play-all.tsx";
+import { Blank } from "./saved-songs.tsx";
 import { ShareList } from "./share-list.tsx";
 import { sign } from "./sign.ts";
-import { ROOM, Row, SongLine } from "./song.tsx";
+import { ROOM, Row, SongLine, SongTile } from "./song.tsx";
 import { useStay } from "./stay.ts";
 import { Suggestions } from "./suggest.tsx";
 import { TakeAlong } from "./take-along.tsx";
@@ -24,7 +26,7 @@ export function OwnListPage({ page, lib, own, id }: { page: Page; lib: Library; 
   if (list) return <TheList page={page} lib={lib} own={own} list={list} />;
   return (
     <section class="list" aria-labelledby="title">
-      <div class="board"><h1 id="title" tabIndex={-1}>This list is not here</h1></div>
+      <Head title="This list is not here" colour={5} />
       <div class="notice">
         <p>A list stays on the device where it was made. To give it to somebody, open it there and tap "Share this list".</p>
         <a class="button strong" {...page.link(myPage("songs"))}>Your songs</a>
@@ -63,7 +65,8 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
 
   return (
     <section class="list own" aria-labelledby="title">
-      <div class={`wall c${id % COLOURS}`}>
+      <div class={`mast wall c${id % COLOURS}`}>
+        <Front songs={useSome(page, lib, songs)} colour={id % COLOURS} />
         <div class="front">
           <h1 id="title" class={`sign ${nameSign(name)}`} tabIndex={-1}><bdi>{name}</bdi></h1>
           <p>{songs.length ? count(songs.length) : "No songs yet"}</p>
@@ -132,7 +135,8 @@ function Lines({ page, lib, own, list, sorting, say }: { page: Page; lib: Librar
       const now = here.get(song.id);
       const inside = (
         <>
-          {now ? <Plate page={page} song={now} n={i + 1} /> : <span class="number" aria-hidden="true">{i + 1}</span>}
+          <span class="place" aria-hidden="true">{i + 1}</span>
+          {now ? <SongTile page={page} song={now} /> : <Blank title={song.title} />}
           <span id={`own-${song.id}`}>{now && now.row < lib.shop.shipped ? <SongLine facts={now.facts} /> : <Kept song={song} gone={page.indian && !now && !song.chart} explicit={now?.facts.explicit ?? false} />}</span>
         </>
       );

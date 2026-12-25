@@ -5,15 +5,17 @@ import type { Library } from "./library.ts";
 import { type Mine, MOST, type Own, saved } from "./mine.ts";
 import { type Mix, MIX_LIKES, mixDay, mixes, mixReason, mixSongs, type MixSong } from "./mixes.ts";
 import type { Page } from "./page.ts";
-import { Plate, PlayAll } from "./play-all.tsx";
+import { Doors, Head, Nothing } from "./pieces.tsx";
+import { PlayAll } from "./play-all.tsx";
+import { Beginning } from "./saved-songs.tsx";
+import { Shelf } from "./shelf.tsx";
 import { sign } from "./sign.ts";
-import { ROOM, SongLine } from "./song.tsx";
-import { Door } from "./start.tsx";
+import { ROOM, SongRow } from "./song.tsx";
 import { useStay } from "./stay.ts";
 import { COLOURS } from "./wall.ts";
 
-/** A mix keeps the colour of its house. */
-const wall = ({ number }: Mix) => `wall c${(number - 1) % COLOURS}`;
+/** A mix keeps its colour. */
+const colour = ({ number }: Mix) => (number - 1) % COLOURS;
 const today = () => mixDay(new Date());
 /** What to do before there are mixes */
 const missing = ({ likes }: Mine) => {
@@ -27,29 +29,35 @@ export function MixPage({ page, lib, own, number }: { page: Page; lib: Library; 
   const [all] = useState(() => mixes(lib, own.mine, today()));
   const mix = all.find((one) => one.number === number);
   if (mix) return <Songs page={page} lib={lib} own={own} mix={mix} others={all.filter((one) => one !== mix)} />;
+  if (!all.length) return <NoMixes page={page} own={own} title="Mixes for you" />;
   return (
     <section class="list" aria-labelledby="title">
-      <div class="board">
-        <h1 id="title" tabIndex={-1}>{all.length ? "No such mix today" : "Mixes for you"}</h1>
-        <p>{all.length ? "A new day brings new mixes." : missing(own.mine)}</p>
-      </div>
-      {all.length ? <Houses page={page} mixes={all} name="Your mixes of today" /> : <div class="notice"><a class="button strong" {...page.link("/")}>Find songs</a></div>}
+      <Head title="No such mix today" colour={0}><p>A new day brings new mixes.</p></Head>
+      <Row page={page} mixes={all} name="Your mixes of today" />
     </section>
   );
 }
 
+/** Five doors, and a light goes on with each like. */
+const NoMixes = ({ page, own, title }: { page: Page; own: Own; title: string }) => (
+  <>
+    <section class="list" aria-labelledby="title">
+      <Nothing title={title} lit={own.mine.likes.length} action={<><a class="button strong" {...page.link(myPage("taste"))}>Start with singers you like</a> <a class="button" {...page.link("/")}>Find songs</a></>}>
+        <p>{missing(own.mine)}</p>
+      </Nothing>
+    </section>
+    <Beginning page={page} />
+  </>
+);
+
 /** All mixes of today, or how they come to be. The menu leads here. */
 export function MixesPage({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
   const [all] = useState(() => mixes(lib, own.mine, today()));
+  if (!all.length) return <NoMixes page={page} own={own} title="Mixes" />;
   return (
     <section class="list" aria-labelledby="title">
-      <div class="board">
-        <h1 id="title" tabIndex={-1}>Mixes</h1>
-        <p>{all.length ? "Made on this device from the songs that you like. New every day." : missing(own.mine)}</p>
-      </div>
-      {all.length ? <Houses page={page} mixes={all} name="Your mixes of today" /> : (
-        <div class="notice"><a class="button strong" {...page.link(myPage("taste"))}>Start with singers you like</a> <a class="button" {...page.link("/")}>Find songs</a></div>
-      )}
+      <Head title="Mixes" colour={0}><p>Made on this device from the songs that you like. New every day.</p></Head>
+      <ul class="mixes">{all.map((mix) => <MixTile key={mix.number} page={page} mix={mix} />)}</ul>
     </section>
   );
 }
@@ -77,7 +85,8 @@ function Songs({ page, lib, own, mix, others }: { page: Page; lib: Library; own:
 
   return (
     <section class="list mix" aria-labelledby="title">
-      <div class={`board song ${wall(mix)}`}>
+      <div class={`board mast wall c${colour(mix)}`}>
+        <Doors songs={useMemo(() => page.painted(mix.from.slice(0, 12)), [mix])} colour={colour(mix)} />
         <div class="front">
           <h1 id="title" class={`sign ${sign(title, ROOM.song)}`} tabIndex={-1}>{title}</h1>
           <p>{about}</p>
@@ -100,50 +109,43 @@ function Songs({ page, lib, own, mix, others }: { page: Page; lib: Library; own:
           <ol class="lines">
             {shown.map((song, i) => (
               <li key={song.id}>
-                <a class="line" {...page.link(song.page)}>
-                  <Plate page={page} song={song} n={i + 1} />
-                  <span><SongLine facts={song.facts} /> <span class="why">{mixReason(lib, there[i]!)}</span></span>
-                </a>
+                <SongRow page={page} song={song} n={i + 1} why={mixReason(lib, there[i]!)} />
               </li>
             ))}
           </ol>
           <p class="hint">New songs tomorrow, from the likes that you have by then.</p>
-          <Houses page={page} mixes={others} name="Your other mixes" />
+          <Row page={page} mixes={others} name="Your other mixes" />
         </>
       )}
     </section>
   );
 }
 
-/** A street with one house for each mix */
-function Houses({ page, mixes, name }: { page: Page; mixes: Mix[]; name: string }) {
-  if (!mixes.length) return null;
+/** A mix: three doors in the colours of songs that it is made from, and its name in large letters */
+function MixTile({ page, mix }: { page: Page; mix: Mix }) {
+  const songs = useMemo(() => page.painted(mix.from.slice(0, 12)), [mix]);
   return (
-    <section class="mixes" aria-labelledby="mixes">
-      <h2 id="mixes">{name}</h2>
-      <ul class="houses">
-        {mixes.map((mix) => (
-          <li key={mix.number}>
-            <a class={`house ${wall(mix)}`} {...page.link(myPage(`mix-${mix.number}`))}>
-              <span class={`sign ${sign(mix.title, ROOM.house)}`}>{mix.title}</span>{" "}
-              <span class="facts"><span>{mix.seeds.length < mix.from.length || mix.title === "Something new" ? "New every day" : `From ${mix.from.length} likes`}</span></span>
-              <Door />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <li>
+      <a class={`mix-tile wall c${colour(mix)}`} {...page.link(myPage(`mix-${mix.number}`))}>
+        <Doors songs={songs} colour={colour(mix)} />
+        <span class={`sign ${sign(mix.title, ROOM.house)}`}>{mix.title}</span>{" "}
+        <span class="says">{mix.seeds.length < mix.from.length || mix.title === "Something new" ? "New every day" : `From ${mix.from.length} likes`}</span>
+      </a>
+    </li>
   );
 }
 
-/** The mixes as a row of painted houses, with a heading of their own. Shown by "Your songs" */
+const Row = ({ page, mixes, name }: { page: Page; mixes: Mix[]; name: string }) =>
+  (mixes.length ? <Shelf id="mixes" title={name} kind="mixes">{mixes.map((mix) => <MixTile key={mix.number} page={page} mix={mix} />)}</Shelf> : null);
+
+/** The mixes as a row, with a heading of their own. Shown by "Your songs" */
 export function Mixes({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
   const [day] = useState(today);
   const { likes, lately } = own.mine;
   const all = useMemo(() => mixes(lib, { likes, lately }, day), [lib, likes, lately, day]);
-  if (all.length) return <Houses page={page} mixes={all} name="Mixes for you" />;
+  if (all.length) return <Row page={page} mixes={all} name="Mixes for you" />;
   return (
-    <section class="mixes" aria-labelledby="mixes">
+    <section aria-labelledby="mixes">
       <h2 id="mixes">Mixes for you</h2>
       <p class="few">{missing(own.mine)}</p>
     </section>

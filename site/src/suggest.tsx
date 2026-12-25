@@ -4,7 +4,7 @@ import { useEffect, useReducer, useState } from "preact/hooks";
 import type { Library } from "./library.ts";
 import { MOST, type Own, type OwnList, rowsOf, saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
-import { SongLine } from "./song.tsx";
+import { SongLine, SongTile } from "./song.tsx";
 import { useStay } from "./stay.ts";
 import { Suggested } from "./suggest.ts";
 import { reasonText } from "./words.ts";
@@ -77,7 +77,7 @@ export function Suggestions({ page, lib, own, list }: { page: Page; lib: Library
             {painted.map((song, i) => (
               <li key={song.id}>
                 <a class="line" {...page.link(song.page)}>
-                  <span class={`number wall c${song.colour}`} aria-hidden="true">{[...song.facts.title.replace(/[^\p{L}\p{N}]/gu, "")][0]}</span>
+                  <SongTile page={page} song={song} />
                   <span><span id={`fit-${i}`}><SongLine facts={song.facts} /></span><span class="why">{reasonText(lib, { ...shown[i]!, src: "engine" })}</span></span>
                 </a>
                 <button type="button" id={`add-${i}`} aria-describedby={`fit-${i}`} onClick={(e) => add(song, i, e.currentTarget)}>Add</button>

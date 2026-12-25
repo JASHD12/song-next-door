@@ -16,7 +16,7 @@ module.exports = async (kit) => {
   async function today(page, base) {
     await page.goto(`${base}/?my=mix-1`);
     const all = [{ title: await page.locator("h1").innerText(), songs: await names(page) }];
-    const others = await page.locator(".mixes .houses a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+    const others = await page.locator(".mixes a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
     for (const address of others) {
       await page.goto(base + address);
       all.push({ title: await page.locator("h1").innerText(), songs: await names(page) });
@@ -155,8 +155,8 @@ module.exports = async (kit) => {
     await page.goto(`${base}/?my=mix-9`);
     await shows(page, "No such mix today");
     await fine(v, "an unknown mix");
-    assert.equal(await page.locator(".mixes .houses a").count(), 3);
-    await tap(page.locator(".mixes .houses a").first());
+    assert.equal(await page.locator(".mixes a").count(), 3);
+    await tap(page.locator(".mixes a").first());
     assert.equal((await names(page)).length, 30);
   }, { sizes: [{ width: 320, height: 568 }, SIZES[1]] });
 };
