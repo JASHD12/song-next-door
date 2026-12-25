@@ -69,7 +69,7 @@ export function App({ page }: { page: Page }) {
       </main>
       <Foot apart={listening?.open || own?.asks || own?.mine.may === "no"} light={page.awake && own?.mine.light}><KeysLink page={page} /><Theme own={page.awake ? own : null} /></Foot>
       {page.panel && <Panel key={page.panel.row} page={page} song={page.panel} />}
-      {lib && listening?.listed && <UpNext page={page} lib={lib} listening={listening} />}
+      {lib && listening?.listed && playing && <UpNext page={page} lib={lib} listening={listening} song={playing} />}
       {listening && playing && <Dock page={page} listening={listening} song={playing} />}
       {own?.asks && <Keep own={own} />}
       <KeysHelp page={page} />
