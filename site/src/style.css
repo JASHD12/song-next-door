@@ -1185,9 +1185,9 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 
 /* ==================== Search, panel and plain pages ==================== */
 /* What the search finds, the panel with other apps, the question about keeping, keys, About and the others */
-/* It reaches down to --low, or to the phone's keyboard. --from: where the box ends, --board: the height of the keyboard, both from search-box.tsx */
+/* It reaches down to --low, or to the phone's keyboard: search-box.tsx sets the height as soon as it is open */
 :is(.found, .before) {
-  position: absolute; inset: calc(100% + .4rem) 0 auto; max-height: calc(100dvh - var(--from, 4rem) - max(var(--low), var(--board, 0px)) - .75rem); overflow-y: auto; overscroll-behavior: contain;
+  position: absolute; inset: calc(100% + .4rem) 0 auto; max-height: calc(100dvh - 4rem - var(--low) - .5rem); overflow-y: auto; overscroll-behavior: contain;
   container: finds / inline-size; background: var(--card); border: 1px solid var(--edge); border-radius: var(--R); box-shadow: var(--shade);
 }
 :is(.found, .before) .line { min-height: 4rem; padding-inline: .75rem; }
