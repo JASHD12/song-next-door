@@ -21,7 +21,7 @@ const PLAIN = { name: "plain", base, port, switches: ["without-full-songs"] };
 /** The site with full songs, and with a pretend list of videos */
 const FULL = { name: "full", base: `http://localhost:${port + 1}`, port: port + 1, switches: ["production", { VITE_FULL: "on" }] };
 const wrangler = [path.join(root, "node_modules/wrangler/bin/wrangler.js")];
-const { VITE_CLIPS, VITE_FULL, VITE_FOLDER, VITE_SERVER, ...rest } = process.env; // each build says for itself what it has
+const { VITE_CLIPS, VITE_FULL, VITE_FOLDER, VITE_SERVER, VITE_ASK, ...rest } = process.env; // each build says for itself what it has
 const env = { ...rest, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const step = (text) => console.log(`ok  ${text}`);
 const SIZES = [{ width: 360, height: 740 }, { width: 1280, height: 800 }];
@@ -57,7 +57,7 @@ async function open(site) {
   site.data = path.join(store, `${site.name}-data`);
   if (site === FULL) writeFileSync(path.join(site.folder, "data/videos.json"), JSON.stringify(videoList()));
   execFileSync(process.execPath, [...wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", site.data], { cwd: root, env, stdio: "pipe" });
-  site.server = spawn(process.execPath, [...wrangler, "dev", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", ...alone() });
+  site.server = spawn(process.execPath, [...wrangler, "dev", "--local", "--assets", site.folder, "--persist-to", site.data, "--port", String(site.port), "--inspector-port", "0"], { cwd: root, env, stdio: "ignore", ...alone() });
   for (let i = 0; ; i++) {
     if (await fetch(`${site.base}/api/health`).then((r) => r.ok, () => false)) break;
     assert(i < 120, "the local server did not start");
@@ -2032,7 +2032,7 @@ async function wholeSiteTests() {
  * Browser tests that stand in files of their own: more/<name>.cjs exports async (kit) => { await kit.test(35, "what must be true", async ({ page, tap, base }) => { … }); }
  * Each part of the site has its own file, so that they can be written side by side.
  */
-const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wmix", "wfind", "walong", "wvisitors", "wwhy"];
+const MORE = ["wmine", "wyour", "whistory", "wlists", "wshare", "wdecades", "wplay", "wmixes", "wradio", "wsuggest", "wnumbers", "wsleep", "wsearch", "wkeys", "wappjson", "wrelated", "wtaste", "wresume", "wimport", "wspeed", "wrepair", "wwrong", "wglue", "wlarge", "wpages", "wusual", "moved", "world", "wlook", "wdock", "wmix", "wfind", "walong", "wvisitors", "wwhy", "wask"];
 /** What the tests above use, for those files */
 const kit = {
   test, visitor, sound, fine, open, end, build, otherBuild, asBuilt, sleep,

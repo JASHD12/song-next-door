@@ -1,0 +1,15 @@
+// What the page and Privacy say about the model must be what was measured.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { expect, it } from "vitest";
+import { ASK_MODEL, MODEL_NAMES, WISHES_A_DAY } from "../../site/src/ask/settings.ts";
+import { MOST_UNITS } from "../../worker/src/ask/budget.ts";
+import { MODELS } from "../../worker/src/ask/models.ts";
+
+it("the page names every model by the name that people know, and promises no more wishes a day than were measured", () => {
+  expect(Object.keys(MODEL_NAMES).sort()).toEqual(Object.keys(MODELS).sort());
+  expect(MODEL_NAMES[ASK_MODEL]).toBe("Gemma 4 26B");
+  const { check } = JSON.parse(readFileSync(path.join(import.meta.dirname, "../../docs/ask-contest.json"), "utf8")) as { check: Record<string, { units: { mean: number } }> }, units = check[ASK_MODEL]?.units.mean ?? 0;
+  expect(units).toBeGreaterThan(10);
+  expect(WISHES_A_DAY).toBeLessThanOrEqual(MOST_UNITS / units);
+});
