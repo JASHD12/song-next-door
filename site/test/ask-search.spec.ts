@@ -80,7 +80,7 @@ describe("search by meaning", () => {
   it("belongs to our songs, and knows a song by itself", () => {
     const m = tools.meaning;
     expect([m?.data, m?.songs]).toEqual([version, lib.file.songs.length]);
-    const near = m?.near(m.of(12)) ?? [];
+    const near = [...(m?.near(m.of(12)) ?? [])];
     expect(near.indexOf(Math.max(...near))).toBe(12);
   });
 });

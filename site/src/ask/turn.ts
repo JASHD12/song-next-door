@@ -1,4 +1,4 @@
-// One turn of "Ask for a song", from the wish to the songs. The page only draws what comes out of `turn`; the exam (tools/ask-exam.ts)
+// One turn of "Ask for a song", from the wish to the songs. The page only draws what comes out of `turn`; the exam (tools/ask/exam.ts)
 // runs the same function. Nothing is kept here: the page holds `Talk` in memory and hands it back with the next wish or tap.
 import { shown, type Shown } from "./check.ts";
 import { vectorOf } from "./meaning.ts";

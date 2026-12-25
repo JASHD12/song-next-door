@@ -1,8 +1,9 @@
-import { answerWish, askIsOn } from "./ask/index.ts";
-import { hourly, languageSongs, newSongs } from "./chart.ts";
+import { answerWish, askIsOn, mayAsk } from "./ask/index.ts";
+import { hourly, JOBS, languageSongs, newSongs } from "./chart.ts";
 import type { Env } from "./env.ts";
 import { saveEvent } from "./event.ts";
 import { json } from "./reply.ts";
+import { status } from "./status.ts";
 import { videos } from "./videos.ts";
 import { saveWrong } from "./wrong.ts";
 
@@ -16,12 +17,13 @@ export default {
     if (pathname === "/api/event") return request.method === "POST" ? saveEvent(request, env) : wrongMethod("POST");
     if (pathname === "/api/wrong") return request.method === "POST" ? saveWrong(request, env) : wrongMethod("POST");
     // Switched off, it is an unknown address like any other
-    if (pathname === "/api/ask" && askIsOn(env)) return request.method === "POST" ? answerWish(request, env, ctx) : wrongMethod("POST");
+    if (pathname === "/api/ask" && askIsOn(env)) return request.method === "POST" ? answerWish(request, env, ctx) : request.method === "GET" ? mayAsk(env) : wrongMethod("GET, POST");
     if (pathname === "/api/new") {
       if (request.method !== "GET") return wrongMethod("GET");
       const chart = searchParams.get("chart");
       return chart === null ? newSongs(env) : languageSongs(env, chart, Number(searchParams.get("song")));
     }
+    if (pathname === "/api/status") return request.method === "GET" ? status(env, JOBS) : wrongMethod("GET");
     if (pathname === "/api/health") {
       await env.DB.prepare("SELECT 1 FROM events LIMIT 1").first();
       return json({ ok: true });

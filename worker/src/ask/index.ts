@@ -5,7 +5,7 @@ import { readBody } from "../body.ts";
 import type { Env } from "../env.ts";
 import { json } from "../reply.ts";
 import { homeOf } from "../tap.ts";
-import { countKept, midnight, reserve, settle, Turn } from "./budget.ts";
+import { countKept, midnight, noTable, reserve, settle, Turn, used } from "./budget.ts";
 import { keep, type Place, placeOf, recall } from "./kept.ts";
 import { Failed, failure, MODELS } from "./models.ts";
 import { choose, chooseCost, planCost, type Setup, understand } from "./plan.ts";
@@ -23,6 +23,7 @@ function setup(env: Env): Setup | null {
   return { ai: env.AI, model, alone: (env.ASK_AGENTS ?? ASK_AGENTS) === "one", meaning: searches.includes("meaning"), graph: searches.includes("graph") };
 }
 const later = (error: unknown) => {
+  if (noTable(error)) return json({ error: "off" }, 503); // switched on, but the owner has not made the tables yet
   // Only the kind of error: a message might hold words of the wish
   console.error("ask:", error instanceof Failed ? error.why : error instanceof Error ? error.name : "unknown reason");
   return json({ error: "later" }, 503);
@@ -40,6 +41,17 @@ function lines(work: (tell: (line: Line) => void, gone: AbortSignal) => Promise<
     cancel() { left.abort(); },
   });
   return new Response(body, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+}
+
+/** GET /api/ask: may the page show the button? Asked once, when somebody opens the search. Off without tables, and `again` says when a used-up day ends */
+export async function mayAsk(env: Env, now = Date.now()): Promise<Response> {
+  try {
+    const share = await used(env, now);
+    if (!share || !setup(env)) return json({ on: false, again: 0 });
+    return json({ on: true, again: share.today >= 99 ? midnight(now) : 0 });
+  } catch (error) {
+    return later(error);
+  }
 }
 
 export async function answerWish(request: Request, env: Env, ctx?: Pick<ExecutionContext, "waitUntil">, now = Date.now()): Promise<Response> {
@@ -89,6 +101,7 @@ export async function answerWish(request: Request, env: Env, ctx?: Pick<Executio
         trouble = failure(error);
         tell({ is: "trouble", why: trouble.why, again: trouble.why === "limit" ? midnight(now) : 0 });
       }
+      if (trouble) console.error("ask: model:", trouble.why); // a code, never the message
       tell({ is: "end", calls: turn.calls, ms: turn.took(), units: Math.round(turn.units * 1000) / 1000, kept: false });
       await settle(env, now, most, turn, trouble !== null, trouble?.why === "limit");
     }, ctx);

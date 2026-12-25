@@ -29,6 +29,21 @@ export async function settle(env: Env, now: number, reserved: number, turn: Turn
     .bind(dayOf(now), back, full ? MOST_UNITS * FINE : 0, turn.calls, failed ? 1 : 0, turn.took()).run();
 }
 
+/** Is a table missing? Cloudflare's build does not make tables, the owner does: docs/AI.md. Until then the assistant stays off */
+export const noTable = (error: unknown): boolean => /no such table/i.test(error instanceof Error ? error.message : "");
+
+/** Percent of the day's units that are used up, today and yesterday, for /api/status. null: there is nothing to watch */
+export async function used(env: Env, now: number): Promise<{ today: number; yesterday: number } | null> {
+  try {
+    const { results } = await env.DB.prepare("SELECT day, units FROM ask_days WHERE day >= ?").bind(dayOf(now - DAY)).all<{ day: string; units: number }>();
+    const share = (at: number) => Math.round((results.find(({ day }) => day === dayOf(at))?.units ?? 0) / MOST_UNITS / FINE * 100);
+    return { today: share(now), yesterday: share(now - DAY) };
+  } catch (error) {
+    if (noTable(error)) return null;
+    throw error;
+  }
+}
+
 export const countKept = (env: Env, now: number) =>
   env.DB.prepare("INSERT INTO ask_days (day, kept) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET kept = kept + 1").bind(dayOf(now)).run();
 
