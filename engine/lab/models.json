@@ -1,0 +1,83 @@
+[
+ {
+  "name": "Next songs",
+  "version": "30afcf84fc",
+  "state": "in use",
+  "since": "2026-12-24",
+  "what": "The lists of next songs for 14,634 songs: what listeners played around each song, filled up with clues from film, singers and language (`engine/nextsong/engine.py`). Not a neural network. The site and the app read these files.",
+  "data": "Indian lists: the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here. International lists: world 71a5cfa0c2",
+  "experiment": "world",
+  "older than the lab": true,
+  "commit": "8d32783",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata. Song numbers, some years and languages come from Apple",
+  "path": "site/public/data/30afcf84fc",
+  "sha256": "741891fb1c64bb00c5fcc17a7c5623fd1c01b332b2712a006e89fec3380e29a0",
+  "numbers": [
+   {
+    "says": "right among five picks, Indian songs, strangers from August to December",
+    "from": "docs/results.json",
+    "path": "site/Song Next Door/right"
+   },
+   {
+    "says": "lead over the same singer",
+    "from": "docs/results.json",
+    "path": "site/Song Next Door/lead"
+   },
+   {
+    "says": "right after an international song",
+    "from": "docs/results.json",
+    "path": "international/right"
+   }
+  ],
+  "limits": "It learned from 2,382 keen members of ListenBrainz up to December 2026. The Indian number was measured on the 12,000 songs of the first version. Nobody has measured if people like the picks. The lab's experiment `world` repeats the test after an international song on the tuning months. The gate on the check months is in `docs/RESULTS.md`, \"International songs\".",
+  "back": "`git checkout 8762513 -- site/public/data/version.json check` brings back 17e7869f99, whose files are still there. Texts and tests that name the international songs came with bba394b and f582caa and have to go back too. Then `npm run check`. Nobody has done this yet"
+ },
+ {
+  "name": "Next songs",
+  "version": "17e7869f99",
+  "state": "before",
+  "since": "2026-12-24",
+  "what": "The same lists for 12,634 Indian songs, before the international ones came in.",
+  "data": "the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here",
+  "older than the lab": true,
+  "commit": "8762513",
+  "licence": "as above",
+  "path": "site/public/data/17e7869f99",
+  "sha256": "63d2e1870f83553f99485aceccb39a5c00081a40761c2a8b9c3f348d05784fd0",
+  "numbers": [
+   {
+    "says": "right among five picks, strangers from August to December",
+    "from": "docs/results.json",
+    "path": "site/Song Next Door/right"
+   },
+   {
+    "says": "lead over the same singer",
+    "from": "docs/results.json",
+    "path": "site/Song Next Door/lead"
+   }
+  ],
+  "back": "c83044a has the site data before the 449 corrections"
+ },
+ {
+  "name": "Clues for chart songs",
+  "version": "2026-12-24",
+  "state": "in use",
+  "since": "2026-12-24",
+  "what": "One factor for the language and one for each distance in years, learned with logistic regression (`engine/nextsong/learned.py`, `chart.py`). For songs from the charts that nobody has played yet.",
+  "data": "the rebuilt data of 24 December, without a checksum here",
+  "older than the lab": true,
+  "commit": "b9f658d",
+  "licence": "MIT, learned from CC0 data",
+  "path": "engine/nextsong/chart_clues.json",
+  "sha256": "83a8d2645fc813cc7700dc92f1d0187a2dcf42d6038c5a01a7ee7bb740789659",
+  "numbers": [
+   {
+    "says": "right before it, when the newest song is treated as new, strangers from August to December",
+    "from": "docs/results.json",
+    "path": "new_songs/new song, clues only/right"
+   }
+  ],
+  "limits": "The gain, +0.28 points (+0.05 to +0.54), stands only in `docs/RESULTS.md`, not in a file that programs read. With a range for the ideas tried since, it might not pass.",
+  "back": "Nobody has done it yet. The shipped `songs.json` holds the same factors under `clues`; without that key page and engine use fixed parts (`from_clues`). So: take the key out, and write the site data as a new version"
+ }
+]

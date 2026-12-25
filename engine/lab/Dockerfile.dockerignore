@@ -1,0 +1,13 @@
+# Only what the lab needs. Everything else stays outside, above all data/, raw/ and keys.
+*
+!engine/nextsong
+!engine/tests/made_up.py
+!engine/pyproject.toml
+!engine/lab
+!docs/RESULTS.md
+!docs/results.json
+!docs/MODELS.md
+!site/public/data
+engine/lab/.venv
+engine/lab/runs
+**/__pycache__
