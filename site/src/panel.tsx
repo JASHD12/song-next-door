@@ -1,7 +1,6 @@
 // The sheet with other apps for a full song. It never shows a cover or a clip: Apple's may not promote another service.
 import { useState } from "preact/hooks";
 import { AddToList } from "./add-to-list.tsx";
-import { songsPage } from "./address.ts";
 import { appLinks } from "./apps.ts";
 import { SongArt } from "./art.tsx";
 import { LikedSong } from "./liked-song.tsx";
@@ -36,12 +35,8 @@ export function Panel({ page, song }: { page: Page; song: Shown }) {
           {page.own && page.listening?.row === song.row && <LikedSong page={page} own={page.own} song={song} />}
           {here && lists}
           <Radio page={page} seed={{ song: song.id }} close={close} />
-          {page.own && (
-            <ul class="on">
-              <li><a class="button" {...page.link(songsPage("blend", [song.id]))}>Mix with another song</a></li>
-              <li><a class="button" {...page.link(songsPage("way", [song.id]))}>Way to another song</a></li>
-            </ul>
-          )}
+          {/* The addresses are those of songsPage() in behind.ts */}
+          <div class="on">{["Mix with", "Way to"].map((words, i) => <a class="button" {...page.link(`/?my=${i ? "way" : "blend"}#${song.id}`)}>{words} another song</a>)}</div>
           <ul class="apps">
             {appLinks(title, singers[0] ?? "").map(([name, address]) => <li key={name}><a class="button" href={address} target="_blank" rel="noopener" onClick={() => page.left(song)}>{name}</a></li>)}
           </ul>

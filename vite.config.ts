@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: path.join(import.meta.dirname, mode === "pages" ? "dist-pages" : "dist"),
       emptyOutDir: true,
+      // Safari 16 has no modulepreload. There the scripts come a moment later, and the filler for it would cost everybody 400 bytes on the first page
+      modulePreload: { polyfill: false },
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
     plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices)],

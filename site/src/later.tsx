@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { OwnPages as Pages } from "./own-pages.tsx";
 
 type Draws = typeof Pages;
+const pair = () => import("./pair.tsx").then((file) => file.Pair);
 /** The files, by the page that needs them: see My in address.ts. All others are in "own" */
 const FILES: Record<string, () => Promise<Draws>> = {
   own: () => import("./own-pages.tsx").then((file) => file.OwnPages),
-  blend: () => import("./blend.tsx").then((file) => file.BlendPage),
-  way: () => import("./way.tsx").then((file) => file.WayPage),
+  blend: pair,
+  way: pair,
 };
 const fileOf = (what: string) => (what in FILES ? what : "own");
 const here = new Map<string, Draws>();
@@ -62,7 +63,8 @@ export function OwnPages(all: Parameters<Draws>[0]) {
   useEffect(() => { if (place.current) load(false); }, [fileOf(what)]);
 
   const Here = here.get(fileOf(what));
-  if (Here) return <Here {...all} />;
+  // Pages with a file of their own read what stands in the address when they begin. So they begin anew with every step to them
+  if (Here) return <Here key={fileOf(what) === "own" ? 0 : page.look.count} {...all} />;
   return (
     <div class="notice" id="title" tabIndex={-1} role="status" ref={place}>
       {failed ? (

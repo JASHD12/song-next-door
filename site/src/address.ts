@@ -49,12 +49,6 @@ export function mended(pathname: string): string {
 
 /** What the visitor's own pages are called in an address. Anything else is the overview. */
 const mine = (word: string): My => (/^(likes|lately|history|numbers|taste|bring|mixes|blend|way|(mix|list)-\d{1,9})$/.test(word) ? (word as My) : "songs");
-/** The pages for songs that somebody chooses. Which ones stands behind the #, by their Apple numbers, so our server never hears of them. 0: not chosen yet */
-export const songsPage = (what: "blend" | "way", songs: number[]): string => `${myPage(what)}${songs.length ? `#${songs.join("-")}` : ""}`;
-/** The numbers in such an address. Some programs write the # as %23 */
-export const songsBehind = ({ search, hash }: { search: string; hash: string }, most: number): number[] =>
-  (/#([\d-]+)/.exec((search + hash).replace("%23", "#"))?.[1] ?? "").split("-").filter(Boolean).map(Number).filter(Number.isSafeInteger).slice(0, most);
-
 /** The number at the end of mix-2 or list-7. NaN for the other pages */
 export const numberOf = (what: My): number => Number(what.split("-")[1]);
 
@@ -75,6 +69,6 @@ export function asked({ pathname, search }: { pathname: string; search: string }
     return { best: { language: code, decade: Number(decade) } };
   }
   if (chart === "india") return { chart: true };
-  if (my) return { my: mine(my.replace(/#.*/, "")) };
+  if (my) return { my: mine(my.split("#", 1)[0]!) };
   return null;
 }
