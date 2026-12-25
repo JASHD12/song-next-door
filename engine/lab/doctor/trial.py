@@ -7,6 +7,7 @@ length can give a wrong recording away.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Collection
 from dataclasses import replace
 from math import comb, sqrt
@@ -15,11 +16,13 @@ from nextsong.corrections import Fix
 from nextsong.wikidata import Released
 
 from .facts import Known
-from .finder import RECORDING, YEAR, YEARS, find
+from .finder import COVER, FILM, RECORDING, YEAR, YEARS, find
 from .researcher import Case, Researcher
 from .sceptic import Opinion, Word
 from .split import Split, kind
 from .work import run
+
+ABOUT = (RECORDING, YEAR, FILM, COVER)  # what the known errors are about
 
 
 def between(hits: int, of: int) -> list[float]:
@@ -70,6 +73,9 @@ def trial(researcher: Researcher, split: Split, fixes: list[Fix], blindly: Resea
     """researcher: with the list before the corrections. blindly: the same with `blind` facts of the wrong recordings."""
     wrong, by_old = split.recordings + split.facts, {f.old: f for f in fixes}
     findings = part(researcher.known, split.test, released)
+    right = set(split.right)
+    # A doubled singer or a language is no answer to a wrong recording. For the right songs every kind is an alarm.
+    findings = [f for f in findings if f.kind in ABOUT or researcher.known.songs[f.row].number in right]
     alarms = {researcher.known.songs[f.row].number for f in findings}
     done = run(findings, researcher)
     left = numbers(done)
@@ -80,16 +86,17 @@ def trial(researcher: Researcher, split: Split, fixes: list[Fix], blindly: Resea
         groups = {"wrong": wrong, "wrong recordings": split.recordings, "wrong years and films": split.facts}
         return {name: share(found, some) for name, some in groups.items()} | {"false alarms": share(found, split.right)}
 
-    unseen = part(blindly.known, split.recordings, released)
-    lost, gone = alarms - left, set(split.right)
+    unseen = [f for f in part(blindly.known, split.recordings, released) if f.kind in ABOUT]
+    lost = alarms - left
     known = {s.number for s in blindly.known.songs if s.number in split.recordings and any(p.seconds for p in blindly.known.heard(s))}
     return {
         "rules only": row(alarms),
         "rules and sceptic": row(left),
         "only what the sceptic calls likely": row(likely),
         "the proposal is the one of 24 December": share(same, wrong),
-        "sceptic took away": {"wrong songs": len(lost & set(wrong)), "right songs": len(lost & gone)},
-        "by chance": {"found": by_chance(len(lost & set(wrong)), 0), "false alarms": by_chance(len(lost & gone), 0)},
+        "false alarms by kind": dict(Counter(c.finding.kind for c, o in done if c.song.number in right and o.word in (Word.LIKELY, Word.MAYBE))),
+        "sceptic took away": {"wrong songs": len(lost & set(wrong)), "right songs": len(lost & right)},
+        "by chance": {"found": by_chance(len(lost & set(wrong)), 0), "false alarms": by_chance(len(lost & right), 0)},
         "blind, wrong recordings": {
             "rules only": share({blindly.known.songs[f.row].number for f in unseen}, split.recordings),
             "rules and sceptic": share(numbers(run(unseen, blindly)), split.recordings),

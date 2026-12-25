@@ -200,7 +200,11 @@ def test_one_singer_in_two_spellings():
     assert finder.twins(song) == [("Sapna Awasti", "Sapna Awasthi")]
     c = case(SINGER, ("Sapna Awasti and Sapna Awasthi",), song=song)
     asked = writer.same_person([(c, sceptic.judge(c)), (c, sceptic.judge(c))])
-    assert [p.title for p in asked] == ["Sapna Awasti and Sapna Awasthi"] and "yes" in page.page(asked, "v1")
+    assert [p.title for p in asked] == ["Sapna Awasthi and Sapna Awasti"] and "yes" in page.page(asked, "v1")
+    one = changed(REAL, names=("Sapna Awasthi", "Shaan"))  # a source with one of them does not make them two
+    assert sceptic.judge(case(SINGER, ("Sapna Awasti and Sapna Awasthi",), song=song, played=(one,))).word == Word.LIKELY
+    turned = case(SINGER, ("Sapna Awasthi and Sapna Awasti",), song=song)
+    assert len(writer.same_person([(c, sceptic.judge(c)), (turned, sceptic.judge(turned))])) == 1
     both = changed(REAL, names=("Sapna Awasti", "Sapna Awasthi"))
     assert sceptic.judge(case(SINGER, ("Sapna Awasti and Sapna Awasthi",), song=song, played=(both,))).word == Word.REFUTED
 
@@ -209,6 +213,17 @@ def test_one_name_goes_on_where_the_other_ends():
     a, b = changed(SONG, title="Lag Ja Gale Se Phir"), changed(SONG, row=1, number=2, title="Lag Ja Gale Se", heard=())
     some = Known([a, b], {1: changed(RIGHT, number=1), 2: changed(RIGHT, number=2)}, {})
     assert [(f.row, f.other) for f in finder.beginnings(some)] == [(1, 0)]
+
+
+def test_the_same_recording_on_another_record_is_no_better():
+    here, there = changed(RIGHT, number=1, album="Best of Kailash"), changed(RIGHT, seconds=345.2)
+    assert sceptic.judge(case(why=("not the recording that most people played",), track=here, found=(there,))).word == Word.REFUTED
+
+
+def test_speech_over_the_song_is_never_proposed():
+    talk = changed(RIGHT, number=9, title="Saiyyan (with Dialogues)", seconds=345.0)
+    assert researcher.better(case(found=(talk,)), [345.0]) is None
+    assert researcher.better(case(found=(talk, RIGHT)), [345.0]) == RIGHT
 
 
 def test_a_film_that_listeners_name_stays():

@@ -40,7 +40,8 @@ main{max-width:44rem;margin:auto;padding:1rem 1rem 9rem}
 h1{font-size:1.6rem;line-height:1.2}h2{margin:2.5rem 0 .5rem;font-size:1.25rem}h3{margin:0 0 .5rem;font-size:1.1rem}
 article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:1rem 0}
 dl{margin:0}dt{color:var(--soft);font-size:.9rem;margin-top:.6rem}dd{margin:0}
-ul{margin:.2rem 0;padding-left:1.2rem}a{color:var(--strong)}a.listen{display:inline-block;padding:.65rem 0;min-height:48px}.kind{color:var(--soft);font-size:.9rem;margin:0}
+ul{margin:.2rem 0;padding-left:1.2rem}a{color:var(--strong)}li a{display:block;line-height:44px}
+a.listen{display:inline-block;padding:.65rem 0;min-height:48px}.kind{color:var(--soft);font-size:.9rem;margin:0}
 fieldset{border:0;padding:0;margin:1rem 0 0}legend{font-weight:600;padding:0 0 .4rem}.answers{display:flex;gap:.5rem}
 .answers label{flex:1;position:relative}.answers input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .answers span{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:.3rem;text-align:center}
@@ -79,7 +80,7 @@ def _link(url: str, text: str, kind: str = "") -> str:
 
 def _case(n: int, p: Proposal) -> str:
     e = html.escape
-    proof = "".join(f"<li>{e(x.text)}{' (' + _link(x.link, 'look') + ')' if x.link else ''}</li>" for x in p.proof)
+    proof = "".join(f"<li>{e(x.text)}{_link(x.link, 'Look at the source') if x.link else ''}</li>" for x in p.proof)
     now = f"<dd>{e(p.now)}</dd>" + (f"<dd>{_link(p.listen_now, 'Listen to what stands there now', 'listen')}</dd>" if p.listen_now else "")
     then = f"<dd>{e(p.then)}</dd>" + (f"<dd>{_link(p.listen_then, 'Listen to the other one', 'listen')}</dd>" if p.listen_then else "")
     choices = "".join(

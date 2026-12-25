@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from functools import partial
@@ -19,13 +19,14 @@ from nextsong.corrections import OWN
 from nextsong.lines import json_lines
 from nextsong.search import bones, fold
 from nextsong.titles import film_name, plain, roles, split_title
+from nextsong.wikidata import Released
 
 from .collect import APPLE, Open, Search
 from .facts import Known, Played, Song, Track, alike, shared, track_of
 from .finder import DOUBLE, FILM, RECORDING, YEAR, Finding, album_says, lengths, more, same_recording
 
 CLOSE = 5.0  # seconds between the recording that people played and the one that we propose
-PATIENCE = 3  # so many searches without an answer, and this run asks no more
+PATIENCE = 2  # so many searches without an answer, and this run asks no more
 MUSICBRAINZ = "https://musicbrainz.org/ws/2/recording"
 TOGETHER = 8  # songs in one question to MusicBrainz, whose search is often too busy to answer
 FILMS = 60  # films in one question to Wikidata
@@ -79,12 +80,14 @@ def singer(song: Song) -> str:
 class Researcher:
     """offline: only answers that were kept. A service that does not answer leaves its part empty and is named in `silent`."""
 
-    def __init__(self, known: Known, folder: Path, offline: bool = False, log=print) -> None:
+    def __init__(self, known: Known, folder: Path, offline: bool = False, log=print, released: Released | None = None) -> None:
         self.known, self.offline, self.log = known, offline, log
         self.searches, self.recordings, self.films = (Kept(folder / f"{name}.jsonl") for name in ("searches", "mb-searches", "wikidata"))
         self.records, self.shelves = Kept(folder / "apple-records.jsonl"), Kept(folder / "apple-shelves.jsonl")
         self.titled: dict[str, dict[int, Track]] | None = None  # what the shelves hold, by title
         self.apple, self.open = Search(log), Open(log)
+        self.released = released
+        self.row: Counter[str] = Counter()  # calls in a row without an answer
         self.refused = 0  # searches in a row without an answer
         self.silent: dict[str, int] = {}
 
@@ -121,7 +124,7 @@ class Researcher:
     def tracks(self, words: str) -> list[Track] | None:
         """None: no answer."""
         if words not in self.searches.answers and not self.offline and self.refused < PATIENCE:
-            got = self._try("Apple", partial(self.apple.ask, "search", term=words, entity="song", media="music", limit=100))
+            got = self._try("Apple's search", partial(self.apple.ask, "search", term=words, entity="song", media="music", limit=100))
             self.refused = 0 if got is not None else self.refused + 1
             if self.refused == PATIENCE:
                 self.log("Apple's search wants a long pause: the rest stays open until the next run")
@@ -149,9 +152,15 @@ class Researcher:
                 self.films.keep(name, [[r["film"].rsplit("/", 1)[-1], name, int(r["year"])] for r in rows if r["name"] == name and r.get("year")])
 
     def _try(self, who: str, ask: Callable):
+        """None: no answer. After several in a row this run asks that service no more."""
+        if self.row[who] >= PATIENCE:
+            return None
         try:
-            return ask()
+            got = ask()
+            self.row[who] = 0
+            return got
         except OSError as e:
+            self.row[who] += 1
             self.silent[who] = self.silent.get(who, 0) + 1
             self.log(f"{who}: {e}")
             return None
@@ -176,12 +185,15 @@ class Researcher:
             for words in [f"{base} {singer(song)}"] + ([f"{base} {song.heard_films[0]}"] if song.heard_films else []):
                 if better(case, real[:1] or [0]):
                     break
-                there, others = {t.number for t in case.found} | {song.number}, self.tracks(words)
-                case.searched &= others is not None
-                case.found += [t for t in others or () if t.number not in there]
+                there, tracks = {t.number for t in case.found} | {song.number}, self.tracks(words)
+                case.searched &= tracks is not None
+                case.found += [t for t in tracks or () if t.number not in there]
             case.found.sort(key=lambda t: t.number not in linked)
         if finding.kind in (YEAR, FILM) and song.film_sure and song.film:
             case.films = [(i, name, year) for i, name, year in self.films.answers.get(song.film, [])]
+            # Without an answer today: the list of films that was taken from Wikidata for the site
+            stored = self.released.year(song.film, song.year) if self.released and not case.films else 0
+            case.films += [("", song.film, stored)] if stored else []
         return case
 
 
@@ -239,11 +251,14 @@ def _as_long(song: Song, t: Track, seconds: float) -> bool:
     return bool(t.seconds) and abs(t.seconds - seconds) <= CLOSE and _named(song, t) and not set(v.split()) ^ set(w.split()) - VOICES
 
 
+_TALK = re.compile(r"\b(dialogues?|narration|commentary)\b")  # speech over the song: never what a song without that word means
+
+
 def better(case: Case, real: Iterable[float]) -> Track | None:
     """The track that is as long as the recording that people played. Among several the one from the film, then with all singers."""
     lengths_ = list(real)
     song, films = case.song, {fold(f) for f in case.song.heard_films}
-    good = [t for t in case.found if any(_as_long(song, t, s) for s in lengths_)]
+    good = [t for t in case.found if any(_as_long(song, t, s) for s in lengths_) and (_TALK.search(plain(song.title)) or not _TALK.search(plain(t.title)))]
     linked = {n for p in case.played for n in p.apple}
 
     def rank(t: Track) -> tuple:

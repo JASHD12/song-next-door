@@ -59,7 +59,7 @@ class Search(Apple):
 class Open:
     """MusicBrainz, ListenBrainz and Wikidata: one call at a time, and a wait after each refusal."""
 
-    def __init__(self, log=print, tries: int = 8) -> None:
+    def __init__(self, log=print, tries: int = 5) -> None:
         self.last, self.log, self.tries = 0.0, log, tries
 
     def ask(self, url: str, body: object = None, **values: str | int) -> dict:
@@ -72,7 +72,7 @@ class Open:
             time.sleep(max(0.0, self.last + REST - time.time()))
             self.last = time.time()
             try:
-                with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=60) as reply:
+                with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=40) as reply:
                     return json.loads(reply.read())
             except urllib.error.HTTPError as e:
                 if e.code not in (429, 500, 502, 503, 504):

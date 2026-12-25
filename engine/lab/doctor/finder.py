@@ -140,9 +140,9 @@ def film(song: Song, known: Known) -> list[str]:
 def doubles(known: Known) -> list[Finding]:
     """The same song in two rows: one title, also in another spelling, a shared singer, and no word that tells them apart."""
     groups: dict[tuple[str, str], list[Song]] = defaultdict(list)
-    for s in known.songs:
-        base, version = split_title(s.title)
-        groups[bones(fold(base)), version].append(s)
+    for song in known.songs:
+        base, version = split_title(song.title)
+        groups[bones(fold(base)), version].append(song)
     out = []
     for some in groups.values():
         for i, b in enumerate(some):
@@ -162,14 +162,14 @@ def doubles(known: Known) -> list[Finding]:
 def beginnings(known: Known) -> list[Finding]:
     """ "Lag Ja Gale Se" and "Lag Ja Gale Se Phir": one name goes on where the other ends, and all else is the same."""
     films: dict[str, list[Song]] = defaultdict(list)
-    for s in known.songs:
-        if s.film:
-            films[fold(s.film)].append(s)
+    for song in known.songs:
+        if song.film:
+            films[fold(song.film)].append(song)
     out = []
     for some in films.values():
         for i, b in enumerate(some):
             for a in some[:i]:
-                x, y = (fold(split_title(s.title)[0]) for s in (a, b))
+                x, y = (fold(split_title(song.title)[0]) for song in (a, b))
                 s, t = known.tracks.get(a.number), known.tracks.get(b.number)
                 if x == y or min(len(x), len(y)) < 8 or not (x.startswith(y) or y.startswith(x)) or not s or not t or not s.seconds:
                     continue

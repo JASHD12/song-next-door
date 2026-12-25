@@ -73,9 +73,10 @@ def _spoken(version: str, body: dict) -> dict[int, tuple[str, str]]:
 def _page(folder: Path, offline: bool) -> None:
     version, body = _list()
     known = Known(songs_of(body, _listened(folder)), tracks_in(NOW), played_in(HEARD), _spoken(version, body), genres_in(NOW))
-    findings = find(known, Released.read(folder / "raw/films.tsv"))
+    released = Released.read(folder / "raw/films.tsv")
+    findings = find(known, released)
     log(f"finder: {len(findings)} suspicions, {dict(Counter(f.kind for f in findings))}")
-    researcher = Researcher(known, KEPT, offline, log)
+    researcher = Researcher(known, KEPT, offline, log, released)
     done = run(findings, researcher)
     log(f"sceptic: {dict(Counter(str(o.word) for _, o in done))}, services that did not answer: {researcher.silent or 'none'}")
     fixes, there = corrections.load(), {s.number for s in known.songs}
@@ -118,7 +119,7 @@ def _trial(folder: Path, offline: bool) -> None:
     some = test.split(body, known.tracks)
     films = Released.read(folder / "raw/films.tsv")
     made = trial(
-        Researcher(known, KEPT, offline, log), some, corrections.load(), Researcher(blind(known, some.recordings), KEPT, offline, log), films
+        Researcher(known, KEPT, offline, log, films), some, corrections.load(), Researcher(blind(known, some.recordings), KEPT, offline, log, films), films
     )  # fmt: skip
     RESULTS.write_text(json.dumps(made, indent=1) + "\n", encoding="utf8")
     print(json.dumps(made, indent=1))

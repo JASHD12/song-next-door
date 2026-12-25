@@ -171,7 +171,7 @@ def same_person(done: Iterable[tuple[Case, Opinion]]) -> list[Proposal]:
     for case, opinion in done:
         if case.finding.kind == SINGER and opinion.word == Word.LIKELY:
             for pair in case.finding.why:
-                pairs[tuple(pair.split(" and ", 1))].append(case)
+                pairs[tuple(sorted(pair.split(" and ", 1)))].append(case)
     out = []
     for (a, b), cases in sorted(pairs.items(), key=lambda x: -sum(c.song.listeners for c in x[1])):
         first, key = cases[0].song, hashlib.sha256(f"singer\t{a}\t{b}".encode()).hexdigest()[:12]
@@ -198,7 +198,7 @@ def proofs(case: Case, right: Track | None) -> list[Proof]:
             out.append(Proof("MusicBrainz links this recording to the one that we propose", p.link))
     for item, name, year in case.films:
         if fold(name) == fold(case.song.film) and abs(year - case.song.year) <= 10 * FILM_FAR:
-            out.append(Proof(f"Wikidata: the film “{name}” came out in {year}", f"https://www.wikidata.org/wiki/{item}"))
+            out.append(Proof(f"Wikidata: the film “{name}” came out in {year}", f"https://www.wikidata.org/wiki/{item}" if item else ""))
     if kind == RECORDING and case.track:
         out.append(Proof("What does not fit at Apple: " + ", ".join(case.finding.why), apple=True))
     if kind == YEAR and case.track and case.track.year:
