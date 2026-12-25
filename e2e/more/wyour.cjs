@@ -36,7 +36,7 @@ module.exports = async (kit) => {
       assert.equal(await title(page).innerText(), name);
       assert.equal(await page.title(), `${name} | Song Next Door`);
       if (!count) {
-        assert.equal(await page.locator(".begin a").count() >= 6, true, "no songs to begin with");
+        assert.equal(await page.locator(".beginnings a").count() >= 6, true, "no songs to begin with");
         assert.equal(await page.getByRole("heading", { name: "Your songs" }).count(), 0);
         await fine(v, `${what}, empty`);
         continue;
