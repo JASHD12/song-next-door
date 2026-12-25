@@ -2,7 +2,7 @@
 What is measured, and how the vectors are learned, stands in new_songs.py.
 
 The gate was written before the first look at the tuning months: the vectors from text and facts, mixed with today's rule,
-beat today's rule for hidden songs. Sound is not in them, because it did not help in the practice. "real" songs are few;
+beat today's rule for hidden songs. Sound is not in them, because in the practice it added nothing that was clear. "real" songs are few;
 their lead stands beside it and must not be below 0 if this is ever to be used. Settings were chosen in the practice months
 (seq_data.practice_split), not on these.
 """

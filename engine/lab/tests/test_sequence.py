@@ -91,6 +91,13 @@ def test_no_place_sees_what_comes_after_it():
         assert torch.allclose(model(a)[:, :2], model(b)[:, :2], atol=1e-6) and not torch.allclose(model(a)[:, 2], model(b)[:, 2])
 
 
+def test_names_that_only_one_song_has_are_left_out():
+    M = pytest.importorskip("lab.seq_model", exc_type=ImportError)
+    of, count = M.names_of([(1_000_005, 3), (3,), (9,)], np.array([-1, 70_000, 70_000]))
+    assert count == 2 and of.shape == (4, 5)  # singer 3 and the film
+    assert of[0].tolist() == [1, 2, 2, 2, 2] and of[1].tolist() == [1, 0, 2, 2, 2] and of[2].tolist() == [0, 2, 2, 2, 2]
+
+
 def test_a_stopped_training_ends_with_the_same_model(tmp_path):
     M = pytest.importorskip("lab.seq_model", exc_type=ImportError)
     import torch

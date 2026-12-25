@@ -29,6 +29,7 @@ from __future__ import annotations
 import math
 import os
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -109,7 +110,7 @@ class Reader(nn.Module):
         for e in (self.song, self.place):
             nn.init.normal_(e.weight, std=0.02)
         if s.names:  # of: for each song the numbers of its singers and its film, filled up with s.names
-            self.name = nn.Embedding(s.names + 1, s.size)
+            self.name = nn.EmbeddingBag(s.names + 1, s.size, mode="sum", padding_idx=s.names)
             nn.init.normal_(self.name.weight, std=0.02)
             self.register_buffer("of", of, persistent=False)
 
@@ -117,8 +118,9 @@ class Reader(nn.Module):
         out = self.song.weight if songs is None else self.song(songs)
         if self.shape.names:
             of = self.of if songs is None else self.of[songs]
-            there = (of < self.shape.names).unsqueeze(-1)
-            out = out + (self.name(of) * there).sum(-2) / there.sum(-2).clamp(min=1).sqrt()
+            flat = of.reshape(-1, of.shape[-1])
+            there = (flat < self.shape.names).sum(-1, keepdim=True).clamp(min=1).sqrt()
+            out = out + (self.name(flat) / there).view(*of.shape[:-1], -1)
         return out
 
     def forward(self, songs: torch.Tensor) -> torch.Tensor:
@@ -210,15 +212,15 @@ def warm_vectors(s: Sequences, songs: int, size: int) -> np.ndarray:
 
 
 def names_of(singers: list[tuple[int, ...]], film: np.ndarray, most: int = 4) -> tuple[torch.Tensor, int]:
-    """For each song its first singers and its film as numbers. The last row fills up."""
-    people = max((max(s) for s in singers if s), default=-1) + 1
-    count = people + int(film.max(initial=-1)) + 1
-    of = np.full((len(singers) + 1, most + 1), count)
-    for i, some in enumerate(singers):
-        of[i, : len(some[:most])] = some[:most]
-        if film[i] >= 0:
-            of[i, most] = people + film[i]
-    return torch.from_numpy(of), count
+    """For each song its first singers and its film as numbers, as far as another song has them too. The last row fills up."""
+    mine = [[*(("singer", k) for k in some[:most]), *([("film", int(f))] if f >= 0 else [])] for some, f in zip(singers, film, strict=True)]
+    count = Counter(n for some in mine for n in some)
+    at = {n: k for k, n in enumerate(sorted(n for n, c in count.items() if c > 1))}
+    of = np.full((len(mine) + 1, most + 1), len(at))
+    for i, some in enumerate(mine):
+        known = [at[n] for n in some if n in at]
+        of[i, : len(known)] = known
+    return torch.from_numpy(of), len(at)
 
 
 def train(s: Sequences, shape: Shape, how: Training, folder: Path, of: torch.Tensor | None = None, after: Callable[[int, Reader], None] | None = None, log=print) -> Reader:
