@@ -1,1 +1,0 @@
-import{i as e,m as t,n,r,t as i,u as a}from"./folder-BS9_ku0d.js";/* empty css              */var o=e(n()),s=a(n().pathname);o&&`song`in o?location.replace(i(t(o.song))):s?location.replace(i(s)):o&&`shared`in o&&location.pathname.endsWith(`/`)&&location.replace(i(r)+location.hash);
