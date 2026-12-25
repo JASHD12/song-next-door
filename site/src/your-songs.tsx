@@ -152,9 +152,9 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
     <section class="copies" aria-labelledby="copies">
       <h2 id="copies">Keep a copy</h2>
       {filled && <p>All this is only in this browser. It goes when you clear the browser's data or close a private window, and Safari deletes it after seven days of use without a tap on this site.</p>}
-      <p>{filled ? "Another browser or a new phone does not have it. Take your songs along with a link or a code. Or save a copy as a file, send it there, and bring it back." : "If you have saved a copy of your songs, bring it back here."}</p>
+      <p>{filled ? "Another browser or a new phone does not have it. Copy your songs there with a link or a code. Or save a copy as a file, send it there, and bring it back." : "If you have saved a copy of your songs, bring it back here."}</p>
       <div class="steps">
-        {filled && <a class="button strong" {...page.link(myPage("along"))}>Take my songs along</a>}
+        {filled && <a class="button strong" {...page.link(myPage("along"))}>Copy my songs to another device</a>}
         {filled && <button type="button" class="button" onClick={() => { saveCopy(own); say("The copy is saved. Look among your downloads."); }}>Save a copy</button>}
         <button type="button" class="button" onClick={() => file.current?.click()}>Bring back a copy</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => void back(e.currentTarget)} />

@@ -143,7 +143,7 @@ module.exports = async (kit) => {
     await button(page, "Copied").waitFor();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'Tum Hi Ho - Arijit Singh\nKesariya - Arijit Singh\n=HYPERLINK("https://example.com") - @somebody');
     const download = page.waitForEvent("download");
-    await tap(button(page, "Save as a CSV file"));
+    await tap(button(page, "Save as a table"));
     const file = await download;
     assert.equal(file.suggestedFilename(), "Road trip 1.csv");
     const table = readFileSync(await file.path(), "utf8");
