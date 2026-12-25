@@ -1829,7 +1829,7 @@ async function lookTests() {
         const link = front.querySelector("h3 a");
         for (let y = top + 2; y < bottom - 1; y += 8) for (let x = left + 2; x < right - 1; x += 8) {
           const hit = document.elementFromPoint(x, y);
-          if (!link.contains(hit)) bad.push(`front of ${link.textContent}: ${hit?.tagName} ${hit?.className}`);
+          if (!link.contains(hit) && !hit?.closest(".reason button")) bad.push(`front of ${link.textContent}: ${hit?.tagName} ${hit?.className}`);
         }
       }
       return [...new Set(bad)];

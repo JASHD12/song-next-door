@@ -151,9 +151,8 @@ module.exports = async (kit) => {
       const node = e.firstChild;
       return [...node.data.matchAll(/[^\s\u00ad]+/g)].filter(({ 0: word, index }) => {
         const range = document.createRange();
-        range.setStart(node, index);
-        range.setEnd(node, index + word.length);
-        return new Set([...range.getClientRects()].filter(({ width }) => width > 0).map(({ top }) => Math.round(top))).size > 1;
+        const line = (i) => { range.setStart(node, i); range.setEnd(node, i + 1); return Math.round([...range.getClientRects()].at(-1).top); }; // at(-1): the first one may be the hyphen before it
+        return line(index) !== line(index + word.length - 1);
       }).map(([word]) => word);
     }));
     await page.goto(base);

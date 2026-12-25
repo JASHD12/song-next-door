@@ -550,11 +550,11 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .reason { grid-area: 1 / 1 / 2 / 3; position: relative; margin: -.85rem -.25rem .4rem; font-weight: 600; }
 .reason::before { content: attr(data-why); display: block; width: fit-content; visibility: hidden; }
 .reason::before, .reason button > span { padding: .2rem 1.5rem .2rem .7rem; text-wrap: balance; border: 1px solid var(--rim); }
-/* The button is higher than what it shows, so that a finger meets it */
-.reason > button { position: absolute; inset: auto auto -.6rem 0; min-height: 2.75rem; padding: .6rem 0; border: 0; background: none; font: inherit; text-align: start; pointer-events: auto; }
+/* The button is higher than what it shows, so that a finger meets it. More below than above, where the buttons of the card before stand */
+.reason > button { position: absolute; inset: auto auto -.8rem 0; min-height: 2.75rem; padding: .3rem 0 .8rem; border: 0; background: none; font: inherit; text-align: start; pointer-events: auto; }
 .reason button > span { position: relative; display: block; border-radius: 1rem; background: var(--page); color: var(--tint); }
 .reason button > span::after { content: "?"; position: absolute; inset: auto .5rem calc(50% - .6rem) auto; opacity: .8; }
-.reason.open > button { inset: -.6rem auto auto 0; }
+.reason.open > button { inset: -.3rem auto auto 0; }
 .about { display: block; padding: .5rem .25rem .1rem; font-weight: 400; }
 .reason, .card .facts { font-size: .9rem; line-height: 1.3; }
 .large { --rim: var(--glow); }
