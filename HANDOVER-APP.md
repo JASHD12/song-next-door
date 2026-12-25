@@ -44,7 +44,7 @@ Every rule in section 2 of `HANDOVER.md` holds here too. This is what they mean 
 4. **Beside Apple's things, no other service is named.** The button says "Open the full song", without a name or a logo.
 5. **No full song without written proof.** Every artist song carries the number of a signed permission. No proof, no song. This includes songs "for testing": use sounds that we made ourselves.
 6. **Nothing is sent about a listener without a clear yes.** No library for adverts, statistics or crash reports.
-7. **No look or word of Spotify's:** no green on black, no round wave icon, no name with "-potify", and none of its names such as Blend, Jam, Wrapped or Canvas. Our look is the website's street of painted houses.
+7. **No look or word of Spotify's:** no green on black, no round wave icon, no name with "-potify", and none of its names such as Blend, Jam, Wrapped or Canvas. Our look is a street of painted houses (section 7.7).
 8. **No hidden switches.** What the site can switch off from afar (section 7.4) is written into the notes for both stores.
 9. **A public repo holds no songs, no permissions, no contracts and no signing keys.**
 
@@ -158,7 +158,7 @@ The files themselves say why each line is there: `app/app.config.ts`, `app/metro
 |---|---|---|---|
 | `app/app.config.ts` | `player` | only in test builds | Artist songs, the player and sound with the screen off. True from step 6 on |
 | | `clips` | only in test builds | Apple's clips, covers and badges are part of this build. True only for a version that the stores see with clips (section 7.4) |
-| `app/src/settings.ts` | `ADDRESS` | empty | The website. Also in `site/src/settings.ts`: a test compares both. App links come from it too, so a new address needs a new build |
+| `app/src/settings.ts` | `ADDRESS` | `https://listen.song-nextdoor.workers.dev` | The website. Also in `site/src/settings.ts`: a test compares both. App links come from it too, so a new address needs a new build |
 | | `ONE_TAP` | true | Section 7.6 |
 | | `SONGS`, `MAIL` | empty | The catalogue and the project's mailbox (section 9) |
 | `site/src/settings.ts` | `APP_CLIPS`, `APP_OLDEST` | empty, `1,1` | Section 7.4 |
@@ -243,7 +243,7 @@ node app/tools/look/look.mjs /library "/song/1073359419>Share"
 rm -rf android && EXPO_PUBLIC_TEST=1 npm run android -- --variant release
 ```
 
-**With a site.** The website is not online yet, so your computer stands in for it. In the repo: `npm run dev -- --ip 0.0.0.0`. Then build with `EXPO_PUBLIC_TEST=1` and `EXPO_PUBLIC_SITE` set to `http://10.0.2.2:8787` for an Android emulator, `http://localhost:8787` for the iPhone simulator, or the computer's address in your Wi-Fi for a real phone. Only test builds may use plain `http`. We have not tried this yet.
+**With a site.** Your computer stands in for the website. In the repo: `npm run dev -- --ip 0.0.0.0`. Then build with `EXPO_PUBLIC_TEST=1` and `EXPO_PUBLIC_SITE` set to `http://10.0.2.2:8787` for an Android emulator, `http://localhost:8787` for the iPhone simulator, or the computer's address in your Wi-Fi for a real phone. Only test builds may use plain `http`. We have not tried this yet.
 
 **In Jest.** Phone code does not run there, so each part has a stand-in:
 
@@ -461,7 +461,7 @@ The look that the website had before its new design of 25 December 2026, a stree
 
 - Text on a wall: `#14204a` in light, `#fff6e6` in dark.
 - **Yellow is only for the app's own voice:** the head of Home and of a list, "Five more", the chosen tab, and in the dark the clip buttons.
-- **Painted titles** with `Sign`: `room` 0.17 for the song on screen, 0.28 for the first card, 0.21 for the others, as on the website. Everything else in the phone's own font. Tamil, Telugu and other scripts fall back to it by themselves.
+- **Painted titles** with `Sign`: `room` 0.17 for the song on screen, 0.28 for the first card, 0.21 for the others, as the website had them before. Everything else in the phone's own font. Tamil, Telugu and other scripts fall back to it by themselves.
 - Cards 2 to 5 look alike in every way, because the report compares how people like them. Nothing moves by itself.
 - Everything that can be tapped is at least 48 by 48 and has a label for the screen reader. Text grows with the phone's setting, up to twice the size (titles of pages up to 1.3 times), and nothing is cut off at a width of 360. Painted titles do not grow: they already fill their wall. A quick second tap on the same button does not count.
 - Android's Back closes a panel first, then goes one page back, then leaves the app.

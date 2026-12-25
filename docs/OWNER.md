@@ -2,17 +2,18 @@
 
 The agent does everything else. Never give it a password: every login below happens in your own browser.
 
-**Where things stand on 24 December 2026.** The website is built, with full songs, likes, lists, mixes and radio. The phone app is built, without songs by artists. Nothing is online, and nobody has tried either on a real phone.
+**Where things stand on 25 December 2026.** The website is online at https://listen.song-nextdoor.workers.dev, without full songs and with the look before. The new design, five more ways to find a song and the watchman are built and wait for your yes. The phone app is built, without songs by artists. Nobody has gone through either on a real phone.
 
 **What to do next, in this order**
-1. Judge the picks (section 1) and try the site on your computer (section 2).
-2. Decide the questions in section 10. The first one should be settled before the site goes online.
-3. Get the Google key and make the list of videos (section 9), if you want full songs from the first day. Without it the site works, and "Full song" opens the other music apps.
-4. Put the site online (sections 3 and 4) and try it on real phones (section 5).
-5. Try the app on a cheap Android phone (section 8). The file for it is made. This needs nothing from the steps before.
+1. Look at the new design on the test copy (section 2), and say yes or what to change. After your yes the agent pushes it to `main`, and it is online a few minutes later.
+2. Paste the three lines for the watchman, and look why no chart songs come (both in section 4).
+3. Judge the picks (section 1), and try the site on real phones (section 5).
+4. Decide the questions in section 10.
+5. Get the Google key and make the list of videos (section 9), if you want full songs. Without it "Full song" opens the other music apps.
+6. Try the app on a cheap Android phone (section 8). The file for it is made. This needs nothing from the steps before.
 
 ## 1. Judge the picks: 30 minutes
-Judge the picks after 20 Hindi songs: on the page "Song taste test" that came with this folder, which counts for you, or on paper with `docs/TASTE-TEST.md`. Both hold the same songs. Ask a friend each for Punjabi and for Tamil or Telugu. If the Hindi part fails, do not go online: nice pages will not save weak picks.
+Judge the picks after 20 Hindi songs: on the page "Song taste test" that came with this folder, which counts for you, or on paper with `docs/TASTE-TEST.md`. Both hold the same songs. Ask a friend each for Punjabi and for Tamil or Telugu. If the Hindi part fails, do not invite anybody yet: nice pages will not save weak picks.
 
 ## 2. Try it on your computer: 5 minutes
 You need [Node](https://nodejs.org) 22.19 or newer. In this folder:
@@ -34,19 +35,19 @@ If you want changes, give an agent the whole folder and this message:
 > Read HANDOVER.md and AGENTS.md. The site is built. I want you to change this: …
 
 ### Or look at the test copy, without installing anything
-It is made for https://jashd12.github.io/song-next-door/ and works there on your phone and your computer, once this is done:
-1. The agent pushes the built files to the branch `gh-pages`.
-2. You open [the Pages settings](https://github.com/JASHD12/song-next-door/settings/pages), choose the branch `gh-pages` and `/ (root)`, and select **Save**. A few minutes later the address should work. It costs nothing.
+It is at https://jashd12.github.io/song-next-door/ and works on your phone and your computer. New things come there first.
 
-Anybody who knows the address can open it. Search engines are asked to stay out. It has no new songs from Apple's charts, no full songs and no counting, because GitHub Pages cannot run our server. The real site belongs on Cloudflare (section 4). Later changes come to the test copy only when an agent builds and pushes it again (`npm run build-pages`). To take it down, switch Pages off there or delete the branch.
+Anybody who knows the address can open it. Search engines are asked to stay out. It has no new songs from Apple's charts, no full songs and no counting, because GitHub Pages cannot run our server. Changes come to it only when an agent builds it (`npm run build-pages`) and pushes the files to the branch `gh-pages`. To take it down, delete that branch or switch Pages off in [its settings](https://github.com/JASHD12/song-next-door/settings/pages).
 
-## 3. Before you go online
+## 3. For a site that is online
 - **The public contact is set:** the [Issues page](https://github.com/JASHD12/song-next-door/issues) of the public repo. Look there now and then. People need a free GitHub account to write, and everybody can read it. If you prefer a mailbox, make one only for this and put it into `CONTACT` in `site/src/settings.ts`.
 - **Keep the zip.** It holds the only copy of `data/`, the cleaned listening data, which is not on GitHub. The website runs without it, but new picks need it.
 - **Sign up with [MetaBrainz](https://metabrainz.org/supporters/account-type)**, who publish the listening data. Choose "Commercial", then the tier "Non-profit Organizations". It costs nothing and is meant for "authors of open-source software using our data". This code is public under the MIT licence, so it fits.
 - **The name.** Search "song next door" in the [trademark register](https://tmrsearch.ipindia.gov.in/tmrpublicsearch/): choose "Wordmark" and "Contains", then classes 9, 41 and 42. I found no clash on the web, but I did not search the register. A spare name is "Song After This". The name is stored in `site/src/settings.ts`, in the six `.html` files of `site/`, and in `site/public/manifest.webmanifest`.
 
 ## 4. Going online: 15 minutes
+**Done on 25 December 2026, without full songs.** The steps stay here for the second way, and for somebody who puts up a copy. If your database is older than the watchman, only [its lines](#the-watchmans-tables-2-minutes) are missing.
+
 There are two ways, and steps 1 to 4 are the same for both.
 - **Without full songs:** Cloudflare fetches the code from GitHub by itself (step 5). You need no key or card for this, and nothing on your computer.
 - **With full songs: from your own computer, not from GitHub** (step 6). The list of videos may not lie on GitHub, so a build from there would have no full songs. Make the list first (section 9).
@@ -66,7 +67,9 @@ CREATE TABLE chart_songs (chart TEXT NOT NULL, id INTEGER NOT NULL, title TEXT N
 CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);
 CREATE TABLE wrong_videos (id INTEGER PRIMARY KEY, sid TEXT NOT NULL, song_id INTEGER NOT NULL, video TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (sid, song_id, video));
 CREATE INDEX wrong_videos_at ON wrong_videos (at);
-INSERT INTO d1_migrations (name) VALUES ('0001_start.sql'), ('0002_wrong_videos.sql'), ('0003_language_charts.sql');
+CREATE TABLE IF NOT EXISTS jobs (name TEXT PRIMARY KEY, first INTEGER NOT NULL, tried INTEGER NOT NULL, good INTEGER NOT NULL, error TEXT NOT NULL, wrote INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS hours (hour INTEGER PRIMARY KEY, votes INTEGER NOT NULL, reports INTEGER NOT NULL);
+INSERT INTO d1_migrations (name) VALUES ('0001_start.sql'), ('0002_wrong_videos.sql'), ('0003_language_charts.sql'), ('0004_watchman.sql');
 ```
 
 4. Give the agent the **database ID** and the name from step 2. Neither is secret. The agent puts the ID into `wrangler.jsonc` and `https://listen.<name>.workers.dev` into `ADDRESS` in `site/src/settings.ts`, runs all tests and pushes to GitHub.
@@ -104,6 +107,24 @@ And this now, and each time you want to put something new online. It runs all te
 npm run deploy
 ```
 
+### The watchman's tables: 2 minutes
+The watchman looks at the site every three hours and writes one report among the [issues](https://github.com/JASHD12/song-next-door/issues) when something is wrong. It needs two small tables. Paste them before or after the new code goes online, the order does not matter: Cloudflare, **D1 SQL database**, `song-next-door`, **Console**, then **Execute**:
+
+```sql
+CREATE TABLE IF NOT EXISTS jobs (name TEXT PRIMARY KEY, first INTEGER NOT NULL, tried INTEGER NOT NULL, good INTEGER NOT NULL, error TEXT NOT NULL, wrote INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS hours (hour INTEGER PRIMARY KEY, votes INTEGER NOT NULL, reports INTEGER NOT NULL);
+INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0004_watchman.sql');
+```
+
+### Why are there no chart songs? 2 minutes
+Cloudflare, **Workers & Pages**, `listen`, **Logs** (or **Observability**), the last 24 hours. Search for `chart`:
+- `chart ta: kept yesterday's list: itunes.apple.com answered 403` (or 429): Apple refuses Cloudflare's machines. There is nothing to repair, and the site works without these songs.
+- `no such table`: the lines above, or those of step 3, are missing.
+- `Exceeded CPU`: tell the agent, the job must become smaller.
+- No line with `chart` at all: the job does not run. Under **Settings**, **Trigger Events**, `23 * * * *` must stand there. If not, start the last build again.
+
+Do not trust a green "Success" beside the job: it is green also when Apple refuses.
+
 ## 5. Try it on real phones: 15 minutes
 On a cheap Android phone and on an iPhone. Write down what looks wrong, with the name of the phone:
 - Search in Hindi script. Search for a singer and a film.
@@ -125,7 +146,10 @@ On a cheap Android phone and on an iPhone. Write down what looks wrong, with the
 
 If you know somebody who uses a screen reader, ask them to find a song, like it and play it.
 
-The day after, look for a card that says "Lately on Apple's India chart" or "Lately on Apple's chart of … songs". If none ever comes, Apple refuses calls from Cloudflare. The site works without it.
+Once the new design is online:
+- Open a card's song and go Back: the same five songs must be there. Tap a reason: it is explained.
+- "Copy my songs to another device" under "Your songs": scan the code with the other phone.
+- Make a mix, a way from one song to another, and look at "Ten for today".
 
 ## 6. First visitors
 Share it with friends and in your own groups. The comparison needs 900 ratings: about 240 visitors who rate four or five cards each. Then, on your computer and after `npx wrangler login`:
@@ -138,7 +162,7 @@ Look at 900 ratings. If it says "No clear difference", look once more at 1,800, 
 
 ## 7. Later
 - **Full songs on the page** are switched off until there is a list of videos. Section 9 says how to make it. Until then "Full song" opens the other music apps.
-- **Your listeners can take their songs along:** a shared list by link, "Save a copy" for a new phone, and every list as text or as a table for other apps. "Bring your songs" takes lists from other apps. We never see any of it, so nobody can bring back what a listener has deleted.
+- **Your listeners can take their songs along:** a shared list by link, "Copy my songs to another device" by code or link, "Save a copy" as a file, and every list as text or as a table for other apps. "Bring your songs" takes lists from other apps. We never see any of it, so nobody can bring back what a listener has deleted.
 - **Apple objects?** From your own computer: `npm run deploy-without-clips`. If Cloudflare builds from GitHub, open the Worker, **Settings**, **Build**, **Build variables and secrets**. Add `VITE_CLIPS` with the value `off`, and retry the last build. All clips and covers are gone when it is done. To bring them back, delete that variable. Then answer Apple.
 - **YouTube objects?** From your own computer: `npm run deploy-without-full-songs`. Its player is gone, and every word about it. Picks, clips and lists stay. Then answer YouTube.
 - **Google.** The song pages ask search engines to stay out until the site has its own address. With a `.com` (about $11 a year at Cloudflare) the agent can open the first 1,500. See section 10 of `HANDOVER.md`.
@@ -160,7 +184,6 @@ The app is built, without full songs by artists. It ran in two pretend phones, A
 | Make a mailbox only for this project | ₹0 | The accounts, the support page |
 | Look for "Song Next Door" in the Play Store and the App Store, and in the trademark register (section 3). **Before the first upload:** the app's inner name `com.songnextdoor.app` can never change after it | ₹0 | The first upload |
 | Write to Apple (below). Do it early, an answer may take long | ₹0 | Clips in the app. Version 1 goes out without them |
-| Put the website online (section 4) and tell the agent its address. It goes into two files, `site/src/settings.ts` and `app/src/settings.ts`, and the app must be built again | ₹0 | Chart songs, newer lists, Share, and the address of the privacy page: your address with `/app-privacy` |
 | Buy a web address of your own (below) | about ₹1,000 a year | Better before the app goes out |
 | Open a Google Play account. You need an Android phone and papers that prove who you are and where you live | US$25 once, about ₹2,300 | The Play Store |
 | Open a free account at [Expo](https://expo.dev/signup). It builds the app for the stores, and keeps the signing keys | ₹0 | The Play Store |
@@ -199,7 +222,7 @@ Then try this:
 7. Tell the agent the name of the phone, how long the first start took, and everything that looks wrong. A picture of the screen helps.
 
 ### The letter to Apple
-Send it through the [contact form](https://itunesaffiliate.phgsupport.com/hc/en-us/requests/new) of Apple's partner program, which looks after these clips. If it does not open, use "Contact Us" on the page with [Apple's rules](https://performance-partners.apple.com/search-api). Put your website's address into it if it is online by then.
+Send it through the [contact form](https://itunesaffiliate.phgsupport.com/hc/en-us/requests/new) of Apple's partner program, which looks after these clips. If it does not open, use "Contact Us" on the page with [Apple's rules](https://performance-partners.apple.com/search-api). Put your website's address into it.
 
 > Hello,
 > I run a free website for people in India who like Indian songs, and I plan a free app for Android and iPhone. There are no adverts and no income. Both use your Search API (lookup, country=IN).
@@ -277,18 +300,22 @@ Tell an agent your answers. Until then everything stays as it is.
 **Website**
 1. **Likes that reach us.** You approved that likes stay on the listener's phone. The list of likes does. But each tap on Like or Skip on a card is also sent to us without a name, and so are a clip that is started and a song that is opened there. The Privacy page says so, and the report in section 6 needs it. Keep it and make the rule say so, or stop sending and give up the report?
 2. **The player.** You approved "no own player" in one plan and YouTube's player on the page in another. We read it as: YouTube's player is allowed, and we stream no songs ourselves. Is that right?
-3. **False votes.** Somebody with a script could send many. Lower the limit, which can hit phones that share one internet address, or let the report warn when many page loads have only one vote? We propose the warning.
+3. **False votes.** Somebody with a script could send many. Lower the limit, which can hit phones that share one internet address, or let the report warn when many page loads have only one vote? We propose the warning. The watchman tells of a sudden wave, never of slow cheating.
 4. **A song that waits in another tab.** If a song ended while its tab was hidden, the next one begins when you look at that tab, and stops what plays elsewhere. Is that what you want?
 5. **A web address of your own:** when? Search engines stay out until then.
 6. **Who can judge** Bhojpuri, Gujarati, the 634 songs added for thin languages, and the choice of singers on "Start with singers you like"?
+7. **The start page.** Its songs, singers and films are chosen by how well known they are, and the six examples by an agent. Are they the right ones? Name those that should go or come.
+8. **"Mix songs" and "From song to song"** were only counted, never heard by a person. Can you, or a friend who knows the music, try ten of each with songs that you know?
+9. **Hindi words for moods.** Whoever types "dard bhare gaane" reads that the search knows no moods, and is led to the song finder. The words are a list made by hand in `site/src/kind.ts`, with a few Tamil and Telugu ones. Who can read it and say what is missing or wrong?
+10. **One yes instead of two.** On a new device "Copy my songs" now asks in the same step: "Yes, add and keep them" or "Add them only for now". Before, the songs were added first and a second question came, which was easy to overlook, and then all was lost. The new yes is the full one: what is liked, listed and opened on that device later is kept there too. The page says so. Is that right?
 
 **Phone app**
 
-7. **Skips** are deleted after 30 days. If a phone's clock is wrong once, all go at once. We propose to keep them for a year and leave them out of use after 30 days.
-8. **The sleep timer.** For two minutes after it ran out, the end of a call does not start the music again. Is that the right time? Say so after trying it.
-9. **The age** in Google's form: we propose "18 and over". Ask the lawyer too.
-10. **Clips, if Apple never answers:** leave them out, or not?
-11. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
+11. **Skips** are deleted after 30 days. If a phone's clock is wrong once, all go at once. We propose to keep them for a year and leave them out of use after 30 days.
+12. **The sleep timer.** For two minutes after it ran out, the end of a call does not start the music again. Is that the right time? Say so after trying it.
+13. **The age** in Google's form: we propose "18 and over". Ask the lawyer too.
+14. **Clips, if Apple never answers:** leave them out, or not?
+15. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
 
 ## Money
 Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional: a `.com` costs about $11 a year.
