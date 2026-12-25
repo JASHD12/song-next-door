@@ -46,7 +46,7 @@ module.exports = async (kit) => {
     await further(page);
     await plays(page, songAt(row));
     await inside(page, card, "Play next, when the song begins");
-    assert.equal(await card.locator(".now").innerText(), "Playing now");
+    assert.equal((await card.locator(".now").innerText()).trim(), "Playing now"); // the moving bars stand before the words
     await further(page);
     await inside(page, card, "Playing now, when the song is over");
     assert.equal(await page.evaluate(() => document.activeElement.textContent), "Play next");

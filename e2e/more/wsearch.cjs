@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 
 module.exports = async (kit) => {
-  const { test, fine, sleep, PLAIN, FULL, BOTH, TUM_HI_HO, search, results, title, says, ready, shows, places, unmoved, here, openSong } = kit;
+  const { test, fine, sleep, PLAIN, FULL, BOTH, TUM_HI_HO, search, results, title, seen, says, ready, shows, places, unmoved, here, openSong } = kit;
 
   const SORRY = "We don't have this song yet. Try the film or singer.";
   /** The films and singers, each with what stands under it */
@@ -37,8 +37,8 @@ module.exports = async (kit) => {
     await search(page).pressSequentially("arij");
     const arijit = names(page).filter({ hasText: "Arijit Singh" });
     await arijit.waitFor();
-    assert.match(await arijit.innerText(), /^Arijit Singh\s+Singer · \d{3} songs$/);
-    assert.equal(await arijit.locator("b").innerText(), "Arij", "the piece that was typed does not stand out");
+    assert.match(await seen(arijit), /^Arijit Singh\s+Singer · \d{3} songs$/);
+    assert.equal(await arijit.locator(".name b").innerText(), "Arij", "the piece that was typed does not stand out");
     assert.equal(await results(page).count(), 5, "the songs are not first");
     assert.match(await page.getByRole("status").first().textContent(), /^5 songs, \d films and singers found$/);
     unmoved(still, await places(page)); // it lies over the page
@@ -51,14 +51,14 @@ module.exports = async (kit) => {
 
     await search(page).fill("aashiqui");
     const film = names(page).filter({ hasText: "Aashiqui 2" });
-    assert.match(await film.innerText(), /^Aashiqui 2\s+Film · 2013 · \d+ songs$/);
+    assert.match(await seen(film), /^Aashiqui 2\s+Film · 2013 · \d+ songs$/);
     await tap(film);
     await shows(page, "Songs from Aashiqui 2");
     assert.match(await here(page), /^\/\?film=Aashiqui\+2&of=\d+$/);
 
     // Films with the same name, and a singer in another spelling
     await search(page).fill("don");
-    const dons = (await names(page).allInnerTexts()).filter((text) => /^Don\s/.test(text));
+    const dons = (await Promise.all((await names(page).all()).map(seen))).filter((text) => /^Don\s/.test(text));
     assert(dons.length > 1 && new Set(dons).size === dons.length, dons.join(", "));
     await search(page).fill("shriya goshal");
     await names(page).filter({ hasText: "Shreya Ghoshal" }).waitFor();
@@ -253,5 +253,39 @@ module.exports = async (kit) => {
     const now = await lines(page);
     assert.deepEqual(now.slice(0, texts.length), texts);
     unmoved(there, (await places(page, ".found li")).slice(0, texts.length));
+  });
+
+  await test("45i", "the list ends above the phone's keyboard, also on the start view, and its last line can be reached", async ({ page, base }) => {
+    // Browsers in a test have no keyboard. This one is 340 pixels high, and takes them from what is in sight, as on a phone.
+    await page.addInitScript(() => Object.defineProperty(window, "visualViewport", { value: Object.assign(new EventTarget(), { height: innerHeight, scale: 1 }) }));
+    for (const address of ["/", "/?singer=Arijit+Singh"]) {
+      await page.goto(base + address);
+      await page.locator('[data-songs="open"]').waitFor();
+      await search(page).fill("arij");
+      await page.evaluate(() => { visualViewport.height = innerHeight - 340; visualViewport.dispatchEvent(new Event("resize")); });
+      const { top, bottom, room } = await page.locator(".found").evaluate((list) => ({ ...list.getBoundingClientRect().toJSON(), room: innerHeight - 340 }));
+      assert(bottom <= room && bottom - top > 150, `${address}: from ${top} to ${bottom}, and the keyboard begins at ${room}`);
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("End");
+      const last = await page.evaluate(() => document.activeElement.getBoundingClientRect().bottom);
+      assert(last <= room, `${address}: the last line ends at ${last}`);
+    }
+  });
+
+  await test("45j", "where nothing is found there are ways to go on, Enter takes none of them by itself, and the box is empty afterwards", async (v) => {
+    const { page, base } = v;
+    await start({ page, base });
+    await search(page).fill("xqzt");
+    await says(page, SORRY);
+    await fine(v, "nothing found");
+    await search(page).press("Enter");
+    assert.equal(await here(page), "/");
+    await search(page).press("ArrowDown");
+    assert.equal(await at(page), "Singers you like");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await at(page), "Hindi songs");
+    await page.keyboard.press("Enter");
+    await shows(page, "Hindi songs");
+    assert.equal(await search(page).inputValue(), "");
   });
 };
