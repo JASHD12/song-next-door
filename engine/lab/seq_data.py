@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import os
 import pickle
+from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import pairwise
 from multiprocessing import get_context
@@ -79,6 +80,17 @@ class Made:
 
 def home() -> Path:
     return Path(os.environ.get("LAB_SEQ") or track.folder() / "seq")
+
+
+def once(name: str, work: Callable[[], object]) -> object:
+    """The result of a long piece of work, kept in LAB_SEQ. name: made from everything that decides the result."""
+    file = home() / f"{name}.pkl"
+    if not file.exists():
+        found = pickle.dumps(work(), protocol=5)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.with_suffix(".tmp").write_bytes(found)
+        file.with_suffix(".tmp").rename(file)
+    return pickle.loads(file.read_bytes())  # made by our own process
 
 
 def practice_split(split: evaluate.Split, share: float = 1.0) -> evaluate.Split:

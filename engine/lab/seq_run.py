@@ -25,18 +25,28 @@ PARTS = (10, 30, 100)
 MOST_GB = 4.0
 
 
-def said(made: seq_data.Made, shape: dict, how: dict, log=print, end: int | None = None) -> dict:
-    """{"visits": best_next for every moment, "songs": for each song alone}. end: train only up to this round now."""
+def said(made: seq_data.Made, shape: dict, how: dict, log=print, then: dict | None = None) -> dict:
+    """{"visits": best_next for every moment, "songs": for each song alone}.
+    then: the second training (seq_model.Liked), with "rounds" and "rate" of its own. It begins with the finished model of `how`."""
     from . import seq_model as M
 
     shape, how = dict(shape), dict(how)
     of, names = M.names_of(made.singers, made.film) if shape.pop("facts", False) else (None, 0)
-    s, h = M.Shape(len(made.shop.songs), names=names, **shape), M.Training(**how)
-    folder = made.folder / settings_name({"shape": shape | {"names": names}, "how": {k: v for k, v in how.items() if k not in ("threads", "device")}})
+    s, key = M.Shape(len(made.shop.songs), names=names, **shape), {"shape": shape | {"names": names}, "how": {k: v for k, v in how.items() if k not in ("threads", "device")}}
+    base = folder = made.folder / settings_name(key)
+    more: dict = {}
+    if then:
+        then = dict(then)
+        if not (base / "said.npz").exists():
+            said(made, shape | ({"facts": True} if names else {}), how, log)
+        folder = made.folder / settings_name(key | {"then": then})
+        how |= {"epochs": then.pop("rounds"), "rate": then.pop("rate"), "warm": 0.0}
+        liked = M.Liked(**then)
+        more = {"base": base, "liked": liked, "lists": next_songs(made, max(1, liked.among))}
     file = folder / "said.npz"
     if not file.exists():
         start = time.time()
-        model = M.train(made.train, s, h, folder, of, log=log)
+        model = M.train(made.train, s, M.Training(**how), folder, of, log=log, **more)
         visits, alone = M.best_next(model, seq_data.unpacked(made.moments.visits), made.indian), M.best_next(model, [[r] for r in range(s.songs)], made.indian, 150)
         np.savez(folder / "said.tmp.npz", visits=visits[0], visits_chance=visits[1], songs=alone[0], songs_chance=alone[1])
         (folder / "said.tmp.npz").rename(file)
@@ -45,16 +55,35 @@ def said(made: seq_data.Made, shape: dict, how: dict, log=print, end: int | None
         return {"visits": (z["visits"], z["visits_chance"]), "songs": (z["songs"], z["songs_chance"])}
 
 
-def settings_of(words: tuple[str, ...]) -> tuple[dict, dict, dict]:
+def next_songs(made: seq_data.Made, most: int) -> np.ndarray:
+    """The first songs of today's list of each song, filled up with the number of songs. One row more, for places that are filled up."""
+    n = len(made.shop.songs)
+    out = np.full((n + 1, most), n)
+    for r, found in made.shop.next.items():
+        some = [b for b, _, _ in found[:most]]
+        out[r, : len(some)] = some
+    return out
+
+
+THEN = {"loss": "s-dpo", "beta": 1.0, "against": 8, "among": 30, "rounds": 2, "rate": 3e-4}
+
+
+def settings_of(words: tuple[str, ...]) -> tuple[dict, dict, dict, dict | None]:
+    """Words like size=64. Those that begin with "then." belong to the second training: then.loss=bpr."""
     from .experiments import sequence
 
     s = sequence.EXPERIMENT.settings
     shape, how, page = dict(s["shape"]), dict(s["training"]) | {"seed": 1}, dict(s["page"])
+    then = dict(THEN) if any(w.startswith("then.") for w in words) else None
     for w in words:
         key, _, value = w.partition("=")
+        if key.startswith("then."):
+            key = key[5:]
+            then[key] = value if key == "loss" else type(THEN[key])(float(value))
+            continue
         where = shape if key in shape or key == "facts" else page if key in page else how
         where[key] = value if key == "device" else type(where.get(key, 1))(float(value))
-    return shape, how, page
+    return shape, how, page, then
 
 
 def body() -> str:
@@ -74,17 +103,17 @@ def main(turn: str, *words: str) -> None:
     from .seq_exam import CONTROL, LISTS, MODEL, exam, line, table, together
 
     limits.guard(MOST_GB)
-    shape, how, page = settings_of(words)
+    shape, how, page, then = settings_of(words)
     made = seq_data.make("world", turn, body(), page)
-    print(turn, shape, how, flush=True)
-    answer = said(made, shape, how, lambda x: print(x, flush=True))
+    print(turn, shape, how, then or "", flush=True)
+    answer = said(made, shape, how, lambda x: print(x, flush=True), then)
     if turn.startswith("practice"):  # the tuning months are only looked at through "lab run sequence", which writes it down
         all_, chosen = together([exam(made, {"model": answer}, slow=False)], [MODEL, LISTS, CONTROL])
         found = table(all_)
         for name, one in found.items():
             print(line(name, one))
         print("  shares", chosen)
-        keep(" ".join((turn, *words)), {"shape": shape, "training": {k: v for k, v in how.items() if k != "device"}, "best share": chosen, **found})
+        keep(" ".join((turn, *words)), {"shape": shape, "training": {k: v for k, v in how.items() if k != "device"}, "then": then, "best share": chosen, **found})
 
 
 def curve(*words: str) -> None:
@@ -93,12 +122,12 @@ def curve(*words: str) -> None:
     from .seq_exam import CONTROL, LISTS, MODEL, Page, exam, line, table, together
 
     limits.guard(MOST_GB)
-    shape, how, page = settings_of(words)
+    shape, how, page, then = settings_of(words)
     turns = [seq_data.make("world", f"practice-{share}", body(), page | {"least": 0}) for share in PARTS]
     common = set.intersection(*(set(t.at.tolist()) for t in turns))
     out = {}
     for share, made in zip(PARTS, turns, strict=True):
-        answer = said(made, shape, how, lambda x: print(x, flush=True))
+        answer = said(made, shape, how, lambda x: print(x, flush=True), then)
         m, there = made.moments, np.array([s in common for s in made.at.tolist()])
         newest = np.array([v[-1] for v in Page(made).visits])
         all_, chosen = together([exam(made, {"model": answer}, slow=False)], [MODEL, LISTS, CONTROL])

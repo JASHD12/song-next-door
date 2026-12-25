@@ -10,12 +10,14 @@ their lead stands beside it and must not be below 0 if this is ever to be used. 
 from __future__ import annotations
 
 from dataclasses import asdict
+from functools import partial
 
 import numpy as np
 
 from nextsong.lines import json_lines
 
-from .. import data, limits
+from .. import data, limits, seq_data
+from ..looks import settings_name
 from ..new_songs import INPUTS, RULE, Net, sounds, text_vectors, turn
 from ..seq_exam import SHARES, mean, points, together
 from . import Experiment, Outcome, Room
@@ -33,7 +35,8 @@ def run(room: Room) -> Outcome:
     ways = {name: tuple(use) for name, use in s["ways"].items()}
     turns = []
     for k, split in enumerate(heard.splits()):
-        turns.append(turn(heard.plays, facts, split, inputs, ways, Net(**s["net"]), room.log))
+        name = settings_name({"newborn": s, "data": heard.version, "months": heard.months, "turn": k})
+        turns.append(seq_data.once(name, partial(turn, heard.plays, facts, split, inputs, ways, Net(**s["net"]), room.log)))
         room.log(f"turn {k + 1} of 5")
         limits.free()
     return outcome(turns, list(ways))

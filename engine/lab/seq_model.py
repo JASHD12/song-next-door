@@ -76,6 +76,25 @@ class Training:
     compiled: bool = False
 
 
+@dataclass(frozen=True)
+class Liked:
+    """A second training that goes on from a finished model. Its lesson is a choice: the song that was really played next is
+    better than some songs that today's engine ranks high after the newest one and that this visit does not have at all.
+
+    s-dpo   Softmax-DPO (https://arxiv.org/abs/2406.09215, equation 11, read on 25 December 2026): with d(x) = what the model says
+            of x minus what the finished model said of it,  loss = log(1 + sum over the worse songs of exp(beta (d(worse) - d(better)))).
+            The finished model holds it back from forgetting. The paper aligns a language model, draws its worse songs by
+            chance and uses 3 or 5 of them, 15 at most. Here they are the hard ones, that is our choice.
+    bpr     the older idea (Rendle and others, 2009): each pair alone, -log sigmoid(better - worse), and nothing holds it back
+    normal  the loss of the first training, for the same number of rounds. So a gain cannot come from more training alone
+    """
+
+    loss: str = "s-dpo"
+    beta: float = 1.0
+    against: int = 8  # worse songs for each place
+    among: int = 30  # they are drawn from so many next songs of the engine; 0 = from all songs, by chance
+
+
 class Block(nn.Module):
     def __init__(self, s: Shape) -> None:
         super().__init__()
@@ -211,6 +230,34 @@ def warm_vectors(s: Sequences, songs: int, size: int) -> np.ndarray:
     return play_vectors(pairs(plays, Settings())[0], size)
 
 
+def worse_songs(songs: torch.Tensor, right: torch.Tensor, keep: torch.Tensor, lists: torch.Tensor, how: Liked, fill: int) -> torch.Tensor:
+    """For each place that counts some songs that were not played, filled up with `fill`. lists: next songs of the engine by row."""
+    row = torch.arange(len(songs), device=songs.device)[:, None].expand_as(songs)[keep]
+    some = lists[songs[keep]] if how.among else torch.randint(0, fill, (len(row), how.against + 4), device=songs.device)
+    visit = torch.cat([songs, right], 1)[row]  # both: a visit that is filled up has its last song only among the right ones
+    bad = (some == fill) | (some[:, :, None] == visit[:, None, :]).any(-1)
+    order = (torch.rand(some.shape, device=songs.device) + 2 * bad).argsort(1)[:, : how.against]
+    return some.gather(1, order).masked_fill(bad.gather(1, order), fill)
+
+
+def liked_loss(x: torch.Tensor, right: torch.Tensor, worse: torch.Tensor, model: Reader, how: Liked, before: torch.Tensor | None, old: Reader | None) -> torch.Tensor:
+    """x, before: vectors of the places by the model and by the finished one."""
+
+    def ahead(v: torch.Tensor, m: Reader) -> torch.Tensor:
+        """How much more the worse songs get than the right one. The softmax over all songs falls out of the difference."""
+        return (m.vectors(worse) @ v[:, :, None]).squeeze(-1).float() - (v * m.vectors(right)).sum(-1).float()[:, None]
+
+    there = worse < model.shape.songs
+    gap = ahead(x, model)
+    if how.loss == "bpr":
+        return F.softplus(gap)[there].mean()
+    if how.loss != "s-dpo":
+        raise ValueError(how.loss)
+    gap = how.beta * (gap - ahead(before, old))
+    every = torch.logsumexp(torch.cat([gap.new_zeros(len(gap), 1), gap.masked_fill(~there, float("-inf"))], 1), 1)
+    return every[there.any(1)].mean()
+
+
 def names_of(singers: list[tuple[int, ...]], film: np.ndarray, most: int = 4) -> tuple[torch.Tensor, int]:
     """For each song its first singers and its film as numbers, as far as another song has them too. The last row fills up."""
     mine = [[*(("singer", k) for k in some[:most]), *([("film", int(f))] if f >= 0 else [])] for some, f in zip(singers, film, strict=True)]
@@ -223,13 +270,32 @@ def names_of(singers: list[tuple[int, ...]], film: np.ndarray, most: int = 4) ->
     return torch.from_numpy(of), len(at)
 
 
-def train(s: Sequences, shape: Shape, how: Training, folder: Path, of: torch.Tensor | None = None, after: Callable[[int, Reader], None] | None = None, log=print) -> Reader:
-    """Learns, and saves its state after each round and every ten minutes. A stopped run goes on from the last save."""
+def train(
+    s: Sequences,
+    shape: Shape,
+    how: Training,
+    folder: Path,
+    of: torch.Tensor | None = None,
+    after: Callable[[int, Reader], None] | None = None,
+    log=print,
+    base: Path | None = None,
+    liked: Liked | None = None,
+    lists: np.ndarray | None = None,
+) -> Reader:
+    """Learns, and saves its state after each round and every ten minutes. A stopped run goes on from the last save.
+    base, liked, lists: the second training, see Liked. base is the folder of the finished model."""
     torch.set_num_threads(how.threads)
     torch.manual_seed(how.seed)
     model = Reader(shape, of)
     file = folder / "state.pt"
-    if how.warm and not file.exists():
+    old = None
+    if base:
+        finished = torch.load(base / "state.pt", weights_only=True)["model"]
+        model.load_state_dict(finished)
+        old = Reader(shape, of).to(how.device).eval()
+        old.load_state_dict(finished)
+        near = torch.from_numpy(lists.astype(np.int64)).to(how.device)
+    elif how.warm and not file.exists():
         with torch.no_grad():
             model.song.weight[: shape.songs] = how.warm * torch.from_numpy(warm_vectors(s, shape.songs, shape.size))
     model.to(how.device)
@@ -240,7 +306,7 @@ def train(s: Sequences, shape: Shape, how: Training, folder: Path, of: torch.Ten
     chance = torch.from_numpy((drawn * how.wrong).astype(np.float32)).to(how.device)
     edges = np.cumsum(drawn)
     run = torch.compile(model, dynamic=True) if how.compiled else model
-    begin, done, spent, about = 0, 0, 0.0, {"shape": asdict(shape), "how": asdict(how)}
+    begin, done, spent, about = 0, 0, 0.0, {"shape": asdict(shape), "how": asdict(how)} | ({"liked": asdict(liked)} if liked else {})
     folder.mkdir(parents=True, exist_ok=True)
     if file.exists():
         state = torch.load(file, map_location=how.device, weights_only=True)
@@ -273,7 +339,14 @@ def train(s: Sequences, shape: Shape, how: Training, folder: Path, of: torch.Ten
             with torch.autocast(how.device, dtype=torch.bfloat16, enabled=how.small_numbers):
                 if not keep.any():
                     continue
-                loss = loss_of(run(songs)[keep], right[keep], model, torch.from_numpy(wrong).to(how.device), chance)
+                x = run(songs)[keep]
+                if liked is None or liked.loss == "normal":
+                    loss = loss_of(x, right[keep], model, torch.from_numpy(wrong).to(how.device), chance)
+                else:
+                    with torch.no_grad():
+                        worse = worse_songs(songs, right, keep, near, liked, shape.songs)
+                        before = old(songs)[keep] if liked.loss == "s-dpo" else None
+                    loss = liked_loss(x, right[keep], worse, model, liked, before, old)
             best.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)

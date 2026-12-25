@@ -22,11 +22,11 @@ TRAINING = {"epochs": 10, "rate": 3e-3, "batch": 8192, "wrong": 1024, "even": 0.
 SEEDS = (1,)
 
 
-def answers(made: seq_data.Made, shape: dict, how: dict, seeds, log, end: int | None = None) -> dict[str, dict]:
+def answers(made: seq_data.Made, shape: dict, how: dict, seeds, log) -> dict[str, dict]:
     """What the models of one turn say. More than one seed: each alone, and "model" is the average of all."""
     from ..seq_run import said
 
-    out = {str(seed): said(made, shape, how | {"seed": seed}, log, end) for seed in seeds}
+    out = {str(seed): said(made, shape, how | {"seed": seed}, log) for seed in seeds}
     first = out[str(seeds[0])]
     return {MODEL: first} | {f"{MODEL} seed {s}": x for s, x in out.items() if s != str(seeds[0])}
 

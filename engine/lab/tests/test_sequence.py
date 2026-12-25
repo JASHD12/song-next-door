@@ -155,3 +155,45 @@ def test_no_apple_in_the_inputs():
     talk = len(evaluate.lang.CODES)
     assert table.shape[1] == 1 + talk + 17  # one singer that two songs have, languages, years
     assert table.toarray()[2, 0] == 0 and table.toarray()[0, 0] == 1
+
+
+def test_worse_songs_come_from_the_engines_list_and_never_from_the_visit():
+    M = pytest.importorskip("lab.seq_model", exc_type=ImportError)
+    import torch
+
+    songs, right = torch.tensor([[0, 1, 9]]), torch.tensor([[1, 2, 9]])  # the visit 0, 1, 2; 9 fills up
+    lists = torch.tensor([[1, 2, 5, 9], [2, 3, 0, 4]] + [[9] * 4] * 8)
+    worse = M.worse_songs(songs, right, torch.tensor([[True, True, False]]), lists, M.Liked(against=3, among=4), 9)
+    assert sorted(worse[0].tolist()) == [5, 9, 9] and sorted(worse[1].tolist()) == [3, 4, 9]
+
+
+def test_softmax_dpo_is_the_formula_of_the_paper():
+    M = pytest.importorskip("lab.seq_model", exc_type=ImportError)
+    import torch
+
+    torch.manual_seed(2)
+    new, old = (M.Reader(M.Shape(12, **SHAPE)).eval() for _ in range(2))
+    songs, right, worse = torch.tensor([[1, 2]]), torch.tensor([3]), torch.tensor([[4, 5, 12]])  # 12 fills up
+    with torch.no_grad():
+        x, before = new(songs)[:, -1], old(songs)[:, -1]
+        p, q = (torch.log_softmax(v @ m.vectors()[:12].T, 1)[0] for v, m in ((x, new), (before, old)))
+        d = 2.0 * ((p - q)[[4, 5]] - (p - q)[3])
+        hand = -torch.log(torch.sigmoid(-torch.logsumexp(d, 0)))
+        assert M.liked_loss(x, right, worse, new, M.Liked(beta=2.0), before, old).item() == pytest.approx(hand.item(), abs=1e-5)
+        pairs = -torch.log(torch.sigmoid(p[3] - p[[4, 5]])).mean()
+        assert M.liked_loss(x, right, worse, new, M.Liked(loss="bpr"), None, None).item() == pytest.approx(pairs.item(), abs=1e-5)
+        same = M.liked_loss(before, right, worse, old, M.Liked(), before, old).item()
+        assert same == pytest.approx(np.log(3), abs=1e-5)  # nothing learned yet: right and two worse songs weigh the same
+
+
+@pytest.mark.parametrize("loss", ["normal", "s-dpo", "bpr"])
+def test_the_second_training_goes_on_from_the_first(made, loss):
+    pytest.importorskip("torch")
+    from lab.seq_run import said
+
+    how = TRAINING | {"seed": 1}
+    first = said(made, SHAPE, how, lambda _: None)
+    then = {"loss": loss, "beta": 1.0, "against": 4, "among": 20, "rounds": 1, "rate": 0.003}
+    second = said(made, SHAPE, how, lambda _: None, then)
+    assert not np.array_equal(first["visits"][1], second["visits"][1])
+    assert np.mean([len(set(a[:20]) & set(b[:20])) for a, b in zip(first["visits"][0], second["visits"][0], strict=True)]) > 5
