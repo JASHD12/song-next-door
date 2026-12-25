@@ -1,0 +1,153 @@
+"""The sceptic: tries to refute each suspicion. What it cannot refute goes to the owner, together with the doubt that is left.
+
+`quick` uses only facts that are there, so that the researcher does not ask the services about songs that are fine.
+`judge` weighs what the researcher brought.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+from nextsong.apple import later
+from nextsong.search import fold
+from nextsong.titles import film_name, split_title
+
+from .facts import alike, shared
+from .finder import DOUBLE, FILM, NEAR, RECORDING, YEAR, YEARS, apart
+from .researcher import Case, better, fits
+
+FAR = 3  # years: with one source only, a smaller difference is no proof
+
+
+class Word(StrEnum):
+    LIKELY = "likely"
+    MAYBE = "maybe"
+    REFUTED = "refuted"
+
+
+@dataclass(frozen=True)
+class Opinion:
+    word: Word
+    why: str
+    number: int = 0  # the right number at Apple, if one was found
+    year: int = 0  # the right year
+
+
+def _no(why: str) -> Opinion:
+    return Opinion(Word.REFUTED, why)
+
+
+def _seconds(case: Case) -> list[float]:
+    return [p.seconds for p in case.played if p.seconds]
+
+
+def _version(case: Case) -> bool:
+    """Apple's title names a version that ours does not have."""
+    t, s = case.track, case.song
+    return bool(t) and (bool(later(t.title) - later(s.title)) or split_title(t.title)[1] != split_title(s.title)[1])
+
+
+def _same_film(case: Case) -> bool:
+    movie, _ = film_name(case.track.title, case.track.album) if case.track else ("", False)
+    return bool(movie) and fold(movie) in {fold(f) for f in (case.song.film, *case.song.heard_films) if f}
+
+
+def quick(case: Case) -> Opinion | None:
+    """A refutation that needs no question to anybody, or None."""
+    song, track, why = case.song, case.track, set(case.finding.why)
+    if case.finding.kind != RECORDING or not track:
+        return None
+    if any(abs(track.seconds - s) <= NEAR for s in _seconds(case)[:2]):
+        return _no("it is as long as the recording that people played")
+    if why == {"no singer in common"} and (_same_film(case) or alike(song.singers, [track.credit])):
+        return _no("the same people, spelled in another way")
+    if (
+        why <= {"more in Apple's title", "another title", "no singer in common"}
+        and _same_film(case)
+        and (alike(song.singers, [track.credit]) or shared(song.singers, [track.credit]))
+    ):
+        return _no("the same film and singer, only the title is written in another way")
+    return None
+
+
+def judge(case: Case) -> Opinion:
+    return quick(case) or {RECORDING: _recording, YEAR: _year, FILM: _film, DOUBLE: _double}[case.finding.kind](case)
+
+
+def _recording(case: Case) -> Opinion:
+    track, why = case.track, set(case.finding.why)
+    if not track:
+        return Opinion(Word.MAYBE, "Apple in India has no answer for this number")
+    real = _seconds(case)
+    right = better(case, real[:1]) or better(case, real)
+    if right:
+        ours, linked = _same_film(case), right.number in {n for p in case.played for n in p.apple}
+        far = apart(track.seconds, right.seconds)
+        if not far:
+            return _no("the other one at Apple is almost as long")
+        sure = _version(case) or (not ours and _names_film(case, right)) or (linked and not ours)
+        doubt = "MusicBrainz' recording was found by title and singer, nobody has compared the sound"
+        return Opinion(Word.LIKELY if sure else Word.MAYBE, doubt, right.number)
+    if _version(case) or "an album of versions" in why:
+        same = [t for t in case.found if fits(case.song, t)]
+        if same and not real:
+            pick = max(same, key=lambda t: (_names_film(case, t), len(shared(case.song.singers, [t.credit])), t.seconds))
+            return Opinion(Word.MAYBE, "no open source knows how long the song is", pick.number)
+        return Opinion(Word.MAYBE, "we found no better one at Apple")
+    if "no singer in common" in why and not alike(case.song.singers, [track.credit]) and not _same_film(case):
+        return Opinion(Word.MAYBE, "we found no better one at Apple")
+    return _no("Apple has none that is as long as the recording that people played")
+
+
+def _names_film(case: Case, t) -> bool:
+    movie, _ = film_name(t.title, t.album)
+    return fold(movie) in {fold(f) for f in case.song.heard_films}
+
+
+def _year(case: Case) -> Opinion:
+    song, track = case.song, case.track
+    # A first year only counts for the recording that stands here: "Zingaat" of 2016 is another one than that of 2018.
+    first = [p.year for p in case.played if p.year and track and p.seconds and abs(p.seconds - track.seconds) <= NEAR]
+    film = [y for _, name, y in case.films if fold(name) == fold(song.film)]
+    if any(abs(y - song.year) <= YEARS for y in film):
+        return _no("Wikidata has the film in this year")
+    if not first:
+        return _no("no open source has a year for this very recording")
+    year = min(first)
+    if abs(year - song.year) <= YEARS:
+        return _no("MusicBrainz has the same year")
+    agree = [y for y in film if abs(y - year) <= YEARS]
+    if agree:
+        return Opinion(Word.LIKELY, "the song can be out a little before its film", year=agree[0])
+    if track and abs(track.year - year) <= YEARS:
+        return Opinion(Word.LIKELY, "Apple may have taken its year from the same place as MusicBrainz", year=year)
+    if film:
+        return _no("the sources name three different years")
+    if song.year - year < FAR:
+        return _no("only one source, and only two years apart")
+    if year > song.year:
+        return _no("MusicBrainz can know a later edition only")
+    if first.count(year) + sum(p.year == year for p in case.played) < 1:
+        return _no("nobody says so")
+    return Opinion(Word.MAYBE, "only one source names this year", year=year)
+
+
+def _film(case: Case) -> Opinion:
+    if not case.track:
+        return _no("nothing to compare with")
+    heard = {fold(f) for f in case.song.heard_films}
+    if fold(case.song.film) in heard:
+        return _no("listeners' files name this film too")
+    return Opinion(Word.MAYBE, "a film can have two names")
+
+
+def _double(case: Case) -> Opinion:
+    a, b = case.track, case.other_track
+    if not a or not b or not a.seconds or not b.seconds:
+        return Opinion(Word.MAYBE, "the lengths are not known")
+    if abs(a.seconds - b.seconds) > NEAR:
+        return _no("one is longer than the other: two recordings")
+    if case.other and case.song.film_sure and case.other.film_sure and fold(case.song.film) != fold(case.other.film):
+        return Opinion(Word.MAYBE, "they stand with two different films")
+    return Opinion(Word.LIKELY, "two recordings can be equally long")
