@@ -17,6 +17,7 @@ const PLANS: Record<string, Partial<Plan>> = {
   "punjabi party songs from the last five years": { languages: ["pa"], from: 2021, moods: ["party"], taste: true },
   "arijit singh ke romantic gaane": { speech: "hinglish", singers: ["Arijit Singh"], moods: ["romantic"] },
   "kumar sanu in the nineties": { singers: ["Kumar Sanu"], from: 1990, to: 1999 },
+  "by whoever composed kun faya kun": { like: "Kun Faya Kun", same: ["composer"] },
   "by whoever composed kun faya kun, sung by a woman, before 2005": { like: "Kun Faya Kun", same: ["composer"], to: 2004 },
   "music by shankar-jaikishan": { composers: ["Shankar-Jaikishan"] },
   "a song": { kind: "unclear" },

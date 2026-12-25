@@ -2,7 +2,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
-import { type About, aboutSong, type GraphFile, type NumberFile, smallGraph, voiceOn } from "../site/src/ask/graph-file.ts";
+import { type About, aboutSong, type GraphFile, type NumberFile, smallGraph, voicesOn } from "../site/src/ask/graph-file.ts";
 import { ABOUT_FILES } from "../site/src/ask/source.ts";
 import { pack } from "../worker/src/ask/packed.ts";
 
@@ -12,8 +12,8 @@ const json = <T>(file: string) => JSON.parse(readFileSync(file, "utf8")) as T;
 
 /** moods.json with a figure for the voices on each song, so that nobody needs the whole graph for them */
 export function moodsAndVoices(folder: string) {
-  const graph = json<GraphFile>(path.join(folder, "graph.json"));
-  return { ...json<{ data: string; tags: string[]; songs: number[][] }>(path.join(folder, "moods.json")), voices: graph.songs.map((song) => voiceOn(graph, song)).join("") };
+  const graph = json<GraphFile>(path.join(folder, "graph.json")), list = json<Parameters<typeof voicesOn>[1]>(path.join(folder, "../../site/public/data", graph.data, "songs.json"));
+  return { ...json<{ data: string; tags: string[]; songs: number[][] }>(path.join(folder, "moods.json")), voices: voicesOn(graph, list) };
 }
 /** Who made and who sings each song, with the sources: many small files, because five songs need only five of them */
 export function aboutFiles(folder: string): Record<string, About>[] {
