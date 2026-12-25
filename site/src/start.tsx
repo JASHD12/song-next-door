@@ -1,10 +1,11 @@
 // The start view: the languages, six songs one tap away, and shelves of songs with covers, decades, singers and films. What the build draws of it
 // depends on page.view alone. The rest comes into room that is kept for it.
-import { useMemo } from "preact/hooks";
+import { useLayoutEffect, useMemo } from "preact/hooks";
 import { bestList, chartList, filmList, languageList, myPage, singerList } from "./address.ts";
 import { CoverTile } from "./apple-parts.tsx";
 import { Art, langOf, letterOf, SongArt } from "./art.tsx";
-import { GoingOn } from "./going-on.tsx";
+import { placed } from "./folder.ts";
+import { GoingOn, Room } from "./going-on.tsx";
 import { CHART, type Times } from "./lists.ts";
 import { rowsOf } from "./mine.ts";
 import type { Front, Gone, Page, Shown, View } from "./page.ts";
@@ -31,9 +32,16 @@ const SORRY: Record<Exclude<Gone, "">, string> = {
 export function Start({ page, view }: { page: Page; view: Extract<View, { at: "start" }> }) {
   const home = page.view.at === "start";
   const { front } = view;
+  const { lib, own } = page;
+  // Whoever has songs here knows what the site is for. theme.js says so before the first drawing, and this when they come back within a visit.
+  useLayoutEffect(() => {
+    if (home && lib && own) document.documentElement.classList.toggle("returning", own.mine.likes.length + own.mine.lately.length > 0);
+  }, []);
   return (
     <>
       {view.gone && <p class="notice" role="alert">{SORRY[view.gone]}</p>}
+      {/* Its room is there from the first moment, for those who stopped somewhere: see theme.js */}
+      {home && (lib && own ? <GoingOn page={page} lib={lib} own={own} /> : page.songs !== "failed" && <Room />)}
       <section aria-labelledby="languages">
         <h2 id="languages" class={home ? "unseen" : undefined}>Choose a language</h2>
         <ul class="languages">
@@ -44,9 +52,8 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
       </section>
       <Quick page={page} songs={view.songs} home={home} />
       {home && front && <Covers page={page} id="starters" title="Songs to start with" songs={front.starters} />}
-      {/* It comes when the songs are open, and moves nothing that is in sight on most screens */}
-      {home && page.lib && page.own && <GoingOn page={page} lib={page.lib} own={page.own} />}
-      {home && front && <How page={page} how={front.how} />}
+      {home && front && <Why page={page} how={front.how} />}
+      {/* Here comes the row "More ways to find a song" */}
       {home && front && <Lately page={page} popular={front.popular} />}
       {view.times.length > 0 && (
         <section aria-labelledby="times">
@@ -91,7 +98,7 @@ function Quick({ page, songs, home }: { page: Page; songs: Shown[]; home: boolea
   const all = [...last, ...songs.filter(({ id }) => !last.some((song) => song.id === id))].slice(0, QUICK);
   return (
     <section aria-labelledby="examples">
-      <h2 id="examples">{last.length < QUICK ? "Start with one of these" : "Your last songs"}</h2>
+      <h2 id="examples">{!last.length ? "Start with one of these" : last.length < QUICK ? "Your last songs, and more" : "Your last songs"}</h2>
       <ul class="houses quick">
         {all.map((song) => (
           <li key={song.id}><a class={`wall c${song.colour}`} {...page.link(song.page)}>
@@ -125,17 +132,37 @@ function Lately({ page, popular }: { page: Page; popular: Shown[] }) {
     : <Covers page={page} id="lately" title="Hindi songs of the 2020s" songs={songs} to={page.link(bestList("hi", 2020))} />;
 }
 
-/** What this site does, with a real song, the first of its next songs, and the reason that stands on its card too */
-const How = ({ page, how }: { page: Page; how: Front["how"] }) => (
-  <section class="how" aria-labelledby="how">
-    <h2 id="how">See how it works</h2>
-    <ol>
+/** What a visitor gets here that a music app does not give. Each sentence is true of the whole site, and agrees with the page Privacy. No other service has its name here: Apple's covers stand on this page */
+const POINTS = [
+  ["You see why", "Each next song says why it is there."],
+  ["You decide", "Like or skip, and the next five change. Nobody can pay to be in the list."],
+  ["Made for Indian music", "Start with a language, a film, a singer or a decade, from the 1950s on."],
+  ["It's yours", "No login. Your list of likes stays on your device."],
+] as const;
+/** One of so many: how often the song that people really played next was among our five, and among five by the same singer. As in docs/results.json: a test compares them */
+export const CHANCES = [8, 20] as const;
+
+/** Why somebody should use this: with a real song, the first of its next songs, and the reason that stands on its card too. One line for those who know it already. */
+const Why = ({ page, how }: { page: Page; how: Front["how"] }) => (
+  <>
+  <p class="short">Songs that fit, each with its reason. <a href={placed("/about")}>How it works</a></p>
+  <section class="purpose" aria-labelledby="how">
+    <h2 id="how">Why use this beside your music app?</h2>
+    <ol class="example">
       {how && <>
         <li><span class="step">You pick a song</span><HowSong page={page} song={how.song} /></li>
         <li><span class="step">We show one that fits, and say why</span><span class="why">{how.reason}</span><HowSong page={page} song={how.next} /></li>
       </>}
     </ol>
+    <ul class="points">
+      {POINTS.map(([name, words], i) => <li key={name}><Art colour={[4, 0, 1, 3][i] ?? 0} year={1960 + i * 20} form="arch" /><div><h3>{name}</h3><p>{words}</p></div></li>)}
+    </ul>
+    <p class="measured">
+      Our test with Indian songs: the song that people really played next was among our five in <b>about 1 of {CHANCES[0]}</b> cases.
+      With five popular songs by the same singer: 1 of {CHANCES[1]}. <a href={placed("/about")}>How we tested it</a>
+    </p>
   </section>
+  </>
 );
 
 const HowSong = ({ page, song }: { page: Page; song: Shown }) => (

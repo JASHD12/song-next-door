@@ -205,7 +205,8 @@ const covered = (page, songs = 6) => page.waitForFunction((n) => {
   const ours = (c) => /-9\d{5}$/.test(c.matches(".board") ? location.pathname : c.querySelector(".sign a, a.sign, h3 a").pathname);
   return all.length >= n && all.every((c) => c.querySelector(".badge") || ours(c));
 }, songs);
-const full = (part) => part.getByRole("button", { name: "Full song" });
+/** It says "Full song" where the song plays here, and "Open in app" where it opens elsewhere */
+const full = (part) => part.getByRole("button", { name: /^(Full song|Open in app)$/ });
 const otherApps = full; // on a site without full songs
 const panel = (page) => page.getByRole("dialog");
 const links = (page) => panel(page).locator("a").evaluateAll((all) => all.map((a) => [a.textContent, a.href, a.target]));
