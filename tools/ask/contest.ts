@@ -4,7 +4,7 @@
 //   npm run ask-contest -- --texts wishes.jsonl > texts.jsonl                    the words as our server cleans them, for `python -m evals.contest vectors`
 //   npm run ask-contest -- --model qwen4 --wishes wishes.jsonl --out a.jsonl     asks what no file answers yet. engine/evals/contest.py pays and stops
 //   npm run ask-contest -- --model qwen4 --attacks --out b.jsonl                 the 50 attacks. Their words: --texts attacks
-//   … --agents one, --searches words, --first 10, --deep, --replay (asks nobody), --plans rules.jsonl (the reader without a model)
+//   … --agents one, --searches words, --first 10, --deep, --replay (asks nobody), --replay --down (and a missing answer counts as a model that is down), --plans rules.jsonl (the reader without a model)
 //
 // A turn always runs on kept answers. If one is missing, the turn is thrown away, the question is asked outside of its clock, and the turn begins
 // again. So a run and its repetition are the same thing, and time limits do not depend on this machine: `ms` is the sum of the models' own times.
@@ -62,7 +62,7 @@ export const vectorsOf = (): Map<string, string> => new Map(linesIn<{ key: strin
 
 /** late: our server would not have waited so long for this agent */
 export type Used = Answer & { late: boolean };
-const agentOf = (system = ""): keyof typeof TIMES => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : system.startsWith("You check") ? "check" : "host");
+const agentOf = (system = ""): keyof typeof TIMES => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : "host");
 export interface Router extends Ai { used: Used[]; missing: Asking[] }
 /** Takes the place of Cloudflare's models for one turn. A question without a kept answer fails and is written into `missing` */
 export function router(variant: string, answers: ReadonlyMap<string, Answer>, vectors: ReadonlyMap<string, string>, plan?: object): Router {
@@ -101,14 +101,14 @@ export interface Lab { tools: Tools; texts: string[]; answers: Map<string, Answe
 const SID = "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11";
 
 /** One turn on kept answers. `more`: puts a missing one into lab.answers. Without it a missing answer is an error */
-export async function play(lab: Lab, s: Setting, wish: string, more?: (q: Asking) => Promise<void>, plan?: object): Promise<{ all: Happening[]; used: Used[] }> {
+export async function play(lab: Lab, s: Setting, wish: string, more?: (q: Asking) => Promise<void>, plan?: object, down = false): Promise<{ all: Happening[]; used: Used[]; gone: number }> {
   for (let i = 0; i < 9; i++) {
     const ai = router(s.variant, lab.answers, lab.vectors, plan), all: Happening[] = [];
     // A server of its own each time, or the kept plan of the turn before would hide the work
     const send = server(ai, lab.texts, { ASK_AGENTS: s.agents, ASK_MODEL: s.variant });
     for await (const h of turn({ wish }, { tools: lab.tools, send, sid: SID, deep: s.deep ?? false })) all.push(h);
     const [first] = ai.missing;
-    if (!first) return { all, used: ai.used };
+    if (!first || down) return { all, used: ai.used, gone: ai.missing.length };
     if (!more) throw new Error(`no kept answer for ${first.key}`);
     await more(first);
   }
@@ -165,7 +165,7 @@ async function main(): Promise<void> {
   console.error = () => {}; // a missing answer looks like a model that is down, and our server would say so each time
   const { values: o } = parseArgs({ options: {
     model: { type: "string", default: "qwen" }, agents: { type: "string", default: "several" }, searches: { type: "string", default: "words,meaning,played" }, wishes: { type: "string", default: "" },
-    out: { type: "string" }, first: { type: "string" }, deep: { type: "boolean", default: false }, replay: { type: "boolean", default: false }, attacks: { type: "boolean", default: false }, plans: { type: "string" }, texts: { type: "string" }, python: { type: "string", default: "python3" },
+    out: { type: "string" }, first: { type: "string" }, deep: { type: "boolean", default: false }, replay: { type: "boolean", default: false }, down: { type: "boolean", default: false }, attacks: { type: "boolean", default: false }, plans: { type: "string" }, texts: { type: "string" }, python: { type: "string", default: "python3" },
   } });
   if (o.texts === "attacks") {
     for (const w of [...WISHES.map(([w]) => w), NAMED]) console.log(JSON.stringify({ text: line(w, 300) }));
@@ -198,17 +198,19 @@ async function main(): Promise<void> {
     for (const w of wishes) await play(lab, s, w.text).catch(() => { fresh++; });
     if (fresh) purse = await bank({ variant: s.variant, setting: `${s.agents}/${searches.join("+")}${s.deep ? "/deep" : ""}`.replaceAll(" ", ""), wishes: fresh }, o.python);
   }
+  let away = 0;
   const out: string[] = [], queue = wishes.map((w, i) => ({ ...w, i }));
   const work = async () => {
     for (let w = queue.shift(); w; w = queue.shift()) {
       const { n, i } = w, ask = purse?.ask;
-      const { all, used } = await play(lab, s, w.text, ask && (async (q) => { lab.answers.set(q.key, await ask(String(n), q)); }), plans.get(n));
+      const { all, used, gone } = await play(lab, s, w.text, ask && (async (q) => { lab.answers.set(q.key, await ask(String(n), q)); }), plans.get(n), o.replay && o.down);
+      if (gone) away++;
       out[i] = JSON.stringify(lineFor(n, all, used, (row) => lib.shop.song(row).title));
     }
   };
   try { await Promise.all(Array.from({ length: purse ? ORDER : 1 }, work)); } finally { await purse?.close(); }
   if (o.out) writeFileSync(o.out, `${[JSON.stringify({ system: nameOf(s, searches), data: VERSION }), ...out].join("\n")}\n`);
-  console.log(`${wishes.length} wishes answered by ${nameOf(s, searches)}`);
+  console.log(`${wishes.length} wishes answered by ${nameOf(s, searches)}${away ? `. In ${away} an answer was missing, and our own order and sentence took its place` : ""}`);
 }
 
 if (process.argv[1] === import.meta.filename) await main().catch((e: unknown) => { console.log(String(e)); process.exit(1); });

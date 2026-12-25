@@ -196,6 +196,16 @@ class Facts:
         body = json.loads(file.read_text(encoding="utf-8"))
         return {s.id: frozenset(body["tags"][t] for t in tags) for s, tags in zip(self.songs, body["songs"], strict=True)}
 
+    @cached_property
+    def voice(self) -> dict[int, int]:
+        """1 if only women sing, 2 if only men do, as Wikidata has it. Songs with somebody of whom it is not known are missing."""
+        file = REPO / "ask" / self.version / "graph.json"
+        if not file.exists():
+            return {}
+        body = json.loads(file.read_text(encoding="utf-8"))
+        all_ = {row: {body["people"][k][1] for k in s[2]} for row, s in enumerate(body["songs"])}
+        return {row: next(iter(v)) for row, v in all_.items() if len(v) == 1 and 0 not in v}
+
     def next(self, song: int) -> dict[int, int]:
         """Row of each next song -> why it is there, as the page would say it (types.ts, Reason)."""
         file = self.folder / "next" / f"{song % 256}.json" if self.folder else None
@@ -217,6 +227,8 @@ class Facts:
                 return self.known(s, of) is True
             case "mood":
                 return of in self.moods.get(s.id, ())
+            case "voice":
+                return of in ("woman", "man") and self.voice.get(s.row) == (1 if of == "woman" else 2)
             case "same film" | "same singer" | "often played with" | "fans also play":
                 other = self.by_id.get(of)
                 if not other or other.id == s.id:
@@ -229,7 +241,7 @@ class Facts:
         raise ValueError(f"unknown reason: {kind}")
 
 
-REASONS = ("language", "years", "film", "singers", "composer", "title", "known", "mood", "same film", "same singer", "often played with", "fans also play")
+REASONS = ("language", "years", "film", "singers", "composer", "title", "known", "mood", "voice", "same film", "same singer", "often played with", "fans also play")
 
 
 def make(body: dict, folder: Path | None = None, scores: dict | None = None, voices: dict | None = None) -> Facts:

@@ -50,7 +50,7 @@ describe("a turn", () => {
     const { calls } = await run({ wish: "x" }, (c) => reply(c.step === "plan" ? [planLine(RAIN)] : []));
     const sent = calls[1];
     expect(sent?.step === "choose" && sent.songs.every(Number.isInteger) && sent.songs.length <= 40).toBe(true);
-    expect(Object.keys(sent ?? {}).sort()).toEqual(["agreed", "deep", "doubt", "pick", "plan", "sid", "songs", "step", "used", "version", "wish"]);
+    expect(Object.keys(sent ?? {}).sort()).toEqual(["agreed", "deep", "pick", "plan", "sid", "songs", "step", "used", "version", "wish"]);
   });
 
   it("where facts decide the songs are there before the second request", async () => {

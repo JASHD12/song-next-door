@@ -5,22 +5,37 @@ import type { Library } from "../library.ts";
 import { FANS, FILM, type Next, PLAYED, SINGER, WORLD } from "../rank.ts";
 import type { Meaning } from "./meaning.ts";
 import { Names, VERSION } from "./names.ts";
-import { FIVE, MOODS, type Plan, type Same, type Step } from "./shapes.ts";
+import { empty, FIVE, MOODS, type Plan, type Same, type Step, type Voice } from "./shapes.ts";
 import { best, joined, Words } from "./words.ts";
 
 /** ask/<version>/moods.json: for each row places in `tags`. An empty list means that we do not know */
-export interface MoodFile { data: string; tags: string[]; songs: number[][] }
+export interface MoodFile {
+  data: string; tags: string[]; songs: number[][];
+  /** One figure for each row, put in by the build: 1 only women sing, 2 only men, 3 both, 0 we do not know it of everybody. Missing: no search by voice */
+  voices?: string;
+}
 
 /** Why a song is there. Each one is checked against our facts before it is given out. engine/evals/facts.py checks the same kinds again */
 export type Reason =
   | { is: "language" | "film" | "singers" | "composer" | "title"; of: string }
   | { is: "mood"; of: string }
   | { is: "known"; of: "well" | "less" }
+  | { is: "voice"; of: Voice }
   | { is: "years"; of: [number, number] }
   | { is: "same film" | "same singer" | "often played with" | "fans also play"; /** Apple number of the other song */ of: number };
 
-/** The place for the music graph: rows that its steps lead to, or in plain words why they lead nowhere. */
-export type Graph = (steps: Step[]) => Promise<{ rows: number[] } | { say: string }>;
+/** The music graph: rows that the steps of a plan lead to, or in plain words why they lead nowhere. missing: a name that it does not have */
+export type Graph = (steps: Step[]) => Promise<{ rows: number[]; /** songs whose voices it does not know */ left?: number } | { say: string; missing?: string }>;
+/** What the music graph knows about composers: people.ts. Loaded only for a wish that needs it */
+export interface People {
+  who: (name: string) => number | null;
+  name: (person: number) => string;
+  /** Who made the music of this song. Empty: not known */
+  composers: (row: number) => readonly number[];
+  madeBy: (person: number) => number[];
+}
+/** Music by one of these, says the graph */
+interface Made { people: ReadonlySet<number>; rows: ReadonlySet<number> }
 /** The kinds of search that are on, so that they can be compared: settings.ts */
 export const SEARCHES = ["words", "meaning", "played", "graph"] as const;
 export type Search = (typeof SEARCHES)[number];
@@ -36,6 +51,8 @@ export interface Want {
   oneOf: Set<number> | null;
   notSingers: Set<number>;
   composers: Set<number>[];
+  /** The same in the music graph, place by place. null: it is not loaded, or does not have the name */
+  made: (Made | null)[];
   films: Set<number> | null;
   notFilms: Set<number>;
   /** Rows, or -1 */
@@ -61,6 +78,12 @@ export interface Found {
   open: number;
   /** Why nothing was found, if the music graph knows it */
   say: string;
+  /** The name in a step that we do not have */
+  missing?: string;
+  /** So many songs would fit, but we do not know the voice of everybody on them. They stay out */
+  left?: number;
+  /** The steps led nowhere, and only the rest of the plan counted */
+  loose?: true;
 }
 
 const PLENTY = 200; // songs that are handed on
@@ -74,6 +97,8 @@ export class Tools {
   /** Row -> its place in its language, 0 is the best known, and the share of that language that is better known */
   private readonly place: [place: number, share: number][] = [];
   private readonly moodsOf: number[][];
+  private readonly voices: string;
+  private people: People | null = null;
 
   constructor(
     readonly lib: Library,
@@ -84,12 +109,15 @@ export class Tools {
     private readonly next: (rows: number[]) => Promise<void>,
     private readonly graph: Graph | null = null,
     readonly searches: ReadonlySet<Search> = new Set(["words", "meaning", "played"]),
+    /** Gets the music graph. Without it the composers in our own list have to do */
+    private readonly load: (() => Promise<People>) | null = null,
   ) {
     const { version } = lib.file;
     if (moods.data !== version || moods.songs.length !== lib.file.songs.length || (meaning && (meaning.data !== version || meaning.songs !== moods.songs.length))) throw new Error("these files belong to different versions of the songs");
     const here = moods.tags.map((tag) => MOODS.indexOf(tag as (typeof MOODS)[number]));
     this.moodsOf = moods.songs.map((tags) => tags.map((t) => here[t] ?? -1).filter((t) => t >= 0));
     this.names = new Names(lib);
+    this.voices = searches.has("graph") && moods.voices?.length === moods.songs.length ? moods.voices : "";
     const seen = new Map<string, number>();
     for (const [, , , , , language] of lib.file.songs) {
       const n = seen.get(language) ?? 0;
@@ -97,6 +125,16 @@ export class Tools {
       this.place.push([n, 0]);
     }
     lib.file.songs.forEach(([, , , , , language], row) => { const p = this.place[row]; if (p) p[1] = p[0] / (seen.get(language) ?? 1); });
+  }
+
+  /** Can we search by voice at all? */
+  get hears(): boolean { return this.voices !== ""; }
+  voice = (row: number): Voice | "both" | null => (["", "woman", "man", "both"] as const)[Number(this.voices[row] ?? 0)] || null;
+
+  /** Loads the music graph if this plan asks for a composer. If it does not come, the search goes on without it */
+  async ready(plan: Plan): Promise<void> {
+    if (this.people || !this.load || !this.searches.has("graph") || !(plan.composers.length || plan.same.includes("composer"))) return;
+    this.people = await this.load().catch(() => null);
   }
 
   moods = (row: number): string[] => (this.moodsOf[row] ?? []).map((t) => MOODS[t] ?? "");
@@ -113,12 +151,21 @@ export class Tools {
       if (!got.length) missing.push(name);
       return got.length ? [new Set(got)] : [];
     });
+    const { people } = this, made: (Made | null)[] = [], composers: Set<number>[] = [];
+    const by = (who: readonly number[]): Made | null => (people && who.length ? { people: new Set(who), rows: new Set(who.flatMap(people.madeBy)) } : null);
+    for (const name of plan.composers) {
+      // Our list knows more ways to write a name, the graph more composers: also those who sing more than they compose
+      const [first, ...others] = this.names.composer(name), who = people?.who(first === undefined ? name : (this.lib.places.singers[first] ?? "")) ?? null;
+      if (first === undefined && who === null) { missing.push(name); continue; }
+      composers.push(new Set(first === undefined ? [] : [first, ...others]));
+      made.push(who === null ? null : by([who]));
+    }
     // Nobody misses a name that must not come up
     const all = (names: string[], find: (name: string) => number[]) => new Set(names.flatMap(find));
     const films = sets(plan.films, this.names.film);
     const want: Want = {
       plan, near, missing, unknown, from: plan.from, to: plan.to, oneOf: null,
-      singers: sets(plan.singers, this.names.singer), notSingers: all(plan.notSingers, this.names.singer), composers: sets(plan.composers, this.names.composer),
+      singers: sets(plan.singers, this.names.singer), notSingers: all(plan.notSingers, this.names.singer), composers, made,
       films: films.length ? new Set(films.flatMap((s) => [...s])) : null, notFilms: all(plan.notFilms, this.names.film),
       like: plan.like ? this.names.song(plan.like, plan.by) : -1, title: plan.title ? this.names.song(plan.title, plan.by) : -1,
     };
@@ -134,10 +181,10 @@ export class Tools {
       else if (what === "year" && start.year) want.from = want.to = start.year;
       else if (what === "singer" || what === "composer") {
         const who = start.singers.filter((k) => music.has(k) === (what === "composer"));
-        const people = what === "singer" && !who.length ? start.singers : who;
-        if (!people.length) unknown.push(what);
-        else if (what === "singer") want.oneOf = new Set(people);
-        else want.composers.push(new Set(people));
+        const them = what === "singer" && !who.length ? start.singers : who, more = what === "composer" ? by(people?.composers(want.like) ?? []) : null;
+        if (!them.length && !more) unknown.push(what);
+        else if (what === "singer") want.oneOf = new Set(them);
+        else { want.composers.push(new Set(them)); want.made.push(more); }
       } else unknown.push(what);
     }
     return want;
@@ -145,6 +192,10 @@ export class Tools {
 
   /** false: it does not fit. Else what our facts leave open, mostly nothing */
   open(row: number, w: Want): Open[] | false {
+    return w.plan.voice && this.voice(row) !== w.plan.voice ? false : this.fits(row, w);
+  }
+  /** The same without the voice */
+  private fits(row: number, w: Want): Open[] | false {
     const s = this.lib.shop.song(row), { plan: p } = w, open: Open[] = [];
     const has = (set: Set<number>) => s.singers.some((k) => set.has(k));
     if (p.clean && s.explicit) return false;
@@ -163,9 +214,9 @@ export class Tools {
       if (!s.year) open.push("years");
       else if (s.year < w.from || (w.to && s.year > w.to)) return false;
     }
-    if (w.composers.length && !w.composers.every(has)) {
+    if (w.composers.length && !w.composers.every((set, i) => has(set) || w.made[i]?.rows.has(row))) {
       // Somebody else is named as composer: no. Nobody is: we do not know
-      if (s.singers.some((k) => this.names.music.has(k))) return false;
+      if (s.singers.some((k) => this.names.music.has(k)) || (w.made.some(Boolean) && this.people?.composers(row).length)) return false;
       open.push("composer");
     }
     if (p.known) {
@@ -191,11 +242,13 @@ export class Tools {
   /** All searches, joined by place. vector: the wish as the model sees it, null without the search by meaning */
   async find(w: Want, vector: ArrayLike<number> | null): Promise<Found> {
     const { shop } = this.lib, { plan: p } = w, on = (s: Search) => this.searches.has(s);
-    let steps: Set<number> | null = null;
+    let steps: Set<number> | null = null, loose = false, left = 0, unheard = 0;
     if (p.steps.length && this.graph && on("graph")) {
       const got = await this.graph(p.steps);
-      if ("say" in got) return { rows: [], doubt: new Map(), sure: 0, open: 0, say: got.say };
-      steps = new Set(got.rows);
+      if ("rows" in got) [steps, unheard] = [new Set(got.rows), got.left ?? 0];
+      // The rest of the plan may still say enough. If it says nothing, no song is better than any song
+      else if (empty({ ...p, steps: [] })) return { rows: [], doubt: new Map(), sure: 0, open: 0, say: got.say, ...(got.missing ? { missing: got.missing } : {}) };
+      else loose = true;
     }
     const starts = [...(w.like >= 0 ? [w.like] : []), ...(w.title >= 0 ? [w.title] : []), ...w.near];
     if (starts.length && on("played")) await this.next(starts);
@@ -203,10 +256,12 @@ export class Tools {
     const known = new Set(starts.map((row) => shop.base(row)));
     const pool = new Map<number, Open[]>();
     const fill = (versions: boolean) => {
+      left = 0;
       for (let row = 0; row < shop.shipped; row++) {
         if ((steps && !steps.has(row)) || !this.meant(row, w, versions) || known.has(shop.base(row))) continue;
         const open = this.open(row, w);
         if (open) pool.set(row, open);
+        else if (p.voice && this.voice(row) === null && this.fits(row, w)) left++;
       }
     };
     fill(!p.original && VERSION.test(p.words));
@@ -234,6 +289,7 @@ export class Tools {
       if (vector && (p.taste || p.moods.length || p.words)) byMeaning(vector, 1);
       for (const row of starts) byMeaning(this.meaning.of(row), 1);
     }
+    left ||= unheard;
     const rows = best(joined(lists)), sure = surely.length;
     const right = rows.filter((row) => !pool.get(row)?.length), maybe = rows.filter((row) => pool.get(row)?.length);
     // A song without a known mood that several searches found stays where it is: the mood is a hint, the rest are facts
@@ -241,7 +297,7 @@ export class Tools {
     const order = p.moods.length ? [...rows.filter(facts), ...rows.filter((r) => !facts(r))] : [...right, ...maybe];
     const top = order.slice(0, PLENTY);
     if (w.title >= 0) top.unshift(w.title);
-    return { rows: top, doubt: new Map([...pool].filter(([, o]) => o.length)), sure: sure + (w.title >= 0 ? 1 : 0), open: pool.size - sure, say: "" };
+    return { rows: top, doubt: new Map([...pool].filter(([, o]) => o.length)), sure: sure + (w.title >= 0 ? 1 : 0), open: pool.size - sure, say: "", ...(left ? { left } : {}), ...(loose ? { loose } : {}) };
   }
 
   /** What is true about a song and has to do with the wish, the strongest first. Never empty */
@@ -264,6 +320,13 @@ export class Tools {
     }
     who([...w.singers, w.oneOf], "singers");
     who(w.composers, "composer");
+    if (!out.some((r) => r.is === "composer")) {
+      const k = w.made.flatMap((m) => (m?.rows.has(row) ? (this.people?.composers(row) ?? []).filter((x) => m.people.has(x)) : []))[0];
+      // Music by a group that this person belongs to: the group has the name on the song
+      const group = k === undefined && w.made.some((m) => m?.rows.has(row)) ? this.people?.composers(row)[0] : k;
+      if (group !== undefined) out.push({ is: "composer", of: this.people?.name(group) ?? "" });
+    }
+    if (p.voice && this.voice(row) === p.voice) out.push({ is: "voice", of: p.voice });
     if (w.films?.has(s.film)) out.push({ is: "film", of: places.films[s.film] ?? "" });
     for (const of of this.moods(row)) if (p.moods.includes(of)) out.push({ is: "mood", of });
     if (p.languages.includes(s.language)) out.push({ is: "language", of: s.language });

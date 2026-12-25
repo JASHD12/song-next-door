@@ -1,4 +1,4 @@
-"""The tool of the searcher: a question in steps over the music graph. worker/src/graph.ts is the same, line by line, and
+"""The tool of the searcher: a question in steps over the music graph. site/src/ask/graph.ts is the same, line by line, and
 check/graph.json keeps both equal.
 
     [{"from": "film", "is": "Rockstar"}, {"to": "composer"}, {"to": "songs"}, {"keep": "voice", "is": "woman"}, {"keep": "years", "before": 2005}]

@@ -1,8 +1,10 @@
 // The music graph: a question in steps over songs, films, people, years and languages. The same as
 // engine/assistant/graph/steps.py, line by line; check/graph.json keeps both equal. That file explains the steps.
 // Nothing in a step is ever run: names are only compared, and a step that is not on the list is refused.
-import { bones, fold } from "../../site/src/fold.ts";
-import { baseTitle } from "../../site/src/rank.ts";
+// It runs in the visitor's browser and comes only when a wish needs it: ask/people.ts.
+import { bones, fold } from "../fold.ts";
+import { type GraphFile, keysOf, type NumberFile } from "./graph-file.ts";
+import { baseTitle } from "../rank.ts";
 
 export type Role = "singer" | "composer" | "lyricist";
 type Kind = "songs" | "film" | "person" | Role;
@@ -20,26 +22,6 @@ export type Step =
   | { keep: Named; is: string; year?: number }
   | { drop: Named; is: string; year?: number };
 
-/** film, its way, singers, their way, composers, their way, lyricists, year, its way, language (place, or -1), its way */
-type Row = [number, number, number[], number, number[], number, number[], number, number, number, number];
-/** graph.json */
-export interface GraphFile {
-  data: string;
-  form: number;
-  ways: [source: string, says: string][];
-  languages: string[];
-  people: [name: string, voice: number, other: string[], members: number[]][];
-  films: [name: string, year: number, composers: number[], other: string[]][];
-  songs: Row[];
-}
-/** graph-numbers.json */
-export interface NumberFile {
-  data: string;
-  form: number;
-  people: [item: string, artist: string][];
-  films: [item: string, album: string][];
-  songs: [recording: string, work: string, album: string][];
-}
 export interface PathLink {
   what: string;
   from: string;
@@ -101,11 +83,13 @@ export class Music {
   private readonly filmOtherAt = new Map<string, number[]>();
   private readonly personAt = new Map<string, number[]>();
   private readonly otherAt = new Map<string, number[]>();
-  private readonly titleAt = new Map<string, number[]>();
+  private titled: Map<string, number[]> | null = null;
+  /** `ask` gives several namesakes back. `rows` has nobody to choose, so it takes the one with most songs, as names.ts does */
+  private asksBack = true;
 
-  /** titles: of songs.json, in its order */
-  constructor(private readonly body: GraphFile, private readonly numbers: NumberFile, private readonly titles: string[]) {
-    if (body.data !== numbers.data || body.songs.length !== titles.length) throw new Error("these files belong to different versions of the songs");
+  /** numbers: null if nobody asks for a path: they are the larger file. titles: of songs.json, in its order. keys: the folded names, if the build has made them */
+  constructor(private readonly body: GraphFile, private readonly numbers: NumberFile | null, private readonly titles: string[], keys = keysOf(body)) {
+    if ((numbers && body.data !== numbers.data) || body.songs.length !== titles.length || keys.people.length !== body.people.length || keys.films.length !== body.films.length) throw new Error("these files belong to different versions of the songs");
     const empty = () => body.people.map((): number[] => []);
     this.songsOf = { singer: empty(), composer: empty(), lyricist: empty() };
     this.filmSongs = body.films.map(() => []);
@@ -115,15 +99,55 @@ export class Music {
       for (const role of ROLES) for (const k of s[AT[role]]) this.songsOf[role][k]!.push(row);
     });
     body.people.forEach(([, , , members], k) => members.forEach((m) => this.groups[m]!.push(k)));
-    body.films.forEach(([name, , , other], i) => {
-      add(this.filmAt, fold(name), i);
-      for (const n of other) add(this.filmOtherAt, fold(n), i);
-    });
-    body.people.forEach(([name, , other], k) => {
-      add(this.personAt, fold(name), k);
-      for (const n of other) add(this.otherAt, fold(n), k);
-    });
-    titles.forEach((t, row) => add(this.titleAt, baseTitle(t), row));
+    keys.films.forEach((name, i) => add(this.filmAt, name, i));
+    keys.otherFilms.forEach((other, i) => { for (const n of other) add(this.filmOtherAt, n, i); });
+    keys.people.forEach((name, k) => add(this.personAt, name, k));
+    keys.otherPeople.forEach((other, k) => { for (const n of other) add(this.otherAt, n, k); });
+  }
+
+  /** Only a step that begins with the name of a song needs it */
+  private get titleAt(): Map<string, number[]> {
+    if (!this.titled) {
+      const all = (this.titled = new Map<string, number[]>());
+      this.titles.forEach((t, row) => add(all, baseTitle(t), row));
+    }
+    return this.titled;
+  }
+
+  // ---- For the search of the assistant: site/src/ask/people.ts
+
+  /** Who has this name in this role. null: nobody */
+  who(role: Role, name: string): number | null {
+    this.asksBack = false;
+    try {
+      return this.find(0, { is: name }, role);
+    } catch (no) {
+      if (no instanceof Refused) return null;
+      throw no;
+    } finally {
+      this.asksBack = true;
+    }
+  }
+  name = (k: number): string => this.body.people[k]?.[0] ?? "";
+  /** Places of the people who made the music, none if that is not known */
+  composers = (row: number): readonly number[] => this.body.songs[row]?.[COMPOSERS] ?? [];
+  /** All rows with music by them, also by the groups that they belong to */
+  madeBy = (k: number): number[] => this.workOf("composer", k);
+
+  /** Rows that the steps lead to, all of them, without the paths. unknown: as in `ask` */
+  rows(steps: unknown): { ok: true; rows: number[]; unknown: Record<string, number> } | { ok: false; why: Why; /** the name that is not known */ name: string } {
+    this.asksBack = false;
+    try {
+      const some = checked(steps, this.body.languages), at = this.run(some);
+      const now = at.kind === "songs" ? at.now : this.to(some.length, at.kind, at.now, "songs", at.unknown)[1];
+      return { ok: true, rows: [...now.keys()], unknown: at.unknown };
+    } catch (no) {
+      if (!(no instanceof Refused)) throw no;
+      const is = no.why === "unknown name" && Array.isArray(steps) ? (steps[no.step] as Loose | undefined)?.["is"] : "";
+      return { ok: false, why: no.why, name: typeof is === "string" ? is : "" };
+    } finally {
+      this.asksBack = true;
+    }
   }
 
   // ---- What people see of a thing
@@ -135,13 +159,13 @@ export class Music {
   }
 
   private film(i: number): Shown {
-    const [item, group] = this.numbers.films[i]!;
+    const [item, group] = this.numbers?.films[i] ?? ["", ""];
     const [name, year] = this.body.films[i]!;
     return { name, songs: this.filmSongs[i]!.length, ...(year ? { year } : {}), ...numbered({ wikidata: item, "musicbrainz release-group": group }) };
   }
 
   private person(k: number): Shown {
-    const [item, artist] = this.numbers.people[k]!;
+    const [item, artist] = this.numbers?.people[k] ?? ["", ""];
     return { name: this.body.people[k]![0], songs: this.workOf("person", k).length, ...numbered({ wikidata: item, "musicbrainz artist": artist }) };
   }
 
@@ -161,20 +185,20 @@ export class Music {
   /** Where a link of a song comes from. The number belongs to the kind of thing that the source names. */
   private source(row: number, way: number) {
     const [source, says] = this.body.ways[way]!;
-    const [recording, work, group] = this.numbers.songs[row]!;
+    const [recording, work, group] = this.numbers?.songs[row] ?? ["", "", ""];
     const film = this.body.songs[row]![FILM];
     let number = "";
     if (source === "musicbrainz recording") number = recording;
     if (source === "musicbrainz work") number = work;
     if (source === "musicbrainz release-group") number = group;
-    if (source === "wikidata film" && film >= 0) number = this.numbers.films[film]![0];
+    if (source === "wikidata film" && film >= 0) number = this.numbers?.films[film]?.[0] ?? "";
     return { source, number, says };
   }
 
   private link([what, kind, i, to, k, row, way]: Link): PathLink {
     const out = { what, from: this.nameOf(kind, i), to: to === "year" ? String(k) : to === "language" ? this.body.languages[k]! : this.nameOf(to, k) };
-    if (what === "woman" || what === "man") return { ...out, to: what, source: "wikidata person", number: this.numbers.people[i]![0], says: "sex or gender" };
-    if (row < 0) return { ...out, source: "wikidata film", number: this.numbers.films[i]![0], says: "composer of the film" };
+    if (what === "woman" || what === "man") return { ...out, to: what, source: "wikidata person", number: this.numbers?.people[i]?.[0] ?? "", says: "sex or gender" };
+    if (row < 0) return { ...out, source: "wikidata film", number: this.numbers?.films[i]?.[0] ?? "", says: "composer of the film" };
     return { ...out, ...this.source(row, way) };
   }
 
@@ -194,6 +218,7 @@ export class Music {
       let fits = key ? (this.filmAt.get(key) ?? this.filmOtherAt.get(key) ?? []) : [];
       if ("year" in step) fits = fits.filter((i) => this.body.films[i]![1] === step["year"]);
       if (!fits.length) throw new Refused("unknown name", n, `No film here is called "${typed}"` + ("year" in step ? ` from ${step["year"]}.` : "."), this.like(kind, key));
+      if (fits.length > 1 && !this.asksBack) return fits.reduce((a, b) => (this.filmSongs[b]!.length > this.filmSongs[a]!.length ? b : a));
       if (fits.length > 1) throw new Refused("several", n, `${fits.length} films are called "${typed}". Add the year.`, fits.slice(0, MOST_NAMES).map((i) => this.film(i)));
       return fits[0]!;
     }
@@ -202,7 +227,7 @@ export class Music {
     if (!fits.length && key) fits = [...new Set(this.otherAt.get(key) ?? [])].filter(size);
     if (!fits.length) throw new Refused("unknown name", n, `No ${kind} here is called "${typed}".`, this.like(kind, key));
     fits = [...fits].sort((a, b) => size(b) - size(a) || a - b);
-    if (fits.length > 1 && size(fits[0]!) < CLEAR * size(fits[1]!)) throw new Refused("several", n, `${fits.length} people are called "${typed}".`, fits.slice(0, MOST_NAMES).map((k) => this.person(k)));
+    if (fits.length > 1 && this.asksBack && size(fits[0]!) < CLEAR * size(fits[1]!)) throw new Refused("several", n, `${fits.length} people are called "${typed}".`, fits.slice(0, MOST_NAMES).map((k) => this.person(k)));
     return fits[0]!;
   }
 
@@ -234,6 +259,12 @@ export class Music {
   }
 
   private walk(steps: Loose[], most: number): Answer {
+    const { kind, now, unknown } = this.run(steps);
+    const found = [...now].slice(0, most).map(([i, path]) => ({ ...this.show(kind, i), path: path.map((x) => this.link(x)) }));
+    return { ok: true, kind, count: now.size, found, unknown };
+  }
+
+  private run(steps: Loose[]): { kind: Kind; now: Now; unknown: Record<string, number> } {
     const first = steps[0]!;
     const unknown: Record<string, number> = {};
     let kind: Kind;
@@ -260,8 +291,7 @@ export class Music {
       }
       if (!now.size) throw new Refused("nothing", n, "Nothing is left after this step." + beside(unknown));
     }
-    const found = [...now].slice(0, most).map(([i, path]) => ({ ...this.show(kind, i), path: path.map((x) => this.link(x)) }));
-    return { ok: true, kind, count: now.size, found, unknown };
+    return { kind, now, unknown };
   }
 
   private to(n: number, kind: Kind, now: Now, to: "songs" | Named, unknown: Record<string, number>): [Kind, Now] {

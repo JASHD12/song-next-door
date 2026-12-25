@@ -5,14 +5,17 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useReducer, useState } from "preact/hooks";
 import { myPage } from "./address.ts";
 import { langOf, SongArt } from "./art.tsx";
+import type { About } from "./ask/graph-file.ts";
+import { ASK_MODEL, ASK_SEARCH, MODEL_NAMES, WISHES_A_DAY } from "./ask/settings.ts";
 import { MOST_WISH } from "./ask/shapes.ts";
+import { aboutSongs, sourceOf } from "./ask/source.ts";
 import { mayAsk, Session } from "./ask/session.ts";
 import { choiceText, sorryText } from "./ask/tell.ts";
 import { SongCard } from "./cards.tsx";
 import { carried, type MayAsk } from "./events.ts";
 import { placed } from "./folder.ts";
 import type { Library } from "./library.ts";
-import type { Page } from "./page.ts";
+import type { Page, Shown } from "./page.ts";
 import { Head } from "./pieces.tsx";
 import { usePlace } from "./place.ts";
 import { SongLine } from "./song.tsx";
@@ -82,10 +85,11 @@ const Notice = ({ page, yes }: { page: Page; yes: () => void }) => (
     <h2 id="first">Before you ask</h2>
     <p><b>You talk to an AI here, not to a person.</b></p>
     <ul>
-      <li>What you type goes to our server, and from there to an AI model at Cloudflare.</li>
+      <li>What you type goes to our server, and from there to an AI model at Cloudflare: {MODEL_NAMES[ASK_MODEL]}.</li>
       <li>We do not store your words. For a week at most we keep what the AI understood, locked so that only the same words open it.</li>
       <li>Please write nothing private.</li>
       <li>The AI can be wrong. Songs and reasons come from our own list.</li>
+      <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together. After that it rests until the next day.</li>
     </ul>
     <p>Nothing is sent before you say yes. More about it: <a href={placed("/privacy")} target="_blank">Privacy</a></p>
     <div class="steps">
@@ -145,6 +149,7 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
           {s.shallow && <button type="button" class="button" onClick={then(() => s.deeper())}>Search deeper</button>}
         </div>
       )}
+      {!s.busy && songs && SOURCES && <Sources key={songs.map(({ song }) => song.id).join()} folder={placed(`/data/${lib.file.version}/ask`)} songs={songs.map(({ song }) => song)} />}
       {!s.busy && question && (
         <div class="question" role="group" aria-labelledby="question">
           <h2 id="question" lang={langOf(question.text)}>{question.text}</h2>
@@ -159,6 +164,34 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
       )}
     </div>
   );
+}
+
+const SOURCES = ASK_SEARCH.split(",").includes("graph");
+/** Who made and who sings these songs, with links to where it is written. Below the cards and closed at first: on a card stands Apple's cover, and nothing beside it may point elsewhere */
+function Sources({ folder, songs }: { folder: string; songs: Shown[] }) {
+  const [got, set] = useState<Map<number, About> | "waiting" | "failed" | null>(null);
+  const load = () => { set("waiting"); aboutSongs(folder, songs.map(({ row }) => row)).then(set, () => set("failed")); };
+  return (
+    <details class="sources" onToggle={(e) => { if (e.currentTarget.open && (!got || got === "failed")) load(); }}>
+      <summary>Who made these songs, and where we know it from</summary>
+      {got === null || typeof got === "string" ? <p class="quiet" role="status">{got === "failed" ? "Could not load this. Check your connection, then close and open it again." : "One moment…"}</p> : (
+        <>
+          <ul>{songs.map(({ row, facts }) => <li key={row}><b lang={langOf(facts.title)}>{facts.title}</b><Known about={got.get(row)} /></li>)}</ul>
+          <p class="quiet">Facts from Wikidata and MusicBrainz, which are free for everybody. They can be wrong or missing.</p>
+        </>
+      )}
+    </details>
+  );
+}
+const Known = ({ about }: { about: About | undefined }) => (!about ? <span>We know neither the composer nor the voices.</span> : (
+  <>
+    <span>{about.music.length ? <>Music by {about.music.join(", ")} <SourceLink source={about.source} number={about.number} of="the music" otherwise={about.says} /></> : "Composer not known"}</span>
+    {about.voices.map(([name, voice, item]) => <span key={name}>{name}, a {voice === 1 ? "woman" : "man"} <SourceLink source="wikidata person" number={item} of={name} otherwise="Wikidata" /></span>)}
+  </>
+));
+function SourceLink({ source, number, of, otherwise }: { source: string; number: string; of: string; otherwise: string }) {
+  const at = sourceOf(source, number);
+  return at ? <a href={at.address} target="_blank" rel="noopener noreferrer" aria-label={`${at.name} about ${of} (opens in a new tab)`}>{at.name}</a> : <span class="quiet">({otherwise})</span>;
 }
 
 function Box({ s, then, draw }: { s: Session; then: Then; draw: () => void }) {

@@ -1,8 +1,9 @@
-// The Worker's music graph must give the same answers as engine/assistant/graph/steps.py.
+// The browser's music graph must give the same answers as engine/assistant/graph/steps.py.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { Music, type GraphFile, type NumberFile } from "../../worker/src/graph.ts";
+import { type GraphFile, type NumberFile, smallGraph } from "../src/ask/graph-file.ts";
+import { Music } from "../src/ask/graph.ts";
 
 interface Shared {
   graph: GraphFile;

@@ -159,6 +159,14 @@ def test_problems_are_found(few):
     assert "does not fit the facts" in found(want={"singers": ["Kabir"], "film": ["Barsaat"]}, songs=[11])
 
 
+def test_only_womens_voices_is_true_only_if_everybody_is_known(real):
+    women = next(s for s in real.songs if real.voice.get(s.row) == 1)
+    assert real.true(women, {"is": "voice", "of": "woman"})
+    assert not real.true(women, {"is": "voice", "of": "man"})
+    unknown = next(s for s in real.songs if s.row not in real.voice)
+    assert not any(real.true(unknown, {"is": "voice", "of": of}) for of in ("woman", "man", "", "both"))
+
+
 def test_each_look_is_written_down_and_needs_a_reason(tmp_path):
     file = tmp_path / "looks.tsv"
     file.write_text("# head\n")

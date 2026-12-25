@@ -2,8 +2,10 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
+import { ABOUT_FILES } from "../../site/src/ask/source.ts";
 import { ASK } from "../../site/src/ask/settings.ts";
 import { MEANING, Texts } from "../../worker/src/ask/packed.ts";
 import { askFiles, putAskFiles } from "../ask-files.ts";
@@ -26,7 +28,9 @@ it("on, the files stand beside the songs of the same version, and are small", ()
   inFolder((to) => {
     build(true, to);
     const folder = path.join(to, "data", version, "ask"), size = (name: string) => statSync(path.join(folder, name)).size;
-    expect(readdirSync(folder).sort()).toEqual(["moods.json", "texts.bin", "vectors-256-1.bin"]);
+    expect(readdirSync(folder).sort()).toEqual(["about", "graph.json", "moods.json", "texts.bin", "vectors-256-1.bin"]);
+    expect(readdirSync(path.join(folder, "about"))).toHaveLength(ABOUT_FILES);
+    expect([gzipSync(readFileSync(path.join(folder, "graph.json"))).length < 400_000, size("about/0.json") < 60_000]).toEqual([true, true]);
     expect([size("moods.json") < 300_000, size("texts.bin") < 3_000_000, size("vectors-256-1.bin") < 600_000]).toEqual([true, true, true]);
     const b = readFileSync(path.join(folder, "texts.bin")), texts = new Texts(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer), { texts: all } = json(`ask/${version}/texts.json`) as { texts: string[] };
     expect([texts.songs, texts.of(0), texts.of(all.length - 1)]).toEqual([all.length, all[0], all.at(-1)]);

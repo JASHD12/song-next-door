@@ -1,18 +1,18 @@
-// The agents. `understand` is the orchestrator's half: from a wish to a plan. `choose` holds searcher, checker and host.
+// The agents. `understand` is the orchestrator's half: from a wish to a plan. `choose` holds searcher and host. What they say is checked by code: site/src/ask/check.ts and say.ts.
 // The interviewer needs no model and runs in the browser: site/src/ask/question.ts. So does the search itself: site/src/ask/tools.ts.
 import { type ChooseCall, cleanPlan, FIVE, type Line, type PlanCall } from "../../../site/src/ask/shapes.ts";
 import { maySay } from "../../../site/src/ask/say.ts";
 import type { Turn } from "./budget.ts";
 import type { Understood } from "./kept.ts";
 import { complete, dearest, embed, embedPrice, type Failed, type Question } from "./models.ts";
-import { checking, choosing, hosting, planning } from "./prompts.ts";
+import { choosing, hosting, planning, stepsOf } from "./prompts.ts";
 import { MEANING, type Texts } from "./packed.ts";
 
-export interface Setup { ai: Ai; model: string; /** one agent instead of several */ alone: boolean; meaning: boolean; graph: boolean }
+export interface Setup { ai: Ai; model: string; /** one agent instead of several */ alone: boolean; meaning: boolean; /** steps for the music graph too: another prompt than the measured one */ graph: boolean }
 type Tell = (line: Line) => void;
 
 // Milliseconds for each call. Together with the search in the browser they stay inside the 20 seconds of a turn
-export const TIMES = { plan: 9000, embed: 4000, choose: 8000, check: 4000, host: 4000 };
+export const TIMES = { plan: 9000, embed: 4000, choose: 8000, host: 4000 };
 
 const ask = (s: Setup, turn: Turn, q: Question, most: number): Promise<unknown> => turn.call(most, dearest(s.model, q), (signal) => complete(s.ai, s.model, q, signal));
 
@@ -22,7 +22,7 @@ export function planCost(s: Setup, c: PlanCall): number {
 }
 export function chooseCost(s: Setup, c: ChooseCall, texts: Texts): number {
   const list = numbered(c.songs, texts);
-  return (c.pick ? dearest(s.model, choosing(c.wish, c.plan, list, s.alone, c.deep)) : 0) + (c.pick && !s.alone ? dearest(s.model, checking(c.plan, list.slice(0, 8))) : 0) + dearest(s.model, hosting(c.plan, c.songs.length));
+  return (c.pick ? dearest(s.model, choosing(c.wish, c.plan, list, s.alone, c.deep)) : 0) + dearest(s.model, hosting(c.plan, c.songs.length));
 }
 
 /** Two calls at once: the plan, and the wish as numbers. One more if the answer was no plan. Without numbers the search goes on without them */
@@ -32,10 +32,11 @@ export async function understand(s: Setup, turn: Turn, c: PlanCall, tell: Tell):
     ? turn.call(TIMES.embed, embedPrice(c.wish), async (signal) => ({ value: await embed(s.ai, c.wish, signal), units: embedPrice(c.wish) })).catch(() => "")
     : Promise.resolve("");
   const q = planning(c.wish, c.before, s.graph);
-  let plan = cleanPlan(await ask(s, turn, q, TIMES.plan));
-  plan ??= cleanPlan(await ask(s, turn, q, TIMES.plan));
+  const once = async () => { const said = await ask(s, turn, q, TIMES.plan); return cleanPlan(s.graph ? stepsOf(said) : said); };
+  const plan = (await once()) ?? (await once());
   if (!plan) throw new Error("no plan");
   if (!s.graph) plan.steps = [];
+  delete plan.voice; // the form has no such field: the page reads it by a rule of its own
   const vector = plan.kind === "other" ? "" : await numbers;
   tell({ is: "plan", plan, vector, model: vector ? MEANING.model : "" });
   return { plan, vector };
@@ -52,7 +53,7 @@ const field = (x: unknown, name: string): unknown => (typeof x === "object" && x
 /** Never fails because of a model: without one the order of our own search stays, and the page writes the sentence. Gives what went wrong, for the counts */
 export async function choose(s: Setup, turn: Turn, c: ChooseCall, texts: Texts, tell: Tell): Promise<Failed | null> {
   let trouble: Failed | null = null, say: unknown = "";
-  const attempt = async (at: "choose" | "check" | "host", q: Question, most: number): Promise<unknown> => {
+  const attempt = async (at: "choose" | "host", q: Question, most: number): Promise<unknown> => {
     if (turn.left() <= 0 || trouble?.why === "limit") return null;
     tell({ is: "working", at });
     try {
@@ -68,12 +69,6 @@ export async function choose(s: Setup, turn: Turn, c: ChooseCall, texts: Texts, 
     const chosen = rowsOf(field(said, "songs"), c.songs);
     if (s.alone) say = field(said, "say");
     if (chosen.length) order = chosen;
-    // A second look at songs of which our facts can't tell. It takes the place of the host only when somebody asked for more care
-    const doubt = order.slice(0, FIVE).filter((row) => c.doubt.includes(row));
-    if (!s.alone && chosen.length && doubt.length && (turn.left() >= 2 || c.deep)) {
-      const out = rowsOf(field(await attempt("check", checking(c.plan, numbered(doubt, texts)), TIMES.check), "out"), doubt);
-      order = order.filter((row) => !out.includes(row));
-    }
     tell({ is: "order", songs: order, own: !chosen.length });
   }
   if (!s.alone || !c.pick) say = field(await attempt("host", hosting(c.plan, c.songs.length), TIMES.host), "say");

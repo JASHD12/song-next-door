@@ -1,5 +1,5 @@
-// The checker, first half: plain code. Whatever a model answered, only songs of the list that it was given come out, and each one is held
-// against our facts once more. The second half, a model for doubtful songs, is on the server: worker/src/ask/plan.ts.
+// The checker: plain code. Whatever a model answered, only songs of the list that it was given come out, and each one is held
+// against our facts once more. What our facts leave open is said at the song. No model is asked about it: docs/AI.md, section 3.
 import type { Found, Open, Reason, Tools, Want } from "./tools.ts";
 import { FIVE } from "./shapes.ts";
 

@@ -7,5 +7,11 @@ export const ASK: string = "off";
 export const ASK_AGENTS: string = "several";
 /** qwen, gemma, gptoss or glm: worker/src/ask/models.ts. The contest chose gemma, docs/AI.md, section 9 */
 export const ASK_MODEL: string = "gemma";
-/** Which searches join: words, meaning, played, graph (once the music graph is there) */
-export const ASK_SEARCH: string = "words,meaning,played";
+/** Which searches join: words, meaning, played, and graph: the music graph for composers and voices. The contest ran without "graph" */
+export const ASK_SEARCH: string = "words,meaning,played,graph";
+/** "on": the model may also fill in steps for the music graph, for wishes that the form cannot hold. That is another prompt than the one that was measured, and no real model has been asked with it. So "off" */
+export const ASK_STEPS: string = "off";
+/** What people read about the model: the notice on the page, and Privacy */
+export const MODEL_NAMES: Record<string, string> = { qwen: "Qwen3 30B", gemma: "Gemma 4 26B", gptoss: "GPT-OSS 20B", glm: "GLM 4.7 Flash" };
+/** So many wishes a day the page speaks of, for all visitors together. Not more than the contest measured: a test compares it with docs/ask-contest.json */
+export const WISHES_A_DAY = 500;

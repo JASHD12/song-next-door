@@ -6,6 +6,7 @@ import { type Choice, type Question, question, tapped } from "./question.ts";
 import { fill, maySay, missing, own } from "./say.ts";
 import { type Call, EMPTY, type Line, linesOf, MOST_MS, MOST_SONGS, NOTICE, type Plan, type Trouble } from "./shapes.ts";
 import type { Tools } from "./tools.ts";
+import { voiceIn, withVoice } from "./voice.ts";
 
 /** What a conversation has come to. It stays on the visitor's device */
 export interface Talk {
@@ -22,9 +23,9 @@ export interface Talk {
 }
 
 export type Happening =
-  | { is: "working"; at: "plan" | "search" | "choose" | "check" | "host" }
+  | { is: "working"; at: "plan" | "search" | "choose" | "host" }
   /** So many songs were looked at, so many surely fit, and so many may */
-  | { is: "looked"; songs: number; sure: number; open: number; /** what was asked for, so that the page can name the facts that were checked */ plan: Plan }
+  | { is: "looked"; songs: number; sure: number; open: number; /** Would fit, but we do not know every voice on them */ left?: number; /** what was asked for, so that the page can name the facts that were checked */ plan: Plan }
   /** beside: there are songs too, the question is only an offer */
   | { is: "question"; question: Question; text: string; beside: boolean }
   | { is: "songs"; songs: Shown[] }
@@ -88,14 +89,17 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   if ("wish" in asked) {
     yield { is: "working", at: "plan" };
     let got: { plan: Plan; vector: string; model: string } | null = null;
-    for await (const l of lines({ ...common, step: "plan", wish: asked.wish, ...(talk ? { before: talk.plan } : {}) })) if (l.is === "plan") got = l;
+    // The voice is ours: the model has never heard of that field, so it stays here and comes back afterwards
+    const { voice: kept, ...others } = talk?.plan ?? EMPTY, before: Plan | null = talk && others;
+    for await (const l of lines({ ...common, step: "plan", wish: asked.wish, ...(before ? { before } : {}) })) if (l.is === "plan") got = l;
     const why = trouble as { why: Trouble | "offline" | "refused"; again: number } | null;
     if (!got) {
       yield sorry(why?.why ?? "down", "", why?.again);
       yield end();
       return;
     }
-    const { plan } = got;
+    const said = tools.hears ? voiceIn(asked.wish) : null, voice = said ?? (got.plan.singers.length ? "" : kept);
+    const plan = voice ? withVoice(got.plan, voice) : got.plan;
     talk = { ...START, ...(talk ? { near: talk.near, hidden: talk.hidden, asked: talk.asked } : {}), wish: asked.wish, plan, vague: plan.kind === "unclear", vector: got.model === tools.meaning?.model ? vectorOf(got.vector) : null };
   } else if ("choice" in asked && talk) {
     const { choice } = asked;
@@ -111,6 +115,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
 
   // 2. Our own search, on this device
   yield { is: "working", at: "search" };
+  await Promise.race([tools.ready(plan), new Promise<void>((done) => { if (stop.aborted) done(); else stop.addEventListener("abort", () => done(), { once: true }); })]);
   const want = tools.understand(plan, talk.near);
   const title = (row: number) => (row < 0 ? "" : shop.song(row).title);
   if (want.missing.length) {
@@ -124,7 +129,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     return;
   }
   const found = await tools.find(want, talk.vector);
-  yield { is: "looked", songs: shop.shipped, sure: found.sure, open: found.open, plan };
+  yield { is: "looked", songs: shop.shipped, sure: found.sure, open: found.open, plan, ...(found.left ? { left: found.left } : {}) };
   const hidden = new Set(talk.hidden), left = found.rows.filter((row) => !hidden.has(row));
   const next = question(tools, left, want, talk.asked);
   const ask = (q: Question, beside: boolean): Happening => {
@@ -141,8 +146,10 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     return;
   }
   const first = shown(tools, want, found, [], hidden);
+  const unheard = found.left ? ` ${own("voices", speech, { n: found.left.toLocaleString("en-IN") })}` : "";
   if (!first.length) {
-    yield sorry("none", found.say || own("none", speech));
+    if (found.missing) yield sorry("missing", missing([found.missing], speech, talk.wish));
+    else yield sorry("none", (found.say || own("none", speech)) + unheard);
     yield end();
     return;
   }
@@ -151,9 +158,8 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   const pick = readsList(plan, talk.near);
   if (!pick) yield { is: "songs", songs: first };
   const list = pick ? [...new Set([...first.map((s) => s.row), ...left])].slice(0, deep ? MOST_SONGS : LIST) : first.map((s) => s.row);
-  const doubt = list.filter((row) => found.doubt.has(row));
   let songs = first, said = "";
-  const call: Call = { ...common, step: "choose", wish: talk.wish, plan, songs: list, doubt, pick, deep, used: { calls: used.calls, ms: now() - began } };
+  const call: Call = { ...common, step: "choose", wish: talk.wish, plan, songs: list, pick, deep, used: { calls: used.calls, ms: now() - began } };
   let there = !pick;
   for await (const l of lines(call)) {
     if (l.is === "working") yield l;
@@ -173,7 +179,8 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   const text = maySay(said, speech, talk.wish, songs.flatMap((s) => [title(s.row), ...shop.song(s.row).singers.map((k) => places.singers[k] ?? "")]), [songs.length, plan.from, plan.to].filter(Boolean))
     ? fill(said, { who: typeof singer === "string" ? singer : "", film: typeof film === "number" ? (places.films[film] ?? "") : "", like: title(want.like) }) : "";
   const note = songs.some((s) => s.unsure.some((o) => o !== "mood")) ? ` ${own("open", speech)}` : songs.some((s) => s.unsure.includes("mood")) ? ` ${own("moods", speech)}` : "";
-  yield { is: "sentence", text: (text || own(songs.length < 3 ? "few" : "found", speech)) + note, ai: text !== "" };
+  const loose = found.loose ? ` ${own("loose", speech)}` : "";
+  yield { is: "sentence", text: (text || own(songs.length < 3 ? "few" : "found", speech)) + loose + unheard + note, ai: text !== "" };
   const beside = question(tools, left.filter((row) => !songs.some((s) => s.row === row)), want, talk.asked);
   if (pick && beside) yield ask(beside, true);
   yield end();

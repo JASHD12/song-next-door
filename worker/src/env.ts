@@ -7,6 +7,7 @@ export interface Env {
   AI?: Ai;
   /** Only for tries. The lines with these names in site/src/ask/settings.ts count otherwise */
   ASK?: string;
+  ASK_STEPS?: string;
   ASK_AGENTS?: string;
   ASK_MODEL?: string;
 }

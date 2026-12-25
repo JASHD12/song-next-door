@@ -1,12 +1,12 @@
 // Stands in for Cloudflare's models: no test asks a real one. It knows by its prompt which agent it is, answers in the form of the real
 // ones, and can fail in every way that they can. Its plans are written by hand, so they say nothing about how well a real model reads.
 
-export type Agent = "plan" | "choose" | "check" | "host" | "embed";
+export type Agent = "plan" | "choose" | "host" | "embed";
 export interface Asked { agent: Agent; model: string; system: string; /** the second message, read */ data: Record<string, unknown>; /** and as it was sent */ raw: string; input: Record<string, unknown> }
 type Say = (asked: Asked) => unknown;
 export interface Behaviour {
   /** What the orchestrator understands */
-  plan?: Say; choose?: Say; check?: Say; host?: Say;
+  plan?: Say; choose?: Say; host?: Say;
   /** Milliseconds before an answer, for one agent or all */
   wait?: (agent: Agent) => number;
   /** An error with one of Cloudflare's numbers */
@@ -18,14 +18,13 @@ export interface Behaviour {
 }
 
 const HOST: Record<string, string> = { en: "Here are songs that suit what you asked for.", hi: "लीजिए, आपकी पसंद के कुछ गाने।", hinglish: "Lijiye, aapki pasand ke kuch gaane." };
-const agentOf = (system: string): Agent => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : system.startsWith("You check") ? "check" : "host");
+const agentOf = (system: string): Agent => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : "host");
 
 export function standIn(b: Behaviour = {}): Ai & { asked: Asked[] } {
   const asked: Asked[] = [];
   const answer: Record<Exclude<Agent, "embed">, Say> = {
     plan: b.plan ?? (() => ({ kind: "songs", speech: "en", languages: ["ta"] })),
     choose: b.choose ?? (({ data, system }) => ({ songs: (data["songs"] as [number, string][]).slice(0, 8).map(([n]) => n), ...(system.includes('"say"') ? { say: HOST[data["speech"] as string] } : {}) })),
-    check: b.check ?? (() => ({ out: [] })),
     host: b.host ?? (({ data }) => ({ say: HOST[data["speech"] as string] })),
   };
   const run = async (model: string, input: Record<string, unknown>, options?: { signal?: AbortSignal }) => {

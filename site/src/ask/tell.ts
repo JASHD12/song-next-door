@@ -13,21 +13,21 @@ const list = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join
 
 /** While it works */
 export const DOING: Record<Of<"working">["at"], string> = {
-  plan: "Reading your wish", search: "Looking through our songs", choose: "Choosing among the best", check: "Checking what our facts leave open", host: "Writing a sentence about them",
+  plan: "Reading your wish", search: "Looking through our songs", choose: "Choosing among the best", host: "Writing a sentence about them",
 };
 
 /** The facts that a wish named, in plain words */
 export function checked(p: Plan): string {
   const facts: [boolean, string][] = [
     [p.languages.length + p.notLanguages.length > 0, "language"], [p.from + p.to > 0, "years"], [p.singers.length + p.notSingers.length > 0, "singers"], [p.composers.length > 0, "composer"],
-    [p.films.length + p.notFilms.length > 0, "film"], [p.moods.length > 0, "mood"], [p.known !== "", "how well known"], [p.clean, "explicit words"],
+    [p.films.length + p.notFilms.length > 0, "film"], [p.moods.length > 0, "mood"], [p.voice !== undefined, "voices"], [p.known !== "", "how well known"], [p.clean, "explicit words"],
   ];
   return list(facts.flatMap(([on, name]) => (on ? [name] : [])));
 }
 /** What our search has done */
-export function looked({ songs, sure, open, plan }: Of<"looked">): string[] {
+export function looked({ songs, sure, open, plan, left = 0 }: Of<"looked">): string[] {
   const facts = checked(plan), fit = sure ? `${count(sure)} fit${sure === 1 ? "s" : ""}` : open ? `${count(open)} may fit` : "none fits";
-  return [`Looked at ${count(songs)} songs`, ...(facts ? [`checked ${facts}: ${fit}`] : [])];
+  return [`Looked at ${count(songs)} songs`, ...(facts ? [`checked ${facts}: ${fit}`] : []), ...(left ? [`left out ${count(left)} whose voices we do not know`] : [])];
 }
 
 const NOT_KNOWN: Record<Open, string> = { language: "Language not known", years: "Year not known", composer: "Composer not known", known: "Not sure how well known", mood: "Mood not known" };
@@ -45,6 +45,7 @@ function reasonOf(lib: Library, row: number, r: Exclude<Reason, { is: "mood" }>)
     case "singers": return `With ${r.of}`;
     case "composer": return `Music by ${r.of}`;
     case "years": return `From ${facts.year}`;
+    case "voice": return r.of === "woman" ? "Only women's voices" : "Only men's voices";
     case "known": return `${r.of === "well" ? "Well" : "Less"} known${facts.language ? ` in ${facts.language}` : ""}`;
   }
   const from = lib.shop.rowOf.get(r.of);
@@ -63,7 +64,9 @@ export function aboutOf(lib: Library, reasons: Reason[], unsure: Open[]): string
   const title = (id: number) => { const row = lib.shop.rowOf.get(id); return row === undefined ? "a song of your wish" : `“${factsOf(lib, row).title}”`; };
   const says = reasons.map((r): string => {
     switch (r.is) {
-      case "mood": return "An AI model gave our songs their moods from what it knows about them. A label can be wrong.";
+      case "mood": return "Two AI models labelled our songs, and a mood counts only where both agree. It can still be wrong.";
+      case "voice": return "Wikidata says so of everybody who sings on it.";
+      case "composer": return "Our song list, MusicBrainz or Wikidata names them.";
       case "often played with": return `At least three listeners who share their music history in public played this song and ${title(r.of)} close together.`;
       case "fans also play": return "At least five listeners who share their music history in public play the main singers of both songs.";
       case "known": return "Counted from listeners who share their music history in public.";

@@ -88,7 +88,7 @@ def wrong_form(a: dict) -> str:
                 return "years are [first, last]"
             if r["is"] in ("same film", "same singer", "often played with", "fans also play") and not isinstance(years, int):
                 return f"{r['is']} needs the number of the other song"
-            if r["is"] in ("language", "film", "singers", "composer", "title", "known", "mood") and not isinstance(years, str):
+            if r["is"] in ("language", "film", "singers", "composer", "title", "known", "mood", "voice") and not isinstance(years, str):
                 return f"{r['is']} needs a text"
     for q in a.get("questions", []):
         if not isinstance(q, dict) or not isinstance(q.get("text"), str) or not all(isinstance(c, str) for c in q.get("choices", [])):

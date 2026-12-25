@@ -1,6 +1,6 @@
 // "Ask for a song", the server's half. No test asks a real model: stand-in.ts takes its place.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ASK } from "../../site/src/ask/settings.ts";
+import { ASK, ASK_STEPS } from "../../site/src/ask/settings.ts";
 import { EMPTY, type Line, linesOf, type Plan } from "../../site/src/ask/shapes.ts";
 import { MOST_UNITS, reserve } from "../src/ask/budget.ts";
 import { answerWish } from "../src/ask/index.ts";
@@ -8,7 +8,7 @@ import { forgetKey } from "../src/ask/kept.ts";
 import { complete, dearest, failure, MODELS, objectIn, tokens } from "../src/ask/models.ts";
 import { pack, Texts } from "../src/ask/packed.ts";
 import { rowsOf } from "../src/ask/plan.ts";
-import { checking, choosing, hosting, planning } from "../src/ask/prompts.ts";
+import { choosing, hosting, planning, stepsOf } from "../src/ask/prompts.ts";
 import { forget } from "../src/ask/texts.ts";
 import { daily } from "../src/chart.ts";
 import type { Env } from "../src/env.ts";
@@ -19,7 +19,7 @@ const TEXTS = ["Kesariya. Sung by Arijit Singh.", "Maa. Hindi song.", "तुम
 const SID = "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11", VERSION = "30afcf84fc";
 const PLAN = { agreed: 1, sid: SID, version: VERSION, step: "plan", wish: "tamil songs for a rainy day" };
 const plan: Plan = { ...EMPTY, moods: ["rain"], taste: true };
-const CHOOSE = { agreed: 1, sid: SID, version: VERSION, step: "choose", wish: "songs for a rainy day", plan, songs: [5, 0, 2, 9, 11, 12, 13, 14, 15, 16], doubt: [] as number[], pick: true, deep: false, used: { calls: 2, ms: 1000 } };
+const CHOOSE = { agreed: 1, sid: SID, version: VERSION, step: "choose", wish: "songs for a rainy day", plan, songs: [5, 0, 2, 9, 11, 12, 13, 14, 15, 16], pick: true, deep: false, used: { calls: 2, ms: 1000 } };
 
 let visitors = 0, address = "";
 beforeEach(async () => {
@@ -57,7 +57,7 @@ const day = async () => (await rows<{ units: number; asks: number; kept: number;
 describe("what the contest of real models taught", () => {
   it("models read the names of languages: one took the code \"hr\" (Haryanvi) for Croatian", () => {
     const p: Plan = { ...EMPTY, languages: ["hr", "wo"], notLanguages: ["or"] };
-    for (const q of [choosing("x", p, [], false, false), choosing("x", p, [], true, false), checking(p, []), hosting(p, 5)]) {
+    for (const q of [choosing("x", p, [], false, false), choosing("x", p, [], true, false), hosting(p, 5)]) {
       const said = JSON.stringify(q.data);
       expect(said).toContain("Haryanvi");
       expect(said).not.toMatch(/"(hr|wo|or)"/);
@@ -69,6 +69,32 @@ describe("what the contest of real models taught", () => {
     const q = hosting(EMPTY, 5), thinks = Object.keys(MODELS).filter((k) => MODELS[k]?.thinks);
     expect(thinks).toEqual(["gptoss"]);
     expect(dearest("gptoss", q)).toBeGreaterThan(2 * dearest("gemma", q));
+  });
+});
+
+describe("steps for the music graph", () => {
+  const FORM = [{ do: "from", what: "film", is: "Rockstar", after: 0, before: 0 }, { do: "to", what: "composer", is: "x", after: 0, before: 0 }, { do: "to", what: "songs", is: "", after: 0, before: 0 }, { do: "keep", what: "voice", is: "woman", after: 0, before: 0 }, { do: "keep", what: "years", is: "", after: 0, before: 2005 }];
+  const STEPS = [{ from: "film", is: "Rockstar" }, { to: "composer" }, { to: "songs" }, { keep: "voice", is: "woman", only: true }, { keep: "years", before: 2005 }];
+  const say = () => ({ kind: "songs", to: 2004, steps: FORM, voice: "woman" });
+
+  it("off as shipped: the model is asked exactly what the contest asked, and whatever it says about steps or voices counts for nothing", async () => {
+    expect(ASK_STEPS).toBe("off");
+    const { ai, env: e } = on({ plan: say }), { plan: got } = of(await read(await post(PLAN, e)), "plan");
+    expect([got.steps, "voice" in got, got.to]).toEqual([[], false, 2004]);
+    expect(ai.asked.find((a) => a.agent === "plan")?.system).not.toContain("steps");
+    expect(JSON.stringify(ai.asked.find((a) => a.agent === "plan")?.input)).not.toContain('"steps"');
+  });
+  it("on: the model fills in a form, and typed steps come out", async () => {
+    const { ai, env: e } = on({ plan: say }, { ASK_STEPS: "on" }), { plan: got } = of(await read(await post(PLAN, e)), "plan");
+    expect(got.steps).toEqual(STEPS);
+    expect(ai.asked.find((a) => a.agent === "plan")?.system).toContain("steps: only if");
+    // A plan that was kept without steps is not the answer to this question
+    const again = on({ plan: say }, { ASK_STEPS: "off" });
+    await read(await post(PLAN, again.env));
+    expect(again.ai.asked.some((a) => a.agent === "plan")).toBe(true);
+  });
+  it.each([[null], ["x"], [{ steps: "all" }], [{ steps: [null, 7, "to", [], { do: "run", what: "rm" }, { do: "constructor", what: 1 }] }]])("rubbish does no harm: %j", (said) => {
+    expect(JSON.stringify(stepsOf(said) ?? null)).not.toMatch(/run|rm|constructor/);
   });
 });
 
@@ -182,18 +208,19 @@ describe("request 2, the songs and the sentence", () => {
     expect(all.map((l) => l.is)).toEqual(["working", "say", "end"]);
   });
 
-  it("the checker looks at doubtful songs if a call is left, and throws out only those", async () => {
-    const { ai, env: e } = on({ check: () => ({ out: [1, 2, 7] }) });
-    const all = await read(await post({ ...CHOOSE, doubt: [0, 16, 40], used: { calls: 0, ms: 0 } }, e));
-    expect(ai.asked.map((a) => a.agent)).toEqual(["choose", "check", "host"]);
-    expect(ai.asked[1]?.data["songs"]).toEqual([[1, TEXTS[0]]]); // 16 is not among the first five, 40 is not in the list
-    expect(of(all, "order").songs).toEqual([5, 2, 9, 11, 12, 13, 14]);
+  it("no other model judges what our facts leave open, also after a tap and with \"Search deeper\", when calls are left", async () => {
+    for (const deep of [false, true]) {
+      const { ai, env: e } = on({ choose: () => ({ songs: [2, 1, 3] }) });
+      const all = await read(await post({ ...CHOOSE, doubt: [0, 16, 40], deep, used: { calls: 0, ms: 0 } }, e)); // an old page still sends `doubt`
+      expect(ai.asked.map((a) => a.agent)).toEqual(["choose", "host"]);
+      expect(of(all, "order").songs).toEqual([0, 5, 2]);
+    }
   });
 
   it("never makes more than four calls in a turn, both requests together", async () => {
-    for (const [calls, agents] of [[4, []], [3, ["choose"]], [2, ["choose", "host"]], [0, ["choose", "check", "host"]]] as const) {
+    for (const [calls, agents] of [[4, []], [3, ["choose"]], [2, ["choose", "host"]], [0, ["choose", "host"]]] as const) {
       const { ai, env: e } = on();
-      const all = await read(await post({ ...CHOOSE, doubt: [5], used: { calls, ms: 0 } }, e));
+      const all = await read(await post({ ...CHOOSE, used: { calls, ms: 0 } }, e));
       expect(ai.asked.map((a) => a.agent), String(calls)).toEqual(agents);
       expect(of(all, "order").songs.length).toBeGreaterThan(0);
     }

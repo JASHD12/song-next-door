@@ -1,5 +1,5 @@
 // POST /api/ask: "Ask for a song". docs/AI.md has the contract with the page. No state is kept here, and no word of a visitor is stored or logged.
-import { ASK, ASK_AGENTS, ASK_MODEL, ASK_SEARCH } from "../../../site/src/ask/settings.ts";
+import { ASK, ASK_AGENTS, ASK_MODEL, ASK_SEARCH, ASK_STEPS } from "../../../site/src/ask/settings.ts";
 import { type Line, readCall } from "../../../site/src/ask/shapes.ts";
 import { readBody } from "../body.ts";
 import type { Env } from "../env.ts";
@@ -20,7 +20,7 @@ export const askIsOn = (env: Env): boolean => (env.ASK ?? ASK) === "on" && env.A
 function setup(env: Env): Setup | null {
   const model = env.ASK_MODEL ?? ASK_MODEL, searches = ASK_SEARCH.split(",");
   if (!env.AI || !Object.hasOwn(MODELS, model)) return null;
-  return { ai: env.AI, model, alone: (env.ASK_AGENTS ?? ASK_AGENTS) === "one", meaning: searches.includes("meaning"), graph: searches.includes("graph") };
+  return { ai: env.AI, model, alone: (env.ASK_AGENTS ?? ASK_AGENTS) === "one", meaning: searches.includes("meaning"), graph: (env.ASK_STEPS ?? ASK_STEPS) === "on" };
 }
 const later = (error: unknown) => {
   if (noTable(error)) return json({ error: "off" }, 503); // switched on, but the owner has not made the tables yet

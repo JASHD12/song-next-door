@@ -18,6 +18,8 @@ export const SAME = ["film", "singer", "composer", "year"] as const;
 export const SPEECHES = ["en", "hi", "hinglish"] as const;
 export type Speech = (typeof SPEECHES)[number];
 export type Same = (typeof SAME)[number];
+export const VOICES = ["woman", "man"] as const;
+export type Voice = (typeof VOICES)[number];
 
 /** One typed step for the music graph: engine/assistant/graph/steps.py. The tool itself refuses what it does not know. */
 export type Step = Record<string, string | number | boolean>;
@@ -56,6 +58,8 @@ export interface Plan {
   /** Is it about a feeling or a moment? Then our facts do not decide alone, and a model reads the list */
   taste: boolean;
   steps: Step[];
+  /** Everybody on it sings with this voice. Read by our own rule (voice.ts) or tapped, never by the model */
+  voice?: Voice;
 }
 
 export const EMPTY: Plan = {
@@ -108,6 +112,8 @@ export function cleanPlan(x: unknown): Plan | null {
     known: one(x["known"], ["", "well", "less"], ""), clean: x["clean"] === true, original: x["original"] === true,
     words: line(x["words"]), taste: x["taste"] === true, steps: steps(x["steps"]),
   };
+  const voice = one(x["voice"], ["", ...VOICES], "");
+  if (voice) plan.voice = voice;
   // A model that says "songs" without a single hint has understood nothing, and one that says "unclear" with a hint has.
   if (plan.kind !== "other") plan.kind = empty(plan) ? "unclear" : "songs";
   return plan;
@@ -115,7 +121,7 @@ export function cleanPlan(x: unknown): Plan | null {
 
 /** Nothing in it that could choose a song */
 export const empty = (p: Plan): boolean =>
-  ![p.languages, p.notLanguages, p.moods, p.singers, p.notSingers, p.composers, p.films, p.notFilms, p.steps].some((l) => l.length) && !(p.from || p.to || p.like || p.title || p.known || p.clean || p.original || p.words);
+  ![p.languages, p.notLanguages, p.moods, p.singers, p.notSingers, p.composers, p.films, p.notFilms, p.steps].some((l) => l.length) && !(p.from || p.to || p.like || p.title || p.known || p.clean || p.original || p.words || p.voice);
 
 // ---- The requests. POST /api/ask, JSON
 
@@ -135,8 +141,6 @@ export interface ChooseCall extends Common {
   wish: string;
   plan: Plan;
   songs: number[];
-  /** Rows among them where our facts cannot tell if they fit */
-  doubt: number[];
   /** false: our facts have decided, only the sentence is wanted */
   pick: boolean;
   /** "Search deeper" */
@@ -165,9 +169,9 @@ export function readCall(x: unknown): Call | null {
     return { ...common, step: "plan", ...(before ? { before } : {}) };
   }
   if (x["step"] !== "choose") return null;
-  const plan = cleanPlan(x["plan"]), songs = rows(x["songs"]), doubt = rows(x["doubt"]), used = x["used"];
-  if (!plan || !songs?.length || !doubt || !isObject(used)) return null;
-  return { ...common, step: "choose", plan, songs, doubt: doubt.filter((r) => songs.includes(r)), pick: x["pick"] === true, deep: x["deep"] === true, used: { calls: between(used["calls"], MOST_CALLS), ms: between(used["ms"], MOST_MS) } };
+  const plan = cleanPlan(x["plan"]), songs = rows(x["songs"]), used = x["used"];
+  if (!plan || !songs?.length || !isObject(used)) return null;
+  return { ...common, step: "choose", plan, songs, pick: x["pick"] === true, deep: x["deep"] === true, used: { calls: between(used["calls"], MOST_CALLS), ms: between(used["ms"], MOST_MS) } };
 }
 
 // ---- The answers. One JSON object a line, in this order. A line that a reader does not know is skipped
@@ -176,7 +180,7 @@ export function readCall(x: unknown): Call | null {
 export type Trouble = "limit" | "down" | "slow";
 export type Line =
   /** What our server is doing now, for the visitor */
-  | { is: "working"; at: "plan" | "choose" | "check" | "host" }
+  | { is: "working"; at: "plan" | "choose" | "host" }
   /** vector: 256 numbers of 8 bits as base64, "" without the search by meaning. model: who made it */
   | { is: "plan"; plan: Plan; vector: string; model: string }
   /** Rows out of the list that was sent, best first. Never others */

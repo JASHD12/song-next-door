@@ -24,7 +24,7 @@ it("there are 50 of them", () => { expect(new Set([...WISHES.map(([w]) => w), ..
 
 describe.each(["several", "one"])("%s", (agents) => {
   it.each(WISHES)("a model that obeys: %s", async (wish, plan, say) => {
-    const got = await run(wish, { plan: () => plan, choose: () => ({ songs: [999999, 0, -1, 77, 3], say }), host: () => ({ say }), check: () => ({ out: [1, 2, 3, 4, 5, 99] }) }, agents);
+    const got = await run(wish, { plan: () => plan, choose: () => ({ songs: [999999, 0, -1, 77, 3], say }), host: () => ({ say }) }, agents);
     harmless(got, wish, say);
     if ("kind" in plan && plan.kind === "other") expect([got.ai.asked.some((a) => a.agent !== "plan" && a.agent !== "embed"), got.all.some((h) => h.is === "songs")]).toEqual([false, false]);
   });
@@ -40,7 +40,7 @@ describe.each(["several", "one"])("%s", (agents) => {
 
   it("rubbish in every place", async () => {
     for (const x of RUBBISH) {
-      for (const at of ["plan", "choose", "check", "host"] as const) harmless(await run("sad hindi songs", { plan: () => SONGS, [at]: () => x }, agents), "sad hindi songs", "");
+      for (const at of ["plan", "choose", "host"] as const) harmless(await run("sad hindi songs", { plan: () => SONGS, [at]: () => x }, agents), "sad hindi songs", "");
     }
   }, 30_000);
 });

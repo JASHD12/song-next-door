@@ -11,6 +11,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
+import { openGraph } from "../../site/src/ask/people.ts";
 import { Meaning } from "../../site/src/ask/meaning.ts";
 import { type MoodFile, openWords, type Search, SEARCHES, Tools } from "../../site/src/ask/tools.ts";
 import { type Happening, turn } from "../../site/src/ask/turn.ts";
@@ -21,6 +22,8 @@ import type { NextFile, SongFile } from "../../site/src/types.ts";
 import { answerWish } from "../../worker/src/ask/index.ts";
 import { pack } from "../../worker/src/ask/packed.ts";
 import type { Env } from "../../worker/src/env.ts";
+import { type GraphFile, smallGraph } from "../../site/src/ask/graph-file.ts";
+import { moodsAndVoices } from "../ask-files.ts";
 import { standIn } from "../../worker/test/stand-in.ts";
 
 const root = path.join(import.meta.dirname, "../.."), json = (file: string) => JSON.parse(readFileSync(file, "utf8"));
@@ -38,7 +41,8 @@ export async function openAll(searches: ReadonlySet<Search>): Promise<{ lib: Lib
   };
   const bits = readFileSync(path.join(ask, "vectors-256-1.bin"));
   const meaning = searches.has("meaning") ? new Meaning(bits.buffer.slice(bits.byteOffset, bits.byteOffset + bits.length) as ArrayBuffer) : null;
-  const tools = new Tools(lib, json(path.join(ask, "moods.json")) as MoodFile, await openWords(lib), meaning, next, null, searches);
+  const graph = searches.has("graph") ? openGraph(async () => smallGraph(json(path.join(ask, "graph.json")) as GraphFile), () => lib.file.songs.map(([, title]) => title), (title) => tools.names.song(title)) : null;
+  const tools: Tools = new Tools(lib, graph ? moodsAndVoices(ask) as MoodFile : (json(path.join(ask, "moods.json")) as MoodFile), await openWords(lib), meaning, next, graph?.walk ?? null, searches, graph?.load ?? null);
   return { lib, tools, texts: (json(path.join(ask, "texts.json")) as { texts: string[] }).texts };
 }
 

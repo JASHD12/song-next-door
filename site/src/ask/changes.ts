@@ -1,5 +1,5 @@
 // The quick changes below an answer: "Older", "Happier" and so on. They change the plan here, so no model has to read a wish again.
-// Only what our facts can really do, and only if at least five songs are left for it. "Only women's voices" is missing: nothing in our data says who sings with which voice.
+// Only what our facts can really do, and only if at least five songs are left for it. "Only women's voices" takes only songs on which the voice of everybody is known.
 import { WORLD } from "../rank.ts";
 import { FIVE, type Plan } from "./shapes.ts";
 import type { Tools } from "./tools.ts";
@@ -19,6 +19,10 @@ export function changes(tools: Tools, { plan, near, hidden }: Talk, rows: number
   for (const [mood, says] of MOODS) if (!plan.moods.includes(mood)) all.push({ says, plan: { ...plan, moods: [...plan.moods.filter((m) => !FEELINGS.includes(m)), mood], taste: true } });
   all.push(plan.known === "less" ? { says: "Better known", plan: { ...plan, known: "well" } } : { says: "Less known", plan: { ...plan, known: "less" } });
   if (!plan.clean && songs.some(({ explicit }) => explicit)) all.push({ says: "Nothing explicit", plan: { ...plan, clean: true } });
+  if (tools.hears) {
+    const { voice, ...open } = plan;
+    all.push(voice ? { says: "All voices", plan: open } : { says: "Only women's voices", plan: { ...plan, voice: "woman" } });
+  }
   const gone = new Set(hidden);
   return all.filter((change) => enough(tools, change.plan, near, gone));
 }

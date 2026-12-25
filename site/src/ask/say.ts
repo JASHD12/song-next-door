@@ -19,6 +19,8 @@ const texts = {
   found: { en: "These fit best.", hi: "ये सबसे अच्छे बैठते हैं।", hinglish: "Ye sabse achhe fit hote hain." },
   few: { en: "I found only these.", hi: "मुझे बस यही मिले।", hinglish: "Mujhe bas yahi mile." },
   moods: { en: "For some of them I don't know the mood.", hi: "इनमें से कुछ का मूड मुझे पता नहीं है।", hinglish: "Inmein se kuch ka mood mujhe pata nahi hai." },
+  voices: { en: "I left out {n} more, because I don't know every voice on them.", hi: "{n} और गाने मैंने छोड़ दिए, क्योंकि उनकी हर आवाज़ के बारे में मुझे पता नहीं है।", hinglish: "{n} aur gaane maine chhod diye, kyunki unki har awaaz ke baare mein mujhe pata nahi hai." },
+  loose: { en: "I could not check every part of your wish.", hi: "आपकी हर बात मैं जाँच नहीं सका।", hinglish: "Aapki har baat main check nahi kar saka." },
   open: { en: "For some of them I am not sure of every fact.", hi: "इनमें से कुछ की हर जानकारी पक्की नहीं है।", hinglish: "Inmein se kuch ki har jaankari pakki nahi hai." },
   language: { en: "Which language?", hi: "कौन सी भाषा?", hinglish: "Kaunsi bhasha?" },
   years: { en: "From which time?", hi: "किस ज़माने के?", hinglish: "Kis zamane ke?" },
