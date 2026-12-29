@@ -346,7 +346,7 @@ describe("the day's account", () => {
     expect([refused, others]).toEqual([0, 288]);
     expect(script).toBeGreaterThan(A_THIRD * 20);
     expect(script).toBeLessThan(MOST_UNITS / 2);
-  });
+  }, 30_000); // About 600 turns with the database. Cut off after 5 seconds on a busy machine it went on writing, and the five tests after it failed
 
   it("an address that had its part hears when to come back, and that is true", async () => {
     let no: Awaited<ReturnType<typeof paid>> = null;

@@ -60,11 +60,11 @@ For 26 wishes there are more songs of which our facts can't tell than songs that
 
 ## The judge
 
-`judge-prompt.md` is for an open model; `python -m evals requests FILE` writes its work. It has not run yet. Before its marks count, it takes the 50 cases of `sheet.jsonl` (tuning half only), and `python -m evals agree FILE` compares.
+`judge-prompt.md` is for an open model; `python -m evals requests FILE` writes its work. It ran on 25 December 2026, for the comparison of models (`contest/README.md`). Before its marks count, it takes the 50 cases of `sheet.jsonl` (tuning half only), and `python -m evals agree FILE` compares.
 
 **The marks in `sheet-ai.jsonl` are given by an AI model, not by people.** It is the same one that wrote the wishes. It saw only names and its own general knowledge, heard nothing, and did not know which case was a likely song and which one was drawn (`sheet-key.jsonl`), though it had written the code that draws them. It said "I don't know" twice. So good agreement would show that two models think alike, not that listeners agree. A page for people comes later; their marks go into a file of the same form, and `agree` takes both.
 
-Proposal, to be decided before the first run: the judge counts if kappa is at least 0.6 and at most two cases are two marks apart.
+The rule, fixed before the first run: the judge counts if kappa is at least 0.6 and at most two cases are two marks apart. Result: both sides gave a mark in 43 of the 50 cases; on those, kappa was 0.72 and no case was two marks apart.
 
 ## Licence
 

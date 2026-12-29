@@ -1,0 +1,12 @@
+# What the lab needs. "make lock" turns this into requirements.txt with every version and checksum.
+# The first three are the ones of ../requirements.txt: the lab uses the engine's code, so its numbers must come from the same tools.
+numpy==2.5.5
+scipy==1.18.1
+pyarrow==27.0.0
+urllib3==2.8.1
+# The small MLflow, not the whole one: that needs pyarrow below 27, and brings a web server that nobody here starts.
+mlflow-skinny==3.19.0
+sqlalchemy
+alembic
+pytest==9.2.0
+ruff==0.17.8

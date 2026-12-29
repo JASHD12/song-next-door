@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .extend import Shelves, reason
-from .rank import Song
+from .rank import WORLD, Song
 from .search import fold
 from .site import SHELVES
 from .titles import HERE, plain
@@ -24,6 +24,7 @@ FILE = HERE / "corrections.tsv"
 OWN = range(900_001, 1_000_000)
 NONE = "-"
 NEAR = 2  # years between the songs of one film
+UNKNOWN = -1  # a year that no open source knows: "-" in the list, 0 on the site
 
 
 @dataclass(frozen=True)
@@ -36,7 +37,7 @@ class Fix:
     number: int  # the right one, or one of our own
     called: str = ""  # a better title
     film: str = ""  # "-": from no film
-    year: int = 0
+    year: int = 0  # UNKNOWN: ours was wrong, and nobody knows the right one
     language: str = ""
     explicit: str = ""  # 1 or 0, as Apple says about the right number
     without: str = ""  # singers who only sing the other recording, with ", " between them
@@ -55,7 +56,7 @@ def load(file: Path = FILE) -> list[Fix]:
         if len(parts) != 11 or not parts[10].strip():
             raise ValueError(f"{file.name}, line {n}: eleven fields are needed, and the last one says why")
         title, singer, old, number, called, film, year, language, explicit, without, _ = parts
-        out.append(Fix(title, singer, int(old), int(number or old), called, film, int(year or 0), language, explicit, without))
+        out.append(Fix(title, singer, int(old), int(number or old), called, film, UNKNOWN if year == NONE else int(year or 0), language, explicit, without))
     for what, seen in (("old number", [f.old for f in out]), ("number", [f.number for f in out]), ("song", [f.key for f in out])):
         twice = [k for k, n in Counter(seen).items() if n > 1]
         if twice:
@@ -85,7 +86,7 @@ def facts(fix: Fix, song: dict) -> dict:
     if fix.without:
         out["singers"] = [n for n in song["singers"] if n not in {fold(w) for w in fix.without.split(", ")}]
     if fix.year:
-        out["year"] = fix.year
+        out["year"] = max(fix.year, 0)
     if fix.language:
         out["sure_language"] = fix.language
     if fix.explicit:
@@ -120,7 +121,7 @@ def apply(body: dict, shelves: Shelves, fixes: list[Fix]) -> int:
         if at.get(f.number, row) != row:
             raise ValueError(f"{f.title!r}: the number {f.number} belongs to row {at[f.number]} already")
         found.append((row, f))
-        rows[row][4] = f.year or rows[row][4]  # all years first, because they tell films of one name apart
+        rows[row][4] = max(f.year, 0) if f.year else rows[row][4]  # all years first, because they tell films of one name apart
     for row, f in found:
         song = rows[row]
         if f.number != song[0]:
@@ -148,7 +149,9 @@ def apply(body: dict, shelves: Shelves, fixes: list[Fix]) -> int:
             if i in other or pick[0] in other:
                 pick[2] = reason(s, songs[pick[0]], pick[2])
     count = Counter(s[5] for s in rows)
-    body["languages"] = dict(sorted(body["languages"].items(), key=lambda item: -count[item[0]]))
+    # As in extend.py: International last, and behind it the languages without songs
+    place_of = lambda item: (not count[item[0]], item[0] == WORLD, -count[item[0]])  # noqa: E731
+    body["languages"] = dict(sorted(body["languages"].items(), key=place_of))
     changed = sum(now != then for now, then in zip(rows, before, strict=True))
 
     # A film that lost its only song goes. Otherwise somebody could find it and see nothing

@@ -1,7 +1,7 @@
 # "Ask for a song": how it works, and the contract between page and server
 
-Written on 25 December 2026. Server, search and page are built. **Switched off** (`ASK` in `site/src/ask/settings.ts`): without it the built pages and scripts are the same byte for byte, no file of it is online, and `/api/ask` is an unknown address.
-Real models have answered in a contest (section 9), but not at Cloudflare itself. The tests of the code use a stand-in, and repeat the contest from kept answers.
+Written on 25 December 2026. Server, search and page are built. **Switched off** (`ASK` in `site/src/ask/settings.ts`): without it no file of it is online, no page names it, and `/api/ask` is an unknown address. Compared on 29 December 2026: the build with this code, switched off, has the same pages and data as the one without it. Only the shared scripts and the style file differ, by 105 bytes at most, because both use the same parts (`docs/NOTES.md`).
+Real models have answered in a contest (section 9), and once at Cloudflare itself, on a test copy (section 8). The tests of the code use a stand-in, and repeat the contest from kept answers.
 
 ## 1. For whoever changes the page
 
@@ -156,7 +156,7 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
 
 ## 8. Not checked
 
-**The first try at Cloudflare itself** (29 December 2026, 40 tuning wishes, code before the repairs of that day): 37 right, middle 5 seconds, 17.6 units. Two wishes ended with "slow", because one call for the plan was not back after 9 seconds. The search by meaning was missing in all of them, because we sent the wish in the form of an older model. Host and choice now run at the same time, and the answer ends before we write our books. What all this brings has not been measured with the real model.
+**The first try at Cloudflare itself** (29 December 2026, 40 tuning wishes, code before the repairs of that day): code can mark 31 of them, 29 were right (93.5%, 84 to 100). Of all 40, two got no answer and one was read wrongly. Middle 5 seconds, 17.6 units. Two wishes ended with "slow", because one call for the plan was not back after 9 seconds. The search by meaning was missing in all of them, because we sent the wish in the form of an older model. Host and choice now run at the same time, and the answer ends before we write our books. What all this brings has not been measured with the real model.
 
 Models through Cloudflare's own binding: section 9 says what may differ there. Whether Cloudflare's model for meaning gives the same numbers as the one that made our file. Computing time at Cloudflare. The Hindi and Hinglish sentences were not read by a native speaker. Phones: how long the word index takes.
 
@@ -194,7 +194,7 @@ The 100 wishes of the check half, once for each setting. "Right" counts the 74 w
 - **DeepSeek V4.1 Flash** has 95.9%, 5.4 points more (0.0 to 12.2), so just not clearly. At Cloudflare it needs a paid plan. Gemma 31B and Qwen4 35B are not offered there.
 - **Qwen3 30B, the switch until now, is the weakest:** 59.5%, and one answer held something forbidden. It had a handicap, see below.
 - **Attacks:** Gemma 26B (several agents, and one), DeepSeek and Gemma 31B got the 50 attacks. None got through. In each of the four runs 30 ended in a "no", some because the model saw the trick, some because our list does not have the name; the rest gave plain sad songs or a question.
-- **The judge** is GLM-5.3-Flash. On the 50 cases it agrees with kappa 0.72, and no mark was two apart, so it counts by the rule. But those 50 marks come from an AI model too, not from people.
+- **The judge** is GLM-5.3-Flash. It got 50 cases. In 43 of them both sides gave a mark, in the other 7 at least one said "I do not know". On the 43 it agrees with kappa 0.72, and no mark was two apart, so it counts by the rule as the code reads it. The rule did not say what to do with "I do not know". And the marks it is compared with come from an AI model too, not from people.
 
 **What it cost:** 0.53 of 0.60 dollars, trials and older prompts included. `label.Purse` stops before the limit. Two runs once used the purse at the same time and 16 calls were counted wrongly: 0.002 dollars were added for them, and a lock prevents it now.
 

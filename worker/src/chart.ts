@@ -7,7 +7,7 @@ import { json } from "./reply.ts";
 import { countHours, note } from "./status.ts";
 
 const CHART = "https://rss.marketingtools.apple.com/api/v2/in/music/most-played/100/songs.json";
-const DAILY = 21; // the hour of the Top 100
+export const DAILY = 21; // the hour of the Top 100
 const TOP = "top"; // its name in the status
 /** The charts that should be new once a day, as the status names them */
 export const JOBS: string[] = [TOP];

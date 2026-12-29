@@ -18,6 +18,7 @@
     "deploy-without-clips": "npm run launch-check && vite build --mode without-clips && wrangler deploy",
     "deploy-without-full-songs": "npm run launch-check && vite build --mode without-full-songs && wrangler deploy",
     "report": "node tools/report.ts",
+    "votes": "node tools/votes.ts",
     "videos": "node tools/videos.ts",
     "ask-exam": "node --experimental-transform-types --no-warnings tools/ask/exam.ts",
     "ask-contest": "node --experimental-transform-types --no-warnings tools/ask/contest.ts",

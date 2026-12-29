@@ -7,7 +7,7 @@ import type { Library } from "./library.ts";
 import { rowsOf, type Saved } from "./mine.ts";
 import type { Page, Shown } from "./page.ts";
 
-export { Mark, type Sign, Thing } from "./thing.tsx";
+export { BRING, Mark, type Sign, Thing } from "./thing.tsx";
 
 /** The first songs of a list with their colours. Only a few, because a list may be long and a picture is small */
 export const useSome = (page: Page, lib: Library, songs: Saved[]): Shown[] => useMemo(() => page.painted(rowsOf(lib, songs.slice(0, 12))), [songs, page.charted]);

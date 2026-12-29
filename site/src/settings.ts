@@ -18,6 +18,10 @@ export const SERVER = import.meta.env.VITE_SERVER !== "off";
 export const ASK_ON = SERVER && (import.meta.env.VITE_ASK ?? ASK) === "on";
 /** A wish may be spoken. Try it with VITE_ASK=on VITE_ASK_MIC=on npm run build */
 export const MIC_ON = ASK_ON && (import.meta.env.VITE_ASK_MIC ?? ASK_MIC) === "on";
+/** Learning from likes and skips. Off until the owner says so: learn/settings.ts. Try it with VITE_LEARN=on npm run build */
+export const LEARNING = import.meta.env.VITE_LEARN === "on";
+/** Where the build has put the learned version, "" if there is none */
+export const LEARNED = import.meta.env.VITE_LEARNED ?? "";
 /** Where visitors can write: a public web address, or a mailbox made for this. Never the owner's own mailbox. */
 export const CONTACT = "https://github.com/JASHD12/song-next-door/issues";
 /** The site's own address, such as https://song-next-door.example.workers.dev. Sharing pictures need it. */
