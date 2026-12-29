@@ -260,6 +260,7 @@ module.exports = async (kit) => {
       await tap(mic(page));
       await says(page, "Listening.");
       await look("listening");
+      await sleep(2500); // enough beeps, also on a fast machine
       await tap(mic(page));
       await says(page, "One moment");
       await look("a moment");
