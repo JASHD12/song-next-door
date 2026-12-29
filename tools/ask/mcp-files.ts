@@ -9,6 +9,7 @@ import type { GraphFile } from "../../site/src/ask/graph-file.ts";
 import { FANS, FILM, PLAYED, picks, POPULAR, Shop, SINGER, type Song } from "../../site/src/rank.ts";
 import type { NextFile, SongFile } from "../../site/src/types.ts";
 import { GUESSED } from "../../site/src/words.ts";
+import { textsOf } from "../ask-files.ts";
 import { packLines, packSearch, packWays } from "../../worker/src/mcp/pack.ts";
 import { type Fact, type NextShelf, SHELVES } from "../../worker/src/mcp/songs.ts";
 
@@ -62,7 +63,7 @@ export interface Made { search: Uint8Array; ways: Uint8Array; facts: Fact[]; nex
 
 /** data: site/public/data/<version>. ask: ask/<version> */
 export function make(data: string, ask: string): Made {
-  const file = read<SongFile>(data, "songs.json"), { data: of, texts } = read<{ data: string; texts: string[] }>(ask, "texts.json"), graph = read<GraphFile>(ask, "graph.json");
+  const file = read<SongFile>(data, "songs.json"), { data: of } = read<{ data: string }>(ask, "texts.json"), texts = textsOf(ask), graph = read<GraphFile>(ask, "graph.json");
   if (of !== file.version || graph.data !== file.version || texts.length !== file.songs.length) throw new Error(`${ask} belongs to other songs than ${file.version}`);
   const songs = file.songs.map(([id, title, film, singers, year, language, explicit]): Song => ({ id, title, film, singers, year, language, explicit: explicit === 1 }));
   const shop = new Shop(songs, new Map(), file.clues, new Map((file.moved ?? []).map(([old, now]) => [old, now])));

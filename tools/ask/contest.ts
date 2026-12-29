@@ -4,7 +4,7 @@
 //   npm run ask-contest -- --texts wishes.jsonl > texts.jsonl                    the words as our server cleans them, for `python -m evals.contest vectors`
 //   npm run ask-contest -- --model qwen4 --wishes wishes.jsonl --out a.jsonl     asks what no file answers yet. engine/evals/contest.py pays and stops
 //   npm run ask-contest -- --model qwen4 --attacks --out b.jsonl                 the 50 attacks. Their words: --texts attacks
-//   … --agents one, --searches words, --first 10, --deep, --replay (asks nobody), --replay --down (and a missing answer counts as a model that is down), --plans rules.jsonl (the reader without a model)
+//   … --agents one, --searches words, --first 10, --deep, --replay (asks nobody, and takes the years as they were then: openAll), --replay --down (and a missing answer counts as a model that is down), --plans rules.jsonl (the reader without a model)
 //
 // A turn always runs on kept answers. If one is missing, the turn is thrown away, the question is asked outside of its clock, and the turn begins
 // again. So a run and its repetition are the same thing, and time limits do not depend on this machine: `ms` is the sum of the models' own times.
@@ -177,7 +177,7 @@ async function main(): Promise<void> {
   }
   const searches = SEARCHES.filter((s) => o.searches.split(",").includes(s)), s: Setting = { variant: o.plans ? "rules" : o.model, agents: o.agents, deep: o.deep };
   if (!Object.hasOwn(MODELS, s.variant) || !["one", "several"].includes(s.agents)) throw new Error("no such setting");
-  const { lib, tools, texts } = await openAll(new Set(searches));
+  const { lib, tools, texts } = await openAll(new Set(searches), o.replay);
   const lab: Lab = { tools, texts, answers: answersOf(s.variant), vectors: vectorsOf() };
   if (o.attacks) {
     const bankOf = o.replay ? null : await bank({ variant: s.variant, setting: `${s.agents}/attacks`, wishes: 50 }, o.python);

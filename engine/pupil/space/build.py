@@ -10,10 +10,8 @@ import re
 import shutil
 from pathlib import Path
 
-from assistant.graph.steps import P_NAME, S_SINGERS, S_YEAR
-from evals import facts
+from assistant import years
 from evals.facts import REPO
-from nextsong.search import fold
 from pupil.job.train import checksum
 
 HERE = Path(__file__).parent
@@ -56,16 +54,6 @@ def shelf(ask: Path, site: Path) -> dict:
     }
 
 
-def undated(graph: dict) -> int:
-    """A film of 2024 can hold a song that Kishore Kumar sang in 1958. Then the film's year is not the song's, and "From 2024" would be no true reason: the year goes.
-    evals/voices.tsv says until when some famous singers made new records. The table itself stays here."""
-    last, many = {fold(name): int(year) for name, _, year, *_ in facts._table("voices.tsv")}, 0
-    for s in graph["songs"]:
-        if s[S_YEAR] > min((last[n] for k in s[S_SINGERS] if (n := fold(graph["people"][k][P_NAME])) in last), default=9999):
-            s[S_YEAR], many = 0, many + 1
-    return many
-
-
 def put_data(folder: Path) -> None:
     version = json.loads((REPO / "site/public/data/version.json").read_text(encoding="utf-8"))["version"]
     ask = REPO / "ask" / version
@@ -73,7 +61,11 @@ def put_data(folder: Path) -> None:
     for name in ("graph-numbers.json", "moods.json"):
         shutil.copyfile(ask / name, folder / name)
     graph = json.loads((ask / "graph.json").read_text(encoding="utf-8"))
-    print(f"{undated(graph)} years left out: an old voice in a newer film")
+    late = json.loads((ask / years.NAME).read_text(encoding="utf-8"))
+    if not late["data"] == graph["data"] == version:
+        raise SystemExit(f"{years.NAME} belongs to other songs. Make it again: python -m assistant.years")
+    years.without(graph, late["graph"])
+    print(f"{len(late['graph'])} years left out: an old voice in a newer film")
     (folder / "graph.json").write_text(json.dumps(graph, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (folder / "shelf.json").write_text(json.dumps(shelf(ask, REPO / "site/public/data" / version), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

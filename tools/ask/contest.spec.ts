@@ -10,7 +10,7 @@ import { openAll } from "./exam.ts";
 
 const lines = <T>(file: string) => readFileSync(path.join(KEPT, file), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as T);
 let lab: Omit<Lab, "answers">;
-beforeAll(async () => { lab = { ...(await openAll(new Set(SEARCHES.filter((s) => s !== "graph")))), vectors: vectorsOf() }; }, 60_000);
+beforeAll(async () => { lab = { ...(await openAll(new Set(SEARCHES.filter((s) => s !== "graph")), true)), vectors: vectorsOf() }; }, 60_000);
 
 it("the switches stand where the contest put them", () => { expect([ASK_MODEL, ASK_AGENTS]).toEqual(["gemma", "several"]); });
 
