@@ -1,11 +1,13 @@
 // Songs of Apple's Top 100 for India: GET /api/new and the job that reads them. Sections 8.2 and 8.3 of HANDOVER.md.
 // The charts by language are not here: Apple refuses them to Cloudflare's machines, so the visitor's browser reads them (site/src/apple.ts).
+import { noTable } from "./ask/budget.ts";
+import { cleanUp } from "./ask/kept.ts";
 import type { Env } from "./env.ts";
 import { json } from "./reply.ts";
 import { countHours, note } from "./status.ts";
 
 const CHART = "https://rss.marketingtools.apple.com/api/v2/in/music/most-played/100/songs.json";
-const DAILY = 21; // the hour of the Top 100
+export const DAILY = 21; // the hour of the Top 100
 const TOP = "top"; // its name in the status
 /** The charts that should be new once a day, as the status names them */
 export const JOBS: string[] = [TOP];
@@ -161,6 +163,8 @@ export async function daily(env: Env, now = Date.now(), get: Fetch = (address, i
     env.DB.prepare("DELETE FROM events WHERE at < ?").bind(now - KEEP_TAPS),
     env.DB.prepare("DELETE FROM wrong_videos WHERE at < ?").bind(now - KEEP_VIDEOS),
   ]);
+  // Apart from the others: the tables of "Ask for a song" may not be there yet
+  await env.DB.batch(cleanUp(env, now)).catch((error) => { if (!noTable(error)) console.error("ask: not cleaned:", reason(error)); });
   await note(env, TOP, now, trouble, cleaned.reduce((sum, { meta }) => sum + meta.rows_written, wrote));
   reread();
 }

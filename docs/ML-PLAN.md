@@ -11,10 +11,10 @@ Written on 24 December 2026 from research and from tests on the shipped data. St
 | 1. Data and a fair ruler | Trustworthy numbers for everything below | **Done**, 24 December 2026, on rebuilt data. More listeners help slowly: 75% → 100% of them gives +0.38 points |
 | 2. Learned clues | Better picks for new and little-played songs | **Done for chart songs**, 24 December 2026: +0.28 points (0.05 to 0.54), 3.9 percentage points fewer picks in another language. **Dropped** for songs with plays: −0.11 (−0.34 to +0.13). Open: card 4 |
 | 3. Languages and devotional songs | New songs in 14 languages, more songs in thin ones | **Partly done**, 24 December 2026: 634 more songs, and new songs from Apple's charts of 14 languages (sections 8.2 and 8.3 of `HANDOVER.md`; the table is `chart_songs`, not a column in `new_songs`, because a song can be on two charts). Open: devotional songs (Apple's chart mixes languages), a native speaker for Bhojpuri and Gujarati, which have songs but no button (`NOT_JUDGED` in `words.ts`) |
-| 4. Taste on the phone | "Ten for today" | Re-ranking **dropped**: about +0.3 points on top of learned clues, the gate asks for +0.5. Open: "Ten for today" |
-| 5. Wish box | "Sad Punjabi from the 90s, no remix" | Open. Needs the owner's key |
+| 4. Taste on the phone | "Ten for today" | Re-ranking **dropped**: about +0.3 points on top of learned clues, the gate asks for +0.5. Tried again on 25 December with sound facts and a model that learns on the device: +0.32 (+0.14 to +0.52), and −0.17 (−0.39 to +0.04) for songs that the person had not played, so **dropped** again. Open: "Ten for today" |
+| 5. Wish box | "Sad Punjabi from the 90s, no remix" | **Moods done**, 25 December 2026: two models named them for all songs, 18 of 24 pass gate 2, on 7,922 songs, for 0.71 dollars (`RESULTS.md`, "Moods named by two language models"). Open: gate 1, people look at a list of 60 songs. The box itself becomes the assistant "Ask for a song" (`engine/assistant/HOW-IT-FITS.md`) |
 | 6. Better next-song model | A little better everywhere | **Dropped**, 24 December 2026: no model beat today's engine on the tuning months |
-| 7. Learn from real taps | The truth about likes and discovery | Open. Needs the site online |
+| 7. Learn from real taps | The truth about likes and discovery | **Built and switched off**, 29 December 2026: section 9. Works with pretend visitors. Open: the owner's yes, then 20,000 real ratings. "New to you?" is not built |
 
 When a step ends, write "Done" or "Dropped", the date and the measured result into its line.
 
@@ -150,6 +150,7 @@ The largest gain, so the first change to the picks.
 - Compare two engines on the same page: two of the three engine cards become a pair, one from each engine, in random places. Record the engine with each tap (`arm`). About 400 page views with both cards rated show a 10-point difference in likes; 5 points need about 1,700 (a simulation).
 - Ask "New to you?" after a like, stored in a small table of its own (`events.kind` allows only four words). Likes alone mislead: in the study of section 1, the method with the most likes was the worst in almost every other question.
 - No self-learning ranking before about 20,000 ratings.
+- How it was built, and why one card is drawn by chance: section 9.
 
 ### Against Spotify, privately
 About 20 listeners rate five songs from us and five from their own app, without knowing which is which. Write down only counts, no song names: [Spotify's rules](https://www.spotify.com/in-en/legal/user-guidelines/) forbid collecting its content, also by hand. Do not publish the result.
@@ -187,3 +188,87 @@ About 20 listeners rate five songs from us and five from their own app, without 
 - Whether Apple's ban on AI training covers its open lookup and chart lists. That needs a lawyer.
 - The costs for labels and visitors are estimates. No labelling model was tried.
 - Which languages people miss most. The numbers come from an industry report, not from our visitors.
+
+---
+
+## 9. Learning from visitors' likes and skips (step 7, built, switched off)
+
+Written on 29 December 2026, before the first number was seen, and corrected where pretend visitors showed a fault: the places say so. What came out is in 9.7.
+
+**The switch** is `LEARN` in `site/src/learn/settings.ts`. It is `"off"`, and only the owner turns it on. Off: page, requests and files are the same as before.
+
+### 9.1 What is there today, and what is missing
+`events` holds the tap, the two songs, the place on the page, why the song was there, the version of the data, the time and a random number of the page load. For a fair judgement two things are missing: **which engine chose the card**, and **how likely it was to stand there**. Our engine always shows its best three, so nobody ever sees what the visitors would have said to its fourth.
+
+### 9.2 Two engines on one page
+- Card 1 stays today's engine's best, always. So do the chart song and the well-known song. Only the **two other cards of the engine** take part.
+- The **six songs** that today's engine puts behind its best one for the song on screen are the pool. **Votes only change the order inside these six.** A song that today's engine does not have there can never come in by votes.
+- **Drawing:** one of the two cards is drawn from the pool, each song with the same chance (`draw`, chance 1 in 6, or 1 in as many as are still free). The other is the best of the rest, for which nothing new is kept. The drawn cards can judge every later version from old votes, because each song had the same chance.
+- **Two engines:** once there is a learned version, half of the pages on which the two engines disagree show the next pick of each (`today` and `new`), in places drawn by lot.
+- After a like the picks follow another song than the one on screen. Then nothing is drawn.
+
+### 9.3 What is stored
+A table of its own, `tries` (`0007_learning.sql`), one row for each like or skip on a card that was drawn or that stands for one of two engines: the hour, a group from 0 to 63, the two songs, the place, the arm, the chance in thousandths, the learned version, the version of the data, liked or not. **Not the number of the page load**, only the group it falls into, which hundreds of others share. (As long as `events` keeps the same tap with that number, the owner of the database could join the two. What a step gets has no hour, so it cannot.) The ranges in the gate need that group, because the votes of one visitor resemble each other. No address, nothing of the visit, no app. Deleted after 180 days, like the other taps, also when the switch is off again.
+
+### 9.4 The step (`python -m learn step`, by hand or as a job at GitHub)
+1. From 20,000 ratings on. Then again after 20,000 more, not earlier.
+2. The database adds up the votes and hands out **sums only**, without hours.
+3. Each song gets the likes that it has above what is usual for its place and rank, divided by its votes and a number of made-up average ones. The same again for each pair of songs. So few votes change next to nothing.
+4. A song moves by **two places at most** in one step.
+
+### 9.5 Against false likes
+- Two votes an hour and five a day count for each pair, the first ones.
+- One song on screen never counts for more than 1% of all votes, nor for more than is usual among songs that are about as well known, plus 3 votes.
+- Hours with a wave, by the watchman's rule, are left out.
+- Each song in a pool is drawn equally often. A pair or a song with far more votes than its neighbours has false ones: it stays where it is in this step.
+- **What is left:** somebody who likes one song and skips its five rivals equally often can lift it by up to two places in a step. No rule here stops that: 9.7.
+
+### 9.6 The gate
+Every vote is judged by a version that was learned without it: the 64 groups stand in a line, and each eighth is judged by what the eighths before it have taught. (Judged by all the others, as first planned, the same luck counted twice: 6% false alarms with pretend visitors where 2.5% were promised.) Counted: likes in 100 ratings on the two cards, new order against the order in use. **The version comes in only if the whole 99% range is above 0**, against the order in use and against the engine without votes. Otherwise nothing changes. (First planned: 95% at the first look, 99% at later ones. Six looks together then had 6.3% false alarms in 300 runs, more than the 5% we allow. So the range became wider, and it was tried again with new seeds.) Each look is a line in `engine/learn/steps.tsv`. `python -m learn back` takes the version before, and the switch takes everything back.
+
+### 9.7 What came out: pretend visitors only
+**No real visitor has voted yet.** Taste, traffic and attacks below are made up (`engine/learn/pretend.py`), with seeds that were not used for any choice. Points are likes in 100 ratings on the two cards that take part. Repeat: `python -m learn pretend`, about an hour.
+
+**False alarms**, when nothing is better than today's order. Allowed: 5%.
+
+| | A worse or equal version came in |
+|---|---|
+| One look, 20,000 ratings | 0.4% of 2,000 runs |
+| One look, 100,000 ratings | 0.7% of 600 runs |
+| One look, 20,000 ratings, today's order is right | 0.3% of 600 runs |
+| Six looks, one after the other | 1.8% of 1,000 runs |
+
+**Learning.** How often the version came in, and what the learned order is worth on average over all runs. The best order that one step could reach would be worth +7.1, +3.2 and +6.8 in the three worlds.
+
+| Ratings | Songs and pairs differ | Half as much | Only pairs differ |
+|---|---|---|---|
+| 20,000 | 3%, +1.2 | 2%, +0.1 | 2%, +0.2 |
+| 50,000 | 25%, +1.9 | 2%, +0.3 | 3%, +0.4 |
+| 100,000 | 85%, +2.5 | 3%, +0.6 | 3%, +0.8 |
+| 200,000 | 100%, +3.1 | 15%, +0.8 | 28%, +1.3 |
+| 500,000 | 100%, +3.8 | 77%, +1.1 | 98%, +2.1 |
+
+So a look is allowed from 20,000 ratings on, but it will rarely change anything then. Count on 50,000 to 500,000.
+
+**Ratings to prove a better engine that we already have**, in 80 of 100 cases:
+
+| Better by | From drawn cards | Two engines on one page |
+|---|---|---|
+| +1 | 500,000 | 100,000 |
+| +2 | 100,000 | 35,000 |
+| +5 | 20,000 | 10,000 |
+
+**False likes for one song**, beside 50,000 honest ratings: how often the song then stands on the two cards.
+
+| | After the song it was aimed at | In all its pools |
+|---|---|---|
+| Nobody | 11% | 29% |
+| One address, 600 likes an hour for one day | 11% | 29% |
+| One address, 5 likes an hour for 30 days | 0% | 29% |
+| Many addresses, 5 an hour for 30 days in every pool that has the song | 0% | 29% |
+| Careful: as many skips for each of the five others, 90 days, one pool | 25% | 35% |
+| Careful, in every pool that has the song | 38% | 60% |
+
+- **A careful attack works, by up to two places in each step.** It skips the five others as often as it likes its song, so the votes look evenly spread. We tried one limit against it: a song on screen counts for no more votes than its neighbours, plus 3, instead of 4 times as many plus 10. While choosing it (40 runs, other seeds) the attack on one pool fell from 38% to 15%, with 5% if nobody cheats, and what is learned from honest votes was worth the same. (A version comes in later, though: at 50,000 ratings in 25% of 60 runs, before in 45% with other seeds.) **In every pool of the song at once it hardly helps** (40% to 38%). That stays an open risk. What stands against it: the song must already be one of the six, a person reads which songs rise most, and `back`.
+- Somebody can also **keep** a song from rising: a flood of likes for it holds its pool still.
+- Not measured: what the drawn card costs visitors, and whether real taste differs as much as here. The votes go after 180 days, so a site with few visitors may never have enough.

@@ -4,7 +4,8 @@ import type { Env } from "./env.ts";
 import { empty, json } from "./reply.ts";
 
 const MOST_BYTES = 1024;
-const SID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+/** The number of a page load */
+export const SID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 /** An Apple song number */
 export const isSong = (x: unknown): x is number => isWhole(x, 999_999_999_999);
@@ -32,7 +33,7 @@ export function homeOf(address: string): string {
 }
 
 /** Checks a tap and saves it. `name` is for the log and for the answer to a wrong body. */
-export async function saveTap<T>(request: Request, env: Env, name: string, check: (x: Record<string, unknown>) => T | null, save: (tap: T & { sid: string }) => D1PreparedStatement): Promise<Response> {
+export async function saveTap<T>(request: Request, env: Env, name: string, check: (x: Record<string, unknown>) => T | null, save: (tap: T & { sid: string }) => { run(): Promise<unknown> }): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin !== null && origin !== new URL(request.url).origin) return json({ error: "origin" }, 403);
   // The address is only the key of a counter that forgets it after a minute. We never store or log it.

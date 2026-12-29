@@ -11,7 +11,7 @@ import { listName } from "./add-to-list.tsx";
 import type { Page } from "./page.ts";
 import { pastOf } from "./past.ts";
 import { usePlace } from "./place.ts";
-import { Front, Head, Mark, Nothing, type Sign, Thing, useSome } from "./pieces.tsx";
+import { BRING, Front, Head, Mark, Nothing, type Sign, Thing, useSome } from "./pieces.tsx";
 import { Beginning, Heart, NAME_OF, songs } from "./saved-songs.tsx";
 import { useStay } from "./stay.ts";
 import { COLOURS } from "./wall.ts";
@@ -20,7 +20,7 @@ import { COLOURS } from "./wall.ts";
 const WAYS: [what: My, name: string, says: string, sign: Sign, colour: number][] = [
   ["numbers", "Your songs in numbers", "Your singers, films and years", "bars", 4],
   ["taste", "Start with singers you like", "Choose a few, and get a mix", "singer", 1],
-  ["bring", "Bring your songs", "A list from another app, as text", "bring", 2],
+  BRING,
 ];
 
 export function YourSongs({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
@@ -148,6 +148,7 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
   };
 
   const { may, agreed } = own.mine;
+  const asks = import.meta.env.VITE_ASK === "on" && own.mine.wishes; // the yes to "Ask for a song" can be all that is kept
   return (
     <section class="copies" aria-labelledby="copies">
       <h2 id="copies">Keep a copy</h2>
@@ -158,7 +159,7 @@ function Copies({ page, own, filled, done }: { page: Page; own: Own; filled: boo
         {filled && <button type="button" class="button" onClick={() => { saveCopy(own); say("The copy is saved. Look among your downloads."); }}>Save a copy</button>}
         <button type="button" class="button" onClick={() => file.current?.click()}>Bring back a copy</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => void back(e.currentTarget)} />
-        {(filled || may === "yes" || agreed > 0) && <button ref={remove} type="button" class="button" aria-expanded={sure} onClick={() => ask(!sure)}>Delete everything on this device</button>}
+        {(filled || may === "yes" || agreed > 0 || asks) && <button ref={remove} type="button" class="button" aria-expanded={sure} onClick={() => ask(!sure)}>Delete everything on this device</button>}
       </div>
       <p class="told" role="status">{says}</p>
       {sure && (

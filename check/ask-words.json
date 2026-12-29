@@ -1,0 +1,195 @@
+{
+ "about": "Word search of the assistant. engine/tests/test_ask_words.py and site/test/ask-search.spec.ts have to come to these points. Words that only make a sentence, such as song or play, are left out in Python only.",
+ "songs": [
+  {
+   "title": "Kesariya",
+   "film": "Brahmastra",
+   "names": [
+    "Arijit Singh",
+    "Pritam"
+   ]
+  },
+  {
+   "title": "Kesariya Balam",
+   "film": "",
+   "names": [
+    "Allah Jilai Bai"
+   ]
+  },
+  {
+   "title": "Maa",
+   "film": "Taare Zameen Par",
+   "names": [
+    "Shankar Mahadevan"
+   ]
+  },
+  {
+   "title": "Meri Maa",
+   "film": "Yaariyan",
+   "names": [
+    "KK"
+   ]
+  },
+  {
+   "title": "Tum Hi Ho",
+   "film": "Aashiqui 2",
+   "names": [
+    "Arijit Singh",
+    "Mithoon"
+   ]
+  },
+  {
+   "title": "Level 11",
+   "film": "",
+   "names": []
+  },
+  {
+   "title": "बारिश",
+   "film": "Yaariyan",
+   "names": [
+    "Mohammed Irfan"
+   ]
+  },
+  {
+   "title": "Barish Ki Jaaye",
+   "film": "",
+   "names": [
+    "B Praak"
+   ]
+  },
+  {
+   "title": "Tum Hi Aana",
+   "film": "Marjaavaan",
+   "names": [
+    "Jubin Nautiyal"
+   ]
+  },
+  {
+   "title": "Rang De Basanti - Title",
+   "film": "Rang De Basanti",
+   "names": [
+    "Daler Mehndi",
+    "K. S. Chithra"
+   ]
+  }
+ ],
+ "asks": [
+  {
+   "asked": "kesariya",
+   "points": [
+    [
+     0,
+     2.892918126
+    ],
+    [
+     1,
+     2.939862151
+    ]
+   ]
+  },
+  {
+   "asked": "maa mother",
+   "points": [
+    [
+     2,
+     2.022431984
+    ],
+    [
+     3,
+     2.180571757
+    ]
+   ]
+  },
+  {
+   "asked": "tum hi",
+   "points": [
+    [
+     4,
+     3.814343605
+    ],
+    [
+     8,
+     4.044863968
+    ]
+   ]
+  },
+  {
+   "asked": "बारिश",
+   "points": [
+    [
+     6,
+     3.039153101
+    ],
+    [
+     7,
+     2.939862151
+    ]
+   ]
+  },
+  {
+   "asked": "kesriya arijit",
+   "points": [
+    [
+     0,
+     3.726059401
+    ],
+    [
+     1,
+     0.854412968
+    ],
+    [
+     4,
+     2.6242684
+    ]
+   ]
+  },
+  {
+   "asked": "yaariyan",
+   "points": [
+    [
+     3,
+     2.180571757
+    ],
+    [
+     6,
+     2.138762754
+    ]
+   ]
+  },
+  {
+   "asked": "level 11",
+   "points": [
+    [
+     5,
+     7.674062822
+    ]
+   ]
+  },
+  {
+   "asked": "rang",
+   "points": [
+    [
+     9,
+     2.988865795
+    ]
+   ]
+  },
+  {
+   "asked": "nothing here",
+   "points": []
+  },
+  {
+   "asked": "singh pritam aashiqui",
+   "points": [
+    [
+     0,
+     5.950111403
+    ],
+    [
+     4,
+     5.436231938
+    ]
+   ]
+  }
+ ]
+}

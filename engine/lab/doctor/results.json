@@ -1,0 +1,144 @@
+{
+ "rules only": {
+  "wrong": {
+   "found": 52,
+   "of": 60,
+   "range": [
+    0.758,
+    0.931
+   ]
+  },
+  "wrong recordings": {
+   "found": 38,
+   "of": 40,
+   "range": [
+    0.835,
+    0.986
+   ]
+  },
+  "wrong years and films": {
+   "found": 14,
+   "of": 20,
+   "range": [
+    0.481,
+    0.855
+   ]
+  },
+  "false alarms": {
+   "found": 5,
+   "of": 60,
+   "range": [
+    0.036,
+    0.181
+   ]
+  }
+ },
+ "rules and sceptic": {
+  "wrong": {
+   "found": 40,
+   "of": 60,
+   "range": [
+    0.541,
+    0.773
+   ]
+  },
+  "wrong recordings": {
+   "found": 29,
+   "of": 40,
+   "range": [
+    0.572,
+    0.839
+   ]
+  },
+  "wrong years and films": {
+   "found": 11,
+   "of": 20,
+   "range": [
+    0.342,
+    0.742
+   ]
+  },
+  "false alarms": {
+   "found": 3,
+   "of": 60,
+   "range": [
+    0.017,
+    0.137
+   ]
+  }
+ },
+ "only what the sceptic calls likely": {
+  "wrong": {
+   "found": 23,
+   "of": 60,
+   "range": [
+    0.271,
+    0.51
+   ]
+  },
+  "wrong recordings": {
+   "found": 14,
+   "of": 40,
+   "range": [
+    0.221,
+    0.505
+   ]
+  },
+  "wrong years and films": {
+   "found": 9,
+   "of": 20,
+   "range": [
+    0.258,
+    0.658
+   ]
+  },
+  "false alarms": {
+   "found": 3,
+   "of": 60,
+   "range": [
+    0.017,
+    0.137
+   ]
+  }
+ },
+ "the proposal is the one of 24 December": {
+  "found": 32,
+  "of": 60,
+  "range": [
+   0.409,
+   0.654
+  ]
+ },
+ "false alarms by kind": {
+  "singer": 3
+ },
+ "sceptic took away": {
+  "wrong songs": 12,
+  "right songs": 2
+ },
+ "by chance": {
+  "found": 0.0005,
+  "false alarms": 0.5
+ },
+ "blind, wrong recordings": {
+  "rules only": {
+   "found": 29,
+   "of": 40,
+   "range": [
+    0.572,
+    0.839
+   ]
+  },
+  "rules and sceptic": {
+   "found": 19,
+   "of": 40,
+   "range": [
+    0.329,
+    0.625
+   ]
+  },
+  "length known at MusicBrainz": 33
+ },
+ "not researched, because a service did not answer": 0,
+ "several agents with a model": "not tested: no model has been used"
+}

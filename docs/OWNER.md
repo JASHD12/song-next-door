@@ -115,6 +115,71 @@ CREATE TABLE IF NOT EXISTS hours (hour INTEGER PRIMARY KEY, votes INTEGER NOT NU
 INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0004_watchman.sql');
 ```
 
+### Try "Ask for a song" on a copy: 10 minutes
+The assistant was asked at Cloudflare once, on 29 December 2026, and some faults were repaired after that. This is for a second try. If the copy and its database are still there, begin with step 8. This makes a copy of the site at an address of its own, with the assistant on. The live site stays as it is. It costs nothing: on the free plan Cloudflare stops when the free units of the day are used up. Never give anybody a password, a key or a token for this. Nobody needs one.
+
+**Part 1: you prepare, about 6 minutes**
+
+1. Open [Cloudflare](https://dash.cloudflare.com), then **D1 SQL database**, then **Create Database**. Name: `song-next-door-try`. Select **Create**. *It worked when you see the page of the new database with this name at the top.*
+2. On that page open **Console**. Look at the name once more: it must end in `-try`. Paste all of this and select **Execute**. *It worked when no red message comes.*
+
+```sql
+CREATE TABLE events (id INTEGER PRIMARY KEY, sid TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('like', 'skip', 'clip', 'open')), from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, card INTEGER NOT NULL CHECK (card BETWEEN 1 AND 5), src TEXT NOT NULL CHECK (src IN ('engine', 'new', 'popular')), version TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (sid, to_id, kind));
+CREATE INDEX events_at ON events (at);
+CREATE TABLE new_songs (id INTEGER PRIMARY KEY, title TEXT NOT NULL, credit TEXT NOT NULL, album TEXT NOT NULL, year INTEGER NOT NULL, genre TEXT NOT NULL, explicit INTEGER NOT NULL, place INTEGER NOT NULL, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL);
+CREATE INDEX new_songs_last ON new_songs (last_seen);
+CREATE TABLE wrong_videos (id INTEGER PRIMARY KEY, sid TEXT NOT NULL, song_id INTEGER NOT NULL, video TEXT NOT NULL, at INTEGER NOT NULL, UNIQUE (sid, song_id, video));
+CREATE INDEX wrong_videos_at ON wrong_videos (at);
+CREATE TABLE chart_songs (chart TEXT NOT NULL, id INTEGER NOT NULL, title TEXT NOT NULL, credit TEXT NOT NULL, album TEXT NOT NULL, year INTEGER NOT NULL, genre TEXT NOT NULL, explicit INTEGER NOT NULL, place INTEGER NOT NULL, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, PRIMARY KEY (chart, id));
+CREATE TABLE IF NOT EXISTS jobs (name TEXT PRIMARY KEY, first INTEGER NOT NULL, tried INTEGER NOT NULL, good INTEGER NOT NULL, error TEXT NOT NULL, wrote INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS hours (hour INTEGER PRIMARY KEY, votes INTEGER NOT NULL, reports INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS ask_days (day TEXT PRIMARY KEY, units INTEGER NOT NULL DEFAULT 0, asks INTEGER NOT NULL DEFAULT 0, kept INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, ms INTEGER NOT NULL DEFAULT 0, aside INTEGER NOT NULL DEFAULT 0, last INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ask_keys (week INTEGER PRIMARY KEY, key TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ask_plans (id TEXT PRIMARY KEY, week INTEGER NOT NULL, body TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ask_plans_week ON ask_plans (week);
+CREATE TABLE IF NOT EXISTS programs (id INTEGER PRIMARY KEY CHECK (id = 1), day TEXT NOT NULL, calls INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tries (id INTEGER PRIMARY KEY, hour INTEGER NOT NULL, part INTEGER NOT NULL CHECK (part BETWEEN 0 AND 63), from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, card INTEGER NOT NULL CHECK (card BETWEEN 2 AND 5), arm TEXT NOT NULL CHECK (arm IN ('draw', 'today', 'new')), chance INTEGER NOT NULL CHECK (chance BETWEEN 1 AND 1000), step INTEGER NOT NULL, version TEXT NOT NULL, liked INTEGER NOT NULL CHECK (liked IN (0, 1)));
+CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);
+INSERT INTO d1_migrations (name) VALUES ('0001_start.sql'), ('0002_wrong_videos.sql'), ('0003_language_charts.sql'), ('0004_watchman.sql'), ('0005_ask.sql'), ('0006_programs.sql'), ('0007_learning.sql');
+```
+
+3. Go back to the list under **D1 SQL database**. Copy the **ID** of `song-next-door-try`, 36 letters and digits with dashes. It is not a secret.
+4. Open **Workers & Pages**, then `listen`, then the tab **Domains**. Under **Worker URL** turn on **Preview**. Do not touch the other switch, that is the live site. *It worked when the switch beside Preview is on.*
+5. In `listen` open **Settings**, then **Build**. If you see a box **Set up Worker Previews**, select **Set up** and then **Switch to Worker Previews**. It cannot be undone, and it does not change the live site. No box is fine too.
+6. In the same place look at **Preview command**. It must say `npx wrangler preview`. If it says anything else, stop here and tell the agent.
+7. Under **Branch control** tick **Enable Preview Builds** and save. The production branch stays `main`. *It worked when the tick is still there after you load the page again.*
+8. Send the agent this, with your ID: *"The database for the try is made, its ID is … . Preview builds are on. Put the branch ask-try online."*
+
+The agent puts the ID into the code, tests it and pushes the branch. The copy is there about 5 minutes later.
+
+**Part 2: you look, about 4 minutes**
+
+9. In `listen` open **Previews**, then `ask-try`, and open its address. It should be https://ask-try-listen.song-nextdoor.workers.dev . *It worked when "Test copy." stands at the very top.* If it does not stand there, you are on the live site.
+10. Tap the search, then **Ask for a song**. Read the notice and say yes. Ask for something, such as "sad songs from old Hindi films". *It worked when songs come with a sentence above or below them.*
+11. Go back to **Settings**, **Build**, **Branch control** and take the tick from **Enable Preview Builds** again. The copy stays online. Without this, every push of any other branch starts a build that ends in red.
+12. Tell the agent: *"The copy works, run the try."* It asks 36 wishes, which uses at most 800 of the 10,000 free units of the day. That needs an hour after 15:10 in India, because the server gives out its units bit by bit.
+13. When the agent is done, open **Previews**, `ask-try`, **Metrics**, and tell it the numbers beside **CPU time**. The free plan allows 10 milliseconds for each request.
+
+Anybody who knows the address can open the copy. Search engines are told to stay out. A stranger could use up the free units of the day, but cannot cost you money and cannot reach the live site. Cloudflare can also put a login before it (**Access**), but its setup asks for payment details even on the free plan, and then the agent could not run the try. So we leave it open, for a few days only.
+
+**Take it all away again: 2 minutes. Do it within 6 days.** The live site deletes kept wishes after a week by a timed job. Such jobs do not run on a copy, so there you delete them yourself:
+
+1. `listen`, **Settings**, **Build**, **Branch control**: **Enable Preview Builds** has no tick.
+2. `listen`, **Domains**, **Worker URL**: turn **Preview** off. *It worked when the address of the copy shows no site any more.* The live site stays on.
+3. **D1 SQL database**, `song-next-door-try`, **Settings**, **Delete**. Look at the name twice: it must end in `-try`. Type it to confirm. *It worked when only `song-next-door` is left in the list.*
+4. Tell the agent: *"The copy is gone, delete the branch ask-try."*
+
+The name `ask-try` may stay in the list under **Previews**. Without address and database it does nothing. If the page offers to delete it, do that.
+
+### Why are there no chart songs? 2 minutes
+Cloudflare, **Workers & Pages**, `listen`, **Logs** (or **Observability**), the last 24 hours. Search for `chart`:
+- `chart ta: kept yesterday's list: itunes.apple.com answered 403` (or 429): Apple refuses Cloudflare's machines. There is nothing to repair, and the site works without these songs.
+- `no such table`: the lines above, or those of step 3, are missing.
+- `Exceeded CPU`: tell the agent, the job must become smaller.
+- No line with `chart` at all: the job does not run. Under **Settings**, **Trigger Events**, `23 * * * *` must stand there. If not, start the last build again.
+
+Do not trust a green "Success" beside the job: it is green also when Apple refuses.
+
 ### Chart songs
 Apple refuses our server its charts by language, so the visitor's browser reads them now. Nothing to do for you. The Top 100 still comes over our server, at 21:23 UTC (2:53 at night in India): `/api/status` shows under `top` if that works.
 
@@ -161,6 +226,7 @@ Look at 900 ratings. If it says "No clear difference", look once more at 1,800, 
 - **Google.** The song pages ask search engines to stay out until the site has its own address. With a `.com` (about $11 a year at Cloudflare) the agent can open the first 1,500. See section 10 of `HANDOVER.md`.
 - **Fresh data** every few months: the agent runs the steps listed in `engine/nextsong/__main__.py`. About two hours, 12 GB of downloads, 16 GB of memory.
 - **The public repo:** `data/` and `raw/` stay out (`.gitignore` does that). Put the name you want people to see into `LICENSE`.
+- **Other AI programs may ask our songs (MCP and A2A):** built and switched off. The switches are `MCP` and `A2A` in `worker/src/mcp/settings.ts`. Tell an agent to set them to `"on"`, last, when the assistant has run well for a while. A table comes first. That and how to connect a program: `docs/AI.md`, section 10.
 
 ## 8. The phone app
 The app is built, without full songs by artists. It ran in two pretend phones, Android 7 and Android 16. Nobody has seen it on a real phone yet. Two files say how it goes on: `app/README.md` how to build and run it, `app/store/release.md` the way into Google Play, step by step.
@@ -302,13 +368,65 @@ Tell an agent your answers. Until then everything stays as it is.
 9. **Hindi words for moods.** Whoever types "dard bhare gaane" reads that the search knows no moods, and is led to the song finder. The words are a list made by hand in `site/src/kind.ts`, with a few Tamil and Telugu ones. Who can read it and say what is missing or wrong?
 10. **One yes instead of two.** On a new device "Copy my songs" now asks in the same step: "Yes, add and keep them" or "Add them only for now". Before, the songs were added first and a second question came, which was easy to overlook, and then all was lost. The new yes is the full one: what is liked, listed and opened on that device later is kept there too. The page says so. Is that right?
 
+**AI. All of it is switched off**
+
+11. **"Ask for a song":** when may it go online? First a second try on the copy (section 4). Then read its notice and the part about it on the Privacy page.
+12. **"Search deeper"** could use a stronger model at another company. It was right more often (97.3% against 90.5%), but takes 11 seconds, and the visitors' words would leave Cloudflare. We propose no.
+13. **Which answer is better?** Please open `engine/evals/taps/better-answer.html` and tap 60 times, about 15 minutes. "I don't know" is a good answer. It is the first judgement by a person.
+14. **Spoken wishes** need a test with about 12 people who speak 20 wishes each and agree in writing. Do you want that?
+15. **The demo of the small model** at Hugging Face: online or not? The six questions about it are in `engine/pupil/space/README.md`.
+16. **Wrong years.** 75 years corrected in data version `8e4c2f0e4a`, waits for the owner's yes. These old recordings show the year of a newer film or album on the live site. 68 get their own year from an open source, and 7 show none, because no source knows it. May this go online? And should a mix of an old song count as a song of the mix's year, as now, or of the old one?
+17. **The 200 test wishes** are open in the project, with the half that is kept for the last check. A model that reads the internet could learn them. We propose to leave them, and to write new ones if a later test needs them.
+18. **The monthly report on old lists** needs one click: GitHub, **Actions**, **Drift**, **Run workflow**, tick **base**, then send the agent the text. Best within two weeks after new lists are online.
+
 **Phone app**
 
-11. **Skips** are deleted after 30 days. If a phone's clock is wrong once, all go at once. We propose to keep them for a year and leave them out of use after 30 days.
-12. **The sleep timer.** For two minutes after it ran out, the end of a call does not start the music again. Is that the right time? Say so after trying it.
-13. **The age** in Google's form: we propose "18 and over". Ask the lawyer too.
-14. **Clips, if Apple never answers:** leave them out, or not?
-15. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
+19. **Skips** are deleted after 30 days. If a phone's clock is wrong once, all go at once. We propose to keep them for a year and leave them out of use after 30 days.
+20. **The sleep timer.** For two minutes after it ran out, the end of a call does not start the music again. Is that the right time? Say so after trying it.
+21. **The age** in Google's form: we propose "18 and over". Ask the lawyer too.
+22. **Clips, if Apple never answers:** leave them out, or not?
+23. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
+
+**Picks that learn**
+
+24. **Four questions at the top of section 11:** a second note of some votes, one card drawn by chance, where the sums are worked out, and the risk of a patient cheater. Nothing is switched on before you have answered.
+
+## 11. Picks that learn from likes and skips: switched off
+Everything is built and switched off. With pretend visitors it works; no real visitor has voted yet. What it does and what it cannot do: section 9 of `docs/ML-PLAN.md`.
+
+**Decide first**
+1. **May the site keep a second note** of a like or skip on two of the five cards? The hour, both songs, the place, who chose the song, how likely that was, and one of 64 groups. No address, no number of the page load. The Privacy page says it as soon as the switch is on.
+2. **May one of the five cards be drawn by chance** from the six songs that our engine puts behind its best one? Without that nobody can learn or judge anything. Visitors get a slightly weaker song there now and then.
+3. **Where the sums are worked out:** on your own computer (no key, nothing leaves Cloudflare but to you), or by a job at GitHub. We propose your own computer. The job needs a key that can read the database, and Privacy needs one more sentence: "The sums are worked out on a computer of GitHub."
+4. **Is this risk acceptable?** A patient cheater can lift a song by up to two places in each step: with a script that likes it and skips its five rivals equally often, for months. In our trial the song then stood on one of the two cards in 25 to 38 of 100 cases instead of 11. Simple floods of likes do nothing. The song must already be one of the six that our engine suggests there. The only guard against the patient cheater is you, or somebody else, reading the list of songs that rise most before a step goes online.
+
+**Switching it on**
+1. Cloudflare, **D1 SQL database**, `song-next-door`, **Console**, paste this and select **Execute**. Do it first. If you forget it, no like is lost, but nothing is learned:
+
+```sql
+CREATE TABLE IF NOT EXISTS tries (id INTEGER PRIMARY KEY, hour INTEGER NOT NULL, part INTEGER NOT NULL CHECK (part BETWEEN 0 AND 63), from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, card INTEGER NOT NULL CHECK (card BETWEEN 2 AND 5), arm TEXT NOT NULL CHECK (arm IN ('draw', 'today', 'new')), chance INTEGER NOT NULL CHECK (chance BETWEEN 1 AND 1000), step INTEGER NOT NULL, version TEXT NOT NULL, liked INTEGER NOT NULL CHECK (liked IN (0, 1)));
+INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0007_learning.sql');
+```
+
+2. Tell an agent: "Switch learning on." It sets `LEARN` to `"on"` in `site/src/learn/settings.ts`, runs all checks and puts the site online with your yes.
+
+**Now and then, after 20,000 ratings** (a change will usually need 50,000 to 500,000), on your computer, with Python 3.12 or newer and `npx wrangler login` done once:
+
+```bash
+npm run votes
+```
+
+```bash
+cd engine && make .venv/ready && .venv/bin/python -m learn step
+```
+
+It says "Not enough yet", or "Nothing changes", or that a step is ready. Then read the ten songs that rise most. Is there one that somebody might want to push? If not, let an agent commit the new files and put them online. `.venv/bin/python -m learn compare` says later if visitors like the new order better on the same page.
+
+**Going back**
+- One step: `.venv/bin/python -m learn back`, then commit and put it online.
+- All of it: set `LEARN` to `"off"`. The site is then the same as before, byte for byte. The notes are deleted 180 days after they were made. At once: `DELETE FROM tries;` in the console.
+
+**With the job at GitHub instead:** make a key at Cloudflare (**My Profile**, **API Tokens**, only "D1: Read"), save it at GitHub under **Settings**, **Secrets and variables**, **Actions** as `CLOUDFLARE_D1_READ`, and start "Learn" under **Actions** by hand. Never give the key to an agent or into a chat. The job changes nothing; it offers the new files for download.
 
 ## Money
 Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional: a `.com` costs about $11 a year.

@@ -73,7 +73,7 @@ export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }
   return (
     <section class="list bring" aria-labelledby="title">
       <Head title="Bring your songs" colour={2}>
-        <p>Paste a list from another app, or open a file. You get the songs that we have as a list of your own.</p>
+        <p>Paste a list from another app, open a file or choose a screenshot. You get the songs that we have as a list of your own.</p>
         <p>Your text stays on this device. It is never sent.</p>
       </Head>
       {step.at === "asking" && <Ask text={text} says={step.says} look={look} see={see} fail={(says) => go({ at: "asking", says })} />}
