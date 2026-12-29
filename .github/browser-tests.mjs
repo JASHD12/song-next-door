@@ -14,7 +14,7 @@ const SECONDS = {
 };
 
 /** Tests that get their number from a loop, by file. All others have it as the first word of the call: test("2b", … */
-const IN_A_LOOP = { "run.cjs": ["19", "19b"], "more/wmine.cjs": ["35e", "35i"], "more/wspeed.cjs": ["53e", "53f"], "more/wlook.cjs": ["61b", "61c"] };
+const IN_A_LOOP = { "run.cjs": ["19", "19b"], "more/wmine.cjs": ["35e", "35i"], "more/wspeed.cjs": ["53e", "53f"], "more/wlook.cjs": ["61b", "61c"], "more/wask.cjs": ["95h", "95i"] };
 
 /** The numbers of all tests in one file */
 function numbersIn(name) {

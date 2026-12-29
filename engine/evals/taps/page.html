@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Which answer is better?</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbf8f1;--card:#fff;--ink:#1a1533;--soft:#5a5470;--line:#d9d3e6;--edge:#8d86a8;--pink:#a3216b;--on:#ffc21f}
+@media (prefers-color-scheme:dark){:root{--bg:#15112a;--card:#211b3c;--ink:#f4f0ff;--soft:#bdb5d6;--line:#3b3360;--edge:#8f86b5;--pink:#ff9ccd}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font:17px/1.4 system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:0 16px 24px}
+h1,h2,p{margin:0}
+h1{font-size:26px;line-height:1.25;margin:20px 0 8px}
+header{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+header p{flex:1;text-align:center;color:var(--soft)}
+progress{position:absolute;inset:auto 0 -2px;width:100%;height:3px;border:0;appearance:none;background:none}
+progress::-webkit-progress-bar{background:none}
+progress::-webkit-progress-value{background:var(--pink)}
+progress::-moz-progress-bar{background:var(--pink)}
+button{font:inherit;color:inherit;min-height:46px;padding:4px 14px;border:1px solid var(--edge);border-radius:23px;background:var(--card);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],.go{background:var(--on);border-color:var(--on);color:#1a1533}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.label{color:var(--soft);font-size:15px;margin-top:14px}
+#wish{margin:0 0 14px;overflow-wrap:anywhere}
+#wish:focus{outline:none}
+.two{display:grid;gap:14px}
+.two>section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-width:0}
+.two h2{font-size:20px;color:var(--pink)}
+.say{color:var(--soft);font-style:italic;overflow-wrap:anywhere}
+ol{list-style:none;margin:6px 0 0;padding:0}
+li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+li b,li small{display:block}
+small{color:var(--soft);font-size:15px}
+footer{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin-top:14px;padding:10px 0 max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+footer button{grid-column:span 2;padding:4px 6px;line-height:1.2}
+footer button:nth-child(-n+2){grid-column:span 3;font-weight:600}
+kbd{display:none;font:13px system-ui;color:inherit;opacity:.7;margin-left:6px}
+#start p,#end p{margin:0 0 12px;max-width:640px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+textarea{width:100%;height:120px;font:14px/1.4 monospace;background:var(--card);color:inherit;border:1px solid var(--edge);border-radius:8px;padding:8px}
+.warn{color:var(--pink);font-weight:600}
+@media (min-width:760px){.two{grid-template-columns:1fr 1fr}footer{display:flex;justify-content:center}footer button{padding:4px 18px}}
+@media (hover:hover) and (min-width:760px){kbd{display:inline}}
+</style>
+<main>
+<noscript><h1>Which answer is better?</h1><p>This is only a preview. Please open the file in a browser such as Chrome.</p></noscript>
+<section id="start" hidden>
+<h1>Which answer is better?</h1>
+<p>Someone asks for songs. You see two answers, A and B, with five songs each. Tap the one that fits the wish better.</p>
+<p>Look at the songs first. The sentence above them counts less. If you know too few of the songs, tap "I don't know". That is a good answer too.</p>
+<p>There are <span id="many"></span> short questions, about 15 minutes. A few may look familiar. Just answer again as you feel, no need to remember.</p>
+<p>You can stop at any time and go on later. At the end, tap Save and send the file in our chat.</p>
+<p class="warn" id="lost" hidden>This browser can't remember your taps. Keep this page open until you have saved.</p>
+<div class="row"><button class="go" id="begin">Start</button></div>
+</section>
+<section id="ask" hidden>
+<header><button id="back">Back</button><p id="at"></p><button id="stop">Save</button><progress id="bar" aria-label="Answered"></progress></header>
+<p class="label">The wish</p>
+<h1 id="wish" tabindex="-1"></h1>
+<div class="two"><section id="a"><h2>A</h2></section><section id="b"><h2>B</h2></section></div>
+<footer aria-label="Your answer">
+<button data-v="a">A is better<kbd>1</kbd></button><button data-v="b">B is better<kbd>2</kbd></button>
+<button data-v="both">Both good<kbd>3</kbd></button><button data-v="neither">Neither<kbd>4</kbd></button><button data-v="unknown">I don't know<kbd>5</kbd></button>
+</footer>
+</section>
+<section id="end" hidden>
+<h1 id="done" tabindex="-1"></h1>
+<p id="left"></p>
+<p>Tap Save and send the file in our chat. If that does not work, tap "Copy as text" and paste it there.</p>
+<div class="row"><button class="go" id="save">Save</button><button id="copy">Copy as text</button><button id="again"></button></div>
+<p id="told" role="status"></p>
+<textarea id="text" readonly aria-label="Your answers as text"></textarea>
+</section>
+</main>
+<script>
+"use strict";
+const DATA = /*PAIRS*/null;
+const $ = (id) => document.getElementById(id);
+const pairs = DATA.pairs, place = "better-answer-" + DATA.set;
+const CHOICES = ["a", "b", "both", "neither", "unknown"];
+let taps = {}, at = 0, where = "start", since = 0, saved = "", remembers = true;
+
+// Some browsers give a file no store, or throw when asked.
+try {
+  localStorage.setItem(place + "-try", "1");
+  localStorage.removeItem(place + "-try");
+  const old = JSON.parse(localStorage.getItem(place) || "{}");
+  for (const p of pairs) if (CHOICES.includes(old[p.code])) taps[p.code] = old[p.code];
+} catch { remembers = false; }
+
+const keep = () => { try { localStorage.setItem(place, JSON.stringify(taps)); } catch { remembers = false; $("lost").hidden = false; } };
+const count = () => Object.keys(taps).length;
+const open_ = () => pairs.findIndex((p) => !taps[p.code]);
+const ordered = () => pairs.filter((p) => taps[p.code]).map((p) => [p.code, taps[p.code]]);
+const asText = () => "better-answer " + DATA.set + "\n" + ordered().map((x) => x.join("=")).join(" ");
+
+function add(to, tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text; // names are outside text, never page code
+  if (/[\u0900-\u097f]/.test(text)) e.lang = "hi";
+  if (cls) e.className = cls;
+  to.append(e);
+  return e;
+}
+
+function answer(side, x) {
+  const box = $(side);
+  box.replaceChildren(box.firstElementChild);
+  if (x.say) add(box, "p", x.say, "say");
+  const list = add(box, "ol", "");
+  for (const [title, ...more] of x.songs) {
+    const li = add(list, "li", "");
+    add(li, "b", title);
+    add(li, "small", more.filter(Boolean).join(" · "));
+  }
+}
+
+function draw(to, focus = true) {
+  where = to;
+  since = performance.now();
+  for (const id of ["start", "ask", "end"]) $(id).hidden = id !== to;
+  if (to === "start") {
+    $("many").textContent = pairs.length;
+    $("lost").hidden = remembers;
+    $("begin").textContent = count() ? "Go on (" + count() + " of " + pairs.length + " done)" : "Start";
+  } else if (to === "ask") {
+    const p = pairs[at];
+    $("at").textContent = at + 1 + " of " + pairs.length;
+    $("bar").max = pairs.length;
+    $("bar").value = count();
+    $("back").disabled = !at;
+    $("wish").textContent = p.wish;
+    $("wish").lang = /[\u0900-\u097f]/.test(p.wish) ? "hi" : "en";
+    answer("a", p.a);
+    answer("b", p.b);
+    for (const b of document.querySelectorAll("[data-v]")) b.setAttribute("aria-pressed", String(taps[p.code] === b.dataset.v));
+  } else {
+    const missing = pairs.length - count();
+    $("done").textContent = missing ? "Stop here?" : "All done. Thank you!";
+    $("left").textContent = missing ? count() + " of " + pairs.length + " answered. What you save now is good too, and you can go on later." : "All " + pairs.length + " questions are answered.";
+    $("again").textContent = missing ? "Go on" : "Look at the last one again";
+    $("save").disabled = $("copy").disabled = !count();
+    $("text").value = asText();
+    $("told").textContent = "";
+  }
+  if (focus) {
+    ({ ask: $("wish"), end: $("done") })[to]?.focus({ preventScroll: true });
+    scrollTo(0, 0);
+  }
+}
+
+function tap(v) {
+  if (where !== "ask" || performance.now() - since < 300) return; // the second half of a double tap
+  taps[pairs[at].code] = v;
+  keep();
+  if (at + 1 < pairs.length) { at++; draw("ask"); } else if (open_() >= 0) { at = open_(); draw("ask"); } else draw("end");
+}
+
+function back() {
+  if (where === "ask" && at) { at--; draw("ask"); }
+}
+
+for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => tap(b.dataset.v);
+$("back").onclick = back;
+$("stop").onclick = () => draw("end");
+$("begin").onclick = () => { at = open_(); draw(at < 0 ? "end" : "ask"); };
+$("again").onclick = () => { at = open_() < 0 ? pairs.length - 1 : open_(); draw("ask"); };
+
+$("save").onclick = () => {
+  const body = JSON.stringify({ page: "better-answer", set: DATA.set, taps: Object.fromEntries(ordered()) }, null, 1) + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], { type: "application/json" }));
+  a.download = place + ".json";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  saved = asText();
+  $("told").textContent = "Look in your downloads for " + a.download + ". Not there? Use \"Copy as text\".";
+};
+
+$("copy").onclick = async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText(asText()); ok = true; } catch {
+    $("text").focus();
+    $("text").select();
+    try { ok = document.execCommand("copy"); } catch { /* then by hand */ }
+  }
+  if (ok) saved = asText();
+  $("told").textContent = ok ? "Copied. Paste it in our chat." : "Please copy the text below by hand.";
+};
+
+addEventListener("keydown", (e) => {
+  if (where !== "ask" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const v = CHOICES[Number(e.key) - 1] || { a: "a", b: "b" }[e.key.toLowerCase()];
+  if (v) { e.preventDefault(); tap(v); }
+  if (e.key === "Backspace" || e.key === "ArrowLeft") { e.preventDefault(); back(); }
+});
+addEventListener("beforeunload", (e) => { if (!remembers && count() && saved !== asText()) e.preventDefault(); });
+draw("start", false);
+</script>
+</html>
