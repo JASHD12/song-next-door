@@ -190,7 +190,7 @@ Normal training on pairs of wish and form (SFT). Only the form counts in the los
 
 ### Testing Data, Factors & Metrics
 
-**The exam** has 200 wishes that an AI model wrote for this purpose, and no person has checked them. They are split in two halves of 100. **All numbers here are from the tuning half. The check half is still closed, so this is not the final test.** The exam is not published here, and no training example is near one of its wishes: a program compared them all and threw {n["dropped_near_the_exam"]} away.
+**The exam** has 200 wishes that an AI model wrote for this purpose, and no person has checked them. They are split in two halves of 100. **All numbers here are from the tuning half. The check half is still closed, so this is not the final test.** The exam is not in this folder. It stands in the open in the project's repository, both halves of it, so a model that was trained later may have read it. No training example is near one of its wishes: a program compared them all and threw {n["dropped_near_the_exam"]} away.
 
 **Right** means: the form went through our website's search, and the answer was right in every point that code can check. That can be said of {marked} of the {n["tuning"]["wishes"]} wishes. The others need a judge and are not counted. The ranges are 95% ranges from drawing the wishes again and again.
 
