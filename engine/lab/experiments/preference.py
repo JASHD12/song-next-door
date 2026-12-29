@@ -2,8 +2,10 @@
 songs that today's engine ranks high after the same one? The losses stand in seq_model.Liked: Softmax-DPO, and BPR as the older rival.
 
 Rival is the same second training with the normal loss, so more training alone cannot win. Same first model, same visits, same
-number of rounds. "By chance" draws the worse songs from all songs, as in the paper. The gate was written before the first look at the tuning months: the lists of the s-dpo model, mixed
-with the engine, beat both those of the normal loss and the engine alone.
+number of rounds. "By chance" draws the worse songs from all songs, as in the paper.
+
+The gate was written before the first look at the tuning months: the lists of the s-dpo model, mixed with the engine, beat both
+those of the normal loss and the engine alone.
 
 Settings come from the practice (docs/lab-sequence-practice.json). There every second training against hard songs made the model alone
 much worse, and beta 3 was the least bad.
