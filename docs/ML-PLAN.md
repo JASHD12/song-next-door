@@ -218,11 +218,57 @@ A table of its own, `tries` (`0007_learning.sql`), one row for each like or skip
 
 ### 9.5 Against false likes
 - Two votes an hour and five a day count for each pair, the first ones.
-- One song on screen never counts for more than 1% of all votes, nor for far more than songs that are about as well known.
+- One song on screen never counts for more than 1% of all votes, nor for more than is usual among songs that are about as well known, plus 3 votes.
 - Hours with a wave, by the watchman's rule, are left out.
 - Each song in a pool is drawn equally often. A pair or a song with far more votes than its neighbours has false ones: it stays where it is in this step.
-- What is left is bounded by 9.2 and by the two places.
+- **What is left:** somebody who likes one song and skips its five rivals equally often can lift it by up to two places in a step. No rule here stops that: 9.7.
 
 ### 9.6 The gate
 Every vote is judged by a version that was learned without it: the 64 groups stand in a line, and each eighth is judged by what the eighths before it have taught. (Judged by all the others, as first planned, the same luck counted twice: 6% false alarms with pretend visitors where 2.5% were promised.) Counted: likes in 100 ratings on the two cards, new order against the order in use. **The version comes in only if the whole 99% range is above 0**, against the order in use and against the engine without votes. Otherwise nothing changes. (First planned: 95% at the first look, 99% at later ones. Six looks together then had 6.3% false alarms in 300 runs, more than the 5% we allow. So the range became wider, and it was tried again with new seeds.) Each look is a line in `engine/learn/steps.tsv`. `python -m learn back` takes the version before, and the switch takes everything back.
 
+### 9.7 What came out: pretend visitors only
+**No real visitor has voted yet.** Taste, traffic and attacks below are made up (`engine/learn/pretend.py`), with seeds that were not used for any choice. Points are likes in 100 ratings on the two cards that take part. Repeat: `python -m learn pretend`, about an hour.
+
+**False alarms**, when nothing is better than today's order. Allowed: 5%.
+
+| | A worse or equal version came in |
+|---|---|
+| One look, 20,000 ratings | 0.4% of 2,000 runs |
+| One look, 100,000 ratings | 0.7% of 600 runs |
+| One look, 20,000 ratings, today's order is right | 0.3% of 600 runs |
+| Six looks, one after the other | 1.8% of 1,000 runs |
+
+**Learning.** How often the version came in, and what the learned order is worth on average over all runs. The best order that one step could reach would be worth +7.1, +3.2 and +6.8 in the three worlds.
+
+| Ratings | Songs and pairs differ | Half as much | Only pairs differ |
+|---|---|---|---|
+| 20,000 | 3%, +1.2 | 2%, +0.1 | 2%, +0.2 |
+| 50,000 | 25%, +1.9 | 2%, +0.3 | 3%, +0.4 |
+| 100,000 | 85%, +2.5 | 3%, +0.6 | 3%, +0.8 |
+| 200,000 | 100%, +3.1 | 15%, +0.8 | 28%, +1.3 |
+| 500,000 | 100%, +3.8 | 77%, +1.1 | 98%, +2.1 |
+
+So a look is allowed from 20,000 ratings on, but it will rarely change anything then. Count on 50,000 to 500,000.
+
+**Ratings to prove a better engine that we already have**, in 80 of 100 cases:
+
+| Better by | From drawn cards | Two engines on one page |
+|---|---|---|
+| +1 | 500,000 | 100,000 |
+| +2 | 100,000 | 35,000 |
+| +5 | 20,000 | 10,000 |
+
+**False likes for one song**, beside 50,000 honest ratings: how often the song then stands on the two cards.
+
+| | After the song it was aimed at | In all its pools |
+|---|---|---|
+| Nobody | 11% | 29% |
+| One address, 600 likes an hour for one day | 11% | 29% |
+| One address, 5 likes an hour for 30 days | 0% | 29% |
+| Many addresses, 5 an hour for 30 days in every pool that has the song | 0% | 29% |
+| Careful: as many skips for each of the five others, 90 days, one pool | 25% | 35% |
+| Careful, in every pool that has the song | 38% | 60% |
+
+- **A careful attack works, by up to two places in each step.** It skips the five others as often as it likes its song, so the votes look evenly spread. We tried one limit against it: a song on screen counts for no more votes than its neighbours, plus 3, instead of 4 times as many plus 10. While choosing it (40 runs, other seeds) the attack on one pool fell from 38% to 15%, with 5% if nobody cheats, and what is learned from honest votes was worth the same. (A version comes in later, though: at 50,000 ratings in 25% of 60 runs, before in 45% with other seeds.) **In every pool of the song at once it hardly helps** (40% to 38%). That stays an open risk. What stands against it: the song must already be one of the six, a person reads which songs rise most, and `back`.
+- Somebody can also **keep** a song from rising: a flood of likes for it holds its pool still.
+- Not measured: what the drawn card costs visitors, and whether real taste differs as much as here. The votes go after 180 days, so a site with few visitors may never have enough.

@@ -318,15 +318,16 @@ Tell an agent your answers. Until then everything stays as it is.
 
 **Picks that learn**
 
-16. **Three questions at the top of section 11:** a second note of some votes, one card drawn by chance, and where the sums are worked out. Nothing is switched on before you have answered.
+16. **Four questions at the top of section 11:** a second note of some votes, one card drawn by chance, where the sums are worked out, and the risk of a patient cheater. Nothing is switched on before you have answered.
 
 ## 11. Picks that learn from likes and skips: switched off
-Everything is built and switched off. With pretend visitors it works; nobody real has been asked. What it does and what it cannot do: section 9 of `docs/ML-PLAN.md`.
+Everything is built and switched off. With pretend visitors it works; no real visitor has voted yet. What it does and what it cannot do: section 9 of `docs/ML-PLAN.md`.
 
 **Decide first**
 1. **May the site keep a second note** of a like or skip on two of the five cards? The hour, both songs, the place, who chose the song, how likely that was, and one of 64 groups. No address, no number of the page load. The Privacy page says it as soon as the switch is on.
 2. **May one of the five cards be drawn by chance** from the six songs that our engine puts behind its best one? Without that nobody can learn or judge anything. Visitors get a slightly weaker song there now and then.
 3. **Where the sums are worked out:** on your own computer (no key, nothing leaves Cloudflare but to you), or by a job at GitHub. We propose your own computer. The job needs a key that can read the database, and Privacy needs one more sentence: "The sums are worked out on a computer of GitHub."
+4. **Is this risk acceptable?** A patient cheater can lift a song by up to two places in each step: with a script that likes it and skips its five rivals equally often, for months. In our trial the song then stood on one of the two cards in 25 to 38 of 100 cases instead of 11. Simple floods of likes do nothing. The song must already be one of the six that our engine suggests there. The only guard against the patient cheater is you, or somebody else, reading the list of songs that rise most before a step goes online.
 
 **Switching it on**
 1. Cloudflare, **D1 SQL database**, `song-next-door`, **Console**, paste this and select **Execute**. Do it first. If you forget it, no like is lost, but nothing is learned:
@@ -338,7 +339,7 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0007_learning.sql');
 
 2. Tell an agent: "Switch learning on." It sets `LEARN` to `"on"` in `site/src/learn/settings.ts`, runs all checks and puts the site online with your yes.
 
-**Now and then, after 20,000 ratings,** on your computer, with Python 3.12 or newer and `npx wrangler login` done once:
+**Now and then, after 20,000 ratings** (a change will usually need 50,000 to 500,000), on your computer, with Python 3.12 or newer and `npx wrangler login` done once:
 
 ```bash
 npm run votes
