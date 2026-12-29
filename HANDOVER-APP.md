@@ -2,7 +2,7 @@
 
 Prepared 24 December 2026, for Android first and iPhone second. **Decided by the owner on 25 December 2026: Android only, in India only. No iPhone app in the store for now (HANDOVER.md, section 3).** Read `HANDOVER.md` before this file. It has the rules, the data shapes and the recommender, and this file does not repeat them. About the app, this file decides. About the website, `HANDOVER.md` decides.
 
-**Status.** The app is built: steps 1 to 5 of section 12, step 6 up to the reading of the catalogue, and the parts of step 7 that need no account. About 770 tests run on a pretend phone, in Node. On 24 December 2026 an installable file for Android was built and driven through all pages in two emulators, Android 7 and Android 16 (`docs/NOTES.md`). **It has never run on a real phone, nor on anything of Apple's.** Nothing is in a store. In builds for the stores, clips and the player are off. **Next: this file on a cheap Android phone** (`app/README.md` says how it is made) (tests 6, 18, 33, 34, 43 in section 13), then the owner's list in `app/store/release.md`. Step 6 waits for a lawyer.
+**Status.** The app is built: steps 1 to 5 of section 12, step 6 up to the reading of the catalogue, and the parts of step 7 that need no account. About 770 tests run on a pretend phone, in Node. On 24 December 2026 an installable file for Android was built and driven through all pages in two emulators, Android 7 and Android 16 (`docs/NOTES.md`). On 29 December a file with the new look and build number 3 did the same (commit `195417f`), also over the second file with its likes and lists. The repairs after it have not all been built yet: section 15. **It has never run on a real phone, nor on anything of Apple's.** Nothing is in a store. In builds for the stores, clips and the player are off. **Next: this file on a cheap Android phone** (`app/README.md` says how it is made) (tests 6, 18, 33, 34, 43 in section 13), then the owner's list in `app/store/release.md`. Step 6 waits for a lawyer.
 
 **Start here:** read `HANDOVER.md`, `AGENTS.md`, `app/AGENTS.md` and this file. Then do the first open step that you were given (section 12).
 
@@ -219,6 +219,10 @@ src/app/(tabs)/(library)/…                          library, liked, history, n
 | `expo-audio` says its media controls need the notification permission. Android's own guide says that media controls are free of it | Do not ask for it. Check the controls in test 43 |
 | Android cuts a text at its line box: the tail of a "g" in a painted title, the top of Hindi letters in large type. A browser does not show it | `overflow: "visible"` in the style of the text |
 | A box with only some of its sides drawn, and round corners, is a few dots on Android 7 | Draw icons from short lines (`HEART` in `parts/icon.tsx`) |
+| A gradient whose middle lies outside of the picture (`at 85% -10%`): Android puts it into the middle of that side, and the light ends with an edge. A browser draws it well | Stay between 0% and 100%, and let the last colour come before the edge. `theme.test.ts` watches the sky |
+| Two texts beside each other in a box with `flexWrap`: Android measures them a little too narrow, and the second one falls into a line of its own | One text with a second one inside, as in the language buttons of Search. Urdu in front turns the line round, so an unseen `\u200e` stands before it (not yet seen on a phone) |
+| A tap on a panel while the keyboard is open only closes the keyboard, if the page below the panel scrolls without `keyboardShouldPersistTaps="handled"`. The panel's own setting is not enough | Every page whose songs or buttons open "Add to playlist" has it. `test/keyboard.ts` looks at everything around a field |
+| `renderToHardwareTextureAndroid` on the sky of Home: with it the emulator of Android 16 ended at the first start of the app, two times of two (commit `c939655`). Without it, it had not. So we suspect it, and have no proof | It is out again. Do not use it: Android 7 drew Home hardly faster with it |
 | When the phone's letter size changes, Android makes the app anew, and it opens on Home | Normal. Nothing is lost |
 | An emulator on an ordinary computer cannot start our ARM file unless the libraries are packed (`expo.useLegacyPackaging`) | Build for `x86_64` there. We did not find out more |
 | Android's own backup is on and stops above 25 MB | Only the database lies outside the cache folder (section 5) |
@@ -667,7 +671,7 @@ The folder, the icons, the scripts and the checks are made. What still counts:
 | App tests | All Jest tests, in three parts |
 | Engine | The recommender's own tests |
 
-**No job builds or starts the app on a phone,** and there are no Maestro flows. It was done once, on 24 December 2026, by a workflow on another branch that is not kept: GitHub's Linux machines can run Android emulators. The self-check gave "0 wrong of 1109" on Android 7 and Android 16. Whoever has Android Studio, or a Mac with Xcode, uses the commands in the head of `checks.yml`, and can open `songnextdoor:///selfcheck`.
+**No job builds or starts the app on a phone,** and there are no Maestro flows. It was done once, on 24 December 2026, by a workflow on another branch that is not kept: GitHub's Linux machines can run Android emulators. The self-check gave "0 wrong of 1109" on Android 7 and Android 16, and "0 wrong of 1110" with the new look on 29 December. Whoever has Android Studio, or a Mac with Xcode, uses the commands in the head of `checks.yml`, and can open `songnextdoor:///selfcheck`.
 
 **Goals on a cheap phone** (my choice, not measured): the first screen within 2 seconds, the songs open within 5, results within 100 ms after a pause in typing. If opening takes longer, prepare the search index in advance while the app is built, and load it ready-made. The website's files stay unchanged, and the examples of `check/` prove the new way too. Do this only if the numbers demand it.
 
@@ -839,7 +843,8 @@ All sources are in `docs/SOURCES.md`.
 - **The name in the two stores.** The owner looks for it before the first upload.
 - **`expo-audio` with a list of songs over hours,** and swapping a web address for a file while the song before it plays. We only read its code. If it fails, replace it behind `Sound`.
 - **R2 on Jio and Airtel:** how fast a song starts.
-- **The new look:** seen only as a web page in a browser (section 4.7), not on a phone or in an emulator. Look first at the fading walls, the round corners of pictures, and how fast a long list scrolls.
+- **The new look:** seen in two emulators on 29 December, every page, by day, by night (Android 16) and with large letters. Not on a real phone. There look first at how fast Home scrolls: the emulators, which draw without a graphics chip, need 73 to 97 ms for a picture of it, and 48 to 61 for the old look.
+- **The last repairs of 29 December:** the sky, the language buttons and the first tap on "Save" were seen on Android 7 only. The commit after them, without the hardware layer and with Urdu in order, was never built. The next build shows first if Android 16 starts it
 - **Painted titles:** the cut fonts look right in two emulators, but nobody has seen them on a real phone. If a phone breaks a line differently, `Sign` can take a slightly smaller size.
 - **App links** on a `workers.dev` address, and if Cloudflare serves the folder `/.well-known/`.
 - **A computer that stands in for the site** (section 4.7).

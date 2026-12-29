@@ -221,6 +221,9 @@ export function matchIn(name: string, typed: string): [start: number, end: numbe
   return [0, 0];
 }
 
+/** Not to be seen. The line begins at the left with it, also in front of Urdu, which would turn the two names round */
+const LEFT = "\u200e";
+
 /** Every language with a list of its own: its name in its own letters, and quieter the English one */
 function LanguageStreet() {
   const theme = useTheme();
@@ -231,7 +234,7 @@ function LanguageStreet() {
         return (
           <Pressable key={code} accessibilityRole="button" accessibilityLabel={name} onPress={() => openList({ language: name })} style={({ pressed }) => [styles.pill, { backgroundColor: theme.card, borderColor: theme.edge, opacity: pressed ? PRESSED : 1 }]}>
             {/* One text. Two beside each other were measured too narrow on Android, and the second one fell into a line of its own */}
-            <Text maxFontSizeMultiplier={GROW} style={[styles.ownName, { color: theme.text }]}>{own ?? name}{own && <Text style={[styles.english, { color: theme.quiet }]}>{`  ${name}`}</Text>}</Text>
+            <Text maxFontSizeMultiplier={GROW} style={[styles.ownName, { color: theme.text }]}>{own && LEFT}{own ?? name}{own && <Text style={[styles.english, { color: theme.quiet }]}>{`  ${name}`}</Text>}</Text>
           </Pressable>
         );
       })}
