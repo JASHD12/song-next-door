@@ -1,7 +1,7 @@
 // A line of a panel that can be tapped: in the menu of a song, and one for each playlist.
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon, type IconName } from "./icon.tsx";
-import { PAD, ROUND, useGrow, useTheme } from "./theme.ts";
+import { PAD, useGrow, useTheme } from "./theme.ts";
 import { Body, Quiet } from "./words.tsx";
 
 export interface LineProps {
@@ -40,7 +40,7 @@ export function Line({ label, onPress, icon, says, below, selected, checked }: L
 }
 
 const styles = StyleSheet.create({
-  line: { minHeight: 58, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: PAD, paddingVertical: 8, borderBottomWidth: 1 },
-  box: { borderWidth: 2, borderRadius: ROUND, alignItems: "center", justifyContent: "center" },
+  line: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: PAD, paddingVertical: 8, borderBottomWidth: 1 },
+  box: { borderWidth: 2, borderRadius: 6, alignItems: "center", justifyContent: "center" },
   words: { flex: 1 },
 });

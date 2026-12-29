@@ -24,7 +24,7 @@ beforeEach(() => {
 
 interface Told { onClip?: () => void; onBadge?: () => void }
 
-/** A card as the song page has it: cover, clip, badge and "Open the full song" of one song */
+/** A card as the song page has it: cover, clip, badge and "Open in app" of one song */
 const Card = ({ app, id, onClip, onBadge }: Told & { app: PretendApp; id: number }) => {
   const song = app.songs.kept(ROW.first + id - 1001);
   return (
@@ -59,7 +59,7 @@ const hear = () => screen.getByRole("button", { name: "Hear a clip of First Song
 const badge = () => screen.getByRole("link", { name: "Listen on Apple Music" });
 const all = { includeHiddenElements: true };
 
-/** Is there anything of Apple's, seen or unseen? "Open the full song" may stay */
+/** Is there anything of Apple's, seen or unseen? "Open in app" may stay */
 function nothingOfApples() {
   expect(pictures()).toEqual([]);
   for (const words of [CLIPS.hear, CLIPS.stop, CLIPS.courtesy]) expect(screen.queryByText(words, all)).toBeNull();
@@ -71,7 +71,7 @@ it("24, 29: with clips off nothing of Apple's is drawn, no room is kept, and App
   const { app } = await draw({ clips: false, answered: false });
   nothingOfApples();
   expect(app.clips.wanted).toEqual([]);
-  expect(screen.getByText("Open the full song")).toBeTruthy();
+  expect(screen.getByText("Open in app")).toBeTruthy();
 });
 
 it("29: when the switch goes off, everything of Apple's leaves the page at once", async () => {

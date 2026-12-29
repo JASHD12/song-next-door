@@ -138,7 +138,7 @@ describe.each(["ios", "android"] as const)("in the app, on a phone with %s", (sy
   it("a page that only the website has leaves the page in sight alone", async () => {
     const { at } = await openApp(`${SITE}/about`);
     expect([at(), browser.mock.calls]).toEqual(["/", [[`${SITE}/about`]]]);
-    await fireEvent.press(screen.getByLabelText("Library", { exact: true }));
+    await fireEvent.press(screen.getByLabelText("Your songs", { exact: true }));
     await link(`${SITE}/privacy`);
     expect([at(), browser.mock.calls.length]).toEqual(["/library", 2]);
   });

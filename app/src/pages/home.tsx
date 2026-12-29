@@ -3,7 +3,7 @@
 import { router, useIsFocused, useScrollToTop } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, type ListRenderItemInfo, Pressable, StyleSheet, View } from "react-native";
+import { FlatList, type ListRenderItemInfo, Pressable, StyleSheet, Text, View } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import type { Songs, Store } from "../contracts.ts";
 import { LANGUAGES } from "../data.ts";
@@ -12,14 +12,17 @@ import { Decades } from "../find/decades.tsx";
 import { openList, openSearch, openSong } from "../go.ts";
 import { MixShelf } from "../mixes/shelf.tsx";
 import { Button } from "../parts/button.tsx";
-import { Door, Nameplate } from "../parts/door.tsx";
+import { Nameplate } from "../parts/door.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { chosenLanguages } from "../parts/languages.tsx";
 import { wallsOf } from "../parts/paint.ts";
+import { ABOVE, BESIDE, BETWEEN, EDGE, Join, Pill } from "../parts/pill.tsx";
+import { inRow } from "../parts/row.tsx";
 import { useEdges } from "../parts/screen.tsx";
 import { Sign } from "../parts/sign.tsx";
-import { type House, HouseFront, Loading, Street, useStreet } from "../parts/street.tsx";
-import { GAP, LIGHT, PAD, ROUND, TARGET, useTheme } from "../parts/theme.ts";
+import { type House, Loading, Street, useStreet } from "../parts/street.tsx";
+import { BIG, GAP, LIGHT, PAD, PRESSED, ROUND, skyOf, TARGET, useTheme, voiceOf, wallOf } from "../parts/theme.ts";
+import { artOf, Tile } from "../parts/tile.tsx";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { ArtistShelf } from "../player/shelf.tsx";
 import { EXAMPLES, LINE, TEST } from "../settings.ts";
@@ -43,9 +46,10 @@ export function HomePage() {
   const parts = useMemo(() => ["first", "mixes", "artists", ...languages.split(","), "decades", "chart", ...(TEST ? ["check"] : [])], [languages]);
   return (
     <View style={{ flex: 1, backgroundColor: theme.page }}>
-      {inSight && <StatusBar style="dark" />}
+      {inSight && <StatusBar style={theme.dark ? "light" : "dark"} />}
+      <View style={[styles.sky, skyOf(theme)]} />
       <Bar />
-      {/* Of all streets, only those near the screen are drawn */}
+      {/* Of all shelves, only those near the screen are drawn */}
       <FlatList testID="home" ref={list} data={parts} keyExtractor={(part) => part} renderItem={draw} ListHeaderComponent={News} initialNumToRender={3} maxToRenderPerBatch={2} windowSize={5} contentContainerStyle={styles.end} />
     </View>
   );
@@ -71,14 +75,15 @@ function languagesOn(store: Store): string[] {
 // ----- its head: the app's name and the search box stay at the top, the rest goes up with the page
 
 function Bar() {
-  const { yellow, onYellow } = useTheme();
+  const theme = useTheme();
   const { scale } = useStreet();
+  // The field is light by night too, as on the website's first page: it is what the page wants most
   return (
-    <View style={{ paddingTop: useEdges().top, backgroundColor: yellow }}>
+    <View style={{ paddingTop: useEdges().top }}>
       <View style={styles.bar}>
         <Nameplate />
-        <Pressable accessibilityRole="button" accessibilityLabel={HOME.search} onPress={openSearch} style={({ pressed }) => [styles.box, { backgroundColor: pressed ? LIGHT.soft : LIGHT.card, borderColor: onYellow }]}>
-          {scale < 1.5 && <Icon name="search" size={20} colour={onYellow} />}
+        <Pressable accessibilityRole="button" accessibilityLabel={HOME.search} onPress={openSearch} style={({ pressed }) => [styles.box, { backgroundColor: theme.dark ? theme.text : theme.card, borderColor: theme.dark ? theme.text : theme.edge, opacity: pressed ? PRESSED : 1 }]}>
+          {scale < 1.5 && <Icon name="search" size={20} colour={LIGHT.quiet} />}
           <Quiet style={[styles.words, { color: LIGHT.quiet }]}>{HOME.box}</Quiet>
         </Pressable>
       </View>
@@ -90,25 +95,26 @@ function Bar() {
 function News() {
   const { store, switches } = useApp();
   useWatch(switches);
-  const { yellow } = useTheme();
+  const theme = useTheme();
   if (!switches.old && !store.trouble) return null;
   return (
-    <View style={[styles.news, { backgroundColor: yellow }]}>
+    <View style={styles.news}>
       <StoreTrouble />
       {switches.old && (
-        <View accessible style={styles.notice}>
+        <View accessible style={[styles.notice, { borderColor: theme.lamp, backgroundColor: theme.card }]}>
           <Body style={styles.noticeTitle}>{HOME.old}</Body>
-          <Quiet style={{ color: LIGHT.quiet }}>{HOME.oldMore}</Quiet>
+          <Quiet>{HOME.oldMore}</Quiet>
         </View>
       )}
     </View>
   );
 }
 
-/** The app speaks: in yellow, and in its largest letters */
+/** The app speaks, in its largest letters. Its line has two sentences, and the second one is in its own colour */
 function Voice({ children }: { children: string }) {
-  const { yellow, onYellow } = useTheme();
-  return <View style={[styles.voice, { backgroundColor: yellow }]}><Heading style={{ color: onYellow }}>{children}</Heading></View>;
+  const theme = useTheme();
+  const [, first = "", second = ""] = (children === LINE && /^(.*?\. )(.*)$/.exec(children)) || [];
+  return <Heading accessibilityLabel={children} style={styles.voice}>{second ? <>{first}<Text style={{ color: voiceOf(theme) }}>{second}</Text></> : children}</Heading>;
 }
 
 // ----- the first part: the five next songs, or six to begin with
@@ -134,17 +140,35 @@ function Examples() {
   const { songs } = useApp();
   useWatch(songs);
   const { lib } = songs;
-  const { width, scale, height } = useStreet();
+  const { width, scale } = useStreet();
   const houses = useMemo(() => lib && housesOf(EXAMPLES.flatMap((id) => songs.rowOf(`a:${id}`) ?? []), lib, songs), [lib, songs]);
-  const beside = scale > 1.5 ? 1 : width < 600 ? 2 : 3;
-  const each = Math.floor((width - (beside - 1) * GAP) / beside);
-  const street = (houses ?? EXAMPLES.map(() => null)).map((house, i) => <HouseFront key={house?.key ?? i} house={house} width={each} height={height} from="list" grow />);
+  const beside = scale > 1.3 ? 1 : width < 600 ? 2 : 3;
+  const each = Math.floor((width - 2 * PAD - (beside - 1) * GAP) / beside);
+  const tiles = (houses ?? EXAMPLES.map(() => null)).map((house, i) => <Example key={house?.key ?? i} house={house} width={each} scale={scale} />);
   return (
     <>
       <Voice>{LINE}</Voice>
-      {street.length > 0 && <Title>{HOME.examples}</Title>}
-      {houses ? <View style={styles.houses}>{street}</View> : <Loading><View style={styles.houses}>{street}</View></Loading>}
+      {tiles.length > 0 && <Title>{HOME.examples}</Title>}
+      {houses ? <View style={styles.examples}>{tiles}</View> : <Loading><View style={styles.examples}>{tiles}</View></Loading>}
     </>
+  );
+}
+
+/** A song to begin with. null: it is still on the way. Six stand on one small screen, so what is seen beside the title is only the singer */
+function Example({ house, width, scale }: { house: (House & { singer: string }) | null; width: number; scale: number }) {
+  const theme = useTheme();
+  const height = Math.ceil(Math.max(64, 14 + 2 * 19 * scale + 2 * 17 * scale));
+  const size = { width, minHeight: height };
+  if (!house) return <View style={[styles.example, size, { backgroundColor: theme.card }]} />;
+  const { title, facts, wall, key } = house;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={[title, ...facts].join(", ")} onPress={() => openSong(key, "list")} style={({ pressed }) => [styles.example, size, wallOf(theme, wall), pressed && { opacity: PRESSED }]}>
+      <Tile {...artOf(house)} wall={wall} size={56} high={height} />
+      <View style={styles.named}>
+        <Body style={[styles.exampleTitle, { color: theme.onWall }]}>{title}</Body>
+        <Quiet style={[styles.exampleSinger, { color: theme.onWall }]}>{house.singer}</Quiet>
+      </View>
+    </Pressable>
   );
 }
 
@@ -185,36 +209,42 @@ function NextAfter() {
   );
 }
 
-/** One of the five next songs, with the reason. The first one, which is the best, is larger and has the door. null: it is still on the way */
+/** One of the five next songs: a card like those on the page of a song, only that there is nothing to vote on or to hear. The first one is larger. null: it is still on the way */
 function Wall({ songs, card, wall, large }: { songs: Songs; card: Card | null; wall: number; large: boolean }) {
   const theme = useTheme();
   const { width, scale } = useStreet();
-  const room = width - 2 * PAD;
-  const [title, lines] = large ? [84, 4] : [52, 2];
-  const size = { minHeight: Math.ceil(10 + title + 4 + lines * 19 * scale + 12) };
+  const picture = large ? 92 : 76;
+  const [title, lines] = large ? [58, 2] : [44, 2];
+  const size = { minHeight: Math.ceil(34 - ABOVE + Math.max(picture, title + 4 + lines * 19 * scale) + EDGE + (scale - 1) * 19) };
   const { lib } = songs;
-  if (!lib || !card) return <View style={[size, { backgroundColor: theme.soft }]} />;
+  if (!lib || !card) return <View style={[styles.wall, size, { backgroundColor: theme.card }]} />;
   const facts = factsOf(lib, card.row);
-  const under = [...shortFacts(facts), ...(facts.explicit ? [WORDS.explicit] : [])].join(" · ");
+  const song = songs.kept(card.row);
+  const under = [...shortFacts(facts), ...(facts.explicit ? [WORDS.explicit] : [])];
   const reason = reasonText(lib, card);
+  const rim = large ? theme.glow(wall) : theme.rim(wall);
+  const room = width - 2 * (BESIDE + EDGE) - picture - EDGE;
   return (
-    <Pressable
-      accessibilityRole="button" accessibilityLabel={[facts.title, under, reason].filter(Boolean).join(", ")} onPress={() => openSong(songs.keyOf(card.row), "home")}
-      style={({ pressed }) => [styles.wall, size, { backgroundColor: pressed ? theme.foot(wall) : theme.wall(wall) }]}
-    >
-      <Sign title={facts.title} width={room} room={title / room} colour={theme.onWall} />
-      <View style={styles.ground}>
-        <View style={styles.facts}>
-          {under !== "" && <Quiet style={{ color: theme.onWall }}>{under}</Quiet>}
-          <Quiet style={[styles.reason, { color: theme.onWall }]}>{reason}</Quiet>
+    <View style={[styles.wall, wallOf(theme, wall)]}>
+      <Join rim={rim} />
+      <Pressable
+        accessibilityRole="button" accessibilityLabel={[facts.title, under.join(" · "), reason].filter(Boolean).join(", ")} onPress={() => openSong(song.key, "home")}
+        style={({ pressed }) => [styles.front, size, pressed && { opacity: PRESSED }]}
+      >
+        <View style={styles.reason}><Pill text={reason} rim={rim} wall={wall} /></View>
+        <View style={styles.beside}>
+          <Tile {...artOf(song)} wall={wall} size={picture} />
+          <View style={styles.facts}>
+            <Sign title={facts.title} width={room} room={title / room} colour={theme.onWall} />
+            {under.length > 0 && <Quiet style={[large && styles.larger, { color: theme.onWall }]}>{inRow(under)}</Quiet>}
+          </View>
         </View>
-        {large && <Door frame={theme.onWall} wings={theme.foot(wall)} width={52} />}
-      </View>
-    </Pressable>
+      </Pressable>
+    </View>
   );
 }
 
-// ----- the streets
+// ----- the shelves
 
 function Title({ children, all }: { children: string; all?: ReactNode }) {
   return <View style={styles.title}><Heading level={2} style={styles.titleWords}>{children}</Heading>{all}</View>;
@@ -252,11 +282,11 @@ const Chart = memo(function Chart() {
 });
 
 /** What stands on the houses: film and main singer. The year is on the song's page */
-function housesOf(rows: number[], lib: Library, songs: Songs): House[] {
+function housesOf(rows: number[], lib: Library, songs: Songs): (House & { singer: string })[] {
   const walls = paint(rows, lib);
   return rows.map((row, i) => {
     const facts = factsOf(lib, row);
-    return { key: songs.keyOf(row), title: facts.title, facts: [...shortFacts({ ...facts, year: "" }), ...(facts.explicit ? [WORDS.explicit] : [])], wall: walls[i] ?? 0 };
+    return { key: songs.keyOf(row), title: facts.title, year: Number(facts.year) || 0, singer: facts.singers[0] ?? "", facts: [...shortFacts({ ...facts, year: "" }), ...(facts.explicit ? [WORDS.explicit] : [])], wall: walls[i] ?? 0 };
   });
 }
 
@@ -277,21 +307,30 @@ function paint(rows: number[], lib: Library): number[] {
 }
 
 const styles = StyleSheet.create({
-  end: { paddingBottom: PAD },
+  end: { paddingBottom: 2 * PAD },
   check: { alignSelf: "flex-start", marginTop: PAD },
-  bar: { flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: PAD, paddingRight: PAD, paddingVertical: 8 },
-  box: { flex: 1, minHeight: TARGET, flexDirection: "row", alignItems: "center", gap: 8, marginLeft: 4, paddingHorizontal: 10, borderWidth: 2, borderRadius: ROUND },
+  /** It stays where it is while the page goes up in front of it */
+  sky: { position: "absolute", top: 0, left: 0, right: 0, height: 420 },
+  bar: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: PAD, paddingVertical: 8 },
+  box: { flex: 1, minHeight: TARGET, flexDirection: "row", alignItems: "center", gap: 8, marginLeft: 4, paddingHorizontal: 14, paddingVertical: 4, borderWidth: 1, borderRadius: TARGET / 2 },
   words: { flexShrink: 1, fontSize: 16, lineHeight: 21 },
   news: { paddingHorizontal: PAD, paddingBottom: 12, gap: 8 },
-  notice: { padding: 12, borderRadius: ROUND, borderWidth: 2, borderColor: LIGHT.text, backgroundColor: LIGHT.card },
-  noticeTitle: { color: LIGHT.text, fontWeight: "700" },
-  voice: { paddingHorizontal: PAD, paddingTop: 6, paddingBottom: 14 },
-  title: { minHeight: TARGET, flexDirection: "row", alignItems: "center", paddingLeft: PAD, marginTop: 8 },
+  notice: { padding: 12, borderRadius: BIG, borderWidth: 1 },
+  noticeTitle: { fontWeight: "700" },
+  voice: { paddingHorizontal: PAD, paddingTop: 12, paddingBottom: 4 },
+  title: { minHeight: TARGET, flexDirection: "row", alignItems: "center", paddingLeft: PAD, marginTop: 14 },
   titleWords: { flex: 1 },
-  houses: { flexDirection: "row", flexWrap: "wrap", gap: GAP },
-  walls: { gap: GAP },
-  wall: { paddingTop: 10, paddingHorizontal: PAD, gap: 4 },
-  ground: { flex: 1, flexDirection: "row", alignItems: "flex-end", gap: 12 },
-  facts: { flex: 1, paddingBottom: 12 },
-  reason: { fontWeight: "600" },
+  examples: { flexDirection: "row", flexWrap: "wrap", gap: GAP, paddingHorizontal: PAD },
+  example: { flexDirection: "row", borderRadius: ROUND, overflow: "hidden" },
+  named: { flex: 1, justifyContent: "center", paddingHorizontal: 9, paddingVertical: 6 },
+  exampleTitle: { fontSize: 15, lineHeight: 19, fontWeight: "600" },
+  exampleSinger: { fontSize: 13, lineHeight: 17 },
+  /** Above the first card there is room for its reason */
+  walls: { gap: BETWEEN, paddingTop: BETWEEN },
+  wall: { marginHorizontal: BESIDE, borderRadius: BIG },
+  front: { paddingHorizontal: EDGE, paddingBottom: EDGE },
+  reason: { alignItems: "flex-start", marginTop: -ABOVE, marginBottom: 7, marginLeft: -4 },
+  beside: { flexDirection: "row", gap: EDGE },
+  facts: { flex: 1, gap: 4 },
+  larger: { fontSize: 16, lineHeight: 21 },
 });

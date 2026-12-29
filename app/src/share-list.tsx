@@ -4,7 +4,7 @@ import type { StyleProp, ViewStyle } from "react-native";
 import { useApp } from "./app-context.tsx";
 import type { Kept, Songs, Store } from "./contracts.ts";
 import { Button } from "./parts/button.tsx";
-import { PAD, useTheme } from "./parts/theme.ts";
+import { useTheme } from "./parts/theme.ts";
 import { Quiet } from "./parts/words.tsx";
 import { open } from "./share.ts";
 import { CHARTS, listLink, SHARES } from "./shared.ts";
@@ -41,7 +41,7 @@ export function ShareList({ name, songs = [], wall, style }: { name: string; son
         // No program can look behind the # for a preview, so the message says what the link is
         onPress={() => open(SHARE.message(name, link.songs.length, site + listLink({ name, songs: link.songs })))}
       />
-      {link.without !== "" && <Quiet style={{ flexBasis: "100%", paddingHorizontal: PAD, paddingVertical: 8, color: theme.onWall }}>{link.without}</Quiet>}
+      {link.without !== "" && <Quiet style={{ flexBasis: "100%", color: theme.onWall }}>{link.without}</Quiet>}
     </>
   );
 }
