@@ -9,16 +9,20 @@ so that a run that was stopped goes on, and a repeat needs minutes instead of ho
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from functools import partial
+
 import numpy as np
 
 from .. import limits, seq_data
-from ..seq_exam import CONTROL, ENGINE, LISTS, MODEL, SHARES, exam, mean, table, together
+from ..looks import settings_name
+from ..seq_exam import CONTROL, ENGINE, LISTS, MODEL, SHARES, Turn, exam, mean, table, together
 from . import Experiment, Outcome, Room
 from .world import site_songs
 
 PAGE = {"songs": 12_000, "foreign": 2_000, "least": 10}
 SHAPE = {"size": 128, "blocks": 2, "heads": 2, "dropout": 0.2, "wide": 2.0, "longest": 32}
-TRAINING = {"epochs": 10, "rate": 3e-3, "batch": 8192, "wrong": 1024, "even": 0.5, "each": 500, "warm": 1.0}
+TRAINING = {"epochs": 6, "rate": 3e-3, "batch": 8192, "wrong": 1024, "even": 0.5, "each": 2000, "warm": 1.0}
 SEEDS = (1,)
 
 
@@ -31,16 +35,20 @@ def answers(made: seq_data.Made, shape: dict, how: dict, seeds, log) -> dict[str
     return {MODEL: first} | {f"{MODEL} seed {s}": x for s, x in out.items() if s != str(seeds[0])}
 
 
+def tested(made: seq_data.Made, answers: Callable[[], dict], slow: bool = True) -> Turn:
+    return exam(made, answers(), slow)
+
+
 def run(room: Room) -> Outcome:
     s = room.settings
     body = site_songs(s["site"])
     turns = []
     for k in range(1, 6):
         made = seq_data.make("world", str(k), body, s["page"], room.permit, room.log)
-        some = answers(made, s["shape"], s["training"], s["seeds"], room.log)
-        turns.append(exam(made, some))
+        asked = partial(answers, made, s["shape"], s["training"], s["seeds"], room.log)
+        turns.append(seq_data.once(settings_name({"exam": s, "turn": made.folder.name}), partial(tested, made, asked)))
         room.log(f"turn {k} of 5: {len(made.moments.target):,} moments")
-        del made, some
+        del made, asked
         limits.free()
     names = [CONTROL] + [n for m in [MODEL, *(f"{MODEL} seed {x}" for x in s["seeds"][1:])] for n in (m, f"{m} lists")]
     all_, chosen = together(turns, names)
@@ -49,6 +57,8 @@ def run(room: Room) -> Outcome:
     for name in all_.hits:
         if name not in (ENGINE, CONTROL):  # item-kNN lists alone are "item-kNN"
             leads[f"{name} over {ENGINE}"] = mean(all_.hits[name], all_) - mean(all_.hits[ENGINE], all_)
+            if name == f"{LISTS} and engine":
+                leads[f"{name} over {CONTROL} and engine"] = mean(all_.hits[name], all_) - mean(all_.hits[f"{CONTROL} and engine"], all_)
             for part, keep in (("Indian", ~all_.foreign), ("international", all_.foreign)):
                 leads[f"{name} over {ENGINE}: after an {part} song"] = mean(all_.hits[name], all_, keep) - mean(all_.hits[ENGINE], all_, keep)
     return Outcome(found, leads)
@@ -63,5 +73,5 @@ EXPERIMENT = Experiment(
     gate=(f"{LISTS} and engine over {ENGINE}",),
     run=run,
     settings={"page": PAGE, "site": "17e7869f99", "shape": SHAPE, "training": TRAINING, "seeds": list(SEEDS), "shares": list(SHARES)},
-    tried=4,  # the model and its lists, each alone and mixed
+    tried=5,  # the model and its lists, each alone and mixed, and the control mixed: it could have won too
 )
