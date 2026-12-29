@@ -27,7 +27,6 @@ const SORRY: Record<Exclude<Gone, "">, string> = {
   song: "We don't have this song any more.",
   list: "We don't have songs for this.",
   chart: "We have no songs from Apple's India chart right now.",
-  player: "We can only look for this song when the player is closed.",
 };
 
 /** Also for the visitor's own pages that are still empty: then only the songs to begin with, the languages and the decades. */

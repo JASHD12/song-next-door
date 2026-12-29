@@ -1,9 +1,0 @@
-/* "Bring your songs": what only this page needs. Comes with bring.tsx, after style.css */
-.bring .lines li { display: flex; align-items: center; min-width: 0; padding-inline-end: var(--pad); }
-.bring .lines .line { flex: 1; min-width: 0; padding-inline-end: .5rem; }
-.bring .lines .line > :last-child { min-width: 0; }
-.bring .lines button { flex: none; min-width: 4rem; min-height: 2.75rem; padding-inline: .6rem; border: 1px solid var(--edge); border-radius: var(--r); background: none; color: inherit; font: inherit; font-weight: 600; font-size: .9rem; }
-.taken { padding: 0 var(--pad) .5rem; }
-.taken:empty { display: none; }
-.reading progress { display: block; width: 100%; max-width: 24rem; accent-color: var(--yellow); }
-@media (max-width: 19.99rem) { .bring .lines li { flex-wrap: wrap; padding: 0 var(--pad) .5rem; } .bring .lines .line { flex-basis: 100%; padding-inline: 0; } }

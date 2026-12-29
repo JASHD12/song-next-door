@@ -1,7 +1,6 @@
 // Browser tests 37 and 37 with a letter behind it: a list that somebody shares. kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
 const http = require("node:http");
-const { CHART, feed } = require("../fake-apple.cjs");
 
 const KEY = "song-next-door";
 /** No song has this number. The one of the other tests is too large for a link */
@@ -297,13 +296,12 @@ module.exports = async (kit) => {
     assert.deepEqual(await shown(), ["Song of the Chart"]);
   }, { sizes: [SIZES[0]] });
 
-  await test("37i", "a song from the chart of a language arrives with a shared list: Apple is asked for that chart only, and only by whoever lacks the song", async ({ page, base, tap }) => {
+  await test("37i", "a song from the chart of a language arrives with a shared list: our server is asked for that chart only, and only by whoever lacks the song", async ({ page, base, tap }) => {
     const asked = [];
-    page.on("request", (q) => { if (q.url().includes("/api/")) asked.push(q.url().slice(base.length)); else if (/apple\.com/.test(q.url())) asked.push(CHART.exec(q.url())?.[1] ?? q.url()); });
+    page.on("request", (q) => { if (q.url().includes("/api/")) asked.push(q.url().slice(base.length)); });
     const kannada = { id: 1999999998, title: "Hosa Haadu Namma", singer: "Test Singer", at: 5, chart: "kn" };
-    const KANNADA = "100036"; // Apple's number of the genre
     const answer = [{ id: kannada.id, title: kannada.title, credit: "Test Singer", album: "Test Film", year: 2026, genre: "Kannada", explicit: false }];
-    await page.route(CHART, (route) => route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: feed(CHART.exec(route.request().url())[1] === KANNADA ? answer : []) }));
+    await page.route("**/api/new?chart=*", (route) => route.fulfill({ json: { songs: route.request().url().endsWith("?chart=kn") ? answer : [] } }));
     // Whoever kept the song shares it with its language, also before that chart is loaded.
     await page.addInitScript(() => { Object.defineProperty(navigator, "share", { value: async ({ url }) => { window.sent = url; } }); });
     const list = [KESARIYA, TUM_HI_HO].map((id, i) => ({ id, title: `Song ${i}`, singer: "", at: 5 }));
@@ -311,13 +309,13 @@ module.exports = async (kit) => {
     await page.goto(`${base}/?my=list-7`);
     await tap(button(page, "Share this list"));
     const link = await page.waitForFunction(() => window.sent).then((sent) => sent.jsonValue());
-    assert(asked.every((address) => address === "/api/new"), `asked for ${asked}`);
+    assert(!asked.some((address) => address.includes("chart=")), `asked for ${asked}`);
     asked.length = 0;
     // The friend.
     await page.goto(link);
     await says(page, "3 songs");
     assert.deepEqual((await lines(page)).map(([, name]) => name), ["Kesariya", "Hosa Haadu Namma", "Tum Hi Ho"]);
-    assert.deepEqual(asked.sort(), ["/api/new", KANNADA].sort(), "Apple may hear of the language, and nobody of a song");
+    assert.deepEqual(asked.sort(), ["/api/new", "/api/new?chart=kn"], "our server may hear of the language, and of no song");
     await tap(page.locator(".lines a").nth(1));
     await shows(page, "Hosa Haadu Namma");
     assert.equal(await here(page), `/?song=${kannada.id}&chart=kn`);
@@ -331,8 +329,8 @@ module.exports = async (kit) => {
       assert.deepEqual(asked, ["/api/new"]);
     }
     // The chart does not come: the rest of the list is there.
-    await page.unroute(CHART);
-    await page.route(CHART, (route) => route.abort());
+    await page.unroute("**/api/new?chart=*");
+    await page.route("**/api/new?chart=*", (route) => route.abort());
     await page.goto(`${base}/about`);
     await page.goto(link);
     await says(page, "2 songs, and 1 that we do not have");

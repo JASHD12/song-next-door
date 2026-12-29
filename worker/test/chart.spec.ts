@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { daily, hourly, newSongs } from "../src/chart.ts";
+import { daily, newSongs } from "../src/chart.ts";
 import { broken, call, env, freshTables, rows } from "./tools.ts";
 
 const DAY = 86_400_000;
@@ -91,34 +91,6 @@ describe("the daily job", () => {
     expect(await saved()).toEqual(before);
   });
 
-  // As Apple's Top 100 writes a song (29 December 2026). "Explict" is Apple's own spelling
-  const listed = (id: number, more: object = {}) => ({
-    artistName: "A & B", id: String(id), name: `Song ${id}`, releaseDate: "2026-09-25", kind: "songs",
-    genres: [{ genreId: "34", name: "Music" }, { genreId: "1264", name: "Tamil" }], url: "x", ...more,
-  });
-  it.each<[string, unknown]>([["refused", 403], ["no JSON", "oops"], ["in another form", {}], ["too few", { results: ids(9).map((id) => track(id)) }]])(
-    "when the details are %s, the chart's own words are enough, and it is a good day", async (_, details) => {
-      const results = [listed(1000), listed(1001, { contentAdvisoryRating: "Explict", genres: [{ name: "Music" }] }), listed(1002, { name: "", artistName: null }), null, ...ids(60, 1003).map((id) => listed(id))];
-      const said = await quiet(() => daily(env, NOW, apple({ feed: { results } }, details).get));
-      expect(said.length).toBe(1);
-      expect(said[0]).toContain("without the details");
-      const { songs } = await (await call("/api/new")).json<{ songs: object[] }>();
-      expect(songs.length).toBe(62);
-      expect(songs.slice(0, 2)).toEqual([
-        { id: 1000, title: "Song 1000", credit: "A & B", album: "", year: 2026, genre: "Tamil", explicit: false },
-        { id: 1001, title: "Song 1001", credit: "A & B", album: "", year: 2026, genre: "Music", explicit: true },
-      ]);
-      expect(await rows("SELECT error FROM jobs WHERE name = 'top'")).toEqual([{ error: "" }]);
-    });
-
-  it("a song that first came without its album gets it from the first day with details", async () => {
-    const chart = { feed: { results: ids(60).map((id) => listed(id)) } };
-    await quiet(() => daily(env, NOW - DAY, apple(chart, 403).get));
-    await quiet(() => daily(env, NOW, apple(chart, fine).get));
-    await quiet(() => daily(env, NOW + 1, apple(chart, 403).get)); // and keeps it
-    expect(await rows("SELECT DISTINCT album FROM new_songs")).toEqual([{ album: "Film (Original Motion Picture Soundtrack)" }]);
-  });
-
   it("deletes old rows on a good day and on a bad one", async () => {
     for (const good of [true, false]) {
       await freshTables();
@@ -162,27 +134,6 @@ describe("GET /api/new", () => {
     await add(3);
     await quiet(() => daily(env, NOW + 1, apple(500, 500).get));
     expect(await given(NOW + 3_600_001)).toEqual([1, 2, 3]);
-  });
-
-  it("Apple is asked at 21 UTC only, for the Top 100, and never for the chart of a language, which it does not give to our server", async () => {
-    const { get, calls } = apple(list(ids(60)), { results: ids(60).map((id) => track(id)) });
-    const midnight = Math.floor(NOW / DAY) * DAY;
-    for (let hour = 0; hour < 24; hour++) {
-      await quiet(() => hourly(env, midnight + hour * 3_600_000 + 23 * 60_000, get));
-      expect(calls.length, `after hour ${hour}`).toBe(hour < 21 ? 0 : 2);
-    }
-    expect(calls[0]).toContain("rss.marketingtools.apple.com");
-  });
-
-  it("has no songs for a language: the page reads that chart from Apple. The app and pages that are still open ask, and get none", async () => {
-    await env.DB.prepare("INSERT INTO new_songs VALUES (1, 't', 'c', '', 0, '', 0, 1, 1, ?)").bind(NOW).run();
-    const read = vi.spyOn(env.DB, "prepare");
-    for (const query of ["chart=kn", "chart=kn&song=1", "chart=", "chart=xx"]) {
-      const reply = await call(`/api/new?${query}`);
-      expect([reply.status, reply.headers.get("cache-control"), await reply.json()], query).toEqual([200, "public, max-age=3600", { songs: [] }]);
-    }
-    expect(read).not.toHaveBeenCalled();
-    read.mockRestore();
   });
 
   it("takes no other method", async () => {

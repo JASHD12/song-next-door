@@ -6,7 +6,7 @@ import { KeyboardAvoidingView, ScrollView, type TextInstance, View } from "react
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { WORDS } from "../texts.ts";
 import { IconButton } from "./button.tsx";
-import { PAD, useTheme } from "./theme.ts";
+import { headOf, PAD, useTheme } from "./theme.ts";
 import { Heading } from "./words.tsx";
 
 export interface ScreenProps {
@@ -14,8 +14,8 @@ export interface ScreenProps {
   title: string;
   /** Shows a button that leads back */
   back?: boolean | undefined;
-  /** yellow: the head of Home and of a list. wall: in the colour of a song */
-  head?: "yellow" | "plain" | "wall" | undefined;
+  /** wall: in the colour of a song or a list. With a title on it the colour fades into the page. Without one, a board or a stage goes on below it */
+  head?: "plain" | "wall" | undefined;
   /** The wall of head="wall", 0 to 5 */
   wall?: number | undefined;
   /** false: the page brings its own list that scrolls. Otherwise the frame scrolls */
@@ -44,11 +44,12 @@ export function Screen({ title, back = false, head = "plain", wall = 0, scroll =
   const edges = useEdges();
   const inSight = useInSight();
   const top = title !== "" || back || !!right;
-  const [ground, words] = head === "yellow" ? [theme.yellow, theme.onYellow] : head === "wall" ? [theme.wall(wall), theme.onWall] : [theme.page, theme.text];
+  const words = theme.text; // on a wall too: onWall is the same colour
+  const ground = head === "plain" ? { backgroundColor: theme.page } : title === "" ? { backgroundColor: theme.wall(wall) } : headOf(theme, wall);
   return (
     <View style={{ flex: 1, backgroundColor: theme.page }}>
-      {inSight && <StatusBar style={head === "yellow" || !theme.dark ? "dark" : "light"} />}
-      <View style={{ paddingTop: edges.top, backgroundColor: ground }}>
+      {inSight && <StatusBar style={!theme.dark ? "dark" : "light"} />}
+      <View style={[{ paddingTop: edges.top }, ground]}>
         {top && <View style={{ flexDirection: "row", alignItems: "flex-start", paddingLeft: back ? 4 : PAD, paddingRight: right ? 4 : PAD }}>
           {back && <IconButton icon="back" label={WORDS.back} colour={words} onPress={goBack} style={{ marginTop: 4 }} />}
           <View style={{ flex: 1, minHeight: 56, justifyContent: "center", paddingVertical: 9, paddingLeft: back ? 4 : 0 }}>

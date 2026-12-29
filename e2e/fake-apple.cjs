@@ -25,20 +25,6 @@ const track = (id) => ({
   country: "IND", currency: "INR", primaryGenreName: "Bollywood", isStreamable: true,
 });
 
-/** What the pretend Apple has on its charts of languages, by its number of the genre: songs in the form of GET /api/new. A test puts them in. Without songs the chart is empty */
-const charts = new Map();
-/** The address of such a chart, for a test that wants to answer itself */
-const CHART = /^https:\/\/itunes\.apple\.com\/in\/rss\/topsongs\/limit=\d+\/genre=(\d+)\/json$/;
-/** One song of a chart, with the fields of a real answer (29 December 2026). It does not say if a song is explicit */
-const entry = ({ id, title, credit, album, year, genre }) => ({
-  "im:name": { label: title }, "im:image": [{ label: `https://is1-ssl.mzstatic.com/image/thumb/Music/test/${id}/55x55bb.png`, attributes: { height: "55" } }],
-  "im:collection": { "im:name": { label: album }, "im:contentType": { attributes: { term: "Music", label: "Music" } } },
-  "im:price": { label: "₹ 15", attributes: { amount: "15.00", currency: "INR" } }, title: { label: `${title} - ${credit}` },
-  id: { label: `https://music.apple.com/in/album/test-song/2?i=${id}&uo=2`, attributes: { "im:id": String(id) } },
-  "im:artist": { label: credit }, category: { attributes: { "im:id": "1", term: genre, label: genre } }, "im:releaseDate": { label: `${year}-07-17T04:00:00-07:00`, attributes: { label: `17 July ${year}` } },
-});
-const feed = (songs) => ({ feed: { author: {}, ...(songs.length && { entry: songs.map(entry) }), title: { label: "iTunes Store: Top Songs" } } });
-
 /**
  * Answers every request to Apple from here. mode: "ok", "down" (no answer at all) or "busy" (Apple's 403 for too many calls).
  * Returns the list of calls, so that a test can count them. Any other outside address fails the test.
@@ -53,16 +39,9 @@ async function fakeApple(context, base, mode = "ok") {
     if (mode === "busy") return route.fulfill({ status: 403, body: "" });
     const headers = { "access-control-allow-origin": "*" };
     if (url.pathname === "/lookup") {
-      // A song of a chart is the same one when it is asked for by its number, also after it has left the chart
-      const known = [...charts.values()].flat();
-      const results = (url.searchParams.get("id") ?? "").split(",").filter(Boolean).map((id) => {
-        const song = known.find((one) => one.id === Number(id));
-        return { ...track(Number(id)), ...(song && { trackName: song.title, artistName: song.credit, collectionName: song.album, primaryGenreName: song.genre, trackExplicitness: song.explicit ? "explicit" : "notExplicit" }) };
-      });
+      const results = (url.searchParams.get("id") ?? "").split(",").filter(Boolean).map((id) => track(Number(id)));
       return route.fulfill({ status: 200, headers, contentType: "text/javascript; charset=utf-8", body: JSON.stringify({ resultCount: results.length, results }) });
     }
-    const [, genre] = CHART.exec(url.href) ?? [];
-    if (genre) return route.fulfill({ status: 200, headers, contentType: "text/javascript; charset=UTF-8", body: JSON.stringify(feed(charts.get(Number(genre)) ?? [])) });
     if (url.hostname.endsWith(".mzstatic.com")) return route.fulfill({ status: 200, headers, contentType: "image/svg+xml", body: COVER });
     return route.fulfill({ status: 200, headers, contentType: "audio/wav", body: silence() });
   };
@@ -71,4 +50,4 @@ async function fakeApple(context, base, mode = "ok") {
   return calls;
 }
 
-module.exports = { charts, CHART, fakeApple, feed };
+module.exports = { fakeApple };

@@ -11,9 +11,6 @@ import { Chevron } from "./shelf.tsx";
 
 interface Props { page: Page; song: Shown }
 
-/** Apple's word "explicit". The chart of a language does not have it, so for such a song it comes with the cover */
-export const isExplicit = ({ apple }: Page, { id, facts }: Shown): boolean => facts.explicit || apple?.track(id)?.explicit === true;
-
 const trackOf = ({ apple, listening }: Page, { id }: Shown) => (listening?.open ? undefined : apple?.track(id));
 
 /** Sharper than the picture that Apple names. If Apple ever drops this size, that one is still there. */

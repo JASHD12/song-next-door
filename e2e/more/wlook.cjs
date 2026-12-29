@@ -1,7 +1,6 @@
 // Browser tests 61 to 63 and those with a letter behind them: the covers of the start page, its shelves, the menu, and the switch for light colours.
 // kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
-const { CHART, feed } = require("../fake-apple.cjs");
 
 module.exports = async (kit) => {
   const { test, fine, asBuilt, inSight, sleep, FULL, BOTH, TUM_HI_HO, APPLE, KESARIYA, file, ready, shows, says, title, places, unmoved, lookups, clips, hear, stop, dealt, board, dock, full, openSong, agree, plays, search } = kit;
@@ -103,31 +102,6 @@ module.exports = async (kit) => {
     assert.deepEqual([await page.locator(APPLE).count(), lookups(calls).length], [0, asked]);
     await tap(dock(page).getByRole("button", { name: "Close" }));
     await covered(page);
-  }, { sites: [FULL] });
-
-  await test("61f", "the chart of a language waits too while a full song plays, and so does a link to a song that only Apple knows: it opens when the player is closed", async ({ page, calls, tap, base }) => {
-    const id = 1_999_999_997;
-    const charts = () => calls.flatMap(({ url }) => CHART.exec(url)?.[1] ?? []);
-    const chart = feed([{ id, title: "Hosa Haadu Namma", credit: "Somebody", album: "", year: 2026, genre: "Kannada" }]);
-    await page.route(CHART, (route) => { calls.push({ url: route.request().url(), known: true }); return route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: route.request().url().includes("100036") ? chart : feed([{ id: id - 1, title: "Another One", credit: "Somebody", album: "", year: 2026, genre: "Bollywood" }]) }); });
-    await openSong({ page, base });
-    await page.waitForLoadState("networkidle");
-    await tap(full(board(page)));
-    await agree(page, tap);
-    const [asked, before] = [lookups(calls).length, charts()];
-    assert.deepEqual(before, ["1263"], "the chart of the song on screen came before the player");
-    const goTo = (address) => page.evaluate((address) => { history.pushState(null, "", address); dispatchEvent(new PopStateEvent("popstate")); }, address);
-    const tamil = file.songs.find((song) => song[5] === "ta");
-    await goTo(`/?song=${tamil[0]}`);
-    await shows(page, tamil[1]);
-    await dealt(page);
-    await sleep(500);
-    await goTo(`/?song=${id}&chart=kn`);
-    await says(page, "We can only look for this song when the player is closed.");
-    assert.deepEqual([lookups(calls).length, charts()], [asked, before], "Apple was asked while the dock was open");
-    await tap(dock(page).getByRole("button", { name: "Close" }));
-    await page.waitForFunction((id) => document.querySelector("h1#title")?.textContent && location.search.includes(id) && document.querySelectorAll(".card").length === 5, String(id));
-    assert.deepEqual(charts(), [...before, "100036"]);
   }, { sites: [FULL] });
 
   await test("61e", "“Why use this” shows a real song, the first of its next songs, and the reason that stands on its card", async ({ page, tap, base }) => {

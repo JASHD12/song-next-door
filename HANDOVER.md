@@ -169,7 +169,6 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/src/your-songs.tsx`, `saved-songs.tsx`, `past.ts`, `own-list.tsx`, `add-to-list.tsx`, `liked-song.tsx`, `pieces.tsx`, `going-on.ts`, `.tsx` | Your songs, liked songs and the history, an own list, its two buttons, the drawn parts of these pages, "Where you stopped" | Built |
 | `site/src/list-link.ts`, `share-list.tsx`, `shared-list.tsx` | The link of a shared list (the app uses this file too), and its page | Built |
 | `site/src/bring.ts`, `.tsx`, `take-along.tsx` | Bring songs from another app; copy a list as text or table | Built |
-| `site/src/photo.ts`, `site/src/reader/`, `site/public/reader/` | Songs from a screenshot. `photo.ts`: pixels and words to songs, without a browser. `reader/pictures.ts` loads the reader and is itself loaded only after a picture was chosen; `reading.ts` is the worker, and its name stands in `_headers`; `engine.js` and the packed files are unchanged copies, pinned by check sum in `photo.spec.ts` | Built. **Never edit `engine.js` or the packed files** |
 | `site/src/mixes.ts`, `mix.tsx`, `suggest.ts`, `.tsx`, `related.ts`, `.tsx`, `taste.ts`, `.tsx`, `numbers.ts`, `.tsx`, `picture.ts` | Mixes, songs that fit a list, singers next door, "Start with singers you like", your songs in numbers and their picture. Its colours must be those of `style.css` | Built |
 | `site/public/youtube-icon.svg` | YouTube's own icon file for small use | Never change or redraw it |
 | `site/about.html`, `privacy.html`, `app-privacy.html`, `terms.html`, `404.html`, `tools/pages.ts` | The plain pages. The build puts in head, foot, contact and address, and the parts about clips and full songs only when these are switched on | Built |
@@ -181,15 +180,13 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `site/public/apple-music-badge.svg` | Apple's own badge file | Never change or redraw it |
 | `site/public/fonts/` | Anek Latin at one weight, from narrow to wide letters, for titles. `sign.ts` knows the width of each letter, so a new font file needs new numbers there | Final |
 | `worker/src/body.ts`, `env.ts` | Safe reading of a request body; the names of the server's tools | Final |
-| `worker/src/index.ts`, `tap.ts`, `event.ts`, `wrong.ts`, `videos.ts`, `chart.ts`, `status.ts`, `reply.ts` | The server: its addresses, the checks of every tap, votes, wrong videos, songs of the Top 100 and the job that reads it | Built |
+| `worker/src/index.ts`, `tap.ts`, `event.ts`, `wrong.ts`, `videos.ts`, `chart.ts`, `status.ts`, `reply.ts` | The server: its addresses, the checks of every tap, votes, wrong videos, chart songs and the jobs that read the charts, if these jobs work | Built |
 | `tools/watchman.ts`, `watch.ts`, `.github/workflows/watchman.yml` | The watchman (8.6): its rules, its round, when it starts | Built. Not yet tried on GitHub |
 | `tools/compare.ts`, `engines.ts`, `reported.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
 | `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add a new file |
 | `worker/migrations/0002_wrong_videos.sql`, `0003_language_charts.sql`, `0004_watchman.sql` | The tables of 8.5, of the charts by language (8.3), and of 8.6 | The same. The owner's guide holds all of them as text to paste, so a new table belongs there too |
 | `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
-| `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Never tried at Cloudflare |
-| `worker/src/mcp/`, `tools/ask/mcp-files.ts`, `worker/migrations/0006_programs.sql` | The doors for other programs, `/mcp` and `/a2a`: `docs/AI.md`, section 10 | Built, switched off |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is the owner's |
 | `HANDOVER-APP.md` | Everything about the phone app | Keep it correct |
 | `app/` | The phone app. `app/README.md` says how to run it, `app/RELEASES.md` and `app/store/` hold the way into the stores | Built, without songs by artists |
@@ -287,7 +284,7 @@ five(lib.shop, visit, skipped, shown, Math.random()); // the five cards
 ### 7.1 Loading
 1. Every page is complete before any script runs: the start page, and for each song its page with the song and card 1. What a page was drawn from stands in it as JSON (`id="ready"`), and the script goes on from there. Until the songs are loaded, links work as plain links, and whoever types reads "Loading songs…". Clip, "Full song", Like and Skip on card 1 already work; a vote is sent at once and counts for the visit when the songs are there.
 2. Load `version.json`, then `songs.json`, then open the library as in section 6. Then run the search for whatever was typed meanwhile.
-3. Ask `/api/new` in the background. If it answers, call `addChart`. If not, carry on without a word. A search that is open then gets the new songs below those already listed. When a song is on screen and its five cards are there, ask Apple for the chart of its language too (8.3), once for each language. The cards on the page stay; the next five can have a song from it. The list of videos comes in the same way, only on a site with full songs (7.9).
+3. Ask `/api/new` in the background. If it answers, call `addChart`. If not, carry on without a word. A search that is open then gets the new songs below those already listed. When a song is on screen and its five cards are there, ask for the chart of its language too (`/api/new?chart=kn`), once for each language. The cards on the page stay; the next five can have a song from it. The list of videos comes in the same way, only on a site with full songs (7.9).
 4. If the songs cannot be loaded: "Could not load the songs. Check your connection." and a "Try again" button.
 5. The visitor's own pages (`/?my=…`) and shared lists have a script of their own. If it does not come: "Could not load this page. Check your connection." and "Try again".
 6. The dock, "Up next", the panels and "Singers next door" come in one later file (`late.tsx`), asked for as soon as the page is awake. Whoever needs it earlier reads "One moment…", or "Could not load this. Check your connection." with "Try again". A smaller one (`extra.ts`) comes with a song on screen, an open search box or a radio. If it is missing, a tap on a reason says so and the next tap asks again; the search finds names all the same.
@@ -342,7 +339,7 @@ The page keeps four things in memory: the song on screen, `visit`, `skipped` and
 - Nothing on the page moves by itself. Only a tap on "Five more", which stands below the cards, takes the page up to the first new card.
 - **Taps on the song on screen itself** (Like, clip, badge, other apps, share) are never sent to the server.
 - **Addresses:** a song is at `/song/<its title>-<Apple song number>`, for example `/song/tum-hi-ho-1073359419`. Only the number counts: an old title in the address leads to the right page (`lost.ts` on the "not found" page). Links of the first kind, `/?song=<number>`, keep working and turn into the new address. Chart songs have no page of their own and keep that kind. Lists are at `/?language=Tamil`, `/?best=hi-1990`, `/?chart=india`, `/?find=<text>`, `/?singer=<name>` and `/?film=<name>&of=<number of one of its songs>`, because 275 film names belong to more than one film. Own pages are at `/?my=` with `songs`, `likes`, `history` (also under its old name `lately`), `numbers`, `taste`, `bring`, `mixes`, `mix-<n>` or `list-<n>`, a shared list at `/list#…`. `address.ts` has them all. Picking a song or a list adds a step to the browser's history.
-- **A song from the chart of a language** has the link `/?song=<number>&chart=kn`. Then ask Apple for the chart and, at the same time, for that song by its number (`Apple.song`), because it may have left the chart. While the dock is open neither is asked: the page says "We can only look for this song when the player is closed." and looks when it closes. Kept songs remember this language, so that they stay a link before the chart is loaded. Never load a chart because of what the visitor keeps: rule 6. A shared list is different: its link names the languages, and only if a song in it is missing here does the page ask Apple for those charts, by language and never by song (`shared-list.tsx`).
+- **A song from the chart of a language** has the link `/?song=<number>&chart=kn`. Then wait for that chart instead of `/api/new`. Kept songs remember this language, so that they stay a link before the chart is loaded. Never load a chart because of what the visitor keeps: rule 6. A shared list is different: its link names the languages, and only if a song in it is missing here does the page ask for those charts, by language and never by song (`shared-list.tsx`).
 - **Whatever stands behind the `?`** has the file of the start page. `site/public/asked.js`, which only that file loads, keeps all but the name of the site out of sight until our script has drawn the right page. If the script cannot come, the start page shows. A new word in `asked()` belongs there too; a unit test compares some, not new ones.
 - **A number that `songs.json` does not have** may be a chart song: wait for `/api/new`, three seconds at most. If it is still unknown, show the start view with "We don't have this song any more." The address stays, so that a reload can still find a chart song later.
 - **"Share"** uses the phone's own share window (`navigator.share`). Without one, it copies the link and says "Link copied".
@@ -375,7 +372,6 @@ The singer whom a reason names stands beside the main singer, in lists too (`hea
 - One call per set of cards, straight from the browser. (Whoever lands on the page of a song makes two: one for the song and card 1 at once, one for the other four.) The address: `https://itunes.apple.com/lookup?id=<numbers, separated by commas>&country=IN`. Ask only for songs you have not asked about yet: the song on screen and the five cards, six at most.
 - Apple allows about 20 calls a minute. Make at most 15 in any 60 seconds. Only requests to `/lookup` count; covers and clips come from other machines of Apple's. If the 15 are used up, wait; if the visitor moves on meanwhile, drop the call. After an error or a 403, make no call for 60 seconds, also not for cards that come meanwhile. Do not ask again by yourself: the first set of cards after that does. A reload or a second tab counts from zero, because counting across them would mean storing something.
 - Send the call with `cache: "no-store"`.
-- **The charts by language** (8.3) come from the same host and have a count of their own beside the 15: three in any minute, so together at most 18. None while Apple refuses covers, and after a chart that did not come none for five minutes. A chart never makes a cover wait. One song asked for by its number (7.3) is one of the 15 and brings its cover with it.
 - Use from each result: `trackId`, `trackViewUrl` (the badge's link), `artworkUrl100` (the cover; the page asks for the same picture at 264 pixels by changing the end of the address, which Apple does not document, and falls back to the address that Apple gave), `previewUrl` (the clip). Keep them in memory only.
 - Accept only `https` addresses on `music.apple.com` or `itunes.apple.com` for the badge, `*.mzstatic.com` for covers and `*.itunes.apple.com` for clips. Treat anything else as missing. Without a good badge link, cover and clip are dropped too: they may not stand without the badge.
 - Keep the room for cover, clip button and badge free from the start, so that nothing jumps when Apple answers.
@@ -442,7 +438,7 @@ Plain pages, `/about`, `/privacy`, `/app-privacy` and `/terms`, with the same he
 - When you like, skip, play a clip or open a song from a card, we store: that tap, the two song numbers, the card's place, why the song was there, the version of the song list, the time, and a random number made for this page view. We cannot tell who you are. We delete it after 180 days, and what you told us about a video after 30.
 - With full songs only: this site uses YouTube API Services. What YouTube sees and may store, that it may show adverts, what it tells the page, and a link to Google's Privacy Policy. (YouTube asks for all of this.)
 - What stays on the visitor's own device, only after a yes, and how to delete it: likes, lists, history, the ten of the day, the usual music app and the rest of section 5. That a tab remembers the songs it last showed. What the link of a shared list, of "Copy my songs" and of the two mixes holds. On every site.
-- Your browser asks Apple for covers and clips and, with our server, for the chart of the language of the song on screen or of a link. So Apple sees your internet address, and which songs and languages these are.
+- Your browser asks Apple for covers and clips, so Apple sees your internet address, as with any website.
 - Cloudflare runs the site. It uses your internet address to deliver the page and to stop abuse. We do not store it.
 - When you open a song in another app, that app's own rules apply.
 - How to reach us: `CONTACT`.
@@ -506,7 +502,6 @@ All of it is worked out on the device, and nothing is sent.
 - **Mixes for you** (`mixes.ts`), from five likes on: up to five, each for a group of at least three likes with a language and a singer or the years in common, and "Something new" by singers not liked yet. 30 songs, at most six of them own ones. They stay the same all day, which begins at 4 in the morning. A mix can be kept as a list.
 - **Your songs in numbers** (`numbers.ts`), from ten songs on. It only counts. What we do not know is not counted, and the page says how much that is. Ties stand together. "Share as a picture" paints it on the device.
 - **Bring your songs** (`bring.ts`): text or a file with a song on each line, up to 1,000 songs. A line with several songs is split only if our songs explain the pieces, and never at "|", which names of videos use. A title alone is sure only if just one song of ours has it. Three groups: found, "Which one do you mean?", not in our library. What we measured is in `docs/NOTES.md`.
-- **From a screenshot** (`photo.ts`, `reader/`): up to five pictures, chosen or pasted, are read by Tesseract in a worker on the device, 2.7 MB packed, and 0.9 MB more only if lines look like Hindi. The words become titles with singers by where they stand (a singer below its title, or cells side by side), and `bring.ts` finds the songs. The worker has a policy of its own that lets it load and send nothing; the page itself may not start the engine. The gate and what came out are in `docs/NOTES.md`.
 - **Start with singers you like** (`taste.ts`): languages, up to five singers, and a mix of 30 songs. The answers are only in memory, unless "Ten for today" uses them (7.14), and "Delete everything" forgets them.
 
 ### 7.14 Finder, ten for today, mix, way, and taking songs along
@@ -522,7 +517,7 @@ All of it is worked out on the device, and nothing is sent.
 
 ## 8. The server
 
-One Cloudflare Worker (`worker/src/`). Everything outside `/api/` is a plain file and never reaches your code, but for one: `/data/videos.json` goes through `videos.ts`, which answers 410 `{"error":"old"}` when the list is 30 days old. That is one call of the free 100,000 a day for each visitor and hour. `/mcp`, `/a2a` and `/.well-known/agent-card.json` go through it too, for other programs. They are switched off and then answer like any unknown address (`docs/AI.md`, section 10).
+One Cloudflare Worker (`worker/src/`). Everything outside `/api/` is a plain file and never reaches your code, but for one: `/data/videos.json` goes through `videos.ts`, which answers 410 `{"error":"old"}` when the list is 30 days old. That is one call of the free 100,000 a day for each visitor and hour.
 
 ### 8.1 `POST /api/event`
 
@@ -557,29 +552,30 @@ One vote writes three rows. Cloudflare's free plan allows 100,000 a day, so abou
 
 Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in the past 60 days, newest `last_seen` first, then by `place`, 200 at most. Header `cache-control: public, max-age=3600`. The server keeps an answer that has songs in its own memory for an hour, because Cloudflare's cache does nothing on `workers.dev`. So a new chart can show up to two hours late. If the database fails: 503. The browser drops the songs it already has (`addChart` does that).
 
-**`GET /api/new?chart=kn`** always answers `{"songs": []}`, without the database. Only the phone app and pages opened before 29 December 2026 ask it. The table `chart_songs` is empty and no longer used.
+**`GET /api/new?chart=kn`:** the songs of Apple's chart of one language, in the same form: seen in the past 60 days, today's chart first, 60 at most. With `&song=<Apple number>` that song comes first, if this chart ever had it in those 60 days: a shared link must open after the song has left the chart. A language without a chart: 400 `{"error":"chart"}`. The languages are in `site/src/charts.ts`; a test compares them with the server's. The server keeps each chart in its memory for an hour too. It stores and logs nothing about the question.
 
 ### 8.3 The jobs (`scheduled`)
 
-One job runs at minute 23 of every hour (`hourly` in `chart.ts`). It counts the votes (8.6), and at 21 UTC it reads the Top 100, cleans, and notes how the chart went (8.6).
+One job runs at minute 23 of every hour (`hourly` in `chart.ts`). It counts the votes (8.6). Then the hours 0 to 13 UTC read the chart of one language each, hour 21 the Top 100 with the cleaning, and the others nothing more. Each chart notes how it went (8.6).
 
 At 21:23 UTC, the Top 100 and the cleaning:
 
 1. Read the chart: `https://rss.marketingtools.apple.com/api/v2/in/music/most-played/100/songs.json`. The numbers are in `feed.results[].id`, as text, best first.
-2. Read the details of all of them in one call. If that is refused or broken, the chart's own words are enough: `name`, `artistName`, `releaseDate`, the first of `genres` that is not "Music", and `contentAdvisoryRating`, which Apple spells "Explict". Only the album is missing then, and the log says so. The call: `https://itunes.apple.com/lookup?id=<numbers>&country=IN`. Keep results with `kind` = `song`. Both calls send `User-Agent: song-next-door/1.0`: without one the chart answers 400, and Cloudflare sends none by itself.
-3. If the chart fails, takes longer than 15 seconds, or has fewer than 50 usable songs: keep yesterday's list and write one line to the log with the reason.
-4. Otherwise save each song: `trackId`, `trackName`, `artistName` → credit, `collectionName` → album (empty if missing), year of `releaseDate`, `primaryGenreName` → genre, `trackExplicitness` = `explicit`, place on the chart, last seen now. A song that is already there gets the new place and `last_seen`; `first_seen` stays, and an album that was missing is added. Cut every text at 300 characters.
-5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago, events older than 180 days, and reports of wrong videos older than 30 days.
+2. Read the details of all of them in one call: `https://itunes.apple.com/lookup?id=<numbers>&country=IN`. Keep results with `kind` = `song`. Both calls send `User-Agent: song-next-door/1.0`: without one the chart answers 400, and Cloudflare sends none by itself.
+3. If either call fails, takes longer than 15 seconds, or gives fewer than 50 usable songs: keep yesterday's list and write one line to the log with the reason.
+4. Otherwise save each song: `trackId`, `trackName`, `artistName` → credit, `collectionName` → album (empty if missing), year of `releaseDate`, `primaryGenreName` → genre, `trackExplicitness` = `explicit`, place on the chart, last seen now. A song that is already there gets the new place and `last_seen`; `first_seen` stays. Cut every text at 300 characters.
+5. In every case, also when step 1 or 2 failed: delete songs last seen more than 60 days ago, of all charts, events older than 180 days, and reports of wrong videos older than 30 days.
 
-Try it locally: start `npx wrangler dev --local --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+*+*+*+*"`. With `&time=<milliseconds since 1970, between 21 and 22 UTC>` behind it, that makes two real calls to Apple. (`/__scheduled` does not work here, because almost everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead. `GET /api/health` says if the server reaches its database.
+Try it locally: start `npx wrangler dev --test-scheduled --host song-next-door.workers.dev`, then `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=23+*+*+*+*"`. That makes up to two real calls to Apple. The hour of now decides which chart is read, so add `&time=` as described below. (`/__scheduled` does not work here, because almost everything outside `/api/` is a plain file. Without `--host`, the local tool says it is `example.com`, which Apple's chart refuses.) Tests must use made-up answers instead. `GET /api/health` says if the server reaches its database.
 
-**The charts by language are read by the visitor's browser,** not by our server: `itunes.apple.com` answers 403 to Cloudflare's machines (seen in `/api/status` on 29 December 2026), and we do not look for a way around that. To browsers Apple gives them openly (`access-control-allow-origin: *`), about 14 KB packed.
-1. `Apple.chart` (`site/src/apple.ts`) reads `https://itunes.apple.com/in/rss/topsongs/limit=60/genre=<number>/json`, with a song in that language on screen, or when a link or a shared list names the language. The numbers of the genres are in `charts.ts`. A site without clips, and the test copy, ask for none.
-2. The feed has title, singers, album, day, number and genre, the same as `/lookup` for all 180 songs of three charts that we compared, so no second call is needed. It does **not** say which songs are explicit. That word comes with the cover, so a chart song has it on the song on screen and on cards, not in search and lists.
-3. The songs get the form of `ChartSong` and go through `addChart` as before. They stay in memory until the page is closed: Apple's answers are never saved (rule 1), so each new page load asks once.
-4. A song that has left the newest 60 is gone from search and cards. A link to it still opens, by its number (7.3).
+**The charts by language,** hours 0 to 13 UTC: the hour is the place of the language in `GENRES` (`chart.ts`), so hour 4 is Kannada. Each language is new once a day.
+1. Read `https://itunes.apple.com/in/rss/topsongs/limit=60/genre=<number>/json`. The numbers of the songs are in `feed.entry[].id.attributes["im:id"]`.
+2. Read the details as above and save them the same way, in the table `chart_songs`, which also has the language. The list itself does not say which songs are explicit.
+3. Fewer than 20 usable songs, or a failed call: keep yesterday's songs and write one line to the log.
 
-These charts rank sales in Apple's store, not plays: use them to find songs, not to judge how popular they are, and never to train anything.
+Try one locally with `&time=<milliseconds since 1970, in the hour of that language>` after the address above, and the Top 100 with a time between 21 and 22 UTC. These charts rank sales in Apple's store, not plays: use them to find songs, not to judge how popular they are, and never to train anything.
+
+**Apple probably refuses Cloudflare's machines.** Of the first four charts that were due online, on 25 December 2026, none came, while the same code gets them from elsewhere (`docs/NOTES.md`). Not proved: only `/api/status` or the owner's log can tell. Cloudflare shows a run as a success also when Apple refused, because the job catches the fault and keeps yesterday's songs. The site works without chart songs. Tell the owner; do not look for a way around it.
 
 ### 8.4 The report
 
@@ -612,19 +608,19 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 
 ```json
 {"since": 1798172580000, "counted": 1798172580000,
- "charts": {"top": {"good": 0, "tried": 1798172580000, "error": "chart_403"}},
+ "charts": {"top": null, "hi": {"good": 0, "tried": 1798172580000, "error": "chart_403"}},
  "limits": {"database": {"today": 3, "yesterday": 2}, "assistant": null},
  "votes": {"from": 1798167600000, "step": 10, "hours": [0, 40]}}
 ```
 
-- `since`: the first job ever. `counted`: the last count of the votes. `top` is the Top 100, the only chart that our server reads: `null` until its first try, and `good` is 0 if it never came.
+- `since`: the first job ever. `counted`: the last count of the votes. A chart is `null` until its first try (`top` is the Top 100), and `good` is 0 if it never came.
 - `error`: `chart_…` is Apple's list, `details_…` the details of the songs, then the HTTP status, `timeout`, `failed`, `form` or `short`. `save`: our database. Empty: all went well. Apple's own words are never shown.
 - `limits`: percent of the 100,000 rows that the free plan lets the database write in a day: three for each vote or report, and what the jobs wrote. `assistant` is an empty place.
 - `votes`: for each hour of the past 14 days, rounded down to tens, so that no single visitor can be seen.
 - The numbers come from the small tables `jobs` and `hours` (`0004_watchman.sql`), so a call reads about 350 rows however many votes there are. Without these tables: 503 `{"error":"tables"}`, and everything else works. The automatic build at Cloudflare does not make them: the owner pastes the lines of `docs/OWNER.md`, section 4.
 
 **The watchman** looks at the site every three hours (`watchman.yml`, only on `main`, may only write issues) and keeps one issue with the label `watchman`. `node tools/watch.ts` makes the same round and only prints.
-- **It reports:** the site, the list of songs or the status does not answer in three tries within about three minutes; the tables are missing; no count for 4 hours; the Top 100 older than 26 hours; a limit over 80 percent today or yesterday; a wave of votes, or silence.
+- **It reports:** the site, the list of songs or the status does not answer in three tries within about three minutes; the tables are missing; no count for 4 hours; a chart older than 26 hours; a limit over 80 percent today or yesterday; a wave of votes, or silence.
 - **Wave:** at least 300 votes in an hour, and more than is usual at that time of day (the median of the hour and its neighbours over 14 days, raised up to three times after a busy day) plus 6 times the spread. **Silence:** under 10 percent of the usual in 6 hours, if 300 were usual. Neither in the first week.
 - At most one alarm in 24 hours, and the issue is closed when all is well. Closed by hand it stays closed until all was well once or another rule breaks.
 - GitHub switches timed jobs off when a public repo had no commit for 60 days.
@@ -641,8 +637,7 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 |---|---|
 | The first real run of `npm run videos` (step 11): compare 200 drawn matches by title and credits, at least 196 right, otherwise stricter rules and a new draw. Then write the share of songs with a video, language by language, into `docs/WHOLE-SONGS.md` | The owner's Google key |
 | The watchman's tables: the lines are in `docs/OWNER.md`, section 4. Until then `/api/status` answers `tables` | The owner, 2 minutes |
-| See chart songs of a language online, in a real visitor's browser (8.3), and read in `/api/status` if the Top 100 came. If its details are refused (the log says "saved without the details"), take that call out: the chart's own words are enough | A deploy, and the first 21:23 UTC after it |
-| How a link looks in WhatsApp | The owner |
+| Why no chart songs come (8.3): the log at Cloudflare, or `/api/status` once it is online. Then see how a link looks in WhatsApp | The owner |
 | The choice of songs, singers and films on the start page, mixes and ways, the words for moods in `kind.ts` | People who know the music, and Hindi (`docs/OWNER.md`, section 10) |
 | A tap on a reason outside the cards explains nothing: in mixes, "Ten for today", own and shared lists and "Up next" it opens or plays the song, because the whole line is one link (7.4). It needs a button beside the link, as on a card, and words for the reasons that only lists have ("You liked this", "In both") | Nobody |
 | The report at 900 votes (8.4) | Visitors |
@@ -765,13 +760,11 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 80 to 84 | "Mix songs" and "From song to song" |
 | 85 to 89 | The song finder and "Ten for today" |
 | 90 to 94 | "Copy my songs to another device" |
-| 96 | Switched off, the doors for other programs leave no trace |
 | 110 to 112 | Back, Forward and a reload find the same five (110), a tap on a reason explains it (111), what a skip did (112) |
 | 113 to 116 | Tab leads out of the question about keeping (113), the help for the keys (114), long names (115), "Light" always in sight (116) |
-| 129 to 129d | Songs from a screenshot: read on the device, no request carries anything, and the worker cannot send (129), Hindi, several and pasted pictures (129b), faults and Stop (129c), 320 pixels with large letters and the keyboard, with full songs (129d) |
 | 120 to 128 | What two agents stumbled over who tried the site like first-time visitors: ten for today with few likes (120) or chosen singers (121), several songs in one line (122), a search for a kind of song (123), one history (124), songs into a list from the results (125), the small question (126), a newcomer with a shared list (127), a mix over two languages (128) |
 
-With a letter: 2b lists of languages and Back, 2c lists of films and singers, 2d "Your songs" in the head of every page, 3b a song page before the songs are loaded, 3c the same when loading fails, 3d what the build drew equals what the script begins with, 4b "Share", 4c no start page for a moment at an address that asks for something else, 11b nothing moves when Apple answers, 11c covers when Apple drops the sharper ones, 16b an address without https, 17b our own server down, 17c a search before the chart songs have come, 17d the chart of the language on screen, 17e a kept song from such a chart, 17f such a chart that does not come, 61f no chart while the dock is open, 18b About, Privacy and Terms.
+With a letter: 2b lists of languages and Back, 2c lists of films and singers, 2d "Your songs" in the head of every page, 3b a song page before the songs are loaded, 3c the same when loading fails, 3d what the build drew equals what the script begins with, 4b "Share", 4c no start page for a moment at an address that asks for something else, 11b nothing moves when Apple answers, 11c covers when Apple drops the sharper ones, 16b an address without https, 17b our own server down, 17c a search before the chart songs have come, 17d the chart of the language on screen, 17e a kept song from such a chart, 18b About, Privacy and Terms.
 
 Every test also fails on any call to an unknown address, any error in the console and any sideways scrolling. Keep it that way.
 
@@ -781,7 +774,7 @@ Every test also fails on any call to an unknown address, any error in the consol
 
 - Real phones, Safari, Firefox and real screen readers. How clips and the player's first tap work on an iPhone, and how each music app opens from a link.
 - If people like the picks. The test used past listening. The owner's taste test (`docs/OWNER.md`) and the live comparison (8.4) will tell.
-- Chart songs of a language in a visitor's browser on the live site (8.3), the Top 100 from Cloudflare, and the watchman's workflow on GitHub.
+- Why no chart songs come online (8.3), and the watchman's workflow on GitHub.
 - Apple's own view of this use, and YouTube's. We read the rules; nobody here is a lawyer.
 - Full songs on real phones and from India, and YouTube's adverts in the player. The real YouTube was only tried in a computer's browser, with the old look, and before queue, radio, sleep timer and the trick with the address (7.9).
 - How a link looks in WhatsApp. The pages say what WhatsApp's documents ask for, but nobody has sent one yet.

@@ -1193,7 +1193,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 }
 /* A kind of song was asked for, and not a name: the way to the song finder */
 .none.other { display: block; padding: .75rem var(--pad) var(--pad); border-block: 1px solid var(--line); }
-.other .instead { display: flex; flex-wrap: wrap; gap: var(--gap); margin-top: .6rem; }
+.other .instead { display: block; margin-top: .6rem; }
 .other .button.strong { border-color: transparent; background: var(--yellow); }
 /* Nothing found, and where to go instead */
 .none { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; align-items: center; padding: var(--pad); }

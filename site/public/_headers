@@ -15,9 +15,3 @@
 # This name has no ending that would say what it is, and iPhones want to know.
 /.well-known/apple-app-site-association
   Content-Type: application/json
-# The reader of text in pictures (site/src/reader/). Whatever runs in it may load nothing and send nothing: the page hands it its files and the picture.
-/assets/reading-*
-  ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'wasm-unsafe-eval'
-/reader/*
-  Cache-Control: public, max-age=31536000, immutable

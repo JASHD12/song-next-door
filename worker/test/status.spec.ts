@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { hourly, JOBS } from "../src/chart.ts";
+import { GENRES, hourly, JOBS } from "../src/chart.ts";
 import { status } from "../src/status.ts";
 import { broken, call, env, freshTables, rows } from "./tools.ts";
 
@@ -13,7 +13,7 @@ interface Status {
   limits: { database: { today: number; yesterday: number }; assistant: null }; votes: { from: number; step: number; hours: number[] };
 }
 const ids = Array.from({ length: 60 }, (_, i) => 1000 + i);
-const list = { feed: { results: ids.map((id) => ({ id: String(id) })) } };
+const list = { feed: { entry: ids.map((id) => ({ id: { attributes: { "im:id": String(id) } } })), results: ids.map((id) => ({ id: String(id) })) } };
 const facts = { results: ids.map((id) => ({ kind: "song", trackId: id, trackName: "Song", artistName: "A" })) };
 type Answer = unknown;
 const give = (answer: Answer) => {
@@ -34,41 +34,38 @@ describe("GET /api/status", () => {
     const reply = await call("/api/status");
     expect([reply.status, reply.headers.get("cache-control")]).toEqual([200, "public, max-age=300"]);
     expect(await reply.json()).toEqual({
-      since: null, counted: null, charts: { top: null },
+      since: null, counted: null, charts: Object.fromEntries(["top", ...GENRES.map(([chart]) => chart)].map((name) => [name, null])),
       limits: { database: { today: 0, yesterday: 0 }, assistant: null }, votes: { from: 0, step: 10, hours: [] },
     });
   });
 
   it("tells the last success of a chart, and keeps it when the next day fails", async () => {
-    await run(at(-3));
-    await run(at(21), 403);
-    const { charts, since, counted } = await seen(at(22));
-    expect(charts["top"]).toEqual({ good: at(-3), tried: at(21), error: "chart_403" });
-    expect([since, counted]).toEqual([at(-3), at(21)]);
-    await run(at(45));
-    expect((await seen(at(46))).charts["top"]).toEqual({ good: at(45), tried: at(45), error: "" });
-  });
-
-  it("does not name the charts of languages any more, also when the database still remembers that Apple refused them", async () => {
-    await env.DB.prepare("INSERT INTO jobs (name, first, tried, good, error, wrote) VALUES ('pa', ?1, ?1, 0, 'chart_403', 0)").bind(at(-12)).run();
-    await run(at(1));
-    expect(Object.keys((await seen(at(2))).charts)).toEqual(["top"]);
+    await run(at(-20));
+    await run(at(4), 403);
+    const { charts, since, counted } = await seen(at(5));
+    expect(charts["kn"]).toEqual({ good: at(-20), tried: at(4), error: "chart_403" });
+    expect(charts["mr"]).toBeNull();
+    expect([since, counted]).toEqual([at(-20), at(4)]);
+    await run(at(28));
+    expect((await seen(at(29))).charts["kn"]).toEqual({ good: at(28), tried: at(28), error: "" });
   });
 
   const slow = Object.assign(new Error("too long"), { name: "TimeoutError" });
   it.each<[string, Answer, Answer]>([
     ["chart_403", 403, facts], ["chart_429", 429, facts], ["chart_timeout", slow, facts], ["chart_failed", new Error("no way"), facts],
-    ["chart_form", "<html>", facts], ["chart_form", {}, facts], ["chart_short", { feed: { results: [] } }, facts],
+    ["chart_form", "<html>", facts], ["chart_form", {}, facts], ["chart_short", { feed: { entry: [], results: [] } }, facts],
     ["details_403", list, 403], ["details_timeout", list, slow], ["details_form", list, "oops"], ["details_form", list, {}], ["details_short", list, { results: [] }],
   ])("says %s and never Apple's own words", async (code, chart, details) => {
-    await run(at(21), chart, details);
-    expect((await seen(at(22))).charts["top"]).toEqual({ good: 0, tried: at(21), error: code });
+    for (const [name, hour] of [["kn", 4], ["top", 21]] as const) {
+      await run(at(hour), chart, details);
+      expect((await seen(at(hour + 1))).charts[name]).toEqual({ good: 0, tried: at(hour), error: code });
+    }
   });
 
   it("says save when Apple answered and our database did not", async () => {
-    const half = { ...env, DB: { batch: env.DB.batch.bind(env.DB), prepare: (sql: string) => { if (/INTO new_songs/.test(sql)) throw new Error("full"); return env.DB.prepare(sql); } } as unknown as D1Database };
-    await run(at(21), list, facts, half);
-    expect((await seen(at(22))).charts["top"]?.error).toBe("save");
+    const half = { ...env, DB: { batch: env.DB.batch.bind(env.DB), prepare: (sql: string) => { if (/INTO chart_songs/.test(sql)) throw new Error("full"); return env.DB.prepare(sql); } } as unknown as D1Database };
+    await run(at(4), list, facts, half);
+    expect((await seen(at(5))).charts["kn"]?.error).toBe("save");
   });
 
   it("counts every full hour once, also those without votes and those that a job missed, and shows tens only", async () => {
@@ -129,7 +126,9 @@ describe("GET /api/status", () => {
       prepare: (sql: string) => { if (/\b(jobs|hours)\b/.test(sql)) throw new Error("D1_ERROR: no such table: jobs"); return env.DB.prepare(sql); },
       batch: env.DB.batch.bind(env.DB),
     } as unknown as D1Database };
+    await run(at(4), list, facts, without);
     await run(at(21), list, facts, without);
+    expect((await rows("SELECT id FROM chart_songs")).length).toBe(60);
     expect((await rows("SELECT id FROM new_songs")).length).toBe(60);
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const replies = [await status(without, JOBS), await status({ ...broken, DB: { prepare: () => { throw new Error("away"); } } as unknown as D1Database }, JOBS)];
