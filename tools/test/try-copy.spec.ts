@@ -12,7 +12,7 @@ const root = path.join(import.meta.dirname, "../.."), read = (file: string) => r
 it("the copy has the assistant on and everything of its own, and the live site has neither", () => {
   const config = unstable_readConfig({ config: path.join(root, "wrangler.jsonc") }), copy = config.previews;
   expect([config.vars, ASK]).toEqual([{}, "off"]);
-  expect(copy?.vars).toEqual({ ASK: "on" });
+  expect(copy?.vars).toEqual({ ASK: "on", ASK_MIC: "on" });
   // The same names, or the server would miss something there
   expect(Object.keys(copy ?? {}).sort()).toEqual(["ai", "d1_databases", "ratelimits", "vars"]);
   expect(copy?.ai?.binding).toBe(config.ai?.binding);
