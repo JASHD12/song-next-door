@@ -1,21 +1,14 @@
-// Songs of Apple's charts for India: GET /api/new and the jobs that read them. Sections 8.2 and 8.3 of HANDOVER.md.
-import { noTable } from "./ask/budget.ts";
-import { cleanUp } from "./ask/kept.ts";
+// Songs of Apple's Top 100 for India: GET /api/new and the job that reads them. Sections 8.2 and 8.3 of HANDOVER.md.
+// The charts by language are not here: Apple refuses them to Cloudflare's machines, so the visitor's browser reads them (site/src/apple.ts).
 import type { Env } from "./env.ts";
 import { json } from "./reply.ts";
 import { countHours, note } from "./status.ts";
 
 const CHART = "https://rss.marketingtools.apple.com/api/v2/in/music/most-played/100/songs.json";
-/** Apple's charts by language, as our code and Apple's number of the genre. Each is read in the hour (UTC) of its place here. */
-export const GENRES: [chart: string, genre: number][] = [
-  ["hi", 1263], ["ta", 1264], ["te", 1265], ["ml", 100035], ["kn", 100036], ["mr", 100037], ["gu", 100038],
-  ["as", 100039], ["bh", 100040], ["hr", 100041], ["or", 100042], ["ra", 100043], ["pa", 100045], ["bn", 100046],
-];
 const DAILY = 21; // the hour of the Top 100
 const TOP = "top"; // its name in the status
 /** The charts that should be new once a day, as the status names them */
-export const JOBS: string[] = [TOP, ...GENRES.map(([chart]) => chart)];
-const SOME = 60; // songs of one language that a phone gets
+export const JOBS: string[] = [TOP];
 const LOOKUP = "https://itunes.apple.com/lookup?country=IN&id=";
 const AGENT = "song-next-door/1.0"; // Apple's chart answers 400 to a call without a name, and Cloudflare sends none by itself
 const DAY = 86_400_000;
@@ -23,58 +16,35 @@ const KEEP_SONGS = 60 * DAY;
 const KEEP_TAPS = 180 * DAY;
 const KEEP_VIDEOS = 30 * DAY; // a report names a video, and YouTube lets us keep what it told us for 30 days
 const FEWEST = 50; // a chart with fewer usable songs is broken
-const FEWEST_OF_LANGUAGE = 20; // the shortest had 36 on 24 December 2026
 const PATIENCE = 15_000;
 const LONGEST = 300;
 const HOUR = 3_600_000;
 
 interface Found { id: number; explicit: boolean }
-/** The last answers: "" for the Top 100, else the language. Without them, 12,500 calls would use up what the database may read in a day. A memory of our own, because Cloudflare's cache does nothing on workers.dev */
-const last = new Map<string, { db: D1Database; until: number; songs: Found[] }>();
+/** The last answer. Without it, 12,500 calls would use up what the database may read in a day. A memory of our own, because Cloudflare's cache does nothing on workers.dev */
+let last: { db: D1Database; until: number; songs: Found[] } | null = null;
 /** The next call reads the database again. */
-export const reread = (): void => last.clear();
+export const reread = (): void => { last = null; };
 
 const given = (songs: Found[]) => json({ songs }, 200, { "cache-control": "public, max-age=3600" });
 
-/** The songs of one chart: from memory, or with this question to the database. */
-async function known(env: Env, chart: string, now: number, ask: () => D1PreparedStatement): Promise<Found[]> {
-  const before = last.get(chart);
-  if (before?.db === env.DB && now < before.until) return before.songs;
-  const { results } = await ask().all<{ id: number; explicit: number }>();
-  const songs = results.map((song) => ({ ...song, explicit: song.explicit === 1 }));
-  if (songs.length) last.set(chart, { db: env.DB, until: now + HOUR, songs }); // none is not kept, so that the first chart shows at once
-  return songs;
-}
-
 export async function newSongs(env: Env, now = Date.now()): Promise<Response> {
+  if (last?.db === env.DB && now < last.until) return given(last.songs);
   try {
-    return given(await known(env, "", now, () => env.DB.prepare(
+    const { results } = await env.DB.prepare(
       "SELECT id, title, credit, album, year, genre, explicit FROM new_songs WHERE last_seen >= ? ORDER BY last_seen DESC, place LIMIT 200",
-    ).bind(now - KEEP_SONGS)));
+    ).bind(now - KEEP_SONGS).all<{ id: number; explicit: number }>();
+    const songs = results.map((song) => ({ ...song, explicit: song.explicit === 1 }));
+    if (songs.length) last = { db: env.DB, until: now + HOUR, songs }; // none is not kept, so that the first chart shows at once
+    return given(songs);
   } catch (error) {
     console.error("chart songs not read:", reason(error));
     return json({ error: "later" }, 503);
   }
 }
 
-/**
- * GET /api/new?chart=kn: the songs of one language. song: the Apple number that a shared link asks for. It comes first,
- * because it may have left the chart since the link was made.
- */
-export async function languageSongs(env: Env, chart: string, song: number, now = Date.now()): Promise<Response> {
-  if (!GENRES.some(([code]) => code === chart)) return json({ error: "chart" }, 400);
-  try {
-    // All of them stay in memory, so that a call with a made-up number does not reach the database either.
-    const songs = await known(env, chart, now, () => env.DB.prepare(
-      "SELECT id, title, credit, album, year, genre, explicit FROM chart_songs WHERE chart = ? AND last_seen >= ? ORDER BY last_seen DESC, place",
-    ).bind(chart, now - KEEP_SONGS));
-    const asked = songs.find(({ id }) => id === song);
-    return given((asked ? [asked, ...songs.filter((other) => other !== asked)] : songs).slice(0, SOME));
-  } catch (error) {
-    console.error("songs of a language not read:", reason(error));
-    return json({ error: "later" }, 503);
-  }
-}
+/** GET /api/new?chart=kn: we have no songs of one language. The phone app and pages that were opened before 29 December 2026 still ask, and no songs is an answer that keeps them quiet for hours. */
+export const languageSongs = (): Response => given([]);
 
 const reason = (error: unknown) => error instanceof Error ? error.message : "unknown reason";
 const text = (x: unknown) => typeof x === "string" ? x.trim().slice(0, LONGEST) : "";
@@ -106,68 +76,65 @@ async function read(get: Fetch, part: Part, address: string): Promise<unknown> {
 
 /** The usable songs of today's chart, best first. Everything Apple sends is checked: it may change without notice. */
 async function readChart(get: Fetch) {
-  const chart = await read(get, "chart", CHART) as { feed?: { results?: { id?: unknown }[] } } | null;
+  const chart = await read(get, "chart", CHART) as { feed?: { results?: (Listed | null)[] } } | null;
   const listed = chart?.feed?.results;
   if (!Array.isArray(listed)) throw new Trouble("chart_form", "the chart has a new form");
-  return details(get, listed.map((song) => song?.id), FEWEST);
+  const ids = [...new Set(listed.map((song) => Number(song?.id)).filter((id) => Number.isSafeInteger(id) && id > 0))].slice(0, 200);
+  if (ids.length < FEWEST) throw new Trouble("chart_short", `the chart has only ${ids.length} songs`);
+  try {
+    return await details(get, ids);
+  } catch (error) {
+    // They come from the address that refuses Cloudflare the charts by language. The chart itself says all but the album.
+    const songs = inOrder(ids, listed.map((song) => ({
+      id: song?.id, title: song?.name, credit: song?.artistName, day: song?.releaseDate, genre: genreOf(song?.genres), explicit: /^explici?t$/i.test(text(song?.contentAdvisoryRating)),
+    })));
+    if (songs.length < FEWEST) throw error;
+    console.error("chart: saved without the details:", reason(error));
+    return songs;
+  }
 }
 
-/** The usable songs of one language's chart, best first. */
-async function readLanguage(get: Fetch, genre: number) {
-  const chart = await read(get, "chart", `https://itunes.apple.com/in/rss/topsongs/limit=${SOME}/genre=${genre}/json`) as { feed?: { entry?: unknown } } | null;
-  const listed = chart?.feed?.entry;
-  if (!Array.isArray(listed)) throw new Trouble("chart_form", "the chart has a new form");
-  return details(get, listed.map((song) => song?.id?.attributes?.["im:id"]), FEWEST_OF_LANGUAGE);
+/** A song in the Top 100 itself */
+interface Listed { id?: unknown; name?: unknown; artistName?: unknown; releaseDate?: unknown; genres?: unknown; /** "Explict", as Apple spells it */ contentAdvisoryRating?: unknown }
+
+/** The first genre that says something: every song also has "Music" */
+function genreOf(genres: unknown): string {
+  const names = Array.isArray(genres) ? genres.map((genre: { name?: unknown } | null) => text(genre?.name)).filter(Boolean) : [];
+  return names.find((name) => name !== "Music") ?? names[0] ?? "";
+}
+
+/** The usable songs with their places on the chart */
+function inOrder(ids: number[], found: { id: unknown; title: unknown; credit: unknown; album?: unknown; day: unknown; genre: unknown; explicit: boolean }[]) {
+  const songs = new Map<number, object>();
+  for (const x of found) {
+    const id = Number(x.id);
+    const place = ids.indexOf(id) + 1;
+    const title = text(x.title), credit = text(x.credit);
+    if (!place || !title || !credit) continue;
+    const year = Number(/^\d{4}/.exec(text(x.day))?.[0] ?? 0);
+    songs.set(id, { id, title, credit, album: text(x.album), year, genre: text(x.genre), explicit: Number(x.explicit), place });
+  }
+  return [...songs.values()];
 }
 
 /** Everything about the songs with these Apple numbers, in one call. */
-async function details(get: Fetch, listed: unknown[], fewest: number) {
-  const ids = [...new Set(listed.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))].slice(0, 200);
-  if (ids.length < fewest) throw new Trouble("chart_short", `the chart has only ${ids.length} songs`);
+async function details(get: Fetch, ids: number[]) {
   const found = await read(get, "details", LOOKUP + ids.join(",")) as { results?: Record<string, unknown>[] } | null;
   if (!Array.isArray(found?.results)) throw new Trouble("details_form", "the song details have a new form");
-  const songs = new Map<number, object>();
-  for (const x of found.results) {
-    const id = Number(x?.trackId);
-    const place = ids.indexOf(id) + 1;
-    const title = text(x?.trackName), credit = text(x?.artistName);
-    if (x?.kind !== "song" || !place || !title || !credit) continue;
-    const year = Number(/^\d{4}/.exec(text(x.releaseDate))?.[0] ?? 0);
-    songs.set(id, { id, title, credit, album: text(x.collectionName), year, genre: text(x.primaryGenreName), explicit: Number(x.trackExplicitness === "explicit"), place });
-  }
-  if (songs.size < fewest) throw new Trouble("details_short", `only ${songs.size} songs of the chart are usable`);
-  return [...songs.values()];
+  const songs = inOrder(ids, found.results.filter((x) => x?.kind === "song").map((x) => ({
+    id: x.trackId, title: x.trackName, credit: x.artistName, album: x.collectionName, day: x.releaseDate, genre: x.primaryGenreName, explicit: x.trackExplicitness === "explicit",
+  })));
+  if (songs.length < FEWEST) throw new Trouble("details_short", `only ${songs.length} songs of the chart are usable`);
+  return songs;
 }
 
 /** A fault that is not Apple's comes from our database. */
 const codeOf = (error: unknown) => error instanceof Trouble ? error.code : "save";
 
-/** What this hour has to do: count the votes, then the Top 100 and the cleaning, or the chart of one language, or nothing more. */
+/** What this hour has to do: count the votes, and once a day the Top 100 and the cleaning. */
 export async function hourly(env: Env, now = Date.now(), get?: Fetch): Promise<void> {
   await countHours(env, now);
-  const hour = new Date(now).getUTCHours();
-  if (hour === DAILY) return daily(env, now, get);
-  const [chart, genre] = GENRES[hour] ?? [];
-  if (chart && genre) await language(env, chart, genre, now, get);
-}
-
-/** One language: today's chart in. If it fails, yesterday's songs stay. */
-async function language(env: Env, chart: string, genre: number, now: number, get: Fetch = (address, init) => fetch(address, init)): Promise<void> {
-  try {
-    const songs = await readLanguage(get, genre);
-    const { meta } = await env.DB.prepare(`
-      INSERT INTO chart_songs (chart, id, title, credit, album, year, genre, explicit, place, first_seen, last_seen)
-      SELECT ?3, x ->> 'id', x ->> 'title', x ->> 'credit', x ->> 'album', x ->> 'year', x ->> 'genre', x ->> 'explicit', x ->> 'place', ?2, ?2
-      FROM (SELECT value AS x FROM json_each(?1)) WHERE true
-      ON CONFLICT (chart, id) DO UPDATE SET place = excluded.place, last_seen = excluded.last_seen
-    `).bind(JSON.stringify(songs), now, chart).run();
-    reread();
-    console.log(`chart ${chart}: ${songs.length} songs saved`);
-    await note(env, chart, now, "", meta.rows_written);
-  } catch (error) {
-    console.error(`chart ${chart}: kept yesterday's list:`, reason(error));
-    await note(env, chart, now, codeOf(error), 0);
-  }
+  if (new Date(now).getUTCHours() === DAILY) await daily(env, now, get);
 }
 
 /** Once a day: today's chart in, old rows out. If the chart fails, yesterday's list stays. */
@@ -180,7 +147,7 @@ export async function daily(env: Env, now = Date.now(), get: Fetch = (address, i
       INSERT INTO new_songs (id, title, credit, album, year, genre, explicit, place, first_seen, last_seen)
       SELECT x ->> 'id', x ->> 'title', x ->> 'credit', x ->> 'album', x ->> 'year', x ->> 'genre', x ->> 'explicit', x ->> 'place', ?2, ?2
       FROM (SELECT value AS x FROM json_each(?1)) WHERE true
-      ON CONFLICT (id) DO UPDATE SET place = excluded.place, last_seen = excluded.last_seen
+      ON CONFLICT (id) DO UPDATE SET place = excluded.place, last_seen = excluded.last_seen, album = iif(excluded.album = '', album, excluded.album)
     `).bind(JSON.stringify(songs), now).run();
     wrote = meta.rows_written;
     console.log(`chart: ${songs.length} songs saved`);
@@ -191,12 +158,9 @@ export async function daily(env: Env, now = Date.now(), get: Fetch = (address, i
   await note(env, TOP, now, trouble, wrote); // before the cleaning, so that it is noted also if that fails
   const cleaned = await env.DB.batch([
     env.DB.prepare("DELETE FROM new_songs WHERE last_seen < ?").bind(now - KEEP_SONGS),
-    env.DB.prepare("DELETE FROM chart_songs WHERE last_seen < ?").bind(now - KEEP_SONGS),
     env.DB.prepare("DELETE FROM events WHERE at < ?").bind(now - KEEP_TAPS),
     env.DB.prepare("DELETE FROM wrong_videos WHERE at < ?").bind(now - KEEP_VIDEOS),
   ]);
-  // Apart from the others: the tables of "Ask for a song" may not be there yet
-  await env.DB.batch(cleanUp(env, now)).catch((error) => { if (!noTable(error)) console.error("ask: not cleaned:", reason(error)); });
   await note(env, TOP, now, trouble, cleaned.reduce((sum, { meta }) => sum + meta.rows_written, wrote));
   reread();
 }

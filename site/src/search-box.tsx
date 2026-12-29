@@ -1,15 +1,13 @@
 // The search box, always at the top. Results lie over the page, so that nothing below them moves: songs first, then films and singers,
 // each with a tile of our own: a square for a song or a film, a round one for a singer.
-import { type ComponentChildren, render } from "preact";
+import { render } from "preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { findList, languageList, LONGEST, myPage } from "./address.ts";
 import { Art, langOf, letterOf } from "./art.tsx";
 import { findNames, inOrder, learnNames, nameFacts, nameList, typedPart } from "./find-names.ts";
-import { carried, type MayAsk, mayAsk } from "./events.ts";
 import { fold } from "./fold.ts";
 import { rowsOf } from "./mine.ts";
 import type { Page } from "./page.ts";
-import { ASK_ON } from "./settings.ts";
 import { Row } from "./song.tsx";
 import { COLOURS, Paint } from "./wall.ts";
 import { buttonLanguages, factsOf, nothingFound, shortFacts } from "./words.ts";
@@ -176,12 +174,6 @@ export function Search({ page }: { page: Page }) {
     } };
   };
 
-  /** To "Ask for a song". What was typed goes along on this page only, and is sent to nobody */
-  const asks = () => {
-    const { href, onClick } = leads(myPage("ask"));
-    return { href, onClick: (e: MouseEvent) => { carried.wish = text; onClick(e); } };
-  };
-
   /**
    * Up and Down go through the list, Home and End to its first and last line, Enter in the box picks the first one, Escape closes it.
    * Whoever types on goes back into the box.
@@ -240,10 +232,7 @@ export function Search({ page }: { page: Page }) {
   const Other = kind && (
     <div class="none other">
       <p role="status">{kind.says}</p>
-      <p class="instead">
-        <a class="button strong" {...leads(kind.to)}>{kind.name}</a>
-        {ASK_ON && <AskDoor><a class="button" {...asks()}>{ASK_NAME}</a></AskDoor>}
-      </p>
+      <p class="instead"><a class="button strong" {...leads(kind.to)}>{kind.name}</a></p>
     </div>
   );
   const every = `All ${first.all.toLocaleString("en-IN")} songs found`;
@@ -268,7 +257,6 @@ export function Search({ page }: { page: Page }) {
                 <p class="instead">
                   <a class="button" {...leads(myPage("taste"))}>Singers you like</a>
                   {buttonLanguages(lib).slice(0, 3).map(([code, name]) => <a key={code} class="button" {...leads(languageList(name))}>{name} songs</a>)}
-                  {ASK_ON && <AskDoor><a class="button" {...asks()}>{ASK_NAME}</a></AskDoor>}
                 </p>
               )}
             </div>
@@ -307,7 +295,7 @@ export function Search({ page }: { page: Page }) {
           )}
           {finds.length > 0 && lately.length > 0 && <p id="played-before">{LATELY}</p>}
           {lately.length > 0 && <ul aria-labelledby={finds.length ? "played-before" : "found-before"}>{songLines(lately)}</ul>}
-          <ul aria-label="Not sure what to type?"><li><a class="line" {...leads(myPage("finder"))}><Line name="Song finder" facts={["Choose language, years or singer"]} colour={3} /></a></li>{ASK_ON && <AskDoor><li><a class="line" {...asks()}><Line name={ASK_NAME} facts={["In your own words. An AI reads them"]} colour={5} /></a></li></AskDoor>}</ul>
+          <ul aria-label="Not sure what to type?"><li><a class="line" {...leads(myPage("finder"))}><Line name="Song finder" facts={["Choose language, years or singer"]} colour={3} /></a></li></ul>
         </div>
       )}
     </div>
@@ -315,12 +303,3 @@ export function Search({ page }: { page: Page }) {
 }
 
 const LATELY = "From your history";
-
-const ASK_NAME = "Ask for a song";
-let known: MayAsk | null = null;
-/** The way to "Ask for a song", as soon as our server says that it is on. It stands last where it comes, so nothing moves when the answer is late */
-function AskDoor({ children }: { children: ComponentChildren }) {
-  const [on, open] = useState(known?.on);
-  useEffect(() => { void mayAsk().then((may) => { known = may; open(may?.on); }); }, []);
-  return on ? <>{children}</> : null;
-}

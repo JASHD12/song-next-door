@@ -35,7 +35,8 @@ describe("without our server", () => {
     const { Files } = await import("../src/files.ts");
     const { send, sendWrong } = await import("../src/events.ts");
     const [files, lib] = [new Files(), await small()];
-    expect([await files.chart(lib), await files.language(lib, "kn"), await files.language(lib, "kn", 7)]).toEqual([[], false, false]);
+    files.apple = { chart: calls, song: calls };
+    expect([await files.chart(lib), await files.language(lib, "kn"), await files.song(lib, "kn", 7)]).toEqual([[], false, false]);
     send({ kind: "like", from: 1, to: 2, card: 1, src: "engine", version: "x" });
     sendWrong(1, "video");
     expect(calls).not.toHaveBeenCalled();

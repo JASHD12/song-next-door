@@ -27,4 +27,3 @@ app/src/selfcheck/examples.json
 /songs/
 # The list of videos. YouTube lets us keep it for 30 days only. "npm run videos" makes a new one.
 /site/public/data/videos.json
-engine/evals/contest/*.lock

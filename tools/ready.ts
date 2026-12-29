@@ -1,7 +1,6 @@
 // What must be true before the site goes online. Section 9 of HANDOVER.md, step 6. No network and no files here.
 import { type AppChoices, type Builds, builds, wrongIn } from "./app-files.ts";
 
-import { TRY_BRANCH } from "./try-copy.ts";
 import { age, KEEP, type VideoFile } from "../site/src/videos.ts";
 
 export interface Facts {
@@ -31,20 +30,6 @@ export function setting(source: string, name: string): string {
 
 export function databaseId(wrangler: string): string {
   return /"database_id"\s*:\s*"([^"]*)"/.exec(wrangler)?.[1] ?? "";
-}
-
-/** The database of the copy for tries: the one in the block "previews" */
-export const tryDatabaseId = (wrangler: string): string => databaseId(wrangler.split(/^\s*"previews"\s*:/m)[1] ?? "");
-
-/**
- * Cloudflare builds every branch once "Enable Preview Builds" is on. Only two of them may go online: main as the live site, and the one for tries,
- * with a database of its own. branch: as Cloudflare names it, undefined anywhere else
- */
-export function checkBranch({ branch, live, trying }: { branch: string | undefined; live: string; trying: string }): string[] {
-  if (branch === undefined || branch === "main") return [];
-  if (branch !== TRY_BRANCH) return [`Cloudflare puts only the branches "main" and "${TRY_BRANCH}" online, and this one is "${branch}". Nothing is wrong with it.`];
-  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(trying)) return ['The block "previews" in wrangler.jsonc has no database yet. Put the id of song-next-door-try there: docs/OWNER.md, section 4.'];
-  return trying === live ? ['The block "previews" in wrangler.jsonc names the database of the live site. The copy for tries needs its own.'] : [];
 }
 
 export function check({ contact, address, databaseId, tracked, keys, videos, version, now }: Facts): { problems: string[]; reminders: string[] } {
