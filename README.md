@@ -135,6 +135,9 @@ A new idea had to beat the engine first on months set aside for trying things ou
 - **Learned weights for film, singer and language:** no gain for songs with plays. They helped with songs that nobody had played before, and are used only for those.
 - **A small taste model that learns on your own device:** 0.32 points more right picks (0.14 to 0.52), but only among songs that the person knew already. For new songs it was 0.17 points worse (0.39 worse to 0.04 better).
 - **Learning together,** where devices share only blurred numbers: no gain that we could measure.
+- **A small Transformer,** a neural network that reads the whole visit: alone 1.04 points worse than the engine (0.66 to 1.42). Its lists mixed into the engine: 0.12 better, which could be chance (0.05 worse to 0.31 better).
+- **Teaching that model with the engine's mistakes (DPO and BPR):** mixed into the engine, both did worse than the same extra training without it, by 0.22 points (0.10 to 0.36) and 0.17 (0.03 to 0.33).
+- **Vectors for new songs,** made by a small neural network from facts and text: 1.00 point better (0.73 to 1.28) for known songs that we treated as new. For really new songs nothing is decided: the two ways differed for only 12 people.
 - **A learned order for playlists, and a sign for how sure a pick is:** neither passed its test.
 
 The figures and their ranges are in [docs/RESULTS.md](docs/RESULTS.md), "Better picks" and the parts about the lab.

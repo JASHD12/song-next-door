@@ -31,6 +31,11 @@ CHOSEN = "text and facts"
 WAYS = {"text": ("text",), "facts": ("facts",), "text and facts": ("text", "facts"), ALL: INPUTS}
 
 
+def turn_name(settings: dict, version: str, months: str, k: int) -> str:
+    """Under this name a turn is kept in LAB_SEQ. new_people.py reads it there."""
+    return settings_name({"newborn": settings, "data": version, "months": months, "turn": k})
+
+
 def run(room: Room) -> Outcome:
     s = room.settings
     heard = room.load()
@@ -39,8 +44,7 @@ def run(room: Room) -> Outcome:
     ways = {name: tuple(use) for name, use in s["ways"].items()}
     turns = []
     for k, split in enumerate(heard.splits()):
-        name = settings_name({"newborn": s, "data": heard.version, "months": heard.months, "turn": k})
-        turns.append(seq_data.once(name, partial(turn, heard.plays, facts, split, inputs, ways, Net(**s["net"]), room.log)))
+        turns.append(seq_data.once(turn_name(s, heard.version, heard.months, k), partial(turn, heard.plays, facts, split, inputs, ways, Net(**s["net"]), room.log)))
         room.log(f"turn {k + 1} of 5")
         limits.free()
     return outcome(turns, list(ways))

@@ -67,7 +67,7 @@ Measured earlier, on other people (those who later taught the engine) and other 
 | Songs played together, without clues | 14.2% | 5.0 (4.3 to 5.9) |
 | **Song Next Door** | **16.4%** | **7.3 (6.5 to 8.1)** |
 
-No neural network was tried. Two studies found that simple methods mostly match or beat them at this job (`SOURCES.md`).
+No neural network was in this comparison. Two were tried later in the lab and left out: "A small Transformer against today's engine" and "Vectors for songs that nobody has played", both below. Two studies found that simple methods mostly match or beat them at this job (`SOURCES.md`).
 
 **Settings.** `python -m nextsong tune` changes one setting at a time. The film clue matters most: without it, 0.8 points are lost. No other single change won or lost more than 0.4 points. "One listener counts once per pair" was 0.1 points better than the chosen "at most twice": too small to matter.
 
@@ -292,6 +292,7 @@ After the first training a second one, two rounds long. It teaches: the song rea
 - A likely reason, not tested: a song that the engine ranks high and that was not played next is often a good pick all the same. Nobody saw it and refused it. The model learns to push such songs away. Real likes and dislikes would be another matter.
 
 **Weak:**
+- **Today's engine has a small advantage:** its settings were once chosen on May to July 2026, the months of this test, and those of the model were not.
 - One seed on the tuning months. In the practice a second seed gave +0.33 instead of +0.40.
 - Settings came from 20 practice trainings of one fifth of the people, February to April (`docs/lab-sequence-practice.json`). A larger model was trained, but its test needed too much memory. More data was not available.
 - **No learning curve:** it would have taken more than 40 minutes on the busy machine. So nobody knows if ten times more listeners would turn the result.
@@ -314,11 +315,12 @@ For a song without plays the site has a small rule: same film or singer, languag
 | Text and facts, without the rule | −0.14 (−0.52 to +0.24) | −4.92 (−8.23 to −1.96) |
 
 - **Not for the site. The gate is passed, the condition for use is not.** The check months were not looked at.
-- **For really new songs nothing is decided.** Only people with three such moments or more count, and that leaves 63 of 224. The two ways differ in 20 moments of 12 people: 12 for the rule, 8 for the vectors. With all 224 people the lead would be +1.46 (−0.31 to +3.55). This was counted after the result and decides nothing. It shows how thin the ground is.
+- **For really new songs nothing is decided.** Only people with three such moments or more count, and that leaves 63 of 224. Among these 63 the two ways differ in 13 moments of 5 people: 11 for the rule, 2 for the vectors. Among all 224 they differ in 20 moments of 12 people: 12 for the rule, 8 for the vectors, and the lead would be +1.46 (−0.31 to +3.55). This was counted after the result and decides nothing (`python -m lab.new_people` counts it again). It shows how thin the ground is: the sign depends on who counts.
 - **Hidden songs are a doubtful stand-in.** A known song without its plays still has known neighbours from its time. Why the two columns differ was not examined.
 - The share of the vectors in the mixture is 80%, chosen on hidden songs of other people. The column "really new" uses the same share, because the site could not know a better one. Its rows were added after the first look: the first table let these songs choose their own share, which was 0, and showed a harmless 0.00.
 - Sound adds nothing clear, as in the practice.
 - The rule's four numbers were learned from August 2025 to July 2026, also from these people. That helps the rival. EmbeddingGemma may have read about later hits. That helps the vectors.
+- **Small leaks, found in a review afterwards:** the 14,634 songs were chosen with all months, so "really new" means new songs that became known enough for the site. The three sound values were picked with the shipped lists and moods, which know all months; the gate has no sound in it. For up to 654 songs only the plays could tell the language, and a hidden song kept that language. The rule and the vectors both used it.
 - **What would decide it:** more really new songs. August to December has some, but looking there costs one of the few looks that are left. Months after December 2026 need a newer data file.
 
 ## Moods named by two language models

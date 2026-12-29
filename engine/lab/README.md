@@ -78,6 +78,7 @@ lab/.venv/bin/python -m lab run sequence                                    # ta
 - A second training (`seq_model.Liked`) goes on from a finished model with another loss: words that begin with `then.`, for example `then.loss=s-dpo`.
 - **Memory grows over the five turns of one run:** `sequence` and `preference` stopped at 4 GB in the last turn. Every finished model and turn is kept, so start the same command again and it ends in a few minutes. That is no new look.
 - `hidden` songs in `newborn` are a stand-in for new ones, and a poor one. Read the lines `real: ... with the share of hidden songs` first.
+- `python -m lab.new_people` counts everybody for the really new songs, also people with one or two moments. It reads the kept turns in `LAB_SEQ`, so it is no look.
 - The same seed gives the same model only on the same machine with the same version of PyTorch. On another one `lab all` may find small differences.
 
 ### On a graphics card
