@@ -277,7 +277,7 @@ Then try this:
 3. Make a playlist and look below it for ideas.
 4. Save the library, and restore it.
 5. Switch on airplane mode. Search, next songs and the library should still work.
-6. Tap "Open in app" with the music apps that you have. Does the right song come up?
+6. Tap "Open the full song" with the music apps that you have. Does the right song come up?
 7. Tell the agent the name of the phone, how long the first start took, and everything that looks wrong. A picture of the screen helps.
 
 ### The letter to Apple
@@ -287,7 +287,7 @@ Send it through the [contact form](https://itunesaffiliate.phgsupport.com/hc/en-
 > I run a free website for people in India who like Indian songs, and I plan a free app for Android and iPhone. There are no adverts and no income. Both use your Search API (lookup, country=IN).
 > A 30-second preview is streamed only after a tap, one at a time. Nothing is saved. Every cover and preview stands beside the unchanged "Listen on Apple Music" badge, which links to that song, with the words "provided courtesy of iTunes".
 > 1. May the Android app show previews and covers in this way too?
-> 2. On the same page is a button "Open in app". It names no service. It opens the music app that the listener has chosen before, which can be Apple Music or another one. Is that allowed?
+> 2. On the same page is a button "Open the full song". It names no service. It opens the music app that the listener has chosen before, which can be Apple Music or another one. Is that allowed?
 > 3. Later the app may also play full songs by artists who gave me written permission, on separate pages without your content. Is that a problem for you?
 > Thank you.
 
@@ -375,7 +375,7 @@ Tell an agent your answers. Until then everything stays as it is.
 13. **Which answer is better?** Please open `engine/evals/taps/better-answer.html` and tap 60 times, about 15 minutes. "I don't know" is a good answer. It is the first judgement by a person.
 14. **Spoken wishes** need a test with about 12 people who speak 20 wishes each and agree in writing. Do you want that?
 15. **The demo of the small model** at Hugging Face: online or not? The six questions about it are in `engine/pupil/space/README.md`.
-16. **Wrong years.** 75 years corrected in data version `8e4c2f0e4a`, waits for the owner's yes. These old recordings show the year of a newer film or album on the live site. 68 get their own year from an open source, and 7 show none, because no source knows it. May this go online? And should a mix of an old song count as a song of the mix's year, as now, or of the old one?
+16. **Wrong years.** 75 years corrected in data version `8e4c2f0e4a`, live since 29 December 2026 with the owner's yes. These old recordings show the year of a newer film or album on the live site. 68 get their own year from an open source, and 7 show none, because no source knows it. May this go online? And should a mix of an old song count as a song of the mix's year, as now, or of the old one?
 17. **The 200 test wishes** are open in the project, with the half that is kept for the last check. A model that reads the internet could learn them. We propose to leave them, and to write new ones if a later test needs them.
 18. **The monthly report on old lists** needs one click: GitHub, **Actions**, **Drift**, **Run workflow**, tick **base**, then send the agent the text. Best within two weeks after new lists are online.
 

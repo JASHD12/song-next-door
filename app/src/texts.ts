@@ -9,7 +9,7 @@ export const WORDS = {
   loading: "Loading songs…",
   home: "Home",
   search: "Search",
-  library: "Your songs",
+  library: "Library",
   settings: "Settings",
   back: "Back",
   close: "Close",
@@ -31,7 +31,7 @@ export const WORDS = {
   play: "Play",
   pause: "Pause",
   tryAgain: "Try again",
-  openFull: "Open in app",
+  openFull: "Open the full song",
   gone: "We don't have this song any more.",
   broken: "Something went wrong on this page.",
   songs: (count: number) => (count === 1 ? "1 song" : `${count.toLocaleString("en-IN")} songs`),
@@ -66,7 +66,7 @@ export const WELCOME = {
   /** Below the title */
   more: {
     languages: "Welcome! Home starts with songs in these languages. Choose as many as you like.",
-    app: "“Open in app” will lead there. You can change it in Settings.",
+    app: "“Open the full song” will lead there. You can change it in Settings.",
     question: "",
   },
   next: "Next",
@@ -141,8 +141,6 @@ export const FIND = {
 export const SONG = {
   // the page
   next: "Next songs",
-  /** Below it, as on the website */
-  tap: "Tap one to go on from there.",
   loadingNext: "Loading the next songs…",
   looking: "Looking for this song…",
   fiveMore: "Five more",
@@ -197,7 +195,7 @@ export const PLAYLIST = {
   twice: "You already have a playlist with this name.",
   empty: "This playlist has no songs yet. Open the menu of a song and tap “Add to playlist”.",
   lost: "This playlist is not there any more.",
-  toLibrary: "Go to your songs",
+  toLibrary: "Go to your library",
 
   // The mode "Edit"
   edit: "Edit",
@@ -291,7 +289,7 @@ export const SETTINGS = {
   languages: "Your languages",
   languagesHint: "Home shows songs in these languages. Choose as many as you like.",
   usualApp: "Where do you listen to full songs?",
-  usualAppHint: "“Open in app” leads there.",
+  usualAppHint: "“Open the full song” leads there.",
   // Under the question of section 7.5: what the app does today
   sends: "Your answer today: yes. The app sends it.",
   sendsNot: "Your answer today: no. The app sends nothing.",
@@ -372,7 +370,7 @@ export const ABOUT = {
   showsLicence: "Shows the licence.",
 } as const;
 
-// ===== clips: src/apple/parts.tsx, the clip button, the badge, "Open in app", the question =====
+// ===== clips: src/apple/parts.tsx, the clip button, the badge, "Open the full song", the question =====
 
 export const CLIPS = {
   hear: "Hear a clip",
@@ -382,7 +380,7 @@ export const CLIPS = {
   /** Apple's own words for its badge, and the ones it wants beside every clip and cover. Do not change them */
   badge: "Listen on Apple Music",
   courtesy: "provided courtesy of iTunes",
-  openFullOf: (title: string) => `Open in app: ${title}`,
+  openFullOf: (title: string) => `Open the full song: ${title}`,
   searches: "Each app opens with a search for this song.",
   remember: "Remember my choice",
   change: "You can change it in Settings.",
@@ -500,7 +498,7 @@ export const SHARE = {
   from: "A playlist that somebody shared with you",
   some: (songs: string, missing: number) => `${songs}, and ${missing} that we do not have`,
   keep: "Keep this playlist",
-  kept: "This playlist is in your songs now.",
+  kept: "This playlist is in your library now.",
   toKept: "Kept. Open my copy",
   failed: "That did not work. Perhaps the phone is full.",
   none: "None of these songs is in the app now. Start with another one.",
