@@ -375,7 +375,7 @@ Tell an agent your answers. Until then everything stays as it is.
 13. **Which answer is better?** Please open `engine/evals/taps/better-answer.html` and tap 60 times, about 15 minutes. "I don't know" is a good answer. It is the first judgement by a person.
 14. **Spoken wishes** need a test with about 12 people who speak 20 wishes each and agree in writing. Do you want that?
 15. **The demo of the small model** at Hugging Face: online or not? The six questions about it are in `engine/pupil/space/README.md`.
-16. **Wrong years.** 75 years corrected in data version `8e4c2f0e4a`, waits for the owner's yes. These old recordings show the year of a newer film or album on the live site. 68 get their own year from an open source, and 7 show none, because no source knows it. May this go online? And should a mix of an old song count as a song of the mix's year, as now, or of the old one?
+16. **Wrong years.** 75 years corrected in data version `8e4c2f0e4a`, live since 29 December 2026 with the owner's yes. These old recordings show the year of a newer film or album on the live site. 68 get their own year from an open source, and 7 show none, because no source knows it. May this go online? And should a mix of an old song count as a song of the mix's year, as now, or of the old one?
 17. **The 200 test wishes** are open in the project, with the half that is kept for the last check. A model that reads the internet could learn them. We propose to leave them, and to write new ones if a later test needs them.
 18. **The monthly report on old lists** needs one click: GitHub, **Actions**, **Drift**, **Run workflow**, tick **base**, then send the agent the text. Best within two weeks after new lists are online.
 

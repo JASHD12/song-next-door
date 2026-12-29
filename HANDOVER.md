@@ -679,7 +679,7 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | **New lists by the middle of March 2027 at the latest.** After three months a quarter of the right picks is gone (`docs/RESULTS.md`, "How fast the lists get old") | `data/`, and somebody's time |
 | "Ask for a song": a second try on the copy at Cloudflare, with `--count 36`, because slow plans now count twice | The owner (`docs/OWNER.md`, section 4) |
 | The small model: training with DPO, then the check half once for all versions | January 2027, and the credit |
-| Wrong years of old recordings: 75 years corrected in data version `8e4c2f0e4a`, waits for the owner's yes (`docs/OWNER.md`, section 10, question 16) | The owner. 15 more songs are unsure |
+| Wrong years of old recordings: 75 years corrected in data version `8e4c2f0e4a`, live since 29 December 2026 (`docs/OWNER.md`, section 10, question 16) | 15 more songs are unsure, among them two of the film Jatra, whose year is surely wrong |
 | Picks that learn from likes and skips: built, off (`docs/OWNER.md`, section 11) | The owner's yes, then 20,000 ratings |
 | Known small faults, at the top of `docs/NOTES.md` | Nobody |
 
