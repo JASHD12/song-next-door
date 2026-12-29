@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import preact from "@preact/preset-vite";
 import { defineConfig, loadEnv } from "vite";
+import { LEARN } from "./site/src/learn/settings.ts";
 import { fresh } from "./site/src/videos.ts";
 import { appChoices, appFiles } from "./tools/app-files.ts";
+import { learnedFile } from "./tools/learned.ts";
 import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
 import { songPages } from "./tools/song-pages.ts";
@@ -31,14 +33,17 @@ export default defineConfig(({ mode }) => {
   const folder = asked("VITE_FOLDER") ?? "";
   const copy = asked("VITE_SERVER") === "off" ? { folder, policy: policyIn(readFileSync(path.join(site, "public/_headers"), "utf8")) } : undefined;
   if (folder && !copy) throw new Error("VITE_FOLDER is only for a copy without our server: set VITE_SERVER=off too.");
+  // Learning from likes and skips needs our server. Off, no file and no page is another one
+  const learn = !copy && (asked("VITE_LEARN") ?? LEARN) === "on";
+  const learned = learnedFile(learn, site, asked("VITE_LEARNED_FILE"));
   // ADDRESS is that of the real site, and the test copy must not speak for it.
-  const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy };
+  const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy, learn };
   // The lines about the phone app. While somebody tries things out, a variable takes the place of a line: VITE_APP_CLIPS that of APP_CLIPS.
   const app = appChoices((name) => asked(`VITE_${name}`) ?? setting(settings, name));
   return {
     root: "site",
     base: `${folder}/`,
-    define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off") },
+    define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off"), "import.meta.env.VITE_LEARN": JSON.stringify(learn ? "on" : "off"), "import.meta.env.VITE_LEARNED": JSON.stringify(learned.address) },
     build: {
       outDir: path.join(import.meta.dirname, mode === "pages" ? "dist-pages" : "dist"),
       emptyOutDir: true,
@@ -46,6 +51,6 @@ export default defineConfig(({ mode }) => {
       modulePreload: { polyfill: false },
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices)],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => fill(html, choices) }, ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), learned.plugin, songPages(site, choices)],
   };
 });

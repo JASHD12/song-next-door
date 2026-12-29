@@ -316,6 +316,46 @@ Tell an agent your answers. Until then everything stays as it is.
 14. **Clips, if Apple never answers:** leave them out, or not?
 15. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
 
+**Picks that learn**
+
+16. **Three questions at the top of section 11:** a second note of some votes, one card drawn by chance, and where the sums are worked out. Nothing is switched on before you have answered.
+
+## 11. Picks that learn from likes and skips: switched off
+Everything is built and switched off. With pretend visitors it works; nobody real has been asked. What it does and what it cannot do: section 9 of `docs/ML-PLAN.md`.
+
+**Decide first**
+1. **May the site keep a second note** of a like or skip on two of the five cards? The hour, both songs, the place, who chose the song, how likely that was, and one of 64 groups. No address, no number of the page load. The Privacy page says it as soon as the switch is on.
+2. **May one of the five cards be drawn by chance** from the six songs that our engine puts behind its best one? Without that nobody can learn or judge anything. Visitors get a slightly weaker song there now and then.
+3. **Where the sums are worked out:** on your own computer (no key, nothing leaves Cloudflare but to you), or by a job at GitHub. We propose your own computer. The job needs a key that can read the database, and Privacy needs one more sentence: "The sums are worked out on a computer of GitHub."
+
+**Switching it on**
+1. Cloudflare, **D1 SQL database**, `song-next-door`, **Console**, paste this and select **Execute**. Do it first. If you forget it, no like is lost, but nothing is learned:
+
+```sql
+CREATE TABLE IF NOT EXISTS tries (id INTEGER PRIMARY KEY, hour INTEGER NOT NULL, part INTEGER NOT NULL CHECK (part BETWEEN 0 AND 63), from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, card INTEGER NOT NULL CHECK (card BETWEEN 2 AND 5), arm TEXT NOT NULL CHECK (arm IN ('draw', 'today', 'new')), chance INTEGER NOT NULL CHECK (chance BETWEEN 1 AND 1000), step INTEGER NOT NULL, version TEXT NOT NULL, liked INTEGER NOT NULL CHECK (liked IN (0, 1)));
+INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0007_learning.sql');
+```
+
+2. Tell an agent: "Switch learning on." It sets `LEARN` to `"on"` in `site/src/learn/settings.ts`, runs all checks and puts the site online with your yes.
+
+**Now and then, after 20,000 ratings,** on your computer, with Python 3.12 or newer and `npx wrangler login` done once:
+
+```bash
+npm run votes
+```
+
+```bash
+cd engine && make .venv/ready && .venv/bin/python -m learn step
+```
+
+It says "Not enough yet", or "Nothing changes", or that a step is ready. Then read the ten songs that rise most. Is there one that somebody might want to push? If not, let an agent commit the new files and put them online. `.venv/bin/python -m learn compare` says later if visitors like the new order better on the same page.
+
+**Going back**
+- One step: `.venv/bin/python -m learn back`, then commit and put it online.
+- All of it: set `LEARN` to `"off"`. The site is then the same as before, byte for byte. The notes are deleted 180 days after they were made. At once: `DELETE FROM tries;` in the console.
+
+**With the job at GitHub instead:** make a key at Cloudflare (**My Profile**, **API Tokens**, only "D1: Read"), save it at GitHub under **Settings**, **Secrets and variables**, **Actions** as `CLOUDFLARE_D1_READ`, and start "Learn" under **Actions** by hand. Never give the key to an agent or into a chat. The job changes nothing; it offers the new files for download.
+
 ## Money
 Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional: a `.com` costs about $11 a year.
 

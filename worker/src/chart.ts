@@ -9,7 +9,7 @@ export const GENRES: [chart: string, genre: number][] = [
   ["hi", 1263], ["ta", 1264], ["te", 1265], ["ml", 100035], ["kn", 100036], ["mr", 100037], ["gu", 100038],
   ["as", 100039], ["bh", 100040], ["hr", 100041], ["or", 100042], ["ra", 100043], ["pa", 100045], ["bn", 100046],
 ];
-const DAILY = 21; // the hour of the Top 100
+export const DAILY = 21; // the hour of the Top 100
 const TOP = "top"; // its name in the status
 /** The charts that should be new once a day, as the status names them */
 export const JOBS: string[] = [TOP, ...GENRES.map(([chart]) => chart)];

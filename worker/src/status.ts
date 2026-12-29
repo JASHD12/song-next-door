@@ -1,13 +1,14 @@
 // GET /api/status: if the timed jobs work, in times and counts. Everybody may read it, so nothing in it is about a visitor. Section 8.6 of HANDOVER.md.
 // The watchman (tools/watch.ts) reads it. The numbers are made once an hour, so a call reads about 350 small rows, however many votes there are.
 import type { Env } from "./env.ts";
+import { learns } from "./learn.ts";
 import { json } from "./reply.ts";
 
 const HOUR = 3_600_000;
 const DAY = 24; // hours
 const KEEP = 14 * DAY; // hours that are kept, and shown
 const STEP = 10; // votes of an hour are shown rounded down to tens: a single visitor cannot be seen in them
-const ROWS_PER_TAP = 3; // one vote or report writes itself and two places in the indexes
+const ROWS_PER_TAP = 3; // one vote or report writes itself and two places in the indexes. With LEARN on, some votes write one row more
 const ROWS_PER_DAY = 100_000; // what Cloudflare's free plan lets the database write in a day, from midnight UTC
 const REST = 5 * 60_000;
 
@@ -56,11 +57,11 @@ export async function countHours(env: Env, now: number): Promise<void> {
 }
 
 /** What the database wrote on the day that begins at this hour, in percent of what it may write */
-function share(day: number, hours: { hour: number; votes: number; reports: number }[], jobs: Row[]): number {
+function share(rowsPerTap: number, day: number, hours: { hour: number; votes: number; reports: number }[], jobs: Row[]): number {
   const inDay = (hour: number) => hour >= day && hour < day + DAY;
   const taps = hours.reduce((sum, { hour, votes, reports }) => inDay(hour) ? sum + votes + reports : sum, 0);
   const wrote = jobs.reduce((sum, { tried, wrote }) => inDay(tried / HOUR) ? sum + wrote : sum, 0); // each job but "count" runs once a day
-  return Math.round((taps * ROWS_PER_TAP + wrote) / ROWS_PER_DAY * 100);
+  return Math.round((taps * rowsPerTap + wrote) / ROWS_PER_DAY * 100);
 }
 
 /** names: the charts that should be there, "top" and each language */
@@ -75,6 +76,7 @@ export async function status(env: Env, names: string[], now = Date.now()): Promi
     const jobs = (found?.results ?? []) as Row[];
     const hours = ((counted?.results ?? []) as { hour: number; votes: number; reports: number }[]).reverse();
     const today = Math.floor(now / HOUR / DAY) * DAY;
+    const rowsPerTap = ROWS_PER_TAP + (learns(env) ? 1 : 0);
     const charts = Object.fromEntries(names.map((name) => {
       const job = jobs.find((other) => other.name === name);
       return [name, job ? { good: job.good, tried: job.tried, error: job.error } : null];
@@ -84,7 +86,7 @@ export async function status(env: Env, names: string[], now = Date.now()): Promi
       counted: jobs.find(({ name }) => name === "count")?.good || null,
       charts,
       // In percent. The assistant gets its own counter here when it exists; null means that there is nothing to watch.
-      limits: { database: { today: share(today, hours, jobs), yesterday: share(today - DAY, hours, jobs) }, assistant: null },
+      limits: { database: { today: share(rowsPerTap, today, hours, jobs), yesterday: share(rowsPerTap, today - DAY, hours, jobs) }, assistant: null },
       votes: { from: (hours[0]?.hour ?? 0) * HOUR, step: STEP, hours: hours.map(({ votes }) => Math.floor(votes / STEP) * STEP) },
     };
     last = { db: env.DB, until: now + REST, body };

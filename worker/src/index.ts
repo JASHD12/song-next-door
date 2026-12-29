@@ -1,6 +1,7 @@
-import { hourly, JOBS, languageSongs, newSongs } from "./chart.ts";
+import { DAILY, hourly, JOBS, languageSongs, newSongs } from "./chart.ts";
 import type { Env } from "./env.ts";
 import { saveEvent } from "./event.ts";
+import { cleanTries } from "./learn.ts";
 import { json } from "./reply.ts";
 import { status } from "./status.ts";
 import { videos } from "./videos.ts";
@@ -29,5 +30,6 @@ export default {
   },
   async scheduled(event, env) {
     await hourly(env, event.scheduledTime);
+    if (new Date(event.scheduledTime).getUTCHours() === DAILY) await cleanTries(env, event.scheduledTime);
   },
 } satisfies ExportedHandler<Env>;

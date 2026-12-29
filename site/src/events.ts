@@ -16,6 +16,10 @@ export interface Tap {
   src: "engine" | "new" | "popular";
   /** Version of the song list */
   version: string;
+  /** Only with LEARN on, and only on a card that takes part in the comparison: see learn/trial.ts */
+  arm?: string;
+  chance?: number;
+  step?: number;
 }
 
 /** A random number for this page load, the same for every song until then. A reload makes a new one. Not crypto.randomUUID(): browsers have that only on https addresses. */

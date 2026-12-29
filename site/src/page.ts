@@ -11,6 +11,7 @@ import { dealAround, type Going, goesOn, Keeping, type LeftVisit } from "./going
 import type { Library } from "./library.ts";
 import { Listening } from "./listening.ts";
 import { BEST, type List, listOf, type More, moreOf, type Near, type Times, timesOf } from "./lists.ts";
+import { compared, fetchLearned, type Learned, type TrialCard } from "./learn/trial.ts";
 import { choose, deal, type Memory, NOTHING, skip } from "./memory.ts";
 import { again, type Mark, type Stored, stored, waits } from "./step.ts";
 import { Own, rowsOf, saved } from "./mine.ts";
@@ -19,7 +20,7 @@ import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, type OnAir, radioOf, type Seed } from "./radio.ts";
 import { renumber } from "./moved.ts";
 import { type Card, counting, five, type Pick, picks } from "./rank.ts";
-import { CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
+import { CLIPS, EXAMPLES, FULL, LEARNED, LEARNING, SERVER } from "./settings.ts";
 import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
 import { afterSkips } from "./told.ts";
@@ -91,6 +92,9 @@ const LATELY = 12;
 const REST = 150;
 /** So many songs of a list at a time */
 const SOME = 24;
+
+/** The order that votes have given to some songs. Only with LEARN on, and only if there is one */
+let learned: Learned | null = null;
 
 export class Page {
   songs: "loading" | "failed" | "open" = "loading";
@@ -238,6 +242,7 @@ export class Page {
       this.settled = true;
       if (this.view.at === "start") this.askApple();
     });
+    if (LEARNING && LEARNED) void fetchLearned(placed(LEARNED), this.version).then((file) => { learned = file; });
     if (this.listening) void this.files.videos(this.lib).then((videos) => this.listening?.know(videos));
     await this.follow(cameFromUs()); // may take a while, if the address names a song that is perhaps in the chart
   }
@@ -393,7 +398,7 @@ export class Page {
     if (view.at !== "song") return;
     const at = cards.findIndex((card) => card.song.id === song.id);
     const card = cards[at];
-    if (card) send({ kind, from: view.song.id, to: song.id, card: at + 1, src: card.card.src, version });
+    if (card) send({ kind, from: view.song.id, to: song.id, card: at + 1, src: card.card.src, version, ...(LEARNING ? (card.card as TrialCard).trial : {}) });
   }
 
   /** "Full song": here in the dock if we know its video, otherwise in another app. */
@@ -761,8 +766,14 @@ export class Page {
       }
     }
     // The first card came with the page, for the song on screen alone. It stays, also when an earlier visit goes on: see going-on.ts.
-    const { cards, memory } = (this.early && this.memory.visit.length > 1 ? dealAround : deal)(lib.shop, this.memory);
+    let { cards, memory } = (this.early && this.memory.visit.length > 1 ? dealAround : deal)(lib.shop, this.memory);
     this.told = afterSkips(lib, this.memory, skips, cards);
+    if (LEARNING) {
+      const always = cards;
+      ({ cards, memory } = compared(lib.shop, learned, onScreen, this.memory, { cards, memory }));
+      // The lot has taken one of the engine's cards. The skip did not, so the line above the cards must not say so
+      if (this.told) this.told = afterSkips(lib, this.memory, skips, [...always, ...cards]);
+    }
     this.memory = memory;
     const [before] = this.early ? this.cards : [];
     this.cards = dealt(lib, this.paint, onScreen, cards, (id) => Boolean(this.own?.liked(id)));

@@ -11,7 +11,7 @@ import { type Reported, reported } from "./reported.ts";
 
 const root = path.join(import.meta.dirname, "..");
 const where = process.argv.includes("--local") ? "--local" : "--remote";
-const sql = "SELECT sid, kind, to_id, card, src, version FROM events WHERE kind IN ('like', 'skip') ORDER BY id;"
+const sql = "SELECT sid, kind, to_id, card, src, version FROM events WHERE kind IN ('like', 'skip') AND length(version) = 10 ORDER BY id;" // longer: a card of the comparison in worker/src/learn.ts
   + " SELECT song_id, video, count(DISTINCT sid) AS voices FROM wrong_videos GROUP BY song_id, video";
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 clean(root, Date.now(), console.log);
