@@ -138,8 +138,9 @@ CREATE TABLE IF NOT EXISTS ask_keys (week INTEGER PRIMARY KEY, key TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS ask_plans (id TEXT PRIMARY KEY, week INTEGER NOT NULL, body TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ask_plans_week ON ask_plans (week);
 CREATE TABLE IF NOT EXISTS programs (id INTEGER PRIMARY KEY CHECK (id = 1), day TEXT NOT NULL, calls INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tries (id INTEGER PRIMARY KEY, hour INTEGER NOT NULL, part INTEGER NOT NULL CHECK (part BETWEEN 0 AND 63), from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, card INTEGER NOT NULL CHECK (card BETWEEN 2 AND 5), arm TEXT NOT NULL CHECK (arm IN ('draw', 'today', 'new')), chance INTEGER NOT NULL CHECK (chance BETWEEN 1 AND 1000), step INTEGER NOT NULL, version TEXT NOT NULL, liked INTEGER NOT NULL CHECK (liked IN (0, 1)));
 CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);
-INSERT INTO d1_migrations (name) VALUES ('0001_start.sql'), ('0002_wrong_videos.sql'), ('0003_language_charts.sql'), ('0004_watchman.sql'), ('0005_ask.sql'), ('0006_programs.sql');
+INSERT INTO d1_migrations (name) VALUES ('0001_start.sql'), ('0002_wrong_videos.sql'), ('0003_language_charts.sql'), ('0004_watchman.sql'), ('0005_ask.sql'), ('0006_programs.sql'), ('0007_learning.sql');
 ```
 
 3. Go back to the list under **D1 SQL database**. Copy the **ID** of `song-next-door-try`, 36 letters and digits with dashes. It is not a secret.
@@ -374,7 +375,7 @@ Tell an agent your answers. Until then everything stays as it is.
 13. **Which answer is better?** Please open `engine/evals/taps/better-answer.html` and tap 60 times, about 15 minutes. "I don't know" is a good answer. It is the first judgement by a person.
 14. **Spoken wishes** need a test with about 12 people who speak 20 wishes each and agree in writing. Do you want that?
 15. **The demo of the small model** at Hugging Face: online or not? The six questions about it are in `engine/pupil/space/README.md`.
-16. **Wrong years.** 19 old recordings show the year of a newer film or album on the live site. May the next version of the data correct them? And should a mix of an old song count as a song of the mix's year, as now, or of the old one?
+16. **Wrong years.** 75 years corrected in data version `8e4c2f0e4a`, waits for the owner's yes. These old recordings show the year of a newer film or album on the live site. 68 get their own year from an open source, and 7 show none, because no source knows it. May this go online? And should a mix of an old song count as a song of the mix's year, as now, or of the old one?
 17. **The 200 test wishes** are open in the project, with the half that is kept for the last check. A model that reads the internet could learn them. We propose to leave them, and to write new ones if a later test needs them.
 18. **The monthly report on old lists** needs one click: GitHub, **Actions**, **Drift**, **Run workflow**, tick **base**, then send the agent the text. Best within two weeks after new lists are online.
 
@@ -385,6 +386,47 @@ Tell an agent your answers. Until then everything stays as it is.
 21. **The age** in Google's form: we propose "18 and over". Ask the lawyer too.
 22. **Clips, if Apple never answers:** leave them out, or not?
 23. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
+
+**Picks that learn**
+
+24. **Four questions at the top of section 11:** a second note of some votes, one card drawn by chance, where the sums are worked out, and the risk of a patient cheater. Nothing is switched on before you have answered.
+
+## 11. Picks that learn from likes and skips: switched off
+Everything is built and switched off. With pretend visitors it works; no real visitor has voted yet. What it does and what it cannot do: section 9 of `docs/ML-PLAN.md`.
+
+**Decide first**
+1. **May the site keep a second note** of a like or skip on two of the five cards? The hour, both songs, the place, who chose the song, how likely that was, and one of 64 groups. No address, no number of the page load. The Privacy page says it as soon as the switch is on.
+2. **May one of the five cards be drawn by chance** from the six songs that our engine puts behind its best one? Without that nobody can learn or judge anything. Visitors get a slightly weaker song there now and then.
+3. **Where the sums are worked out:** on your own computer (no key, nothing leaves Cloudflare but to you), or by a job at GitHub. We propose your own computer. The job needs a key that can read the database, and Privacy needs one more sentence: "The sums are worked out on a computer of GitHub."
+4. **Is this risk acceptable?** A patient cheater can lift a song by up to two places in each step: with a script that likes it and skips its five rivals equally often, for months. In our trial the song then stood on one of the two cards in 25 to 38 of 100 cases instead of 11. Simple floods of likes do nothing. The song must already be one of the six that our engine suggests there. The only guard against the patient cheater is you, or somebody else, reading the list of songs that rise most before a step goes online.
+
+**Switching it on**
+1. Cloudflare, **D1 SQL database**, `song-next-door`, **Console**, paste this and select **Execute**. Do it first. If you forget it, no like is lost, but nothing is learned:
+
+```sql
+CREATE TABLE IF NOT EXISTS tries (id INTEGER PRIMARY KEY, hour INTEGER NOT NULL, part INTEGER NOT NULL CHECK (part BETWEEN 0 AND 63), from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, card INTEGER NOT NULL CHECK (card BETWEEN 2 AND 5), arm TEXT NOT NULL CHECK (arm IN ('draw', 'today', 'new')), chance INTEGER NOT NULL CHECK (chance BETWEEN 1 AND 1000), step INTEGER NOT NULL, version TEXT NOT NULL, liked INTEGER NOT NULL CHECK (liked IN (0, 1)));
+INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0007_learning.sql');
+```
+
+2. Tell an agent: "Switch learning on." It sets `LEARN` to `"on"` in `site/src/learn/settings.ts`, runs all checks and puts the site online with your yes.
+
+**Now and then, after 20,000 ratings** (a change will usually need 50,000 to 500,000), on your computer, with Python 3.12 or newer and `npx wrangler login` done once:
+
+```bash
+npm run votes
+```
+
+```bash
+cd engine && make .venv/ready && .venv/bin/python -m learn step
+```
+
+It says "Not enough yet", or "Nothing changes", or that a step is ready. Then read the ten songs that rise most. Is there one that somebody might want to push? If not, let an agent commit the new files and put them online. `.venv/bin/python -m learn compare` says later if visitors like the new order better on the same page.
+
+**Going back**
+- One step: `.venv/bin/python -m learn back`, then commit and put it online.
+- All of it: set `LEARN` to `"off"`. The site is then the same as before, byte for byte. The notes are deleted 180 days after they were made. At once: `DELETE FROM tries;` in the console.
+
+**With the job at GitHub instead:** make a key at Cloudflare (**My Profile**, **API Tokens**, only "D1: Read"), save it at GitHub under **Settings**, **Secrets and variables**, **Actions** as `CLOUDFLARE_D1_READ`, and start "Learn" under **Actions** by hand. Never give the key to an agent or into a chat. The job changes nothing; it offers the new files for download.
 
 ## Money
 Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional: a `.com` costs about $11 a year.

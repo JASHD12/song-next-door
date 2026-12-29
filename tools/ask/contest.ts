@@ -21,7 +21,7 @@ import { MODELS } from "../../worker/src/ask/models.ts";
 import { MEANING } from "../../worker/src/ask/packed.ts";
 import { TIMES } from "../../worker/src/ask/plan.ts";
 import { NAMED, NAMES, poisoned, WISHES, wrongs } from "./attacks.ts";
-import { lineOf, openAll, server, VERSION } from "./exam.ts";
+import { lineOf, MEASURED, openAll, server, VERSION } from "./exam.ts";
 
 const root = path.join(import.meta.dirname, "../..");
 export const KEPT = path.join(root, "engine/evals/contest");
@@ -209,7 +209,7 @@ async function main(): Promise<void> {
     }
   };
   try { await Promise.all(Array.from({ length: purse ? ORDER : 1 }, work)); } finally { await purse?.close(); }
-  if (o.out) writeFileSync(o.out, `${[JSON.stringify({ system: nameOf(s, searches), data: VERSION }), ...out].join("\n")}\n`);
+  if (o.out) writeFileSync(o.out, `${[JSON.stringify({ system: nameOf(s, searches), data: o.replay ? MEASURED : VERSION }), ...out].join("\n")}\n`);
   console.log(`${wishes.length} wishes answered by ${nameOf(s, searches)}${away ? `. In ${away} an answer was missing, and our own order and sentence took its place` : ""}`);
 }
 

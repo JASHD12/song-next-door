@@ -100,12 +100,12 @@ class Facts:
 
     @cached_property
     def films(self) -> dict[str, tuple[frozenset[str], int, int]]:
-        """Plain film or album -> (everybody on it, its first year, its last year)."""
+        """Plain film or album -> (everybody on it, its first year, its last year). 0: no year is known."""
         out: dict[str, tuple[frozenset[str], int, int]] = {}
         for s in self.songs:
             for f in s.films:
-                names, first, last = out.get(f, (frozenset(), s.year, s.year))
-                out[f] = names | s.names, min(first, s.year), max(last, s.year)
+                names, first, last = out.get(f, (frozenset(), 0, 0))
+                out[f] = names | s.names, min(first or s.year, s.year or first), max(last, s.year)
         return out
 
     # one fact each
@@ -117,8 +117,8 @@ class Facts:
 
     def years(self, s: Song, asked: list[int]) -> bool | None:
         first, last = asked
-        old = [self.voices[n] for n in s.names if n in self.voices and s.year > self.voices[n][1]]
-        if old:  # a new edition of an old song, or a new song made with an old voice: the year is not that of the recording
+        old = [self.voices[n] for n in s.names if n in self.voices and (not s.year or s.year > self.voices[n][1])]
+        if old:  # a new edition of an old song, or a new song made with an old voice, or no year at all: only the time of the voice counts
             from_, to = max(a for a, _ in old), min(b for _, b in old)  # all of them were singing then
             return None if first <= s.year <= last or (first <= to and last >= from_) else False
         if not s.year:

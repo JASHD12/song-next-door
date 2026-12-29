@@ -1,5 +1,5 @@
 {
- "data": "30afcf84fc",
+ "data": "8e4c2f0e4a",
  "exam": {
   "wishes": 200,
   "by_kind": {
@@ -79,8 +79,8 @@
    "asks": [
     "years"
    ],
-   "fit": 673,
-   "cannot_tell": 1214
+   "fit": 672,
+   "cannot_tell": 1211
   },
   {
    "n": 17,
@@ -116,23 +116,22 @@
    "cannot_tell": 4527
   },
   {
+   "n": 44,
+   "asks": [
+    "film",
+    "singers"
+   ],
+   "fit": 2,
+   "cannot_tell": 3
+  },
+  {
    "n": 46,
    "asks": [
     "film",
     "years"
    ],
    "fit": 4,
-   "cannot_tell": 14
-  },
-  {
-   "n": 49,
-   "asks": [
-    "language",
-    "singers",
-    "years"
-   ],
-   "fit": 81,
-   "cannot_tell": 87
+   "cannot_tell": 13
   },
   {
    "n": 51,
@@ -178,7 +177,7 @@
     "years"
    ],
    "fit": 62,
-   "cannot_tell": 252
+   "cannot_tell": 251
   },
   {
    "n": 65,
@@ -250,7 +249,7 @@
     "years"
    ],
    "fit": 80,
-   "cannot_tell": 140
+   "cannot_tell": 142
   },
   {
    "n": 133,
@@ -268,7 +267,7 @@
     "years"
    ],
    "fit": 171,
-   "cannot_tell": 3888
+   "cannot_tell": 3863
   },
   {
    "n": 136,
@@ -287,7 +286,7 @@
     "years"
    ],
    "fit": 44,
-   "cannot_tell": 189
+   "cannot_tell": 181
   },
   {
    "n": 139,
@@ -331,9 +330,9 @@
      },
      "doubt": {
       "n": 59,
-      "mean": 4.1,
-      "low": 0.7,
-      "high": 8.8
+      "mean": 3.7,
+      "low": 0.3,
+      "high": 8.5
      },
      "hit": {
       "n": 15,
@@ -390,9 +389,9 @@
      },
      "doubt": {
       "n": 21,
-      "mean": 3.8,
+      "mean": 2.9,
       "low": 0.0,
-      "high": 10.5
+      "high": 8.6
      },
      "hit": {
       "n": 6,
@@ -610,9 +609,9 @@
      },
      "doubt": {
       "n": 20,
-      "mean": 9.0,
+      "mean": 8.0,
       "low": 0.0,
-      "high": 21.0
+      "high": 20.0
      },
      "hit": {
       "n": 6,
@@ -1529,9 +1528,9 @@
      },
      "doubt": {
       "n": 60,
-      "mean": 4.0,
-      "low": 0.7,
-      "high": 8.3
+      "mean": 3.7,
+      "low": 0.3,
+      "high": 8.0
      },
      "hit": {
       "n": 15,
@@ -1588,9 +1587,9 @@
      },
      "doubt": {
       "n": 21,
-      "mean": 3.8,
+      "mean": 2.9,
       "low": 0.0,
-      "high": 10.5
+      "high": 8.6
      },
      "hit": {
       "n": 6,
@@ -1808,9 +1807,9 @@
      },
      "doubt": {
       "n": 20,
-      "mean": 9.0,
+      "mean": 8.0,
       "low": 0.0,
-      "high": 21.0
+      "high": 20.0
      },
      "hit": {
       "n": 6,
@@ -2515,9 +2514,9 @@
      },
      "doubt": {
       "n": 60,
-      "lead": -1.0,
-      "low": -5.0,
-      "high": 3.0,
+      "lead": -1.3,
+      "low": -5.3,
+      "high": 2.7,
       "clear": false
      },
      "hit": {
@@ -2580,9 +2579,9 @@
      },
      "doubt": {
       "n": 21,
-      "lead": 1.0,
-      "low": -7.6,
-      "high": 9.5,
+      "lead": 0.0,
+      "low": -8.6,
+      "high": 8.6,
       "clear": false
      },
      "units": {
@@ -2784,9 +2783,9 @@
      },
      "doubt": {
       "n": 20,
-      "lead": 6.0,
+      "lead": 5.0,
       "low": 0.0,
-      "high": 14.0,
+      "high": 12.0,
       "clear": false
      },
      "units": {
@@ -2860,9 +2859,9 @@
  ],
  "years": {
   "songs": 14634,
-  "with_year_on_page": 14634,
-  "with_open_year": 2595,
-  "same": 2205,
+  "with_year_on_page": 14627,
+  "with_open_year": 2594,
+  "same": 2204,
   "one_apart": 390,
   "more": 0
  }
