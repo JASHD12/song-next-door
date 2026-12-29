@@ -1,6 +1,10 @@
 """Do vectors made from text, facts and sound give better next songs for a song that nobody has played than today's rule?
 What is measured, and how the vectors are learned, stands in new_songs.py.
 
+Real songs choose their share among themselves, and that share was 0: a lead of 0.00 that says nothing. The lines "with the share of
+hidden songs" were added after the look at the tuning months, because they show what a visitor would get. They only make the
+judgement harder, they are not a new idea.
+
 The gate was written before the first look at the tuning months: the vectors from text and facts, mixed with today's rule,
 beat today's rule for hidden songs. Sound is not in them, because in the practice it added nothing that was clear. "real" songs are few;
 their lead stands beside it and must not be below 0 if this is ever to be used. Settings were chosen in the practice months
@@ -43,10 +47,16 @@ def run(room: Room) -> Outcome:
 
 
 def outcome(turns: list[dict], ways: list[str]) -> Outcome:
-    found, leads = {}, {}
+    found, leads, before = {}, {}, {}
     for kind in ("hidden", "real"):
         all_, chosen = together([t[kind] for t in turns], ways, "rule")
         one: dict = {"moments": len(all_.listener), "listeners": len(np.unique(all_.listener)), "share of the vectors": chosen}
+        if kind == "hidden":
+            before = chosen
+        else:  # on the site the share could only come from hidden songs
+            for way in ways:
+                rows = [t[kind].hits[way][SHARES.index(share)] for t, share in zip(turns, before[way], strict=True)]
+                all_.hits[f"{way} and rule with the share of hidden songs"] = np.concatenate(rows)
         for name, hit in all_.hits.items():
             one[name] = {}
             for part, keep in (("all", None), ("Indian", ~all_.foreign), ("international", all_.foreign)):

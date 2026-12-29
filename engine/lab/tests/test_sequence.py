@@ -157,6 +157,8 @@ def test_the_experiment_newborn_on_made_up_songs(lab):
 
     out = outcome(turns, ["text", "text and facts"])
     assert out.numbers["hidden"]["text"]["all"]["right"] > 5 and "hidden: text and rule over rule of today" in out.leads
+    if out.numbers["real"]["listeners"] >= 20:
+        assert "real: text and rule with the share of hidden songs over rule of today" in out.leads
 
 
 def test_no_apple_in_the_inputs():
