@@ -41,7 +41,7 @@ export type Reason = 0 | 1 | 2 | 3 | 4 | 5;
 /** next/<n>.json: Apple song number -> its best next songs, best first */
 export type NextFile = Record<string, [row: number, score: number, reason: Reason][]>;
 
-/** One song of GET /api/new, written the way Apple writes it */
+/** One song of GET /api/new or of Apple's chart of a language (apple.ts), written the way Apple writes it */
 export interface ChartSong {
   id: number;
   title: string;
