@@ -1,0 +1,38 @@
+{
+ "1 times slower": {
+  "first": {
+   "middle": 15.9,
+   "95 of 100": 26.5,
+   "slowest": 28
+  },
+  "all": {
+   "middle": 0.6,
+   "95 of 100": 6.0,
+   "slowest": 17
+  }
+ },
+ "4 times slower": {
+  "first": {
+   "middle": 43.1,
+   "95 of 100": 58.1,
+   "slowest": 63.2
+  },
+  "all": {
+   "middle": 2.6,
+   "95 of 100": 8.3,
+   "slowest": 41.1
+  }
+ },
+ "6 times slower": {
+  "first": {
+   "middle": 56.6,
+   "95 of 100": 88.8,
+   "slowest": 93.2
+  },
+  "all": {
+   "middle": 4.0,
+   "95 of 100": 8.8,
+   "slowest": 41.7
+  }
+ }
+}

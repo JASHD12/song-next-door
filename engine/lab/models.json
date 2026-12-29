@@ -1,0 +1,166 @@
+[
+ {
+  "name": "Next songs",
+  "version": "30afcf84fc",
+  "state": "in use",
+  "since": "2026-12-24",
+  "what": "The lists of next songs for 14,634 songs: what listeners played around each song, filled up with clues from film, singers and language (`engine/nextsong/engine.py`). Not a neural network. The site and the app read these files.",
+  "data": "Indian lists: the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here. International lists: world 71a5cfa0c2",
+  "experiment": "world",
+  "older than the lab": true,
+  "commit": "8d32783",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata. Song numbers, some years and languages come from Apple",
+  "path": "site/public/data/30afcf84fc",
+  "sha256": "741891fb1c64bb00c5fcc17a7c5623fd1c01b332b2712a006e89fec3380e29a0",
+  "numbers": [
+   {
+    "says": "right among five picks, Indian songs, strangers from August to December",
+    "from": "docs/results.json",
+    "path": "site/Song Next Door/right"
+   },
+   {
+    "says": "lead over the same singer",
+    "from": "docs/results.json",
+    "path": "site/Song Next Door/lead"
+   },
+   {
+    "says": "right after an international song",
+    "from": "docs/results.json",
+    "path": "international/right"
+   }
+  ],
+  "limits": "It learned from 2,382 keen members of ListenBrainz up to December 2026. The Indian number was measured on the 12,000 songs of the first version. Nobody has measured if people like the picks. The lab's experiment `world` repeats the test after an international song on the tuning months. The gate on the check months is in `docs/RESULTS.md`, \"International songs\".",
+  "back": "`git checkout 8762513 -- site/public/data/version.json check` brings back 17e7869f99, whose files are still there. Texts and tests that name the international songs came with bba394b and f582caa and have to go back too. Then `npm run check`. Nobody has done this yet"
+ },
+ {
+  "name": "Next songs",
+  "version": "17e7869f99",
+  "state": "before",
+  "since": "2026-12-24",
+  "what": "The same lists for 12,634 Indian songs, before the international ones came in.",
+  "data": "the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here",
+  "older than the lab": true,
+  "commit": "8762513",
+  "licence": "as above",
+  "path": "site/public/data/17e7869f99",
+  "sha256": "63d2e1870f83553f99485aceccb39a5c00081a40761c2a8b9c3f348d05784fd0",
+  "numbers": [
+   {
+    "says": "right among five picks, strangers from August to December",
+    "from": "docs/results.json",
+    "path": "site/Song Next Door/right"
+   },
+   {
+    "says": "lead over the same singer",
+    "from": "docs/results.json",
+    "path": "site/Song Next Door/lead"
+   }
+  ],
+  "back": "c83044a has the site data before the 449 corrections"
+ },
+ {
+  "name": "Clues for chart songs",
+  "version": "2026-12-24",
+  "state": "in use",
+  "since": "2026-12-24",
+  "what": "One factor for the language and one for each distance in years, learned with logistic regression (`engine/nextsong/learned.py`, `chart.py`). For songs from the charts that nobody has played yet.",
+  "data": "the rebuilt data of 24 December, without a checksum here",
+  "older than the lab": true,
+  "commit": "b9f658d",
+  "licence": "MIT, learned from CC0 data",
+  "path": "engine/nextsong/chart_clues.json",
+  "sha256": "83a8d2645fc813cc7700dc92f1d0187a2dcf42d6038c5a01a7ee7bb740789659",
+  "numbers": [
+   {
+    "says": "right before it, when the newest song is treated as new, strangers from August to December",
+    "from": "docs/results.json",
+    "path": "new_songs/new song, clues only/right"
+   }
+  ],
+  "limits": "The gain, +0.28 points (+0.05 to +0.54), stands only in `docs/RESULTS.md`, not in a file that programs read. With a range for the ideas tried since, it might not pass.",
+  "back": "Nobody has done it yet. The shipped `songs.json` holds the same factors under `clues`; without that key page and engine use fixed parts (`from_clues`). So: take the key out, and write the site data as a new version"
+ },
+ {
+  "name": "Order of a playlist",
+  "version": "1",
+  "state": "failed",
+  "since": "2026-12-25",
+  "what": "A search for the browser (`engine/lab/order.ts`) with prices learned from the steps of real visits: years, language, film, singer, place in the lists of next songs. No singer twice in a row. The prices of the five turns stand in the result file.",
+  "data": "order a93778bbf3",
+  "experiment": "order",
+  "commit": "586044b85c",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata",
+  "back": "Nothing to take back: it was never on the site",
+  "sha256": "47ebf83f5c49dbdc7581b3995a22a9de98729d57cd4040667af25b7c806b864d",
+  "path": "engine/lab/results/order-tune.json",
+  "numbers": [
+   {
+    "says": "visit: lists over today, tuning months",
+    "from": "engine/lab/results/order-tune.json",
+    "path": "leads/visit: lists over today/lead"
+   },
+   {
+    "says": "visit: lists over chance, tuning months",
+    "from": "engine/lab/results/order-tune.json",
+    "path": "leads/visit: lists over chance/lead"
+   },
+   {
+    "says": "mix: lists over today, tuning months",
+    "from": "engine/lab/results/order-tune.json",
+    "path": "leads/mix: lists over today/lead"
+   },
+   {
+    "says": "mix: lists over chance, tuning months",
+    "from": "engine/lab/results/order-tune.json",
+    "path": "leads/mix: lists over chance/lead"
+   }
+  ]
+ },
+ {
+  "name": "Taste on the own device",
+  "version": "1",
+  "state": "failed",
+  "since": "2026-12-25",
+  "what": "About 200 numbers for singer, composer, years, language, how well known and sound, learned from the person's own earlier plays. They put the engine's 100 best songs in another order. No numbers of any listener are kept; the code is `engine/lab/device_model.py`. What it gains are songs that the person knows already.",
+  "data": "order a93778bbf3",
+  "experiment": "device",
+  "commit": "a20ff2fdce",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz",
+  "back": "Nothing to take back: it was never on the site",
+  "sha256": "601c38f2355e38808531da9fd1bc2b08881c7a955db6a8924b8ad1888c058931",
+  "path": "engine/lab/results/device-tune.json",
+  "numbers": [
+   {
+    "says": "Indian: own device over today, tuning months",
+    "from": "engine/lab/results/device-tune.json",
+    "path": "leads/Indian: own device over today/lead"
+   },
+   {
+    "says": "Indian: album changes: own device over today, tuning months",
+    "from": "engine/lab/results/device-tune.json",
+    "path": "leads/Indian: album changes: own device over today/lead"
+   }
+  ]
+ },
+ {
+  "name": "Taste learned together",
+  "version": "1",
+  "state": "failed",
+  "since": "2026-12-25",
+  "what": "The same numbers, shared by everybody and learned with federated averaging. A simulation with public listeners, with and without noise for privacy. Even without any privacy the shared numbers bring no gain.",
+  "data": "order a93778bbf3",
+  "experiment": "federated",
+  "commit": "a20ff2fdce",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz",
+  "back": "Nothing to take back: it was never on the site",
+  "sha256": "c0b5febe05796034f1dae0de1af36699b8c8de9e3ecc90c8bcb64c38255d90b0",
+  "path": "engine/lab/results/federated-tune.json",
+  "numbers": [
+   {
+    "says": "Indian: all people epsilon 10 over today, tuning months",
+    "from": "engine/lab/results/federated-tune.json",
+    "path": "leads/Indian: all people epsilon 10 over today/lead"
+   }
+  ]
+ }
+]

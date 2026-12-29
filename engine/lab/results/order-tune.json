@@ -1,0 +1,1674 @@
+{
+ "experiment": "order",
+ "family": "order of a playlist",
+ "months": "tune",
+ "question": "Do songs that listeners play one after the other stand closer together in a learned order than in today's?",
+ "data": {
+  "name": "order",
+  "version": "a93778bbf3"
+ },
+ "engine": "e2f6688f84",
+ "settings": {
+  "ways": {
+   "facts": [
+    [
+     "years",
+     "language",
+     "film",
+     "singer"
+    ],
+    0,
+    0.3,
+    false
+   ],
+   "facts and smooth": [
+    [
+     "years",
+     "language",
+     "film",
+     "singer"
+    ],
+    0.5,
+    0.5,
+    false
+   ],
+   "lists": [
+    [
+     "years",
+     "language",
+     "film",
+     "singer",
+     "lists"
+    ],
+    0,
+    0.3,
+    false
+   ],
+   "lists and smooth": [
+    [
+     "years",
+     "language",
+     "film",
+     "singer",
+     "lists"
+    ],
+    0.5,
+    0.5,
+    false
+   ],
+   "today with singers apart": [
+    [
+     "years",
+     "language",
+     "film",
+     "singer"
+    ],
+    0,
+    100,
+    false
+   ],
+   "facts with singers free": [
+    [
+     "years",
+     "language",
+     "film",
+     "singer"
+    ],
+    0,
+    0.3,
+    true
+   ],
+   "lists with singers free": [
+    [
+     "years",
+     "language",
+     "film",
+     "singer",
+     "lists"
+    ],
+    0,
+    0.3,
+    true
+   ]
+  },
+  "years": [
+   2,
+   5,
+   10,
+   20
+  ],
+  "tempo": [
+   4,
+   10,
+   20
+  ],
+  "places": [
+   2,
+   5,
+   12,
+   30,
+   60,
+   100
+  ],
+  "months": 8,
+  "visits": 12,
+  "each": 40
+ },
+ "tools": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pyarrow": "27.0.0"
+ },
+ "gate": [
+  "visit: lists over today",
+  "visit: lists over chance",
+  "mix: lists over today",
+  "mix: lists over chance"
+ ],
+ "leads": {
+  "visit: facts over chance": {
+   "listeners": 828,
+   "lead": 5.169,
+   "ranges": {
+    "1": [
+     4.657,
+     5.681
+    ],
+    "2": [
+     4.587,
+     5.759
+    ],
+    "5": [
+     4.508,
+     5.845
+    ],
+    "10": [
+     4.444,
+     5.899
+    ],
+    "20": [
+     4.388,
+     5.947
+    ],
+    "50": [
+     4.327,
+     6.008
+    ],
+    "100": [
+     4.267,
+     6.049
+    ]
+   }
+  },
+  "visit: facts over today": {
+   "listeners": 828,
+   "lead": -0.837,
+   "ranges": {
+    "1": [
+     -1.184,
+     -0.493
+    ],
+    "2": [
+     -1.235,
+     -0.443
+    ],
+    "5": [
+     -1.295,
+     -0.384
+    ],
+    "10": [
+     -1.339,
+     -0.344
+    ],
+    "20": [
+     -1.375,
+     -0.306
+    ],
+    "50": [
+     -1.428,
+     -0.26
+    ],
+    "100": [
+     -1.469,
+     -0.23
+    ]
+   }
+  },
+  "visit: facts and smooth over chance": {
+   "listeners": 828,
+   "lead": 5.247,
+   "ranges": {
+    "1": [
+     4.739,
+     5.76
+    ],
+    "2": [
+     4.668,
+     5.833
+    ],
+    "5": [
+     4.585,
+     5.923
+    ],
+    "10": [
+     4.53,
+     5.974
+    ],
+    "20": [
+     4.477,
+     6.029
+    ],
+    "50": [
+     4.414,
+     6.093
+    ],
+    "100": [
+     4.351,
+     6.138
+    ]
+   }
+  },
+  "visit: facts and smooth over today": {
+   "listeners": 828,
+   "lead": -0.76,
+   "ranges": {
+    "1": [
+     -1.092,
+     -0.429
+    ],
+    "2": [
+     -1.14,
+     -0.381
+    ],
+    "5": [
+     -1.201,
+     -0.323
+    ],
+    "10": [
+     -1.241,
+     -0.285
+    ],
+    "20": [
+     -1.28,
+     -0.256
+    ],
+    "50": [
+     -1.319,
+     -0.206
+    ],
+    "100": [
+     -1.352,
+     -0.175
+    ]
+   }
+  },
+  "visit: lists over chance": {
+   "listeners": 828,
+   "lead": 6.513,
+   "ranges": {
+    "1": [
+     5.922,
+     7.117
+    ],
+    "2": [
+     5.843,
+     7.209
+    ],
+    "5": [
+     5.741,
+     7.312
+    ],
+    "10": [
+     5.675,
+     7.38
+    ],
+    "20": [
+     5.613,
+     7.45
+    ],
+    "50": [
+     5.537,
+     7.533
+    ],
+    "100": [
+     5.475,
+     7.595
+    ]
+   }
+  },
+  "visit: lists over today": {
+   "listeners": 828,
+   "lead": 0.507,
+   "ranges": {
+    "1": [
+     0.067,
+     0.94
+    ],
+    "2": [
+     0.004,
+     1.005
+    ],
+    "5": [
+     -0.07,
+     1.076
+    ],
+    "10": [
+     -0.119,
+     1.129
+    ],
+    "20": [
+     -0.174,
+     1.174
+    ],
+    "50": [
+     -0.226,
+     1.227
+    ],
+    "100": [
+     -0.265,
+     1.273
+    ]
+   }
+  },
+  "visit: lists and smooth over chance": {
+   "listeners": 828,
+   "lead": 6.326,
+   "ranges": {
+    "1": [
+     5.749,
+     6.917
+    ],
+    "2": [
+     5.672,
+     7.006
+    ],
+    "5": [
+     5.58,
+     7.11
+    ],
+    "10": [
+     5.51,
+     7.18
+    ],
+    "20": [
+     5.445,
+     7.244
+    ],
+    "50": [
+     5.366,
+     7.326
+    ],
+    "100": [
+     5.31,
+     7.404
+    ]
+   }
+  },
+  "visit: lists and smooth over today": {
+   "listeners": 828,
+   "lead": 0.32,
+   "ranges": {
+    "1": [
+     -0.072,
+     0.708
+    ],
+    "2": [
+     -0.129,
+     0.764
+    ],
+    "5": [
+     -0.194,
+     0.831
+    ],
+    "10": [
+     -0.238,
+     0.88
+    ],
+    "20": [
+     -0.279,
+     0.926
+    ],
+    "50": [
+     -0.33,
+     0.969
+    ],
+    "100": [
+     -0.363,
+     1.017
+    ]
+   }
+  },
+  "visit: today with singers apart over chance": {
+   "listeners": 828,
+   "lead": 4.243,
+   "ranges": {
+    "1": [
+     3.753,
+     4.74
+    ],
+    "2": [
+     3.687,
+     4.81
+    ],
+    "5": [
+     3.606,
+     4.899
+    ],
+    "10": [
+     3.549,
+     4.959
+    ],
+    "20": [
+     3.491,
+     5.012
+    ],
+    "50": [
+     3.423,
+     5.08
+    ],
+    "100": [
+     3.368,
+     5.125
+    ]
+   }
+  },
+  "visit: today with singers apart over today": {
+   "listeners": 828,
+   "lead": -1.763,
+   "ranges": {
+    "1": [
+     -1.993,
+     -1.541
+    ],
+    "2": [
+     -2.026,
+     -1.51
+    ],
+    "5": [
+     -2.065,
+     -1.476
+    ],
+    "10": [
+     -2.093,
+     -1.45
+    ],
+    "20": [
+     -2.119,
+     -1.429
+    ],
+    "50": [
+     -2.156,
+     -1.398
+    ],
+    "100": [
+     -2.178,
+     -1.378
+    ]
+   }
+  },
+  "visit: facts with singers free over chance": {
+   "listeners": 828,
+   "lead": 7.454,
+   "ranges": {
+    "1": [
+     6.892,
+     8.023
+    ],
+    "2": [
+     6.812,
+     8.105
+    ],
+    "5": [
+     6.716,
+     8.205
+    ],
+    "10": [
+     6.648,
+     8.274
+    ],
+    "20": [
+     6.594,
+     8.339
+    ],
+    "50": [
+     6.516,
+     8.402
+    ],
+    "100": [
+     6.477,
+     8.447
+    ]
+   }
+  },
+  "visit: facts with singers free over today": {
+   "listeners": 828,
+   "lead": 1.447,
+   "ranges": {
+    "1": [
+     1.144,
+     1.753
+    ],
+    "2": [
+     1.101,
+     1.798
+    ],
+    "5": [
+     1.045,
+     1.851
+    ],
+    "10": [
+     1.005,
+     1.884
+    ],
+    "20": [
+     0.971,
+     1.921
+    ],
+    "50": [
+     0.929,
+     1.959
+    ],
+    "100": [
+     0.886,
+     1.986
+    ]
+   }
+  },
+  "visit: lists with singers free over chance": {
+   "listeners": 828,
+   "lead": 8.88,
+   "ranges": {
+    "1": [
+     8.2,
+     9.581
+    ],
+    "2": [
+     8.109,
+     9.681
+    ],
+    "5": [
+     7.991,
+     9.808
+    ],
+    "10": [
+     7.905,
+     9.881
+    ],
+    "20": [
+     7.829,
+     9.956
+    ],
+    "50": [
+     7.746,
+     10.031
+    ],
+    "100": [
+     7.687,
+     10.087
+    ]
+   }
+  },
+  "visit: lists with singers free over today": {
+   "listeners": 828,
+   "lead": 2.873,
+   "ranges": {
+    "1": [
+     2.444,
+     3.302
+    ],
+    "2": [
+     2.38,
+     3.364
+    ],
+    "5": [
+     2.309,
+     3.437
+    ],
+    "10": [
+     2.258,
+     3.49
+    ],
+    "20": [
+     2.21,
+     3.534
+    ],
+    "50": [
+     2.151,
+     3.58
+    ],
+    "100": [
+     2.111,
+     3.619
+    ]
+   }
+  },
+  "mix: facts over chance": {
+   "listeners": 412,
+   "lead": 34.806,
+   "ranges": {
+    "1": [
+     31.727,
+     37.892
+    ],
+    "2": [
+     31.309,
+     38.329
+    ],
+    "5": [
+     30.776,
+     38.842
+    ],
+    "10": [
+     30.36,
+     39.145
+    ],
+    "20": [
+     30.002,
+     39.488
+    ],
+    "50": [
+     29.544,
+     39.866
+    ],
+    "100": [
+     29.288,
+     40.166
+    ]
+   }
+  },
+  "mix: facts over today": {
+   "listeners": 412,
+   "lead": -1.167,
+   "ranges": {
+    "1": [
+     -2.722,
+     0.316
+    ],
+    "2": [
+     -2.959,
+     0.536
+    ],
+    "5": [
+     -3.241,
+     0.788
+    ],
+    "10": [
+     -3.435,
+     0.957
+    ],
+    "20": [
+     -3.608,
+     1.117
+    ],
+    "50": [
+     -3.796,
+     1.318
+    ],
+    "100": [
+     -3.941,
+     1.472
+    ]
+   }
+  },
+  "mix: facts and smooth over chance": {
+   "listeners": 412,
+   "lead": 34.754,
+   "ranges": {
+    "1": [
+     31.656,
+     37.861
+    ],
+    "2": [
+     31.228,
+     38.291
+    ],
+    "5": [
+     30.69,
+     38.794
+    ],
+    "10": [
+     30.338,
+     39.153
+    ],
+    "20": [
+     29.948,
+     39.488
+    ],
+    "50": [
+     29.466,
+     39.859
+    ],
+    "100": [
+     29.186,
+     40.168
+    ]
+   }
+  },
+  "mix: facts and smooth over today": {
+   "listeners": 412,
+   "lead": -1.22,
+   "ranges": {
+    "1": [
+     -2.548,
+     0.065
+    ],
+    "2": [
+     -2.747,
+     0.249
+    ],
+    "5": [
+     -2.991,
+     0.458
+    ],
+    "10": [
+     -3.143,
+     0.6
+    ],
+    "20": [
+     -3.295,
+     0.757
+    ],
+    "50": [
+     -3.47,
+     0.924
+    ],
+    "100": [
+     -3.58,
+     1.045
+    ]
+   }
+  },
+  "mix: lists over chance": {
+   "listeners": 412,
+   "lead": 33.709,
+   "ranges": {
+    "1": [
+     30.779,
+     36.635
+    ],
+    "2": [
+     30.363,
+     37.051
+    ],
+    "5": [
+     29.848,
+     37.524
+    ],
+    "10": [
+     29.494,
+     37.854
+    ],
+    "20": [
+     29.168,
+     38.173
+    ],
+    "50": [
+     28.715,
+     38.556
+    ],
+    "100": [
+     28.41,
+     38.78
+    ]
+   }
+  },
+  "mix: lists over today": {
+   "listeners": 412,
+   "lead": -2.265,
+   "ranges": {
+    "1": [
+     -4.305,
+     -0.242
+    ],
+    "2": [
+     -4.6,
+     0.04
+    ],
+    "5": [
+     -4.928,
+     0.403
+    ],
+    "10": [
+     -5.198,
+     0.622
+    ],
+    "20": [
+     -5.419,
+     0.849
+    ],
+    "50": [
+     -5.724,
+     1.138
+    ],
+    "100": [
+     -5.957,
+     1.402
+    ]
+   }
+  },
+  "mix: lists and smooth over chance": {
+   "listeners": 412,
+   "lead": 34.65,
+   "ranges": {
+    "1": [
+     31.707,
+     37.598
+    ],
+    "2": [
+     31.28,
+     38.016
+    ],
+    "5": [
+     30.768,
+     38.537
+    ],
+    "10": [
+     30.404,
+     38.864
+    ],
+    "20": [
+     30.094,
+     39.134
+    ],
+    "50": [
+     29.609,
+     39.565
+    ],
+    "100": [
+     29.235,
+     39.797
+    ]
+   }
+  },
+  "mix: lists and smooth over today": {
+   "listeners": 412,
+   "lead": -1.324,
+   "ranges": {
+    "1": [
+     -3.009,
+     0.36
+    ],
+    "2": [
+     -3.262,
+     0.6
+    ],
+    "5": [
+     -3.562,
+     0.887
+    ],
+    "10": [
+     -3.76,
+     1.119
+    ],
+    "20": [
+     -3.971,
+     1.31
+    ],
+    "50": [
+     -4.241,
+     1.502
+    ],
+    "100": [
+     -4.375,
+     1.625
+    ]
+   }
+  },
+  "mix: today with singers apart over chance": {
+   "listeners": 412,
+   "lead": 34.861,
+   "ranges": {
+    "1": [
+     31.738,
+     37.982
+    ],
+    "2": [
+     31.293,
+     38.434
+    ],
+    "5": [
+     30.778,
+     38.946
+    ],
+    "10": [
+     30.372,
+     39.327
+    ],
+    "20": [
+     30.036,
+     39.666
+    ],
+    "50": [
+     29.607,
+     40.019
+    ],
+    "100": [
+     29.262,
+     40.302
+    ]
+   }
+  },
+  "mix: today with singers apart over today": {
+   "listeners": 412,
+   "lead": -1.112,
+   "ranges": {
+    "1": [
+     -1.388,
+     -0.84
+    ],
+    "2": [
+     -1.429,
+     -0.801
+    ],
+    "5": [
+     -1.473,
+     -0.755
+    ],
+    "10": [
+     -1.504,
+     -0.723
+    ],
+    "20": [
+     -1.535,
+     -0.692
+    ],
+    "50": [
+     -1.576,
+     -0.662
+    ],
+    "100": [
+     -1.6,
+     -0.623
+    ]
+   }
+  },
+  "mix: facts with singers free over chance": {
+   "listeners": 412,
+   "lead": 35.579,
+   "ranges": {
+    "1": [
+     32.411,
+     38.754
+    ],
+    "2": [
+     31.953,
+     39.198
+    ],
+    "5": [
+     31.408,
+     39.751
+    ],
+    "10": [
+     31.021,
+     40.088
+    ],
+    "20": [
+     30.625,
+     40.437
+    ],
+    "50": [
+     30.142,
+     40.863
+    ],
+    "100": [
+     29.811,
+     41.069
+    ]
+   }
+  },
+  "mix: facts with singers free over today": {
+   "listeners": 412,
+   "lead": -0.395,
+   "ranges": {
+    "1": [
+     -2.011,
+     1.178
+    ],
+    "2": [
+     -2.26,
+     1.389
+    ],
+    "5": [
+     -2.551,
+     1.657
+    ],
+    "10": [
+     -2.73,
+     1.845
+    ],
+    "20": [
+     -2.942,
+     2.018
+    ],
+    "50": [
+     -3.124,
+     2.217
+    ],
+    "100": [
+     -3.218,
+     2.396
+    ]
+   }
+  },
+  "mix: lists with singers free over chance": {
+   "listeners": 412,
+   "lead": 34.516,
+   "ranges": {
+    "1": [
+     31.53,
+     37.532
+    ],
+    "2": [
+     31.101,
+     37.959
+    ],
+    "5": [
+     30.576,
+     38.442
+    ],
+    "10": [
+     30.187,
+     38.789
+    ],
+    "20": [
+     29.845,
+     39.107
+    ],
+    "50": [
+     29.358,
+     39.522
+    ],
+    "100": [
+     29.19,
+     39.77
+    ]
+   }
+  },
+  "mix: lists with singers free over today": {
+   "listeners": 412,
+   "lead": -1.458,
+   "ranges": {
+    "1": [
+     -3.468,
+     0.541
+    ],
+    "2": [
+     -3.759,
+     0.828
+    ],
+    "5": [
+     -4.119,
+     1.169
+    ],
+    "10": [
+     -4.35,
+     1.385
+    ],
+    "20": [
+     -4.592,
+     1.613
+    ],
+    "50": [
+     -4.812,
+     1.901
+    ],
+    "100": [
+     -5.058,
+     2.146
+    ]
+   }
+  }
+ },
+ "numbers": {
+  "visit": {
+   "lists": {
+    "far": 93.49,
+    "side": 27.33,
+    "second": 90.98,
+    "singer twice": 7.39,
+    "language changes": 16.41,
+    "years": 5.2,
+    "closer than chance": {
+     "lead": 6.51,
+     "low": 5.93,
+     "high": 7.11
+    },
+    "closer than today": {
+     "lead": 0.51,
+     "low": 0.07,
+     "high": 0.96
+    }
+   },
+   "listeners": 828,
+   "today": {
+    "far": 93.99,
+    "side": 27.81,
+    "second": 88.76,
+    "singer twice": 17.88,
+    "language changes": 20.13,
+    "years": 5.76,
+    "closer than chance": {
+     "lead": 6.01,
+     "low": 5.45,
+     "high": 6.56
+    }
+   },
+   "one by chance": {
+    "far": 99.77,
+    "side": 24.08,
+    "second": 99.55,
+    "singer twice": 13.19,
+    "language changes": 26.5,
+    "years": 6.44,
+    "closer than chance": {
+     "lead": 0.23,
+     "low": -0.13,
+     "high": 0.6
+    }
+   },
+   "facts": {
+    "far": 94.83,
+    "side": 26.04,
+    "second": 90.27,
+    "singer twice": 7.39,
+    "language changes": 15.97,
+    "years": 5.27,
+    "closer than chance": {
+     "lead": 5.17,
+     "low": 4.67,
+     "high": 5.67
+    },
+    "closer than today": {
+     "lead": -0.84,
+     "low": -1.2,
+     "high": -0.47
+    }
+   },
+   "facts and smooth": {
+    "far": 94.75,
+    "side": 26.05,
+    "second": 90.42,
+    "singer twice": 7.39,
+    "language changes": 15.9,
+    "years": 4.95,
+    "closer than chance": {
+     "lead": 5.25,
+     "low": 4.78,
+     "high": 5.75
+    },
+    "closer than today": {
+     "lead": -0.76,
+     "low": -1.1,
+     "high": -0.4
+    }
+   },
+   "lists and smooth": {
+    "far": 93.67,
+    "side": 27.06,
+    "second": 90.78,
+    "singer twice": 7.39,
+    "language changes": 16.2,
+    "years": 5.18,
+    "closer than chance": {
+     "lead": 6.33,
+     "low": 5.77,
+     "high": 6.9
+    },
+    "closer than today": {
+     "lead": 0.32,
+     "low": -0.07,
+     "high": 0.72
+    }
+   },
+   "today with singers apart": {
+    "far": 95.76,
+    "side": 25.49,
+    "second": 90.83,
+    "singer twice": 7.39,
+    "language changes": 23.18,
+    "years": 6.06,
+    "closer than chance": {
+     "lead": 4.24,
+     "low": 3.75,
+     "high": 4.74
+    },
+    "closer than today": {
+     "lead": -1.76,
+     "low": -2.0,
+     "high": -1.53
+    }
+   },
+   "facts with singers free": {
+    "far": 92.55,
+    "side": 28.72,
+    "second": 87.89,
+    "singer twice": 26.16,
+    "language changes": 12.23,
+    "years": 4.49,
+    "closer than chance": {
+     "lead": 7.45,
+     "low": 6.92,
+     "high": 8.03
+    },
+    "closer than today": {
+     "lead": 1.45,
+     "low": 1.15,
+     "high": 1.76
+    }
+   },
+   "lists with singers free": {
+    "far": 91.12,
+    "side": 30.43,
+    "second": 88.45,
+    "singer twice": 23.71,
+    "language changes": 12.61,
+    "years": 4.56,
+    "closer than chance": {
+     "lead": 8.88,
+     "low": 8.2,
+     "high": 9.58
+    },
+    "closer than today": {
+     "lead": 2.87,
+     "low": 2.43,
+     "high": 3.3
+    }
+   }
+  },
+  "mix": {
+   "lists": {
+    "far": 66.29,
+    "side": 8.44,
+    "singer twice": 0.0,
+    "language changes": 7.22,
+    "years": 3.73,
+    "closer than chance": {
+     "lead": 33.71,
+     "low": 30.93,
+     "high": 36.66
+    },
+    "closer than today": {
+     "lead": -2.26,
+     "low": -4.27,
+     "high": -0.2
+    }
+   },
+   "listeners": 412,
+   "today": {
+    "far": 64.03,
+    "side": 26.19,
+    "singer twice": 6.37,
+    "language changes": 17.27,
+    "years": 5.06,
+    "closer than chance": {
+     "lead": 35.97,
+     "low": 32.87,
+     "high": 39.15
+    }
+   },
+   "one by chance": {
+    "far": 101.84,
+    "side": 4.33,
+    "singer twice": 2.95,
+    "language changes": 19.53,
+    "years": 5.83,
+    "closer than chance": {
+     "lead": -1.84,
+     "low": -4.19,
+     "high": 0.47
+    }
+   },
+   "facts": {
+    "far": 65.19,
+    "side": 10.38,
+    "singer twice": 0.0,
+    "language changes": 6.53,
+    "years": 3.63,
+    "closer than chance": {
+     "lead": 34.81,
+     "low": 31.78,
+     "high": 37.77
+    },
+    "closer than today": {
+     "lead": -1.17,
+     "low": -2.7,
+     "high": 0.28
+    }
+   },
+   "facts and smooth": {
+    "far": 65.25,
+    "side": 10.38,
+    "singer twice": 0.0,
+    "language changes": 6.47,
+    "years": 3.06,
+    "closer than chance": {
+     "lead": 34.75,
+     "low": 31.64,
+     "high": 37.79
+    },
+    "closer than today": {
+     "lead": -1.22,
+     "low": -2.52,
+     "high": 0.06
+    }
+   },
+   "lists and smooth": {
+    "far": 65.35,
+    "side": 9.06,
+    "singer twice": 0.0,
+    "language changes": 6.95,
+    "years": 3.47,
+    "closer than chance": {
+     "lead": 34.65,
+     "low": 31.86,
+     "high": 37.78
+    },
+    "closer than today": {
+     "lead": -1.32,
+     "low": -2.97,
+     "high": 0.32
+    }
+   },
+   "today with singers apart": {
+    "far": 65.14,
+    "side": 12.26,
+    "singer twice": 0.0,
+    "language changes": 17.6,
+    "years": 5.39,
+    "closer than chance": {
+     "lead": 34.86,
+     "low": 31.81,
+     "high": 37.92
+    },
+    "closer than today": {
+     "lead": -1.11,
+     "low": -1.39,
+     "high": -0.83
+    }
+   },
+   "facts with singers free": {
+    "far": 64.42,
+    "side": 23.34,
+    "singer twice": 21.31,
+    "language changes": 5.6,
+    "years": 3.4,
+    "closer than chance": {
+     "lead": 35.58,
+     "low": 32.45,
+     "high": 38.57
+    },
+    "closer than today": {
+     "lead": -0.39,
+     "low": -1.92,
+     "high": 1.18
+    }
+   },
+   "lists with singers free": {
+    "far": 65.48,
+    "side": 17.39,
+    "singer twice": 17.24,
+    "language changes": 6.26,
+    "years": 3.65,
+    "closer than chance": {
+     "lead": 34.52,
+     "low": 31.62,
+     "high": 37.54
+    },
+    "closer than today": {
+     "lead": -1.46,
+     "low": -3.42,
+     "high": 0.49
+    }
+   }
+  },
+  "prices": {
+   "turn 1": {
+    "years language film singer": {
+     "years": [
+      0.0,
+      0.053,
+      0.103,
+      0.13,
+      0.173,
+      0.07
+     ],
+     "language": [
+      0.0,
+      0.407,
+      -0.105
+     ],
+     "film": [
+      0.0,
+      -1.239
+     ],
+     "singer": [
+      0.0,
+      -0.512
+     ]
+    },
+    "years language film singer lists": {
+     "years": [
+      0.0,
+      0.042,
+      0.066,
+      0.094,
+      0.14,
+      0.063
+     ],
+     "language": [
+      0.0,
+      0.334,
+      -0.176
+     ],
+     "film": [
+      0.0,
+      -0.675
+     ],
+     "singer": [
+      0.0,
+      -0.132
+     ],
+     "lists": [
+      0.0,
+      0.687,
+      0.775,
+      0.842,
+      0.883,
+      0.939,
+      1.113
+     ]
+    }
+   },
+   "turn 2": {
+    "years language film singer": {
+     "years": [
+      0.0,
+      0.079,
+      0.117,
+      0.181,
+      0.294,
+      0.093
+     ],
+     "language": [
+      0.0,
+      0.409,
+      -0.044
+     ],
+     "film": [
+      0.0,
+      -1.173
+     ],
+     "singer": [
+      0.0,
+      -0.549
+     ]
+    },
+    "years language film singer lists": {
+     "years": [
+      0.0,
+      0.06,
+      0.074,
+      0.147,
+      0.272,
+      0.085
+     ],
+     "language": [
+      0.0,
+      0.336,
+      -0.119
+     ],
+     "film": [
+      0.0,
+      -0.597
+     ],
+     "singer": [
+      0.0,
+      -0.148
+     ],
+     "lists": [
+      0.0,
+      0.772,
+      0.86,
+      0.897,
+      0.947,
+      1.028,
+      1.181
+     ]
+    }
+   },
+   "turn 3": {
+    "years language film singer": {
+     "years": [
+      0.0,
+      0.037,
+      0.06,
+      0.124,
+      0.134,
+      0.049
+     ],
+     "language": [
+      0.0,
+      0.401,
+      -0.039
+     ],
+     "film": [
+      0.0,
+      -1.15
+     ],
+     "singer": [
+      0.0,
+      -0.565
+     ]
+    },
+    "years language film singer lists": {
+     "years": [
+      0.0,
+      0.027,
+      0.032,
+      0.095,
+      0.128,
+      0.049
+     ],
+     "language": [
+      0.0,
+      0.331,
+      -0.126
+     ],
+     "film": [
+      0.0,
+      -0.576
+     ],
+     "singer": [
+      0.0,
+      -0.166
+     ],
+     "lists": [
+      0.0,
+      0.841,
+      0.855,
+      0.921,
+      0.989,
+      1.032,
+      1.194
+     ]
+    }
+   },
+   "turn 4": {
+    "years language film singer": {
+     "years": [
+      0.0,
+      0.035,
+      0.01,
+      0.02,
+      0.035,
+      0.082
+     ],
+     "language": [
+      0.0,
+      0.433,
+      -0.037
+     ],
+     "film": [
+      0.0,
+      -1.18
+     ],
+     "singer": [
+      0.0,
+      -0.528
+     ]
+    },
+    "years language film singer lists": {
+     "years": [
+      0.0,
+      0.039,
+      -0.018,
+      0.003,
+      0.019,
+      0.087
+     ],
+     "language": [
+      0.0,
+      0.358,
+      -0.108
+     ],
+     "film": [
+      0.0,
+      -0.619
+     ],
+     "singer": [
+      0.0,
+      -0.138
+     ],
+     "lists": [
+      0.0,
+      0.713,
+      0.801,
+      0.838,
+      0.905,
+      0.947,
+      1.146
+     ]
+    }
+   },
+   "turn 5": {
+    "years language film singer": {
+     "years": [
+      0.0,
+      0.085,
+      0.118,
+      0.078,
+      0.088,
+      0.069
+     ],
+     "language": [
+      0.0,
+      0.424,
+      0.137
+     ],
+     "film": [
+      0.0,
+      -1.159
+     ],
+     "singer": [
+      0.0,
+      -0.514
+     ]
+    },
+    "years language film singer lists": {
+     "years": [
+      0.0,
+      0.083,
+      0.094,
+      0.057,
+      0.073,
+      0.074
+     ],
+     "language": [
+      0.0,
+      0.35,
+      0.056
+     ],
+     "film": [
+      0.0,
+      -0.573
+     ],
+     "singer": [
+      0.0,
+      -0.105
+     ],
+     "lists": [
+      0.0,
+      0.76,
+      0.87,
+      0.858,
+      0.982,
+      1.002,
+      1.188
+     ]
+    }
+   }
+  }
+ },
+ "known": []
+}
