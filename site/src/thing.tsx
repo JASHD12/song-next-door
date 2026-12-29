@@ -37,3 +37,6 @@ export const WAYS: [what: My, name: string, says: string, sign: Sign, colour: nu
   ["blend", "Mix songs", "Choose 2 to 5 songs, get 30 that go with them", "blend", 4],
   ["way", "From song to song", "Choose two songs, see how one leads to the other", "way", 2],
 ];
+
+/** Not a way to one song but to a list. "Your songs" shows it too */
+export const BRING: (typeof WAYS)[number] = ["bring", "Bring your songs", "A list from another app, as text or as a screenshot", "bring", 2];

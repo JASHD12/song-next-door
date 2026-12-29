@@ -452,7 +452,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .tiles { --tile: 10rem; }
   .faces { --tile: 8rem; }
   .posters { --tile: 12rem; }
-  .paths { --tile: minmax(12rem, 1fr); }
+  .paths { --tile: minmax(11rem, 1fr); }
   .houses.quick { grid-template-columns: repeat(3, 1fr); gap: .75rem; }
   .quick a, .quick .art { min-height: 4.5rem; }
   .quick .art { width: 4.5rem; }
