@@ -12,7 +12,7 @@ import { inRow, SongRow } from "../parts/row.tsx";
 import { Screen } from "../parts/screen.tsx";
 import { ROOM, Sign } from "../parts/sign.tsx";
 import { useOnce } from "../parts/taps.ts";
-import { GAP, PAD, useTheme } from "../parts/theme.ts";
+import { GAP, headOf, PAD, useTheme } from "../parts/theme.ts";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { MAIL } from "../settings.ts";
 import { languageName } from "../shared.ts";
@@ -55,14 +55,14 @@ function Here({ song }: { song: ArtistSong }) {
   const play = () => once(key, () => tapSong(player, [key, ...more.flatMap(({ theirs }) => theirs.map(keyOf))], key));
   return (
     <Screen title="" back head="wall" wall={wall}>
-      <View style={{ backgroundColor: theme.wall(wall) }}>
-        <View style={{ gap: 8, paddingHorizontal: PAD, paddingBottom: 12 }}>
+      <View style={[{ gap: 12, paddingHorizontal: PAD, paddingBottom: PAD }, headOf(theme, wall)]}>
+        <View style={{ gap: 8 }}>
           <Sign title={song.title} room={ROOM.next} colour={theme.onWall} />
           <Body style={words}>{inRow(facts)}</Body>
           <View style={{ flexDirection: "row", gap: 12, marginTop: 4 }}>
-            <Picture title={song.title} cover={artists.cover(song)} wall={wall} size={112} />
+            <Picture title={song.title} cover={artists.cover(song)} wall={wall} size={116} />
             <View style={{ flex: 1, gap: 8 }}>
-              <Button kind="clip" wall={wall} icon={here?.playing ? "pause" : "play"} busy={here?.waiting} label={here?.playing ? WORDS.pause : WORDS.play} onPress={play} />
+              <Button kind="yellow" wall={wall} icon={here?.playing ? "pause" : "play"} busy={here?.waiting} label={here?.playing ? WORDS.pause : WORDS.play} onPress={play} />
               <Quiet accessibilityLiveRegion="polite" style={words}>{here?.error || PLAYER.full(clock(song.seconds))}</Quiet>
             </View>
           </View>
@@ -76,7 +76,7 @@ function Here({ song }: { song: ArtistSong }) {
       {MAIL !== "" && <Report song={song} />}
       {more.map(({ artist, theirs }) => (
         <View key={artist}>
-          <Heading level={2} style={{ paddingHorizontal: PAD, paddingTop: 18, paddingBottom: 8 }}>{PLAYER.moreBy(artist)}</Heading>
+          <Heading level={2} style={{ paddingHorizontal: PAD, paddingTop: 24, paddingBottom: 8 }}>{PLAYER.moreBy(artist)}</Heading>
           {theirs.map((other) => (
             <SongRow
               key={other.id} song={artists.kept(other)} facts={[other.artists.join(", "), other.year ? String(other.year) : ""].filter(Boolean)} wall={wallsOf([keyOf(other)], songs.lib)[0] ?? 0}

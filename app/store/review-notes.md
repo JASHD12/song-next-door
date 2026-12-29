@@ -23,7 +23,7 @@ HOW TO TRY IT
 3. Below the song are five next songs, each with its reason. Like one, skip one, then tap "Five more": the next five follow your taps.
 4. Add a song to a playlist and open Library.
 5. Switch on airplane mode and close and open the app. Search, picks and library still work.
-6. "Open the full song" opens the music app chosen in step 1, or its website, with a search for this song.
+6. "Open in app" opens the music app chosen in step 1, or its website, with a search for this song.
 
 WHAT THE APP DOES ITSELF
 The app is native and shows no web pages. Its search over 14,634 songs runs on the phone, forgives spelling and reads Hindi letters. The next songs come from our own work on 6.6 million plays of Indian songs and 15.9 million of international ones that 2,382 people share in public through ListenBrainz (open data, CC0). Without a connection, the phone works out the next songs by itself. The library has liked songs, playlists and history, and can be saved as a file and restored. No other app is needed for any of this.

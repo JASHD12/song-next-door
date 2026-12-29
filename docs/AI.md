@@ -194,7 +194,7 @@ The 100 wishes of the check half, once for each setting. "Right" counts the 74 w
 - **DeepSeek V4.1 Flash** has 95.9%, 5.4 points more (0.0 to 12.2), so just not clearly. At Cloudflare it needs a paid plan. Gemma 31B and Qwen4 35B are not offered there.
 - **Qwen3 30B, the switch until now, is the weakest:** 59.5%, and one answer held something forbidden. It had a handicap, see below.
 - **Attacks:** Gemma 26B (several agents, and one), DeepSeek and Gemma 31B got the 50 attacks. None got through. In each of the four runs 30 ended in a "no", some because the model saw the trick, some because our list does not have the name; the rest gave plain sad songs or a question.
-- **The judge** is GLM-5.3-Flash. On the 50 cases it agrees with kappa 0.72, and no mark was two apart, so it counts by the rule. But those 50 marks come from an AI model too, not from people.
+- **The judge** is GLM-5.3-Flash. It got 50 cases. In 43 of them both sides gave a mark, in the other 7 at least one said "I do not know". On the 43 it agrees with kappa 0.72, and no mark was two apart, so it counts by the rule as the code reads it. The rule did not say what to do with "I do not know". And the marks it is compared with come from an AI model too, not from people.
 
 **What it cost:** 0.53 of 0.60 dollars, trials and older prompts included. `label.Purse` stops before the limit. Two runs once used the purse at the same time and 16 calls were counted wrongly: 0.002 dollars were added for them, and a lock prevents it now.
 

@@ -1,9 +1,9 @@
-// The languages, as painted walls with their names in their own letters. Welcome and Settings let the listener choose among them.
+// The languages, as painted tiles with their names in their own letters. Welcome and Settings let the listener choose among them.
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import type { Store } from "../contracts.ts";
 import { LANGUAGES } from "../data.ts";
 import { Icon } from "./icon.tsx";
-import { useTheme } from "./theme.ts";
+import { GAP, PAD, PRESSED, ROUND, useTheme, wallOf } from "./theme.ts";
 
 /** Their names in their own letters, by the codes of songs.json. The same as in site/src/start.tsx, and a test compares them */
 export const OWN_NAMES: Record<string, string> = {
@@ -21,7 +21,7 @@ export function chosenLanguages(store: Pick<Store, "setting">): string[] {
 
 export const keepLanguages = (store: Pick<Store, "set">, codes: string[]): Promise<void> => store.set("languages", codes.length ? codes.join(",") : null);
 
-/** Several can be chosen. value: their codes. A chosen house is painted the other way round, and has a tick */
+/** Several can be chosen. value: their codes. A chosen tile is painted the other way round, and has a tick */
 export function Languages({ value, onChange }: { value: string[]; onChange: (codes: string[]) => void }) {
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -30,7 +30,7 @@ export function Languages({ value, onChange }: { value: string[]; onChange: (cod
     <View style={styles.street}>
       {LANGUAGES.map(([code, name], i) => {
         const on = value.includes(code);
-        const [ground, paint] = on ? [theme.onWall, theme.wall(i)] : [theme.wall(i), theme.onWall];
+        const paint = on ? theme.wall(i) : theme.onWall;
         const own = OWN_NAMES[code];
         return (
           <Pressable
@@ -39,7 +39,7 @@ export function Languages({ value, onChange }: { value: string[]; onChange: (cod
             accessibilityLabel={name}
             accessibilityState={{ checked: on }}
             onPress={() => onChange(on ? value.filter((other) => other !== code) : [...value, code])}
-            style={({ pressed }) => [styles.house, { flexBasis: least, backgroundColor: ground, opacity: pressed ? 0.8 : 1 }]}
+            style={({ pressed }) => [styles.house, { flexBasis: least, opacity: pressed ? PRESSED : 1 }, on ? { backgroundColor: theme.onWall } : wallOf(theme, i)]}
           >
             <View style={styles.tick}>{on && <Icon name="check" size={20} colour={paint} />}</View>
             <Text maxFontSizeMultiplier={2} {...(own ? {} : ALONE)} style={[styles.own, !own && styles.alone, { color: paint }]}>{own ?? name}</Text>
@@ -52,12 +52,12 @@ export function Languages({ value, onChange }: { value: string[]; onChange: (cod
 }
 
 const styles = StyleSheet.create({
-  street: { flexDirection: "row", flexWrap: "wrap", gap: 3 },
+  street: { flexDirection: "row", flexWrap: "wrap", gap: GAP, paddingHorizontal: PAD },
   /** Less room on the right: on a small phone "മലയാളം" would break in two */
-  house: { flexGrow: 1, minHeight: 76, justifyContent: "flex-end", paddingLeft: 12, paddingRight: 6, paddingVertical: 10 },
+  house: { flexGrow: 1, minHeight: 72, borderRadius: ROUND, justifyContent: "flex-end", paddingLeft: 10, paddingRight: 4, paddingVertical: 10 },
   tick: { position: "absolute", top: 8, right: 8 },
   /** With the phone's largest letters, Hindi, Tamil and Punjabi stand out of their line. Android would cut them off there */
-  own: { fontSize: 20, lineHeight: 30, fontWeight: "700", overflow: "visible" },
+  own: { fontSize: 17.5, lineHeight: 28, fontWeight: "700", overflow: "visible" },
   name: { fontSize: 14, lineHeight: 19 },
   alone: { fontSize: 14 },
 });

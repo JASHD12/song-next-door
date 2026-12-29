@@ -1,4 +1,4 @@
-// "Open the full song": tests 25, 29 and 31 of HANDOVER-APP.md, as far as they are about this button and its panel. No test opens a real app.
+// "Open in app": tests 25, 29 and 31 of HANDOVER-APP.md, as far as they are about this button and its panel. No test opens a real app.
 import { beforeEach, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Linking } from "react-native";
@@ -40,7 +40,7 @@ async function draw({ song = SONG, usual, clips = true, badge = true }: { song?:
   return { app, stop, onOpen, usual: () => app.store.setting("usual_app"), opened: () => openURL.mock.calls.map(([address]) => address) };
 }
 const tap = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
-const tapFull = () => tap(`Open the full song: ${SONG.title}`);
+const tapFull = () => tap(`Open in app: ${SONG.title}`);
 const panel = () => screen.container.queryAll((one) => one.type === "Modal")[0];
 /** The names on the panel, in their order */
 const names = () => screen.getAllByRole("button").map((one) => one.props["accessibilityLabel"] as string).filter((name) => NAMES.includes(name));
