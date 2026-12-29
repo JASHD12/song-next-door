@@ -13,6 +13,8 @@ export interface MoodFile {
   data: string; tags: string[]; songs: number[][];
   /** One figure for each row, put in by the build: 1 only women sing, 2 only men, 3 both, 0 we do not know it of everybody. Missing: no search by voice */
   voices?: string;
+  /** Rows whose year in songs.json is that of a newer film or album, and the years in which the old voice on it made records. Put in by the build too */
+  undated?: [row: number, first: number, last: number][];
 }
 
 /** Why a song is there. Each one is checked against our facts before it is given out. engine/evals/facts.py checks the same kinds again */
@@ -98,6 +100,7 @@ export class Tools {
   private readonly place: [place: number, share: number][] = [];
   private readonly moodsOf: number[][];
   private readonly voices: string;
+  private readonly undated: ReadonlyMap<number, [first: number, last: number]>;
   private people: People | null = null;
 
   constructor(
@@ -118,6 +121,7 @@ export class Tools {
     this.moodsOf = moods.songs.map((tags) => tags.map((t) => here[t] ?? -1).filter((t) => t >= 0));
     this.names = new Names(lib);
     this.voices = searches.has("graph") && moods.voices?.length === moods.songs.length ? moods.voices : "";
+    this.undated = new Map(moods.undated?.map(([row, ...sang]) => [row, sang]));
     const seen = new Map<string, number>();
     for (const [, , , , , language] of lib.file.songs) {
       const n = seen.get(language) ?? 0;
@@ -130,6 +134,9 @@ export class Tools {
   /** Can we search by voice at all? */
   get hears(): boolean { return this.voices !== ""; }
   voice = (row: number): Voice | "both" | null => (["", "woman", "man", "both"] as const)[Number(this.voices[row] ?? 0)] || null;
+
+  /** The year of the recording, 0 if we do not know it. Everything here asks for the year in this way: that of a newer film would be no true reason */
+  year = (row: number): number => (this.undated.has(row) ? 0 : this.lib.shop.song(row).year);
 
   /** Loads the music graph if this plan asks for a composer and our own list has too little. If it does not come, the search goes on without it */
   async ready(plan: Plan): Promise<void> {
@@ -195,7 +202,7 @@ export class Tools {
     const start = shop.song(want.like);
     for (const what of plan.same) {
       if (what === "film" && start.film >= 0) want.films = new Set([start.film]);
-      else if (what === "year" && start.year) want.from = want.to = start.year;
+      else if (what === "year" && this.year(want.like)) want.from = want.to = this.year(want.like);
       else if (what === "singer" || what === "composer") {
         const who = start.singers.filter((k) => music.has(k) === (what === "composer"));
         const them = what === "singer" && !who.length ? start.singers : who, more = what === "composer" ? by(people?.composers(want.like) ?? []) : null;
@@ -228,8 +235,11 @@ export class Tools {
       if (!s.language || (ONE_SPEECH.has(s.language) && p.notLanguages.some((l) => ONE_SPEECH.has(l)))) open.push("language");
     }
     if (w.from || w.to) {
-      if (!s.year) open.push("years");
-      else if (s.year < w.from || (w.to && s.year > w.to)) return false;
+      const year = this.year(row), sang = this.undated.get(row), meets = (first: number, last: number) => last >= w.from && (!w.to || first <= w.to);
+      // The wish must meet the year that the card names, or the time of the old voice. engine/evals/facts.py judges the same way
+      if (sang && !meets(s.year, s.year) && !meets(...sang)) return false;
+      if (!year) open.push("years");
+      else if (year < w.from || (w.to && year > w.to)) return false;
     }
     if (w.composers.length && !w.composers.every((set, i) => has(set) || w.made[i]?.rows.has(row))) {
       // Somebody else is named as composer: no. Nobody is: we do not know
@@ -360,7 +370,8 @@ export class Tools {
     if (w.films?.has(s.film)) out.push({ is: "film", of: places.films[s.film] ?? "" });
     for (const of of this.moods(row)) if (p.moods.includes(of)) out.push({ is: "mood", of });
     if (p.languages.includes(s.language)) out.push({ is: "language", of: s.language });
-    if ((w.from || w.to) && s.year && s.year >= w.from && (!w.to || s.year <= w.to)) out.push({ is: "years", of: [w.from || s.year, w.to || s.year] });
+    const year = this.year(row);
+    if ((w.from || w.to) && year && year >= w.from && (!w.to || year <= w.to)) out.push({ is: "years", of: [w.from || year, w.to || year] });
     if (p.known && this.wellKnown(row) === (p.known === "well")) out.push({ is: "known", of: p.known });
     if (!out.length) {
       const mood = this.moods(row)[0];

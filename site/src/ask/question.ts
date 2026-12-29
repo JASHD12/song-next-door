@@ -33,11 +33,11 @@ export const chances = (rows: number[]): [row: number, p: number][] => {
 
 /** How likely each choice is for somebody who means this song. Adds up to 1 */
 export function answers(tools: Tools, row: number, q: Pick<Question, "is" | "choices">): number[] {
-  const s = tools.lib.shop.song(row), moods = q.is === "mood" ? tools.moods(row) : [];
+  const s = tools.lib.shop.song(row), year = tools.year(row), moods = q.is === "mood" ? tools.moods(row) : [];
   const fits = q.choices.map((c): number => {
     switch (c.is) {
       case "language": return s.language === c.of ? 1 : 0;
-      case "years": return s.year >= c.of[0] && s.year > 0 && (!c.of[1] || s.year <= c.of[1]) ? 1 : 0;
+      case "years": return year >= c.of[0] && year > 0 && (!c.of[1] || year <= c.of[1]) ? 1 : 0;
       case "mood": return moods.includes(c.of) ? 1 : 0;
       case "song": return s.id === tools.lib.shop.song(c.of).id ? 40 : closeness(tools, row, c.of);
       case "neither": return 1;
@@ -55,9 +55,9 @@ export function answers(tools: Tools, row: number, q: Pick<Question, "is" | "cho
 
 /** How much nearer than two songs drawn by chance: 1 like those, more for songs like each other. "Neither" counts as 1 */
 function closeness(tools: Tools, a: number, b: number): number {
-  const { shop } = tools.lib, x = shop.song(a), y = shop.song(b), moods = tools.moods(b);
+  const { shop } = tools.lib, x = shop.song(a), y = shop.song(b), [from, to] = [tools.year(a), tools.year(b)], moods = tools.moods(b);
   let e = (x.language === y.language ? 0.5 : -1) + (x.singers.some((k) => y.singers.includes(k)) ? 1 : 0) + (x.film >= 0 && x.film === y.film ? 1 : 0);
-  if (x.year && y.year) e += 0.8 - Math.min(Math.abs(x.year - y.year), 40) / 12;
+  if (from && to) e += 0.8 - Math.min(Math.abs(from - to), 40) / 12;
   e += tools.moods(a).some((m) => moods.includes(m)) ? 0.8 : 0;
   if (tools.meaning) e += (tools.meaning.alike(a, b) - 0.65) * 10; // two songs share 0.65 of the signs in the middle
   return Math.exp(e);

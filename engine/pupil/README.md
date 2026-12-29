@@ -17,6 +17,8 @@ The lead over the untrained model is 40 points (29 to 53). It is 10 points behin
 
 Before that, on 25 December: Data, scripts, test and gate are ready. A practice with a much smaller model (SmolLM2-135M) ran on the processor, which proves the way through the code and nothing about quality.
 
+**A public demo is prepared, not online:** `space/` ([README](space/README.md)), with a page, a model card and a data card. The owner decides.
+
 ## The base model
 
 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Apache 2.0, revision `70d244cc`. Trained with LoRA, so what we make is one small file on top of it.

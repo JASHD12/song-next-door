@@ -65,6 +65,12 @@ describe("facts", () => {
   });
 });
 
+it("the year of a newer film is not said of an old recording: assistant/years.py", () => {
+  const { texts: late } = json<{ texts: number[] }>(`ask/${version}/undated.json`);
+  expect(late.length).toBeGreaterThan(0);
+  for (const row of late) { expect(texts[row]).toMatch(/\. From \d{4}, /); expect(fact(row)[4], fact(row)[1]).toBe(0); }
+});
+
 it("search finds the same songs in the same order as the search of the page", () => {
   const mine = new Search(buffer(made.search)), index = new Index();
   file.songs.forEach((_, row) => {
