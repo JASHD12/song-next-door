@@ -5,7 +5,7 @@ The agent does everything else. Never give it a password: every login below happ
 **Where things stand on 25 December 2026.** The website is online at https://listen.song-nextdoor.workers.dev, without full songs, with the new design and five more ways to find a song. The watchman waits for its tables (section 4). The phone app is built, without songs by artists. Nobody has gone through either on a real phone.
 
 **What to do next, in this order**
-1. Paste the three lines for the watchman, and look why no chart songs come (both in section 4).
+1. Paste the three lines for the watchman, if you have not yet (section 4).
 2. Judge the picks (section 1), and try the site on real phones (section 5).
 3. Decide the questions in section 10.
 4. Get the Google key and make the list of videos (section 9), if you want full songs. Without it "Full song" opens the other music apps.
@@ -178,6 +178,9 @@ Cloudflare, **Workers & Pages**, `listen`, **Logs** (or **Observability**), the 
 - No line with `chart` at all: the job does not run. Under **Settings**, **Trigger Events**, `23 * * * *` must stand there. If not, start the last build again.
 
 Do not trust a green "Success" beside the job: it is green also when Apple refuses.
+
+### Chart songs
+Apple refuses our server its charts by language, so the visitor's browser reads them now. Nothing to do for you. The Top 100 still comes over our server, at 21:23 UTC (2:53 at night in India): `/api/status` shows under `top` if that works.
 
 ## 5. Try it on real phones: 15 minutes
 On a cheap Android phone and on an iPhone. Write down what looks wrong, with the name of the phone:

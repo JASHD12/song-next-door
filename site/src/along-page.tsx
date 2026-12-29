@@ -167,7 +167,7 @@ function tried(mine: Mine, text: string) {
 }
 
 function What({ page, lib, own, load }: All & { load: Load }) {
-  // Songs from a chart come a moment after the others. The link names the charts, and our server is asked for those, never for a song.
+  // Songs from a chart come a moment after the others. The link names the charts, and Apple is asked for those, never for a song.
   const [charted, setCharted] = useState(!load.charts.length);
   const [waited, setWaited] = useState(false);
   useEffect(() => {
