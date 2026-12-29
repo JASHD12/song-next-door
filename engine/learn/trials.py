@@ -13,7 +13,7 @@ from .live import duel
 from .pretend import NOTHING, World, collected, false_likes, likely, one_step, points, starts, taste, today, visits
 from .votes import places
 
-FRESH = 7_000_000  # seeds from here on were never used while the numbers in fit.py and the range in gate.py were chosen
+FRESH = 9_000_000  # seeds from here on were never used while the numbers in fit.py and the range in gate.py were chosen
 EVEN = replace(NOTHING, place=0)
 WORLDS = {
     "songs and pairs differ": World(),

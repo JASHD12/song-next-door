@@ -12,6 +12,7 @@ SONG = 100  # made-up average votes for each song. Tried with pretend visitors: 
 PAIR = 100  # and for each pair of songs
 SHARE = 0.01  # of all votes, so many at most count for one song on screen. Nobody carries a step with one song
 BESIDE = 25  # neighbours on each side
+MORE = 3  # a song on screen counts for as many votes as is usual among its neighbours and so many more. 4 times as many helped a careful forger
 SLOPE = 0.005  # so much better, in likes for each rating, is each place of today's engine at least. It keeps the order when votes say nothing
 
 
@@ -110,12 +111,12 @@ def held(v: Votes, pools: Pools) -> np.ndarray:
 
 
 def even(v: Votes, pools: Pools) -> Votes:
-    """No song on screen counts with more than SHARE of all votes, or with far more than songs that are about as well known (they are its neighbours in
+    """No song on screen counts with more than SHARE of all votes, or with more than songs that are about as well known (they are its neighbours in
     songs.json). It looks only at how many votes there are, so it favours no song."""
     of = np.bincount(v.start, v.votes, len(pools.starts))
     beside = np.pad(of, BESIDE, mode="reflect")
     usual = np.median(np.lib.stride_tricks.sliding_window_view(beside, 2 * BESIDE + 1), axis=1)
-    most = np.minimum(SHARE * of.sum(), 4 * usual + 10)
+    most = np.minimum(SHARE * of.sum(), usual + MORE)
     less = np.minimum(1, most / np.maximum(1, of))[v.start]
     return replace(v, likes=v.likes * less, votes=v.votes * less)
 

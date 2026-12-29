@@ -84,6 +84,7 @@ def test_nobody_carries_a_step_with_one_song_on_screen(kit):
     of = np.bincount(even(votes, pools).start, even(votes, pools).votes)
     assert np.bincount(votes.start, votes.votes)[500] > 2000
     assert of[500] <= 0.01 * votes.votes.sum() + 1e-9
+    assert of[500] <= np.median(np.bincount(votes.start, votes.votes)[475:526]) + 3 + 1e-9  # no more than its neighbours
 
 
 def test_the_database_hands_out_sums_with_caps_and_without_hours():
