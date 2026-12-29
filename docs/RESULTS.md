@@ -220,6 +220,7 @@ Tried for step C5 of the lab. **Left out, both.** Tuning months only (May to Jul
 - **For new songs there is no gain.** All of it comes from songs that the person knows already. For a site that wants to show new songs this is no win, even if the first column were larger.
 - A third of the people asked (36%) had no usable earlier plays, so nothing changed for them. For the others alone the lead is +0.49 (+0.20 to +0.80), and for new songs −0.27 (−0.61 to +0.06). This was looked up after the first result and decides nothing.
 - **Sound adds a little:** +0.09 (+0.01 to +0.17) for the own device, not clear after correction (−0.04 to +0.22). After an international song, where 85% of the songs have sound facts, the model with sound had −0.04 (−0.27 to +0.19) and the one without +0.12 (−0.01 to +0.26).
+- **A small leak, found in a review afterwards:** the three sound values were picked with the shipped lists and moods, which know all months. The learning together below uses them too. The gate was missed all the same.
 - It fits the try of 24 December: +0.34 alone, with other data and years from Apple.
 - The settings came from the months before May. There the same model had looked better, with moments of the engine's list only and as the best of about 50 variants.
 - **Size and time are no obstacle:** 203 numbers are 812 bytes, and learning took 4.5 thousandths of a second for the middle person, 21 at most (Python on our machine, 177 people). A phone's browser was not measured, because the gate was not passed.
