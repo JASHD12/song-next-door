@@ -134,7 +134,7 @@ Found a wrong song, a strange pick or a fault? Please [open an issue](https://gi
 
 ## Licence and sources
 
-The code is under the [MIT licence](LICENSE).
+The code is under the [MIT licence](LICENSE). The reader of text in pictures is not ours: tesseract-wasm, Tesseract, its letters and Leptonica have [their own licences](site/public/reader/LICENSES.txt), Apache 2.0 and BSD 2-Clause.
 
 Listening data comes from [ListenBrainz](https://listenbrainz.org), song data from [MusicBrainz](https://musicbrainz.org) (both by the MetaBrainz Foundation) and [Wikidata](https://www.wikidata.org). Clips and covers come from Apple, provided courtesy of iTunes. The typeface Anek Latin is under the SIL Open Font License. More in [docs/SOURCES.md](docs/SOURCES.md).
 

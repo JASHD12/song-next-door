@@ -1,9 +1,9 @@
-// The reader itself: Tesseract, on this device. It runs in a worker (worker.ts) that may load nothing and send nothing: see site/public/_headers.
+// The reader itself: Tesseract, on this device. It runs in a worker (reading.ts) that may load nothing and send nothing: see site/public/_headers.
 import { blank, type Box, certain, clean, evenOut, sizeFor, type Word } from "../photo.ts";
 import type { OCREngine } from "./engine.js";
 
 /** The picture as the reader likes it */
-export function prepare(picture: ImageBitmap): { image: ImageData; joined: Box[] } {
+export function prepare(picture: ImageBitmap): { image: ImageData; joined: Box[]; cut: boolean } {
   const { width, height, upTo } = sizeFor(picture.width, picture.height);
   const pen = new OffscreenCanvas(width, height).getContext("2d", { willReadFrequently: true });
   if (!pen) throw new Error("no canvas");
@@ -13,7 +13,7 @@ export function prepare(picture: ImageBitmap): { image: ImageData; joined: Box[]
   pen.drawImage(picture, 0, 0, picture.width, upTo, 0, 0, width, height);
   const image = pen.getImageData(0, 0, width, height);
   evenOut(image.data, width, height);
-  return { image, ...clean(image.data, width, height) };
+  return { image, ...clean(image.data, width, height), cut: upTo < picture.height };
 }
 
 export function wordsIn(engine: OCREngine, image: ImageData, progress?: (percent: number) => void): Word[] {
