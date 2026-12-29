@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => {
   const trying = !copy && process.env["WORKERS_CI_BRANCH"] === TRY_BRANCH;
   // "Ask for a song" needs our server, and files of its own
   const ask = !copy && (trying || (asked("VITE_ASK") ?? ASK) === "on");
-  const mic = ask && (asked("VITE_ASK_MIC") ?? ASK_MIC) === "on";
+  const mic = ask && (trying || (asked("VITE_ASK_MIC") ?? ASK_MIC) === "on");
   // The files for other programs: /mcp and /a2a. The server has its own look at the same two lines
   const programs = !copy && [asked("VITE_MCP") ?? MCP, asked("VITE_A2A") ?? A2A].includes("on");
   // ADDRESS is that of the real site, and the test copy must not speak for it.
