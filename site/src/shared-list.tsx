@@ -50,7 +50,7 @@ function TheList({ page, lib, own, list }: { page: Page; lib: Library; own: Own;
 
   // A song that we do not know may be one of the chart, and those come a moment after the others. What comes even later moves no line here:
   // it is counted, a sentence below the list speaks of it, and it is in the copy that the visitor keeps.
-  // The link names the languages whose chart may have such a song. Apple is asked for those charts, never for a song of the list.
+  // The link names the languages whose chart may have such a song. Our server is asked for those charts, never for a song of the list.
   const [waited, setWaited] = useState(false);
   const [charted, setCharted] = useState(!list.charts);
   const all = useMemo(() => rowsOf(lib, list.songs).length === list.songs.length, [page.charted]);

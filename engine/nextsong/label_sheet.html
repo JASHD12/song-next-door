@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Check the moods</title>
+<style>
+:root { color-scheme: light dark; --back: #faf8f5; --card: #fff; --ink: #1d1a17; --soft: #5f5850; --line: #8b8379; --strong: #1f4e79; --on: #fff; }
+@media (prefers-color-scheme: dark) { :root { --back: #161412; --card: #211e1b; --ink: #f3efe9; --soft: #b9b0a5; --line: #857b70; --strong: #9cc7ee; --on: #10212f; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--back); color: var(--ink); font: 1rem/1.45 system-ui, sans-serif; overflow-wrap: anywhere; }
+main { max-width: 34rem; margin: 0 auto; padding: 0.75rem 1rem 1.5rem; }
+h1 { font-size: 1.45rem; line-height: 1.2; margin: 0 0 0.35rem; }
+h1:focus { outline: none; }
+p { margin: 0 0 0.6rem; }
+.soft { color: var(--soft); }
+.facts p { margin: 0; }
+progress { display: block; width: 100%; height: 0.6rem; margin: 0.25rem 0 0.9rem; accent-color: var(--strong); }
+.count { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; }
+section.tag { background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; padding: 0.7rem; margin: 0.7rem 0; }
+section.tag h2 { font-size: 1.1rem; margin: 0; }
+section.tag h2::first-letter { text-transform: uppercase; }
+section.tag p { font-size: 0.9rem; margin: 0.1rem 0 0.55rem; }
+.three { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.three button { flex: 1 1 5.3rem; padding: 0.3rem 0.2rem; }
+.three button:last-child { flex-basis: 6.9rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+.row button { flex: 1 1 5.5rem; }
+button { font: inherit; font-weight: 600; min-height: 3rem; padding: 0.3rem 0.4rem; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; cursor: pointer; }
+button[aria-pressed="true"], button.main { background: var(--strong); border-color: var(--strong); color: var(--on); }
+button[aria-pressed="true"]::before { content: "✓ "; }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 3px solid var(--strong); outline-offset: 2px; }
+textarea { width: 100%; height: 7rem; font: 0.9rem/1.4 ui-monospace, monospace; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.5rem; }
+.note { border-left: 4px solid var(--strong); padding: 0.2rem 0 0.2rem 0.7rem; }
+</style>
+</head>
+<body>
+<main>
+  <p id="lost" class="note" hidden>This browser does not keep your answers. Please finish in one go, or copy the result before you close the page.</p>
+  <div id="start" hidden>
+    <h1 tabindex="-1">Do these moods fit?</h1>
+    <p>A computer has given moods and occasions to <span id="many"></span>. Please say for each one if it is right.</p>
+    <p><b>Right:</b> it fits the song itself, its words, its sound or what it is made for.</p>
+    <p><b>Wrong:</b> it does not fit. A scene in the film does not count.</p>
+    <p><b>Don’t know:</b> you do not know the song well enough. That is a good answer too. Please do not guess.</p>
+    <p class="soft">Your answers stay on this device. You can stop at any time and go on later in this browser.</p>
+    <div class="row"><button id="go" class="main" type="button">Start</button></div>
+  </div>
+  <div id="work" hidden>
+    <div class="count soft"><span id="where"></span><span id="done"></span></div>
+    <progress id="bar" aria-label="Moods answered"></progress>
+    <div class="facts"><h1 id="title" tabindex="-1"></h1><p id="film"></p><p id="singers"></p><p id="year" class="soft"></p></div>
+    <div id="tags"></div>
+    <div class="row">
+      <button id="undo" type="button">Undo</button><button id="back" type="button">Back</button><button id="next" type="button">Next</button>
+    </div>
+  </div>
+  <div id="end" hidden>
+    <h1 id="over" tabindex="-1"></h1>
+    <p id="sum"></p>
+    <div class="row"><button id="gap" type="button">Go to the first open song</button></div>
+    <div class="row"><button id="copy" class="main" type="button">Copy the result</button></div>
+    <p id="said" role="status" style="margin-top:.6rem"></p>
+    <p><label for="text">The result. Paste it into the chat:</label></p>
+    <textarea id="text" readonly spellcheck="false"></textarea>
+    <div class="row"><button id="undo2" type="button">Undo</button><button id="back2" type="button">Back to the songs</button></div>
+  </div>
+</main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+"use strict";
+const { page, means, songs } = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const WORDS = ["", "Right", "Wrong", "Don’t know"];
+const STORE = "moods-" + page;
+const first = []; // place of each song's first tag in the row of all answers
+let total = 0;
+for (const s of songs) { first.push(total); total += s.tags.length; }
+let state = { at: -1, answers: Array(total).fill(0), past: [] };
+let keeps = true;
+let timer = 0;
+
+try {
+  const old = JSON.parse(localStorage.getItem(STORE) || "null");
+  const fits = old && Array.isArray(old.answers) && old.answers.length === total && old.answers.every((a) => [0, 1, 2, 3].includes(a));
+  if (fits && Number.isInteger(old.at) && old.at >= -1 && old.at <= songs.length) {
+    const past = Array.isArray(old.past) ? old.past.filter((p) => Array.isArray(p) && p[0] >= 0 && p[0] < total && [0, 1, 2, 3].includes(p[1])) : [];
+    state = { at: old.at, answers: old.answers, past };
+  }
+  localStorage.setItem(STORE, JSON.stringify(state));
+} catch { keeps = false; }
+
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { keeps = false; }
+  $("lost").hidden = keeps;
+}
+const songOf = (k) => { let i = first.length - 1; while (first[i] > k) i--; return i; };
+const open = (i) => songs[i].tags.some((_, t) => !state.answers[first[i] + t]);
+const answered = () => state.answers.filter(Boolean).length;
+
+function go(at) {
+  clearTimeout(timer);
+  state.at = Math.max(0, Math.min(songs.length, at));
+  save();
+  show(true);
+}
+function undo() {
+  const last = state.past.pop();
+  if (!last) return;
+  state.answers[last[0]] = last[1];
+  go(songOf(last[0]));
+}
+function answer(k, value) {
+  if (state.answers[k] === value) return;
+  clearTimeout(timer);
+  const i = state.at, was = open(i);
+  state.past.push([k, state.answers[k]]);
+  state.past = state.past.slice(-500);
+  state.answers[k] = value;
+  save();
+  show(false);
+  if (was && !open(i)) timer = setTimeout(() => go(i + 1), 500); // time to see the tap, and to correct it
+}
+// The four numbers 0 to 3 of two answers make one letter from a to p. The last word finds a text that was cut.
+function result() {
+  let letters = "";
+  for (let k = 0; k < total; k += 2) letters += String.fromCharCode(97 + state.answers[k] * 4 + (state.answers[k + 1] || 0));
+  let sum = 0;
+  for (const c of page + letters) sum = (sum * 31 + c.charCodeAt(0)) % 456976;
+  let check = "";
+  for (let n = 0; n < 4; n++) { check += String.fromCharCode(97 + (sum % 26)); sum = Math.floor(sum / 26); }
+  return ["moods1", page, letters.replace(/(.{40})(?=.)/g, "$1 "), check].join(" ");
+}
+function show(moved) {
+  const { at } = state;
+  $("lost").hidden = keeps;
+  $("start").hidden = at !== -1;
+  $("work").hidden = at < 0 || at >= songs.length;
+  $("end").hidden = at < songs.length;
+  $("undo").disabled = $("undo2").disabled = !state.past.length;
+  if (at === -1) {
+    $("many").textContent = songs.length + " songs";
+  } else if (at >= songs.length) {
+    const n = answered(), missing = total - n;
+    $("over").textContent = missing ? "Not finished yet" : "All done. Thank you!";
+    $("sum").textContent = n + " of " + total + " moods answered." + (missing ? " You can also send what is there now." : "");
+    $("gap").hidden = !missing;
+    $("text").value = result();
+    $("said").textContent = "";
+    if (moved) $("over").focus();
+  } else {
+    const s = songs[at];
+    $("where").textContent = "Song " + (at + 1) + " of " + songs.length;
+    $("done").textContent = answered() + " of " + total + " moods";
+    $("bar").max = total;
+    $("bar").value = answered();
+    $("title").textContent = s.title;
+    $("film").textContent = s.film;
+    $("singers").textContent = s.singers;
+    $("year").textContent = s.year || "";
+    $("back").disabled = at === 0;
+    if (moved) $("tags").replaceChildren(...s.tags.map((name, t) => {
+      const box = document.createElement("section"), head = document.createElement("h2"), text = document.createElement("p"), three = document.createElement("div");
+      box.className = "tag"; three.className = "three"; text.className = "soft";
+      head.textContent = name; head.id = "tag" + t; text.textContent = means[name];
+      box.setAttribute("aria-labelledby", head.id);
+      for (const v of [1, 2, 3]) {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = WORDS[v]; b.dataset.k = first[at] + t; b.dataset.v = v;
+        b.addEventListener("click", () => answer(first[at] + t, v));
+        three.append(b);
+      }
+      box.append(head, text, three);
+      return box;
+    }));
+    for (const b of $("tags").querySelectorAll("button")) b.setAttribute("aria-pressed", String(state.answers[b.dataset.k] === Number(b.dataset.v)));
+    if (moved) { $("title").focus({ preventScroll: true }); scrollTo(0, 0); }
+  }
+}
+$("go").addEventListener("click", () => go(0));
+$("undo").addEventListener("click", undo);
+$("undo2").addEventListener("click", undo);
+$("back").addEventListener("click", () => go(state.at - 1));
+$("back2").addEventListener("click", () => go(songs.length - 1));
+$("next").addEventListener("click", () => go(state.at + 1));
+$("gap").addEventListener("click", () => go(songs.findIndex((_, i) => open(i))));
+$("copy").addEventListener("click", async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText($("text").value); ok = true; } catch {
+    $("text").select(); // a page opened from a file may not use the newer way
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+  }
+  $("said").textContent = ok ? "Copied. Now paste it into the chat." : "Copying did not work. Please select the text below and copy it by hand.";
+});
+show(true);
+</script>
+</body>
+</html>

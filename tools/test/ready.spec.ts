@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { appConfig, check, checkApp, databaseId, setting } from "../ready.ts";
+import { appConfig, check, checkApp, checkBranch, databaseId, setting, tryDatabaseId } from "../ready.ts";
 
 const ready = { contact: "https://example.com/issues", address: "https://song-next-door.example.workers.dev", databaseId: "7a1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11", tracked: [], keys: [],
   videos: { version: "0123456789", made: "2026-12-24" }, version: "0123456789", now: Date.parse("2026-12-30") };
@@ -45,6 +45,17 @@ it("reads the real files", () => {
   expect(() => setting(read("site/src/settings.ts"), "CONTACT")).not.toThrow();
   expect(databaseId(read("wrangler.jsonc"))).toMatch(/^[0-9a-f-]{36}$/);
   expect(() => setting("export const CONTACT = 5;", "CONTACT")).toThrow("CONTACT");
+});
+
+it("at Cloudflare only main and the branch for tries go online, and that one only with a database of its own", () => {
+  const live = ready.databaseId, own = "11111111-2222-4333-8444-555555555555", at = (branch: string | undefined, trying = own) => checkBranch({ branch, live, trying });
+  for (const branch of [undefined, "main", "ask-try"]) expect(at(branch)).toEqual([]);
+  expect(at("main", "<REPLACE_ME>")).toEqual([]); // the live site does not wait for it
+  for (const branch of ["", "gh-pages", "ask-try-2", "Main"]) expect(at(branch)).toEqual([expect.stringContaining("only the branches")]);
+  for (const id of ["", "<REPLACE_ME>", "song-next-door-try"]) expect(at("ask-try", id)).toEqual([expect.stringContaining("no database yet")]);
+  expect(at("ask-try", live)).toEqual([expect.stringContaining("database of the live site")]);
+  expect(tryDatabaseId(`{\n  "database_id": "${live}",\n  "previews": {\n    "database_id": "${own}"\n  }\n}`)).toBe(own);
+  expect(tryDatabaseId(`{ "database_id": "${live}" }`)).toBe("");
 });
 
 const PRINT = Array.from({ length: 32 }, () => "14").join(":");

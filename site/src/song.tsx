@@ -2,7 +2,7 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { Art, langOf, SongArt } from "./art.tsx";
-import { Cover, isExplicit, Listen } from "./apple-parts.tsx";
+import { Cover, Listen } from "./apple-parts.tsx";
 import { FullSong, More } from "./full-song.tsx";
 import { placed } from "./folder.ts";
 import type { More as Lists } from "./lists.ts";
@@ -84,7 +84,7 @@ export function SongOnScreen({ page, song, more }: { page: Page; song: Shown; mo
       <Cover page={page} song={song} />
       <div class="front">
         <h1 id="title" class={`sign ${sign(facts.title, ROOM.song)}`} tabIndex={-1}>{facts.title}</h1>
-        <p class="facts"><Row facts={allFacts(page, facts, more)} explicit={isExplicit(page, song)} /></p>
+        <p class="facts"><Row facts={allFacts(page, facts, more)} explicit={facts.explicit} /></p>
       </div>
       <div class="hear"><Listen page={page} song={song} described="title" /></div>
       <div class="choices">

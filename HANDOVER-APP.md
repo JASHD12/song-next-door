@@ -339,7 +339,7 @@ If a list cannot be loaded within five seconds, the app works out a stand-in for
 ### 6.5 Chart songs
 The app asks `/api/new` in the background, once per start and again after six hours. After no answer, the next search or song page asks again, but not before five minutes have passed. It keeps the last answer and uses it for 30 days when there is no connection. `addChart` adds the songs, 20 at a time, with a rest in between. A link to an unknown song waits for them, three seconds at most.
 
-**The charts by language** (`/api/new?chart=kn`). The code is there, but since 29 December 2026 our server answers with no songs: see section 15.
+**The charts by language** (`/api/new?chart=kn`, section 8.2 of `HANDOVER.md`):
 - After India's chart the app asks for those of the chosen languages, one after the other. **Only after a yes to the question of section 7.5,** because a chosen language says something about the listener. Without a chosen language there is no call.
 - Six hours and five minutes count here too, for each language. A new start within six hours takes the kept answer and does not ask.
 - A link may name a chart: `/?song=<number>&chart=kn`, or a shared list (`readLink(…).charts`). Then `songs.wait(id, charts)` loads it, also without a yes, because the listener opened that link. Our server hears the language, never the song. Such an answer is not kept.
@@ -821,8 +821,7 @@ All sources are in `docs/SOURCES.md`.
 - **App links** on a `workers.dev` address, and if Cloudflare serves the folder `/.well-known/`.
 - **A computer that stands in for the site** (section 4.7).
 - **Words and tune of artist songs** (section 10). It decides if step 6 can happen at all, and at what price.
-- **Open: the charts by language in the app.** Since 29 December 2026 our server has none (`/api/new?chart=…` answers no songs), because Apple refuses it. The website's browser asks Apple itself. The app can do the same with `Apple.chart` and `Apple.song` from `shared.ts`, but it is no small change: today the app asks Apple nothing while clips are off (`APP_CLIPS`), the calls must stop with that switch, the answers may not be kept in the setting `charts` (memory only), and the privacy text of the app, `/app-privacy` and the forms of the stores must say that Apple hears the chosen languages. The owner decides if the app may ask Apple before clips are allowed. Until then the app has songs of the Top 100 only, and a link to a song of a language's chart ends with "We don't have this song any more."
-- **Open: the chart of the language of the song page in the app.** The website asks for it with every song. The app would ask only for chosen languages, after a yes (6.5).
+- **Open: the chart of the language of the song page in the app.** The website asks for it with every song. The app asks only for chosen languages, after a yes (6.5). So whoever said no gets such songs only from links.
 - **The law in general.** This is research, not legal advice. No lawyer has read the privacy text.
 
 **Open questions, where the code and a rule do not fully meet**

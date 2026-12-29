@@ -12,7 +12,7 @@ Written on 24 December 2026 from research and from tests on the shipped data. St
 | 2. Learned clues | Better picks for new and little-played songs | **Done for chart songs**, 24 December 2026: +0.28 points (0.05 to 0.54), 3.9 percentage points fewer picks in another language. **Dropped** for songs with plays: −0.11 (−0.34 to +0.13). Open: card 4 |
 | 3. Languages and devotional songs | New songs in 14 languages, more songs in thin ones | **Partly done**, 24 December 2026: 634 more songs, and new songs from Apple's charts of 14 languages (sections 8.2 and 8.3 of `HANDOVER.md`; the table is `chart_songs`, not a column in `new_songs`, because a song can be on two charts). Open: devotional songs (Apple's chart mixes languages), a native speaker for Bhojpuri and Gujarati, which have songs but no button (`NOT_JUDGED` in `words.ts`) |
 | 4. Taste on the phone | "Ten for today" | Re-ranking **dropped**: about +0.3 points on top of learned clues, the gate asks for +0.5. Open: "Ten for today" |
-| 5. Wish box | "Sad Punjabi from the 90s, no remix" | Open. Needs the owner's key |
+| 5. Wish box | "Sad Punjabi from the 90s, no remix" | **Moods done**, 25 December 2026: two models named them for all songs, 18 of 24 pass gate 2, on 7,922 songs, for 0.71 dollars (`RESULTS.md`, "Moods named by two language models"). Open: gate 1, people look at a list of 60 songs. The box itself becomes the assistant "Ask for a song" (`engine/assistant/HOW-IT-FITS.md`) |
 | 6. Better next-song model | A little better everywhere | **Dropped**, 24 December 2026: no model beat today's engine on the tuning months |
 | 7. Learn from real taps | The truth about likes and discovery | Open. Needs the site online |
 
@@ -183,7 +183,7 @@ About 20 listeners rate five songs from us and five from their own app, without 
 ## 8. Not checked
 - The gains in section 2 were measured on shipped lists. The table at the top has the ones measured on listeners.
 - How much the languages that come from Apple would add. MusicBrainz and Wikidata together date 10,087 of the 12,000 best-known songs.
-- How steady small lists are. (Apple's lists by language do not answer Cloudflare. The visitor's browser reads them: section 8.3 of `HANDOVER.md`.)
+- Whether Apple's lists by language answer calls from Cloudflare, and how steady small lists are.
 - Whether Apple's ban on AI training covers its open lookup and chart lists. That needs a lawyer.
 - The costs for labels and visitors are estimates. No labelling model was tried.
 - Which languages people miss most. The numbers come from an industry report, not from our visitors.

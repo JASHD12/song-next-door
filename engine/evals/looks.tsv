@@ -1,0 +1,32 @@
+# Every look at the check half: when (UTC), commit, command, system, why. Written by the command, never by hand.
+2026-12-25 05:53	5a72044	wishes	-	contest of models: hands the wishes to all settings listed in evals/contest/README.md
+2026-12-25 06:07	5a72044	score	rules, several, words+meaning+played	contest of models, setting rules, its one run
+2026-12-25 06:07	5a72044	score	gemma31, several, words+meaning+played	contest of models, setting gemma31, its one run
+2026-12-25 06:07	5a72044	score	gemma, several, words+meaning+played	contest of models, setting gemma, its one run
+2026-12-25 06:07	5a72044	score	gptoss, several, words+meaning+played	contest of models, setting gptoss, its one run
+2026-12-25 06:07	5a72044	score	qwen4, several, words+meaning+played	contest of models, setting qwen4, its one run
+2026-12-25 06:08	5a72044	score	deepseek, several, words+meaning+played	contest of models, setting deepseek, its one run
+2026-12-25 06:08	5a72044	score	gptoss120, several, words+meaning+played	contest of models, setting gptoss120, its one run
+2026-12-25 06:08	5a72044	score	glm, several, words+meaning+played	contest of models, setting glm, its one run
+2026-12-25 06:08	5a72044	score	qwen, several, words+meaning+played	contest of models, setting qwen, its one run
+2026-12-25 06:08	5a72044	score	gemma, one, words+meaning+played	contest of models, setting gemma-one, its one run
+2026-12-25 06:08	5a72044	score	gemma31, one, words+meaning+played	contest of models, setting gemma31-one, its one run
+2026-12-25 06:08	5a72044	score	gemma, several, words	contest of models, setting gemma-words, its one run
+2026-12-25 06:08	5a72044	score	gemma, several, meaning	contest of models, setting gemma-meaning, its one run
+2026-12-25 06:08	5a72044	score	gptoss-think, several, words+meaning+played	contest of models, setting gptoss-think, its one run
+2026-12-25 06:14	5a72044	requests	gemma, several, words+meaning+played	contest of models, the judge's work for setting gemma
+2026-12-25 06:14	5a72044	requests	deepseek, several, words+meaning+played	contest of models, the judge's work for setting deepseek
+2026-12-25 06:14	5a72044	requests	gemma31, several, words+meaning+played	contest of models, the judge's work for setting gemma31
+2026-12-25 06:14	5a72044	requests	gemma, one, words+meaning+played	contest of models, the judge's work for setting gemma-one
+2026-12-25 06:15	5a72044	requests	gemma31, one, words+meaning+played	contest of models, the judge's work for setting gemma31-one
+2026-12-25 06:15	5a72044	requests	gemma, several, words	contest of models, the judge's work for setting gemma-words
+2026-12-25 06:15	5a72044	requests	gemma, several, meaning	contest of models, the judge's work for setting gemma-meaning
+2026-12-25 06:15	5a72044	requests	rules, several, words+meaning+played	contest of models, the judge's work for setting rules
+2026-12-25 06:15	5a72044	requests	qwen4, several, words+meaning+played	contest of models, the judge's work for setting qwen4
+2026-12-25 06:15	5a72044	requests	qwen, several, words+meaning+played	contest of models, the judge's work for setting qwen
+2026-12-25 06:16	5a72044	requests	glm, several, words+meaning+played	contest of models, the judge's work for setting glm
+2026-12-25 06:16	5a72044	requests	gptoss, several, words+meaning+played	contest of models, the judge's work for setting gptoss
+2026-12-25 06:16	5a72044	requests	gptoss120, several, words+meaning+played	contest of models, the judge's work for setting gptoss120
+2026-12-25 06:16	5a72044	requests	gptoss-think, several, words+meaning+played	contest of models, the judge's work for setting gptoss-think
+2026-12-25 06:22	5a72044	score	gemma31-think, several, words+meaning+played	contest of models, setting gemma31-think, its one run
+2026-12-25 06:22	5a72044	requests	gemma31-think, several, words+meaning+played	contest of models, the judge's work for setting gemma31-think
