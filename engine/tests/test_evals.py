@@ -341,7 +341,11 @@ def test_a_short_try_counts_only_what_was_asked(tmp_path, monkeypatch, real, wis
     some = [w["n"] for w in golden.half(wishes, "tuning")][:12]
     mine, out = tmp_path / "mine.jsonl", tmp_path / "out.json"
     mine.write_text("\n".join(json.dumps(x) for x in [{"system": "x", "data": real.version}, *({"n": n, "outcome": "error"} for n in some)]), encoding="utf-8")
-    both = ["evals", "score", str(mine), str(golden.HERE / "contest/answers/tuning-gemma.jsonl"), "--asked"]
+    # The kept answers are about older songs. Only how many wishes count is asked here, so a copy says that they are about today's
+    head, *rest = (golden.HERE / "contest/answers/tuning-gemma.jsonl").read_text(encoding="utf-8").splitlines()
+    theirs = tmp_path / "theirs.jsonl"
+    theirs.write_text("\n".join([json.dumps(json.loads(head) | {"data": real.version}), *rest]), encoding="utf-8")
+    both = ["evals", "score", str(mine), str(theirs), "--asked"]
     monkeypatch.setattr("sys.argv", [*both, "--out", str(out)])
     command.main()
     assert [s["parts"]["all"]["wishes"] for s in json.loads(out.read_text(encoding="utf-8"))["systems"]] == [12, 12]

@@ -1,4 +1,6 @@
 import copy
+import json
+from pathlib import Path
 
 import pytest
 
@@ -34,6 +36,20 @@ FIXES = [
     Fix("Mahiya", "Pritam", 1732271402, 1842083808),
     Fix("Private Party", "Toshi", 302, 900001, film="Don", year=2022, language="ta", explicit="1"),
 ]
+
+OLD_RECORDINGS = {
+    1784725803: 1977,  # Dil Pe Zakham Khate Hain
+    1374889449: 1983,  # Tujhse Naraz Nahin Zindagi (Masoom)
+    1402161983: 1988,  # Har Ek Baat Pe Kehte Ho Tum
+    1653591757: 1991,  # Shahbaaz Qalandar
+    1772684203: 1981,  # Commentry Tabassum & Humen Tumse Pyar Kitna
+    1402164324: 1988,  # Hazaron Khwahishen Aisi
+    1402162499: 1988,  # Dil-E-Naadaan Tujhe Hua Kya Hai
+    1337332059: 1998,  # Piya re piya re
+    1791525342: 1963,  # Ae Mere Watan Ke Logo (Patriotic Song)
+    6828801669: 1956,  # Nakhrewali
+    1281286121: 1963,  # Woh Jab Yaad Aaye
+}
 
 
 def test_a_wrong_number_changes_and_nothing_else_moves():
@@ -130,3 +146,11 @@ def test_the_versions_on_disk_can_be_corrected(tmp_path):
     extend.write(body, shelves, "v2", "2026-12-24", tmp_path)
     again, lists = extend.read(tmp_path / "v2")
     assert again["moved"] == body["moved"] and lists == shelves
+
+
+def test_an_old_recording_has_its_own_year_on_the_site():
+    """Each of them stood with the year of a newer film or edition. The source of each year is in corrections.tsv."""
+    site = Path(__file__).parents[2] / "site/public/data"
+    body = json.loads((site / json.loads((site / "version.json").read_text())["version"] / "songs.json").read_text(encoding="utf8"))
+    years = {s[0]: s[4] for s in body["songs"]}
+    assert {n: years[n] for n in OLD_RECORDINGS} == OLD_RECORDINGS

@@ -268,6 +268,8 @@ BASE = "gemma"  # what the others are compared with: the best of the models that
 # MOST_MS in shapes.ts on the day of the contest (15 seconds since 29 December), then our server ends a turn.
 # A late call is one that it would not have waited for. The marks count these answers all the same
 SLOW = 20_000  # milliseconds
+# The songs that the contest was asked about. Its answers are judged with these for good, or a corrected year would change the marks of old answers
+SONGS = "30afcf84fc"
 
 
 def of_one(sheet, answers: dict[int, dict]) -> dict:
@@ -292,7 +294,7 @@ def report() -> dict:
     from . import golden, score
     from .facts import load
 
-    facts, wishes, out = load(), golden.read(), {}
+    facts, wishes, out = load(SONGS), golden.read(), {}
     for half in golden.HALVES:
         some, sheets = golden.half(wishes, half), {}
         for file in sorted((HERE / "answers").glob(f"{half}-*.jsonl")):
