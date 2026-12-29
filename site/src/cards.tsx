@@ -1,7 +1,7 @@
 // The next songs: one large card and four smaller ones, which all look alike, because the report compares how people like them.
 import { useEffect, useState } from "preact/hooks";
 import { NoSongs } from "./app.tsx";
-import { Cover, Listen } from "./apple-parts.tsx";
+import { Cover, isExplicit, Listen } from "./apple-parts.tsx";
 import { FullSong, More } from "./full-song.tsx";
 import { FAILED, SLOW } from "./late.tsx";
 import type { Dealt, Page, Shown } from "./page.ts";
@@ -66,7 +66,7 @@ function SongCard({ page, here, dealt, large }: { page: Page; here: Shown; dealt
       <div class="front">
         <Cover page={page} song={song} />
         <h3 id={id} class={`sign ${sign(facts.title, large ? ROOM.next : ROOM.small)}`}><a {...go}>{facts.title}</a></h3>
-        <p class="facts"><Row facts={nextFacts(facts, here.facts, reason)} explicit={facts.explicit} /></p>
+        <p class="facts"><Row facts={nextFacts(facts, here.facts, reason)} explicit={isExplicit(page, song)} /></p>
         {/* It stands on the line that leads to this card. Its room is that of the reason. The answer to a Like or Skip grows up from there, so nothing moves. A tap explains it */}
         <p class={open ? "reason open" : "reason"} role="status" data-why={reason}>
           <button type="button" aria-expanded={open} aria-describedby={id} onClick={() => turn(!open)}><span>{mark ? answer(mark, facts) : reason}</span></button>

@@ -17,8 +17,7 @@ export default {
     if (pathname === "/api/wrong") return request.method === "POST" ? saveWrong(request, env) : wrongMethod("POST");
     if (pathname === "/api/new") {
       if (request.method !== "GET") return wrongMethod("GET");
-      const chart = searchParams.get("chart");
-      return chart === null ? newSongs(env) : languageSongs(env, chart, Number(searchParams.get("song")));
+      return searchParams.has("chart") ? languageSongs() : newSongs(env);
     }
     if (pathname === "/api/status") return request.method === "GET" ? status(env, JOBS) : wrongMethod("GET");
     if (pathname === "/api/health") {
