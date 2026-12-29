@@ -37,6 +37,12 @@ describe("the rules", () => {
     expect(faults(chart(30 * HOUR), NOW)[0]?.text).toContain("the job did not run");
   });
 
+  it("knows the status of today, which has only the Top 100", () => {
+    const top = (good: number, error = "") => seen({ charts: { top: { good, error } } });
+    expect(rules(top(NOW - 20 * HOUR))).toEqual([]);
+    expect(faults(top(NOW - 27 * HOUR, "details_403"), NOW)[0]?.text).toMatch(/^Apple's Top 100 is older than 26 hours\. `top` is 27 hours old: Apple gives the list, but refuses the details/);
+  });
+
   it("a chart that never came counts from the first job, so a new site has its first day", () => {
     const none = Object.fromEntries(Object.keys(fine.charts).map((name) => [name, null]));
     expect(rules(seen({ charts: none, since: NOW - 26 * HOUR }))).toEqual([]);

@@ -85,7 +85,7 @@ On every visit, in the visitor's own browser:
 
 - **Engine** (`engine/`), Python: cleans the listening data, learns which songs belong together, and runs the tests above.
 - **Page** (`site/`), Preact and TypeScript: the build draws a page for each of the 14,634 songs, so something is there before the script runs. Search and ranking run in the browser.
-- **Server** (`worker/`): one small Cloudflare Worker with a database, on the free plan. If it is down, search and picks still work. It also looks for new songs in Apple's charts for India, but none have come through online so far.
+- **Server** (`worker/`): one small Cloudflare Worker with a database, on the free plan. If it is down, search and picks still work. Once a day it looks for new songs in Apple's Top 100 for India. The charts by language are read by the visitor's browser, because Apple does not give them to our server.
 - **Phone app** (`app/`): built, and tried in two Android emulators, but in no store yet. It is planned for Android, in India only. Everybody else has the website.
 
 **How it is tested**

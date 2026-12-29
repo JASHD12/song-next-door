@@ -9,7 +9,7 @@ const path = require("node:path");
 const { AxeBuilder } = require("@axe-core/playwright");
 const { chromium } = require("playwright");
 const { alone, end } = require("./end.cjs");
-const { fakeApple } = require("./fake-apple.cjs");
+const { charts, CHART, fakeApple, feed } = require("./fake-apple.cjs");
 const { fakeYouTube, videoOf } = require("./fake-youtube.cjs");
 
 const root = path.join(__dirname, "..");
@@ -1656,8 +1656,12 @@ async function serverTests() {
 
   const kannada = file.songs.find((song) => song[5] === "kn");
   const singer = file.singers[kannada[3][0]];
-  sql(`INSERT INTO chart_songs VALUES ('kn', ${CHART_SONG + 1}, 'Hosa Haadu Namma', '${singer.replaceAll("'", "''")}', 'Hosa Haadu Namma - Single', 2026, 'Kannada', 0, 1, ${Date.now()}, ${Date.now()})`);
-  await test("17d", "with a Kannada song on screen the songs of Apple's Kannada chart come once, then they are on a card and found by search, and their link opens", async ({ page, tap }) => {
+  /** The visitor's browser reads the chart of a language from Apple itself */
+  const chartsRead = (calls) => calls.flatMap(({ url }) => CHART.exec(url)?.[1] ?? []).map(Number);
+  const KANNADA = 100036;
+  const HAADU = { id: CHART_SONG + 1, title: "Hosa Haadu Namma", credit: singer, album: "Hosa Haadu Namma - Single", year: 2026, genre: "Kannada", explicit: true };
+  charts.set(KANNADA, [HAADU]);
+  await test("17d", "with a Kannada song on screen the browser reads Apple's Kannada chart once, then its songs are on a card and found by search, and their link opens", async ({ page, calls, tap }) => {
     const asked = [];
     page.on("request", (q) => { if (q.url().startsWith(`${base}/api/new`)) asked.push(new URL(q.url()).search); });
     await page.goto(`${base}/?song=${kannada[0]}`);
@@ -1667,21 +1671,33 @@ async function serverTests() {
     await dealt(page, seen);
     const card = cards(page).filter({ hasText: "Hosa Haadu Namma" });
     assert.match(await card.locator(".reason").innerText(), /^Lately on Apple's chart of Kannada songs/);
-    assert.deepEqual(asked.sort(), ["", "?chart=kn"]);
+    await card.locator(".explicit").waitFor(); // the chart does not say it, the call for the covers does
+    assert.deepEqual(asked, [""], "our server has no chart of a language");
+    assert.deepEqual(chartsRead(calls), [KANNADA]);
     await search(page).pressSequentially("hosa haadu namma");
     await tap(results(page).filter({ hasText: "Hosa Haadu Namma" }));
     await shows(page, "Hosa Haadu Namma");
-    assert.equal(await here(page), `/?song=${CHART_SONG + 1}&chart=kn`);
+    await page.waitForLoadState("networkidle");
+    assert.deepEqual(chartsRead(calls), [KANNADA], "once is enough");
+    assert.equal(await here(page), `/?song=${HAADU.id}&chart=kn`);
     await page.reload(); // as whoever gets the link
     await shows(page, "Hosa Haadu Namma");
     assert.equal((await dealt(page)).length, 5);
+    // The song has left the chart, or the chart does not come: the link opens all the same.
+    for (const answer of [{ json: feed([]) }, { status: 403, body: "" }]) {
+      await page.route(CHART, (route) => route.fulfill({ headers: { "access-control-allow-origin": "*" }, ...answer }));
+      await page.reload();
+      await shows(page, "Hosa Haadu Namma");
+      assert.equal((await dealt(page)).length, 5);
+      await page.unroute(CHART);
+    }
   });
 
-  await test("17e", "a kept song from the Kannada chart is a link after a new start, and our server hears nothing about it before a tap", async ({ page, tap }) => {
+  await test("17e", "a kept song from the Kannada chart is a link after a new start, and nobody hears about it before a tap", async ({ page, calls, tap }) => {
     const asked = [];
     page.on("request", (q) => { if (q.url().startsWith(`${base}/api/new`)) asked.push(new URL(q.url()).search); });
     await page.goto(`${base}/about`);
-    const song = { id: CHART_SONG + 1, title: "Hosa Haadu Namma", singer: "Somebody", at: 5, chart: "kn" };
+    const song = { id: HAADU.id, title: "Hosa Haadu Namma", singer: "Somebody", at: 5, chart: "kn" };
     await page.evaluate((song) => localStorage.setItem("song-next-door", JSON.stringify({ agreed: 0, keep: true, small: false, may: "yes", likes: [song], lately: [], lists: [{ id: 7, name: "Mine", made: 5, songs: [song] }] })), song);
     for (const what of ["list-7", "likes"]) {
       await page.goto(`${base}/?my=${what}`);
@@ -1690,12 +1706,27 @@ async function serverTests() {
       await page.waitForLoadState("networkidle");
       assert.equal(await line.getAttribute("href"), `/?song=${song.id}&chart=kn`);
       assert.doesNotMatch(await line.innerText(), /not on this site|not in our list/i);
-      assert(!asked.some((search) => search.includes("chart")), `asked for ${asked}`);
+      assert.deepEqual([chartsRead(calls), lookups(calls).flat().filter((id) => id === song.id)], [[], []]);
     }
     await tap(page.locator(".lines a.line").filter({ hasText: "Hosa Haadu Namma" }));
     await shows(page, "Hosa Haadu Namma");
-    assert(asked.includes(`?chart=kn&song=${song.id}`), `asked for ${asked}`);
+    assert.deepEqual(chartsRead(calls), [KANNADA]);
+    assert(asked.every((search) => search === ""), `asked our server for ${asked}`);
   });
+
+  for (const [what, answer] of [["Apple refuses it", { status: 403, body: "" }], ["it makes no sense", { body: "<html>" }], ["it has a new form", { json: { feed: { entry: { id: 5 } } } }], ["it is empty", { json: feed([]) }], ["it never answers", null]]) {
+    await test("17f", `the chart of a language, and ${what}: five cards, covers and "Five more" as ever, and nothing looks broken`, async ({ page, calls, tap }) => {
+      await page.route(CHART, (route) => { calls.push({ url: route.request().url(), known: true }); if (answer) return route.fulfill({ headers: { "access-control-allow-origin": "*" }, ...answer }); });
+      await page.goto(`${base}/?song=${kannada[0]}`);
+      const seen = await dealt(page);
+      await page.locator(".card .cover img").first().waitFor();
+      await tap(page.getByRole("button", { name: "Five more" }));
+      assert.equal((await dealt(page, seen)).length, 5);
+      await page.locator(".card .cover img").first().waitFor();
+      assert.deepEqual(chartsRead(calls), [KANNADA], "asked again");
+      assert.equal(await page.locator("[role=alert]").count(), 0);
+    }, { sizes: [SIZES[0]] });
+  }
 
   await test("17c", "whoever types before the songs of the chart have come still gets them, and nothing that is already listed moves", async ({ page, tap }) => {
     let come;
