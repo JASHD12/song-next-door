@@ -452,7 +452,7 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
   .tiles { --tile: 10rem; }
   .faces { --tile: 8rem; }
   .posters { --tile: 12rem; }
-  .paths { --tile: minmax(12rem, 1fr); }
+  .paths { --tile: minmax(11rem, 1fr); }
   .houses.quick { grid-template-columns: repeat(3, 1fr); gap: .75rem; }
   .quick a, .quick .art { min-height: 4.5rem; }
   .quick .art { width: 4.5rem; }
@@ -1193,7 +1193,7 @@ div.now { grid-row: clip; grid-column: 1 / -1; align-self: center; font-weight: 
 }
 /* A kind of song was asked for, and not a name: the way to the song finder */
 .none.other { display: block; padding: .75rem var(--pad) var(--pad); border-block: 1px solid var(--line); }
-.other .instead { display: block; margin-top: .6rem; }
+.other .instead { display: flex; flex-wrap: wrap; gap: var(--gap); margin-top: .6rem; }
 .other .button.strong { border-color: transparent; background: var(--yellow); }
 /* Nothing found, and where to go instead */
 .none { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; align-items: center; padding: var(--pad); }

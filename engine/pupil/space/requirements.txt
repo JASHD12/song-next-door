@@ -1,0 +1,6 @@
+torch==2.13.0
+transformers==5.27.1
+peft==0.22.0
+accelerate==1.16.0
+gradio[mcp]==6.34.0
+spaces==0.53.0

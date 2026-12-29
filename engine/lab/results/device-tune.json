@@ -1,0 +1,2943 @@
+{
+ "experiment": "device",
+ "family": "after an Indian song",
+ "months": "tune",
+ "question": "Do picks get better if a small model on the visitor's own device learns from their earlier plays?",
+ "data": {
+  "name": "order",
+  "version": "a93778bbf3"
+ },
+ "engine": "e2f6688f84",
+ "settings": {
+  "foreign": 2000,
+  "most": 50,
+  "test": 60,
+  "ridge own": 20,
+  "ridge central": 10,
+  "ridge after central": 10
+ },
+ "tools": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pyarrow": "27.0.0"
+ },
+ "gate": [
+  "Indian: own device over today",
+  "Indian: album changes: own device over today"
+ ],
+ "least": 0.5,
+ "leads": {
+  "Indian: own device over today": {
+   "listeners": 884,
+   "lead": 0.317,
+   "ranges": {
+    "1": [
+     0.133,
+     0.508
+    ],
+    "2": [
+     0.107,
+     0.537
+    ],
+    "5": [
+     0.076,
+     0.571
+    ],
+    "10": [
+     0.054,
+     0.593
+    ],
+    "20": [
+     0.033,
+     0.619
+    ],
+    "50": [
+     0.003,
+     0.65
+    ],
+    "100": [
+     -0.019,
+     0.665
+    ]
+   }
+  },
+  "Indian: learned centrally over today": {
+   "listeners": 884,
+   "lead": 0.048,
+   "ranges": {
+    "1": [
+     -0.152,
+     0.249
+    ],
+    "2": [
+     -0.182,
+     0.279
+    ],
+    "5": [
+     -0.215,
+     0.316
+    ],
+    "10": [
+     -0.237,
+     0.339
+    ],
+    "20": [
+     -0.263,
+     0.359
+    ],
+    "50": [
+     -0.298,
+     0.383
+    ],
+    "100": [
+     -0.318,
+     0.406
+    ]
+   }
+  },
+  "Indian: central then own over today": {
+   "listeners": 884,
+   "lead": 0.22,
+   "ranges": {
+    "1": [
+     -0.029,
+     0.471
+    ],
+    "2": [
+     -0.065,
+     0.507
+    ],
+    "5": [
+     -0.108,
+     0.549
+    ],
+    "10": [
+     -0.139,
+     0.577
+    ],
+    "20": [
+     -0.162,
+     0.607
+    ],
+    "50": [
+     -0.193,
+     0.642
+    ],
+    "100": [
+     -0.218,
+     0.669
+    ]
+   }
+  },
+  "Indian: own device without sound over today": {
+   "listeners": 884,
+   "lead": 0.229,
+   "ranges": {
+    "1": [
+     0.051,
+     0.413
+    ],
+    "2": [
+     0.026,
+     0.44
+    ],
+    "5": [
+     -0.005,
+     0.474
+    ],
+    "10": [
+     -0.027,
+     0.497
+    ],
+    "20": [
+     -0.044,
+     0.516
+    ],
+    "50": [
+     -0.071,
+     0.541
+    ],
+    "100": [
+     -0.091,
+     0.565
+    ]
+   }
+  },
+  "Indian: central then own without sound over today": {
+   "listeners": 884,
+   "lead": 0.116,
+   "ranges": {
+    "1": [
+     -0.136,
+     0.366
+    ],
+    "2": [
+     -0.172,
+     0.402
+    ],
+    "5": [
+     -0.214,
+     0.445
+    ],
+    "10": [
+     -0.242,
+     0.478
+    ],
+    "20": [
+     -0.273,
+     0.508
+    ],
+    "50": [
+     -0.307,
+     0.54
+    ],
+    "100": [
+     -0.33,
+     0.559
+    ]
+   }
+  },
+  "Indian: own device over own device without sound": {
+   "listeners": 884,
+   "lead": 0.089,
+   "ranges": {
+    "1": [
+     0.014,
+     0.167
+    ],
+    "2": [
+     0.003,
+     0.179
+    ],
+    "5": [
+     -0.01,
+     0.193
+    ],
+    "10": [
+     -0.019,
+     0.203
+    ],
+    "20": [
+     -0.027,
+     0.212
+    ],
+    "50": [
+     -0.036,
+     0.224
+    ],
+    "100": [
+     -0.043,
+     0.232
+    ]
+   }
+  },
+  "Indian: album changes: own device over today": {
+   "listeners": 862,
+   "lead": 0.243,
+   "ranges": {
+    "1": [
+     0.071,
+     0.413
+    ],
+    "2": [
+     0.045,
+     0.437
+    ],
+    "5": [
+     0.014,
+     0.467
+    ],
+    "10": [
+     -0.007,
+     0.486
+    ],
+    "20": [
+     -0.028,
+     0.506
+    ],
+    "50": [
+     -0.047,
+     0.529
+    ],
+    "100": [
+     -0.067,
+     0.559
+    ]
+   }
+  },
+  "Indian: album changes: learned centrally over today": {
+   "listeners": 862,
+   "lead": 0.22,
+   "ranges": {
+    "1": [
+     0.017,
+     0.428
+    ],
+    "2": [
+     -0.011,
+     0.459
+    ],
+    "5": [
+     -0.045,
+     0.498
+    ],
+    "10": [
+     -0.068,
+     0.524
+    ],
+    "20": [
+     -0.088,
+     0.55
+    ],
+    "50": [
+     -0.113,
+     0.575
+    ],
+    "100": [
+     -0.131,
+     0.589
+    ]
+   }
+  },
+  "Indian: album changes: central then own over today": {
+   "listeners": 862,
+   "lead": 0.388,
+   "ranges": {
+    "1": [
+     0.148,
+     0.63
+    ],
+    "2": [
+     0.114,
+     0.663
+    ],
+    "5": [
+     0.073,
+     0.705
+    ],
+    "10": [
+     0.04,
+     0.732
+    ],
+    "20": [
+     0.012,
+     0.761
+    ],
+    "50": [
+     -0.015,
+     0.804
+    ],
+    "100": [
+     -0.039,
+     0.837
+    ]
+   }
+  },
+  "Indian: album changes: own device without sound over today": {
+   "listeners": 862,
+   "lead": 0.158,
+   "ranges": {
+    "1": [
+     -0.01,
+     0.322
+    ],
+    "2": [
+     -0.035,
+     0.345
+    ],
+    "5": [
+     -0.063,
+     0.374
+    ],
+    "10": [
+     -0.083,
+     0.393
+    ],
+    "20": [
+     -0.101,
+     0.414
+    ],
+    "50": [
+     -0.126,
+     0.437
+    ],
+    "100": [
+     -0.139,
+     0.457
+    ]
+   }
+  },
+  "Indian: album changes: central then own without sound over today": {
+   "listeners": 862,
+   "lead": 0.274,
+   "ranges": {
+    "1": [
+     0.04,
+     0.509
+    ],
+    "2": [
+     0.008,
+     0.542
+    ],
+    "5": [
+     -0.033,
+     0.584
+    ],
+    "10": [
+     -0.061,
+     0.609
+    ],
+    "20": [
+     -0.085,
+     0.632
+    ],
+    "50": [
+     -0.122,
+     0.668
+    ],
+    "100": [
+     -0.141,
+     0.691
+    ]
+   }
+  },
+  "Indian: album changes: own device over own device without sound": {
+   "listeners": 862,
+   "lead": 0.085,
+   "ranges": {
+    "1": [
+     0.006,
+     0.168
+    ],
+    "2": [
+     -0.006,
+     0.181
+    ],
+    "5": [
+     -0.019,
+     0.195
+    ],
+    "10": [
+     -0.028,
+     0.206
+    ],
+    "20": [
+     -0.037,
+     0.218
+    ],
+    "50": [
+     -0.048,
+     0.231
+    ],
+    "100": [
+     -0.057,
+     0.238
+    ]
+   }
+  },
+  "Indian: never played before: own device over today": {
+   "listeners": 779,
+   "lead": -0.165,
+   "ranges": {
+    "1": [
+     -0.385,
+     0.034
+    ],
+    "2": [
+     -0.419,
+     0.06
+    ],
+    "5": [
+     -0.465,
+     0.09
+    ],
+    "10": [
+     -0.495,
+     0.11
+    ],
+    "20": [
+     -0.522,
+     0.128
+    ],
+    "50": [
+     -0.554,
+     0.147
+    ],
+    "100": [
+     -0.584,
+     0.166
+    ]
+   }
+  },
+  "Indian: never played before: learned centrally over today": {
+   "listeners": 779,
+   "lead": -0.049,
+   "ranges": {
+    "1": [
+     -0.303,
+     0.199
+    ],
+    "2": [
+     -0.341,
+     0.234
+    ],
+    "5": [
+     -0.384,
+     0.274
+    ],
+    "10": [
+     -0.417,
+     0.309
+    ],
+    "20": [
+     -0.448,
+     0.337
+    ],
+    "50": [
+     -0.481,
+     0.365
+    ],
+    "100": [
+     -0.511,
+     0.389
+    ]
+   }
+  },
+  "Indian: never played before: central then own over today": {
+   "listeners": 779,
+   "lead": -0.223,
+   "ranges": {
+    "1": [
+     -0.506,
+     0.051
+    ],
+    "2": [
+     -0.549,
+     0.088
+    ],
+    "5": [
+     -0.599,
+     0.134
+    ],
+    "10": [
+     -0.638,
+     0.164
+    ],
+    "20": [
+     -0.677,
+     0.193
+    ],
+    "50": [
+     -0.714,
+     0.235
+    ],
+    "100": [
+     -0.741,
+     0.262
+    ]
+   }
+  },
+  "Indian: never played before: own device without sound over today": {
+   "listeners": 779,
+   "lead": -0.241,
+   "ranges": {
+    "1": [
+     -0.47,
+     -0.036
+    ],
+    "2": [
+     -0.507,
+     -0.009
+    ],
+    "5": [
+     -0.553,
+     0.023
+    ],
+    "10": [
+     -0.584,
+     0.041
+    ],
+    "20": [
+     -0.615,
+     0.059
+    ],
+    "50": [
+     -0.657,
+     0.082
+    ],
+    "100": [
+     -0.679,
+     0.093
+    ]
+   }
+  },
+  "Indian: never played before: central then own without sound over today": {
+   "listeners": 779,
+   "lead": -0.273,
+   "ranges": {
+    "1": [
+     -0.563,
+     0.003
+    ],
+    "2": [
+     -0.606,
+     0.041
+    ],
+    "5": [
+     -0.66,
+     0.084
+    ],
+    "10": [
+     -0.698,
+     0.115
+    ],
+    "20": [
+     -0.735,
+     0.146
+    ],
+    "50": [
+     -0.773,
+     0.183
+    ],
+    "100": [
+     -0.814,
+     0.212
+    ]
+   }
+  },
+  "Indian: never played before: own device over own device without sound": {
+   "listeners": 779,
+   "lead": 0.076,
+   "ranges": {
+    "1": [
+     -0.028,
+     0.199
+    ],
+    "2": [
+     -0.041,
+     0.22
+    ],
+    "5": [
+     -0.057,
+     0.245
+    ],
+    "10": [
+     -0.069,
+     0.264
+    ],
+    "20": [
+     -0.078,
+     0.282
+    ],
+    "50": [
+     -0.089,
+     0.301
+    ],
+    "100": [
+     -0.097,
+     0.317
+    ]
+   }
+  },
+  "Indian: played before: own device over today": {
+   "listeners": 599,
+   "lead": 0.765,
+   "ranges": {
+    "1": [
+     0.386,
+     1.163
+    ],
+    "2": [
+     0.332,
+     1.223
+    ],
+    "5": [
+     0.267,
+     1.293
+    ],
+    "10": [
+     0.222,
+     1.343
+    ],
+    "20": [
+     0.183,
+     1.389
+    ],
+    "50": [
+     0.139,
+     1.44
+    ],
+    "100": [
+     0.101,
+     1.481
+    ]
+   }
+  },
+  "Indian: played before: learned centrally over today": {
+   "listeners": 599,
+   "lead": 0.212,
+   "ranges": {
+    "1": [
+     -0.155,
+     0.591
+    ],
+    "2": [
+     -0.208,
+     0.647
+    ],
+    "5": [
+     -0.269,
+     0.715
+    ],
+    "10": [
+     -0.311,
+     0.752
+    ],
+    "20": [
+     -0.349,
+     0.801
+    ],
+    "50": [
+     -0.405,
+     0.858
+    ],
+    "100": [
+     -0.436,
+     0.892
+    ]
+   }
+  },
+  "Indian: played before: central then own over today": {
+   "listeners": 599,
+   "lead": 0.698,
+   "ranges": {
+    "1": [
+     0.23,
+     1.179
+    ],
+    "2": [
+     0.162,
+     1.248
+    ],
+    "5": [
+     0.084,
+     1.334
+    ],
+    "10": [
+     0.025,
+     1.395
+    ],
+    "20": [
+     -0.031,
+     1.449
+    ],
+    "50": [
+     -0.09,
+     1.531
+    ],
+    "100": [
+     -0.152,
+     1.593
+    ]
+   }
+  },
+  "Indian: played before: own device without sound over today": {
+   "listeners": 599,
+   "lead": 0.536,
+   "ranges": {
+    "1": [
+     0.215,
+     0.868
+    ],
+    "2": [
+     0.169,
+     0.917
+    ],
+    "5": [
+     0.116,
+     0.98
+    ],
+    "10": [
+     0.078,
+     1.023
+    ],
+    "20": [
+     0.044,
+     1.062
+    ],
+    "50": [
+     0.002,
+     1.112
+    ],
+    "100": [
+     -0.04,
+     1.145
+    ]
+   }
+  },
+  "Indian: played before: central then own without sound over today": {
+   "listeners": 599,
+   "lead": 0.44,
+   "ranges": {
+    "1": [
+     -0.0,
+     0.895
+    ],
+    "2": [
+     -0.065,
+     0.96
+    ],
+    "5": [
+     -0.137,
+     1.036
+    ],
+    "10": [
+     -0.188,
+     1.093
+    ],
+    "20": [
+     -0.247,
+     1.155
+    ],
+    "50": [
+     -0.307,
+     1.22
+    ],
+    "100": [
+     -0.355,
+     1.263
+    ]
+   }
+  },
+  "Indian: played before: own device over own device without sound": {
+   "listeners": 599,
+   "lead": 0.229,
+   "ranges": {
+    "1": [
+     0.015,
+     0.469
+    ],
+    "2": [
+     -0.013,
+     0.508
+    ],
+    "5": [
+     -0.046,
+     0.553
+    ],
+    "10": [
+     -0.07,
+     0.587
+    ],
+    "20": [
+     -0.094,
+     0.618
+    ],
+    "50": [
+     -0.123,
+     0.655
+    ],
+    "100": [
+     -0.139,
+     0.687
+    ]
+   }
+  },
+  "Indian: with earlier plays: own device over today": {
+   "listeners": 569,
+   "lead": 0.493,
+   "ranges": {
+    "1": [
+     0.205,
+     0.788
+    ],
+    "2": [
+     0.165,
+     0.83
+    ],
+    "5": [
+     0.118,
+     0.883
+    ],
+    "10": [
+     0.082,
+     0.92
+    ],
+    "20": [
+     0.047,
+     0.951
+    ],
+    "50": [
+     0.008,
+     0.997
+    ],
+    "100": [
+     -0.01,
+     1.03
+    ]
+   }
+  },
+  "Indian: with earlier plays: learned centrally over today": {
+   "listeners": 569,
+   "lead": 0.134,
+   "ranges": {
+    "1": [
+     -0.115,
+     0.391
+    ],
+    "2": [
+     -0.149,
+     0.427
+    ],
+    "5": [
+     -0.189,
+     0.475
+    ],
+    "10": [
+     -0.218,
+     0.509
+    ],
+    "20": [
+     -0.242,
+     0.539
+    ],
+    "50": [
+     -0.272,
+     0.573
+    ],
+    "100": [
+     -0.287,
+     0.592
+    ]
+   }
+  },
+  "Indian: with earlier plays: central then own over today": {
+   "listeners": 569,
+   "lead": 0.402,
+   "ranges": {
+    "1": [
+     0.065,
+     0.747
+    ],
+    "2": [
+     0.018,
+     0.796
+    ],
+    "5": [
+     -0.037,
+     0.855
+    ],
+    "10": [
+     -0.077,
+     0.9
+    ],
+    "20": [
+     -0.109,
+     0.935
+    ],
+    "50": [
+     -0.149,
+     0.981
+    ],
+    "100": [
+     -0.189,
+     1.012
+    ]
+   }
+  },
+  "Indian: with earlier plays: own device without sound over today": {
+   "listeners": 569,
+   "lead": 0.355,
+   "ranges": {
+    "1": [
+     0.08,
+     0.64
+    ],
+    "2": [
+     0.04,
+     0.682
+    ],
+    "5": [
+     -0.008,
+     0.732
+    ],
+    "10": [
+     -0.037,
+     0.765
+    ],
+    "20": [
+     -0.065,
+     0.801
+    ],
+    "50": [
+     -0.098,
+     0.839
+    ],
+    "100": [
+     -0.125,
+     0.869
+    ]
+   }
+  },
+  "Indian: with earlier plays: central then own without sound over today": {
+   "listeners": 569,
+   "lead": 0.243,
+   "ranges": {
+    "1": [
+     -0.081,
+     0.575
+    ],
+    "2": [
+     -0.129,
+     0.626
+    ],
+    "5": [
+     -0.182,
+     0.682
+    ],
+    "10": [
+     -0.221,
+     0.723
+    ],
+    "20": [
+     -0.258,
+     0.757
+    ],
+    "50": [
+     -0.301,
+     0.811
+    ],
+    "100": [
+     -0.341,
+     0.849
+    ]
+   }
+  },
+  "Indian: with earlier plays: own device over own device without sound": {
+   "listeners": 569,
+   "lead": 0.138,
+   "ranges": {
+    "1": [
+     0.021,
+     0.258
+    ],
+    "2": [
+     0.005,
+     0.276
+    ],
+    "5": [
+     -0.013,
+     0.299
+    ],
+    "10": [
+     -0.027,
+     0.314
+    ],
+    "20": [
+     -0.04,
+     0.328
+    ],
+    "50": [
+     -0.055,
+     0.349
+    ],
+    "100": [
+     -0.065,
+     0.362
+    ]
+   }
+  },
+  "Indian: album changes: with earlier plays: own device over today": {
+   "listeners": 560,
+   "lead": 0.374,
+   "ranges": {
+    "1": [
+     0.109,
+     0.635
+    ],
+    "2": [
+     0.071,
+     0.672
+    ],
+    "5": [
+     0.027,
+     0.72
+    ],
+    "10": [
+     -0.006,
+     0.753
+    ],
+    "20": [
+     -0.034,
+     0.789
+    ],
+    "50": [
+     -0.07,
+     0.822
+    ],
+    "100": [
+     -0.098,
+     0.847
+    ]
+   }
+  },
+  "Indian: album changes: with earlier plays: learned centrally over today": {
+   "listeners": 560,
+   "lead": 0.263,
+   "ranges": {
+    "1": [
+     0.004,
+     0.533
+    ],
+    "2": [
+     -0.031,
+     0.573
+    ],
+    "5": [
+     -0.074,
+     0.627
+    ],
+    "10": [
+     -0.105,
+     0.661
+    ],
+    "20": [
+     -0.128,
+     0.695
+    ],
+    "50": [
+     -0.169,
+     0.729
+    ],
+    "100": [
+     -0.187,
+     0.756
+    ]
+   }
+  },
+  "Indian: album changes: with earlier plays: central then own over today": {
+   "listeners": 560,
+   "lead": 0.521,
+   "ranges": {
+    "1": [
+     0.197,
+     0.847
+    ],
+    "2": [
+     0.149,
+     0.894
+    ],
+    "5": [
+     0.093,
+     0.949
+    ],
+    "10": [
+     0.052,
+     0.994
+    ],
+    "20": [
+     0.014,
+     1.032
+    ],
+    "50": [
+     -0.035,
+     1.078
+    ],
+    "100": [
+     -0.075,
+     1.105
+    ]
+   }
+  },
+  "Indian: album changes: with earlier plays: own device without sound over today": {
+   "listeners": 560,
+   "lead": 0.243,
+   "ranges": {
+    "1": [
+     -0.015,
+     0.495
+    ],
+    "2": [
+     -0.053,
+     0.532
+    ],
+    "5": [
+     -0.098,
+     0.575
+    ],
+    "10": [
+     -0.126,
+     0.606
+    ],
+    "20": [
+     -0.155,
+     0.633
+    ],
+    "50": [
+     -0.192,
+     0.669
+    ],
+    "100": [
+     -0.216,
+     0.695
+    ]
+   }
+  },
+  "Indian: album changes: with earlier plays: central then own without sound over today": {
+   "listeners": 560,
+   "lead": 0.365,
+   "ranges": {
+    "1": [
+     0.054,
+     0.671
+    ],
+    "2": [
+     0.009,
+     0.715
+    ],
+    "5": [
+     -0.045,
+     0.771
+    ],
+    "10": [
+     -0.08,
+     0.809
+    ],
+    "20": [
+     -0.112,
+     0.844
+    ],
+    "50": [
+     -0.161,
+     0.892
+    ],
+    "100": [
+     -0.194,
+     0.93
+    ]
+   }
+  },
+  "Indian: album changes: with earlier plays: own device over own device without sound": {
+   "listeners": 560,
+   "lead": 0.131,
+   "ranges": {
+    "1": [
+     0.009,
+     0.257
+    ],
+    "2": [
+     -0.007,
+     0.276
+    ],
+    "5": [
+     -0.027,
+     0.3
+    ],
+    "10": [
+     -0.043,
+     0.314
+    ],
+    "20": [
+     -0.056,
+     0.33
+    ],
+    "50": [
+     -0.072,
+     0.349
+    ],
+    "100": [
+     -0.086,
+     0.361
+    ]
+   }
+  },
+  "Indian: never played before: with earlier plays: own device over today": {
+   "listeners": 477,
+   "lead": -0.27,
+   "ranges": {
+    "1": [
+     -0.628,
+     0.053
+    ],
+    "2": [
+     -0.686,
+     0.095
+    ],
+    "5": [
+     -0.754,
+     0.145
+    ],
+    "10": [
+     -0.808,
+     0.181
+    ],
+    "20": [
+     -0.855,
+     0.214
+    ],
+    "50": [
+     -0.91,
+     0.257
+    ],
+    "100": [
+     -0.951,
+     0.286
+    ]
+   }
+  },
+  "Indian: never played before: with earlier plays: learned centrally over today": {
+   "listeners": 477,
+   "lead": -0.062,
+   "ranges": {
+    "1": [
+     -0.42,
+     0.282
+    ],
+    "2": [
+     -0.471,
+     0.329
+    ],
+    "5": [
+     -0.539,
+     0.388
+    ],
+    "10": [
+     -0.584,
+     0.428
+    ],
+    "20": [
+     -0.631,
+     0.464
+    ],
+    "50": [
+     -0.682,
+     0.517
+    ],
+    "100": [
+     -0.708,
+     0.551
+    ]
+   }
+  },
+  "Indian: never played before: with earlier plays: central then own over today": {
+   "listeners": 477,
+   "lead": -0.346,
+   "ranges": {
+    "1": [
+     -0.761,
+     0.043
+    ],
+    "2": [
+     -0.825,
+     0.094
+    ],
+    "5": [
+     -0.905,
+     0.157
+    ],
+    "10": [
+     -0.955,
+     0.199
+    ],
+    "20": [
+     -1.012,
+     0.241
+    ],
+    "50": [
+     -1.069,
+     0.299
+    ],
+    "100": [
+     -1.109,
+     0.327
+    ]
+   }
+  },
+  "Indian: never played before: with earlier plays: own device without sound over today": {
+   "listeners": 477,
+   "lead": -0.393,
+   "ranges": {
+    "1": [
+     -0.77,
+     -0.059
+    ],
+    "2": [
+     -0.827,
+     -0.016
+    ],
+    "5": [
+     -0.902,
+     0.04
+    ],
+    "10": [
+     -0.962,
+     0.074
+    ],
+    "20": [
+     -1.016,
+     0.104
+    ],
+    "50": [
+     -1.065,
+     0.143
+    ],
+    "100": [
+     -1.11,
+     0.17
+    ]
+   }
+  },
+  "Indian: never played before: with earlier plays: central then own without sound over today": {
+   "listeners": 477,
+   "lead": -0.435,
+   "ranges": {
+    "1": [
+     -0.849,
+     -0.047
+    ],
+    "2": [
+     -0.912,
+     0.002
+    ],
+    "5": [
+     -0.994,
+     0.064
+    ],
+    "10": [
+     -1.052,
+     0.109
+    ],
+    "20": [
+     -1.099,
+     0.15
+    ],
+    "50": [
+     -1.16,
+     0.203
+    ],
+    "100": [
+     -1.193,
+     0.231
+    ]
+   }
+  },
+  "Indian: never played before: with earlier plays: own device over own device without sound": {
+   "listeners": 477,
+   "lead": 0.124,
+   "ranges": {
+    "1": [
+     -0.044,
+     0.325
+    ],
+    "2": [
+     -0.066,
+     0.359
+    ],
+    "5": [
+     -0.093,
+     0.402
+    ],
+    "10": [
+     -0.11,
+     0.433
+    ],
+    "20": [
+     -0.131,
+     0.464
+    ],
+    "50": [
+     -0.158,
+     0.494
+    ],
+    "100": [
+     -0.177,
+     0.511
+    ]
+   }
+  },
+  "Indian: played before: with earlier plays: own device over today": {
+   "listeners": 534,
+   "lead": 0.858,
+   "ranges": {
+    "1": [
+     0.432,
+     1.299
+    ],
+    "2": [
+     0.371,
+     1.363
+    ],
+    "5": [
+     0.3,
+     1.443
+    ],
+    "10": [
+     0.25,
+     1.496
+    ],
+    "20": [
+     0.204,
+     1.549
+    ],
+    "50": [
+     0.154,
+     1.617
+    ],
+    "100": [
+     0.11,
+     1.654
+    ]
+   }
+  },
+  "Indian: played before: with earlier plays: learned centrally over today": {
+   "listeners": 534,
+   "lead": 0.139,
+   "ranges": {
+    "1": [
+     -0.211,
+     0.495
+    ],
+    "2": [
+     -0.263,
+     0.551
+    ],
+    "5": [
+     -0.324,
+     0.618
+    ],
+    "10": [
+     -0.366,
+     0.661
+    ],
+    "20": [
+     -0.409,
+     0.703
+    ],
+    "50": [
+     -0.45,
+     0.749
+    ],
+    "100": [
+     -0.482,
+     0.785
+    ]
+   }
+  },
+  "Indian: played before: with earlier plays: central then own over today": {
+   "listeners": 534,
+   "lead": 0.684,
+   "ranges": {
+    "1": [
+     0.199,
+     1.173
+    ],
+    "2": [
+     0.133,
+     1.248
+    ],
+    "5": [
+     0.05,
+     1.339
+    ],
+    "10": [
+     -0.005,
+     1.402
+    ],
+    "20": [
+     -0.057,
+     1.455
+    ],
+    "50": [
+     -0.116,
+     1.535
+    ],
+    "100": [
+     -0.155,
+     1.581
+    ]
+   }
+  },
+  "Indian: played before: with earlier plays: own device without sound over today": {
+   "listeners": 534,
+   "lead": 0.602,
+   "ranges": {
+    "1": [
+     0.242,
+     0.97
+    ],
+    "2": [
+     0.19,
+     1.024
+    ],
+    "5": [
+     0.13,
+     1.094
+    ],
+    "10": [
+     0.089,
+     1.147
+    ],
+    "20": [
+     0.046,
+     1.188
+    ],
+    "50": [
+     -0.003,
+     1.241
+    ],
+    "100": [
+     -0.043,
+     1.29
+    ]
+   }
+  },
+  "Indian: played before: with earlier plays: central then own without sound over today": {
+   "listeners": 534,
+   "lead": 0.429,
+   "ranges": {
+    "1": [
+     -0.026,
+     0.89
+    ],
+    "2": [
+     -0.089,
+     0.958
+    ],
+    "5": [
+     -0.164,
+     1.036
+    ],
+    "10": [
+     -0.216,
+     1.088
+    ],
+    "20": [
+     -0.264,
+     1.141
+    ],
+    "50": [
+     -0.318,
+     1.202
+    ],
+    "100": [
+     -0.359,
+     1.271
+    ]
+   }
+  },
+  "Indian: played before: with earlier plays: own device over own device without sound": {
+   "listeners": 534,
+   "lead": 0.257,
+   "ranges": {
+    "1": [
+     0.017,
+     0.524
+    ],
+    "2": [
+     -0.015,
+     0.569
+    ],
+    "5": [
+     -0.052,
+     0.619
+    ],
+    "10": [
+     -0.078,
+     0.651
+    ],
+    "20": [
+     -0.1,
+     0.686
+    ],
+    "50": [
+     -0.134,
+     0.734
+    ],
+    "100": [
+     -0.157,
+     0.763
+    ]
+   }
+  },
+  "international: own device over today": {
+   "listeners": 873,
+   "lead": -0.039,
+   "ranges": {
+    "1": [
+     -0.269,
+     0.181
+    ],
+    "2": [
+     -0.305,
+     0.213
+    ],
+    "5": [
+     -0.345,
+     0.25
+    ],
+    "10": [
+     -0.374,
+     0.277
+    ],
+    "20": [
+     -0.401,
+     0.302
+    ],
+    "50": [
+     -0.436,
+     0.333
+    ],
+    "100": [
+     -0.461,
+     0.353
+    ]
+   }
+  },
+  "international: learned centrally over today": {
+   "listeners": 873,
+   "lead": 0.062,
+   "ranges": {
+    "1": [
+     -0.1,
+     0.225
+    ],
+    "2": [
+     -0.122,
+     0.25
+    ],
+    "5": [
+     -0.15,
+     0.278
+    ],
+    "10": [
+     -0.169,
+     0.299
+    ],
+    "20": [
+     -0.184,
+     0.315
+    ],
+    "50": [
+     -0.205,
+     0.338
+    ],
+    "100": [
+     -0.218,
+     0.354
+    ]
+   }
+  },
+  "international: central then own over today": {
+   "listeners": 873,
+   "lead": 0.01,
+   "ranges": {
+    "1": [
+     -0.253,
+     0.271
+    ],
+    "2": [
+     -0.292,
+     0.308
+    ],
+    "5": [
+     -0.338,
+     0.355
+    ],
+    "10": [
+     -0.369,
+     0.386
+    ],
+    "20": [
+     -0.4,
+     0.414
+    ],
+    "50": [
+     -0.434,
+     0.451
+    ],
+    "100": [
+     -0.454,
+     0.483
+    ]
+   }
+  },
+  "international: own device without sound over today": {
+   "listeners": 873,
+   "lead": 0.123,
+   "ranges": {
+    "1": [
+     -0.016,
+     0.266
+    ],
+    "2": [
+     -0.035,
+     0.288
+    ],
+    "5": [
+     -0.057,
+     0.314
+    ],
+    "10": [
+     -0.074,
+     0.331
+    ],
+    "20": [
+     -0.087,
+     0.352
+    ],
+    "50": [
+     -0.105,
+     0.372
+    ],
+    "100": [
+     -0.114,
+     0.385
+    ]
+   }
+  },
+  "international: central then own without sound over today": {
+   "listeners": 873,
+   "lead": 0.212,
+   "ranges": {
+    "1": [
+     0.029,
+     0.4
+    ],
+    "2": [
+     0.002,
+     0.427
+    ],
+    "5": [
+     -0.03,
+     0.463
+    ],
+    "10": [
+     -0.05,
+     0.487
+    ],
+    "20": [
+     -0.068,
+     0.509
+    ],
+    "50": [
+     -0.093,
+     0.535
+    ],
+    "100": [
+     -0.108,
+     0.555
+    ]
+   }
+  },
+  "international: own device over own device without sound": {
+   "listeners": 873,
+   "lead": -0.162,
+   "ranges": {
+    "1": [
+     -0.355,
+     0.014
+    ],
+    "2": [
+     -0.386,
+     0.037
+    ],
+    "5": [
+     -0.422,
+     0.065
+    ],
+    "10": [
+     -0.452,
+     0.083
+    ],
+    "20": [
+     -0.475,
+     0.1
+    ],
+    "50": [
+     -0.506,
+     0.127
+    ],
+    "100": [
+     -0.525,
+     0.142
+    ]
+   }
+  },
+  "international: album changes: own device over today": {
+   "listeners": 864,
+   "lead": -0.071,
+   "ranges": {
+    "1": [
+     -0.296,
+     0.144
+    ],
+    "2": [
+     -0.33,
+     0.175
+    ],
+    "5": [
+     -0.369,
+     0.211
+    ],
+    "10": [
+     -0.396,
+     0.236
+    ],
+    "20": [
+     -0.421,
+     0.255
+    ],
+    "50": [
+     -0.457,
+     0.29
+    ],
+    "100": [
+     -0.485,
+     0.308
+    ]
+   }
+  },
+  "international: album changes: learned centrally over today": {
+   "listeners": 864,
+   "lead": 0.158,
+   "ranges": {
+    "1": [
+     0.005,
+     0.314
+    ],
+    "2": [
+     -0.017,
+     0.336
+    ],
+    "5": [
+     -0.042,
+     0.365
+    ],
+    "10": [
+     -0.062,
+     0.383
+    ],
+    "20": [
+     -0.081,
+     0.399
+    ],
+    "50": [
+     -0.103,
+     0.418
+    ],
+    "100": [
+     -0.116,
+     0.43
+    ]
+   }
+  },
+  "international: album changes: central then own over today": {
+   "listeners": 864,
+   "lead": 0.081,
+   "ranges": {
+    "1": [
+     -0.175,
+     0.332
+    ],
+    "2": [
+     -0.213,
+     0.368
+    ],
+    "5": [
+     -0.259,
+     0.409
+    ],
+    "10": [
+     -0.29,
+     0.438
+    ],
+    "20": [
+     -0.316,
+     0.475
+    ],
+    "50": [
+     -0.35,
+     0.507
+    ],
+    "100": [
+     -0.377,
+     0.533
+    ]
+   }
+  },
+  "international: album changes: own device without sound over today": {
+   "listeners": 864,
+   "lead": 0.087,
+   "ranges": {
+    "1": [
+     -0.047,
+     0.224
+    ],
+    "2": [
+     -0.066,
+     0.243
+    ],
+    "5": [
+     -0.09,
+     0.265
+    ],
+    "10": [
+     -0.105,
+     0.282
+    ],
+    "20": [
+     -0.12,
+     0.295
+    ],
+    "50": [
+     -0.137,
+     0.314
+    ],
+    "100": [
+     -0.152,
+     0.329
+    ]
+   }
+  },
+  "international: album changes: central then own without sound over today": {
+   "listeners": 864,
+   "lead": 0.21,
+   "ranges": {
+    "1": [
+     0.03,
+     0.392
+    ],
+    "2": [
+     0.004,
+     0.418
+    ],
+    "5": [
+     -0.028,
+     0.449
+    ],
+    "10": [
+     -0.048,
+     0.472
+    ],
+    "20": [
+     -0.067,
+     0.493
+    ],
+    "50": [
+     -0.092,
+     0.523
+    ],
+    "100": [
+     -0.109,
+     0.541
+    ]
+   }
+  },
+  "international: album changes: own device over own device without sound": {
+   "listeners": 864,
+   "lead": -0.158,
+   "ranges": {
+    "1": [
+     -0.354,
+     0.021
+    ],
+    "2": [
+     -0.385,
+     0.045
+    ],
+    "5": [
+     -0.421,
+     0.073
+    ],
+    "10": [
+     -0.447,
+     0.091
+    ],
+    "20": [
+     -0.471,
+     0.107
+    ],
+    "50": [
+     -0.504,
+     0.134
+    ],
+    "100": [
+     -0.53,
+     0.15
+    ]
+   }
+  },
+  "international: with earlier plays: own device over today": {
+   "listeners": 619,
+   "lead": -0.056,
+   "ranges": {
+    "1": [
+     -0.379,
+     0.258
+    ],
+    "2": [
+     -0.428,
+     0.301
+    ],
+    "5": [
+     -0.486,
+     0.35
+    ],
+    "10": [
+     -0.531,
+     0.386
+    ],
+    "20": [
+     -0.568,
+     0.42
+    ],
+    "50": [
+     -0.617,
+     0.468
+    ],
+    "100": [
+     -0.651,
+     0.497
+    ]
+   }
+  },
+  "international: with earlier plays: learned centrally over today": {
+   "listeners": 619,
+   "lead": -0.006,
+   "ranges": {
+    "1": [
+     -0.196,
+     0.185
+    ],
+    "2": [
+     -0.224,
+     0.213
+    ],
+    "5": [
+     -0.255,
+     0.247
+    ],
+    "10": [
+     -0.279,
+     0.269
+    ],
+    "20": [
+     -0.299,
+     0.291
+    ],
+    "50": [
+     -0.326,
+     0.317
+    ],
+    "100": [
+     -0.342,
+     0.338
+    ]
+   }
+  },
+  "international: with earlier plays: central then own over today": {
+   "listeners": 619,
+   "lead": -0.079,
+   "ranges": {
+    "1": [
+     -0.428,
+     0.264
+    ],
+    "2": [
+     -0.479,
+     0.314
+    ],
+    "5": [
+     -0.539,
+     0.37
+    ],
+    "10": [
+     -0.584,
+     0.406
+    ],
+    "20": [
+     -0.629,
+     0.443
+    ],
+    "50": [
+     -0.687,
+     0.489
+    ],
+    "100": [
+     -0.729,
+     0.526
+    ]
+   }
+  },
+  "international: with earlier plays: own device without sound over today": {
+   "listeners": 619,
+   "lead": 0.173,
+   "ranges": {
+    "1": [
+     -0.024,
+     0.375
+    ],
+    "2": [
+     -0.052,
+     0.406
+    ],
+    "5": [
+     -0.084,
+     0.442
+    ],
+    "10": [
+     -0.107,
+     0.467
+    ],
+    "20": [
+     -0.128,
+     0.486
+    ],
+    "50": [
+     -0.155,
+     0.515
+    ],
+    "100": [
+     -0.188,
+     0.538
+    ]
+   }
+  },
+  "international: with earlier plays: central then own without sound over today": {
+   "listeners": 619,
+   "lead": 0.303,
+   "ranges": {
+    "1": [
+     0.061,
+     0.552
+    ],
+    "2": [
+     0.026,
+     0.59
+    ],
+    "5": [
+     -0.017,
+     0.633
+    ],
+    "10": [
+     -0.042,
+     0.662
+    ],
+    "20": [
+     -0.069,
+     0.689
+    ],
+    "50": [
+     -0.101,
+     0.724
+    ],
+    "100": [
+     -0.128,
+     0.752
+    ]
+   }
+  },
+  "international: with earlier plays: own device over own device without sound": {
+   "listeners": 619,
+   "lead": -0.229,
+   "ranges": {
+    "1": [
+     -0.498,
+     0.019
+    ],
+    "2": [
+     -0.54,
+     0.054
+    ],
+    "5": [
+     -0.595,
+     0.092
+    ],
+    "10": [
+     -0.629,
+     0.119
+    ],
+    "20": [
+     -0.665,
+     0.145
+    ],
+    "50": [
+     -0.71,
+     0.176
+    ],
+    "100": [
+     -0.744,
+     0.195
+    ]
+   }
+  },
+  "international: album changes: with earlier plays: own device over today": {
+   "listeners": 612,
+   "lead": -0.1,
+   "ranges": {
+    "1": [
+     -0.418,
+     0.204
+    ],
+    "2": [
+     -0.465,
+     0.247
+    ],
+    "5": [
+     -0.523,
+     0.295
+    ],
+    "10": [
+     -0.563,
+     0.329
+    ],
+    "20": [
+     -0.601,
+     0.357
+    ],
+    "50": [
+     -0.643,
+     0.4
+    ],
+    "100": [
+     -0.682,
+     0.434
+    ]
+   }
+  },
+  "international: album changes: with earlier plays: learned centrally over today": {
+   "listeners": 612,
+   "lead": 0.113,
+   "ranges": {
+    "1": [
+     -0.068,
+     0.295
+    ],
+    "2": [
+     -0.093,
+     0.323
+    ],
+    "5": [
+     -0.124,
+     0.355
+    ],
+    "10": [
+     -0.145,
+     0.378
+    ],
+    "20": [
+     -0.165,
+     0.399
+    ],
+    "50": [
+     -0.188,
+     0.427
+    ],
+    "100": [
+     -0.211,
+     0.444
+    ]
+   }
+  },
+  "international: album changes: with earlier plays: central then own over today": {
+   "listeners": 612,
+   "lead": 0.003,
+   "ranges": {
+    "1": [
+     -0.335,
+     0.337
+    ],
+    "2": [
+     -0.386,
+     0.383
+    ],
+    "5": [
+     -0.45,
+     0.437
+    ],
+    "10": [
+     -0.488,
+     0.477
+    ],
+    "20": [
+     -0.522,
+     0.513
+    ],
+    "50": [
+     -0.574,
+     0.56
+    ],
+    "100": [
+     -0.617,
+     0.582
+    ]
+   }
+  },
+  "international: album changes: with earlier plays: own device without sound over today": {
+   "listeners": 612,
+   "lead": 0.123,
+   "ranges": {
+    "1": [
+     -0.068,
+     0.315
+    ],
+    "2": [
+     -0.095,
+     0.343
+    ],
+    "5": [
+     -0.127,
+     0.377
+    ],
+    "10": [
+     -0.149,
+     0.403
+    ],
+    "20": [
+     -0.173,
+     0.427
+    ],
+    "50": [
+     -0.202,
+     0.454
+    ],
+    "100": [
+     -0.226,
+     0.468
+    ]
+   }
+  },
+  "international: album changes: with earlier plays: central then own without sound over today": {
+   "listeners": 612,
+   "lead": 0.298,
+   "ranges": {
+    "1": [
+     0.059,
+     0.54
+    ],
+    "2": [
+     0.025,
+     0.577
+    ],
+    "5": [
+     -0.013,
+     0.619
+    ],
+    "10": [
+     -0.039,
+     0.646
+    ],
+    "20": [
+     -0.065,
+     0.673
+    ],
+    "50": [
+     -0.098,
+     0.702
+    ],
+    "100": [
+     -0.122,
+     0.736
+    ]
+   }
+  },
+  "international: album changes: with earlier plays: own device over own device without sound": {
+   "listeners": 612,
+   "lead": -0.223,
+   "ranges": {
+    "1": [
+     -0.497,
+     0.03
+    ],
+    "2": [
+     -0.542,
+     0.063
+    ],
+    "5": [
+     -0.593,
+     0.102
+    ],
+    "10": [
+     -0.631,
+     0.129
+    ],
+    "20": [
+     -0.667,
+     0.155
+    ],
+    "50": [
+     -0.709,
+     0.185
+    ],
+    "100": [
+     -0.742,
+     0.206
+    ]
+   }
+  }
+ },
+ "numbers": {
+  "Indian: learning": {
+   "columns": 202,
+   "learners in a turn at least": 691,
+   "learners in a turn at most": 715,
+   "moments of the middle person": 21,
+   "asked people with earlier plays": 64.4,
+   "same as today before learning": 100.0
+  },
+  "Indian": {
+   "moments": 36809,
+   "listeners": 884,
+   "today": {
+    "right": 13.8
+   },
+   "own device": {
+    "right": 14.12,
+    "lead": 0.32,
+    "low": 0.14,
+    "high": 0.52
+   },
+   "learned centrally": {
+    "right": 13.85,
+    "lead": 0.05,
+    "low": -0.15,
+    "high": 0.25
+   },
+   "central then own": {
+    "right": 14.02,
+    "lead": 0.22,
+    "low": -0.02,
+    "high": 0.47
+   },
+   "own device without sound": {
+    "right": 14.03,
+    "lead": 0.23,
+    "low": 0.06,
+    "high": 0.42
+   },
+   "central then own without sound": {
+    "right": 13.92,
+    "lead": 0.12,
+    "low": -0.13,
+    "high": 0.37
+   }
+  },
+  "Indian: album changes": {
+   "moments": 33461,
+   "listeners": 862,
+   "today": {
+    "right": 7.79
+   },
+   "own device": {
+    "right": 8.03,
+    "lead": 0.24,
+    "low": 0.07,
+    "high": 0.41
+   },
+   "learned centrally": {
+    "right": 8.01,
+    "lead": 0.22,
+    "low": 0.01,
+    "high": 0.43
+   },
+   "central then own": {
+    "right": 8.18,
+    "lead": 0.39,
+    "low": 0.15,
+    "high": 0.63
+   },
+   "own device without sound": {
+    "right": 7.95,
+    "lead": 0.16,
+    "low": -0.01,
+    "high": 0.32
+   },
+   "central then own without sound": {
+    "right": 8.06,
+    "lead": 0.27,
+    "low": 0.05,
+    "high": 0.51
+   }
+  },
+  "Indian: never played before": {
+   "moments": 20538,
+   "listeners": 779,
+   "today": {
+    "right": 11.21
+   },
+   "own device": {
+    "right": 11.04,
+    "lead": -0.17,
+    "low": -0.39,
+    "high": 0.04
+   },
+   "learned centrally": {
+    "right": 11.16,
+    "lead": -0.05,
+    "low": -0.29,
+    "high": 0.2
+   },
+   "central then own": {
+    "right": 10.98,
+    "lead": -0.22,
+    "low": -0.51,
+    "high": 0.05
+   },
+   "own device without sound": {
+    "right": 10.97,
+    "lead": -0.24,
+    "low": -0.46,
+    "high": -0.04
+   },
+   "central then own without sound": {
+    "right": 10.93,
+    "lead": -0.27,
+    "low": -0.56,
+    "high": 0.01
+   }
+  },
+  "Indian: played before": {
+   "moments": 16271,
+   "listeners": 599,
+   "today": {
+    "right": 16.47
+   },
+   "own device": {
+    "right": 17.24,
+    "lead": 0.77,
+    "low": 0.39,
+    "high": 1.17
+   },
+   "learned centrally": {
+    "right": 16.69,
+    "lead": 0.21,
+    "low": -0.15,
+    "high": 0.6
+   },
+   "central then own": {
+    "right": 17.17,
+    "lead": 0.7,
+    "low": 0.24,
+    "high": 1.2
+   },
+   "own device without sound": {
+    "right": 17.01,
+    "lead": 0.54,
+    "low": 0.2,
+    "high": 0.87
+   },
+   "central then own without sound": {
+    "right": 16.91,
+    "lead": 0.44,
+    "low": -0.01,
+    "high": 0.9
+   }
+  },
+  "Indian: with earlier plays": {
+   "moments": 25151,
+   "listeners": 569,
+   "today": {
+    "right": 13.7
+   },
+   "own device": {
+    "right": 14.2,
+    "lead": 0.49,
+    "low": 0.2,
+    "high": 0.8
+   },
+   "learned centrally": {
+    "right": 13.84,
+    "lead": 0.13,
+    "low": -0.12,
+    "high": 0.38
+   },
+   "central then own": {
+    "right": 14.11,
+    "lead": 0.4,
+    "low": 0.06,
+    "high": 0.75
+   },
+   "own device without sound": {
+    "right": 14.06,
+    "lead": 0.36,
+    "low": 0.09,
+    "high": 0.64
+   },
+   "central then own without sound": {
+    "right": 13.95,
+    "lead": 0.24,
+    "low": -0.08,
+    "high": 0.57
+   }
+  },
+  "Indian: album changes: with earlier plays": {
+   "moments": 22807,
+   "listeners": 560,
+   "today": {
+    "right": 8.17
+   },
+   "own device": {
+    "right": 8.54,
+    "lead": 0.37,
+    "low": 0.1,
+    "high": 0.63
+   },
+   "learned centrally": {
+    "right": 8.43,
+    "lead": 0.26,
+    "low": 0.02,
+    "high": 0.55
+   },
+   "central then own": {
+    "right": 8.69,
+    "lead": 0.52,
+    "low": 0.18,
+    "high": 0.87
+   },
+   "own device without sound": {
+    "right": 8.41,
+    "lead": 0.24,
+    "low": -0.02,
+    "high": 0.5
+   },
+   "central then own without sound": {
+    "right": 8.54,
+    "lead": 0.36,
+    "low": 0.05,
+    "high": 0.68
+   }
+  },
+  "Indian: never played before: with earlier plays": {
+   "moments": 9640,
+   "listeners": 477,
+   "today": {
+    "right": 10.8
+   },
+   "own device": {
+    "right": 10.53,
+    "lead": -0.27,
+    "low": -0.61,
+    "high": 0.06
+   },
+   "learned centrally": {
+    "right": 10.73,
+    "lead": -0.06,
+    "low": -0.41,
+    "high": 0.26
+   },
+   "central then own": {
+    "right": 10.45,
+    "lead": -0.35,
+    "low": -0.74,
+    "high": 0.02
+   },
+   "own device without sound": {
+    "right": 10.4,
+    "lead": -0.39,
+    "low": -0.76,
+    "high": -0.06
+   },
+   "central then own without sound": {
+    "right": 10.36,
+    "lead": -0.44,
+    "low": -0.83,
+    "high": -0.07
+   }
+  },
+  "Indian: played before: with earlier plays": {
+   "moments": 15511,
+   "listeners": 534,
+   "today": {
+    "right": 15.27
+   },
+   "own device": {
+    "right": 16.13,
+    "lead": 0.86,
+    "low": 0.41,
+    "high": 1.31
+   },
+   "learned centrally": {
+    "right": 15.41,
+    "lead": 0.14,
+    "low": -0.21,
+    "high": 0.5
+   },
+   "central then own": {
+    "right": 15.96,
+    "lead": 0.68,
+    "low": 0.2,
+    "high": 1.19
+   },
+   "own device without sound": {
+    "right": 15.87,
+    "lead": 0.6,
+    "low": 0.21,
+    "high": 0.97
+   },
+   "central then own without sound": {
+    "right": 15.7,
+    "lead": 0.43,
+    "low": -0.01,
+    "high": 0.89
+   }
+  },
+  "international: learning": {
+   "columns": 202,
+   "learners in a turn at least": 665,
+   "learners in a turn at most": 703,
+   "moments of the middle person": 24,
+   "asked people with earlier plays": 70.9,
+   "same as today before learning": 100.0
+  },
+  "international": {
+   "moments": 37782,
+   "listeners": 873,
+   "today": {
+    "right": 13.6
+   },
+   "own device": {
+    "right": 13.56,
+    "lead": -0.04,
+    "low": -0.27,
+    "high": 0.19
+   },
+   "learned centrally": {
+    "right": 13.66,
+    "lead": 0.06,
+    "low": -0.1,
+    "high": 0.22
+   },
+   "central then own": {
+    "right": 13.61,
+    "lead": 0.01,
+    "low": -0.25,
+    "high": 0.26
+   },
+   "own device without sound": {
+    "right": 13.72,
+    "lead": 0.12,
+    "low": -0.01,
+    "high": 0.26
+   },
+   "central then own without sound": {
+    "right": 13.81,
+    "lead": 0.21,
+    "low": 0.03,
+    "high": 0.39
+   }
+  },
+  "international: album changes": {
+   "moments": 35087,
+   "listeners": 864,
+   "today": {
+    "right": 7.73
+   },
+   "own device": {
+    "right": 7.66,
+    "lead": -0.07,
+    "low": -0.29,
+    "high": 0.15
+   },
+   "learned centrally": {
+    "right": 7.89,
+    "lead": 0.16,
+    "low": 0.0,
+    "high": 0.31
+   },
+   "central then own": {
+    "right": 7.81,
+    "lead": 0.08,
+    "low": -0.18,
+    "high": 0.34
+   },
+   "own device without sound": {
+    "right": 7.82,
+    "lead": 0.09,
+    "low": -0.04,
+    "high": 0.22
+   },
+   "central then own without sound": {
+    "right": 7.94,
+    "lead": 0.21,
+    "low": 0.04,
+    "high": 0.39
+   }
+  },
+  "international: with earlier plays": {
+   "moments": 28523,
+   "listeners": 619,
+   "today": {
+    "right": 14.16
+   },
+   "own device": {
+    "right": 14.11,
+    "lead": -0.06,
+    "low": -0.37,
+    "high": 0.25
+   },
+   "learned centrally": {
+    "right": 14.16,
+    "lead": -0.01,
+    "low": -0.2,
+    "high": 0.18
+   },
+   "central then own": {
+    "right": 14.08,
+    "lead": -0.08,
+    "low": -0.43,
+    "high": 0.27
+   },
+   "own device without sound": {
+    "right": 14.34,
+    "lead": 0.17,
+    "low": -0.02,
+    "high": 0.37
+   },
+   "central then own without sound": {
+    "right": 14.47,
+    "lead": 0.3,
+    "low": 0.07,
+    "high": 0.55
+   }
+  },
+  "international: album changes: with earlier plays": {
+   "moments": 26312,
+   "listeners": 612,
+   "today": {
+    "right": 7.84
+   },
+   "own device": {
+    "right": 7.74,
+    "lead": -0.1,
+    "low": -0.42,
+    "high": 0.2
+   },
+   "learned centrally": {
+    "right": 7.95,
+    "lead": 0.11,
+    "low": -0.07,
+    "high": 0.29
+   },
+   "central then own": {
+    "right": 7.84,
+    "lead": 0.0,
+    "low": -0.35,
+    "high": 0.34
+   },
+   "own device without sound": {
+    "right": 7.96,
+    "lead": 0.12,
+    "low": -0.07,
+    "high": 0.31
+   },
+   "central then own without sound": {
+    "right": 8.13,
+    "lead": 0.3,
+    "low": 0.05,
+    "high": 0.54
+   }
+  }
+ },
+ "known": []
+}

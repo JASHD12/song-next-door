@@ -1,5 +1,7 @@
 // GET /api/status: if the timed jobs work, in times and counts. Everybody may read it, so nothing in it is about a visitor. Section 8.6 of HANDOVER.md.
 // The watchman (tools/watch.ts) reads it. The numbers are made once an hour, so a call reads about 350 small rows, however many votes there are.
+import { used } from "./ask/budget.ts";
+import { askIsOn } from "./ask/index.ts";
 import type { Env } from "./env.ts";
 import { json } from "./reply.ts";
 
@@ -83,8 +85,8 @@ export async function status(env: Env, names: string[], now = Date.now()): Promi
       since: jobs.length ? Math.min(...jobs.map(({ first }) => first)) : null,
       counted: jobs.find(({ name }) => name === "count")?.good || null,
       charts,
-      // In percent. The assistant gets its own counter here when it exists; null means that there is nothing to watch.
-      limits: { database: { today: share(today, hours, jobs), yesterday: share(today - DAY, hours, jobs) }, assistant: null },
+      // In percent. null: the assistant is off, so there is nothing to watch.
+      limits: { database: { today: share(today, hours, jobs), yesterday: share(today - DAY, hours, jobs) }, assistant: askIsOn(env) ? await used(env, now) : null },
       votes: { from: (hours[0]?.hour ?? 0) * HOUR, step: STEP, hours: hours.map(({ votes }) => Math.floor(votes / STEP) * STEP) },
     };
     last = { db: env.DB, until: now + REST, body };

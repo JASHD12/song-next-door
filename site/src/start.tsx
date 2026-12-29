@@ -12,7 +12,7 @@ import type { Front, Gone, Page, Shown, View } from "./page.ts";
 import { Shelf } from "./shelf.tsx";
 import { sign } from "./sign.ts";
 import { ROOM, Row } from "./song.tsx";
-import { Mark, Thing, WAYS } from "./thing.tsx";
+import { BRING, Mark, Thing, WAYS } from "./thing.tsx";
 import { shortFacts } from "./words.ts";
 
 /** The names of the languages in their own letters, by the codes of songs.json */
@@ -57,7 +57,7 @@ export function Start({ page, view }: { page: Page; view: Extract<View, { at: "s
       {home && front && <Why page={page} how={front.how} />}
       {home && front && (
         <Shelf id="ways" title="More ways to find a song" kind="paths">
-          {[...WAYS, ALONG].map(([what, name, says, sign, colour]) => <li key={what}><Thing page={page} what={what} name={name} says={says} picture={<Mark sign={sign} colour={colour} />} /></li>)}
+          {[...WAYS, BRING, ALONG].map(([what, name, says, sign, colour]) => <li key={what}><Thing page={page} what={what} name={name} says={says} picture={<Mark sign={sign} colour={colour} />} /></li>)}
         </Shelf>
       )}
       {home && front && <Lately page={page} popular={front.popular} />}

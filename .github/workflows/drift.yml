@@ -1,0 +1,67 @@
+# Once a month: are the site's lists of songs getting old? engine/lab/drift_report.py, tested in docs/RESULTS.md, "How fast the lists get old".
+#
+# It reads public files of ListenBrainz (CC0), about 5 GB, and changes no data. The report stands on the page of the run. Only when a limit is reached
+# it opens ONE issue, or adds a comment to the open one. The only right it has is to write issues in this repo; the token is GitHub's own.
+# It does nothing until this file is on main: GitHub starts timed jobs only from the default branch, and "if" below says it once more for a start by hand.
+# First use: after new lists are online run it once by hand with "base" ticked, and put the file that it shows into engine/lab/drift_base.json.
+name: Drift
+
+on:
+  schedule:
+    - cron: "17 13 9 * *" # the 9th of each month: ListenBrainz makes its full export around the 15th
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Show the numbers of today as the new base
+        type: boolean
+        default: false
+
+concurrency:
+  group: drift # never two at a time, or there could be two issues
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  PYTHON_CPU_COUNT: "2"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  report:
+    name: Report
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: engine/lab/requirements.txt
+      - run: make -C engine/lab .venv/ready
+      - id: look
+        run: lab/.venv/bin/python -m lab.drift_report --out "$RUNNER_TEMP/report.md" $NEW_BASE
+        working-directory: engine
+        env:
+          NEW_BASE: ${{ inputs.base && '--new-base' || '' }}
+      - run: cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - if: inputs.base
+        run: (echo; echo "engine/lab/drift_base.json:"; echo '```json'; cat engine/lab/drift_base.json || echo 'too few listeners for a base'; echo '```') >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.look.outputs.old == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: The lists of next songs should be made again
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/report.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$RUNNER_TEMP/report.md"
+          fi
