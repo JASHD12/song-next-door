@@ -50,6 +50,7 @@ class Experiment:
     settings: dict = field(default_factory=dict)  # everything that was chosen. Another setting is another idea
     tried: int = 1  # variants that this run compares, or that were tried by hand to get here
     months: tuple[str, ...] = ("tune",)  # add "check" when the idea is finished
+    least: float = 0.0  # points: a lead of the gate must also be at least as large as this
     repeats: str = ""  # a known result that this only makes again: no new idea
     known: tuple[Known, ...] = ()
 

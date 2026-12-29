@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import pickle
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from multiprocessing import get_context
 from pathlib import Path
@@ -65,8 +66,8 @@ def _all_before(name: str, body: str, songs: int) -> list[bytes]:
 
 def all_before(name: str, body: str, songs: int = SONGS) -> list[bytes]:
     """page_before for every turn, in a process of its own. Packed, because five pages at once take 400 MB."""
-    with get_context("spawn").Pool(1) as team:
-        return team.apply(_all_before, (name, body, songs))
+    with ProcessPoolExecutor(1, mp_context=get_context("spawn")) as team:  # a Pool would wait for ever if limits.guard stops its process
+        return team.submit(_all_before, name, body, songs).result()
 
 
 def number(facts: list[dict], body: str) -> int:
@@ -100,6 +101,10 @@ class Turn(world_gate.Turn):
         for r in self.popular:
             for k in self.now.songs[r].singers[:1]:
                 self.by_artist[k].append(r)
+        self.also(engine, made)
+
+    def also(self, engine, made: Site) -> None:
+        """For an experiment that needs more than the shipped lists. The engine is large and gone after this."""
 
     def without_rule(self, visits: list[list[int]]) -> list[list[int]]:
         """The picks as they were before the rule that Indian songs of the visit do not count after a foreign one."""
