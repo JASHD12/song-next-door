@@ -120,7 +120,7 @@ def learn(run: Run, name: str, setting: dict, model, tokenizer, made: list[dict]
             )
 
     settings = DPOConfig(
-        output_dir=str(folder), max_steps=1, per_device_train_batch_size=p["batch"], learning_rate=setting["learning_rate"], beta=setting["beta"],
+        output_dir=str(folder), max_steps=1, **base.portions(p), learning_rate=setting["learning_rate"], beta=setting["beta"],
         lr_scheduler_type="cosine", warmup_steps=p["warmup_steps"],
         max_grad_norm=1.0, logging_steps=p["log_every"], save_strategy="steps", save_steps=p["save_every"], save_total_limit=1, seed=p["seed"], data_seed=p["seed"],
         fp16=cuda and not bf16, bf16=bf16, use_cpu=not cuda,
@@ -135,9 +135,10 @@ def learn(run: Run, name: str, setting: dict, model, tokenizer, made: list[dict]
     if chosen.exists():
         steps = json.loads(chosen.read_text())
     else:
-        took = []
+        took, some = [], p["at_a_time"]
+        longest = sorted(range(len(rows)), key=lambda n: -sum(len(x) for x in rows[n].values()))[:some]  # first, so that too little memory shows now
         for i in range(p["measure"]):
-            batch = trainer._prepare_inputs(trainer.data_collator([trainer.train_dataset[(i * p["batch"] + j) % len(rows)] for j in range(p["batch"])]))
+            batch = trainer._prepare_inputs(trainer.data_collator([trainer.train_dataset[n] for n in ([(i * some + j) % len(rows) for j in range(some)] if i else longest)]))
             began = time.monotonic()
             with trainer.compute_loss_context_manager():
                 loss = trainer.compute_loss(trainer.model, batch)
@@ -146,7 +147,7 @@ def learn(run: Run, name: str, setting: dict, model, tokenizer, made: list[dict]
             if cuda:
                 torch.cuda.synchronize()
             took.append(time.monotonic() - began)
-        a_step = statistics.median(took[1:] or took) * 1.2
+        a_step = statistics.median(took[1:] or took) * p["batch"] / some * 1.2
         whole, fit = math.ceil(p["epochs"] * len(rows) / p["batch"]), int((until - time.monotonic()) / a_step)
         if fit * p["batch"] < p["least_epochs"] * len(rows):
             raise SystemExit(f"only {fit} of {whole} steps fit into the time: too few to learn from")

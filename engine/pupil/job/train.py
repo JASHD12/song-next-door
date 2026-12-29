@@ -181,8 +181,16 @@ def answer_all(run: Run, who: str, model, tokenizer, system: str, most: int, kee
 # ---- Learning
 
 
-def steps_that_fit(trainer, rows: list[dict], size: int, seconds: float, epochs: float, tries: int) -> tuple[int, float]:
-    """Measures a few batches with the trainer's own sum (it counts more than the loss, which takes time), and says how many fit.
+def portions(p: dict) -> dict:
+    """A step learns from `batch` examples. The card holds only `at_a_time` of them, so their sums are added up before the step: the same step, less memory."""
+    if p["batch"] % p["at_a_time"]:
+        raise SystemExit(f"{p['batch']} examples can't be split into portions of {p['at_a_time']}")
+    return {"per_device_train_batch_size": p["at_a_time"], "gradient_accumulation_steps": p["batch"] // p["at_a_time"]}
+
+
+def steps_that_fit(trainer, rows: list[dict], size: int, at_a_time: int, seconds: float, epochs: float, tries: int) -> tuple[int, float]:
+    """Measures a few portions with the trainer's own sum (it counts more than the loss, which takes time), and says how many steps of `size` examples fit.
+    The first portion has the longest examples: if they are too much for the card, that shows now and not in the middle of the learning.
     The number is written down, so the training can be repeated.
     With a guess in its place the learning rate would not have come down when the time is over."""
     import torch
@@ -190,8 +198,9 @@ def steps_that_fit(trainer, rows: list[dict], size: int, seconds: float, epochs:
     model = trainer.model
     model.train()
     took = []
+    longest = sorted(rows, key=lambda r: -len(r["input_ids"]))[:at_a_time]
     for i in range(tries):
-        batch = trainer._prepare_inputs(trainer.data_collator([rows[(i * size + j) % len(rows)] for j in range(size)]))
+        batch = trainer._prepare_inputs(trainer.data_collator([rows[(i * at_a_time + j) % len(rows)] for j in range(at_a_time)] if i else longest))
         began = time.monotonic()
         with trainer.compute_loss_context_manager():
             loss = trainer.compute_loss(model, batch)
@@ -200,7 +209,7 @@ def steps_that_fit(trainer, rows: list[dict], size: int, seconds: float, epochs:
         if model.device.type == "cuda":
             torch.cuda.synchronize()
         took.append(time.monotonic() - began)
-    a_step = statistics.median(took[1:] or took) * 1.2  # the optimizer, reading and saving come on top
+    a_step = statistics.median(took[1:] or took) * size / at_a_time * 1.2  # the optimizer, reading and saving come on top
     return max(1, min(math.ceil(epochs * len(rows) / size), int(seconds / a_step))), a_step
 
 
@@ -230,7 +239,7 @@ def train(run: Run, model, tokenizer) -> dict:
             run.say("learning", step=state.global_step, of=state.max_steps, **{k: v for k, v in (logs or {}).items() if k in ("loss", "eval_loss", "learning_rate")})
 
     settings = SFTConfig(
-        output_dir=str(folder), max_steps=1, per_device_train_batch_size=p["batch"], per_device_eval_batch_size=p["batch"], learning_rate=p["learning_rate"],
+        output_dir=str(folder), max_steps=1, **portions(p), per_device_eval_batch_size=p["at_a_time"], learning_rate=p["learning_rate"],
         lr_scheduler_type="cosine", warmup_steps=p["warmup_steps"], weight_decay=0.01, max_grad_norm=1.0, logging_steps=p["log_every"], eval_strategy="steps",
         eval_steps=p["save_every"],
         save_strategy="steps", save_steps=p["save_every"], save_total_limit=2, seed=p["seed"], data_seed=p["seed"], fp16=cuda and not bf16, bf16=bf16, use_cpu=not cuda,
@@ -249,7 +258,7 @@ def train(run: Run, model, tokenizer) -> dict:
         steps = json.loads(chosen.read_text())
     else:
         room = run.left() - p["seconds_for_the_test"]
-        number, a_step = steps_that_fit(trainer, rows, p["batch"], room, p["epochs"], p["measure"])
+        number, a_step = steps_that_fit(trainer, rows, p["batch"], p["at_a_time"], room, p["epochs"], p["measure"])
         if number * p["batch"] < p["least_epochs"] * len(rows):
             raise SystemExit(f"only {number} steps fit into {room:.0f} seconds: too few to learn from, so the card is given back")
         steps = {"steps": number, "seconds_a_step": round(a_step, 3), "tokens_a_second": round(p["batch"] * statistics.mean(len(r["input_ids"]) for r in rows) / a_step)}
@@ -324,7 +333,7 @@ def main() -> None:
     ]
     result = {
         "run": p["run"], "base": p["base"], "revision": p["revision"], "data": p["data"], "seed": p["seed"],
-        "settings": {k: p[k] for k in ("batch", "learning_rate", "rank", "epochs", "warmup_steps", "most_tokens")},
+        "settings": {k: p[k] for k in ("batch", "at_a_time", "learning_rate", "rank", "epochs", "warmup_steps", "most_tokens")},
         "learned": learned, "val": {"pupil": score(val, said), "base": score(val[: len(base_said)], base_said)}, "files": {str(f.relative_to(run.work)): checksum(f) for f in made},
         "seconds": run.times | {"all": round(time.monotonic() - BEGAN)}, "card": torch.cuda.get_device_name() if cuda else "none",
         "most_memory_gb": round(torch.cuda.max_memory_allocated() / 1e9, 1) if cuda else None,

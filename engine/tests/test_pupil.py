@@ -335,6 +335,16 @@ def test_a_refused_start_is_free_and_an_unsure_one_is_not(begin):
     assert money.spent[1] == pytest.approx(1 / 3)
 
 
+def test_a_step_is_learned_in_portions_that_the_card_can_hold():
+    for plan in (start.RUN, start.DPO):
+        got = train.portions(plan)
+        assert got["per_device_train_batch_size"] * got["gradient_accumulation_steps"] == plan["batch"]
+    # measured with the real shape of the model: 7.45 MB a token beside 3.5 GB of weights, the longest example has 224 tokens
+    assert start.RUN["at_a_time"] * 224 * 7.45 / 1000 + 3.5 < 11
+    with pytest.raises(SystemExit):
+        train.portions({"batch": 16, "at_a_time": 5})
+
+
 def test_the_folder_of_a_run(tmp_path, monkeypatch):
     out = data.write({"train": 100, "val": 20, "ask": 30, "fresh": 20}, tmp_path / "out", tmp_path / "card.json")
     monkeypatch.setattr(data, "CARD", tmp_path / "card.json")
