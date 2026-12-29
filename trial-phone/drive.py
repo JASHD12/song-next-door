@@ -67,7 +67,7 @@ def tab(name):
     got = [t for t in all_of(f"^{name}") if t.mid[1] > H * 0.88]
     assert got, f"no tab {name}"; point(*got[0].mid)
 def stop(): sh(f"am force-stop {APP}"); time.sleep(1)
-def seen(things): return " | ".join(dict.fromkeys(t.says() for t in things if t.says()))
+def seen(things): return " | ".join(dict.fromkeys(t.says().replace("\n", " ") for t in things if t.says()))
 
 def step(name):
     def run(job):
@@ -77,11 +77,38 @@ def step(name):
         now = pid()
         if before and now != before and "start" not in name: note = f"{note} [the process changed: {before} -> {now or 'gone'}]"; how = "BAD"
         path = shot(name)
-        if how == "BAD": note += " || SEEN: " + seen(dump())[:900]
+        if how == "BAD": note += " || SEEN: " + seen(dump())[:700]
         results.append((how, name, note)); print(f"{how} {name} ({time.time()-begin:.0f}s): {note}", flush=True)
         return job
     return run
 
+def put(file):
+    """Installs a file, over an older one if there is one. Android 7 sometimes hangs the first time"""
+    for _ in range(3):
+        adb("push", file, "/data/local/tmp/x.apk", time_limit=120); out = sh("pm install -r /data/local/tmp/x.apk", time_limit=200).strip(); print("install", os.path.basename(file), out, flush=True)
+        if "Success" in out: return
+        if "TIMEOUT" not in out: break
+        time.sleep(5)
+    raise AssertionError(out)
+def to_home():
+    """Through the rest of the welcome pages: how to open full songs, and the question, with a no"""
+    tap("^Ask me each time$"); tap("^Next$"); find("May the app tell us", 15); shot("welcome question"); tap("^No, keep it on my phone$"); find("Try one of these", 60)
+def panel(name):
+    """The panel "Open in app". Without a connection, so that a wrong tap calls nobody either"""
+    web(False); point(*scroll_to("^Open in app|^Open the full song").mid); find("Each app opens with a search", 10); time.sleep(0.5); n = seen(dump())[:400]; shot(name + " open"); return n
+def make_list(name):
+    """Types the name of a new list and keeps it. The list has to be there afterwards"""
+    for _ in range(3):
+        f = [t for t in dump() if t.kind == "android.widget.EditText"]; assert f, "no field"
+        if name not in f[-1].text: point(*f[-1].mid); write(name)
+        shot("the name while typing")
+        if all_of("^Save$"): tap("^Save$")
+        else: sh("input keyevent 66")
+        time.sleep(2); now = dump()
+        if [t for t in all_of("^" + name, now) if t.kind != "android.widget.EditText"]: return
+        shot("the name is not kept yet"); print("not kept yet:", seen(now)[:300]); sh("input keyevent 66"); time.sleep(2)
+        if [t for t in all_of("^" + name) if t.kind != "android.widget.EditText"]: return
+    raise AssertionError("the list was not made")
 def web(on):
     """The phone's connection. Off before another music app opens: a test never calls the real one"""
     if API >= 30: sh(f"cmd connectivity airplane-mode {'disable' if on else 'enable'}")
@@ -91,9 +118,9 @@ def night(on):
     if API >= 29: sh(f"cmd uimode night {'yes' if on else 'no'}")
     else: print("night on Android 7, by its service:", sh(f"service call uimode 4 i32 {2 if on else 1}").strip(), sh("dumpsys uimode | grep -i night").strip()[:200])
     time.sleep(4)
-if API < 30: print(adb("root").strip()); time.sleep(3); adb("wait-for-device")
+if API < 30: print(adb("root").strip()); time.sleep(3); adb("wait-for-device"); time.sleep(20)
 for key in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"): sh(f"settings put global {key} 0")
-sh("settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82; settings put secure immersive_mode_confirmations confirmed")
+sh("settings put global package_verifier_enable 0; settings put global verifier_verify_adb_installs 0"); sh("settings put system screen_off_timeout 1800000; svc power stayon true; input keyevent 82; settings put secure immersive_mode_confirmations confirmed")
 adb("logcat", "-c"); adb("logcat", "-G", "8M")
 
 def grab():
@@ -140,8 +167,8 @@ def update(old, new, short=False):
     """An older file with likes and a list, and the new one over it"""
     @step(f"{old} first start")
     def _():
-        adb("uninstall", APP); print(adb("install", f"{APK}/{old}.apk", time_limit=240).strip()); ms = start(); find("Which languages", 120); assert version() == "2", version()
-        tap("^Hindi$"); tap("^Next$"); tap("Ask me each time"); tap("^Done$"); find("Try one of these", 60); time.sleep(8); return f"build {version()}, {ms} ms"
+        adb("uninstall", APP); put(f"{APK}/{old}.apk"); ms = start(); find("Which languages", 120); assert version() == "2", version()
+        tap("^Hindi$"); tap("^Next$"); to_home(); time.sleep(8); return f"build {version()}, {ms} ms"
     for number, title in ((1073359419, "Tum Hi Ho"), (1732271402, "Mahiya")):
         @step(f"{old} like {title} start")
         def _(): sh(f"am start -W -a android.intent.action.VIEW -d songnextdoor:///song/{number} {APP}"); tap(f"^Like {title}", 60); return find(f"^Liked {title}", 10).says()
@@ -149,8 +176,7 @@ def update(old, new, short=False):
     def _():
         tap("^Add to playlist: "); time.sleep(1)
         if not all_of("Name of the new playlist"): tap("^New playlist$")
-        f = [t for t in dump() if t.kind == "android.widget.EditText"]; assert f, "no field"
-        point(*f[-1].mid); write("Before the update"); tap("^Save$"); time.sleep(2)
+        make_list("Before the update")
         if all_of("^Close$"): tap("^Close$")
         return seen(dump())[:200]
     @step(f"{old} what the library holds")
@@ -162,7 +188,7 @@ def update(old, new, short=False):
         def _(): return smooth()
     @step(f"{new} over {old} start")
     def _():
-        print(adb("install", "-r", f"{APK}/{new}.apk", time_limit=240).strip()); assert version() == "3", version(); ms = start(); find("^Next after|^Your next songs|Try one of these", 90); time.sleep(6); return f"build {version()}, {ms} ms, {seen(dump())[:300]}"
+        put(f"{APK}/{new}.apk"); assert version() == "3", version(); ms = start(); find("^Next after|^Your next songs|Try one of these", 90); time.sleep(6); return f"build {version()}, {ms} ms, {seen(dump())[:300]}"
     @step(f"{new} over {old} everything is kept")
     def _():
         now = saved(); shot(f"{new} over {old} the library"); assert now["number of likes"] == ["2 songs"] and now["likes"] and now["list"] and now["history"], now
@@ -179,18 +205,16 @@ def everything():
     global W, H
     @step("first start")
     def _():
-        print(adb("install", "-r", f"{APK}/normal.apk", time_limit=240).strip())
+        put(f"{APK}/normal.apk")
         ms = start(); find("Which languages", 90); return f"{ms} ms until the first picture"
     @step("welcome languages")
     def _(): 
         tap("^Hindi$"); tap("^Tamil$"); return seen(dump())[:400]
     @step("welcome app")
     def _(): tap("^Next$"); find("Where do you listen"); return seen(dump())[:400]
-    @step("welcome asks each time")
-    def _(): tap("Ask me each time")
     @step("home at the first start")
     def _():
-        tap("^Done$"); find("Try one of these", 40)
+        to_home()
         end = time.time() + 60
         while all_of("Loading songs") and time.time() < end: time.sleep(1)
         assert not all_of("Loading songs"), "still loading"; time.sleep(2); return seen(dump())[:700]
@@ -215,10 +239,10 @@ def everything():
     def _(): scroll_to("^Next songs"); swipe(0.45); return seen(dump())[:900]
     @step("full song panel")
     def _():
-        tap("^Open in app"); find("YouTube Music", 10); time.sleep(1); return seen(dump())
+        return panel("the panel of a song")
     @step("full song opens another app start")
     def _():
-        web(False); tap("^YouTube Music$"); time.sleep(6); top = front(); links = re.findall(r"act=android.intent.action.VIEW[^\n]*dat=(\S+)", sh("logcat -d -s ActivityManager:I ActivityTaskManager:I"))
+        web(False); find("Each app opens", 3); tap("^YouTube Music$"); time.sleep(6); top = front(); links = re.findall(r"act=android.intent.action.VIEW[^\n]*dat=(\S+)", sh("logcat -d -s ActivityManager:I ActivityTaskManager:I"))
         return f"in front: {top[:1]}, address: {links[-1:]}"
     @step("back in the app start")
     def _():
@@ -256,8 +280,7 @@ def everything():
     def _():
         tap("^Add to playlist"); time.sleep(1)
         if not all_of("Name of the new playlist"): tap("^New playlist$")
-        f = [t for t in dump() if t.kind == "android.widget.EditText"]; assert f, "no field"
-        point(*f[-1].mid); write("Rain at night"); shot("the name while typing"); tap("^Save$"); time.sleep(1.5); return seen(dump())[:400]
+        make_list("Rain at night"); return seen(dump())[:400]
     @step("library")
     def _():
         for _ in range(2):
@@ -318,7 +341,7 @@ def everything():
         def _(): swipe(0.6); time.sleep(0.5); return seen(dump())[:300]
         @step(f"{what} panel")
         def _():
-            point(*scroll_to("^Open in app").mid); find("YouTube Music", 10); time.sleep(0.5); n = seen(dump())[:300]; shot(f"{what} panel open"); tap("^Close$"); return n
+            n = panel(f"{what} panel"); tap("^Close$"); web(True); return n
         @step(f"{what} playlist")
         def _(): tab("Your songs(,|$)"); tab("Your songs(,|$)"); point(*scroll_to("^Rain at night").mid); time.sleep(1.5); return seen(dump())[:300]
         @step(f"{what} liked songs")
@@ -375,23 +398,23 @@ def everything():
     open(f"{OUT}/logcat-normal.txt", "w").write(adb("logcat", "-d", time_limit=120))
     @step("self-check start")
     def _():
-        print(adb("install", "-r", f"{APK}/test.apk", time_limit=240).strip()); stop()
+        put(f"{APK}/test.apk"); stop()
         sh(f"am start -W -a android.intent.action.VIEW -d songnextdoor:///selfcheck {APP}"); find("wrong of|Stopped", 400); lines = [t.text for t in dump() if t.text]
         print("SELF-CHECK:\n" + "\n".join(lines)); return lines[-1]
     @step("over it the normal build again start")
     def _():
-        print(adb("install", "-r", f"{APK}/normal.apk", time_limit=240).strip()); start(); find("^Next after|Try one of these|Your next songs", 60); tab("Your songs(,|$)"); return find("^Liked songs,").says()
+        put(f"{APK}/normal.apk"); start(); find("^Next after|Try one of these|Your next songs", 60); tab("Your songs(,|$)"); return find("^Liked songs,").says()
 if FULL: update("old", "normal"); everything()
 if API >= 31 and "arm64-v8a" in sh("getprop ro.product.cpu.abilist"): # this Android can translate the code of real phones
     update("oldarm", "arm", short=True)
     @step("the file for real phones start")
     def _():
-        adb("uninstall", APP); print(adb("install", f"{APK}/arm.apk", time_limit=240).strip()); ms = start(); find("Which languages", 120)
-        tap("Skip this question|^Skip$"); tap("Skip this question|^Skip$"); find("Try one of these", 60); time.sleep(8); return f"{ms} ms, {re.findall(r'primaryCpuAbi=.*', sh(f'dumpsys package {APP}'))}"
+        adb("uninstall", APP); put(f"{APK}/arm.apk"); ms = start(); find("Which languages", 120)
+        [tap("^Skip this question$") for _ in range(3)]; find("Try one of these", 60); time.sleep(8); return f"{ms} ms, {re.findall(r'primaryCpuAbi=.*', sh(f'dumpsys package {APP}'))}"
     @step("the file for real phones finds a song")
     def _(): tab("Search"); tap("Search for a song|Song, film or singer"); write("mahiya"); t = find("^Mahiya,"); point(*t.mid); find("^Skip ", 60); time.sleep(2); return seen(dump())[:400]
     @step("the file for real phones keeps a like after a new start")
-    def _(): tap("^Like Mahiya"); find("^Liked Mahiya"); point(*scroll_to("^Open in app").mid); find("YouTube Music", 10); shot("the file for real phones panel"); tap("^Close$"); scroll_to("^Five more$"); shot("the file for real phones cards"); stop(); start(); time.sleep(6); tab("Your songs(,|$)"); return find("^Liked songs, 1 song", 40).says()
+    def _(): tap("^Like Mahiya"); find("^Liked Mahiya"); panel("the file for real phones panel"); tap("^Close$"); scroll_to("^Five more$"); shot("the file for real phones cards"); stop(); start(); time.sleep(6); tab("Your songs(,|$)"); return find("^Liked songs, 1 song", 40).says()
 log = adb("logcat", "-d", time_limit=120); open(f"{OUT}/logcat-all.txt", "w").write(log)
 both = (open(f"{OUT}/logcat-normal.txt").read() if FULL else "") + log
 bad = [l for l in dict.fromkeys(both.split("\n")) if re.search(r"FATAL EXCEPTION|ReactNativeJS|SoLoader.*(fail|error)|ANR in|Fatal signal|Cleartext|E AndroidRuntime", l)]
