@@ -1,19 +1,22 @@
 // Painted titles and tiles. Test 15 of section 13 of HANDOVER-APP.md
 import { expect, it } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { StyleSheet } from "react-native";
 import { sign } from "../shared.ts";
+import { DRAWN_FROM, PATTERNS } from "./patterns.ts";
 import { ROOM, Sign } from "./sign.tsx";
-import { LIGHT } from "./theme.ts";
-import { firstLetter, Tile } from "./tile.tsx";
+import { DARK, LIGHT } from "./theme.ts";
+import { firstLetter, patternOf, Tile } from "./tile.tsx";
 
 const styleOf = (text: string) => StyleSheet.flatten(screen.getByText(text, { includeHiddenElements: true }).props.style);
 const measured = (text: string, width: number) => fireEvent(screen.getByText(text), "layout", { nativeEvent: { layout: { x: 0, y: 0, width, height: 0 } } });
 
-it("titles have the room that they had on the website before its new look", () => {
-  const site = readFileSync(path.join(__dirname, "../test/look-before.css"), "utf8");
+it("titles have the room that they have on the website", () => {
+  const site = readFileSync(path.join(__dirname, "../../../site/src/song.tsx"), "utf8");
   const [, song, next, small] = /ROOM = \{ song: ([\d.]+), next: ([\d.]+), small: ([\d.]+)/.exec(site) ?? [];
   expect([song, next, small].map(Number)).toEqual([ROOM.song, ROOM.next, ROOM.small]);
 });
@@ -67,4 +70,23 @@ it("a tile is as large as a finger needs it, on the colour of its wall, and a sc
   expect(screen.queryByText("T")).toBeNull();
   const tile = screen.getByText("T", { includeHiddenElements: true }).parent;
   expect(StyleSheet.flatten(tile?.props.style)).toMatchObject({ width: 48, height: 48, backgroundColor: LIGHT.wall(2) });
+});
+
+it("the patterns were drawn from the website's artwork and its colours as they are now. If not: node app/tools/patterns.mjs", () => {
+  const svg = readFileSync(path.join(__dirname, "../../../site/public/art.svg"), "utf8");
+  const colours = [DARK, LIGHT].flatMap((theme) => [0, 1, 2, 3, 4, 5].flatMap((n) => [theme.foot(n), theme.glow(n), theme.tint(n)]));
+  expect(DRAWN_FROM).toBe(createHash("sha256").update(svg + colours.join()).digest("hex").slice(0, 16));
+  expect(Object.keys(PATTERNS).sort()).toEqual([...svg.matchAll(/<symbol id="([^"]+)"/g)].map(([, id]) => id).sort());
+  for (const files of Object.values(PATTERNS)) expect(files).toHaveLength(12);
+});
+
+it("a song has the pattern that it has on the website", () => {
+  const site = readFileSync(path.join(__dirname, "../../../site/src/art.tsx"), "utf8");
+  const [more = ""] = /^const MORE.*$/m.exec(site) ?? [];
+  const [theirs = ""] = /^export function patternOf.*?^}/ms.exec(site) ?? [];
+  const run = new Function(`${ts.transpile(`${more}\n${theirs}`.replace("export ", ""))}; return patternOf;`)() as typeof patternOf;
+  for (const year of [0, 1931, 1950, 1969, 1987, 1990, 2004, 2010, 2019, 2020, 2026, 2031]) for (const id of [0, 1, 2, 1440, 1073359419]) {
+    expect([year, id, patternOf(year, id)]).toEqual([year, id, run(year, id)]);
+    expect(PATTERNS).toHaveProperty([patternOf(year, id)]);
+  }
 });

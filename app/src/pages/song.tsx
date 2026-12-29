@@ -80,7 +80,8 @@ function Known({ id, song, row, late, from }: { id: number; song: Kept; row: num
 
   return (
     <Screen title="" back head="wall" wall={street.wall} scroll={false}>
-      <ScrollView ref={page} contentContainerStyle={{ paddingBottom: bottom + PAD }}>
+      {/* handled: also for the field of "Add to playlist", which stands on a panel of this page */}
+      <ScrollView ref={page} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: bottom + PAD }}>
         <SongWall song={song} wall={street.wall} facts={facts} explicit={explicit} listed={row !== undefined} inSight={inSight} />
         {row !== undefined ? <NextSongs row={row} street={street} heading={heading} onPlace={(y) => { top.current = y; }} /> : late ? <Room /> : <WayOn words={SONG.left} />}
       </ScrollView>

@@ -14,7 +14,7 @@ export function LikedPage() {
   const { answer } = useStored(useCallback(() => store.likes(), [store]), mergeSongs);
   return (
     <Screen title="" back head="wall" wall={LIKED} scroll={false}>
-      <SavedSongs title={WORDS.likedSongs} wall={LIKED} songs={answer} from="list" order={LIBRARY.order} empty={LIBRARY.noLikes} play>
+      <SavedSongs title={WORDS.likedSongs} wall={LIKED} icon="heart-full" songs={answer} from="list" order={LIBRARY.order} empty={LIBRARY.noLikes} play>
         <ShareList name={WORDS.likedSongs} songs={answer} wall={LIKED} style={FOOT} />
       </SavedSongs>
     </Screen>

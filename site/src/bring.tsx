@@ -1,6 +1,6 @@
 // "Bring your songs", at /?my=bring: a list from another app becomes a list here. bring.ts reads and finds, on this device: nothing of
 // what is pasted or opened here is ever sent, and all of it is only shown as text.
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { myPage } from "./address.ts";
 import { decoded, FITS, type Found, match, readList } from "./bring.ts";
 import type { Library } from "./library.ts";
@@ -11,13 +11,9 @@ import { SongArt } from "./art.tsx";
 import { Head } from "./pieces.tsx";
 import { SongLine } from "./song.tsx";
 import { useStay } from "./stay.ts";
-import "./bring.css";
 
 const EXAMPLE = "Tum Hi Ho - Arijit Singh\nChaiyya Chaiyya - Sukhwinder Singh";
 const count = (songs: number) => (songs === 1 ? "1 song" : `${songs.toLocaleString("en-IN")} songs`);
-/** So many pictures at a time, each with so many bytes at most */
-const PICTURES = { most: 5, bytes: 25_000_000 };
-const pictures = (number: number) => (number === 1 ? "your picture" : "your pictures");
 /** Lets the page answer taps in between */
 const rest = () => new Promise<void>((done) => setTimeout(done));
 
@@ -25,10 +21,8 @@ type Step =
   /** says: why there is no result */
   | { at: "asking"; says: string }
   | { at: "looking" }
-  /** picture: 0 while the reader itself is on its way. part: up to 100 */
-  | { at: "reading"; picture: number; of: number; part: number }
   /** name: what the new list may be called. cut: the visitor's list was longer than we read */
-  | { at: "found"; name: string; found: Found[]; cut: boolean; /** Of so many pictures. 0: a list as text */ from: number; /** What else must be said about them */ more: string };
+  | { at: "found"; name: string; found: Found[]; cut: boolean };
 
 export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }) {
   const [step, go] = useState<Step>({ at: "asking", says: "" });
@@ -42,32 +36,7 @@ export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }
     go({ at: "looking" });
     await rest();
     const found = await match(lib, songs, rest);
-    go({ at: "found", name, found, cut, from: 0, more: "" });
-  };
-
-  /** Ends the reading of pictures, also when the visitor leaves the page */
-  const stop = useRef<AbortController>(undefined);
-  useEffect(() => () => stop.current?.abort(), []);
-  const see = async (files: File[]) => {
-    const chosen = files.slice(0, PICTURES.most);
-    const fail = (says: string) => go({ at: "asking", says });
-    if (chosen.some(({ type, size }) => (type && !type.startsWith("image/")) || size > PICTURES.bytes)) return fail("Choose pictures only, each of at most 25 MB.");
-    stop.current?.abort();
-    const { signal } = (stop.current = new AbortController());
-    try {
-      go({ at: "reading", picture: 0, of: chosen.length, part: 0 });
-      const { songsFrom } = await import("./reader/pictures.ts");
-      const { songs, unread, cut } = await songsFrom(lib, chosen, (picture, part) => { if (!signal.aborted) go({ at: "reading", picture, of: chosen.length, part }); }, signal);
-      if (unread === chosen.length) return fail(`This browser cannot open ${pictures(unread)}. Try a screenshot saved as PNG or JPEG.`);
-      if (!songs.length) return fail(`We could not read a song in ${pictures(chosen.length)}. It works best with a screenshot of a list that shows the title and the singer of each song.`);
-      const found = await match(lib, songs, rest);
-      if (signal.aborted) return;
-      const more = [files.length > chosen.length && `We read the first ${PICTURES.most} pictures. Bring the others after these.`, unread > 0 && `${unread} of the pictures could not be opened.`, cut && "One picture is very long, and we read only its upper part."].filter(Boolean).join(" ");
-      go({ at: "found", name: "", found, cut: false, from: chosen.length - unread, more });
-    } catch (e) {
-      if (signal.aborted) return;
-      fail(e instanceof Error && e.name === "NotLoaded" ? "The reader for pictures did not load. Check your connection and try again." : "The picture could not be read on this device. Paste the list as text instead.");
-    }
+    go({ at: "found", name, found, cut });
   };
 
   return (
@@ -76,41 +45,15 @@ export function Bring({ page, lib, own }: { page: Page; lib: Library; own: Own }
         <p>Paste a list from another app, or open a file. You get the songs that we have as a list of your own.</p>
         <p>Your text stays on this device. It is never sent.</p>
       </Head>
-      {step.at === "asking" && <Ask text={text} says={step.says} look={look} see={see} fail={(says) => go({ at: "asking", says })} />}
+      {step.at === "asking" && <Ask text={text} says={step.says} look={look} fail={(says) => go({ at: "asking", says })} />}
       {step.at === "looking" && <p class="notice" role="status">Looking for your songs…</p>}
-      {step.at === "reading" && <Reading {...step} stop={() => { stop.current?.abort(); place.current = { at: "from-picture" }; go({ at: "asking", says: "" }); }} />}
-      {step.at === "found" && <Result page={page} own={own} name={step.name} found={step.found} cut={step.cut} from={step.from} more={step.more} again={() => { place.current = { at: "paste" }; go({ at: "asking", says: "" }); }} />}
+      {step.at === "found" && <Result page={page} own={own} name={step.name} found={step.found} cut={step.cut} again={() => { place.current = { at: "paste" }; go({ at: "asking", says: "" }); }} />}
     </section>
   );
 }
 
-function Reading({ picture, of, part, stop }: { picture: number; of: number; part: number; stop: () => void }) {
-  const says = !picture ? "Getting the reader for pictures…" : of > 1 ? `Reading picture ${picture} of ${of}…` : "Reading your picture…";
-  const button = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => button.current?.focus(), []); // the button that was tapped is gone
-  return (
-    <div class="paste reading">
-      <p role="status">{says}</p>
-      <progress max={of * 100} value={picture ? (picture - 1) * 100 + part : undefined} aria-label="Reading" />
-      <p>It stays on your device.</p>
-      <button type="button" class="button" ref={button} onClick={stop}>Stop</button>
-    </div>
-  );
-}
-
-function Ask({ text, says, look, see, fail }: { text: { current: string }; says: string; look: (list: string, name: string) => Promise<void>; see: (pictures: File[]) => Promise<void>; fail: (says: string) => void }) {
+function Ask({ text, says, look, fail }: { text: { current: string }; says: string; look: (list: string, name: string) => Promise<void>; fail: (says: string) => void }) {
   const file = useRef<HTMLInputElement>(null);
-  const shots = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const paste = (e: ClipboardEvent) => {
-      const files = Array.from(e.clipboardData?.files ?? []).filter(({ type }) => type.startsWith("image/"));
-      if (!files.length || e.clipboardData?.getData("text/plain")) return; // a table from a spreadsheet comes as text and as a picture of it
-      e.preventDefault();
-      void see(files);
-    };
-    document.addEventListener("paste", paste);
-    return () => document.removeEventListener("paste", paste);
-  });
   const open = async (input: HTMLInputElement) => {
     const [chosen] = input.files ?? [];
     if (!chosen) return;
@@ -131,10 +74,7 @@ function Ask({ text, says, look, see, fail }: { text: { current: string }; says:
         <button type="submit" class="button strong">Find my songs</button>
         <button type="button" class="button" onClick={() => file.current?.click()}>Open a file</button>
         <input ref={file} type="file" hidden accept=".csv,.tsv,.txt,.m3u,.m3u8,text/*" onChange={(e) => void open(e.currentTarget)} />
-        <button type="button" id="from-picture" class="button" aria-describedby="about-pictures" onClick={() => shots.current?.click()}>From a screenshot</button>
-        <input ref={shots} type="file" hidden multiple accept="image/*" onChange={({ currentTarget }) => { const files = Array.from(currentTarget.files ?? []); currentTarget.value = ""; if (files.length) void see(files); }} />
       </div>
-      <p id="about-pictures"><strong>The picture stays on your device.</strong> Choose or paste up to {PICTURES.most} screenshots of a playlist. The first time, this loads up to 4 MB.</p>
       <p class="small-print">Best with one song in each line. Songs in one line, with commas between them, work too. Many apps and tools can save a list as text or as a .csv file. We read up to {FITS.songs.toLocaleString("en-IN")} songs at a time.</p>
     </form>
   );
@@ -142,13 +82,11 @@ function Ask({ text, says, look, see, fail }: { text: { current: string }; says:
 
 const asked = ({ title, singer, film }: Found["asked"]) => [title, singer, film].filter(Boolean).join(" · ");
 
-function Result({ page, own, name, found, cut, from, more, again }: { page: Page; own: Own; name: string; found: Found[]; cut: boolean; from: number; more: string; again: () => void }) {
+function Result({ page, own, name, found, cut, again }: { page: Page; own: Own; name: string; found: Found[]; cut: boolean; again: () => void }) {
   const unsure = found.filter(({ rows, sure }) => !sure && rows.length);
   const missing = found.filter(({ rows }) => !rows.length);
   /** What the visitor has ticked among the unsure ones */
   const [chosen, choose] = useState<ReadonlyMap<Found, number[]>>(new Map());
-  /** Rows that the visitor has taken out again */
-  const [out, takeOut] = useState<ReadonlySet<number>>(new Set());
   const [says, say] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -157,22 +95,13 @@ function Result({ page, own, name, found, cut, from, more, again }: { page: Page
     heading.current?.focus({ preventScroll: true });
   }, []);
 
-  const songs = useMemo(() => page.painted([...new Set(found.flatMap((one) => (one.sure ? one.rows : (chosen.get(one) ?? []))))].filter((row) => !out.has(row))), [chosen, out]);
+  const songs = useMemo(() => page.painted([...new Set(found.flatMap((one) => (one.sure ? one.rows : (chosen.get(one) ?? []))))]), [chosen]);
   const sure = found.length - unsure.length - missing.length;
   const [twice] = useState(() => { const rows = found.flatMap((one) => (one.sure ? one.rows : [])); return new Set(rows).size < rows.length; });
   const toggle = (one: Found, row: number) => {
     const rows = chosen.get(one) ?? [];
     choose(new Map(chosen).set(one, rows.includes(row) ? rows.filter((r) => r !== row) : [...rows, row]));
     say("");
-  };
-
-  const remove = (row: number) => {
-    const at = songs.findIndex((song) => song.row === row);
-    const next = songs[at + 1] ?? songs[at - 1];
-    takeOut(new Set(out).add(row));
-    say("");
-    // The reading position goes to the next song, and to the way back when there is none
-    requestAnimationFrame(() => document.getElementById(next ? `out-${next.id}` : "all-back")?.focus());
   };
 
   const make = (e: Event) => {
@@ -192,8 +121,7 @@ function Result({ page, own, name, found, cut, from, more, again }: { page: Page
       <form class="paste" onSubmit={make}>
         <h2 id="came" tabIndex={-1} ref={heading}>{sure ? `We have ${sure === found.length ? (cut ? `the first ${count(sure)}` : sure === 1 ? "your song" : `all ${count(sure)}`) : `${sure} of ${cut ? "the first" : "your"} ${count(found.length)}`}` : unsure.length ? "We are not sure yet" : `We do not have ${found.length === 1 ? "this song" : "these songs"} yet`}</h2>
         {cut && <p>Your list is longer than we can read at a time. Bring the songs after the first {found.length.toLocaleString("en-IN")} as another list.</p>}
-        <p>We read {count(found.length)} in {from ? pictures(from) : "your list"}{sure === found.length ? `, and found ${sure === 1 ? "it" : `all ${sure.toLocaleString("en-IN")}`}` : `. ${[sure && `${sure.toLocaleString("en-IN")} found`, unsure.length && `${unsure.length.toLocaleString("en-IN")} to check`, missing.length && `${missing.length.toLocaleString("en-IN")} not here yet`].filter(Boolean).join(", ")}`}.{twice && " Some stand there more than once. Your new list has each song once."}</p>
-        {more && <p>{more}</p>}
+        <p>We read {count(found.length)} in your list{sure === found.length ? `, and found ${sure === 1 ? "it" : `all ${sure.toLocaleString("en-IN")}`}` : `. ${[sure && `${sure.toLocaleString("en-IN")} found`, unsure.length && `${unsure.length.toLocaleString("en-IN")} to check`, missing.length && `${missing.length.toLocaleString("en-IN")} not here yet`].filter(Boolean).join(", ")}`}.{twice && " Some stand there more than once. Your new list has each song once."}</p>
         {unsure.length > 0 && <p>{unsure.length === 1 ? "For 1 more" : `For ${unsure.length} more`} we need your help below.</p>}
         {(sure > 0 || unsure.length > 0) && (
           <div class="naming">
@@ -212,8 +140,8 @@ function Result({ page, own, name, found, cut, from, more, again }: { page: Page
           <ul class="which">{unsure.map((one, i) => <Which key={i} page={page} one={one} chosen={chosen.get(one)} tap={(row) => toggle(one, row)} answer={(yes) => { choose(new Map(chosen).set(one, yes ? one.rows : [])); say(""); }} />)}</ul>
         </section>
       )}
-      {(songs.length > 0 || out.size > 0) && <In songs={songs} out={out.size} remove={remove} back={() => { takeOut(new Set()); heading.current?.focus(); }} />}
-      {missing.length > 0 && <Missing found={missing} from={from} />}
+      {songs.length > 0 && <In songs={songs} />}
+      {missing.length > 0 && <Missing found={missing} />}
     </>
   );
 }
@@ -241,27 +169,19 @@ function Which({ page, one, chosen, tap, answer }: { page: Page; one: Found; cho
   );
 }
 
-/** The songs of the new list. No links: whoever left now would lose the list. A thousand of them are only drawn when they change. out: so many were taken out */
-const In = ({ songs, out, remove, back }: { songs: Shown[]; out: number; remove: (row: number) => void; back: () => void }) => useMemo(() => (
+/** The songs of the new list. No links: whoever left now would lose the list. A thousand of them are only drawn when they change. */
+const In = ({ songs }: { songs: Shown[] }) => useMemo(() => (
   <section aria-labelledby="in">
     <h2 id="in">In your new list</h2>
-    <p class="taken" role="status">{out > 0 && `${count(out)} taken out.`}</p>
-    {out > 0 && <button type="button" id="all-back" class="button every" onClick={back}>Put back what I took out</button>}
     <ol class="lines">
-      {songs.map((song, i) => (
-        <li key={song.id}>
-          <span class="line"><span class="place" aria-hidden="true">{i + 1}</span> <SongArt song={song} /> <SongLine facts={song.facts} /></span>
-          <button type="button" id={`out-${song.id}`} aria-label={`Take out ${song.facts.title}`} onClick={() => remove(song.row)}>Take out</button>
-        </li>
-      ))}
+      {songs.map((song, i) => <li key={song.id}><span class="line"><span class="place" aria-hidden="true">{i + 1}</span> <SongArt song={song} /> <SongLine facts={song.facts} /></span></li>)}
     </ol>
   </section>
-), [songs, out]);
+), [songs]);
 
-const Missing = ({ found, from }: { found: Found[]; from: number }) => useMemo(() => (
+const Missing = ({ found }: { found: Found[] }) => useMemo(() => (
   <section aria-labelledby="missing">
     <h2 id="missing">Not on this site yet</h2>
-    {from > 0 && <p class="taken">Or we misread the line. Then paste its title and singer as text.</p>}
     <ul class="missing">{found.map((one, i) => <li key={i}><bdi>{asked(one.asked)}</bdi></li>)}</ul>
   </section>
 ), [found.length]);

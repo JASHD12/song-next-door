@@ -45,7 +45,8 @@ export function Cover({ id, title, size }: { id: number; title: string; size: nu
 }
 
 /** Clip and badge, with the words that Apple wants next to them. onClip: a clip was started. onBadge: Apple Music opens */
-export function Listen({ id, title, wall, onClip, onBadge }: { id: number; title: string; wall: number; onClip?: (() => void) | undefined; onBadge?: (() => void) | undefined }) {
+/** strong: the clip button in yellow, for the song on screen and the first of the next ones */
+export function Listen({ id, title, wall, strong = false, onClip, onBadge }: { id: number; title: string; wall: number; strong?: boolean | undefined; onClip?: (() => void) | undefined; onBadge?: (() => void) | undefined }) {
   const { clips } = useApp();
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -66,12 +67,12 @@ export function Listen({ id, title, wall, onClip, onBadge }: { id: number; title
   // While Apple has not answered, the same things stand here unseen, so the room is right at every width and size of text. Of the badge, only its measures.
   return (
     <View style={[styles.listen, room && styles.unseen]} aria-hidden={room}>
-      <View style={[styles.clip, wide(150), silent && styles.unseen]} aria-hidden={silent}>
-        <Button kind="clip" wall={wall} icon={on ? "stop" : "play"} busy={on && clips.waiting} label={on ? CLIPS.stop : CLIPS.hear} says={on ? CLIPS.stopOf(title) : CLIPS.hearOf(title)} onPress={tap} />
+      <View style={[styles.clip, wide(130), silent && styles.unseen]} aria-hidden={silent}>
+        <Button kind={strong ? "yellow" : "clip"} wall={wall} icon={on ? "stop" : "play"} busy={on && clips.waiting} label={on ? CLIPS.stop : CLIPS.hear} says={on ? CLIPS.stopOf(title) : CLIPS.hearOf(title)} onPress={tap} />
       </View>
-      <View style={[styles.apple, wide(156)]}>
+      <View style={styles.apple}>
         {room ? <View style={styles.badge}><View style={BADGE} /></View> : <Badge link={track.link} title={title} onOpen={onBadge} />}
-        <Text maxFontSizeMultiplier={GROW} style={[styles.courtesy, wide(96), { color: theme.onWall }]}>{CLIPS.courtesy}</Text>
+        <Text maxFontSizeMultiplier={GROW} style={[styles.courtesy, { color: theme.onWall }]}>{CLIPS.courtesy}</Text>
       </View>
     </View>
   );
@@ -98,13 +99,13 @@ function Badge({ link, title, onOpen }: { link: string; title: string; onOpen: (
 const styles = StyleSheet.create({
   cover: { borderRadius: ROUND, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   letter: { fontFamily: "Anek-100", includeFontPadding: false, opacity: 0.6 },
-  /** In a wide room the clip stands beside the badge, in a narrow one above it. So this fits beside a cover and across a whole card */
-  listen: { flexShrink: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 2 },
+  /** The clip stands beside the badge, and above it where there is no room: with large letters, or on a very small phone */
+  listen: { flexShrink: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 0 },
   unseen: { opacity: 0, pointerEvents: "none" },
   clip: { flexGrow: 10, flexShrink: 1 },
-  apple: { flexGrow: 1, flexShrink: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8 },
+  apple: { flexGrow: 1, flexShrink: 1 },
   /** The room above and below the badge can be tapped too */
   badge: { minHeight: TARGET, justifyContent: "center" },
-  /** Beside the badge in two lines, which just fits next to a cover of 88 on a phone 360 wide, or below it in one */
-  courtesy: { flexGrow: 1, flexShrink: 1, fontSize: 12, lineHeight: 16 },
+  /** Close under the badge. The room of the badge goes on below it, and a tap here counts for the badge */
+  courtesy: { marginTop: -6, fontSize: 12, lineHeight: 16, pointerEvents: "none" },
 });

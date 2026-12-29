@@ -10,7 +10,7 @@ import { wallsOf } from "./paint.ts";
 import { Panel } from "./panel.tsx";
 import { useOnce } from "./taps.ts";
 import { GROW, PAD, ROUND, TARGET, useTheme } from "./theme.ts";
-import { Tile } from "./tile.tsx";
+import { artOf, Tile } from "./tile.tsx";
 import { Body, Quiet } from "./words.tsx";
 
 /** How long the name of a playlist may be */
@@ -75,7 +75,7 @@ export function Playlists({ song }: { song: Kept }) {
   return (
     <View>
       <View style={styles.song}>
-        <Tile title={song.title} wall={wallsOf([song], songs.lib)[0] ?? 0} />
+        <Tile {...artOf(song)} wall={wallsOf([song], songs.lib)[0] ?? 0} />
         <View style={styles.words}>
           <Body style={{ fontWeight: "700" }}>{song.title}</Body>
           {song.singers[0] && <Quiet>{song.singers[0]}</Quiet>}
@@ -104,7 +104,7 @@ function NewPlaylist({ onName, onChange }: { onName: (name: string) => Promise<v
       <Text maxFontSizeMultiplier={GROW} style={[styles.label, { color: theme.text }]}>{PANELS.newPlaylist}</Text>
       <TextInput
         accessibilityLabel={PANELS.nameOfNew} autoFocus maxFontSizeMultiplier={GROW} maxLength={LONGEST} onChangeText={(now) => { setText(now); onChange(); }} onSubmitEditing={done} placeholder={PANELS.example}
-        placeholderTextColor={theme.quiet} returnKeyType="done" submitBehavior="submit" value={text} style={[styles.field, { color: theme.text, borderColor: theme.text, backgroundColor: theme.card }]}
+        placeholderTextColor={theme.quiet} returnKeyType="done" submitBehavior="submit" value={text} style={[styles.field, { color: theme.text, borderColor: theme.edge, backgroundColor: theme.card }]}
       />
       <Button kind="yellow" label={PANELS.make} disabled={!name} onPress={done} />
     </View>
@@ -117,6 +117,6 @@ const styles = StyleSheet.create({
   new: { marginHorizontal: PAD, marginBottom: PAD },
   naming: { paddingHorizontal: PAD, paddingBottom: PAD, gap: 10 },
   label: { fontSize: 16, lineHeight: 22, fontWeight: "700" },
-  field: { minHeight: TARGET + 4, borderWidth: 2, borderRadius: ROUND, paddingHorizontal: 12, paddingVertical: 10, fontSize: 17 },
+  field: { minHeight: TARGET + 4, borderWidth: 1, borderRadius: ROUND, paddingHorizontal: 12, paddingVertical: 10, fontSize: 17 },
   problem: { paddingHorizontal: PAD, paddingBottom: PAD, fontWeight: "600" },
 });

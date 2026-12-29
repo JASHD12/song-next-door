@@ -59,7 +59,7 @@ it("says that a song is explicit, and shows our own cover", async () => {
 it("its houses are wider with large letters, so that no word of a title breaks", async () => {
   const wide = () => Number(StyleSheet.flatten(button("Play Own Song by Farah").props.style).width);
   const real = Dimensions.get("window");
-  for (const [fontScale, width] of [[1, 160], [2, 240]] as const) {
+  for (const [fontScale, width] of [[1, 148], [2, 222]] as const) {
     Dimensions.set({ window: { ...real, fontScale } });
     await shelf();
     expect(wide()).toBe(width);
