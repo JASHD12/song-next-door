@@ -310,6 +310,10 @@ def test_a_start_costs_at_most_the_time_limit(begin):
     assert money.spent[1] == pytest.approx(0.40 * 31 / 60)
 
 
+def test_the_rounded_price_of_a_minute_is_no_higher_price(begin):
+    assert begin[1](Hub(price=0.006667)) == "job1"  # what huggingface.co/api/jobs/hardware says: 0.40002 dollars an hour
+
+
 def test_what_stops_a_start_before_it_costs(begin):
     money, go, _ = begin
     for hub in (Hub(price=0.5 / 60), Hub(private=False)):
@@ -329,6 +333,16 @@ def test_a_refused_start_is_free_and_an_unsure_one_is_not(begin):
     with pytest.raises(RuntimeError):
         go(Hub(fail=unsure), "r2")
     assert money.spent[1] == pytest.approx(1 / 3)
+
+
+def test_a_step_is_learned_in_portions_that_the_card_can_hold():
+    for plan in (start.RUN, start.DPO):
+        got = train.portions(plan)
+        assert got["per_device_train_batch_size"] * got["gradient_accumulation_steps"] == plan["batch"]
+    # measured with the real shape of the model: 7.45 MB a token beside 3.5 GB of weights, the longest example has 224 tokens
+    assert start.RUN["at_a_time"] * 224 * 7.45 / 1000 + 3.5 < 11
+    with pytest.raises(SystemExit):
+        train.portions({"batch": 16, "at_a_time": 5})
 
 
 def test_the_folder_of_a_run(tmp_path, monkeypatch):

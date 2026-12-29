@@ -37,7 +37,7 @@ CARD, PRICE = "t4-small", 0.40  # dollars an hour, huggingface.co/docs/hub/jobs-
 TIMEOUT = 50  # minutes. Then Hugging Face ends the card, whatever happens. So this is the most that a start can cost
 MINUTES = 41  # the script ends itself after so many. The rest is for the image and the packages, which come before it
 RUN = {
-    "base": BASE, "revision": REVISION, "minutes": MINUTES, "needs_card": True, "seed": 2026, "epochs": 2, "batch": 16, "learning_rate": 2e-4, "rank": 16, "warmup_steps": 40,
+    "base": BASE, "revision": REVISION, "minutes": MINUTES, "needs_card": True, "seed": 2026, "epochs": 2, "batch": 16, "at_a_time": 4, "learning_rate": 2e-4, "rank": 16, "warmup_steps": 40,
     "most_tokens": 512, "log_every": 20, "save_every": 150, "val_loss_of": 100, "measure": 8, "ask_at_once": 25, "base_val": 50, "base_most": 340, "most_written": 200,
     "seconds_for_the_test": 660, "least_epochs": 0.5,
 }  # fmt: skip
@@ -48,7 +48,7 @@ DPO_FROM = "2027-01"  # its money is January's credit
 DPO = {
     "base": BASE, "revision": REVISION, "minutes": DPO_MINUTES, "needs_card": True, "seed": 2026, "samples": 4, "temperature": 0.9, "sample_at_once": 24,
     "sample_minutes": 22, "ask_at_once": 48,
-    "settings": [{"beta": 0.1, "learning_rate": 1e-5}, {"beta": 0.1, "learning_rate": 3e-5}], "epochs": 1, "least_epochs": 0.5, "batch": 8, "warmup_steps": 20,
+    "settings": [{"beta": 0.1, "learning_rate": 1e-5}, {"beta": 0.1, "learning_rate": 3e-5}], "epochs": 1, "least_epochs": 0.5, "batch": 8, "at_a_time": 2, "warmup_steps": 20,
     "most_tokens": 512, "most_written": 200,
     "log_every": 20, "save_every": 100, "measure": 6, "seconds_for_the_test": 600, "base_fresh": 150, "base_most": 340,
 }  # fmt: skip
@@ -179,7 +179,7 @@ def start(bucket: str, name: str, after: str = "", api=None, money: Purse | None
     money = money or purse(kind)
     api = api or hub()
     price = price_today(api)
-    if price > PRICE + 1e-6:
+    if price > PRICE + 0.001:  # the price of a minute comes rounded: 0.006667 is 0.40002 an hour
         raise Stop(f"{CARD} costs {price:.2f} dollars an hour today, more than the {PRICE:.2f} that we counted with")
     if not api.bucket_info(bucket).private:
         raise Stop(f"{bucket} is public: the exam's wishes must not lie open")
