@@ -10,6 +10,7 @@ module.exports = async (kit) => {
   const names = (page) => page.locator(".lines .name").allTextContents();
   const open = async (page, base, address = "/?my=bring") => {
     const asks = page.waitForRequest(`${base}/api/new`);
+    page.on("filechooser", () => {}); // from now on: a listener that comes together with the key press misses every second window of the browser
     await page.goto(base + address);
     await shows(page, "Bring your songs");
     await asks;
@@ -71,7 +72,7 @@ module.exports = async (kit) => {
     assert.equal(await page.evaluate(() => localStorage.length), 0);
   });
 
-  await test("129b", "Hindi letters, two pictures at a time with a song in both, and a pasted picture", async ({ page, base, tap }) => {
+  await test("129b", "Hindi letters, two pictures at a time with a song in both, and pasted pictures, however early they come", async ({ page, base, tap }) => {
     const asked = watch(page);
     await open(page, base);
     await choose(page, tap, [picture("playlist.png"), picture("hindi.png")]);
@@ -81,6 +82,21 @@ module.exports = async (kit) => {
     assert.equal(found.filter((name) => name === "Tum Hi Ho").length, 1);
     assert(found.includes("Channa Mereya"), `${found}`);
     assert.deepEqual(reader(asked), ["/reader/eng-4.1.0.traineddata.gz", "/reader/hin-4.1.0.traineddata.gz", "/reader/tesseract-0.11.0.wasm.gz"]);
+
+    // A picture may come in the same moment as the field for it
+    await page.evaluate((base64) => {
+      const seen = new MutationObserver(() => {
+        const field = document.querySelector("#paste");
+        if (!field) return;
+        seen.disconnect();
+        const data = new DataTransfer();
+        data.items.add(new File([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], "image.png", { type: "image/png" }));
+        field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+      });
+      seen.observe(document.body, { childList: true, subtree: true });
+    }, picture("playlist.png").buffer.toString("base64"));
+    await tap(button(page, "Bring another list"));
+    await page.getByRole("heading", { name: "We have 4 of your 6 songs" }).waitFor(SLOW);
 
     await tap(button(page, "Bring another list"));
     const paste = (text) => page.evaluate(([base64, text]) => {

@@ -101,7 +101,8 @@ function Reading({ picture, of, part, stop }: { picture: number; of: number; par
 function Ask({ text, says, look, see, fail }: { text: { current: string }; says: string; look: (list: string, name: string) => Promise<void>; see: (pictures: File[]) => Promise<void>; fail: (says: string) => void }) {
   const file = useRef<HTMLInputElement>(null);
   const shots = useRef<HTMLInputElement>(null);
-  useEffect(() => {
+  // Before the page is painted, not after it: a picture that is pasted at once must not be lost
+  useLayoutEffect(() => {
     const paste = (e: ClipboardEvent) => {
       const files = Array.from(e.clipboardData?.files ?? []).filter(({ type }) => type.startsWith("image/"));
       if (!files.length || e.clipboardData?.getData("text/plain")) return; // a table from a spreadsheet comes as text and as a picture of it
