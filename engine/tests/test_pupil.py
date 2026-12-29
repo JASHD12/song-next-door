@@ -374,7 +374,7 @@ RIGHT = {"kind": "songs", "speech": "en", "singers": ["Kavita Seth", "A. B."], "
         ('{"kind":"songs"', "no form"),
         ('{"kind":"other","speech":"en"}', "kind"),
         ('{"kind":"songs","speech":"en","singers":["Kavita Seth","A B"]}', "years left out"),
-        ('{"kind":"songs","speech":"en","singers":["Kavita Seth"],"to":1990}', "names"),
+        ('{"kind":"songs","speech":"en","singers":["Kavita Seth"],"to":1990}', "people"),
         ('{"kind":"songs","speech":"hi","singers":["Kavita Seth","A B"],"to":1990}', "speech"),
     ],
 )
@@ -400,7 +400,7 @@ def test_pairs_are_balanced():
     kept = pairs.balanced(found, pairs.KIND, pairs.SPEECH)
     for key, share in (("mistake", pairs.KIND), ("speech", pairs.SPEECH)):
         assert max(sum(p[key] == x for p in kept) for x in {p[key] for p in kept}) <= share * len(kept) + 1
-    assert len(kept) > 300
+    assert len(kept) > 450  # 533 is the most that the kinds of mistake alone would allow
 
 
 def test_the_gate_of_dpo(tmp_path, monkeypatch, made):
