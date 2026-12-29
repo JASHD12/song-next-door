@@ -2,6 +2,9 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-29, lab, small Transformer and vectors for new songs: `newborn` passed its gate on hidden songs, but not its second condition, no loss on really new songs. Only 63 people count there, and the two ways differ in 20 moments of 12 people. Nothing is decided for really new songs. The sums over all 224 people were counted by hand, with no script here.
+- 2026-12-29, lab: 35 ideas in "after an Indian song", 14 in "a song that nobody had played before", 12 in "hard songs of the engine as the worse choice". About 20 practice trainings are not counted. One seed on the tuning months. "Model and engine" (+0.38) was not the gate, so it proves nothing.
+- 2026-12-29, lab, not done: the learning curve with more listeners (`lab.seq_run curve`), the Docker images, the way with a graphics card.
 - 2026-12-29, learning, result with pretend visitors: `docs/ML-PLAN.md`, 9.7. False alarms 0.4% of 2,000 runs at one look and 1.8% of 1,000 runs over six. The first gate had 6.3 percent over six looks (300 runs), so every look now needs the whole 99% range above 0; tried again with new seeds.
 - 2026-12-29, learning, open risk: a careful attack (likes for one song, as many skips for its five rivals) lifts a song by up to two places in a step. A tighter limit for each song on screen helps in one pool and hardly in all pools of the song.
 - 2026-12-29, learning, assumed: taste, traffic, places and attacks of the pretend visitors. Three drawn cards are rated by each page load on average. What a drawn card costs visitors was not measured.

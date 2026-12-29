@@ -680,6 +680,7 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | "Ask for a song": a second try on the copy at Cloudflare, with `--count 36`, because slow plans now count twice | The owner (`docs/OWNER.md`, section 4) |
 | The small model: training with DPO, then the check half once for all versions | January 2027, and the credit |
 | Wrong years of old recordings: 75 years corrected in data version `8e4c2f0e4a`, live since 29 December 2026 (`docs/OWNER.md`, section 10, question 16) | 15 more songs are unsure, among them two of the film Jatra, whose year is surely wrong |
+| A small Transformer, DPO and BPR for the picks, and vectors for new songs: tried and left out (`docs/RESULTS.md`) | Nobody. Next try only with new months or many more listeners |
 | Picks that learn from likes and skips: built, off (`docs/OWNER.md`, section 11) | The owner's yes, then 20,000 ratings |
 | Known small faults, at the top of `docs/NOTES.md` | Nobody |
 

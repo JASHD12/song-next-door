@@ -1,0 +1,3 @@
+# Only for the experiments "sequence" and "newborn", on top of requirements.txt. For a rented graphics card, see README.md, "On a graphics card".
+# The same version as requirements-seq.in, but the wheel at PyPI, which brings what a graphics card of NVIDIA needs (some GB).
+torch==2.16.0

@@ -116,6 +116,18 @@ Read at the source on 24 December 2026, for `docs/ML-PLAN.md`.
 
 **Found by research helpers, not read a second time:** the prices for labelling (₹45 to ₹130 with the smallest language models, ₹890 to ₹2,560 with middle ones, ₹1,780 to ₹5,130 with large ones); the cost of 100,000 visitors a month; the gain expected from a blend; that nobody offers open mood labels for Indian songs; and how many Indian films the open lists know (Wikidata films with a composer: Kannada 1,539, Bengali 1,016, Marathi 175, Bhojpuri 6).
 
+### Sequence model and vectors for new songs, links opened on 29 December 2026
+
+| What | Where | Used for |
+|---|---|---|
+| PyTorch 2.16.0 for the processor. Its package names BSD-3-Clause, BSD-2-Clause, MIT, Apache 2.0, BSL 1.0, ISC and Zlib, all open | [Documentation](https://docs.pytorch.org/docs/2.16/) | Training and asking, only in the lab |
+| SASRec, a small Transformer over what was played | [Kang and McAuley, 2018](https://arxiv.org/abs/1808.09781) | The kind of model in `engine/lab/seq_model.py` |
+| BPR, each pair of a better and a worse song alone | [Rendle and others, 2009](https://arxiv.org/abs/1205.2618) | The older rival in the experiment `preference` |
+| Softmax-DPO, one better song against several worse ones | [Chen and others, 2024](https://arxiv.org/abs/2406.09215), equation 11 | The loss in the experiment `preference`. The paper draws the worse songs by chance; ours also come from today's engine |
+| DPO | [Rafailov and others, 2023](https://arxiv.org/abs/2305.18290) | Where Softmax-DPO comes from |
+
+EmbeddingGemma 2 (Apache 2.0, see "Models for Ask for a song") made the vectors of the texts. It was not trained further.
+
 ## Moods and occasions, step 5 of the ML plan
 
 Read on 24 December 2026, without an account.
