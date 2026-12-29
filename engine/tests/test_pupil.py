@@ -310,6 +310,10 @@ def test_a_start_costs_at_most_the_time_limit(begin):
     assert money.spent[1] == pytest.approx(0.40 * 31 / 60)
 
 
+def test_the_rounded_price_of_a_minute_is_no_higher_price(begin):
+    assert begin[1](Hub(price=0.006667)) == "job1"  # what huggingface.co/api/jobs/hardware says: 0.40002 dollars an hour
+
+
 def test_what_stops_a_start_before_it_costs(begin):
     money, go, _ = begin
     for hub in (Hub(price=0.5 / 60), Hub(private=False)):

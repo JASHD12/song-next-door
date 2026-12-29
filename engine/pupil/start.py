@@ -179,7 +179,7 @@ def start(bucket: str, name: str, after: str = "", api=None, money: Purse | None
     money = money or purse(kind)
     api = api or hub()
     price = price_today(api)
-    if price > PRICE + 1e-6:
+    if price > PRICE + 0.001:  # the price of a minute comes rounded: 0.006667 is 0.40002 an hour
         raise Stop(f"{CARD} costs {price:.2f} dollars an hour today, more than the {PRICE:.2f} that we counted with")
     if not api.bucket_info(bucket).private:
         raise Stop(f"{bucket} is public: the exam's wishes must not lie open")

@@ -116,8 +116,8 @@ After the training the key can be deleted: *Access Tokens*, *Manage*. It works f
 
 Then one command starts it, and one fetches it:
 
-    uv run --with huggingface_hub==2.8.0 python -m pupil start --bucket NAME/song-next-door-lab
-    uv run --with huggingface_hub==2.8.0 python -m pupil fetch RUN
+    uv run --no-project --python 3.13 --with huggingface_hub==2.8.0 --with-requirements requirements.txt python -m pupil start --bucket NAME/song-next-door-lab
+    uv run --no-project --python 3.13 --with huggingface_hub==2.8.0 --with-requirements requirements.txt python -m pupil fetch RUN
 
 The key stays outside of the rented card. The card gets the bucket as a folder and has no key at all.
 
