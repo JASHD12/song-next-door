@@ -10,6 +10,8 @@ A model is everything learned from data that the site or the app could use. A mo
 | Next songs | `30afcf84fc` | **in use** | Indian lists: the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here. International lists: world 71a5cfa0c2 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata. Song numbers, some years and languages come from Apple |
 | Next songs | `17e7869f99` | **before** | the owner's pack of 23 December and the rebuilt data of 24 December, both without a checksum here | as above |
 | Order of a playlist | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata |
+| Sequence model | `1` | **failed** | world 71a5cfa0c2 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata |
+| Sequence model | `1-dpo` | **failed** | world 71a5cfa0c2 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata |
 | Taste learned together | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz |
 | Taste on the own device | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz |
 | Vectors for new songs | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz. EmbeddingGemma 2 is Apache 2.0 |
@@ -62,6 +64,31 @@ A search for the browser (`engine/lab/order.ts`) with prices learned from the st
 - **Checksum:** `47ebf83f5c49dbdc7581b3995a22a9de98729d57cd4040667af25b7c806b864d`
 - **Gate:** not passed on the tuning months, with a range for 31 ideas
 - **Numbers:** visit: lists over today, tuning months: +0.51 points; visit: lists over chance, tuning months: +6.51 points; mix: lists over today, tuning months: -2.27 points; mix: lists over chance, tuning months: +33.71 points
+- **Way back:** Nothing to take back: it was never on the site
+
+## Sequence model 1
+
+A small Transformer (two layers, about 1.7 million numbers) that reads the songs of a visit in their order and guesses the next one. Its lists, mixed with today's, would only be other files for the site. The weights are not in git; `engine/lab/seq_run.py` makes them again in 7 to 23 minutes a turn on two threads.
+
+- **State:** failed, since 2026-12-29
+- **Made by:** commit `0ea2938d4f`, experiment `sequence`
+- **Files:** `engine/lab/results/sequence-tune.json`
+- **Checksum:** `938ced4edb939126e68e9e997776b99235e68a227cd612fef24f2626a757136d`
+- **Gate:** not passed on the tuning months, with a range for 35 ideas
+- **Numbers:** model lists and engine over engine, tuning months: +0.12 points; item-kNN lists and engine over engine, tuning months: +0.07 points; model and engine over engine, tuning months: +0.38 points; model over engine, tuning months: -1.04 points
+- **Limits:** One seed, and no learning curve. The mixture that reads the whole visit was not the gate and would need the model in the browser or on a server.
+- **Way back:** Nothing to take back: it was never on the site
+
+## Sequence model 1-dpo
+
+The same model after a second training against songs that today's engine ranks high and that were not played next, with Softmax-DPO. BPR and the normal loss were its rivals.
+
+- **State:** failed, since 2026-12-29
+- **Made by:** commit `0ea2938d4f`, experiment `preference`
+- **Files:** `engine/lab/results/preference-tune.json`
+- **Checksum:** `7befc6bad51f3fcf84ef8f658f2ee3c3c831b1c890d12b2566f3b6fdd28b9980`
+- **Gate:** not passed on the tuning months, with a range for 12 ideas
+- **Numbers:** s-dpo lists and engine over normal lists and engine, tuning months: -0.22 points; s-dpo lists and engine over engine, tuning months: -0.07 points; bpr lists and engine over normal lists and engine, tuning months: -0.17 points
 - **Way back:** Nothing to take back: it was never on the site
 
 ## Taste learned together 1

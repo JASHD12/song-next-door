@@ -1,6 +1,6 @@
 # The lab in a box, for training on another machine. Three images from one file:
 #   (default)            the lab without PyTorch
-#   --target processor   with PyTorch for the processor, for the experiments "sequence" and "newborn"
+#   --target processor   with PyTorch for the processor, for the experiments "sequence", "preference" and "newborn"
 #   --target card        with PyTorch for a graphics card of NVIDIA, some GB. The card's driver comes from the machine
 # How to build it and run it: README.md, "On another machine".
 # No data and no key is ever inside: Dockerfile.dockerignore lets only the files through that are named there.

@@ -76,6 +76,7 @@ lab/.venv/bin/python -m lab run sequence                                    # ta
 - **Settings are chosen in the practice:** learners play the strangers there, in months before May. So it costs no idea on the tuning months. Every practice run stands in `docs/lab-sequence-practice.json`, also the bad ones.
 - `new_songs.py` needs three folders more: `LAB_TEXTS` (`texts-without.json`: the texts of the songs without moods), `LAB_VECTORS` (their vectors, made with `assistant.vectors.Kept`), and `SONG_SOUND`.
 - A second training (`seq_model.Liked`) goes on from a finished model with another loss: words that begin with `then.`, for example `then.loss=s-dpo`.
+- **Memory grows over the five turns of one run:** `sequence` and `preference` stopped at 4 GB in the last turn. Every finished model and turn is kept, so start the same command again and it ends in a few minutes. That is no new look.
 - `hidden` songs in `newborn` are a stand-in for new ones, and a poor one. Read the lines `real: ... with the share of hidden songs` first.
 - The same seed gives the same model only on the same machine with the same version of PyTorch. On another one `lab all` may find small differences.
 
