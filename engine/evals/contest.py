@@ -265,7 +265,9 @@ def cases() -> list[dict]:
 
 REPORT = REPO / "docs/ask-contest.json"
 BASE = "gemma"  # what the others are compared with: the best of the models that Cloudflare gives away
-SLOW = 20_000  # milliseconds: MOST_MS in shapes.ts, then our server ends a turn. A late call is one that it would not have waited for. The marks count these answers all the same
+# MOST_MS in shapes.ts on the day of the contest (15 seconds since 29 December), then our server ends a turn.
+# A late call is one that it would not have waited for. The marks count these answers all the same
+SLOW = 20_000  # milliseconds
 
 
 def of_one(sheet, answers: dict[int, dict]) -> dict:

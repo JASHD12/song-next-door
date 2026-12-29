@@ -16,7 +16,7 @@ import { type Search, SEARCHES, type Tools } from "../../site/src/ask/tools.ts";
 import { type Happening, turn } from "../../site/src/ask/turn.ts";
 import { openAt } from "../../worker/src/ask/budget.ts";
 import { pack, Texts } from "../../worker/src/ask/packed.ts";
-import { chooseCost, planCost, type Setup } from "../../worker/src/ask/plan.ts";
+import { AGAIN, chooseCost, planCost, type Setup } from "../../worker/src/ask/plan.ts";
 import { setting } from "../ready.ts";
 import { MARK } from "../try-copy.ts";
 import { lineOf, openAll, VERSION } from "./exam.ts";
@@ -80,8 +80,8 @@ export function invalid(requests: readonly Request[]): string[] {
   const out: string[] = [];
   for (const { step, lines, wrong } of requests) {
     const plan = lines.find((l) => l.is === "plan"), end = lines.find((l) => l.is === "end"), order = lines.find((l) => l.is === "order"), say = lines.find((l) => l.is === "say");
-    // The plan and the wish as numbers are two calls. A third means that the first plan was none
-    if (step === "plan" && end?.is === "end" && end.calls > 2) out.push("no plan at first");
+    // The plan and the wish as numbers are two calls. A third means that the first plan was none, or did not come in time
+    if (step === "plan" && end?.is === "end" && end.calls > 2) out.push(end.ms < AGAIN ? "no plan at first" : "asked twice: the first plan was slow, or none");
     if (wrong) continue;
     if (plan?.is === "plan" && !plan.vector && plan.plan.kind !== "other") out.push("no numbers for the meaning");
     if (order?.is === "order" && order.own) out.push("no choice of songs: unusable, slow or down");

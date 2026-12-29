@@ -6,17 +6,18 @@ import type { Library } from "../library.ts";
 import { rowsOf } from "../mine.ts";
 import type { Dealt, Page } from "../page.ts";
 import { GUESS } from "../rank.ts";
+import { MIC_ON } from "../settings.ts";
 import { type Change, changes } from "./changes.ts";
 import { openTools } from "./open.ts";
 import type { Choice, Question } from "./question.ts";
 import { ASK_SEARCH } from "./settings.ts";
-import { MOST_WISH, NOTICE } from "./shapes.ts";
+import { MIC_NOTICE, MOST_WISH, NOTICE } from "./shapes.ts";
 import { aboutOf, choiceText, DOING, looked, type Why, whyOf } from "./tell.ts";
 import type { Search, Tools } from "./tools.ts";
 import { type Asked, begin, type Happening, readsList, type Talk, turn } from "./turn.ts";
 
-/** So long the visitor waits without a word about it */
-const SLOW = 6000;
+/** So long the visitor waits before the page says how long it can take */
+const SLOW = 3000;
 /** So many songs show what somebody likes. The newest say most */
 const LIKES = 3;
 
@@ -24,7 +25,7 @@ export class Session {
   /** What was asked and tapped so far: the visitor's words and ours */
   asks: string[] = [];
   busy = false;
-  /** It takes longer than usual */
+  /** The visitor has waited for a while */
   slow = false;
   /** The steps that are done, and the one that is not */
   done: string[] = [];
@@ -38,6 +39,8 @@ export class Session {
   shallow = false;
   /** What stands in the box, not sent yet */
   text = "";
+  /** The newest typed wish that says something by itself, for the search without the AI. "but older" is none. "": nothing was typed */
+  words = "";
   /** The page that draws this. Nobody, while the visitor is elsewhere */
   tell: () => void = () => {};
   readonly forgotten: number;
@@ -51,10 +54,11 @@ export class Session {
     this.forgotten = page.forgotten;
   }
 
-  get agreed(): boolean { return this.page.own?.mine.wishes === NOTICE; }
+  /** Whoever has only read the notice without the microphone reads the longer one, once that is on */
+  get agreed(): boolean { return this.page.own?.mine.wishes === (MIC_ON ? MIC_NOTICE : NOTICE); }
   /** The visitor has read the notice and says yes. Only now anything is loaded */
   agree(): void {
-    this.page.own?.set({ wishes: NOTICE });
+    this.page.own?.set({ wishes: MIC_ON ? MIC_NOTICE : NOTICE });
     this.prepare();
   }
   /** The songs' moods and meanings, and the word index */
@@ -74,6 +78,7 @@ export class Session {
     if (!wish || this.busy) return;
     this.text = "";
     const talk = this.steered();
+    if (!talk) this.words = wish;
     void this.run(wish, talk ? { wish, talk } : { wish });
   }
   choose(choice: Choice): void { this.go(choiceText(this.lib, choice), (talk) => ({ choice, talk })); }
@@ -101,6 +106,7 @@ export class Session {
     this.busy = false;
     this.clear();
     this.asks = [];
+    this.words = "";
     this.talk = this.last = null;
     this.tell();
   }

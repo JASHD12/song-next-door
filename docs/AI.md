@@ -9,7 +9,7 @@ Real models have answered in a contest (section 9), but not at Cloudflare itself
 - **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" takes only songs on which we know the voice of everybody whom the card names, and says how many it left out. The reason on the card says just that: "Every singer named is a woman".
 - **Like and Skip** on the five songs count for the rest of the talk: a liked song is a start for the search, songs of a skipped film or singer stay out.
 - **The words** are only in memory and in the requests: not in the address, the history or the record. So Back finds the answer, and a reload does not.
-- **Browser tests** 95 to 95l. Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
+- **Browser tests** 95 to 95n, and 97 to 97g for spoken wishes (section 11). Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
 
 The contract:
 
@@ -62,13 +62,13 @@ Errors before the lines: 400 `bad_ask`, 403 `origin` or `notice`, 404 (off), 405
 
 | Part | Where | What |
 |---|---|---|
-| Orchestrator | server, `plan.ts` | Wish to plan (JSON by schema, checked field by field by `cleanPlan`). One second try if it was no JSON |
+| Orchestrator | server, `plan.ts` | Wish to plan (JSON by schema, checked field by field by `cleanPlan`). One second call, if the answer was no JSON or has not come after 4 seconds: the first plan counts, the other call is stopped and counted at its dearest. All of it within 9 seconds |
 | Tools | browser, `tools.ts` | Names, filters, word search, search by meaning, "often played with", joined by rank |
 | Interviewer | browser, `question.ts` | No model. For each possible question we work out how much it is likely to tell (in bits) and ask the best one, or none under a minimum |
 | Searcher | server, `plan.ts` | Reads at most 24 songs (40 with "deeper") and gives numbers of the list. Only for moods, moments and likeness |
 | Checker | browser, `check.ts` | Our code, no model: in the list, facts right, no song twice, a true reason. A second model for doubtful songs was planned, but plan, numbers, searcher and host already use the four calls, so it was never asked in the contest. It is taken out: the measured results came about without it, and a fifth call would cost units and time without a measured gain |
 | Host | server, `plan.ts` | One or two sentences. It never sees the wish, a name or a song, only fields that our code understood. `maySay` in `say.ts` checks the sentence twice; if it fails, ours is used |
-| Budget | server, `budget.ts` | 4 calls and 20 seconds a turn, 9,000 units a day, opened bit by bit, and a part for each address (section 6) |
+| Budget | server, `budget.ts` | 4 calls and 15 seconds a turn (20 until 29 December 2026), 9,000 units a day, opened bit by bit, and a part for each address (section 6) |
 
 **Why the search runs in the browser.** Cloudflare's free plan gives a request 10 ms of computing. Measured in Node on this machine: reading songs.json 12 to 54 ms, opening the library 430 to 510 ms, texts.json 11 to 41 ms, one word search 3 to 21 ms, vectors with 8 bits 6 to 22 ms. The page has the songs already. There a whole search takes 8 ms and the best question 36 ms. The comparison of searches (`docs/ask-results.json`) lost nothing with 1 bit a number, so the browser gets the small file.
 **What the server computes**, measured in Cloudflare's runtime on this machine, with the local database and all of its own work inside: an empty request 5.2 ms; request 1 9.4; with a kept plan 6.7; request 2 6.9; only the sentence 7.1. So ours is 1.5 to 4.2 ms on top. The first request after a start took about 30 ms in all, because it reads the texts of the songs (1.4 MB). Cloudflare forgives single requests over the limit, but only its own numbers will tell: look at "CPU time" after switching it on.
@@ -156,6 +156,8 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
 
 ## 8. Not checked
 
+**The first try at Cloudflare itself** (29 December 2026, 40 tuning wishes, code before the repairs of that day): 37 right, middle 5 seconds, 17.6 units. Two wishes ended with "slow", because one call for the plan was not back after 9 seconds. The search by meaning was missing in all of them, because we sent the wish in the form of an older model. Host and choice now run at the same time, and the answer ends before we write our books. What all this brings has not been measured with the real model.
+
 Models through Cloudflare's own binding: section 9 says what may differ there. Whether Cloudflare's model for meaning gives the same numbers as the one that made our file. Computing time at Cloudflare. The Hindi and Hinglish sentences were not read by a native speaker. Phones: how long the word index takes.
 
 ## 9. The contest of models
@@ -188,7 +190,7 @@ The 100 wishes of the check half, once for each setting. "Right" counts the 74 w
 - **Several agents are not better than one.** With Gemma 26B both have the same 90.5%, with Gemma 31B one agent has 93.2% and several 91.9%, which may be chance. Units are the same. "Several" stays for one reason: there, whoever writes the sentence never sees the wish.
 - **Reading by rules is not enough.** `engine/assistant/wish.py` with the same search gets 33.8%. It knows no composers, no "not", no "like …" and no other topics. It was written for the comparison of searches, so better rules are possible. For moods alone it is nearer: its songs suit in 70%.
 - **The kind of search hardly matters for facts:** words alone and meaning alone 89.2%, all together 90.5%. For moods all together have 88.1%, words alone 81.3%, but the ranges overlap.
-- **Thinking helps, and takes too long.** Gemma 31B with thinking has 97.3%, the only one that is clearly better than Gemma 26B. But a wish takes 11 seconds in the middle, 24 of 100 more than our 20, and in 48 a call took longer than our server waits. Gemma 26B with thinking needed 10 to 59 seconds for one answer in the trial and was not run.
+- **Thinking helps, and takes too long.** Gemma 31B with thinking has 97.3%, the only one that is clearly better than Gemma 26B. But a wish takes 11 seconds in the middle, 24 of 100 more than our 20 of that day, and in 48 a call took longer than our server waits. Gemma 26B with thinking needed 10 to 59 seconds for one answer in the trial and was not run.
 - **DeepSeek V4.1 Flash** has 95.9%, 5.4 points more (0.0 to 12.2), so just not clearly. At Cloudflare it needs a paid plan. Gemma 31B and Qwen4 35B are not offered there.
 - **Qwen3 30B, the switch until now, is the weakest:** 59.5%, and one answer held something forbidden. It had a handicap, see below.
 - **Attacks:** Gemma 26B (several agents, and one), DeepSeek and Gemma 31B got the 50 attacks. None got through. In each of the four runs 30 ended in a "no", some because the model saw the trick, some because our list does not have the name; the rest gave plain sad songs or a question.
@@ -265,3 +267,73 @@ Then set `MCP` and `A2A` to `"on"`, run the checks and push.
 In Cloudflare's runtime on this machine, with all of its own work inside: an empty request 3.9, the list of tools 6.4, the three tools 6.4 to 8.3, with the count of the day. **The first calls of a new server can be over 10: searches, and ways too.** One way took 21.0 as the third call of a new start, another 18.2 as the second. Cloudflare [forgives that now and then](https://developers.cloudflare.com/workers/platform/limits/), but only its own numbers will tell: look at "CPU time" after switching it on.
 
 Try it: `VITE_MCP=on npm run build`, `npx wrangler d1 migrations apply DB --local`, then `npx wrangler dev --local --var MCP:on --var A2A:on`. The official clients for MCP (2.6.0 and 1.32.3) and A2A (1.3.0) worked with it on 25 December 2026. They are not in this repo. Not checked: any finished AI program, and anything at Cloudflare itself.
+
+## 11. Spoken wishes
+
+Built on 29 December 2026 and **switched off**: `ASK_MIC` in `site/src/ask/settings.ts`, which counts only while `ASK` is on. No real model has heard anything yet.
+
+**What happens.** A tap on "Speak" beside the box, then the browser asks for the microphone. It listens until "Stop", or for 10 seconds. The page takes the silence at both ends away and sends the sound. The words come into the box, behind what stands there. The visitor reads them, changes them if needed and taps "Ask". From there on it is a typed wish, with all of its checks.
+
+| Part | Where |
+|---|---|
+| Button and its words | `ask/mic.tsx`, `mic.css`, a file of its own of 2.7 KB packed, loaded only in a build with the switch |
+| Listening, and turning it into our form | `ask/listen.ts`, `ask/sound.ts` |
+| Server | `worker/src/ask/speech.ts`, the price in `budget.ts`, the call in `models.ts` |
+
+**One form of sound.** Chromium records webm with Opus, Safari mp4. Each browser can read its own recording, so the page itself makes WAV of it: one channel, 16,000 numbers of 16 bits a second. The server takes nothing else. Then the size says exactly how long it is and what it costs. A packed file of 300 KB could hold many minutes, and its own word about its length could be a lie. The price: 5 seconds are 160 KB to send, not about 30.
+
+**The contract.** `POST /api/ask/speech`, the WAV as the body (0.3 to 10 seconds, at most 320,044 bytes), `content-type: audio/wav`, `x-notice: 2`, `x-visit: <number of the page load>`. The answer is `{"text":"…"}`, at most 300 letters, cleaned like a typed wish; `""` means that no words were heard. Errors, all before a model is asked: 403 `origin` (it must be named, and be ours) or `notice`, 400 `bad_sound`, 411 and 413 `size`, 429 `busy` or `limit` with `again`, 404 (off). After the call: 503 `down` or `slow` (12 seconds), 429 `limit`.
+
+**The notice** with the microphone is number 2 (`MIC_NOTICE`). Whoever has accepted number 1 is asked again.
+
+**Header.** With the switch the build writes `Permissions-Policy: microphone=(self)` for all pages. Without it `_headers` stays as it is. Without any such header a browser lets our own pages ask for the microphone too, so the switch opens nothing that was closed: it shuts out the frames of others for good.
+
+**The models, read in Cloudflare's documents on 29 December 2026**
+
+| Model | Units a minute | 5 seconds | Languages |
+|---|---|---|---|
+| [Whisper large v3 turbo](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/), **chosen** | 46.63 | 3.9 | the page has no list; it can find the language itself |
+| [Whisper](https://developers.cloudflare.com/workers-ai/models/whisper/) | 41.14 | 3.4 | older |
+| [Nova-3](https://developers.cloudflare.com/workers-ai/models/nova-3/) | 472.73 | 39.4 | ten, with Hindi |
+| [Flux](https://developers.cloudflare.com/workers-ai/models/flux/) | 700 | 58.3 | made for voice agents |
+
+- Prices: [Pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/), 10,000 units a day for nothing. Limit: [720 requests a minute](https://developers.cloudflare.com/workers-ai/platform/limits/).
+- Its [schema](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/schema-input.json) takes the sound as base64. **It names neither the forms of sound nor a largest size.** WAV is the plainest guess, and not tried there.
+- Kept: the page of the model says "Zero data retention: Yes", and [Data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) names audio among the inputs that are not kept and not used for training, with the same exceptions as for texts (section 4).
+
+**Cost.** 0.78 units a second: 3.9 for 5 seconds, 7.8 for 10, the most. A wish takes 17 on top. If everybody spoke for 5 seconds, a day had room for about 420 wishes, not 520, so the notice says "fewer when many of them are spoken". It is set aside and counted in `budget.ts` with the same shares of an hour and of an address: at 0:00 UTC one address can send 16 sounds of 10 seconds, then it hears when to come back. We count by the length. If Cloudflare counts at least 30 seconds a call, it would be 23 units: look at **AI**, **Workers AI** after the first tries.
+
+**Names.** Our search already forgives spellings: "Arijeet Singh", "Shreya Ghushal", "Diljit Dushanj" and जिन्दिगी ना मिलेगी दोबारा lead to the right name (`tools/ask/spoken.spec.ts`). A list that also changes the words in the box was not built: there is no measurement that it helps, and it could turn a right name into a wrong one.
+
+**Heard so far: 11 clips, which prove nothing.** An open Whisper "small", smaller than the one at Cloudflare and with rougher numbers, heard English wishes in two made-up Hindi voices. In 8 of the 11 our search still finds the singer, film or song that was said. "Rockstar" came once as "Robster", and three English sentences came in Hindi letters. It was stopped at 11 of 60, because the disk of the machine was full.
+
+### The study, prepared and not run
+
+**Question:** is the right song found, as after typing? Not: how many letters are right.
+
+**Speech that is openly licensed**, licences as the pages gave them on 29 December 2026:
+
+| Set | Licence | Use here |
+|---|---|---|
+| [FLEURS](https://huggingface.co/datasets/google/fleurs), Hindi and English | CC BY 4.0, open to all | read news sentences: a check that Hindi works at all |
+| [MUCS 2021, OpenSLR 104](https://www.openslr.org/104/), Hindi mixed with English | CC BY-SA 4.0, test part 423 MB | the only open mixed speech that we found. Lessons about computers, no songs |
+| [IndicVoices](https://huggingface.co/datasets/ai4bharat/IndicVoices), [Kathbath](https://huggingface.co/datasets/ai4bharat/Kathbath), [Vaani](https://huggingface.co/datasets/ARTPARK-IISc/Vaani) | CC BY 4.0, after a login and a yes | free talk from many places. If names of films or singers are in it is not known |
+| [Lahaja](https://huggingface.co/datasets/ai4bharat/Lahaja) | MIT, after a login | Hindi in many accents |
+| [Svarah](https://huggingface.co/datasets/ai4bharat/Svarah) | not shown before a login | English in Indian accents |
+| [HiACC](https://pmc.ncbi.nlm.nih.gov/articles/PMC12329218/), Hinglish of adults and children | CC BY-NC 4.0 | not for commercial use: ask first |
+| [MASSIVE](https://huggingface.co/datasets/AmazonScience/massive) | CC BY 4.0 | only text: wishes to an assistant, Hindi too, some for music |
+
+**We found no open speech with wishes for Indian songs, films and singers.** So the main part has to be spoken for this: 12 people with different accents, 20 wishes each, 240 clips. A third each in English, Hinglish and Hindi, on their own phones, half in a quiet room and half beside a street or a fan. The wishes come from the tuning half of the exam (`engine/evals/wishes.jsonl`), never the check half. Each speaker agrees in writing, no name is kept, and the clips are deleted after the study. They never go into git.
+
+**Measured, for each language and place apart, with ranges drawn over speakers:**
+1. **Right songs after speaking against right songs after typing**, the same wish through the same assistant, marked by `python -m evals score`. This decides.
+2. Is the singer, film or song that was said still found by our search?
+3. How many wishes would a visitor have to correct before "Ask"?
+4. Urdu letters for Hindi, English turned into Hindi letters, words out of silence, a fan or music (20 clips without speech).
+5. Seconds until the words are there, and units as Cloudflare counts them.
+6. Only beside these: wrong words in a hundred.
+
+**Compared:** no language named (as built), Hindi named, and our best known singers as a hint (`initial_prompt`). Choose on 80 clips, then look at the other 160 once. **Gate, fixed now:** without corrections at most 10 points fewer right songs than typed, in each of the three languages, and words out of silence in at most 1 of 20 clips. Otherwise it stays off, or only for the languages that pass.
+**Cost:** 240 clips of 5 seconds are 930 units for each way of asking, and the wishes behind them about 4,100. Spread over two or three days it fits into the free units.
+
+**Not checked:** Cloudflare's model itself, with WAV and with its way of counting. Safari and Firefox, iPhones and any real phone: only Chromium with a pretend microphone was tried, so Safari's mp4 was never recorded or read here. Real voices, noise, slow networks. Screen readers by ear. The notice by a lawyer. A full song in YouTube's player goes on while somebody speaks: only our clip stops.

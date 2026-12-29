@@ -183,7 +183,7 @@ About 20 listeners rate five songs from us and five from their own app, without 
 ## 8. Not checked
 - The gains in section 2 were measured on shipped lists. The table at the top has the ones measured on listeners.
 - How much the languages that come from Apple would add. MusicBrainz and Wikidata together date 10,087 of the 12,000 best-known songs.
-- Whether Apple's lists by language answer calls from Cloudflare, and how steady small lists are.
+- How steady small lists are. (Apple's lists by language do not answer Cloudflare. The visitor's browser reads them: section 8.3 of `HANDOVER.md`.)
 - Whether Apple's ban on AI training covers its open lookup and chart lists. That needs a lawyer.
 - The costs for labels and visitors are estimates. No labelling model was tried.
 - Which languages people miss most. The numbers come from an industry report, not from our visitors.

@@ -15,6 +15,10 @@ export const midnight = (now: number): number => (Math.floor(now / DAY) + 1) * D
 export const AN_HOUR = MOST_UNITS / 24;
 /** What one address may use in an hour, about 7 wishes. While much is left over it is a quarter of that instead: many phones in India share an address */
 export const A_THIRD = AN_HOUR / 3;
+/** Units for a minute of speech: @cf/openai/whisper-large-v3-turbo, read on 29 December 2026 at developers.cloudflare.com/workers-ai/platform/pricing */
+const SPEECH_MINUTE = 46.63;
+/** A spoken wish of 5 seconds: 3.9 units, of 10 seconds, the most that we take: 7.8. It is paid from the same shares of an hour and an address as wishes */
+export const speechCost = (seconds: number): number => seconds / 60 * SPEECH_MINUTE;
 const HOUR = DAY / 24;
 const RUNS = 30_000; // ms. Longer than any answer takes (MOST_MS), so what is still set aside after that belongs to a server that died
 
@@ -127,13 +131,13 @@ export class Turn {
 
   /**
    * One call of a model, with a time limit of its own. dearest: what counts if it does not come back, because then nobody tells us the cost.
-   * It ends in time also if the model does not listen to the signal.
+   * It ends in time also if the model does not listen to the signal. drop: another call was faster. That counts like a call that did not come back.
    */
-  async call<T>(most: number, dearest: number, run: (signal: AbortSignal) => Promise<{ value: T; units: number }>): Promise<T> {
+  async call<T>(most: number, dearest: number, run: (signal: AbortSignal) => Promise<{ value: T; units: number }>, drop?: AbortSignal): Promise<T> {
     const ms = Math.min(most, MOST_MS - this.before.ms - this.took());
     if (this.left() <= 0 || ms < 200 || this.gone.aborted) throw new Failed("slow");
     this.calls++;
-    const signal = AbortSignal.any([this.gone, AbortSignal.timeout(ms)]);
+    const signal = AbortSignal.any([this.gone, AbortSignal.timeout(ms), ...(drop ? [drop] : [])]);
     try {
       const { value, units } = await Promise.race([run(signal), new Promise<never>((_, no) => signal.addEventListener("abort", () => no(new Failed("slow")), { once: true }))]);
       this.units += units;

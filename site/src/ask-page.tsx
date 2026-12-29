@@ -3,11 +3,11 @@
 import "./ask.css";
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useReducer, useState } from "preact/hooks";
-import { myPage } from "./address.ts";
+import { LONGEST, myPage } from "./address.ts";
 import { langOf, SongArt } from "./art.tsx";
 import type { About } from "./ask/graph-file.ts";
-import { ASK_MODEL, ASK_SEARCH, MODEL_NAMES, WISHES_A_DAY } from "./ask/settings.ts";
-import { MOST_WISH } from "./ask/shapes.ts";
+import { ASK_MODEL, ASK_SEARCH, MODEL_NAMES, SPEECH_NAME, WISHES_A_DAY } from "./ask/settings.ts";
+import { MOST_MS, MOST_WISH } from "./ask/shapes.ts";
 import { aboutSongs, sourceOf } from "./ask/source.ts";
 import { mayAsk, Session } from "./ask/session.ts";
 import { choiceText, sorryText } from "./ask/tell.ts";
@@ -18,6 +18,7 @@ import type { Library } from "./library.ts";
 import type { Page, Shown } from "./page.ts";
 import { Head } from "./pieces.tsx";
 import { usePlace } from "./place.ts";
+import { MIC_ON } from "./settings.ts";
 import { SongLine } from "./song.tsx";
 import { useStay } from "./stay.ts";
 
@@ -74,7 +75,7 @@ export function Ask({ page, lib }: { page: Page; lib: Library }) {
         : (
           <>
             {s.asks.length > 0 && <Answer page={page} lib={lib} s={s} then={then} />}
-            <Box s={s} then={then} draw={() => draw(undefined)} />
+            <Box s={s} then={then} draw={() => draw(undefined)} quiet={() => page.player?.stop()} />
           </>
         )}
     </section>
@@ -88,10 +89,11 @@ const Notice = ({ page, yes }: { page: Page; yes: () => void }) => (
     <p><b>You talk to an AI here, not to a person.</b></p>
     <ul>
       <li>What you type goes to our server, and from there to an AI model at Cloudflare: {MODEL_NAMES[ASK_MODEL]}.</li>
+      {MIC_ON && <li>You can also speak. After a tap on “Speak” the microphone listens for 10 seconds at most. The sound goes to our server, and from there to a second AI model at Cloudflare, {SPEECH_NAME}, which turns it into words. We do not store the sound. You see the words before you ask.</li>}
       <li>We do not store your words. For two weeks at most, backups included, we keep what the AI understood, locked so that only the same words open it.</li>
-      <li>Please write nothing private.</li>
+      <li>Please write {MIC_ON && "and say "}nothing private.</li>
       <li>The AI can be wrong. Songs and reasons come from our own list.</li>
-      <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together, spread over the day. If there is none left, we say when to come back.</li>
+      <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together, spread over the day{MIC_ON && ", and fewer when many of them are spoken"}. If there is none left, we say when to come back.</li>
     </ul>
     <p>Nothing is sent before you say yes. More about it: <a href={placed("/privacy")} target="_blank">Privacy</a></p>
     <div class="steps">
@@ -101,10 +103,19 @@ const Notice = ({ page, yes }: { page: Page; yes: () => void }) => (
   </div>
 );
 
+/** Opens the search. words: what the visitor wrote for the AI stands there already, so nobody types it twice */
+function searchFor(words: string): void {
+  const q = document.getElementById("q") as HTMLInputElement | null;
+  if (!q) return;
+  q.focus();
+  if (!words) return;
+  q.value = words.slice(0, LONGEST);
+  q.dispatchEvent(new Event("input", { bubbles: true }));
+}
 /** The ways that need no AI */
-const Ways = ({ page }: { page: Page }) => (
+const Ways = ({ page, words = "" }: { page: Page; words?: string }) => (
   <>
-    <button type="button" class="button" onClick={() => document.getElementById("q")?.focus()}>Search by name</button>
+    <button type="button" class="button" onClick={() => searchFor(words)}>Search by name</button>
     <a class="button" {...page.link(myPage("finder"))}>Song finder</a>
   </>
 );
@@ -127,7 +138,7 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
       {s.busy && (
         <div class="steps">
           <button type="button" class="button" onClick={then(() => s.stop())}>Stop</button>
-          <p class="quiet" role="status">{s.slow ? "This takes longer than usual. You can wait, or stop and use the search." : ""}</p>
+          <p class="quiet" role="status">{s.slow ? `The AI gets ${MOST_MS / 1000} seconds at most. You can wait, or stop and use the search.` : ""}</p>
         </div>
       )}
       {songs && (
@@ -141,7 +152,8 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
         <Sorry says={sorry.text || sorryText(sorry.why, sorry.again)}>
           {sorry.why === "refused" ? <button type="button" class="button strong" onClick={() => location.reload()}>Load the page again</button>
             : /^(busy|down|slow|offline|files|stopped)$/.test(sorry.why) && <button type="button" class="button strong" onClick={then(() => s.again())}>Try again</button>}
-          <Ways page={page} />
+          {/* The AI has read these four and found nothing: there the search would not either */}
+          <Ways page={page} words={/^(other|missing|unknown|none)$/.test(sorry.why) ? "" : s.words} />
         </Sorry>
       )}
       {!s.busy && songs && (
@@ -196,7 +208,14 @@ function SourceLink({ source, number, of, otherwise }: { source: string; number:
   return at ? <a href={at.address} target="_blank" rel="noopener noreferrer" aria-label={`${at.name} about ${of} (opens in a new tab)`}>{at.name}</a> : <span class="quiet">({otherwise})</span>;
 }
 
-function Box({ s, then, draw }: { s: Session; then: Then; draw: () => void }) {
+/** A file of its own, so that a build without it has nothing of it. It is asked for at once: a button that comes late moves what a finger aims at */
+const coming = MIC_ON ? import("./ask/mic.tsx").catch(() => null) : null;
+function Speak(all: { quiet: () => void; put: (words: string) => void }) {
+  const [file, have] = useState<typeof import("./ask/mic.tsx") | null>(null);
+  useEffect(() => { void coming?.then(have); }, []);
+  return file && <file.Mic {...all} />;
+}
+function Box({ s, then, draw, quiet }: { s: Session; then: Then; draw: () => void; quiet: () => void }) {
   const on = s.asks.length > 0;
   const send = () => { if (s.text.trim()) then(() => s.wish(s.text))(); else document.getElementById("wish")?.focus(); };
   if (s.busy) return null;
@@ -207,6 +226,7 @@ function Box({ s, then, draw }: { s: Session; then: Then; draw: () => void }) {
       <textarea id="wish" rows={2} maxLength={MOST_WISH} enterkeyhint="send" aria-describedby="wish-hint" value={s.text} onInput={(e) => { s.text = e.currentTarget.value; }}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } }} />
       <button type="submit" class="button strong">Ask</button>
+      {MIC_ON && <Speak quiet={quiet} put={(words) => { s.text = Array.from(`${s.text.trim()} ${words}`.trim()).slice(0, MOST_WISH).join(""); draw(); }} />}
       {on ? <button type="button" class="button" onClick={() => { s.afresh(); document.getElementById("wish")?.focus(); }}>Start again</button> : (
         <>
           <button type="button" class="button" onClick={then(() => s.help())}>Ask me questions</button>

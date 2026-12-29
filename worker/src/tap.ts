@@ -4,7 +4,8 @@ import type { Env } from "./env.ts";
 import { empty, json } from "./reply.ts";
 
 const MOST_BYTES = 1024;
-const SID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+/** The number of a page load */
+export const SID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 /** An Apple song number */
 export const isSong = (x: unknown): x is number => isWhole(x, 999_999_999_999);

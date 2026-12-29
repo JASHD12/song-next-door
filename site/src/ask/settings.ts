@@ -11,6 +11,10 @@ export const ASK_MODEL: string = "gemma";
 export const ASK_SEARCH: string = "words,meaning,played,graph";
 /** "on": the model may also fill in steps for the music graph, for wishes that the form cannot hold. That is another prompt than the one that was measured, and no real model has been asked with it. So "off" */
 export const ASK_STEPS: string = "off";
+/** "on" or "off": a wish may also be spoken (ask/mic.tsx, worker/src/ask/speech.ts). Counts only while ASK is on. Off: no button, no header, and the server does not know the address */
+export const ASK_MIC: string = "off";
+/** The model that turns speech into words, as people read it: the notice and Privacy */
+export const SPEECH_NAME = "Whisper large v3 turbo";
 /** What people read about the model: the notice on the page, and Privacy */
 export const MODEL_NAMES: Record<string, string> = { qwen: "Qwen3 30B", gemma: "Gemma 4 26B", gptoss: "GPT-OSS 20B", glm: "GLM 4.7 Flash" };
 /** So many wishes a day the page speaks of, for all visitors together. Not more than the contest measured: a test compares it with docs/ask-contest.json */

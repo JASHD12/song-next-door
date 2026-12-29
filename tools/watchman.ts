@@ -118,7 +118,7 @@ function oldCharts({ charts, since }: Status, now: number): Fault[] {
   const all = Object.keys(charts).length;
   const lines = old.slice(0, MANY_CHARTS).map(([name, chart]) => `\`${name}\` ${chart?.good ? `is ${ago(chart.good, now)} old` : "never came"}: ${why(chart?.error ?? "")}`);
   if (old.length > lines.length) lines.push(`and ${old.length - lines.length} more`);
-  return [{ rule: "charts", text: `${old.length} of ${all} charts of Apple are older than 26 hours (\`top\` is the Top 100). ${lines.join("; ")}. The site works without them. If Apple refuses, do not look for a way around it.` }];
+  return [{ rule: "charts", text: `${all === 1 ? "Apple's Top 100 is older than 26 hours" : `${old.length} of ${all} charts of Apple are older than 26 hours (\`top\` is the Top 100)`}. ${lines.join("; ")}. The site works without them. If Apple refuses, do not look for a way around it.` }];
 }
 
 /** Every rule that is broken, the worst first. */

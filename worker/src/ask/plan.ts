@@ -1,20 +1,25 @@
 // The agents. `understand` is the orchestrator's half: from a wish to a plan. `choose` holds searcher and host. What they say is checked by code: site/src/ask/check.ts and say.ts.
 // The interviewer needs no model and runs in the browser: site/src/ask/question.ts. So does the search itself: site/src/ask/tools.ts.
-import { type ChooseCall, cleanPlan, FIVE, type Line, type PlanCall } from "../../../site/src/ask/shapes.ts";
+import { type ChooseCall, cleanPlan, FIVE, type Line, type Plan, type PlanCall } from "../../../site/src/ask/shapes.ts";
 import { maySay } from "../../../site/src/ask/say.ts";
 import type { Turn } from "./budget.ts";
 import type { Understood } from "./kept.ts";
-import { complete, dearest, embed, embedPrice, type Failed, type Question } from "./models.ts";
+import { complete, dearest, embed, embedPrice, type Failed, failure, type Question } from "./models.ts";
 import { choosing, hosting, planning, stepsOf } from "./prompts.ts";
 import { MEANING, type Texts } from "./packed.ts";
 
 export interface Setup { ai: Ai; model: string; /** one agent instead of several */ alone: boolean; meaning: boolean; /** steps for the music graph too: another prompt than the measured one */ graph: boolean }
 type Tell = (line: Line) => void;
 
-// Milliseconds for each call. Together with the search in the browser they stay inside the 20 seconds of a turn
+// Milliseconds for each agent, for the plan with its second try. MOST_MS in shapes.ts ends the whole turn, whatever is left of these
 export const TIMES = { plan: 9000, embed: 4000, choose: 8000, host: 4000 };
+/**
+ * No plan after so long: the same question goes out a second time. Most plans come in 2 seconds, but a few calls just hang: in the first try at Cloudflare
+ * 4 of 40 took longer than this, and two of those were not back after 9 seconds. In the contest 5 of 340 did, and the same two wishes took 1.3 to 2.5 seconds
+ */
+export const AGAIN = 4000;
 
-const ask = (s: Setup, turn: Turn, q: Question, most: number): Promise<unknown> => turn.call(most, dearest(s.model, q), (signal) => complete(s.ai, s.model, q, signal));
+const ask = (s: Setup, turn: Turn, q: Question, most: number, drop?: AbortSignal): Promise<unknown> => turn.call(most, dearest(s.model, q), (signal) => complete(s.ai, s.model, q, signal), drop);
 
 /** The most that each request can cost, for the day's account */
 export function planCost(s: Setup, c: Pick<PlanCall, "wish" | "before">): number {
@@ -25,15 +30,33 @@ export function chooseCost(s: Setup, c: ChooseCall, texts: Texts): number {
   return (c.pick ? dearest(s.model, choosing(c.wish, c.plan, list, s.alone, c.deep)) : 0) + dearest(s.model, hosting(c.plan, c.songs.length));
 }
 
-/** Two calls at once: the plan, and the wish as numbers. One more if the answer was no plan. Without numbers the search goes on without them */
+/** The plan, with a second call if the first one brings no plan or takes long. Never a third: `planCost` sets aside two. null: no answer was a plan */
+async function readWish(s: Setup, turn: Turn, q: Question): Promise<Plan | null> {
+  const enough = new AbortController();
+  const once = async () => { const said = await ask(s, turn, q, TIMES.plan - turn.took(), enough.signal); return cleanPlan(s.graph ? stepsOf(said) : said); };
+  const first = once(), late = AbortSignal.timeout(AGAIN);
+  const early = await Promise.race([first, new Promise<"late">((done) => { late.addEventListener("abort", () => done("late"), { once: true }); })]);
+  if (early !== "late") return early ?? once();
+  const both = [first, once()].map((p) => p.then((plan) => plan ?? Promise.reject(new Error("no plan"))));
+  try {
+    return await Promise.any(both);
+  } catch (error) {
+    const all = (error as AggregateError).errors.map(failure);
+    throw all.find(({ why }) => why === "limit") ?? all[0];
+  } finally {
+    // The slower one is stopped, and has been counted before anybody adds up
+    enough.abort();
+    await Promise.allSettled(both);
+  }
+}
+
+/** Two calls at once: the plan, and the wish as numbers. Without numbers the search goes on without them, and only the log knows */
 export async function understand(s: Setup, turn: Turn, c: PlanCall, tell: Tell): Promise<Pick<Understood, "plan" | "vector">> {
   tell({ is: "working", at: "plan" });
   const numbers = s.meaning
-    ? turn.call(TIMES.embed, embedPrice(c.wish), async (signal) => ({ value: await embed(s.ai, c.wish, signal), units: embedPrice(c.wish) })).catch(() => "")
+    ? turn.call(TIMES.embed, embedPrice(c.wish), async (signal) => ({ value: await embed(s.ai, c.wish, signal), units: embedPrice(c.wish) })).catch((error) => { console.error("ask: meaning:", failure(error).why); return ""; })
     : Promise.resolve("");
-  const q = planning(c.wish, c.before, s.graph);
-  const once = async () => { const said = await ask(s, turn, q, TIMES.plan); return cleanPlan(s.graph ? stepsOf(said) : said); };
-  const plan = (await once()) ?? (await once());
+  const plan = await readWish(s, turn, planning(c.wish, c.before, s.graph));
   if (!plan) throw new Error("no plan");
   if (!s.graph) plan.steps = [];
   delete plan.voice; // the form has no such field: the page reads it by a rule of its own
@@ -53,25 +76,27 @@ const field = (x: unknown, name: string): unknown => (typeof x === "object" && x
 /** Never fails because of a model: without one the order of our own search stays, and the page writes the sentence. Gives what went wrong, for the counts */
 export async function choose(s: Setup, turn: Turn, c: ChooseCall, texts: Texts, tell: Tell): Promise<Failed | null> {
   let trouble: Failed | null = null, say: unknown = "";
-  const attempt = async (at: "choose" | "host", q: Question, most: number): Promise<unknown> => {
-    if (turn.left() <= 0 || trouble?.why === "limit") return null;
-    tell({ is: "working", at });
-    try {
-      return await ask(s, turn, q, most);
-    } catch (error) {
-      trouble = error as Failed;
-      return null;
-    }
-  };
+  /** null: no call is left for it */
+  const attempt = (q: Question, most: number): Promise<unknown> | null => (turn.left() <= 0 ? null : ask(s, turn, q, most).catch((error: Failed) => {
+    if (trouble?.why !== "limit") trouble = error;
+    return null;
+  }));
+  // Both at the same time, because the sentence does not need to know which songs were chosen. The choice comes first: it gets the last call that is left
+  const choice = c.pick ? attempt(choosing(c.wish, c.plan, numbered(c.songs, texts), s.alone, c.deep), TIMES.choose) : null;
+  const sentence = !s.alone || !c.pick ? attempt(hosting(c.plan, c.songs.length), TIMES.host) : null;
   let order = c.songs;
   if (c.pick) {
-    const list = numbered(c.songs, texts), said = await attempt("choose", choosing(c.wish, c.plan, list, s.alone, c.deep), TIMES.choose);
+    if (choice) tell({ is: "working", at: "choose" });
+    const said = await choice;
     const chosen = rowsOf(field(said, "songs"), c.songs);
     if (s.alone) say = field(said, "say");
     if (chosen.length) order = chosen;
     tell({ is: "order", songs: order, own: !chosen.length });
   }
-  if (!s.alone || !c.pick) say = field(await attempt("host", hosting(c.plan, c.songs.length), TIMES.host), "say");
+  if (sentence) {
+    tell({ is: "working", at: "host" });
+    say = field(await sentence, "say");
+  }
   // The page checks it once more, with the titles. Here it is stopped before it leaves the house
   tell({ is: "say", text: typeof say === "string" && maySay(say.trim(), c.plan.speech, c.wish, [], [c.plan.from, c.plan.to, FIVE]) ? say.trim() : "" });
   return trouble;

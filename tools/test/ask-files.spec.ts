@@ -8,7 +8,7 @@ import { expect, it } from "vitest";
 import { ABOUT_FILES } from "../../site/src/ask/source.ts";
 import { ASK } from "../../site/src/ask/settings.ts";
 import { MEANING, Texts } from "../../worker/src/ask/packed.ts";
-import { askFiles, putAskFiles } from "../ask-files.ts";
+import { askFiles, openMic, putAskFiles } from "../ask-files.ts";
 
 const root = path.join(import.meta.dirname, "../.."), json = (file: string) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
 const { version } = json("site/public/data/version.json") as { version: string }, from = path.join(root, "ask", version);
@@ -59,4 +59,12 @@ it("the lines that the owner pastes make the same tables as the migration", () =
     return ["ask_days", "ask_keys", "ask_plans"].map((name) => db.prepare(`PRAGMA table_info(${name})`).all().concat(db.prepare(`PRAGMA index_list(${name})`).all()));
   };
   expect(made(pasted)).toEqual(made(read("worker/migrations/0005_ask.sql")));
+});
+
+it("the header for the microphone comes only with its switch, for our own pages alone, and changes nothing else", () => {
+  const headers = readFileSync(path.join(root, "site/public/_headers"), "utf8");
+  expect(headers).not.toMatch(/microphone|Permissions-Policy/i);
+  expect(openMic(headers).split("\n").filter((l) => !headers.split("\n").includes(l))).toEqual(["  Permissions-Policy: microphone=(self)"]);
+  expect(openMic(headers).startsWith("/*\n  Permissions-Policy: microphone=(self)\n  X-Content-Type-Options")).toBe(true);
+  expect(() => openMic("/data/*\n")).toThrow();
 });

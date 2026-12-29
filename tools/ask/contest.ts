@@ -68,10 +68,10 @@ export interface Router extends Ai { used: Used[]; missing: Asking[] }
 export function router(variant: string, answers: ReadonlyMap<string, Answer>, vectors: ReadonlyMap<string, string>, plan?: object): Router {
   const used: Used[] = [], missing: Asking[] = [], times = new Map<string, number>();
   const run = async (_: string, input: Record<string, unknown>) => {
-    if ("text" in input) {
-      const text = String((input["text"] as string[])[0]).slice(MEANING.before.length), vector = vectors.get(hash(text));
+    if ("input" in input) {
+      const text = String((input["input"] as string[])[0]).slice(MEANING.before.length), vector = vectors.get(hash(text));
       if (vector === undefined) throw new Error("this wish has no numbers yet: --texts, then python -m evals.contest vectors");
-      return { data: [[...Buffer.from(vector, "base64")].map((b) => (b > 127 ? b - 256 : b))] };
+      return { data: [{ embedding: [...Buffer.from(vector, "base64")].map((b) => (b > 127 ? b - 256 : b)) }] };
     }
     const asked = structuredClone(input) as Input, format = asked.response_format;
     if (format) format.json_schema = { name: "answer", strict: true, ...format.json_schema }; // the router wants a name, Cloudflare's oldest model none

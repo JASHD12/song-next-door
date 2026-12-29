@@ -11,6 +11,7 @@ const GOOD = {
 
 describe("only Apple's own addresses are used", () => {
   it("a good answer", () => expect(readTrack(GOOD)).toEqual({ link: GOOD.trackViewUrl, cover: GOOD.artworkUrl100, clip: GOOD.previewUrl }));
+  it("says which songs Apple calls explicit: the chart of a language does not", () => expect([readTrack({ ...GOOD, trackExplicitness: "explicit" })?.explicit, readTrack({ ...GOOD, trackExplicitness: "notExplicit" })?.explicit]).toEqual([true, undefined]));
   it("the badge may also lead to itunes.apple.com", () => expect(readTrack({ ...GOOD, trackViewUrl: "https://itunes.apple.com/in/7" })?.link).toBe("https://itunes.apple.com/in/7"));
   it("without a good link for the badge there is no cover and no clip either", () => {
     for (const trackViewUrl of [undefined, 5, "", "nonsense", "http://music.apple.com/7", "https://music.apple.com.evil.test/7", "https://evil.test/music.apple.com", "https://music.apple.com@evil.test/", "https://www.apple.com/7", "javascript:alert(1)"]) {
@@ -120,6 +121,84 @@ describe("calls to Apple", () => {
       expect(apple.track(1)).toBeDefined();
     });
   }
+  // A song of the chart of a language, with the fields of a real answer (29 December 2026)
+  const entry = (id: number, more: object = {}) => ({
+    "im:name": { label: `Song ${id}` }, "im:artist": { label: "A & B" }, "im:collection": { "im:name": { label: "Film (Original Motion Picture Soundtrack)" } },
+    id: { label: "x", attributes: { "im:id": String(id) } }, category: { attributes: { term: "Kannada", label: "Kannada" } }, "im:releaseDate": { label: "2009-12-14T04:00:00-07:00" }, ...more,
+  });
+  const read = (id: number) => ({ id, title: `Song ${id}`, credit: "A & B", album: "Film (Original Motion Picture Soundtrack)", year: 2009, genre: "Kannada", explicit: false });
+  const feed = (list: unknown) => () => Promise.resolve(Response.json({ feed: { entry: list } }));
+
+  it("the chart of a language comes with one call, in the form of GET /api/new, and nothing goes into the browser's cache", async () => {
+    ask.mockImplementation(feed([entry(1), entry(2, { "im:collection": undefined, "im:releaseDate": { label: "soon" }, category: null })]));
+    expect(await apple.chart(100036)).toEqual([read(1), { ...read(2), album: "", year: 0, genre: "" }]);
+    expect(ask.mock.calls).toEqual([["https://itunes.apple.com/in/rss/topsongs/limit=60/genre=100036/json", { cache: "no-store" }]]);
+  });
+
+  it("only usable songs of a chart get in, each text cut at 300 letters", async () => {
+    const wrong = [null, 5, "x", {}, entry(0), entry(-1), entry(1.5), entry(3, { "im:name": { label: " " } }), entry(4, { "im:artist": { label: ["a"] } }), entry(5, { id: { attributes: { "im:id": "x" } } })];
+    ask.mockImplementation(feed([...wrong, entry(6, { "im:name": { label: "a".repeat(1000) } }), ...Array.from({ length: 80 }, (_, i) => entry(100 + i))]));
+    const songs = (await apple.chart(1263))!;
+    expect([songs.length, songs[0]!.id, songs[0]!.title.length]).toEqual([60, 6, 300]);
+  });
+
+  for (const [what, fail] of [
+    ["no connection", () => Promise.reject(new TypeError("no connection"))], ["a 403", () => Promise.resolve(new Response("", { status: 403 }))], ["no JSON", () => Promise.resolve(new Response("<html>"))],
+    ["another form", () => Promise.resolve(Response.json(null))], ["an empty chart", feed([])], ["a chart without songs", feed(undefined)], ["one entry only, which is no list then", feed(entry(1))],
+  ] as const) {
+    it(`a chart that does not come (${what}): no chart is asked for in the next five minutes, and the covers come as ever`, async () => {
+      ask.mockImplementationOnce(fail);
+      expect(await apple.chart(1263)).toBeNull();
+      expect(await apple.chart(1264)).toBeNull();
+      await pass(299_000);
+      expect(await apple.chart(1264)).toBeNull();
+      expect(ask).toHaveBeenCalledTimes(1);
+      apple.want([1, 2]);
+      await pass(2000);
+      expect(apple.track(1)).toBeDefined();
+      ask.mockImplementation(feed([entry(1)]));
+      expect(await apple.chart(1264)).toEqual([read(1)]);
+    });
+  }
+
+  it("charts take nothing from the 15 calls for covers: three in any minute beside them, and none for a minute after Apple refused covers", async () => {
+    const all = (address: string) => (address.includes("/rss/") ? feed([entry(1)])() : answer(address));
+    ask.mockImplementation(all);
+    expect((await Promise.all([1, 2, 3, 4].map((genre) => apple.chart(genre)))).map(Boolean)).toEqual([true, true, true, false]);
+    for (let n = 0; n < 20; n++) apple.want(set(n));
+    expect(ask).toHaveBeenCalledTimes(18);
+    await pass(61_000);
+    expect(await apple.chart(4)).not.toBeNull();
+    ask.mockImplementationOnce(() => Promise.resolve(new Response("", { status: 403 })));
+    await pass(60_000);
+    apple.want([701]);
+    await pass(0);
+    expect(await apple.chart(5)).toBeNull();
+    await pass(61_000);
+    expect(await apple.chart(5)).not.toBeNull();
+  });
+
+  it("one song by its number, for a link: with its cover, so that nobody asks for it again", async () => {
+    ask.mockImplementation(() => Promise.resolve(Response.json({ results: [{ ...GOOD, kind: "song", trackName: "Left", artistName: "A", collectionName: "Film", releaseDate: "2026-01-02T12:00:00Z", primaryGenreName: "Kannada", trackExplicitness: "explicit" }] })));
+    expect(await apple.song(7)).toEqual({ id: 7, title: "Left", credit: "A", album: "Film", year: 2026, genre: "Kannada", explicit: true });
+    expect(apple.track(7)).toMatchObject({ link: GOOD.trackViewUrl, explicit: true });
+    apple.want([7]);
+    expect(asked()).toEqual(["7"]);
+  });
+
+  it("a number that is no song, or a call that fails, gives none; and it counts among the 15", async () => {
+    ask.mockImplementationOnce(() => Promise.resolve(Response.json({ results: [{ ...GOOD, kind: "music-video", trackName: "x", artistName: "y" }] })));
+    expect(await apple.song(7)).toBeNull();
+    for (let n = 0; n < 14; n++) apple.want(set(n));
+    expect(await apple.song(8)).toBeNull();
+    expect(ask).toHaveBeenCalledTimes(15);
+    await pass(61_000);
+    ask.mockImplementationOnce(() => Promise.reject(new TypeError("no connection")));
+    expect(await apple.song(9)).toBeNull();
+    expect(await apple.song(9)).toBeNull();
+    expect(ask).toHaveBeenCalledTimes(16);
+  });
+
   it("never names a song that has a number of our own: Apple does not have it", async () => {
     apple.want([900_001, 5, 999_999]);
     await vi.advanceTimersByTimeAsync(0);

@@ -4,10 +4,12 @@ import { fold } from "../fold.ts";
 
 /** The number of the notice that the visitor accepted before the first question. New words in the notice: a new number. Our server refuses other ones. */
 export const NOTICE = 1;
+/** The notice with the part about the microphone, where that is on. It holds all of the other one too, so a typed wish may come with either yes */
+export const MIC_NOTICE = 2;
 export const MOST_WISH = 300; // letters of a wish
 export const MOST_SONGS = 40; // songs that the server hands to a model
 export const MOST_CALLS = 4; // calls of models for one turn, both requests together
-export const MOST_MS = 20_000; // time for one turn, both requests together
+export const MOST_MS = 15_000; // time for one turn, both requests together: nobody waits longer than this
 export const FIVE = 5;
 
 /** The moods that passed their test: ask/<version>/moods.json. A test compares them. */

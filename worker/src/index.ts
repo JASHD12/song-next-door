@@ -1,4 +1,5 @@
 import { answerWish, askIsOn, mayAsk } from "./ask/index.ts";
+import { answerSpeech, micIsOn } from "./ask/speech.ts";
 import { hourly, JOBS, languageSongs, newSongs } from "./chart.ts";
 import type { Env } from "./env.ts";
 import { saveEvent } from "./event.ts";
@@ -24,10 +25,10 @@ export default {
     if (pathname === "/api/wrong") return request.method === "POST" ? saveWrong(request, env) : wrongMethod("POST");
     // Switched off, it is an unknown address like any other
     if (pathname === "/api/ask" && askIsOn(env)) return request.method === "POST" ? answerWish(request, env, ctx) : request.method === "GET" ? mayAsk(env) : wrongMethod("GET, POST");
+    if (pathname === "/api/ask/speech" && micIsOn(env)) return request.method === "POST" ? answerSpeech(request, env, ctx) : wrongMethod("POST");
     if (pathname === "/api/new") {
       if (request.method !== "GET") return wrongMethod("GET");
-      const chart = searchParams.get("chart");
-      return chart === null ? newSongs(env) : languageSongs(env, chart, Number(searchParams.get("song")));
+      return searchParams.has("chart") ? languageSongs() : newSongs(env);
     }
     if (pathname === "/api/status") return request.method === "GET" ? status(env, JOBS) : wrongMethod("GET");
     if (pathname === "/api/health") {
