@@ -75,12 +75,12 @@ export const wallOf = (theme: Theme, n: number) => fade(theme.wall(n), theme.dee
 export const headOf = (theme: Theme, n: number) => fade(theme.wall(n), theme.page, "180deg");
 
 /**
- * The sky over Home and Welcome. The light comes from the upper right corner, not from above it: Android does not take a place outside of the
- * picture. At 75% of the 130% it is the page, so it ends before the picture does. React Native counts "transparent" as black, so it fades into the page itself
+ * The sky over Home and Welcome. The light comes from the upper right, and it is the page before the picture ends. Not a radial gradient: with its
+ * middle on the upper edge, the emulator of Android 16 ended at every start. React Native counts "transparent" as black, so it fades into the page itself
  */
 export const skyOf = ({ dark, page }: Theme) => ({
   backgroundColor: page,
-  backgroundImage: `radial-gradient(120% 130% at 85% 0%, ${dark ? "#4a2f86 0%, #2b1d5c 38%" : "#ffd98a 0%, #ffe9c6 40%"}, ${page} 75%)`,
+  backgroundImage: `linear-gradient(190deg, ${dark ? "#4a2f86 0%, #2b1d5c 35%" : "#ffd98a 0%, #ffe9c6 35%"}, ${page} 70%)`,
 }) as const;
 /** The app speaks: the second sentence of its line, on the sky */
 export const voiceOf = ({ dark, yellow }: Theme): string => (dark ? yellow : "#a3246b");

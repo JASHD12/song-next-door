@@ -47,13 +47,17 @@ describe.each<[string, Theme, string, string]>([["by day", LIGHT, ".light", ".li
   });
 });
 
-it("the sky over Home: its light stands where a phone can draw it, and it has become the page before it ends", () => {
+it("the sky over Home: a plain fade, which has become the page before it ends, on a phone and on a tablet", () => {
+  const HEIGHT = 420; // as in home.tsx and welcome.tsx
   for (const theme of [LIGHT, DARK]) {
     const { backgroundImage } = skyOf(theme);
-    expect(backgroundImage).not.toMatch(/-\d/); // Android takes a place outside of the picture for the middle
-    const [, high, top, end] = /^radial-gradient\(\d+% (\d+)% at \d+% (\d+)%, .*, #\w+ (\d+)%\)$/.exec(backgroundImage) ?? [];
+    const [, way, end] = /^linear-gradient\((\d+)deg, .* (\d+)%\)$/.exec(backgroundImage) ?? [];
     expect(backgroundImage).toContain(`${theme.page} ${end}%)`);
-    expect(Number(top) + Number(high) * Number(end) / 100).toBeLessThanOrEqual(100);
+    const turn = (Number(way) * Math.PI) / 180;
+    for (const width of [320, 412, 800, 1000]) {
+      const [across, down] = [Math.abs(width * Math.sin(turn)), Math.abs(HEIGHT * Math.cos(turn))];
+      expect(Number(end) / 100).toBeLessThanOrEqual(down / (across + down)); // where the lower right corner lies on its way
+    }
   }
 });
 
