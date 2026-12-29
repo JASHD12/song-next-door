@@ -1,0 +1,38 @@
+# The watchman: looks at the public site every three hours and keeps ONE report (issue) when something is wrong. Section 8.6 of HANDOVER.md.
+#
+# It does nothing until this file is on main: GitHub starts timed jobs only from the default branch, and "if" below says it once more for a start by hand.
+# It reads what everybody can read. The only right it has is to write issues in this repo; the token is GitHub's own and ends with the run.
+# GitHub switches timed jobs off when a public repo had no commits for 60 days, and sends a mail before. Then: Actions, Watchman, Enable workflow.
+name: Watchman
+
+on:
+  schedule:
+    - cron: "41 2-23/3 * * *" # the server counts at minute 23. The last round of the day is at 23:41, when the daily limit is fullest
+  workflow_dispatch:
+
+concurrency:
+  group: watchman # never two at a time, or there could be two reports
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  look:
+    name: Look
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            site/src
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: node tools/watch.ts --report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

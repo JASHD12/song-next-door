@@ -19,7 +19,7 @@ import { EMPTY, type Queue } from "./queue.ts";
 import { drawn, type OnAir, radioOf, type Seed } from "./radio.ts";
 import { renumber } from "./moved.ts";
 import { type Card, counting, five, type Pick, picks } from "./rank.ts";
-import { ASK_ON, CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
+import { CLIPS, EXAMPLES, FULL, SERVER } from "./settings.ts";
 import type { Answers } from "./taste.ts";
 import { Paint } from "./wall.ts";
 import { afterSkips } from "./told.ts";
@@ -44,8 +44,8 @@ export interface Shown {
 /** A song on a card. card: who picked it, and why. about: what a tap on the reason explains, only in the page that the build has drawn. knew: the visitor liked the song that brought it before it was dealt */
 export interface Dealt { song: Shown; reason: string; about?: string; card: Card; knew?: true; mark: Mark }
 
-/** What a link asked for that we do not have. chart: our server knows no songs of Apple's chart */
-export type Gone = "" | "song" | "list" | "chart";
+/** What a link asked for that we do not have. chart: our server knows no songs of Apple's chart. player: only Apple can tell, and it is not asked while the dock is open */
+export type Gone = "" | "song" | "list" | "chart" | "player";
 
 /** More of the start page: see front.ts. how: a real song and its real first next song. null: its list is not there yet. popular: in the place of Apple's chart where nobody knows it */
 export interface Front { starters: Shown[]; popular: Shown[]; world: Shown[]; films: Shown[]; singers: Voice[]; how: { song: Shown; next: Shown; reason: string } | null }
@@ -172,7 +172,7 @@ export class Page {
       this.changed();
     });
     if (CLIPS) {
-      this.apple = new Apple(() => this.changed());
+      this.files.apple = this.apple = new Apple(() => this.changed());
       this.player = new Player(() => this.changed());
     }
     if (FULL) {
@@ -250,7 +250,7 @@ export class Page {
     if (this.listening) this.listening.listed = false;
     const turn = ++this.turn;
     this.stamp();
-    const what = wanted();
+    const what = asked(standing());
     if (!what) return this.start("");
     if ("my" in what || "shared" in what) {
       this.leave();
@@ -274,7 +274,7 @@ export class Page {
       return this.changed();
     }
     const row = lib.shop.rowOf.get(what.song);
-    if (row === undefined) return this.start("song");
+    if (row === undefined) return this.start(what.chart && this.listening?.open ? "player" : "song");
     if (tapped) this.kept(row);
     if (!again) this.own?.saw(...this.shown(lib, [row]).map(saved));
     this.show(lib, row, !tapped);
@@ -435,6 +435,10 @@ export class Page {
     this.panel = null; // it has links to other apps, and Apple's covers may not stand beside those
     this.listening?.close();
     this.askApple();
+    // What waited for that, because Apple is not asked beside YouTube's player
+    const { lib, view } = this;
+    if (lib && view.at === "song") void this.language(lib, lib.shop.song(view.song.row).language);
+    if (view.at === "start" && view.gone === "player") void this.follow(false, true);
   }
 
   /** The visitor says that the video in the dock is not the song. */
@@ -730,11 +734,20 @@ export class Page {
     void this.fill(lib, row, again).then(() => this.language(lib, lib.shop.song(row).language));
   }
 
-  /** Adds the songs of Apple's chart of one language to search and picks. The cards on the page stay as they are. */
+  /**
+   * Adds the songs of Apple's chart of one language to search and picks. The cards on the page stay as they are. Not while the dock is open:
+   * then Apple is asked nothing. song: what a link asks for. It is asked for by its number at the same time, and as soon as it is here this ends.
+   */
   async language(lib: Library, code: string, song?: number): Promise<void> {
-    if (!await this.files.language(lib, code, song)) return;
-    this.charted++;
-    this.changed();
+    if (this.listening?.open) return;
+    const came = (some: boolean) => {
+      if (!some) return;
+      this.charted++;
+      this.changed();
+    };
+    const chart = this.files.language(lib, code).then(came);
+    if (song) await this.files.song(lib, code, song).then(came);
+    if (!song || !lib.shop.rowOf.has(song)) await chart;
   }
 
   /** "Five new": new cards under the song on screen, for the visit as it is now. back: those that this step had before, if we know them. skips: the cards before that were skipped */
@@ -862,9 +875,6 @@ export class Page {
     if (this.view.at === "song") this.apple?.want([this.view.song.id, ...this.cards.map((card) => card.song.id)]);
   }
 }
-
-/** What the address asks for. "Ask for a song" is a page only where it is switched on. Elsewhere its address leads where every unknown one does */
-export const wanted = (): Asked => (ASK_ON && new URLSearchParams(location.search).get("my") === "ask" ? { my: "ask" } : asked(standing()));
 
 /** Has a link on a page of ours led here? Then it was a tap too: until the songs are loaded, and for a new tab, the browser follows links by itself. */
 const cameFromUs = (): boolean => document.referrer.startsWith(`${location.origin}/`) && arrival() === "navigate";
