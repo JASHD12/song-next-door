@@ -116,7 +116,7 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0004_watchman.sql');
 ```
 
 ### Try "Ask for a song" on a copy: 10 minutes
-The assistant has never been asked at Cloudflare itself. This makes a copy of the site at an address of its own, with the assistant on. The live site stays as it is. It costs nothing: on the free plan Cloudflare stops when the free units of the day are used up. Never give anybody a password, a key or a token for this. Nobody needs one.
+The assistant was asked at Cloudflare once, on 29 December 2026, and some faults were repaired after that. This is for a second try. If the copy and its database are still there, begin with step 8. This makes a copy of the site at an address of its own, with the assistant on. The live site stays as it is. It costs nothing: on the free plan Cloudflare stops when the free units of the day are used up. Never give anybody a password, a key or a token for this. Nobody needs one.
 
 **Part 1: you prepare, about 6 minutes**
 
@@ -156,7 +156,7 @@ The agent puts the ID into the code, tests it and pushes the branch. The copy is
 9. In `listen` open **Previews**, then `ask-try`, and open its address. It should be https://ask-try-listen.song-nextdoor.workers.dev . *It worked when "Test copy." stands at the very top.* If it does not stand there, you are on the live site.
 10. Tap the search, then **Ask for a song**. Read the notice and say yes. Ask for something, such as "sad songs from old Hindi films". *It worked when songs come with a sentence above or below them.*
 11. Go back to **Settings**, **Build**, **Branch control** and take the tick from **Enable Preview Builds** again. The copy stays online. Without this, every push of any other branch starts a build that ends in red.
-12. Tell the agent: *"The copy works, run the try."* It asks 40 wishes, which uses at most 800 of the 10,000 free units of the day. That needs an hour after 15:10 in India, because the server gives out its units bit by bit.
+12. Tell the agent: *"The copy works, run the try."* It asks 36 wishes, which uses at most 800 of the 10,000 free units of the day. That needs an hour after 15:10 in India, because the server gives out its units bit by bit.
 13. When the agent is done, open **Previews**, `ask-try`, **Metrics**, and tell it the numbers beside **CPU time**. The free plan allows 10 milliseconds for each request.
 
 Anybody who knows the address can open the copy. Search engines are told to stay out. A stranger could use up the free units of the day, but cannot cost you money and cannot reach the live site. Cloudflare can also put a login before it (**Access**), but its setup asks for payment details even on the free plan, and then the agent could not run the try. So we leave it open, for a few days only.
@@ -367,13 +367,24 @@ Tell an agent your answers. Until then everything stays as it is.
 9. **Hindi words for moods.** Whoever types "dard bhare gaane" reads that the search knows no moods, and is led to the song finder. The words are a list made by hand in `site/src/kind.ts`, with a few Tamil and Telugu ones. Who can read it and say what is missing or wrong?
 10. **One yes instead of two.** On a new device "Copy my songs" now asks in the same step: "Yes, add and keep them" or "Add them only for now". Before, the songs were added first and a second question came, which was easy to overlook, and then all was lost. The new yes is the full one: what is liked, listed and opened on that device later is kept there too. The page says so. Is that right?
 
+**AI. All of it is switched off**
+
+11. **"Ask for a song":** when may it go online? First a second try on the copy (section 4). Then read its notice and the part about it on the Privacy page.
+12. **"Search deeper"** could use a stronger model at another company. It was right more often (97.3% against 90.5%), but takes 11 seconds, and the visitors' words would leave Cloudflare. We propose no.
+13. **Which answer is better?** Please open `engine/evals/taps/better-answer.html` and tap 60 times, about 15 minutes. "I don't know" is a good answer. It is the first judgement by a person.
+14. **Spoken wishes** need a test with about 12 people who speak 20 wishes each and agree in writing. Do you want that?
+15. **The demo of the small model** at Hugging Face: online or not? The six questions about it are in `engine/pupil/space/README.md`.
+16. **Wrong years.** 19 old recordings show the year of a newer film or album on the live site. May the next version of the data correct them? And should a mix of an old song count as a song of the mix's year, as now, or of the old one?
+17. **The 200 test wishes** are open in the project, with the half that is kept for the last check. A model that reads the internet could learn them. We propose to leave them, and to write new ones if a later test needs them.
+18. **The monthly report on old lists** needs one click: GitHub, **Actions**, **Drift**, **Run workflow**, tick **base**, then send the agent the text. Best within two weeks after new lists are online.
+
 **Phone app**
 
-11. **Skips** are deleted after 30 days. If a phone's clock is wrong once, all go at once. We propose to keep them for a year and leave them out of use after 30 days.
-12. **The sleep timer.** For two minutes after it ran out, the end of a call does not start the music again. Is that the right time? Say so after trying it.
-13. **The age** in Google's form: we propose "18 and over". Ask the lawyer too.
-14. **Clips, if Apple never answers:** leave them out, or not?
-15. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
+19. **Skips** are deleted after 30 days. If a phone's clock is wrong once, all go at once. We propose to keep them for a year and leave them out of use after 30 days.
+20. **The sleep timer.** For two minutes after it ran out, the end of a call does not start the music again. Is that the right time? Say so after trying it.
+21. **The age** in Google's form: we propose "18 and over". Ask the lawyer too.
+22. **Clips, if Apple never answers:** leave them out, or not?
+23. **One tap to the music app** beside Apple's cover: the letter to Apple asks for it. If Apple says no, an agent sets `ONE_TAP` to `false`.
 
 ## Money
 Running it costs ₹0 a month on Cloudflare's free plan. A web address of your own is optional: a `.com` costs about $11 a year.

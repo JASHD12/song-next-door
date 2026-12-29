@@ -8,6 +8,8 @@ Prepared 23 December 2026, brought up to date on 25 December 2026, with the new 
 
 **Better picks with the help of ML,** still free: the plan with its open steps is `docs/ML-PLAN.md`. Built so far: learned clues for chart songs, 634 more songs for thin languages, and new songs from Apple's charts of 14 languages. The gain is small, and most other ideas did not help (`docs/RESULTS.md`). The site does not wait for the rest.
 
+**The assistant "Ask for a song", a small model of our own and a lab** are built since 25 to 29 December 2026 and stand on `main` by the owner's decision, **all switched off**. Nothing on the site names them. `docs/AI.md` explains the assistant, `engine/pupil/README.md` the small model, `engine/lab/README.md` the lab. The switches are `ASK` and `ASK_MIC` in `site/src/ask/settings.ts`, `MCP` and `A2A` in `worker/src/mcp/settings.ts`: turn none on without the owner's yes.
+
 **The phone app** for Android and iPhone is in `app/`, and everything about it is in `HANDOVER-APP.md`. This file is about the website. Its sections 2, 5 and 6 hold for the app too, and the app uses many files of `site/src/`. So a change there needs the app's tests as well.
 
 **Start here:** read this file and `AGENTS.md`, then run the two commands in section 4.
@@ -59,7 +61,7 @@ Build a free website for people who like Indian songs, and the international one
 1. **Apple's clips and covers** ([Apple's rules](https://performance-partners.apple.com/search-api)): play only after a tap. Stream only, never save or cache them. When a clip ends, nothing else starts. Wherever a clip or cover is shown, the same card or panel also has the untouched Apple Music badge, linked to that song, and the words "provided courtesy of iTunes".
 2. **Apple's clips and covers may not promote another service.** The other music apps sit behind their own button, on a panel without Apple's clip or cover. **While the dock is open, nothing from Apple is on the page,** and Apple is asked nothing. "Full song" stands next to Apple's cover, so it does not name YouTube. The dock does.
 3. **No adverts of ours**, no sponsored songs, no affiliate links. YouTube's player may show YouTube's adverts. Never hide, skip or change them, and never earn with them.
-4. **No claim we did not measure,** on the site or in the README. Numbers come only from `docs/results.json`. Nothing about live visitors before 900 ratings (section 8.4).
+4. **No claim we did not measure,** on the site or in the README. Numbers come only from `docs/results.json`. The README may also use the result files of the assistant, the small model and the lab (`docs/ask-*.json`, `docs/graph-results.json`, `engine/pupil/space/numbers.json`, `engine/lab/`) and measurements written down in `docs/NOTES.md` and `docs/AI.md`, each with its limits. Nothing about live visitors before 900 ratings (section 8.4).
 5. **Reasons are exact.** Use the reason that the ranking returns, in the words of section 7.4. Never write "people like you" or anything similar.
 6. **No accounts, cookies or tracking.** Never store or log a visitor's internet address, and never send anything about a visitor to another company. (Their browser does ask Apple for clips. The Privacy page says so.) Likes, lists and settings stay in the visitor's own browser and never reach us. Nothing from YouTube loads before the visitor has read what that means and agreed.
 7. **Song, film and singer names are outside text.** Show them as text, never as page code.
@@ -85,14 +87,14 @@ Build a free website for people who like Indian songs, and the international one
 | Apple for clips and covers, YouTube's player for full songs | Order of work inside a step | Any new outside service or library that runs in the visitor's browser |
 | No login, no cookies of ours. Likes and lists stay on the visitor's device | | Changing anything in section 2 |
 
-**Do not build:** accounts, payments, downloads, song words (lyrics), playing on with the screen off (only the phone app may do that, with songs whose owners agreed in writing), any unofficial source of music, an admin page, comments, chat, or anything with AI-written text. There is no paid plan now. What a subscription could hold later is at the end of `docs/WHOLE-SONGS.md`.
+**Do not build:** accounts, payments, downloads, song words (lyrics), playing on with the screen off (only the phone app may do that, with songs whose owners agreed in writing), any unofficial source of music, an admin page, comments, chat, or anything with AI-written text, except the one or two checked sentences of "Ask for a song" (decided on 25 December, switched off). There is no paid plan now. What a subscription could hold later is at the end of `docs/WHOLE-SONGS.md`.
 
 **Decided by the owner on 24 December 2026**
 1. The site stays a free song finder. Listeners pay ₹0.
 2. Full songs on the website play in YouTube's own player, always in sight (rule 12), or in the free apps that people already have. We never stream a label's songs ourselves. The player stays switched off until there is a list of videos, which needs the owner's Google key (step 11).
 3. A phone app is allowed. It plays in full only songs whose owners have agreed in writing, and it has no YouTube player. Its plan is `HANDOVER-APP.md`.
 4. Likes, lists and a memory of the listener's taste are allowed, but only on their own phone. Nothing is kept there before they say yes, it is never sent to us, and one tap deletes it. There is one store for all of it: `site/src/mine.ts`.
-5. A language model may label the 12,000 songs once with moods and occasions, for ₹3,000 at most and only with the owner's own key. People check 200 songs first. It writes no text for the site.
+5. A language model may label the 12,000 songs once with moods and occasions, for ₹3,000 at most and only with the owner's own key. People check 200 songs first. It writes no text for the site. **Replaced on 25 December,** see there.
 6. International songs belong on the site: the best known ones among our listeners, if they pass their own test and take nothing from the picks of Indian songs (`docs/RESULTS.md`, "International songs"). "Forever" by HUGEL and Diplo is there because the owner asked for it.
 
 **Decided by the owner on 25 December 2026**
@@ -100,6 +102,16 @@ Build a free website for people who like Indian songs, and the international one
 2. It stays free: no payments. No login, no visitor analytics or error reports by other companies, and no second host or database (Vercel, Supabase, Clerk, Stripe, Resend, Pinecone, PostHog and Sentry were looked at and left out).
 3. The website is for the whole world. The phone app comes out for Android only, and in India only. No iPhone app in Apple's store for now, because Apple's account costs $99 a year. Its code stays, and iPhone users have the website.
 4. No login, also not for the listener's own settings: they stay on the phone, and "Save a copy" takes them to a new one.
+
+**Decided by the owner on 25 December 2026, about AI**
+1. "Ask for a song" may be built, with free models at Cloudflare. It goes online only with the owner's own yes.
+2. Models named moods for all songs, for 1 dollar in all, without people checking first. `APPROVED` in `engine/nextsong/label.py` holds the limits: 0.60 for the contest of models (0.53 used), 0.37 for the small model (0.23 used).
+3. The second way of training (DPO) may cost up to 0.50 dollars, not before January 2027. `engine/pupil/start.py` refuses it earlier, and its line in `APPROVED` is still 0. Look first if January's credit is really there.
+
+**Decided by the owner on 29 December 2026**
+1. Songs from a screenshot: Tesseract may run in the visitor's browser.
+2. README and the switched-off AI code go on `main`. One sentence in the README says that the project was built with AI coding tools.
+3. The demo of the small model is prepared. Nothing goes to Hugging Face without the owner's yes.
 
 **Not confirmed by the owner yet:** how points 1 and 2 fit together. That day the owner approved "no own player" in the plan for ML, and YouTube's player on the page in the plan for full songs. We read "own player" as one that streams songs itself. Then both hold.
 
@@ -189,7 +201,18 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `worker/migrations/0002_wrong_videos.sql`, `0003_language_charts.sql`, `0004_watchman.sql` | The tables of 8.5, of the charts by language (8.3), and of 8.6 | The same. The owner's guide holds all of them as text to paste, so a new table belongs there too |
 | `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
-| `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Never tried at Cloudflare |
+| `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Tried once, on 29 December 2026 (`docs/AI.md`, section 8). A second try with the repairs is open |
+| `site/src/ask/`, `ask-page.tsx`, `ask.css` | "Ask for a song" in the browser: search, questions, checks, sentences, the page. `graph.ts` and `engine/assistant/graph/steps.py` are the same thing twice: change both, then `python -m assistant.graph shared` | Built, switched off. A new meaning in the notice: raise `NOTICE` in `shapes.ts` |
+| `site/src/ask/mic.tsx`, `mic.css`, `listen.ts`, `sound.ts`, `worker/src/ask/speech.ts` | Spoken wishes | Built, switched off by `ASK_MIC` |
+| `worker/src/ask/`, `worker/migrations/0005_ask.sql` | The server's side: models, daily limit, kept plans, prompts. The live database does not have the table yet, and nothing needs it while `ASK` is off | Built, switched off |
+| `tools/ask/`, `tools/ask-files.ts` | Exam, contest, attacks and stand-in for the models; what the build adds when `ASK` is on. A changed prompt makes `contest.spec.ts` fail on purpose: the kept answers no longer fit | Built |
+| `ask/<version>/`, `check/graph.json`, `check/ask-words.json` | The assistant's data and its fixed examples. The folder belongs to the same version as `site/public/data/<version>` | Made by commands, never by hand |
+| `engine/assistant/`, `engine/assistant/graph/` | Moods, texts, numbers for meaning, music graph. `HOW-IT-FITS.md` in both says in which order to make them again. `years.py`: songs whose year is that of a newer film. Take years from `tools.year(row)`, `graphOf` or `textsOf`, never from the files | Built |
+| `engine/evals/` | The exam: 200 wishes, their marking, the contest of models with its kept answers, a page for the owner's taps. **The check half stands in the open file, so it is closed by promise only:** a look needs `--why` and a line in `looks.tsv`. Never train with these wishes | Built |
+| `engine/pupil/` | The small model: data, training, test. `wording.py`, `wording_fresh.py`, `data.py`, `facts.json`, `hindi.json` and `card.json` are fixed: one changed letter makes other data | Trained once. The check half is used once, after the last training |
+| `engine/lab/`, `docs/MODELS.md`, `.github/workflows/lab.yml` | Experiments with models, their gates and the list of models. A new version of the site's data needs an entry in `models.json`, then `python -m lab models` | Built. Never edit `MODELS.md` by hand |
+| `engine/lab/doctor/` | Looks for wrong songs, wrong years and double entries. A person decides. Its answers from Apple stay in `data/doctor/`, outside git | Built |
+| `engine/lab/drift_report.py`, `.github/workflows/drift.yml` | A monthly report: are the lists getting old? | Built. Needs a base first (`engine/lab/README.md`) |
 | `worker/src/mcp/`, `tools/ask/mcp-files.ts`, `worker/migrations/0006_programs.sql` | The doors for other programs, `/mcp` and `/a2a`: `docs/AI.md`, section 10 | Built, switched off |
 | `wrangler.jsonc`, `vite.config.ts`, `vitest.config.ts`, `package.json` | Tested settings and exact versions | The database id is the owner's |
 | `HANDOVER-APP.md` | Everything about the phone app | Keep it correct |
@@ -650,6 +673,10 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | Bhojpuri and Gujarati on the start view, and the 634 songs added for thin languages | People who know the songs |
 | The list of videos after 30 days without a deploy (7.11): a deploy every month, or our server hands the list out and stops by itself | The owner's choice |
 | The open steps of `docs/ML-PLAN.md`. Step 4 there can begin: likes are there now | Its own gates |
+| **New lists by the middle of March 2027 at the latest.** After three months a quarter of the right picks is gone (`docs/RESULTS.md`, "How fast the lists get old") | `data/`, and somebody's time |
+| "Ask for a song": a second try on the copy at Cloudflare, with `--count 36`, because slow plans now count twice | The owner (`docs/OWNER.md`, section 4) |
+| The small model: training with DPO, then the check half once for all versions | January 2027, and the credit |
+| 19 plainly wrong years on the live site (`docs/NOTES.md`, "years") | The owner's answer, then a new version of the data |
 | Known small faults, at the top of `docs/NOTES.md` | Nobody |
 
 One step at a time. After each: run `npm run check`, commit locally, and write the owner three lines: what works now, what you did not check, what comes next. If nobody reads along, collect them in `docs/NOTES.md`.
@@ -677,7 +704,7 @@ A page for every song and the lists of films and singers came on 24 December, wi
 - **`npm run deploy-without-clips`** is the owner's emergency switch in case Apple objects, **`npm run deploy-without-full-songs`** the one in case YouTube objects. They must be quick: `launch-check`, build with `VITE_CLIPS=off` or `VITE_FULL=off`, `wrangler deploy`.
 - Never run these three yourself. `docs/OWNER.md` tells the owner how. Cloudflare is connected to the repo (section 4 there), so every push to `main` goes live by itself. So push there only with the owner's yes, and after `npm run check`.
 - **README:** what it is, pictures, how it works, how to run it, the measured results with their limits, what was left out, credits, licence. It says that `data/` is not included and how to make it.
-- **Its pictures** are in `docs/shots/`: `start-laptop.webp`, `song-laptop.webp`, `way-laptop.webp` (1280 pixels wide) and `phone.webp` (393: start page and a song dark, the song light). They hold nothing of Apple's: take them with `E2E_FILE` (see `e2e/run.cjs`) and the pretend Apple, whose covers must fail to load, so that our drawn tiles stand there, and hide `.badge` and `.courtesy`. The README says that these are left out. No picture of a real person.
+- **Its pictures** are in `docs/shots/`: `start-laptop.webp`, `song-laptop.webp`, `way-laptop.webp`, `ask-laptop.webp` (1280 pixels wide), `phone.webp` (393: start page and a song dark, the song light) and `screenshot-phone.webp` (a made-up playlist without any company's name, the reading, the result). For `ask-laptop.webp` build with `VITE_ASK=on` and let `tools/ask/stand-in-server.ts` answer; its caption must say that it is not online. They hold nothing of Apple's: take them with `E2E_FILE` (see `e2e/run.cjs`) and the pretend Apple, whose covers must fail to load, so that our drawn tiles stand there, and hide `.badge` and `.courtesy`. The README says that these are left out. No picture of a real person.
 
 - **With full songs the site goes online from the owner's computer** (`npm run deploy`), and the automatic build at Cloudflare is switched off. Cloudflare builds from GitHub, where the list of videos is not (rule 8), so each push would take full songs off again.
 - **GitHub checks every push** (`checks.yml`): Website, Browser tests in four parts, App, App tests in three parts, Engine. It builds no app for phones.
@@ -766,6 +793,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 80 to 84 | "Mix songs" and "From song to song" |
 | 85 to 89 | The song finder and "Ten for today" |
 | 90 to 94 | "Copy my songs to another device" |
+| 95 to 95n, 97 to 97g | "Ask for a song" and spoken wishes, on builds of their own with the switches on and a stand-in for the models |
 | 96 | Switched off, the doors for other programs leave no trace |
 | 110 to 112 | Back, Forward and a reload find the same five (110), a tap on a reason explains it (111), what a skip did (112) |
 | 113 to 116 | Tab leads out of the question about keeping (113), the help for the keys (114), long names (115), "Light" always in sight (116) |
