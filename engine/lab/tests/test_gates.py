@@ -49,6 +49,12 @@ def test_a_clear_lead_can_still_be_too_small():
     assert not small["passed"] and small["why"] == "smaller than 1.1: a"
 
 
+def test_a_negative_lead_without_a_least():
+    worse = result(-3)
+    worse["leads"]["a"]["lead"] = -2.0
+    assert gates.judge(worse, [look()])["why"] == "no clear lead: a"
+
+
 def test_zero_is_not_above_zero_and_no_gate_is_no_pass():
     assert not gates.judge(result(0.01), [look()])["passed"]
     assert not gates.judge(result(1) | {"gate": []}, [look()])["passed"]

@@ -222,6 +222,7 @@ Tried for step C5 of the lab. **Left out, both.** Tuning months only (May to Jul
 - **Sound adds a little:** +0.09 (+0.01 to +0.17) for the own device, not clear after correction (−0.04 to +0.22). After an international song, where 85% of the songs have sound facts, the model with sound had −0.04 (−0.27 to +0.19) and the one without +0.12 (−0.01 to +0.26).
 - It fits the try of 24 December: +0.34 alone, with other data and years from Apple.
 - The settings came from the months before May. There the same model had looked better, with moments of the engine's list only and as the best of about 50 variants.
+- **Size and time are no obstacle:** 203 numbers are 812 bytes, and learning took 4.5 thousandths of a second for the middle person, 21 at most (Python on our machine, 177 people). A phone's browser was not measured, because the gate was not passed.
 
 **Learning together: a simulation, nothing ran on real devices.** About 700 real learners in each turn played the devices. Each computes a change on its own plays, cuts it to a fixed length, adds noise itself and sends that. Epsilon counts for all plays of a person and all rounds together (delta 0.00001). Smaller is more private. As a rule of thumb 1 is strong, 10 weak, and from 30 on it promises next to nothing. Lead of the shared numbers alone over today, all moments after an Indian song:
 
