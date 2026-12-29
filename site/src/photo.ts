@@ -89,15 +89,21 @@ export function blank(data: Uint8ClampedArray, width: number, height: number, bo
 }
 
 const within = (box: Box, word: Box) => Math.min(box.bottom, word.bottom) - Math.max(box.top, word.top) > (word.bottom - word.top) / 2 && word.left < box.right && word.right > box.left;
-/** The first reader is sure of these words */
-export const certain = (words: Word[]): Word[] => words.filter(({ text, sure }) => sure > 0.7 && /[a-z\d]{2}/i.test(text));
+/** The first reader is sure of these words, and of the others in their line: one word of Hindi may look like "AR" by chance */
+export const certain = (words: Word[]): Word[] => linesOf(words).flatMap((line) => {
+  const real = line.filter(({ text }) => /[a-z]{2}/i.test(text));
+  return real.length && real.reduce((sum, { sure }) => sum + sure, 0) / real.length > 0.75 ? line.filter(({ sure }) => sure > 0.7) : line.filter(({ text, sure }) => sure > 0.7 && /^\d+:\d\d$/.test(text));
+});
 /** Is there anything in the picture that looks like Hindi and has not been read? Only then the second reader is worth its download */
 export const looksHindi = (joined: Box[], words: Word[]): boolean => { const known = certain(words); return joined.filter((box) => !known.some((word) => within(word, box))).length > 1; };
 const HINDI = /\p{Script=Devanagari}/gu;
 /** The words of both readers. What the second one read in Hindi letters takes the place of what the first one made of it */
 export function withHindi(words: Word[], second: Word[]): Word[] {
-  const lines = linesOf(second).filter((line) => line.reduce((sum, { sure }) => sum + sure, 0) / line.length > 0.7 && line.map(({ text }) => text).join("").replace(/[\s\d.,:•]/g, "").replace(HINDI, "").length < 2);
-  const hindi = lines.filter((line) => line.some(({ text }) => (text.match(HINDI)?.length ?? 0) > 1));
+  const hindi = linesOf(second).flatMap((line) => {
+    const real = line.filter(({ text, sure }) => sure > 0.5 && text.replace(/[\s.,:•'"()।-]/g, "").replace(HINDI, "") === "");
+    if (real.reduce((sum, { text }) => sum + (text.match(HINDI)?.length ?? 0), 0) < 2 || !real.some(({ sure }) => sure > 0.8)) return [];
+    return [real.map((word, i) => ({ ...word, first: i === 0 }))];
+  });
   return [...words.filter((word) => !hindi.some((line) => within(around(line), word))), ...hindi.flat()];
 }
 
@@ -126,9 +132,9 @@ function piecesOf(words: Word[]): Piece[] {
     let some: Word[] = [];
     const end = () => {
       const { left = 0 } = some[0] ?? {}; // of everything: a mark for "explicit" stands exactly below the title
-      while (some[0] && !/[\p{L}\p{N}]/u.test(some[0].text)) some.shift();
+      while (some[0] && !/[\p{L}\p{N}|]/u.test(some[0].text)) some.shift();
       while (some.length > 1 && /^[^\p{L}\p{N})"'.…!?]+$/u.test(some.at(-1)?.text ?? "")) some.pop();
-      const text = some.map(({ text }) => text).join(" ").trim();
+      const text = some.map(({ text }) => (text === "|" ? "I" : text)).join(" ").trim(); // "I Need You"
       if (some.length && !NOTHING.test(text) && some.reduce((sum, { sure }) => sum + sure, 0) / some.length > 0.3) pieces.push({ ...around(some), left, text });
       some = [];
     };
@@ -148,6 +154,9 @@ const DOT = /\s+(?:[+»«*°¢¤·.,~-]|e)\s+/g;
 const dotted = (text: string) => text.replace(DOT, " • ").replace(/\s*[|]\s*$/, "");
 /** Before the singer stand a small square for "explicit", and in some apps the word "Song" */
 const second = (text: string) => dotted(text).replace(/^(?:[^\p{L}\p{N}]+|\S{1,2}\s+(?=\p{Lu}\p{L}))/u, "").replace(/^(song|single)\s+•\s+/i, "").replace(/\s+•?\s*\d{1,2}:\d{2}$/, "");
+
+/** Below the name of a playlist, not of a song */
+const BUTTON = /^(play|shuffle|play all|download|follow|share)\b(?!,)[^,•]{0,12}$/i;
 
 /** What stands in the picture, from top to bottom: a title with its singer below it, or the cells of a table */
 export function songsIn(words: Word[]): Asked[] {
@@ -176,7 +185,7 @@ export function songsIn(words: Word[]): Asked[] {
     for (const cell of cells) used.add(cell);
     songs.push({ top: piece.top, asked: { title: cells[0]?.text ?? "", singer: second(cells[1]?.text ?? ""), ...(cells[2] && { film: cells[2].text }) } });
   }
-  return songs.sort((a, b) => a.top - b.top).map(({ asked }) => asked).filter(({ title, singer }) => /\p{L}|\d{2}/u.test(title) && /[\p{L}\p{M}]{2}/u.test(singer ?? ""));
+  return songs.sort((a, b) => a.top - b.top).map(({ asked }) => asked).filter(({ title, singer }) => /\p{L}|\d{2}/u.test(title) && /[\p{L}\p{M}]{2}/u.test(singer ?? "") && !BUTTON.test(singer ?? ""));
 }
 
 const CUT = /\s*(\.{2,}|…)\s*$/;
