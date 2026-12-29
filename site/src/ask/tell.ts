@@ -31,10 +31,12 @@ export function looked({ songs, sure, open, plan, left = 0 }: Of<"looked">): str
 }
 
 const NOT_KNOWN: Record<Open, string> = { language: "Language not known", years: "Year not known", composer: "Composer not known", known: "Not sure how well known", mood: "Mood not known" };
+/** The card names the year of the film or album, and we know that an old voice is on it: `year` in tools.ts */
+const OLDER = "The recording may be older";
 /** Two reasons are enough. Then, just as plainly, what we do not know about the song */
 export function whyOf(lib: Library, row: number, reasons: Reason[], unsure: Open[]): string {
   const moods = reasons.flatMap((r) => (r.is === "mood" ? [r.of] : []));
-  return [...new Set(reasons.map((r) => (r.is === "mood" ? `Our mood label: ${list(moods)}` : reasonOf(lib, row, r))).filter(Boolean))].slice(0, 2).concat(unsure.map((o) => NOT_KNOWN[o])).join(" · ");
+  return [...new Set(reasons.map((r) => (r.is === "mood" ? `Our mood label: ${list(moods)}` : reasonOf(lib, row, r))).filter(Boolean))].slice(0, 2).concat(unsure.map((o) => (o === "years" && lib.shop.song(row).year ? OLDER : NOT_KNOWN[o]))).join(" · ");
 }
 function reasonOf(lib: Library, row: number, r: Exclude<Reason, { is: "mood" }>): string {
   const facts = factsOf(lib, row);

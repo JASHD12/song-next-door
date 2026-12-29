@@ -131,6 +131,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 |---|---|---|
 | `engine/` | The song engine in Python: fetch, clean, match, learn, test, export | Final |
 | `engine/studies/` | Three small tests behind `docs/ML-PLAN.md`. They read only the website's files, so they run without `data/` | Add to it |
+| `engine/pupil/space/` | The demo of the small model for Hugging Face: page, MCP tool, two cards. Prepared, **not uploaded**. Its README has the owner's steps and open questions | Upload nothing without the owner's yes |
 | `data/` | Cleaned listening data and Apple song numbers | Final. Not public |
 | `site/public/data/` | What the website reads. Written by the engine | Final. Never edit by hand |
 | `check/*.json` | Fixed examples: typed text → songs, visits → picks | Final. Never edit by hand |

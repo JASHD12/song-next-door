@@ -22,3 +22,5 @@ ignore = ["RUF001", "RUF002", "RUF003", "RUF005", "E741"]
 [tool.ruff.lint.per-file-ignores]
 # Lists of words: one group on one line is easier to read than a word on each
 "pupil/{wording,wording_fresh,script}.py" = ["E501"]
+# Text of the two cards, a paragraph on a line
+"pupil/space/cards.py" = ["E501"]

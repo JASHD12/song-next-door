@@ -139,13 +139,13 @@ describe("voices", () => {
   });
 
   it("\"only women\" takes only songs on which the voice of everybody is known, and counts what it leaves out", async () => {
-    const { songs, found } = await five(make(), { voice: "woman", languages: ["hi"], to: 1999 });
+    const tools = make(), { songs, found } = await five(tools, { voice: "woman", languages: ["hi"], to: 1999 });
     expect(songs).toHaveLength(5);
     for (const { row, reasons } of songs) {
       expect(song(row).voices.every((v) => v === 1)).toBe(true);
       expect(reasons).toContainEqual({ is: "voice", of: "woman" });
     }
-    const unknown = graph.songs.filter((_, r) => { const s = lib.shop.song(r); return ["hi", "ur", ""].includes(s.language) && s.year <= 1999 && moods.voices?.[r] === "0"; }).length;
+    const unknown = graph.songs.filter((_, r) => { const s = lib.shop.song(r); return ["hi", "ur", ""].includes(s.language) && tools.year(r) <= 1999 && moods.voices?.[r] === "0"; }).length;
     expect(found.left).toBeGreaterThan(0);
     expect(found.left).toBeLessThanOrEqual(unknown);
   });

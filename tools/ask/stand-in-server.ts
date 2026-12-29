@@ -11,6 +11,7 @@ import path from "node:path";
 import { EMPTY, type Plan } from "../../site/src/ask/shapes.ts";
 import { midnight } from "../../worker/src/ask/budget.ts";
 import { type Behaviour, standIn } from "../../worker/test/stand-in.ts";
+import { textsOf } from "../ask-files.ts";
 import { hearing, server, VERSION } from "./exam.ts";
 
 /** What the orchestrator would understand. Written by hand, so it says nothing about how well a real model reads */
@@ -33,7 +34,7 @@ const plan: Behaviour["plan"] = ({ data }) => {
   return { ...EMPTY, ...(PLANS[wish] ?? { kind: "unclear" }) };
 };
 
-const { texts } = JSON.parse(readFileSync(path.join(import.meta.dirname, `../../ask/${VERSION}/texts.json`), "utf8")) as { texts: string[] };
+const texts = textsOf(path.join(import.meta.dirname, `../../ask/${VERSION}`));
 const make = (more: Behaviour) => { const ai = standIn({ plan, ...more }); return { answer: server(ai, texts), hear: hearing(ai) }; };
 const ways: Record<string, ReturnType<typeof make>> = {
   ok: make({}), spent: make({}), mute: make({ hear: () => ({ text: "" }) }), slow: make({ wait: (agent) => (agent === "embed" ? 0 : 9000) }),

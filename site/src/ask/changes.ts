@@ -13,7 +13,7 @@ const MOODS: [mood: string, says: string][] = [["happy", "Happier"], ["calm", "C
 
 /** rows: the songs of the answer */
 export function changes(tools: Tools, { plan, near, hidden }: Talk, rows: number[]): Change[] {
-  const songs = rows.map((row) => tools.lib.shop.song(row)), years = songs.map(({ year }) => year).filter(Boolean).sort((a, b) => a - b);
+  const songs = rows.map((row) => tools.lib.shop.song(row)), years = rows.map(tools.year).filter(Boolean).sort((a, b) => a - b);
   const middle = years[years.length >> 1], all: Change[] = [];
   if (middle && !plan.same.includes("year")) all.push({ says: "Older", plan: { ...plan, from: 0, to: middle - 1 } }, { says: "Newer", plan: { ...plan, from: middle + 1, to: 0 } });
   for (const [mood, says] of MOODS) if (!plan.moods.includes(mood)) all.push({ says, plan: { ...plan, moods: [...plan.moods.filter((m) => !FEELINGS.includes(m)), mood], taste: true } });

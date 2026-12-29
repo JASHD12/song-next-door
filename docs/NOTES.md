@@ -2,6 +2,9 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-29, demo of the small model, not checked: ZeroGPU itself, the seconds a wish takes there (15 and 30 at most are guesses), torch 2.13.0 (ZeroGPU's newest, we trained and tried with 2.14.1), and what Hugging Face itself logs.
+- 2026-12-29, demo of the small model, assumed: no Apple song number may go to Hugging Face until the owner says so. So its links open our search with title and singer, which found the right song first for 796 of 800.
+- 2026-12-29, demo of the small model, found: for 42 songs the open year is that of a newer film with an old voice, such as Kishore Kumar in 2024. The demo leaves these years out. The search for the assistant was not changed.
 - 2026-12-29, ask, assumed: a call for the plan that hangs does so by chance, so a second one after 4 seconds helps. The kept answers speak for it (the same two wishes took 1.3 to 2.5 seconds in the contest), but nobody saw what the model did in those 9 seconds.
 - 2026-12-29, ask, assumed: a call that was stopped counts at its dearest, about 20 units. Then a wish costs about 20 units instead of 17.6 at the rate of slow calls in the first try, which is about 460 wishes a day. The page says about 500, from the contest. Look at it after the second try.
 - 2026-12-29, ask, not checked: the new form of the request for meaning comes from Cloudflare's page about the model. No real call has been made with it.

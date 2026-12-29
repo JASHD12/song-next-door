@@ -25,14 +25,15 @@ import { answerSpeech } from "../../worker/src/ask/speech.ts";
 import { pack } from "../../worker/src/ask/packed.ts";
 import type { Env } from "../../worker/src/env.ts";
 import { type GraphFile, smallGraph } from "../../site/src/ask/graph-file.ts";
-import { moodsAndVoices } from "../ask-files.ts";
+import { graphOf, moodsAndVoices, textsOf } from "../ask-files.ts";
 import { standIn } from "../../worker/test/stand-in.ts";
 
 const root = path.join(import.meta.dirname, "../.."), json = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 const data = path.join(root, "site/public/data");
 export const VERSION = (json(path.join(data, "version.json")) as { version: string }).version;
 
-export async function openAll(searches: ReadonlySet<Search>): Promise<{ lib: Library; tools: Tools; texts: string[] }> {
+/** measured: with the years of the time when the kept answers were made, for repeating a comparison. Else as the site has it, without the years of newer films */
+export async function openAll(searches: ReadonlySet<Search>, measured = false): Promise<{ lib: Library; tools: Tools; texts: string[] }> {
   const lib = await openLibrary(json(path.join(data, VERSION, "songs.json")) as SongFile), ask = path.join(root, "ask", VERSION);
   const next = async (rows: number[]) => {
     for (const row of rows) {
@@ -43,9 +44,10 @@ export async function openAll(searches: ReadonlySet<Search>): Promise<{ lib: Lib
   };
   const bits = readFileSync(path.join(ask, "vectors-256-1.bin"));
   const meaning = searches.has("meaning") ? new Meaning(bits.buffer.slice(bits.byteOffset, bits.byteOffset + bits.length) as ArrayBuffer) : null;
-  const graph = searches.has("graph") ? openGraph(async () => smallGraph(json(path.join(ask, "graph.json")) as GraphFile), () => lib.file.songs.map(([, title]) => title), (title) => tools.names.song(title)) : null;
-  const tools: Tools = new Tools(lib, graph ? moodsAndVoices(ask) as MoodFile : (json(path.join(ask, "moods.json")) as MoodFile), await openWords(lib), meaning, next, graph?.walk ?? null, searches, graph?.load ?? null);
-  return { lib, tools, texts: (json(path.join(ask, "texts.json")) as { texts: string[] }).texts };
+  const graph = searches.has("graph") ? openGraph(async () => smallGraph(measured ? json(path.join(ask, "graph.json")) as GraphFile : graphOf(ask)), () => lib.file.songs.map(([, title]) => title), (title) => tools.names.song(title)) : null;
+  const moods = moodsAndVoices(ask) as MoodFile; // without the graph there is no search by voice
+  const tools: Tools = new Tools(lib, { ...moods, voices: (graph && moods.voices) || "", undated: (!measured && moods.undated) || [] }, await openWords(lib), meaning, next, graph?.walk ?? null, searches, graph?.load ?? null);
+  return { lib, tools, texts: measured ? (json(path.join(ask, "texts.json")) as { texts: string[] }).texts : textsOf(ask) };
 }
 
 /** Our server's database in memory, with the real tables */
