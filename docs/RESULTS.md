@@ -254,6 +254,49 @@ Every range without brackets here includes 0; they stand in the result file. The
 - 2,382 people could not be reached: a fifth is kept for the final test, others have too few plays. In the simulation rounds and clip were chosen on public data; a real site would pay for such trials with privacy.
 
 <!-- ask: written by python -m assistant report -->
+## A small Transformer against today's engine (29 December 2026)
+
+A sequence model reads the whole visit in its order and guesses the next song (the SASRec kind: two layers, 1.7 million numbers, trained on the processor). Same strangers, same songs, same rules of the site as today's engine. 65,413 moments of 1,015 listeners, May to July 2026, five picks, plain 95% ranges. Experiment `sequence`.
+
+**The gate, written before the first look:** the model's *lists*, mixed with the engine, beat the engine. Only lists can go to the site without anything new there: other files `next/<n>.json`. For the lists the model is asked about each song alone.
+
+| Way | Right | Lead over the engine, in points |
+|---|---|---|
+| Today's engine | 15.30% | |
+| **Model lists and engine (the gate)** | 15.42% | **+0.12 (−0.05 to +0.31)**; corrected for 35 ideas −0.17 to +0.44 |
+| Control: item-kNN lists and engine | 15.37% | +0.07 (−0.07 to +0.22) |
+| Model reads the visit, mixed with the engine | 15.68% | +0.38 (+0.16 to +0.59); corrected +0.03 to +0.74 |
+| Model alone | 14.26% | −1.04 (−1.42 to −0.66) |
+| Model lists alone | 13.88% | −1.43 (−1.76 to −1.07) |
+| Item-kNN alone | 12.97% | −2.33 (−2.70 to −1.97) |
+| Nearest visits | 12.91% | −2.39 (−2.71 to −2.05) |
+| Same artist | 9.82% | −5.48 (−6.26 to −4.71) |
+
+- **The gate is not passed. The lists stay as they are,** and the check months were not looked at.
+- The lists are no better than the simple control with item-kNN: +0.05 between the two (−0.10 to +0.21).
+- **One hint:** the model that reads the whole visit, mixed with the engine, has a small lead that just holds after correction. It was not the gate, so it proves nothing. It would also need the model in the browser or on a server. Whoever wants it writes it down as a gate first and tests it on months that nobody has seen.
+- The practice had promised +0.40 for the lists. A third of that came true, because the practice chose settings and shares on its own 154 people.
+
+### Learning from the engine's mistakes: DPO and BPR
+
+After the first training a second one, two rounds long. It teaches: the song really played next is better than eight songs that today's engine ranks high and that this visit does not have ("hard" songs). Softmax-DPO is the loss from a [paper about language models](https://arxiv.org/abs/2406.09215), BPR the older idea. The rival has the same second training with the normal loss. Experiment `preference`, a family of its own with 12 ideas. **Gate:** DPO lists and engine beat both the normal loss and the engine.
+
+| Second training | Model alone, lead over the engine | Its lists and engine, over the engine | Its lists and engine, over the normal loss |
+|---|---|---|---|
+| Normal loss | −0.98 (−1.35 to −0.61) | +0.16 (−0.01 to +0.34) | |
+| **DPO, hard songs (the gate)** | −2.70 (−3.11 to −2.28) | −0.07 (−0.20 to +0.07) | **−0.22 (−0.36 to −0.10)**, corrected −0.45 to −0.04 |
+| DPO, songs drawn by chance, as in the paper | −1.59 (−1.97 to −1.19) | −0.01 (−0.17 to +0.15) | −0.17 (−0.33 to −0.02), corrected −0.43 to +0.05 |
+| BPR, hard songs | −12.01 (−12.81 to −11.23) | −0.02 (−0.11 to +0.08) | −0.17 (−0.33 to −0.03), corrected −0.42 to +0.04 |
+
+- **Not passed. DPO with hard songs is even worse than the normal loss,** also after correction.
+- A likely reason, not tested: a song that the engine ranks high and that was not played next is often a good pick all the same. Nobody saw it and refused it. The model learns to push such songs away. Real likes and dislikes would be another matter.
+
+**Weak:**
+- One seed on the tuning months. In the practice a second seed gave +0.33 instead of +0.40.
+- Settings came from 20 practice trainings of one fifth of the people, February to April (`docs/lab-sequence-practice.json`). A larger model was trained, but its test needed too much memory. More data was not available.
+- **No learning curve:** it would have taken more than 40 minutes on the busy machine. So nobody knows if ten times more listeners would turn the result.
+- The model was made for the processor. A graphics card allows a larger one; that way is prepared and was never tried.
+
 ## Vectors for songs that nobody has played (29 December 2026)
 
 For a song without plays the site has a small rule: same film or singer, language, years apart, how well known. Here a small neural net learns to put such a song near the songs that listeners would play around it. It reads the open facts and a text of them (as a vector of EmbeddingGemma 2, without the moods), and three sound values where they exist. The way is called contrastive learning. Five picks, strangers, May to July 2026, experiment `newborn`.
