@@ -2,7 +2,7 @@
 
 A small open model that turns a wish ("sad songs by Kavita Seth from the 90s") into the site's search form. Our own code makes its lessons. The big model that answers today is never its teacher.
 
-**State on 25 December 2026: nothing is trained.** Data, scripts, test and gate are ready. A practice with a toy model ran on the processor, which proves the way through the code and nothing about quality.
+**State on 25 December 2026: nothing is trained.** Data, scripts, test and gate are ready. A practice with a much smaller model (SmolLM2-135M) ran on the processor, which proves the way through the code and nothing about quality.
 
 ## The base model
 
@@ -88,7 +88,7 @@ A T4 small at Hugging Face Jobs costs 0.40 dollars an hour, paid by the minute (
 | normal training, at most | the limit | 50 min | **0.34** |
 | slow | 700 tokens a second, 1.1 rounds | 45 min | 0.30 |
 | likely | 1,500, 2 rounds | 38 min | 0.26 |
-| fast | 2,200, 2 rounds | 28 min | 0.20 |
+| fast | 2,200, 2 rounds | 28 min | 0.19 |
 | DPO, at most | the limit | 72 min | **0.48** |
 | DPO, likely, with 2,000 pairs | 900 written, 1,500 read | 42 min | 0.28 |
 
@@ -98,10 +98,21 @@ The speeds are estimates: nobody has measured this model on this card. The scrip
 
 ## What the owner has to do
 
-1. At huggingface.co: *Billing*. Check that there is credit, and that automatic recharge is **off**.
-2. At huggingface.co/new-bucket: a **private** bucket with the name `song-next-door-lab`.
-3. At huggingface.co/settings/tokens: a new key of the kind *fine-grained*. Two rights and no others: write to that one bucket, and start and manage Jobs. We have not found the exact name of the Jobs right in the documentation, so look for "Jobs" in the list.
-4. Give the key only in the secure form that the session opens. Never in the chat, never in a file.
+Read on 29 December 2026 in Hugging Face's documentation. We can't see the pages behind the login, so a button may be called a little differently.
+
+1. **Look at the money.** Profile picture, *Settings*, *Billing* (huggingface.co/settings/billing). The card *Credits* must show at least 0.50 dollars: Jobs run only with credit. *Automatic recharge* must be off, or an empty balance is filled from the bank card.
+   It is right when there is an amount under *Credits* and recharge is shown as off.
+2. **Make the bucket.** Open huggingface.co/new-bucket. *Owner*: your own name. *Bucket name*: `song-next-door-lab`. Leave all four switches under *CDN Pre-warming* off, they cost money. Choose **Private**: *Public* is chosen at first. Then *Create Bucket*.
+   It is right when a page opens with "Buckets: NAME/song-next-door-lab", "Getting started with your bucket" and 0 files.
+3. **Make the key**, after the bucket. Put your name in the place of NAME and open this link. It fills the form in and creates nothing yet:
+
+       https://huggingface.co/settings/tokens/new?tokenType=fineGrained&displayName=song-pupil&ownUserPermissions=job.write&repos=bucket:NAME/song-next-door-lab&repoPermissions=repo.write
+
+   Look at the form: type *Fine-grained*, one right for Jobs, write for the one bucket (read is ticked along with it). Nothing else. Then *Create token*. Without the link: *Settings*, *Access Tokens*, *New token*.
+   It is right when the key (it begins with `hf_`) is shown and `song-pupil` stands in the list under *Access Tokens*.
+4. **Hand it over** only in the secure form that the session opens: host `huggingface.co`, header `Authorization` with `Bearer` before the key. Never in the chat, never in a file. The first key is for another host, `router.huggingface.co`, and stays as it is.
+
+After the training the key can be deleted: *Access Tokens*, *Manage*. It works for every program in this environment that talks to huggingface.co, so don't keep it longer than needed.
 
 Then one command starts it, and one fetches it:
 
