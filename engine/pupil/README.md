@@ -4,7 +4,18 @@ A small open model that turns a wish ("sad songs by Kavita Seth from the 90s") i
 
 **29 December 2026: the first start ended after 114 seconds (2 cents).** 16 examples at once need about 19 GB beside the weights, the card has 15. Measured with the real shape of the model: 7.45 MB a token. Now a step of 16 is added up from 4 portions of 4, which is the same step, and the longest examples are tried first.
 
-**State on 25 December 2026: nothing is trained.** Data, scripts, test and gate are ready. A practice with a much smaller model (SmolLM2-135M) ran on the processor, which proves the way through the code and nothing about quality.
+**Trained on 29 December 2026** (run 20261229-1243, 2 epochs, 1,125 steps, 29.5 minutes on a T4, 8.6 GB, 0.21 dollars; `results/`). On the tuning half, 77 wishes that code can mark:
+
+| | Right | Range |
+|---|---|---|
+| Gemma 4 26B (the big model of the assistant) | 96.1 | 91 to 100 |
+| **The pupil after training** | **85.7** | 78 to 94 |
+| The same model before it | 45.5 | 34 to 57 |
+| Rules without a model | 33.8 | 23 to 44 |
+
+The lead over the untrained model is 40 points (29 to 53). It is 10 points behind the big one (1 to 20). By language: English 88.5, Hinglish 92.0, Hindi 76.9. Weak: wishes with several steps (5 of 9) and unclear ones (4 of 7). No answer without a form, nothing invented. **This is not the final test:** the check half stays closed until DPO is done, so that all versions are looked at together, once.
+
+Before that, on 25 December: Data, scripts, test and gate are ready. A practice with a much smaller model (SmolLM2-135M) ran on the processor, which proves the way through the code and nothing about quality.
 
 ## The base model
 
