@@ -12,7 +12,8 @@ import { Button } from "../parts/button.tsx";
 import { Door, Nameplate } from "../parts/door.tsx";
 import { chosenLanguages, keepLanguages, Languages } from "../parts/languages.tsx";
 import { useEdges } from "../parts/screen.tsx";
-import { GAP, LIGHT, PAD, useTheme } from "../parts/theme.ts";
+import { PAD, skyOf, useTheme } from "../parts/theme.ts";
+import { Doorway } from "../parts/tile.tsx";
 import { Body, Heading, Quiet } from "../parts/words.tsx";
 import { ONE_TAP } from "../settings.ts";
 import { WELCOME, WORDS } from "../texts.ts";
@@ -72,19 +73,20 @@ export function WelcomePage() {
     <View style={{ flex: 1, backgroundColor: theme.page }}>
       {/* An iPhone's swipe from the edge would leave all questions at once */}
       <Stack.Screen options={{ gestureEnabled: at === 0 }} />
-      {inSight && <StatusBar style="dark" />}
-      <View style={[styles.top, { paddingTop: edges.top + 8, backgroundColor: theme.yellow }]}>
+      {inSight && <StatusBar style={theme.dark ? "light" : "dark"} />}
+      <View style={[styles.sky, skyOf(theme)]} />
+      <View style={[styles.top, { paddingTop: edges.top + 8 }]}>
         <Nameplate />
         {questions.length > 1 && <Steps at={at} of={questions.length} />}
       </View>
 
       {/* Large letters need more than the screen, so the title goes up with the answers. Every question begins at its top */}
       <ScrollView key={asking} style={{ flex: 1 }} contentContainerStyle={styles.all}>
-        <View style={[styles.head, { backgroundColor: theme.yellow }]}>
+        <View style={styles.head}>
           <View ref={title} accessible accessibilityRole="header" accessibilityLabel={WELCOME.title[asking]}>
-            <Heading accessibilityRole="none" style={{ color: theme.onYellow }}>{WELCOME.title[asking]}</Heading>
+            <Heading accessibilityRole="none">{WELCOME.title[asking]}</Heading>
           </View>
-          {WELCOME.more[asking] !== "" && <Body style={{ color: theme.onYellow }}>{WELCOME.more[asking]}</Body>}
+          {WELCOME.more[asking] !== "" && <Body>{WELCOME.more[asking]}</Body>}
         </View>
         {asking === "languages"
           ? <Languages value={languages} onChange={(codes) => { setLanguages(codes); void keepLanguages(store, codes).catch(() => {}); }} />
@@ -93,7 +95,7 @@ export function WelcomePage() {
               <View style={styles.answers}>
                 {asking === "app" ? <UsualApp value={usual} onChange={(name) => { setUsual(name); keep("usual_app", name); }} /> : <Question onAnswer={leave} />}
               </View>
-              <Doors />
+              <View style={styles.doors}><Doorway /></View>
             </>
           )}
       </ScrollView>
@@ -110,23 +112,13 @@ export function WelcomePage() {
   );
 }
 
-/** How many questions there are: a door for each. Those that were opened are filled, and it stands beside them in words */
+/** How many questions there are: a door for each. Those that were opened are filled, there is light in the open one, and it stands beside them in words */
 function Steps({ at, of }: { at: number; of: number }) {
-  const { yellow, onYellow } = useTheme();
+  const { page, text, yellow } = useTheme();
   return (
     <View accessible accessibilityLabel={WELCOME.step(at + 1, of)} style={styles.steps}>
-      <Quiet style={{ color: onYellow }}>{WELCOME.count(at + 1, of)}</Quiet>
-      {Array.from({ length: of }, (_, i) => <Door key={i} width={16} frame={onYellow} wings={i < at ? onYellow : i === at ? LIGHT.card : yellow} />)}
-    </View>
-  );
-}
-
-/** The street of the app at the foot of a question, where the answers leave room */
-function Doors() {
-  const theme = useTheme();
-  return (
-    <View style={styles.doors}>
-      {[0, 1, 2, 3, 4, 5].map((wall) => <View key={wall} style={[styles.wall, { backgroundColor: theme.wall(wall) }]}><Door width={32} frame={theme.onWall} wings={theme.foot(wall)} /></View>)}
+      <Quiet style={{ color: text }}>{WELCOME.count(at + 1, of)}</Quiet>
+      {Array.from({ length: of }, (_, i) => <Door key={i} width={16} frame={text} wings={i < at ? text : i === at ? yellow : page} />)}
     </View>
   );
 }
@@ -137,8 +129,9 @@ const styles = StyleSheet.create({
   head: { paddingHorizontal: PAD, paddingTop: 2, paddingBottom: PAD, gap: 10 },
   steps: { flexDirection: "row", alignItems: "center", gap: 4 },
   answers: { flexGrow: 1, padding: PAD },
-  doors: { flexDirection: "row", gap: GAP },
-  wall: { flex: 1, alignItems: "center", paddingTop: 12 },
+  doors: { alignItems: "center", paddingBottom: PAD },
+  /** Behind the head and the upper part of the answers */
+  sky: { position: "absolute", top: 0, left: 0, right: 0, height: 420 },
   foot: { flexDirection: "row", gap: 8, paddingHorizontal: PAD, paddingTop: 12, borderTopWidth: 1 },
   /** Both are equally high, also when one of them is yellow */
   way: { minHeight: 54 },

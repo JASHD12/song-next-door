@@ -58,7 +58,7 @@ describe("a playlist", () => {
   it("says so when there is no such playlist, and leads to the library", async () => {
     const { at } = await show(<PlaylistPage />, "/playlist/77", app);
     expect(await screen.findByText("This playlist is not there any more.")).toBeTruthy();
-    await tap("Go to your library");
+    await tap("Go to your songs");
     expect(at()).toBe("/library");
   });
 
