@@ -1,0 +1,111 @@
+{"set": "1800e3e5", "data": "30afcf84fc", "seed": 2027}
+{"pair": 0, "n": 49, "lang": "hi", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-gemma", "ids": [1337334623, 1338707353, 1340799830, 1282126989, 1337270047]}, "y": {"from": "tuning-rules", "ids": [1721543292, 1856547753, 1782651533, 1121136870, 1786210101]}}
+{"pair": 1, "n": 43, "lang": "en", "kind": "facts", "code": "same", "right": [true, true], "x": {"from": "tuning-form1-deepseek", "ids": [1581006912, 1734233958, 1437792066, 1714131823, 1710378962]}, "y": {"from": "tuning-form1-qwen", "ids": [1523521607, 1523521149, 1574350467, 1796419829, 1406340645]}}
+{"pair": 2, "n": 113, "lang": "hi", "kind": "mood", "code": "y", "right": [null, null], "x": {"from": "tuning-form1-qwen", "ids": [1884529682, 270071129, 1534551261, 1111783498, 6778826682]}, "y": {"from": "tuning-form1-qwen4", "ids": [1110777397, 1248339601, 1121136876, 6848567168, 1123075126]}}
+{"pair": 3, "n": 123, "lang": "hinglish", "kind": "mood", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-qwen", "ids": [1842069638, 1113025925, 1110859716, 1497523629, 1453984033]}, "y": {"from": "tuning-gemma31", "ids": [1070912818, 327458459, 1131692261, 1443765854, 264849919]}}
+{"pair": 4, "n": 50, "lang": "hi", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-gemma", "ids": [1129830306, 300388195, 1121076618, 1337271604, 300388376]}, "y": {"from": "tuning-rules", "ids": [1071074558, 1829701947, 1130320632, 1537027347, 1128728590]}}
+{"pair": 5, "n": 130, "lang": "en", "kind": "steps", "code": "x", "right": [false, false], "x": {"from": "tuning-form1-gptoss", "ids": [1853886297, 1594544794, 1579173354, 1851988371, 925489817]}, "y": {"from": "tuning-form1-gptoss120", "ids": [1761152593, 1410298479, 1723602835, 1481685076, 1492854573]}}
+{"pair": 6, "n": 48, "lang": "hi", "kind": "facts", "code": "x", "right": [false, false], "x": {"from": "tuning-form1-deepseek", "ids": [1366584370, 1338726657, 1337334623, 1338707353, 1366584611]}, "y": {"from": "tuning-form1-gptoss", "ids": [1366584370, 1337296384, 1338726657, 1328970228, 1338741073]}}
+{"pair": 7, "n": 75, "lang": "en", "kind": "song", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-gemma31", "ids": [1263940994, 1478499923, 1347533948, 1468448741, 1708026325]}, "y": {"from": "tuning-form1-gptoss", "ids": [1121136870, 264849919, 1843041042, 1117420387, 1123225125]}}
+{"pair": 8, "n": 36, "lang": "en", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-gptoss120", "ids": [6769824836, 1830672338, 1609971105, 6786999815, 1624359275]}, "y": {"from": "tuning-rules", "ids": [1502968658, 1502968258, 1540198375, 1498169812, 1546848268]}}
+{"pair": 9, "n": 133, "lang": "hi", "kind": "steps", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-deepseek", "ids": [1338707353, 1357700472, 1442234484, 1443477434, 1443814098]}, "y": {"from": "tuning-form1-gptoss", "ids": [1361492498, 1355018968, 1331977582, 1281351791, 1103775553]}}
+{"pair": 10, "n": 3, "lang": "en", "kind": "fact", "code": "y", "right": [false, true], "x": {"from": "tuning-form1-gptoss", "ids": [1721543292, 1856547753, 1782651533, 1121136870, 1786210101]}, "y": {"from": "tuning-gemma", "ids": [1123241929, 1123241921, 1123241928, 1123241860, 1123241927]}}
+{"pair": 11, "n": 99, "lang": "en", "kind": "mood", "code": "y", "right": [null, null], "x": {"from": "tuning-form1-qwen", "ids": [1071074558, 1537030272, 1888495036, 1073359419, 1115953122]}, "y": {"from": "tuning-rules", "ids": [1366589371, 1360772075, 1360772114, 1105374098, 1364954997]}}
+{"pair": 12, "n": 93, "lang": "hinglish", "kind": "song", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-deepseek", "ids": [1653219849, 1529525315, 1117420387, 1730725583, 1690466656]}, "y": {"from": "tuning-rules", "ids": [1702461667, 1885884879, 1119070354, 1158835807, 1721543292]}}
+{"pair": 13, "n": 144, "lang": "hinglish", "kind": "steps", "code": "y", "right": [false, true], "x": {"from": "tuning-form1-gptoss", "ids": [1751426200, 6769824836, 1881837853, 349285476, 490980763]}, "y": {"from": "tuning-form1-qwen4", "ids": [1681309758, 1706220530, 1323960693, 686800255, 1842073784]}}
+{"pair": 14, "n": 140, "lang": "hinglish", "kind": "steps", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-gemma31", "ids": [1047582114, 980578332, 1145274555, 1047582123, 1047582455]}, "y": {"from": "tuning-rules", "ids": [1100594169, 6810361470, 686349906, 1721543292, 1608885632]}}
+{"pair": 15, "n": 84, "lang": "hi", "kind": "song", "code": "y", "right": [null, null], "x": {"from": "tuning-form1-gptoss120", "ids": [1338704938, 1443630484, 1338741073, 1366584370, 1338726657]}, "y": {"from": "tuning-gemma31", "ids": [1653219849, 1726548488, 1749770075, 1580955750, 1797054339]}}
+{"pair": 16, "n": 79, "lang": "en", "kind": "song", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-deepseek", "ids": [1073359420, 1073359663, 1460791157, 1073359665, 1073359666]}, "y": {"from": "tuning-rules", "ids": [1073359419, 1842077297, 1134725347, 1758669726, 793052760]}}
+{"pair": 17, "n": 63, "lang": "hinglish", "kind": "facts", "code": "y", "right": [false, true], "x": {"from": "tuning-form1-gemma", "ids": [1542787738, 1537029789, 6850715178, 1537029392, 1452774049]}, "y": {"from": "tuning-gemma31", "ids": [1537030272, 1537030225, 1888495036, 1537031094, 1888494912]}}
+{"pair": 18, "n": 64, "lang": "hinglish", "kind": "facts", "code": "same", "right": [true, true], "x": {"from": "tuning-form1-gptoss120", "ids": [1413202726, 1358647057, 1358647128, 1358647132, 1536812188]}, "y": {"from": "tuning-form1-qwen", "ids": [1111592068, 1358647128, 1116109818, 1812162567, 1413202726]}}
+{"pair": 19, "n": 104, "lang": "en", "kind": "mood", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-gemma31", "ids": [1116365491, 1131692261, 1070912818, 327458459, 264849919]}, "y": {"from": "tuning-gemma", "ids": [264849919, 1537961312, 327458459, 793052762, 962744931]}}
+{"pair": 20, "n": 55, "lang": "hi", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-gemma", "ids": [1443765854, 1541081885, 1424897922, 1274614035, 1366550494]}, "y": {"from": "tuning-rules", "ids": [673690047, 1364843589, 1129830306, 1364843243, 1338741014]}}
+{"pair": 21, "n": 47, "lang": "en", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-deepseek", "ids": [626740324, 1536600364, 1123340746, 514419891, 1157937491]}, "y": {"from": "tuning-form1-gemma", "ids": [1123241929, 1123241921, 1123340746, 1123355620, 1071074554]}}
+{"pair": 22, "n": 29, "lang": "hinglish", "kind": "fact", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-gemma", "ids": [1073359419, 1073359663, 1073359420, 1460791157, 1073359666]}, "y": {"from": "tuning-form1-gptoss", "ids": [1206811341, 1073359420, 1073359663, 6764301550, 1070912818]}}
+{"pair": 23, "n": 65, "lang": "hinglish", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-gemma31", "ids": [1628102595, 984349577, 1888494363, 1134701727, 1536812188]}, "y": {"from": "tuning-rules", "ids": [1117420387, 1070912818, 1537030272, 1537030225, 1628102595]}}
+{"pair": 24, "n": 88, "lang": "hi", "kind": "song", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-gptoss120", "ids": [1115995518, 1842077297, 1529568807, 1070912823, 887456974]}, "y": {"from": "tuning-form1-qwen4", "ids": [1111817431, 486353433, 1021869615, 6841124084, 1440709861]}}
+{"pair": 25, "n": 131, "lang": "en", "kind": "steps", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-gemma31", "ids": [662844166, 1509672611, 646630025, 679551428, 791556102]}, "y": {"from": "tuning-rules", "ids": [1708912590, 6793508165, 1751426200, 1702510639, 6769824836]}}
+{"pair": 26, "n": 74, "lang": "hinglish", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-gemma", "ids": [1858961223, 1337334623, 1442234484, 1337318867, 1508150471]}, "y": {"from": "tuning-rules", "ids": [1858961223, 1366584370, 1274602956, 1337334623, 305751202]}}
+{"pair": 27, "n": 142, "lang": "hinglish", "kind": "steps", "code": "x", "right": [false, false], "x": {"from": "tuning-form1-deepseek", "ids": [1468448746, 1718278234, 1677934771, 1820715704, 1849181407]}, "y": {"from": "tuning-form1-gptoss", "ids": [1710464678, 1718278234, 1117420387, 1537030272, 1111741446]}}
+{"pair": 28, "n": 19, "lang": "hi", "kind": "fact", "code": "x", "right": [true, false], "x": {"from": "tuning-gemma31", "ids": [1790418728, 1784265688, 1783563960, 1783558365, 1783559607]}, "y": {"from": "tuning-rules", "ids": [1786351937, 1786352294, 1786352286, 1786352281, 1786352278]}}
+{"pair": 29, "n": 92, "lang": "hinglish", "kind": "song", "code": "y", "right": [null, null], "x": {"from": "tuning-form1-gemma", "ids": [1842076711, 1529522883, 1071855801, 1361492499, 1537029787]}, "y": {"from": "tuning-gemma31", "ids": [1468448747, 1441363177, 1586803920, 1827883673, 1468448741]}}
+{"pair": 30, "n": 34, "lang": "hinglish", "kind": "fact", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-gemma31", "ids": [1851661439, 1738448210, 6794038545, 1591273464, 1742154745]}, "y": {"from": "tuning-rules", "ids": [1727557843, 6806930794, 1721543292, 1727557842, 1856547753]}}
+{"pair": 31, "n": 96, "lang": "hinglish", "kind": "song", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-deepseek", "ids": [490980708, 490980707, 514729317, 490980756, 490980678]}, "y": {"from": "tuning-form1-gptoss120", "ids": [490980763, 1121154169, 1117420372, 1123075126, 686117771]}}
+{"pair": 32, "n": 9, "lang": "en", "kind": "fact", "code": "same", "right": [true, true], "x": {"from": "tuning-form1-gemma", "ids": [1829591983, 1806787026, 1879493592, 1748567106, 1829591986]}, "y": {"from": "tuning-gemma31", "ids": [1623248219, 1529534267, 1414808627, 1413745404, 1738826216]}}
+{"pair": 33, "n": 23, "lang": "hi", "kind": "fact", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-gemma31", "ids": [1604857652, 6806509777, 1693817140, 1604839507, 1103794062]}, "y": {"from": "tuning-form1-gptoss", "ids": [1751426200, 6769824836, 1881837853, 349285476, 490980763]}}
+{"pair": 34, "n": 82, "lang": "en", "kind": "song", "code": "x", "right": [false, false], "x": {"from": "tuning-form1-gptoss120", "ids": [876412652, 1111750552, 1117017647, 1653219849, 1842111678]}, "y": {"from": "tuning-rules", "ids": [1110838001, 1071855800, 1842076711, 1631819618, 1710464681]}}
+{"pair": 35, "n": 98, "lang": "en", "kind": "mood", "code": "same", "right": [null, null], "x": {"from": "tuning-gemma", "ids": [1134725382, 1115905461, 1070912803, 1111829464, 1842077297]}, "y": {"from": "tuning-gemma31", "ids": [1134725382, 1338699481, 1338704397, 1340757706, 1599518163]}}
+{"pair": 36, "n": 40, "lang": "en", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-deepseek", "ids": [1411845361, 1883727549, 1571158971, 1883726603, 1571158972]}, "y": {"from": "tuning-rules", "ids": [1614528378, 1519457069, 1529568804, 1534546293, 1230345867]}}
+{"pair": 37, "n": 97, "lang": "en", "kind": "mood", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-gemma", "ids": [1340760572, 1710156838, 1710154601, 1534546293, 1123241929]}, "y": {"from": "tuning-gemma31", "ids": [6782000017, 1116089686, 1708026325, 1534546293, 264849919]}}
+{"pair": 38, "n": 120, "lang": "hinglish", "kind": "mood", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-qwen", "ids": [6764890451, 1841875135, 1697827302, 1827890482, 1075196821]}, "y": {"from": "tuning-gemma", "ids": [1529568804, 1710156838, 1710154601, 1070912818, 327458459]}}
+{"pair": 39, "n": 33, "lang": "hinglish", "kind": "fact", "code": "same", "right": [true, true], "x": {"from": "tuning-form1-gemma", "ids": [1771648316, 1689877514, 1547791823, 1658652274, 1837118915]}, "y": {"from": "tuning-gemma31", "ids": [1740684236, 1740684235, 1437642845, 1831962773, 1565913933]}}
+{"pair": 40, "n": 136, "lang": "hi", "kind": "steps", "code": "y", "right": [false, false], "x": {"from": "tuning-form1-gptoss120", "ids": [1071074558, 1635014240, 1702461667, 1117420387, 1694486810]}, "y": {"from": "tuning-form1-qwen4", "ids": [1071074558, 1071074554, 1071074691, 1071074681, 1071074555]}}
+{"pair": 41, "n": 54, "lang": "hi", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-deepseek", "ids": [1801914848, 6782209723, 6763696704, 6769093942, 6823326049]}, "y": {"from": "tuning-rules", "ids": [1829591983, 1829591986, 1700735404, 1826597856, 1687649562]}}
+{"pair": 42, "n": 39, "lang": "en", "kind": "facts", "code": "x", "right": [true, false], "x": {"from": "tuning-form1-qwen", "ids": [1124402583, 1128760727, 1366555721, 1128665306, 1337271604]}, "y": {"from": "tuning-rules", "ids": [1128728590, 300388590, 1130320761, 1450857379, 1352484512]}}
+{"pair": 43, "n": 18, "lang": "hi", "kind": "fact", "code": "same", "right": [true, true], "x": {"from": "tuning-form1-gptoss", "ids": [1366584370, 1337296384, 1338726657, 1328970228, 1338741073]}, "y": {"from": "tuning-gemma31", "ids": [1366589371, 1281286287, 1337296384, 1338699565, 1338726657]}}
+{"pair": 44, "n": 68, "lang": "hinglish", "kind": "facts", "code": "y", "right": [false, true], "x": {"from": "tuning-form1-deepseek", "ids": [1829591983, 1829591986, 6840976922, 1779786209, 6840976625]}, "y": {"from": "tuning-gemma31", "ids": [1829591983, 1829591986, 1819981707, 6814002647, 6782573111]}}
+{"pair": 45, "n": 109, "lang": "hi", "kind": "mood", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-qwen", "ids": [1190320667, 1591442362, 1159426038, 900001, 1693802908]}, "y": {"from": "tuning-rules", "ids": [1760235806, 1760569294, 1694060832, 1160741806, 6763696704]}}
+{"pair": 46, "n": 11, "lang": "en", "kind": "fact", "code": "y", "right": [false, true], "x": {"from": "tuning-form1-gptoss", "ids": [1123225125, 1123241929, 1123241921, 793052762, 1121154169]}, "y": {"from": "tuning-gemma", "ids": [1116365484, 1116365499, 1116365491, 1116365489, 1116365492]}}
+{"pair": 47, "n": 58, "lang": "hi", "kind": "facts", "code": "same", "right": [true, true], "x": {"from": "tuning-form1-gptoss", "ids": [677172997, 1529534267, 677172998, 1657365724, 1764210319]}, "y": {"from": "tuning-rules", "ids": [1529534275, 1529522196, 1529534267, 677172998, 1708545581]}}
+{"pair": 48, "n": 83, "lang": "hi", "kind": "song", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-gptoss120", "ids": [1123241929, 1134725384, 327458459, 1133344521, 1074829986]}, "y": {"from": "tuning-form1-qwen", "ids": [1073359419, 1117420387, 1136363098, 1628102595, 1123241929]}}
+{"pair": 49, "n": 107, "lang": "hi", "kind": "mood", "code": "same", "right": [null, null], "x": {"from": "tuning-form1-gemma", "ids": [1708026325, 264849919, 1842076711, 1710156838, 327458459]}, "y": {"from": "tuning-form1-qwen", "ids": [1070912818, 264849919, 1842076711, 793052762, 1123241929]}}
+{"code": "qddvn", "pair": 0, "a": "y", "again": false}
+{"code": "ktwrc", "pair": 1, "a": "x", "again": false}
+{"code": "qdmph", "pair": 2, "a": "x", "again": false}
+{"code": "npvxs", "pair": 3, "a": "y", "again": false}
+{"code": "pvsdm", "pair": 4, "a": "x", "again": false}
+{"code": "qqhjm", "pair": 5, "a": "y", "again": false}
+{"code": "xrhcm", "pair": 6, "a": "x", "again": false}
+{"code": "xgnqf", "pair": 7, "a": "x", "again": false}
+{"code": "mbzrw", "pair": 8, "a": "x", "again": false}
+{"code": "swqjz", "pair": 9, "a": "y", "again": false}
+{"code": "sgdvz", "pair": 10, "a": "x", "again": false}
+{"code": "wtqzp", "pair": 11, "a": "y", "again": false}
+{"code": "dndqf", "pair": 12, "a": "x", "again": false}
+{"code": "kkhpq", "pair": 13, "a": "y", "again": false}
+{"code": "whsfb", "pair": 14, "a": "y", "again": false}
+{"code": "tpppw", "pair": 15, "a": "y", "again": false}
+{"code": "skbgg", "pair": 16, "a": "y", "again": false}
+{"code": "rprpx", "pair": 17, "a": "y", "again": false}
+{"code": "pnzbg", "pair": 18, "a": "x", "again": false}
+{"code": "pttpz", "pair": 19, "a": "x", "again": false}
+{"code": "rmmvd", "pair": 20, "a": "y", "again": false}
+{"code": "sbnfq", "pair": 21, "a": "x", "again": false}
+{"code": "gwcpr", "pair": 22, "a": "y", "again": false}
+{"code": "mfrxh", "pair": 23, "a": "x", "again": false}
+{"code": "dhnsr", "pair": 24, "a": "y", "again": false}
+{"code": "jwkrb", "pair": 25, "a": "y", "again": false}
+{"code": "mjkvt", "pair": 26, "a": "y", "again": false}
+{"code": "njnsf", "pair": 27, "a": "y", "again": false}
+{"code": "bbbhx", "pair": 28, "a": "x", "again": false}
+{"code": "hvgjx", "pair": 29, "a": "x", "again": false}
+{"code": "zmdkn", "pair": 47, "a": "y", "again": false}
+{"code": "tdskq", "pair": 33, "a": "x", "again": false}
+{"code": "zsstm", "pair": 43, "a": "x", "again": false}
+{"code": "pbpkm", "pair": 35, "a": "x", "again": false}
+{"code": "pchgn", "pair": 37, "a": "x", "again": false}
+{"code": "xdgzx", "pair": 34, "a": "y", "again": false}
+{"code": "qkksw", "pair": 45, "a": "y", "again": false}
+{"code": "rgwhd", "pair": 3, "a": "x", "again": true}
+{"code": "sbgnv", "pair": 16, "a": "x", "again": true}
+{"code": "rrxmg", "pair": 15, "a": "x", "again": true}
+{"code": "hxczp", "pair": 39, "a": "x", "again": false}
+{"code": "rkxdv", "pair": 44, "a": "y", "again": false}
+{"code": "dnspv", "pair": 31, "a": "x", "again": false}
+{"code": "jzmmt", "pair": 21, "a": "y", "again": true}
+{"code": "bfcmj", "pair": 32, "a": "x", "again": false}
+{"code": "kpvch", "pair": 42, "a": "x", "again": false}
+{"code": "ghqrf", "pair": 40, "a": "x", "again": false}
+{"code": "vtdbf", "pair": 49, "a": "x", "again": false}
+{"code": "sjphk", "pair": 48, "a": "y", "again": false}
+{"code": "qrckr", "pair": 38, "a": "y", "again": false}
+{"code": "rsxpn", "pair": 28, "a": "y", "again": true}
+{"code": "cqxmp", "pair": 10, "a": "y", "again": true}
+{"code": "nvrtp", "pair": 5, "a": "x", "again": true}
+{"code": "rsmqv", "pair": 27, "a": "x", "again": true}
+{"code": "dmspp", "pair": 46, "a": "y", "again": false}
+{"code": "zrrsw", "pair": 30, "a": "y", "again": false}
+{"code": "nqhdd", "pair": 26, "a": "x", "again": true}
+{"code": "dqnnk", "pair": 36, "a": "x", "again": false}
+{"code": "nspxx", "pair": 4, "a": "y", "again": true}
+{"code": "fpwvn", "pair": 41, "a": "x", "again": false}

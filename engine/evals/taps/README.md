@@ -13,9 +13,28 @@ Known when this was written: only how many wishes allow which kind of pair. No p
 5. **Order and sides** are drawn. 10 of the pairs (4 English, 3 Hindi, 3 Hinglish) come a second time with sides swapped, at least 20 places later. They measure how steady the person is, and count only there.
 6. The seed is 2027, fixed before the first draw. No drawing again because a pair looks odd.
 
+**Changed on 29 December 2026, before anybody tapped:** at the first draw the answer that our code prefers stood on side A in 22 of the 33 pairs, by luck. Somebody who always taps A would have seemed to agree with it in 67%. So now it is A in 17 and B in 16. Seed and pairs are the same as at the first draw; sides, order, codes and the ten repeats are drawn anew. The reason was this number, not how a pair looked.
+
 ## How taps are counted
 
 - "Both good" and "Neither" both mean: no preference. "I don't know" is left out.
 - **With the code, sides only:** pairs where both the code and the person prefer one answer. **With the code, all:** three possible answers, first, second or the same.
 - **The judge** prefers the answer whose five songs have the higher average mark, if at least three of the five have a mark in each answer.
 - Each share has a 95% range (Wilson). Kappa is 1 for always the same and 0 for what chance would give; its range is that of the share, with the chance part held fixed, so it is rough.
+
+## The commands
+
+    python -m evals taps better-answer-b0000000.json     in engine/. The saved file, or a text file with what was copied
+
+`better-answer.html` is the page. `key.jsonl` says what its codes stand for: don't show it to the person who taps. `python -m evals pairs` made both, and refuses to do it again, because taps belong to them.
+
+## The judge is still missing
+
+It marked the check half and 50 single songs, but no answers of the tuning half. So **the person against the judge can't be measured yet**. For the marks, one paid run for each tuning file is needed, and the owner has to agree first:
+
+    python -m evals requests evals/contest/answers/tuning-gemma.jsonl > gemma.req
+    python -m evals.contest judge gemma.req evals/contest/judged/tuning-gemma.jsonl
+
+All ten files are about 200 requests, by the prices of the contest about 0.23 dollars. Its purse has about 0.07 left, so it would stop. Only 15 of the 50 pairs belong to a wish that the judge is asked about (moods, "like this song"): just their 30 answers would be about 0.03 dollars, but no command picks them out yet. And 15 pairs show only very large differences.
+
+The taps stay good for it, and `taps` counts the marks as soon as the files are there.
