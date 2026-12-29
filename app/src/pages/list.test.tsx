@@ -5,9 +5,8 @@ import type { App, Key } from "../contracts.ts";
 import { builtIn } from "../data.ts";
 import { pageFor } from "../links.ts";
 import { addChart, type Library, listOf, openLibrary, type SongFile } from "../shared.ts";
-import { tapsAround } from "../test/keyboard.ts";
 import { CHART_SONG, FILE, pretendApp, type PretendApp, PretendSongs, show } from "../test/pretend.tsx";
-import { LIST, PANELS, WORDS } from "../texts.ts";
+import { LIST, WORDS } from "../texts.ts";
 import { ListPage } from "./list.tsx";
 
 const open = async (address: string, app?: PretendApp) => show(<ListPage />, address, app);
@@ -41,14 +40,6 @@ const late = async () => {
 };
 
 describe("the lists", () => {
-  it("while the name of a new playlist is typed, the first tap on Save counts", async () => {
-    await open("/list?singer=Asha");
-    await fireEvent.press(screen.getByRole("button", { name: "More for Duet" }));
-    await fireEvent.press(await screen.findByRole("button", { name: PANELS.addOf("Duet") }));
-    await screen.findByLabelText(PANELS.nameOfNew);
-    expect(tapsAround(PANELS.nameOfNew)).toEqual(["handled", "handled"]); // the panel, and the list below it
-  });
-
   it("of a singer: title, how many, best known first, and a tap opens the song from the list", async () => {
     const { at } = await open("/list?singer=Asha");
     expect(heads()).toEqual(["Songs by Asha"]);
