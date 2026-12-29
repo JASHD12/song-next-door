@@ -31,6 +31,15 @@ def few():
     return facts.make(BODY, scores={"barsaat": (1995, "Ravi Tunes")}, voices={"oldvoice": (1950, 1980)})
 
 
+def test_an_unknown_year_is_a_doubt_only_within_the_time_of_the_voice():
+    body = BODY | {"songs": [*BODY["songs"], [18, "Purani Raat", 0, [4], 0, "hi", 0], [19, "Nayi Raat", 0, [2], 0, "hi", 0]]}
+    f = facts.make(body, voices={"oldvoice": (1950, 1980)})
+    old, new = f.songs[-2:]
+    assert [f.years(old, y) for y in ([1935, 1935], [1970, 1979], [2031, 2031])] == [False, None, False]
+    assert f.years(new, [1935, 1935]) is None  # nobody told us when this one sang
+    assert f.films["barsaat"][1:] == (1994, 2020)  # and it says nothing about the years of its film
+
+
 @pytest.fixture(scope="module")
 def real():
     return facts.load()

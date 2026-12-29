@@ -1,5 +1,5 @@
 {
- "data": "25b34210c7",
+ "data": "8e4c2f0e4a",
  "exam": {
   "wishes": 200,
   "by_kind": {
@@ -79,8 +79,8 @@
    "asks": [
     "years"
    ],
-   "fit": 673,
-   "cannot_tell": 1213
+   "fit": 672,
+   "cannot_tell": 1211
   },
   {
    "n": 17,
@@ -114,6 +114,15 @@
    ],
    "fit": 204,
    "cannot_tell": 4527
+  },
+  {
+   "n": 44,
+   "asks": [
+    "film",
+    "singers"
+   ],
+   "fit": 2,
+   "cannot_tell": 3
   },
   {
    "n": 46,
@@ -168,7 +177,7 @@
     "years"
    ],
    "fit": 62,
-   "cannot_tell": 252
+   "cannot_tell": 251
   },
   {
    "n": 65,
@@ -240,7 +249,7 @@
     "years"
    ],
    "fit": 80,
-   "cannot_tell": 140
+   "cannot_tell": 142
   },
   {
    "n": 133,
@@ -258,7 +267,7 @@
     "years"
    ],
    "fit": 171,
-   "cannot_tell": 3878
+   "cannot_tell": 3863
   },
   {
    "n": 136,
@@ -277,7 +286,7 @@
     "years"
    ],
    "fit": 44,
-   "cannot_tell": 182
+   "cannot_tell": 181
   },
   {
    "n": 139,
@@ -2850,9 +2859,9 @@
  ],
  "years": {
   "songs": 14634,
-  "with_year_on_page": 14634,
-  "with_open_year": 2595,
-  "same": 2205,
+  "with_year_on_page": 14627,
+  "with_open_year": 2594,
+  "same": 2204,
   "one_apart": 390,
   "more": 0
  }

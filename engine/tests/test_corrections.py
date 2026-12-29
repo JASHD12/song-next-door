@@ -72,6 +72,24 @@ def test_no_reason_is_untrue_when_a_film_changes():
     assert list(body["languages"]) == ["hi", "ta", "pa"]
 
 
+def test_a_year_can_become_unknown(tmp_path):
+    file = tmp_path / "corrections.tsv"
+    file.write_text("Mahiya\tPritam\t1732271402\t\t\t\t-\t\t\t\tno open source knows the year\n", encoding="utf8")
+    fixes = corrections.load(file)
+    body, shelves = shipped()
+    assert corrections.apply(body, shelves, fixes) == 1 and body["songs"][0] == [1732271402, "Mahiya", 0, [0], 0, "hi", 0]
+    assert corrections.facts(fixes[0], {"singers": ["pritam"], "year": 2007}) == {"year": 0}
+    assert corrections.apply(body, shelves, fixes) == 0
+
+
+def test_international_stays_behind_the_languages_that_have_songs():
+    body, shelves = shipped()
+    body["languages"] = {"hi": "Hindi", "ta": "Tamil", "wo": "International", "or": "Odia", "": ""}
+    body["songs"] += [[400 + n, f"Foreign {n}", -1, [], 2020, "wo", 0] for n in range(9)]
+    corrections.apply(body, shelves, FIXES)
+    assert list(body["languages"]) == ["hi", "ta", "wo", "or", ""]
+
+
 def test_twice_is_the_same_as_once():
     body, shelves = shipped()
     corrections.apply(body, shelves, FIXES)
@@ -148,9 +166,21 @@ def test_the_versions_on_disk_can_be_corrected(tmp_path):
     assert again["moved"] == body["moved"] and lists == shelves
 
 
+def on_the_site():
+    site = Path(__file__).parents[2] / "site/public/data"
+    return json.loads((site / json.loads((site / "version.json").read_text())["version"] / "songs.json").read_text(encoding="utf8"))
+
+
 def test_an_old_recording_has_its_own_year_on_the_site():
     """Each of them stood with the year of a newer film or edition. The source of each year is in corrections.tsv."""
-    site = Path(__file__).parents[2] / "site/public/data"
-    body = json.loads((site / json.loads((site / "version.json").read_text())["version"] / "songs.json").read_text(encoding="utf8"))
-    years = {s[0]: s[4] for s in body["songs"]}
+    years = {s[0]: s[4] for s in on_the_site()["songs"]}
     assert {n: years[n] for n in OLD_RECORDINGS} == OLD_RECORDINGS
+
+
+def test_every_corrected_year_and_film_is_on_the_site():
+    body = on_the_site()
+    songs = {s[0]: s for s in body["songs"]}
+    fixes = corrections.load()
+    assert not [f.title for f in fixes if f.year and songs[f.number][4] != max(f.year, 0)]
+    films = {f.title: body["films"][songs[f.number][2]][0] for f in fixes if f.film and f.film != corrections.NONE}
+    assert films == {f.title: f.film for f in fixes if f.title in films} and films["Nakhrewali"] == "New Delhi"
