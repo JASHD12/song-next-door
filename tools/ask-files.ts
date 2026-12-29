@@ -38,7 +38,14 @@ export function putAskFiles(from: string, to: string, version: string): void {
   aboutFiles(from).forEach((file, i) => writeFileSync(path.join(to, "about", `${i}.json`), JSON.stringify(file)));
 }
 
-export function askFiles(on: boolean, root: string): Plugin {
+/** The pages of our own site may use the microphone, and no page of others that stands in them. Only with the switch: without it the headers stay as they are */
+export function openMic(headers: string): string {
+  const out = headers.replace(/^\/\*\n/, (all) => `${all}  Permissions-Policy: microphone=(self)\n`);
+  if (out === headers) throw new Error("site/public/_headers does not begin with the pages");
+  return out;
+}
+
+export function askFiles(on: boolean, root: string, mic = false): Plugin {
   let out = "";
   return {
     name: "ask for a song",
@@ -50,6 +57,7 @@ export function askFiles(on: boolean, root: string): Plugin {
       const from = path.join(root, "ask", version);
       if (!existsSync(from)) throw new Error(`"Ask for a song" is on, but there is no folder ask/${version}. How it is made: engine/assistant/HOW-IT-FITS.md`);
       putAskFiles(from, path.join(out, "data", version, "ask"), version);
+      if (mic) writeFileSync(path.join(out, "_headers"), openMic(readFileSync(path.join(out, "_headers"), "utf8")));
     },
   };
 }

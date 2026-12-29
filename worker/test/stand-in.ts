@@ -1,12 +1,14 @@
 // Stands in for Cloudflare's models: no test asks a real one. It knows by its prompt which agent it is, answers in the form of the real
 // ones, and can fail in every way that they can. Its plans are written by hand, so they say nothing about how well a real model reads.
 
-export type Agent = "plan" | "choose" | "host" | "embed";
+export type Agent = "plan" | "choose" | "host" | "embed" | "hear";
 export interface Asked { agent: Agent; model: string; system: string; /** the second message, read */ data: Record<string, unknown>; /** and as it was sent */ raw: string; input: Record<string, unknown> }
 type Say = (asked: Asked) => unknown;
 export interface Behaviour {
   /** What the orchestrator understands */
   plan?: Say; choose?: Say; host?: Say;
+  /** What was said, for any sound */
+  hear?: Say;
   /** Milliseconds before an answer, for one agent or all */
   wait?: (agent: Agent, times: number) => number;
   /** An error with one of Cloudflare's numbers */
@@ -22,14 +24,14 @@ const agentOf = (system: string): Agent => (system.startsWith("You read") ? "pla
 
 export function standIn(b: Behaviour = {}): Ai & { asked: Asked[] } {
   const asked: Asked[] = [];
-  const answer: Record<Exclude<Agent, "embed">, Say> = {
+  const answer: Record<Exclude<Agent, "embed" | "hear">, Say> = {
     plan: b.plan ?? (() => ({ kind: "songs", speech: "en", languages: ["ta"] })),
     choose: b.choose ?? (({ data, system }) => ({ songs: (data["songs"] as [number, string][]).slice(0, 8).map(([n]) => n), ...(system.includes('"say"') ? { say: HOST[data["speech"] as string] } : {}) })),
     host: b.host ?? (({ data }) => ({ say: HOST[data["speech"] as string] })),
   };
   const run = async (model: string, input: Record<string, unknown>, options?: { signal?: AbortSignal }) => {
-    const text = !("messages" in input), [system, user] = text ? [] : (input["messages"] as { content: string }[]);
-    const raw = user?.content ?? "", agent = text ? "embed" : agentOf(system?.content ?? "");
+    const hears = "audio" in input, text = !("messages" in input), [system, user] = text ? [] : (input["messages"] as { content: string }[]);
+    const raw = user?.content ?? "", agent = hears ? "hear" : text ? "embed" : agentOf(system?.content ?? "");
     const one: Asked = { agent, model, input, system: system?.content ?? "", raw, data: text ? {} : JSON.parse(raw.replace(/ \/no_think$/, "")) as Record<string, unknown> };
     asked.push(one);
     const times = asked.filter((a) => a.agent === agent).length, wait = b.wait?.(agent, times) ?? 0;
@@ -41,6 +43,7 @@ export function standIn(b: Behaviour = {}): Ai & { asked: Asked[] } {
     }
     const error = b.fails?.(agent, times);
     if (error) throw new Error(error);
+    if (agent === "hear") return b.hear ? b.hear(one) : { text: " Arijit Singh ke romantic gaane.", transcription_info: { language: "hi", duration: 3 }, word_count: 5, segments: [], vtt: "" };
     // As Cloudflare's page about this model has it. Its older models take `text` and give bare lists: with that form every wish of the first real try went without its numbers
     if (agent === "embed") {
       if (!Array.isArray(input["input"])) throw new Error("5006: Error: oneOf at '/' not met, 0 matches: required properties at '/' are 'input'");

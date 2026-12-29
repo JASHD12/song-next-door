@@ -6,11 +6,12 @@ import type { Library } from "../library.ts";
 import { rowsOf } from "../mine.ts";
 import type { Dealt, Page } from "../page.ts";
 import { GUESS } from "../rank.ts";
+import { MIC_ON } from "../settings.ts";
 import { type Change, changes } from "./changes.ts";
 import { openTools } from "./open.ts";
 import type { Choice, Question } from "./question.ts";
 import { ASK_SEARCH } from "./settings.ts";
-import { MOST_WISH, NOTICE } from "./shapes.ts";
+import { MIC_NOTICE, MOST_WISH, NOTICE } from "./shapes.ts";
 import { aboutOf, choiceText, DOING, looked, type Why, whyOf } from "./tell.ts";
 import type { Search, Tools } from "./tools.ts";
 import { type Asked, begin, type Happening, readsList, type Talk, turn } from "./turn.ts";
@@ -53,10 +54,11 @@ export class Session {
     this.forgotten = page.forgotten;
   }
 
-  get agreed(): boolean { return this.page.own?.mine.wishes === NOTICE; }
+  /** Whoever has only read the notice without the microphone reads the longer one, once that is on */
+  get agreed(): boolean { return this.page.own?.mine.wishes === (MIC_ON ? MIC_NOTICE : NOTICE); }
   /** The visitor has read the notice and says yes. Only now anything is loaded */
   agree(): void {
-    this.page.own?.set({ wishes: NOTICE });
+    this.page.own?.set({ wishes: MIC_ON ? MIC_NOTICE : NOTICE });
     this.prepare();
   }
   /** The songs' moods and meanings, and the word index */

@@ -21,6 +21,7 @@ import { type Library, openLibrary } from "../../site/src/library.ts";
 import type { NextFile, SongFile } from "../../site/src/types.ts";
 import { midnight } from "../../worker/src/ask/budget.ts";
 import { answerWish } from "../../worker/src/ask/index.ts";
+import { answerSpeech } from "../../worker/src/ask/speech.ts";
 import { pack } from "../../worker/src/ask/packed.ts";
 import type { Env } from "../../worker/src/env.ts";
 import { type GraphFile, smallGraph } from "../../site/src/ask/graph-file.ts";
@@ -74,6 +75,15 @@ export function server(ai: Ai, texts: string[], more: Partial<Env> = {}): (call:
     // Late in the day all of its units are open, and each request has an address of its own: this measures answers, not how the units are shared out
     const { headers, ...rest } = asRequest(call, signal), request = new Request("https://x.test/api/ask", { ...rest, headers: { ...headers, "cf-connecting-ip": crypto.randomUUID() } });
     return answerWish(request as unknown as Parameters<typeof answerWish>[0], env, undefined, midnight(Date.now()) - 1) as unknown as Promise<Response>;
+  };
+}
+
+/** Our server's own code for spoken wishes, with this model. headers: as the browser sent them */
+export function hearing(ai: Ai): (sound: Uint8Array<ArrayBuffer>, headers: Record<string, string>, home: string) => Promise<Response> {
+  const yes = { limit: async () => ({ success: true }) }, env = { AI: ai, DB: memory(), PER_TAB: yes, PER_ADDRESS: yes, ASK: "on", ASK_MIC: "on" } as unknown as Env;
+  return (body, headers, home) => {
+    const request = new Request(`${home}/api/ask/speech`, { method: "POST", body, headers: { ...headers, "content-length": String(body.length), "cf-connecting-ip": crypto.randomUUID() } });
+    return answerSpeech(request as unknown as Parameters<typeof answerSpeech>[0], env, undefined, midnight(Date.now()) - 1) as unknown as Promise<Response>;
   };
 }
 

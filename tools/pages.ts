@@ -9,6 +9,8 @@ export interface Choices {
   copy?: TestCopy | undefined;
   /** The model that reads the wishes in "Ask for a song", for the page about privacy. "": the feature is off, and nothing about it stands anywhere */
   ask?: string;
+  /** The model that hears spoken wishes. "": nobody can speak one, and nothing about it stands anywhere */
+  mic?: string;
 }
 /** folder: where it stands, such as "/song-next-door". policy: what the pages may load, which our server says for the real site */
 export interface TestCopy { folder: string; policy: string }
@@ -37,13 +39,14 @@ const heads = (html: string, { folder, policy }: TestCopy) => html
   // Vite does this for scripts, styles and pictures, but not for links to other pages
   .replace(/(<a [^>]*href=")(?=\/)/g, (link) => link + folder);
 
-export function fill(html: string, { contact, address, clips, full, copy, ask = "" }: Choices): string {
+export function fill(html: string, { contact, address, clips, full, copy, ask = "", mic = "" }: Choices): string {
   // Sharing previews need the full address of the picture, which the owner knows only after the first deploy.
   const picture = `<meta property="og:image" content="${safe(address)}/sharing.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="Song Next Door. Pick a song you love. Get the next one." /><meta name="twitter:card" content="summary_large_image" />`;
-  const parts = [["clips", clips], ["full", full], ["server", !copy], ["no server", Boolean(copy)], ["ask", ask !== ""]] as const;
+  const parts = [["clips", clips], ["full", full], ["server", !copy], ["no server", Boolean(copy)], ["ask", ask !== ""], ["mic", mic !== ""]] as const;
   return parts.reduce((left, [name, on]) => part(left, name, on), copy ? heads(html, copy) : html)
     .replaceAll("%CONTACT%", () => reach(contact))
     .replaceAll("%MODEL%", () => safe(ask))
+    .replaceAll("%SPEECH%", () => safe(mic))
     .replace("<!--app privacy-->", () => appPrivacy(contact))
     .replace("<!--sharing picture-->", () => address ? picture : "");
 }

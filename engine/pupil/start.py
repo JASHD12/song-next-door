@@ -37,7 +37,8 @@ CARD, PRICE = "t4-small", 0.40  # dollars an hour, huggingface.co/docs/hub/jobs-
 TIMEOUT = 50  # minutes. Then Hugging Face ends the card, whatever happens. So this is the most that a start can cost
 MINUTES = 41  # the script ends itself after so many. The rest is for the image and the packages, which come before it
 RUN = {
-    "base": BASE, "revision": REVISION, "minutes": MINUTES, "needs_card": True, "seed": 2026, "epochs": 2, "batch": 16, "at_a_time": 4, "learning_rate": 2e-4, "rank": 16, "warmup_steps": 40,
+    "base": BASE, "revision": REVISION, "minutes": MINUTES, "needs_card": True, "seed": 2026,
+    "epochs": 2, "batch": 16, "at_a_time": 4, "learning_rate": 2e-4, "rank": 16, "warmup_steps": 40,
     "most_tokens": 512, "log_every": 20, "save_every": 150, "val_loss_of": 100, "measure": 8, "ask_at_once": 25, "base_val": 50, "base_most": 340, "most_written": 200,
     "seconds_for_the_test": 660, "least_epochs": 0.5,
 }  # fmt: skip

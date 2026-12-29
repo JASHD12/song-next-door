@@ -46,7 +46,7 @@ def other(side: str) -> str:
 
 
 def model(file: str) -> str:
-    """"tuning-form1-gemma" is the model gemma with an older prompt."""
+    """ "tuning-form1-gemma" is the model gemma with an older prompt."""
     return file.removeprefix("tuning-").removeprefix("form1-")
 
 
@@ -318,17 +318,17 @@ def show(x: dict, log=print) -> None:
 
     log("\nThe person and our code")
     tell("both prefer an answer", x["code"]["sides"])
-    tell("all pairs, with \"no preference\" as a third answer", x["code"]["all"])
+    tell('all pairs, with "no preference" as a third answer', x["code"]["all"])
     log(f"  our code prefers one, the person none: {x['code']['no_preference']}")
     alike = x["code_alike"]
     if alike["pairs"]:
-        log(f"  our code finds both right or both wrong, and the person said \"Both good\" or \"Neither\": {alike['same']} of {alike['pairs']} fit")
+        log(f'  our code finds both right or both wrong, and the person said "Both good" or "Neither": {alike["same"]} of {alike["pairs"]} fit')
 
     log("\nThe person and the judge model")
     if x["judge"]["known"]:
         log(f"  the judge has enough kept marks for {x['judge']['known']} pairs")
         tell("both prefer an answer", x["judge"]["sides"])
-        tell("all pairs, with \"no preference\" as a third answer", x["judge"]["all"])
+        tell('all pairs, with "no preference" as a third answer', x["judge"]["all"])
     else:
         log("  can't be measured yet: the judge has no kept marks for these answers. It marked the check half, and the pairs come from the tuning half.")
         log("  The taps stay good for it. How to get the marks: evals/taps/README.md")

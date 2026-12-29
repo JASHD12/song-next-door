@@ -2,6 +2,8 @@
 // which this computer does not have. The browser tests send /api/ask here (e2e/more/wask.cjs). The first part of the path says how it goes:
 //   /ok/api/ask   /slow/api/ask   /stuck/api/ask (never)   /down/api/ask   /limit/api/ask   /spent/api/ask (the day was used up before)
 //
+// Spoken wishes go to /ok/api/ask/speech and so on. Whatever the sound is, the stand-in hears the same words; /mute/ hears none.
+//
 //   node --experimental-transform-types tools/ask/stand-in-server.ts <port>
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -9,7 +11,7 @@ import path from "node:path";
 import { EMPTY, type Plan } from "../../site/src/ask/shapes.ts";
 import { midnight } from "../../worker/src/ask/budget.ts";
 import { type Behaviour, standIn } from "../../worker/test/stand-in.ts";
-import { server, VERSION } from "./exam.ts";
+import { hearing, server, VERSION } from "./exam.ts";
 
 /** What the orchestrator would understand. Written by hand, so it says nothing about how well a real model reads */
 const PLANS: Record<string, Partial<Plan>> = {
@@ -32,22 +34,27 @@ const plan: Behaviour["plan"] = ({ data }) => {
 };
 
 const { texts } = JSON.parse(readFileSync(path.join(import.meta.dirname, `../../ask/${VERSION}/texts.json`), "utf8")) as { texts: string[] };
-const make = (more: Behaviour) => server(standIn({ plan, ...more }), texts);
+const make = (more: Behaviour) => { const ai = standIn({ plan, ...more }); return { answer: server(ai, texts), hear: hearing(ai) }; };
 const ways: Record<string, ReturnType<typeof make>> = {
-  ok: make({}), spent: make({}), slow: make({ wait: (agent) => (agent === "embed" ? 0 : 9000) }),
+  ok: make({}), spent: make({}), mute: make({ hear: () => ({ text: "" }) }), slow: make({ wait: (agent) => (agent === "embed" ? 0 : 9000) }),
   stuck: make({ wait: (agent) => (agent === "embed" ? 0 : 60_000) }),
   down: make({ fails: () => "3040: no capacity" }), limit: make({ fails: () => "3036: you have used up your daily free allocation" }),
 };
 
 createServer(async (request, reply) => {
-  const way = (request.url ?? "").split("/")[1] ?? "", answer = ways[way];
-  if (!answer) return void reply.writeHead(404).end();
+  const way = (request.url ?? "").split("/")[1] ?? "", ours = ways[way];
+  if (!ours) return void reply.writeHead(404).end();
   if (request.method === "GET") return void reply.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ on: true, again: way === "spent" ? midnight(Date.now()) : 0 }));
   const parts: Buffer[] = [];
   for await (const part of request) parts.push(part as Buffer);
+  if (request.url?.endsWith("/speech")) {
+    const { host = "", origin = `http://${host}` } = request.headers, own = ["origin", "content-type", "x-notice", "x-visit"].map((name) => [name, String(request.headers[name] ?? "")]);
+    const said = await ours.hear(new Uint8Array(Buffer.concat(parts)), Object.fromEntries(own) as Record<string, string>, origin);
+    return void reply.writeHead(said.status, { "content-type": "application/json" }).end(await said.text());
+  }
   const gone = new AbortController();
   reply.on("close", () => gone.abort());
-  const said = await answer(JSON.parse(Buffer.concat(parts).toString()), gone.signal);
+  const said = await ours.answer(JSON.parse(Buffer.concat(parts).toString()), gone.signal);
   reply.writeHead(said.status, { "content-type": said.headers.get("content-type") ?? "application/json" });
   // Line by line, as they come
   for await (const part of (said.body ?? []) as AsyncIterable<Uint8Array>) reply.write(part);
