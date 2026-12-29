@@ -148,6 +148,27 @@ describe("the session", () => {
     await rest(s);
     expect([s.asks, s.sorry]).toEqual([["first", "second"], null]);
   });
+  it("keeps the words of the wish for the search, and says after 3 seconds how long it can take", async () => {
+    answer = () => new Promise<Line[]>((done) => { setTimeout(() => done([{ is: "trouble", why: "slow", again: 0 }]), 3300); });
+    const { s } = open();
+    s.wish("like Kesariya but older");
+    await vi.waitFor(() => expect(calls).toHaveLength(1), 10_000);
+    expect(s.slow).toBe(false);
+    await vi.waitFor(() => expect(s.slow).toBe(true), 3200);
+    await rest(s);
+    expect([s.sorry?.why, s.words]).toEqual(["slow", "like Kesariya but older"]);
+    s.afresh();
+    expect(s.words).toBe("");
+  }, 15_000);
+  it("a further wish such as \"but older\" says nothing by itself: the search gets the wish before it", async () => {
+    const { s } = open();
+    s.wish("rain");
+    await rest(s);
+    answer = () => [{ is: "trouble", why: "slow", again: 0 }];
+    s.wish("but older");
+    await rest(s);
+    expect([s.sorry?.why, s.words]).toEqual(["slow", "rain"]);
+  });
   it("Stop ends it, and what comes after \"Start again\" is not drawn", async () => {
     let go = () => {};
     answer = () => new Promise<Line[]>((done) => { go = () => done([{ is: "plan", plan: plan({ languages: ["hi"] }), vector: "", model: "" }]); });

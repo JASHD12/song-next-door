@@ -8,7 +8,7 @@ export interface Behaviour {
   /** What the orchestrator understands */
   plan?: Say; choose?: Say; host?: Say;
   /** Milliseconds before an answer, for one agent or all */
-  wait?: (agent: Agent) => number;
+  wait?: (agent: Agent, times: number) => number;
   /** An error with one of Cloudflare's numbers */
   fails?: (agent: Agent, times: number) => string | undefined;
   /** It does not stop when it is told to */
@@ -28,20 +28,24 @@ export function standIn(b: Behaviour = {}): Ai & { asked: Asked[] } {
     host: b.host ?? (({ data }) => ({ say: HOST[data["speech"] as string] })),
   };
   const run = async (model: string, input: Record<string, unknown>, options?: { signal?: AbortSignal }) => {
-    const text = "text" in input, [system, user] = text ? [] : (input["messages"] as { content: string }[]);
+    const text = !("messages" in input), [system, user] = text ? [] : (input["messages"] as { content: string }[]);
     const raw = user?.content ?? "", agent = text ? "embed" : agentOf(system?.content ?? "");
     const one: Asked = { agent, model, input, system: system?.content ?? "", raw, data: text ? {} : JSON.parse(raw.replace(/ \/no_think$/, "")) as Record<string, unknown> };
     asked.push(one);
-    const wait = b.wait?.(agent) ?? 0;
+    const times = asked.filter((a) => a.agent === agent).length, wait = b.wait?.(agent, times) ?? 0;
     if (wait) {
       await new Promise<void>((done, no) => {
         const timer = setTimeout(done, wait);
         if (!b.deaf) options?.signal?.addEventListener("abort", () => { clearTimeout(timer); no(new DOMException("3008: aborted", "AbortError")); });
       });
     }
-    const error = b.fails?.(agent, asked.filter((a) => a.agent === agent).length);
+    const error = b.fails?.(agent, times);
     if (error) throw new Error(error);
-    if (agent === "embed") return { shape: [1, 768], data: [Array.from({ length: 768 }, (_, i) => Math.sin(i + String(input["text"]).length))] };
+    // As Cloudflare's page about this model has it. Its older models take `text` and give bare lists: with that form every wish of the first real try went without its numbers
+    if (agent === "embed") {
+      if (!Array.isArray(input["input"])) throw new Error("5006: Error: oneOf at '/' not met, 0 matches: required properties at '/' are 'input'");
+      return { object: "list", data: [{ object: "embedding", index: 0, embedding: Array.from({ length: 768 }, (_, i) => Math.sin(i + String(input["input"]).length)) }] };
+    }
     const said = answer[agent](one), content = typeof said === "string" ? said : JSON.stringify(said);
     const usage = b.usage === false ? {} : { usage: b.usage ?? { prompt_tokens: Math.ceil((one.system.length + raw.length) / 4), completion_tokens: Math.ceil(content.length / 4) } };
     return { choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }], ...usage };

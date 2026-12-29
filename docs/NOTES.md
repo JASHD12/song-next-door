@@ -2,6 +2,9 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-29, ask, assumed: a call for the plan that hangs does so by chance, so a second one after 4 seconds helps. The kept answers speak for it (the same two wishes took 1.3 to 2.5 seconds in the contest), but nobody saw what the model did in those 9 seconds.
+- 2026-12-29, ask, assumed: a call that was stopped counts at its dearest, about 20 units. Then a wish costs about 20 units instead of 17.6 at the rate of slow calls in the first try, which is about 460 wishes a day. The page says about 500, from the contest. Look at it after the second try.
+- 2026-12-29, ask, not checked: the new form of the request for meaning comes from Cloudflare's page about the model. No real call has been made with it.
 - 2026-12-25, copy for tries: built and tested on this computer only. Not tried, because it needs the owner's account: `wrangler preview` itself, the build at Cloudflare, the address, the menus as the owner sees them (read in Cloudflare's documents), the real model through the binding, and computing time there.
 - 2026-12-25, copy for tries, assumed: `listen` was connected to Cloudflare's builds after Previews had become the standard. If not, the owner sees the box "Set up Worker Previews", and the old way would use the live database for a branch. So the owner looks at the preview command first.
 - 2026-12-25, copy for tries: Cloudflare's documents name no button that deletes a Preview, only a command that needs a login. So the owner switches the address off and deletes the database.

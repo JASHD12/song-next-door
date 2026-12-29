@@ -1,6 +1,6 @@
 // Our server's side of "Ask for a song" for the browser tests: the real code of worker/src/ask/, with the stand-in in the place of Cloudflare's models,
 // which this computer does not have. The browser tests send /api/ask here (e2e/more/wask.cjs). The first part of the path says how it goes:
-//   /ok/api/ask   /slow/api/ask   /down/api/ask   /limit/api/ask   /spent/api/ask (the day was used up before)
+//   /ok/api/ask   /slow/api/ask   /stuck/api/ask (never)   /down/api/ask   /limit/api/ask   /spent/api/ask (the day was used up before)
 //
 //   node --experimental-transform-types tools/ask/stand-in-server.ts <port>
 import { readFileSync } from "node:fs";
@@ -35,6 +35,7 @@ const { texts } = JSON.parse(readFileSync(path.join(import.meta.dirname, `../../
 const make = (more: Behaviour) => server(standIn({ plan, ...more }), texts);
 const ways: Record<string, ReturnType<typeof make>> = {
   ok: make({}), spent: make({}), slow: make({ wait: (agent) => (agent === "embed" ? 0 : 9000) }),
+  stuck: make({ wait: (agent) => (agent === "embed" ? 0 : 60_000) }),
   down: make({ fails: () => "3040: no capacity" }), limit: make({ fails: () => "3036: you have used up your daily free allocation" }),
 };
 

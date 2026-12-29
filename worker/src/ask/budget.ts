@@ -127,13 +127,13 @@ export class Turn {
 
   /**
    * One call of a model, with a time limit of its own. dearest: what counts if it does not come back, because then nobody tells us the cost.
-   * It ends in time also if the model does not listen to the signal.
+   * It ends in time also if the model does not listen to the signal. drop: another call was faster. That counts like a call that did not come back.
    */
-  async call<T>(most: number, dearest: number, run: (signal: AbortSignal) => Promise<{ value: T; units: number }>): Promise<T> {
+  async call<T>(most: number, dearest: number, run: (signal: AbortSignal) => Promise<{ value: T; units: number }>, drop?: AbortSignal): Promise<T> {
     const ms = Math.min(most, MOST_MS - this.before.ms - this.took());
     if (this.left() <= 0 || ms < 200 || this.gone.aborted) throw new Failed("slow");
     this.calls++;
-    const signal = AbortSignal.any([this.gone, AbortSignal.timeout(ms)]);
+    const signal = AbortSignal.any([this.gone, AbortSignal.timeout(ms), ...(drop ? [drop] : [])]);
     try {
       const { value, units } = await Promise.race([run(signal), new Promise<never>((_, no) => signal.addEventListener("abort", () => no(new Failed("slow")), { once: true }))]);
       this.units += units;

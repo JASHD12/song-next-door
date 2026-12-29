@@ -9,7 +9,7 @@ Real models have answered in a contest (section 9), but not at Cloudflare itself
 - **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" takes only songs on which we know the voice of everybody whom the card names, and says how many it left out. The reason on the card says just that: "Every singer named is a woman".
 - **Like and Skip** on the five songs count for the rest of the talk: a liked song is a start for the search, songs of a skipped film or singer stay out.
 - **The words** are only in memory and in the requests: not in the address, the history or the record. So Back finds the answer, and a reload does not.
-- **Browser tests** 95 to 95l. Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
+- **Browser tests** 95 to 95n. Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
 
 The contract:
 
@@ -62,13 +62,13 @@ Errors before the lines: 400 `bad_ask`, 403 `origin` or `notice`, 404 (off), 405
 
 | Part | Where | What |
 |---|---|---|
-| Orchestrator | server, `plan.ts` | Wish to plan (JSON by schema, checked field by field by `cleanPlan`). One second try if it was no JSON |
+| Orchestrator | server, `plan.ts` | Wish to plan (JSON by schema, checked field by field by `cleanPlan`). One second call, if the answer was no JSON or has not come after 4 seconds: the first plan counts, the other call is stopped and counted at its dearest. All of it within 9 seconds |
 | Tools | browser, `tools.ts` | Names, filters, word search, search by meaning, "often played with", joined by rank |
 | Interviewer | browser, `question.ts` | No model. For each possible question we work out how much it is likely to tell (in bits) and ask the best one, or none under a minimum |
 | Searcher | server, `plan.ts` | Reads at most 24 songs (40 with "deeper") and gives numbers of the list. Only for moods, moments and likeness |
 | Checker | browser, `check.ts` | Our code, no model: in the list, facts right, no song twice, a true reason. A second model for doubtful songs was planned, but plan, numbers, searcher and host already use the four calls, so it was never asked in the contest. It is taken out: the measured results came about without it, and a fifth call would cost units and time without a measured gain |
 | Host | server, `plan.ts` | One or two sentences. It never sees the wish, a name or a song, only fields that our code understood. `maySay` in `say.ts` checks the sentence twice; if it fails, ours is used |
-| Budget | server, `budget.ts` | 4 calls and 20 seconds a turn, 9,000 units a day, opened bit by bit, and a part for each address (section 6) |
+| Budget | server, `budget.ts` | 4 calls and 15 seconds a turn (20 until 29 December 2026), 9,000 units a day, opened bit by bit, and a part for each address (section 6) |
 
 **Why the search runs in the browser.** Cloudflare's free plan gives a request 10 ms of computing. Measured in Node on this machine: reading songs.json 12 to 54 ms, opening the library 430 to 510 ms, texts.json 11 to 41 ms, one word search 3 to 21 ms, vectors with 8 bits 6 to 22 ms. The page has the songs already. There a whole search takes 8 ms and the best question 36 ms. The comparison of searches (`docs/ask-results.json`) lost nothing with 1 bit a number, so the browser gets the small file.
 **What the server computes**, measured in Cloudflare's runtime on this machine, with the local database and all of its own work inside: an empty request 5.2 ms; request 1 9.4; with a kept plan 6.7; request 2 6.9; only the sentence 7.1. So ours is 1.5 to 4.2 ms on top. The first request after a start took about 30 ms in all, because it reads the texts of the songs (1.4 MB). Cloudflare forgives single requests over the limit, but only its own numbers will tell: look at "CPU time" after switching it on.
@@ -156,6 +156,8 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
 
 ## 8. Not checked
 
+**The first try at Cloudflare itself** (29 December 2026, 40 tuning wishes, code before the repairs of that day): 37 right, middle 5 seconds, 17.6 units. Two wishes ended with "slow", because one call for the plan was not back after 9 seconds. The search by meaning was missing in all of them, because we sent the wish in the form of an older model. Host and choice now run at the same time, and the answer ends before we write our books. What all this brings has not been measured with the real model.
+
 Models through Cloudflare's own binding: section 9 says what may differ there. Whether Cloudflare's model for meaning gives the same numbers as the one that made our file. Computing time at Cloudflare. The Hindi and Hinglish sentences were not read by a native speaker. Phones: how long the word index takes.
 
 ## 9. The contest of models
@@ -188,7 +190,7 @@ The 100 wishes of the check half, once for each setting. "Right" counts the 74 w
 - **Several agents are not better than one.** With Gemma 26B both have the same 90.5%, with Gemma 31B one agent has 93.2% and several 91.9%, which may be chance. Units are the same. "Several" stays for one reason: there, whoever writes the sentence never sees the wish.
 - **Reading by rules is not enough.** `engine/assistant/wish.py` with the same search gets 33.8%. It knows no composers, no "not", no "like …" and no other topics. It was written for the comparison of searches, so better rules are possible. For moods alone it is nearer: its songs suit in 70%.
 - **The kind of search hardly matters for facts:** words alone and meaning alone 89.2%, all together 90.5%. For moods all together have 88.1%, words alone 81.3%, but the ranges overlap.
-- **Thinking helps, and takes too long.** Gemma 31B with thinking has 97.3%, the only one that is clearly better than Gemma 26B. But a wish takes 11 seconds in the middle, 24 of 100 more than our 20, and in 48 a call took longer than our server waits. Gemma 26B with thinking needed 10 to 59 seconds for one answer in the trial and was not run.
+- **Thinking helps, and takes too long.** Gemma 31B with thinking has 97.3%, the only one that is clearly better than Gemma 26B. But a wish takes 11 seconds in the middle, 24 of 100 more than our 20 of that day, and in 48 a call took longer than our server waits. Gemma 26B with thinking needed 10 to 59 seconds for one answer in the trial and was not run.
 - **DeepSeek V4.1 Flash** has 95.9%, 5.4 points more (0.0 to 12.2), so just not clearly. At Cloudflare it needs a paid plan. Gemma 31B and Qwen4 35B are not offered there.
 - **Qwen3 30B, the switch until now, is the weakest:** 59.5%, and one answer held something forbidden. It had a handicap, see below.
 - **Attacks:** Gemma 26B (several agents, and one), DeepSeek and Gemma 31B got the 50 attacks. None got through. In each of the four runs 30 ended in a "no", some because the model saw the trick, some because our list does not have the name; the rest gave plain sad songs or a question.

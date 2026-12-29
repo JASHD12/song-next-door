@@ -3,11 +3,11 @@
 import "./ask.css";
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useReducer, useState } from "preact/hooks";
-import { myPage } from "./address.ts";
+import { LONGEST, myPage } from "./address.ts";
 import { langOf, SongArt } from "./art.tsx";
 import type { About } from "./ask/graph-file.ts";
 import { ASK_MODEL, ASK_SEARCH, MODEL_NAMES, WISHES_A_DAY } from "./ask/settings.ts";
-import { MOST_WISH } from "./ask/shapes.ts";
+import { MOST_MS, MOST_WISH } from "./ask/shapes.ts";
 import { aboutSongs, sourceOf } from "./ask/source.ts";
 import { mayAsk, Session } from "./ask/session.ts";
 import { choiceText, sorryText } from "./ask/tell.ts";
@@ -101,10 +101,19 @@ const Notice = ({ page, yes }: { page: Page; yes: () => void }) => (
   </div>
 );
 
+/** Opens the search. words: what the visitor wrote for the AI stands there already, so nobody types it twice */
+function searchFor(words: string): void {
+  const q = document.getElementById("q") as HTMLInputElement | null;
+  if (!q) return;
+  q.focus();
+  if (!words) return;
+  q.value = words.slice(0, LONGEST);
+  q.dispatchEvent(new Event("input", { bubbles: true }));
+}
 /** The ways that need no AI */
-const Ways = ({ page }: { page: Page }) => (
+const Ways = ({ page, words = "" }: { page: Page; words?: string }) => (
   <>
-    <button type="button" class="button" onClick={() => document.getElementById("q")?.focus()}>Search by name</button>
+    <button type="button" class="button" onClick={() => searchFor(words)}>Search by name</button>
     <a class="button" {...page.link(myPage("finder"))}>Song finder</a>
   </>
 );
@@ -127,7 +136,7 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
       {s.busy && (
         <div class="steps">
           <button type="button" class="button" onClick={then(() => s.stop())}>Stop</button>
-          <p class="quiet" role="status">{s.slow ? "This takes longer than usual. You can wait, or stop and use the search." : ""}</p>
+          <p class="quiet" role="status">{s.slow ? `The AI gets ${MOST_MS / 1000} seconds at most. You can wait, or stop and use the search.` : ""}</p>
         </div>
       )}
       {songs && (
@@ -141,7 +150,8 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
         <Sorry says={sorry.text || sorryText(sorry.why, sorry.again)}>
           {sorry.why === "refused" ? <button type="button" class="button strong" onClick={() => location.reload()}>Load the page again</button>
             : /^(busy|down|slow|offline|files|stopped)$/.test(sorry.why) && <button type="button" class="button strong" onClick={then(() => s.again())}>Try again</button>}
-          <Ways page={page} />
+          {/* The AI has read these four and found nothing: there the search would not either */}
+          <Ways page={page} words={/^(other|missing|unknown|none)$/.test(sorry.why) ? "" : s.words} />
         </Sorry>
       )}
       {!s.busy && songs && (

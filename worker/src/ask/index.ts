@@ -30,13 +30,19 @@ const later = (error: unknown) => {
   return json({ error: "later" }, 503);
 };
 
-/** Lines of JSON, sent while `work` goes on. It is not cut off when the visitor leaves: the day's account must be put right */
+/** Lines of JSON, sent while `work` goes on. "end" closes the answer, so that nobody waits for what we write down after it. The work is not cut off then, nor when the visitor leaves: the day's account must be put right */
 function lines(work: (tell: (line: Line) => void, gone: AbortSignal) => Promise<void>, ctx: Pick<ExecutionContext, "waitUntil"> | undefined): Response {
   const left = new AbortController(), encoder = new TextEncoder();
+  let ended = false;
   const body = new ReadableStream<Uint8Array>({
     start(out) {
-      const tell = (line: Line) => { if (!left.signal.aborted) out.enqueue(encoder.encode(`${JSON.stringify(line)}\n`)); };
-      const all = work(tell, left.signal).catch((error) => { later(error); }).finally(() => { if (!left.signal.aborted) out.close(); });
+      const close = () => { if (!left.signal.aborted && !ended) out.close(); ended = true; };
+      const tell = (line: Line) => {
+        if (left.signal.aborted || ended) return;
+        out.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
+        if (line.is === "end") close();
+      };
+      const all = work(tell, left.signal).catch((error) => { later(error); }).finally(close);
       ctx?.waitUntil(all);
     },
     cancel() { left.abort(); },
@@ -95,12 +101,12 @@ export async function answerWish(request: Request, env: Env, ctx?: Pick<Executio
 
     return lines(async (tell, gone) => {
       const turn = new Turn(call.step === "choose" ? call.used : { calls: 0, ms: 0 }, gone);
-      let trouble: Failed | null = null;
+      let trouble: Failed | null = null, kept: Promise<void> | undefined;
       try {
         if (call.step === "plan") {
           const got = await understand(s, turn, call, tell);
           // Without the numbers it is only half of an answer, so the next visitor asks again
-          if (place && (got.vector || !s.meaning || got.plan.kind === "other")) await keep(env, place, { ...got, ...spent(turn) }).catch(() => {});
+          if (place && (got.vector || !s.meaning || got.plan.kind === "other")) kept = keep(env, place, { ...got, ...spent(turn) }).catch(() => {});
         } else if (texts) trouble = await choose(s, turn, call, texts, tell);
       } catch (error) {
         trouble = failure(error);
@@ -109,6 +115,7 @@ export async function answerWish(request: Request, env: Env, ctx?: Pick<Executio
       if (trouble) console.error("ask: model:", trouble.why); // a code, never the message
       tell({ is: "end", ms: turn.took(), ...spent(turn) });
       await settle(env, now, most, turn, trouble !== null, trouble?.why === "limit", who);
+      await kept;
     }, ctx);
   } catch (error) {
     return later(error);

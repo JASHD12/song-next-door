@@ -110,8 +110,9 @@ export async function complete(ai: Ai, key: string, q: Question, signal: AbortSi
 
 /** The wish as 256 numbers of 8 bits, base64. "" if the model gives something else */
 export async function embed(ai: Ai, wish: string, signal: AbortSignal): Promise<string> {
-  const { data } = (await ai.run(MEANING.model as string, { text: [MEANING.before + wish] }, { signal })) as { data?: number[][] };
-  const v = data?.[0]?.slice(0, MEANING.numbers) ?? [];
+  // Its page at Cloudflare (read on 29 December 2026) has this form. Their older models for meaning take `text` and give bare lists
+  const { data } = (await ai.run(MEANING.model as string, { input: [MEANING.before + wish] }, { signal })) as { data?: { embedding?: number[] }[] };
+  const v = data?.[0]?.embedding?.slice(0, MEANING.numbers) ?? [];
   if (v.length !== MEANING.numbers || !v.every(Number.isFinite)) return "";
   const top = Math.max(...v.map(Math.abs), 1e-12);
   return btoa(String.fromCharCode(...v.map((x) => Math.round((x / top) * 127) & 255)));

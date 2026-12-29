@@ -1,4 +1,4 @@
-// Browser tests 95 to 95l: "Ask for a song". It is switched off, so only 95 looks at the site as it is. The others build one with the feature, and behind it
+// Browser tests 95 to 95n: "Ask for a song". It is switched off, so only 95 looks at the site as it is. The others build one with the feature, and behind it
 // stands our server's own code with a stand-in for Cloudflare's models: tools/ask/stand-in-server.ts. No test asks a real model.
 // kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
@@ -318,7 +318,7 @@ module.exports = async (kit) => {
       await ask(v, NINETIES);
       await page.locator(".trail .now", { hasText: "Reading your wish" }).waitFor();
       assert.equal(await button(page, "Ask").count(), 0, "a second wish while the first is on its way");
-      await page.getByText("This takes longer than usual. You can wait, or stop and use the search.").waitFor({ timeout: 8000 });
+      await page.getByText("The AI gets 15 seconds at most. You can wait, or stop and use the search.").waitFor({ timeout: 5000 });
       await fine(v, "the page that waits");
       await tap(button(page, "Stop"));
       await done(page);
@@ -335,6 +335,37 @@ module.exports = async (kit) => {
       assert.equal(await chosen(page).count(), 5);
       await says(page, "These fit best.");
     }, { ...on, sizes: [SIZES[0]] });
+
+    await test("95n", "the model never answers: within 15 seconds a plain sentence, one button to try again, and the search with the visitor's words", async (v) => {
+      const { page, tap } = v;
+      const WISH = "like Kesariya but older";
+      await opened(v, "stuck");
+      const began = Date.now();
+      await ask(v, WISH);
+      await page.locator(".trail .now", { hasText: "Reading your wish" }).waitFor({ timeout: 3000 });
+      await done(page);
+      const waited = Date.now() - began, sorry = page.locator(".answer [role=alert]");
+      assert(waited > 3000 && waited < 15_500, `${waited} ms`);
+      assert.equal(await sorry.locator("p").innerText(), "This took too long, so we stopped. Try again, or search without the AI.");
+      assert.equal(await button(page, "Try again").count(), 1);
+      await fine(v, "the page that gave up");
+      await tap(sorry.getByRole("button", { name: "Search by name" }));
+      assert.deepEqual([await focused(page), await search(page).inputValue()], ["q", WISH]);
+      await page.locator(".found").getByText("Kesariya", { exact: true }).first().waitFor();
+      await page.keyboard.press("Escape");
+      // The same wish once more, and now it works
+      await way(page, "ok");
+      await tap(button(page, "Try again"));
+      await done(page);
+      assert.match(await page.locator("#asked").innerText(), /like Kesariya but older$/);
+      // Our own search has read these words and found nothing: there the box stays empty
+      await tap(button(page, "Start again"));
+      await ask(v, "songs by Zzyzx");
+      await done(page);
+      await search(page).fill("");
+      await tap(sorry.getByRole("button", { name: "Search by name" }));
+      assert.deepEqual([await focused(page), await search(page).inputValue()], ["q", ""]);
+    }, on);
 
     await test("95g", "everything works with the keyboard alone", async ({ page, base }) => {
       await way(page, "ok");

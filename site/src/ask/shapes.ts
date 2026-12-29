@@ -7,7 +7,7 @@ export const NOTICE = 1;
 export const MOST_WISH = 300; // letters of a wish
 export const MOST_SONGS = 40; // songs that the server hands to a model
 export const MOST_CALLS = 4; // calls of models for one turn, both requests together
-export const MOST_MS = 20_000; // time for one turn, both requests together
+export const MOST_MS = 15_000; // time for one turn, both requests together: nobody waits longer than this
 export const FIVE = 5;
 
 /** The moods that passed their test: ask/<version>/moods.json. A test compares them. */

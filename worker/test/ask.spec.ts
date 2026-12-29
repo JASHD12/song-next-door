@@ -1,13 +1,13 @@
 // "Ask for a song", the server's half. No test asks a real model: stand-in.ts takes its place.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ASK, ASK_STEPS } from "../../site/src/ask/settings.ts";
-import { EMPTY, type Line, linesOf, type Plan } from "../../site/src/ask/shapes.ts";
+import { EMPTY, type Line, linesOf, MOST_MS, type Plan } from "../../site/src/ask/shapes.ts";
 import { A_THIRD, AN_HOUR, MOST_UNITS, openAt, reserve, settle, Turn } from "../src/ask/budget.ts";
 import { answerWish, mayAsk } from "../src/ask/index.ts";
 import { cleanUp, forgetKey, keep, placeOf } from "../src/ask/kept.ts";
 import { complete, dearest, failure, MODELS, objectIn, tokens } from "../src/ask/models.ts";
 import { pack, Texts } from "../src/ask/packed.ts";
-import { rowsOf } from "../src/ask/plan.ts";
+import { AGAIN, planCost, rowsOf, TIMES } from "../src/ask/plan.ts";
 import { choosing, hosting, planning, stepsOf } from "../src/ask/prompts.ts";
 import { forget } from "../src/ask/texts.ts";
 import { daily } from "../src/chart.ts";
@@ -152,7 +152,7 @@ describe("request 1, the plan", () => {
     expect([got.model, atob(got.vector).length]).toEqual(["@cf/google/embeddinggemma-2", 256]);
     expect(of(all, "end")).toMatchObject({ calls: 2 });
     expect(ai.asked.map((a) => a.agent).sort()).toEqual(["embed", "plan"]);
-    expect(ai.asked.find((a) => a.agent === "embed")?.input).toEqual({ text: [`task: search result | query: ${PLAN.wish}`] });
+    expect(ai.asked.find((a) => a.agent === "embed")?.input).toEqual({ input: [`task: search result | query: ${PLAN.wish}`] });
   });
 
   it("takes the plan so far for a further wish, and does not keep that", async () => {
@@ -171,8 +171,9 @@ describe("request 1, the plan", () => {
     expect(of(got, "trouble").why).toBe("down");
   });
 
-  it("goes on without the numbers if only they fail, and does not keep that", async () => {
-    const all = await read(await post(PLAN, on({ fails: (a) => (a === "embed" ? "3040: Capacity temporarily exceeded" : undefined) }).env));
+  it("goes on without the numbers if only they fail, says so in the log, and does not keep that", async () => {
+    const { got: all, said } = await quiet(async () => read(await post(PLAN, on({ fails: (a) => (a === "embed" ? "3040: Capacity temporarily exceeded" : undefined) }).env)));
+    expect(said).toContain('"ask: meaning:","down"');
     expect([of(all, "plan").vector, of(all, "plan").model]).toEqual(["", ""]);
     expect(await rows("SELECT * FROM ask_plans")).toEqual([]);
   });
@@ -186,6 +187,13 @@ describe("request 2, the songs and the sentence", () => {
     expect(of(all, "say").text).toBe("Here are songs that suit what you asked for.");
     expect((ai.asked[0]?.data["songs"] as unknown[]).slice(0, 3)).toEqual([[1, "Song 2."], [2, TEXTS[0]], [3, TEXTS[2]]]);
     expect(ai.asked.map((a) => a.agent)).toEqual(["choose", "host"]);
+  });
+
+  it("asks for the choice and the sentence at the same time, and still tells them one after the other", async () => {
+    const began = Date.now(), all = await read(await post(CHOOSE, on({ wait: () => 700 }).env));
+    expect(Date.now() - began).toBeLessThan(1300);
+    expect(all.map((l) => (l.is === "working" ? l.at : l.is))).toEqual(["choose", "order", "host", "say", "end"]);
+    expect([of(all, "order").own, of(all, "say").text]).toEqual([false, "Here are songs that suit what you asked for."]);
   });
 
   it("the host learns nothing of the wish, the names or the songs", async () => {
@@ -416,11 +424,55 @@ describe("a model that is down or slow", () => {
 
   it.each([false, true])("slow: ends when the time of the turn is over, whether it listens or not (deaf: %s)", async (deaf) => {
     const began = Date.now(), { env: e } = on({ wait: () => 5000, deaf });
-    const all = await read(await post({ ...CHOOSE, used: { calls: 2, ms: 19_500 } }, e));
+    const all = await read(await post({ ...CHOOSE, used: { calls: 2, ms: MOST_MS - 500 } }, e));
     expect(Date.now() - began).toBeLessThan(1500);
     expect(of(all, "order")).toMatchObject({ songs: CHOOSE.songs, own: true });
     // Nobody tells us what a call cost that did not come back, so it counts in full
     await vi.waitFor(async () => { const d = await day(); expect([d?.failed, (d?.units ?? 0) > 1000]).toEqual([1, true]); });
+  });
+
+  const setting = { model: "gemma", alone: false, meaning: true, graph: false };
+  it("the plan does not come: the same question goes out once more, the first answer counts, and the call that was given up is paid", async () => {
+    const { ai, env: e } = on({ wait: (a, times) => (a === "plan" && times === 1 ? 60_000 : 0), usage: { prompt_tokens: 1100, completion_tokens: 80 } });
+    const all = await read(await post(PLAN, e)), end = of(all, "end"), most = planCost({ ai, ...setting }, PLAN);
+    expect([of(all, "plan").plan.languages, of(all, "trouble")]).toEqual([["ta"], undefined]);
+    expect(ai.asked.map((a) => a.agent).sort()).toEqual(["embed", "plan", "plan"]);
+    expect(end.calls).toBe(3);
+    expect(end.ms).toBeGreaterThanOrEqual(AGAIN - 5);
+    expect(end.ms).toBeLessThan(AGAIN + 1000);
+    // What the second one took by its own words, and the dearest case for the first
+    expect(end.units).toBeCloseTo((1100 * 9091 + 80 * 27273) / 1e6 + most / 2, 1);
+    expect(end.units).toBeLessThan(most);
+    await vi.waitFor(async () => expect(await day()).toMatchObject({ calls: 3, failed: 0, units: expect.closeTo(end.units * 1000, -1) }));
+  }, 15_000);
+
+  it("a late first answer still counts, and no plan at all ends within the time for it, with both calls paid", async () => {
+    const late = on({ wait: (a, times) => (a === "plan" ? (times === 1 ? AGAIN + 700 : 60_000) : 0) });
+    expect(of(await read(await post(PLAN, late.env)), "plan").plan.languages).toEqual(["ta"]);
+    const { ai, env: e } = on({ wait: (a) => (a === "plan" ? 60_000 : 0) }), wish = "something else";
+    const { got } = await quiet(async () => read(await post({ ...PLAN, wish }, e)));
+    expect(of(got, "trouble")).toEqual({ is: "trouble", why: "slow", again: 0 });
+    expect(of(got, "end")).toMatchObject({ calls: 3, units: expect.closeTo(planCost({ ai, ...setting }, { wish }), 1) });
+    expect(of(got, "end").ms).toBeLessThan(TIMES.plan + 500);
+  }, 25_000);
+
+  it("a second try after rubbish has only what is left of the time", async () => {
+    const { env: e } = on({ plan: () => "no", wait: (a, times) => (a === "plan" ? (times === 1 ? 3500 : 60_000) : 0) });
+    const { got } = await quiet(async () => read(await post(PLAN, e)));
+    expect([of(got, "trouble").why, of(got, "end").ms < TIMES.plan + 500]).toEqual(["slow", true]);
+  }, 20_000);
+
+  it("the answer ends with its last line: nobody waits for our own book-keeping", async () => {
+    let free = () => {};
+    const gate = new Promise<void>((done) => { free = done; });
+    // The database takes its time for everything that is written after the answer
+    const slow = (s: D1PreparedStatement): D1PreparedStatement => ({ bind: (...all: unknown[]) => slow(s.bind(...all)), run: async () => { await gate; return s.run(); } }) as unknown as D1PreparedStatement;
+    const DB = { prepare: (sql: string) => (/^\s*(UPDATE ask_days|INSERT OR IGNORE INTO ask_plans)/.test(sql) ? slow(env.DB.prepare(sql)) : env.DB.prepare(sql)) } as unknown as D1Database;
+    const all = await read(await post(PLAN, on({}, { DB }).env));
+    expect(all.at(-1)?.is).toBe("end");
+    expect(await rows("SELECT id FROM ask_plans")).toEqual([]);
+    free();
+    await vi.waitFor(async () => expect([(await rows("SELECT id FROM ask_plans")).length, (await day())?.calls]).toEqual([1, 2]));
   });
 
   it("the visitor leaves: the models are stopped and the account is put right", async () => {
