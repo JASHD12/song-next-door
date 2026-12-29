@@ -254,6 +254,30 @@ Every range without brackets here includes 0; they stand in the result file. The
 - 2,382 people could not be reached: a fifth is kept for the final test, others have too few plays. In the simulation rounds and clip were chosen on public data; a real site would pay for such trials with privacy.
 
 <!-- ask: written by python -m assistant report -->
+## Vectors for songs that nobody has played (29 December 2026)
+
+For a song without plays the site has a small rule: same film or singer, language, years apart, how well known. Here a small neural net learns to put such a song near the songs that listeners would play around it. It reads the open facts and a text of them (as a vector of EmbeddingGemma 2, without the moods), and three sound values where they exist. The way is called contrastive learning. Five picks, strangers, May to July 2026, experiment `newborn`.
+
+**Two questions.** *Hidden* songs are known songs whose plays were taken away, whole films at a time: many, but only a stand-in. *Really new* songs had no play by any learner before May: the real case, but few. **The gate, written before the first look:** text and facts, mixed with the rule, beat the rule on hidden songs. The file also said: on really new songs the lead must not be below 0 if this is ever to be used.
+
+| Lead over today's rule, in points | Hidden songs: 38,022 moments | Really new: 471 moments |
+|---|---|---|
+| The rule, right | 5.92% | 5.93% |
+| Text and rule | +0.51 (+0.30 to +0.72) | −1.43 (−2.94 to −0.32) |
+| Facts and rule | +0.72 (+0.47 to +0.98) | −1.69 (−3.62 to −0.05) |
+| **Text, facts and rule** | **+1.00 (+0.73 to +1.28)** | **−1.96 (−3.81 to −0.40)** |
+| The same, corrected range (14 ideas) | +0.58 to +1.43 | −5.00 to 0.00 |
+| Text, facts, sound and rule | +1.06 (+0.79 to +1.33) | −1.16 (−3.28 to +0.82) |
+| Text and facts, without the rule | −0.14 (−0.52 to +0.24) | −4.92 (−8.23 to −1.96) |
+
+- **Not for the site. The gate is passed, the condition for use is not.** The check months were not looked at.
+- **For really new songs nothing is decided.** Only people with three such moments or more count, and that leaves 63 of 224. The two ways differ in 20 moments of 12 people: 12 for the rule, 8 for the vectors. With all 224 people the lead would be +1.46 (−0.31 to +3.55). This was counted after the result and decides nothing. It shows how thin the ground is.
+- **Hidden songs are a doubtful stand-in.** A known song without its plays still has known neighbours from its time. Why the two columns differ was not examined.
+- The share of the vectors in the mixture is 80%, chosen on hidden songs of other people. The column "really new" uses the same share, because the site could not know a better one. Its rows were added after the first look: the first table let these songs choose their own share, which was 0, and showed a harmless 0.00.
+- Sound adds nothing clear, as in the practice.
+- The rule's four numbers were learned from August 2025 to July 2026, also from these people. That helps the rival. EmbeddingGemma may have read about later hits. That helps the vectors.
+- **What would decide it:** more really new songs. August to December has some, but looking there costs one of the few looks that are left. Months after December 2026 need a newer data file.
+
 ## Moods named by two language models
 
 Written by `python -m assistant moods` from `ask-results.json`. gemma-4-31b-it and deepseek-v4.1-flash-1214 read the open facts of 14,634 songs. They answered for 14,634 and 14,634, and said "not sure" 1,728 and 5,748 times. Both knew 8,696 songs. A mood counts only if both named it. Cost of all calls, trial included: 0.71 dollars.

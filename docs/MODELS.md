@@ -12,6 +12,7 @@ A model is everything learned from data that the site or the app could use. A mo
 | Order of a playlist | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata |
 | Taste learned together | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz |
 | Taste on the own device | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz |
+| Vectors for new songs | `1` | **failed** | order a93778bbf3 | MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz. EmbeddingGemma 2 is Apache 2.0 |
 
 ## Clues for chart songs 2026-12-24
 
@@ -83,6 +84,19 @@ About 200 numbers for singer, composer, years, language, how well known and soun
 - **Made by:** commit `a20ff2fdce`, experiment `device`
 - **Files:** `engine/lab/results/device-tune.json`
 - **Checksum:** `601c38f2355e38808531da9fd1bc2b08881c7a955db6a8924b8ad1888c058931`
-- **Gate:** not passed on the tuning months, with a range for 30 ideas
+- **Gate:** not passed on the tuning months, with a range for 35 ideas
 - **Numbers:** Indian: own device over today, tuning months: +0.32 points; Indian: album changes: own device over today, tuning months: +0.24 points
+- **Way back:** Nothing to take back: it was never on the site
+
+## Vectors for new songs 1
+
+A small net that puts a song without plays near the songs that would be played around it. It reads open facts and a text of them (vectors of EmbeddingGemma 2, without moods). Mixed with today's rule for chart songs, 80% vectors. No net is kept; `engine/lab/new_songs.py` makes it again in about 25 minutes a turn.
+
+- **State:** failed, since 2026-12-29
+- **Made by:** commit `5d9e007`, experiment `newborn`
+- **Files:** `engine/lab/results/newborn-tune.json`
+- **Checksum:** `5e0dce8e13790ce93fc02ca3f858160a64f00664fa03a4f1ab80b680b49bcd31`
+- **Gate:** passed on the tuning months, with a range for 14 ideas
+- **Numbers:** hidden: text and facts and rule over rule of today, tuning months: +1.00 points; real: text and facts and rule with the share of hidden songs over rule of today, tuning months: -1.96 points
+- **Limits:** It passed its gate on songs that were hidden as if new. The condition for use was a second one, no loss on really new songs, and it is not met there: 63 listeners who count, nothing decided. So it is listed as failed and never went to the check months.
 - **Way back:** Nothing to take back: it was never on the site
