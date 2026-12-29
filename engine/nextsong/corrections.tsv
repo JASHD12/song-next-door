@@ -1,6 +1,6 @@
 # Songs whose Apple number, film, year or title was wrong, judged one by one: see corrections.py.
 # Fields with a tab between them, empty if what we had was right: title and one singer as they stand in our list | the number it had | the right number |
-# a better title | the film, - for none | the year | the language | 1 if explicit, 0 if not | singers who do not sing on it | why
+# a better title | the film, - for none | the year, - for unknown | the language | 1 if explicit, 0 if not | singers who do not sing on it | why
 # A number from 900001 up is our own: Apple does not have this recording. A line that is online stays here, because old links need it.
 Tujh Mein Rab Dikhta Hai	Roop Kumar Rathod	673596491	673596462							a later or other version stood here
 Saiyyan	Kailash Kher	1687470761	443134288			2007				a later or other version stood here
@@ -247,7 +247,7 @@ Kalaivaniye	Sathyaprakash	6806499823				2026				the year was not the one of this
 Falsafa	Tanzeel Khan	1597267399				2021				the year was not the one of this recording
 Krishna Theme (Flute)	Paras Nath	1116771064				2012				the year was not the one of this recording
 Ek Din	The Siege	1779222747				2024				the year was not the one of this recording
-Dil Haaray	Jal	1443414888	900008							Apple in India has only another song of this name
+Dil Haaray	Jal	1443414888	900008			2004				Apple in India has only another song of this name; the year was that of a later edition: https://musicbrainz.org/release-group/150cfad7-387a-3369-bc96-d025f70b958a
 Jannat	Mitraz	1699643230				2023				the year was not the one of this recording
 Chaandan Mein	Kailash Kher	320913377				2009				the year was not the one of this recording
 Cash	Sunidhi Chauhan	1132093792				2007				the year was not the one of this recording
@@ -284,7 +284,7 @@ O Papa	Devika Sharma	1798197218	1798197215							a later or other version stood 
 Kodikayarana Pooramai	Anwar Sadath	1887300967	1827495412		Aadu					a later or other version stood here
 Koi Haseena	Kishore Kumar	1839152604	1443485694							another song or recording stood here
 Kahan Woh Din Gaye	Dream Note	1757377930	1606450000			2020				a later or other version stood here
-Hai Kahan Ka Irada	Nusrat Fateh Ali Khan	1784725969	900009							Apple in India has only a remix and a long concert version
+Hai Kahan Ka Irada	Nusrat Fateh Ali Khan	1784725969	900009			-				Apple in India has only a remix and a long concert version; the year was that of a later edition, and no open source knows the right one
 Bheed Mein	Udit Narayan	1696096575	1338740444							a later or other version stood here
 Heer	Arjan Dhillon	1857083416	1656305636						Jassa Dhillon, Josh Sidhu	another song or recording stood here, those singers sing another recording
 Ishq Wala Love (Hip Hop Remix)	Neeti Mohan	582034956	1448531407			2018				a later or other version stood here
@@ -382,7 +382,7 @@ Sab Kuchh Seekha Ham Ne	Mukesh	1344812368			Anari					it stood with another film
 Heeriye (lofi remix)	Jasleen Royal	1654991054	1704711662			2023				a later or other version stood here
 Jugni	Rabbi Shergill	1617046252				2004				the year was not the one of this recording
 Kaadbe Bishmoye	Aurthohin	1665062303				2008				the year was not the one of this recording
-Dhuan	Vikas Bhalla	1117242994				1997				the year was not the one of this recording
+Dhuan	Vikas Bhalla	1117242994				1990				the year was that of a later edition: https://musicbrainz.org/release-group/dc73fe2a-a1ae-479b-95fc-e3a64be5dd5d
 Jugni	Diljit Dosanjh	1637470670				2022				the year was not the one of this recording
 Zindagi Ki Goud Mein	Dream Note	1759370418	1606449519			2021				a later or other version stood here
 Kaala (Tamil) Teaser Theme	Yogi B	1702949967				2018				the year was not the one of this recording
@@ -451,3 +451,75 @@ Nee Sigoovaregu	Sid Sriram	1811175497				2021				the year was not the one of thi
 Kannmaniye	Sanjith Hegde	1789918614	1836649932			2019				a later or other version stood here
 Nannavale Nannavale	Sonu Nigam	1860234349				2021				the year was not the one of this recording
 Raghu Pinjryat Ala	Mugdha Karhade	1764219444				2022				the year was not the one of this recording
+Dil Pe Zakham Khate Hain	Nusrat Fateh Ali Khan	1784725803				1977				the year was that of a later edition: https://en.wikipedia.org/wiki/Dil_Pe_Zakham_Khate_Hain
+Tujhse Naraz Nahin Zindagi (Masoom)	Lata Mangeshkar	1374889449				1983				the year was that of a later edition: https://musicbrainz.org/release-group/d8cdc092-8b5f-4bc2-898a-02915ecbbd33
+Har Ek Baat Pe Kehte Ho Tum	Jagjit Singh	1402161983				1988				the year was that of a later edition, it was sung for a series on television: https://en.wikipedia.org/wiki/Mirza_Ghalib_(TV_series)
+Shahbaaz Qalandar	Nusrat Fateh Ali Khan	1653591757				1991				the year was that of a later edition: https://musicbrainz.org/release-group/49572bb3-c695-3268-b82b-75bb9b916f4c
+Commentry Tabassum & Humen Tumse Pyar Kitna	Kishore Kumar	1772684203				1981				the year was that of a later album, the song is from Kudrat: https://musicbrainz.org/release-group/c5df4629-a3c7-4124-8cfa-fc934825f2f2
+Hazaron Khwahishen Aisi	Jagjit Singh	1402164324				1988				the year was that of a later edition: https://musicbrainz.org/release-group/3d151434-5e63-49b5-966c-e56c09b35c5a
+Dil-E-Naadaan Tujhe Hua Kya Hai	Jagjit Singh	1402162499				1988				the year was that of a later edition, it was sung for a series on television: https://musicbrainz.org/release-group/3d151434-5e63-49b5-966c-e56c09b35c5a
+Piya re piya re	Nusrat Fateh Ali Khan	1337332059				1998				the year was that of a later edition: https://musicbrainz.org/release-group/2ffe974b-dffb-4ff4-a1e0-f13ad2e67f56
+Ae Mere Watan Ke Logo (Patriotic Song)	Lata Mangeshkar	1791525342				1963				the year was that of a newer film with the old recording: https://en.wikipedia.org/wiki/Sky_Force_(film)
+Nakhrewali	Kishore Kumar	6828801669			New Delhi	1956				the year was that of a newer film, the song is from New Delhi: https://en.wikipedia.org/wiki/New_Delhi_(1956_film)
+Woh Jab Yaad Aaye	Lata Mangeshkar	1281286121				1963				the year was that of a later edition: https://musicbrainz.org/release-group/d61bbd2e-3aa0-4b90-9efe-19b2dd561030
+Nila Adhu Vanathumele	Ilaiyaraaja	1729751590				1987				the year was that of a later edition: https://musicbrainz.org/release-group/77fcf38e-9be7-465c-9384-cd22824d8ac5
+Oh Lala Re	KK	1706003471				2004				the year was that of a later edition: https://musicbrainz.org/release-group/99a4c079-67f5-4fb1-b91f-4efb1448ceec
+Enna Saththam Indha Neram	S. P. Balasubrahmanyam	1729751891				1986				the year was that of a later edition: https://musicbrainz.org/release-group/b0908dab-6b44-4998-bc4a-bc6cd508b1fd
+Germanien Senthan	S. Janaki	1530711655				1980				the year was that of a later edition: https://musicbrainz.org/release-group/587f3b39-157c-4b38-bda9-d12c31bdf34d
+Poo Maalaye	S. Janaki	1735704346				1985				the year was that of a later edition: https://en.wikipedia.org/wiki/Pagal_Nilavu
+Poova Eduthu	S. Janaki	1735704903				1986				the year was that of a later edition: https://musicbrainz.org/release-group/bde0fbcc-3c9b-4c61-8183-a727670f23a4
+Adiye Manam Nilluna	S. Janaki	1735709519				1984				the year was that of a later edition: https://musicbrainz.org/release-group/f4938541-2c37-427b-96dd-4d869667d5bc
+Andalalo	S. P. Balasubrahmanyam	944037937				1990				the year was that of a later edition: https://en.wikipedia.org/wiki/Jagadeka_Veerudu_Athiloka_Sundari
+Abbanee	S. P. Balasubrahmanyam	944037933				1990				the year was that of a later edition: https://en.wikipedia.org/wiki/Jagadeka_Veerudu_Athiloka_Sundari
+Yamaho Nee	S. P. Balasubrahmanyam	944037932				1990				the year was that of a later edition: https://en.wikipedia.org/wiki/Jagadeka_Veerudu_Athiloka_Sundari
+Kudagu Malai	Mano	1735704938				1989				the year was that of a later edition: https://musicbrainz.org/release-group/1e87193d-3700-4e6d-ad50-5974849228db
+Subhalekha	S. P. Balasubrahmanyam	944037157				1990				the year was that of a later edition: https://en.wikipedia.org/wiki/Kondaveeti_Donga
+Priya Raagale	S. P. Balasubrahmanyam	935923768				1994				the year was that of a later edition: https://en.wikipedia.org/wiki/Hello_Brother_(1994_film)
+Mahaganapathim	K. J. Yesudas	1731381652				1985				the year was that of a later edition: https://musicbrainz.org/release-group/7da211f5-ac34-40ed-b05b-b3dc6424c5e5
+Yedhedho Ennam Valarthen	K. S. Chithra	1729751868				1986				the year was that of a later edition: https://musicbrainz.org/release-group/b0908dab-6b44-4998-bc4a-bc6cd508b1fd
+Jabilli Kosam (Male Version)	S. P. Balasubrahmanyam	928765926				1986				the year was that of a later edition: https://te.wikipedia.org/wiki/మంచి_మనసులు_(1986_సినిమా)
+Chaudhary	Mame Khan	1667459951				2012				the year was that of a later edition: https://musicbrainz.org/release-group/784b3d76-6230-4eef-b2f3-727c66abba01
+Shree Hanuman Chalisa	Hariharan	1275543935				1992				the year was that of a later edition: https://musicbrainz.org/release-group/190c42de-c7d7-4f30-95a1-4faa6a7a77e6
+Sankatmochan Hanuman Ashtak	Hariharan	1275543936				1992				the year was that of a later edition: https://musicbrainz.org/release-group/190c42de-c7d7-4f30-95a1-4faa6a7a77e6
+Bajarang Baan	Hariharan	1275543937				1992				the year was that of a later edition: https://musicbrainz.org/release-group/190c42de-c7d7-4f30-95a1-4faa6a7a77e6
+Aahatein	Agnee	6821093795				2010				the year was that of a later edition: https://musicbrainz.org/release-group/4044a360-06f3-4b9a-b234-07acb5a6e4d3
+Mujhe Tum Nazar Se Gira to Rahe Ho	Mehdi Hassan	6774243367				1967				the year was that of a later edition: https://en.wikipedia.org/wiki/Doraha_(film)
+Bikhra Hoon Main	Jal	1761195643				2004				the year was that of a later edition: https://musicbrainz.org/release-group/150cfad7-387a-3369-bc96-d025f70b958a
+Lamhay	Jal	1761195368				2004				the year was that of a later edition: https://musicbrainz.org/release-group/150cfad7-387a-3369-bc96-d025f70b958a
+Ik Din Aayega	Jal	1761195624				2004				the year was that of a later edition: https://musicbrainz.org/release-group/150cfad7-387a-3369-bc96-d025f70b958a
+Teri Yaad	Jal	1761195770				2004				the year was that of a later edition: https://musicbrainz.org/release-group/150cfad7-387a-3369-bc96-d025f70b958a
+Rangon Mein	Jal	1761195360				2004				the year was that of a later edition: https://musicbrainz.org/release-group/150cfad7-387a-3369-bc96-d025f70b958a
+To The Stars	The PropheC	1585560979				2011				the year was that of a later edition: https://musicbrainz.org/release-group/d9f01574-3f73-48e7-9c24-b7c31c470bf0
+Baarishein (Acoustic)	Anuv Jain	1696088562				2018				the year was that of a later edition: https://musicbrainz.org/release-group/1e332f1f-533d-4bec-a93c-8fce05e278a0
+Gori Teri Aankhen...	Lucky Ali	1529551148				2001				the year was that of a later edition: https://musicbrainz.org/release-group/986b4d96-9af4-3298-b580-240551dce67f
+Dusshopno	Odd Signature	6766090451				2021				the year was that of a later edition: https://musicbrainz.org/release-group/164aa36d-3789-4cda-822b-23842a323fb3
+Mera Piya Ghar Aaya	Nusrat Fateh Ali Khan	539197129				1991				the year was that of a later edition: https://musicbrainz.org/release-group/4b574733-b011-360f-b9d6-f820c0aa9c83
+Ghar Se Nikalte	Udit Narayan	1132160224				1995				the year was that of a later edition: https://musicbrainz.org/release-group/3e4cd1c4-1974-328b-a2a1-bb7a6479c492
+Gudugudiya Sedi Nodo	Raghu Dixit	505508814				2007				the year was that of a later edition: https://musicbrainz.org/release-group/78a32045-af68-3f98-b7ea-50aff2596d8f
+Ambar	Raghu Dixit	1716060007				2007				the year was that of a later edition: https://musicbrainz.org/release-group/78a32045-af68-3f98-b7ea-50aff2596d8f
+Love Demons	Peter Cat Recording Co.	1833856981				2011				the year was that of a later edition: https://musicbrainz.org/release-group/bc26be08-5084-480b-a107-0e177ab141c6
+Aap Ki Dua	KK	1628102610				1999				the year was that of a later edition: https://musicbrainz.org/release-group/f044009c-8e39-368e-a057-1750fb6722a2
+Malhar Jam	Harish Sivaramakrishnan	1734415836				2012				the year was that of a later edition: https://musicbrainz.org/release-group/2f38e9cf-f658-4d36-84e2-3cf03c6cce76
+Brahma's Dance	Agam	1734415359				2012				the year was that of a later edition: https://musicbrainz.org/release-group/2f38e9cf-f658-4d36-84e2-3cf03c6cce76
+Mary Ann	Anjan Dutt	1347315280				1995				the year was that of a later edition: https://musicbrainz.org/release-group/103fd230-d126-4b95-ab9e-0c13d6421789
+Yara Seeli Seeli	Lata Mangeshkar	1337315944				1990				the year was that of a later edition: https://musicbrainz.org/release-group/e55ae194-43b3-39c5-91c1-6f588d390ced
+Dhun	Ravi Shankar	693524537				1965				the year was that of a later edition: https://musicbrainz.org/release-group/9ea63f38-e22a-3c31-8167-f65fd45bf4a7
+Rabba Sacheya	Atif Aslam	622942765				2007				the year was that of a later edition: https://musicbrainz.org/release-group/0206d77c-5630-3dba-b244-b50200b7c458
+Jakhan Samay Thamke Danray	Nachiketa Chakraborty	1331020237				1993				the year was that of a later edition: https://musicbrainz.org/release-group/94d2d5f7-d88c-42e1-9590-7c9baafce441
+Taake Joto Tarai Dure	Moheener Ghoraguli	1019599675				1977				the year was that of a later edition: https://musicbrainz.org/release-group/27a90e20-f2b1-4e20-ae71-3f5972010907
+Pachani Chilukalu	K. J. Yesudas	1790600889				1996				the year was that of a later edition: https://musicbrainz.org/release-group/e415fa84-9859-4927-9eef-94d1f5fd9820
+Ke bashi bajai re	Fuad	1510643336				2008				the year was that of a later edition: https://musicbrainz.org/release-group/f9bfc526-87e6-497a-813a-752adf23ba62
+Tomake Chai	Suman Chatterjee	1328435354				1992				the year was that of a later edition: https://musicbrainz.org/release-group/e00760a5-1ac9-4faa-971f-1bc103fa2bcd
+Kokal Khamusia	Zubeen Garg	1435384718				1998				the year was that of a later edition: https://musicbrainz.org/release-group/cdddb57a-4492-4327-81d8-87cdac626ec7
+Mugdho Hiya Mur	Zubeen Garg	1435384706				2002				the year was that of a later edition: https://musicbrainz.org/release-group/b307bf1b-5383-4bc7-998e-9a84b6ab992e
+Endhar Hobo Nuware	Zubeen Garg	1435384471				1996				the year was that of a later edition: https://musicbrainz.org/release-group/06190178-c3e2-48b7-8269-0c584697cd11
+Dis Jatil Dis Yetil	Asha Bhosle	1392760873				1982				the year was that of a later edition: https://musicbrainz.org/release-group/25e15487-ab12-428b-8730-9f7262cf060a
+Pakhi Meli Diye	Zubeen Garg	1435384954				1999				the year was that of a later edition: https://musicbrainz.org/release-group/63e6657d-869d-4d89-a71e-632da58133ba
+Aasha	Zubeen Garg	1435384476				1995				the year was that of a later edition: https://musicbrainz.org/release-group/fe35b553-c075-4888-8133-53502ded925e
+River Flows in You	Yiruma	485353578				2001				the year was that of a later edition: https://musicbrainz.org/release-group/f575969c-1560-44e4-ad26-42a9f04a13e2
+Halka Halka Saroor	Nusrat Fateh Ali Khan	1790418728				-				the year was that of a later edition, and no open source knows the right one
+Tumhen Dil Lagi Bhool Jani Paregee	Nusrat Fateh Ali Khan	1784265693				-				the year was that of a later edition, and no open source knows the right one
+Tum Ek Gorakh Dhanda Ho	Nusrat Fateh Ali Khan	1783558365				-				the year was that of a later edition, and no open source knows the right one
+Pyar Manga Tha Gham De Gaye Hain	Nusrat Fateh Ali Khan	1784724156				-				the year was that of a later edition, and no open source knows the right one
+Na Rukte Hain Aansoo	Nusrat Fateh Ali Khan	1784725807				-				the year was that of a later edition, and no open source knows the right one
+Kali Kali Zulfon Ke Phande Na (Complete original version)	Nusrat Fateh Ali Khan	1784265696				-				the year was that of a later edition, and no open source knows the right one

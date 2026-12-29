@@ -31,13 +31,16 @@ import { standIn } from "../../worker/test/stand-in.ts";
 const root = path.join(import.meta.dirname, "../.."), json = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 const data = path.join(root, "site/public/data");
 export const VERSION = (json(path.join(data, "version.json")) as { version: string }).version;
+/** The songs that the contest was asked about: SONGS in engine/evals/contest.py. Its answers fit these and no newer ones */
+export const MEASURED = "30afcf84fc";
 
-/** measured: with the years of the time when the kept answers were made, for repeating a comparison. Else as the site has it, without the years of newer films */
+/** measured: with the songs and the years of the time when the kept answers were made, for repeating a comparison. Else as the site has it, without the years of newer films */
 export async function openAll(searches: ReadonlySet<Search>, measured = false): Promise<{ lib: Library; tools: Tools; texts: string[] }> {
-  const lib = await openLibrary(json(path.join(data, VERSION, "songs.json")) as SongFile), ask = path.join(root, "ask", VERSION);
+  const version = measured ? MEASURED : VERSION;
+  const lib = await openLibrary(json(path.join(data, version, "songs.json")) as SongFile), ask = path.join(root, "ask", version);
   const next = async (rows: number[]) => {
     for (const row of rows) {
-      const id = lib.shop.song(row).id, file = path.join(data, VERSION, "next", `${id % 256}.json`);
+      const id = lib.shop.song(row).id, file = path.join(data, version, "next", `${id % 256}.json`);
       const list = existsSync(file) ? (json(file) as NextFile)[String(id)] : undefined;
       if (list) lib.shop.next.set(row, list);
     }
