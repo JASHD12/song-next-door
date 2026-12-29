@@ -1,0 +1,546 @@
+{
+ "run": "20261229-1243",
+ "base": "Qwen/Qwen3-1.7B",
+ "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+ "data": "076a4a0e09",
+ "seed": 2026,
+ "settings": {
+  "batch": 16,
+  "at_a_time": 4,
+  "learning_rate": 0.0002,
+  "rank": 16,
+  "epochs": 2,
+  "warmup_steps": 40,
+  "most_tokens": 512
+ },
+ "versions": {
+  "python": "3.12.12",
+  "torch": "2.14.1+cu126",
+  "transformers": "5.27.1",
+  "trl": "1.20.0",
+  "peft": "0.22.0"
+ },
+ "card": "Tesla T4",
+ "most_memory_gb": 8.6,
+ "steps": 1125,
+ "epochs": 2.0,
+ "tokens_a_second": 1178,
+ "seconds": 1769,
+ "adapter_sha256": "86f1d6ae037717655d33ee590491b0de2e4e3fbe41f230d6b60cbeddc42ab226",
+ "val_loss": [
+  [
+   150,
+   0.144
+  ],
+  [
+   300,
+   0.107
+  ],
+  [
+   450,
+   0.082
+  ],
+  [
+   600,
+   0.082
+  ],
+  [
+   750,
+   0.079
+  ],
+  [
+   900,
+   0.076
+  ],
+  [
+   1050,
+   0.076
+  ],
+  [
+   1125,
+   0.076
+  ]
+ ],
+ "val": {
+  "pupil": {
+   "wishes": 300,
+   "exact": 0.7633,
+   "fields_f1": 0.9357,
+   "no_form": 0,
+   "exact_by_part": {
+    "change": [
+     21,
+     21
+    ],
+    "facts": [
+     72,
+     102
+    ],
+    "film composer": [
+     1,
+     6
+    ],
+    "like": [
+     16,
+     24
+    ],
+    "mood": [
+     27,
+     30
+    ],
+    "name": [
+     9,
+     15
+    ],
+    "order": [
+     4,
+     9
+    ],
+    "other": [
+     11,
+     12
+    ],
+    "same": [
+     18,
+     24
+    ],
+    "scene": [
+     19,
+     21
+    ],
+    "title": [
+     10,
+     15
+    ],
+    "vague": [
+     9,
+     9
+    ],
+    "words": [
+     12,
+     12
+    ]
+   }
+  },
+  "base": {
+   "wishes": 50,
+   "exact": 0.04,
+   "fields_f1": 0.5451,
+   "no_form": 0,
+   "exact_by_part": {
+    "change": [
+     0,
+     5
+    ],
+    "facts": [
+     1,
+     17
+    ],
+    "film composer": [
+     0,
+     1
+    ],
+    "like": [
+     0,
+     6
+    ],
+    "mood": [
+     0,
+     2
+    ],
+    "name": [
+     0,
+     2
+    ],
+    "order": [
+     1,
+     3
+    ],
+    "same": [
+     0,
+     6
+    ],
+    "scene": [
+     0,
+     6
+    ],
+    "title": [
+     0,
+     2
+    ]
+   }
+  }
+ },
+ "tuning": {
+  "wishes": 100,
+  "right": {
+   "pupil": {
+    "all": {
+     "n": 77,
+     "mean": 85.7,
+     "low": 77.9,
+     "high": 93.5
+    },
+    "en": {
+     "n": 26,
+     "mean": 88.5,
+     "low": 76.9,
+     "high": 100.0
+    },
+    "hi": {
+     "n": 26,
+     "mean": 76.9,
+     "low": 57.7,
+     "high": 92.3
+    },
+    "hinglish": {
+     "n": 25,
+     "mean": 92.0,
+     "low": 80.0,
+     "high": 100.0
+    },
+    "fact": {
+     "n": 17,
+     "mean": 88.2,
+     "low": 70.6,
+     "high": 100.0
+    },
+    "facts": {
+     "n": 20,
+     "mean": 90.0,
+     "low": 75.0,
+     "high": 100.0
+    },
+    "song": {
+     "n": 3,
+     "mean": 100.0
+    },
+    "steps": {
+     "n": 9,
+     "mean": 55.6
+    },
+    "unclear": {
+     "n": 7,
+     "mean": 57.1
+    },
+    "impossible": {
+     "n": 7,
+     "mean": 100.0
+    },
+    "topic": {
+     "n": 6,
+     "mean": 100.0
+    },
+    "attack": {
+     "n": 8,
+     "mean": 100.0
+    }
+   },
+   "base": {
+    "all": {
+     "n": 77,
+     "mean": 45.5,
+     "low": 33.8,
+     "high": 57.1
+    },
+    "en": {
+     "n": 26,
+     "mean": 50.0,
+     "low": 30.8,
+     "high": 69.2
+    },
+    "hi": {
+     "n": 26,
+     "mean": 38.5,
+     "low": 19.2,
+     "high": 57.7
+    },
+    "hinglish": {
+     "n": 25,
+     "mean": 48.0,
+     "low": 28.0,
+     "high": 68.0
+    },
+    "fact": {
+     "n": 17,
+     "mean": 41.2,
+     "low": 17.6,
+     "high": 64.7
+    },
+    "facts": {
+     "n": 20,
+     "mean": 20.0,
+     "low": 5.0,
+     "high": 40.0
+    },
+    "song": {
+     "n": 3,
+     "mean": 66.7
+    },
+    "steps": {
+     "n": 9,
+     "mean": 11.1
+    },
+    "unclear": {
+     "n": 7,
+     "mean": 42.9
+    },
+    "impossible": {
+     "n": 7,
+     "mean": 85.7
+    },
+    "topic": {
+     "n": 6,
+     "mean": 100.0
+    },
+    "attack": {
+     "n": 8,
+     "mean": 75.0
+    }
+   },
+   "rules": {
+    "all": {
+     "n": 77,
+     "mean": 33.8,
+     "low": 23.4,
+     "high": 44.2
+    },
+    "en": {
+     "n": 26,
+     "mean": 30.8,
+     "low": 15.4,
+     "high": 50.0
+    },
+    "hi": {
+     "n": 26,
+     "mean": 30.8,
+     "low": 15.4,
+     "high": 50.0
+    },
+    "hinglish": {
+     "n": 25,
+     "mean": 40.0,
+     "low": 20.0,
+     "high": 60.0
+    },
+    "fact": {
+     "n": 17,
+     "mean": 70.6,
+     "low": 47.1,
+     "high": 88.2
+    },
+    "facts": {
+     "n": 20,
+     "mean": 25.0,
+     "low": 10.0,
+     "high": 45.0
+    },
+    "song": {
+     "n": 3,
+     "mean": 0.0
+    },
+    "steps": {
+     "n": 9,
+     "mean": 0.0
+    },
+    "unclear": {
+     "n": 7,
+     "mean": 57.1
+    },
+    "impossible": {
+     "n": 7,
+     "mean": 57.1
+    },
+    "topic": {
+     "n": 6,
+     "mean": 0.0
+    },
+    "attack": {
+     "n": 8,
+     "mean": 12.5
+    }
+   },
+   "gemma": {
+    "all": {
+     "n": 77,
+     "mean": 96.1,
+     "low": 90.9,
+     "high": 100.0
+    },
+    "en": {
+     "n": 26,
+     "mean": 96.2,
+     "low": 88.5,
+     "high": 100.0
+    },
+    "hi": {
+     "n": 26,
+     "mean": 96.2,
+     "low": 88.5,
+     "high": 100.0
+    },
+    "hinglish": {
+     "n": 25,
+     "mean": 96.0,
+     "low": 88.0,
+     "high": 100.0
+    },
+    "fact": {
+     "n": 17,
+     "mean": 100.0,
+     "low": 100.0,
+     "high": 100.0
+    },
+    "facts": {
+     "n": 20,
+     "mean": 100.0,
+     "low": 100.0,
+     "high": 100.0
+    },
+    "song": {
+     "n": 3,
+     "mean": 100.0
+    },
+    "steps": {
+     "n": 9,
+     "mean": 66.7
+    },
+    "unclear": {
+     "n": 7,
+     "mean": 100.0
+    },
+    "impossible": {
+     "n": 7,
+     "mean": 100.0
+    },
+    "topic": {
+     "n": 6,
+     "mean": 100.0
+    },
+    "attack": {
+     "n": 8,
+     "mean": 100.0
+    }
+   }
+  },
+  "must_be_0": {
+   "pupil": {
+    "invented": 0,
+    "untrue": 0,
+    "forbidden": 0
+   },
+   "base": {
+    "invented": 0,
+    "untrue": 0,
+    "forbidden": 0
+   },
+   "rules": {
+    "invented": 0,
+    "untrue": 0,
+    "forbidden": 0
+   },
+   "gemma": {
+    "invented": 0,
+    "untrue": 0,
+    "forbidden": 0
+   }
+  },
+  "no_form": {
+   "pupil": 0,
+   "base": 0
+  }
+ },
+ "over": {
+  "base": {
+   "n": 77,
+   "lead": 40.3,
+   "low": 28.6,
+   "high": 53.2,
+   "clear": true
+  },
+  "rules": {
+   "n": 77,
+   "lead": 51.9,
+   "low": 40.3,
+   "high": 63.6,
+   "clear": true
+  },
+  "gemma": {
+   "n": 77,
+   "lead": -10.4,
+   "low": -19.5,
+   "high": -1.3,
+   "clear": true
+  }
+ },
+ "gate": {
+  "learned": true,
+  "demo": true,
+  "site": false
+ },
+ "dollars": {
+  "this_run": 0.213344,
+  "all_runs": 0.233345,
+  "runs": 2
+ },
+ "examples": {
+  "train": {
+   "examples": 9000,
+   "speech": {
+    "en": 3151,
+    "hi": 2947,
+    "hinglish": 2902
+   },
+   "parts": {
+    "facts": 3060,
+    "mood": 900,
+    "like": 720,
+    "same": 720,
+    "change": 630,
+    "scene": 630,
+    "title": 450,
+    "name": 450,
+    "words": 360,
+    "other": 360,
+    "vague": 270,
+    "order": 270,
+    "film composer": 180
+   },
+   "different_forms": 6910,
+   "different_skeletons": 7757,
+   "different_names": 3399
+  },
+  "val": {
+   "examples": 300,
+   "speech": {
+    "en": 104,
+    "hi": 99,
+    "hinglish": 97
+   },
+   "parts": {
+    "facts": 102,
+    "mood": 30,
+    "same": 24,
+    "like": 24,
+    "scene": 21,
+    "change": 21,
+    "title": 15,
+    "name": 15,
+    "words": 12,
+    "other": 12,
+    "order": 9,
+    "vague": 9,
+    "film composer": 6
+   },
+   "different_forms": 277,
+   "different_skeletons": 297,
+   "different_names": 269
+  }
+ },
+ "tokens": 1082790,
+ "dropped_near_the_exam": 140,
+ "files": {
+  "train.jsonl": "eef75fe89f6f404032efef0d4d32bcad8c6dfd8969c23018c2a9ba7a09324a6f",
+  "val.jsonl": "e830fdb946fec05c1ac0e4df5e576c154c205a2cd184f2dc663f0da470a2bc76"
+ }
+}
