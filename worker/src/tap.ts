@@ -33,7 +33,7 @@ export function homeOf(address: string): string {
 }
 
 /** Checks a tap and saves it. `name` is for the log and for the answer to a wrong body. */
-export async function saveTap<T>(request: Request, env: Env, name: string, check: (x: Record<string, unknown>) => T | null, save: (tap: T & { sid: string }) => D1PreparedStatement): Promise<Response> {
+export async function saveTap<T>(request: Request, env: Env, name: string, check: (x: Record<string, unknown>) => T | null, save: (tap: T & { sid: string }) => { run(): Promise<unknown> }): Promise<Response> {
   const origin = request.headers.get("origin");
   if (origin !== null && origin !== new URL(request.url).origin) return json({ error: "origin" }, 403);
   // The address is only the key of a counter that forgets it after a minute. We never store or log it.

@@ -146,13 +146,14 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `engine/pupil/space/` | The demo of the small model for Hugging Face: page, MCP tool, two cards. Prepared, **not uploaded**. Its README has the owner's steps and open questions | Upload nothing without the owner's yes |
 | `data/` | Cleaned listening data and Apple song numbers | Final. Not public |
 | `site/public/data/` | What the website reads. Written by the engine | Final. Never edit by hand |
-| `check/*.json` | Fixed examples: typed text → songs, visits → picks | Final. Never edit by hand |
+| `check/*.json` | Fixed examples: typed text → songs, visits → picks. `learn.json`: pools, new orders, waves | Final. Never edit by hand. After an export of the songs: `python -m learn examples` |
 | `site/src/fold.ts`, `search.ts`, `rank.ts`, `incoming.ts`, `library.ts`, `types.ts` | Search and ranking in the browser | Final. `site/test/check.spec.ts` proves they equal the engine |
 | `site/src/settings.ts` | Name, switches, example songs, contact | Add to it, keep the names |
 | `site/.env.without-clips`, `.env.without-full-songs` | The switches of the owner's two emergency builds (section 9) | Built |
 | `site/.env.pages`, `site/src/folder.ts`, `test-copy.css`, `tools/test-copy.ts` | The test copy for GitHub Pages (section 9): its switches and its folder, which is named only there; the one place that adds the folder to an address and takes it away; what its files need | Built. **Every address that goes to the browser past `page.link()` needs `placed()`,** or it leads out of the folder. Not in `address.ts`, which the app uses |
 | `site/index.html`, `site/src/draw.tsx`, `tools/song-pages.ts` | The empty page, and the build step that draws the start page and 14,634 song pages with the same code as the browser. About 6 seconds. It gets the switches from `vite.config.ts`, because it reads no `.env` file | Built. Browser test 3d compares what the build drew with what the script begins with |
 | `site/src/page.ts`, `memory.ts`, `files.ts`, `events.ts` | What is on the page and what a tap does; the visit; loading; telling the server about taps | Built |
+| `site/src/learn/`, `worker/src/learn.ts`, `engine/learn/`, `tools/votes.ts`, `tally.ts`, `learned.ts`, `.github/workflows/learn.yml` | Picks that learn from likes and skips: `docs/ML-PLAN.md`, section 9. The switch, two cards in a comparison, the second note, the step with its gate and its pretend visitors, the questions to the database, the job | Built, **switched off**. Only the owner switches it on (`docs/OWNER.md`, section 11). `site/learned.json` is written by `python -m learn`, never by hand |
 | `site/src/step.ts` | The five cards in the browser's history, so that Back and a reload find the same (7.3) | Built |
 | `site/src/kept.ts`, `stay.ts`, `place.ts` | The reading position: when a part goes by itself, when a tap changes its own list, and when the visitor comes back to a page | Built |
 | `site/src/address.ts`, `lists.ts`, `lost.ts`, `find-names.ts` | All addresses; the lists; the way from an old address of a song to today's, and from a shared list with `%23` to its `#`; films and singers in the search. `DAYS` in `lists.ts` must equal `KEEP_SONGS` in `worker/src/chart.ts` | Built |
@@ -198,7 +199,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `tools/watchman.ts`, `watch.ts`, `.github/workflows/watchman.yml` | The watchman (8.6): its rules, its round, when it starts | Built. Not yet tried on GitHub |
 | `tools/compare.ts`, `engines.ts`, `reported.ts`, `report.ts`, `ready.ts`, `launch-check.ts` | The report and the launch check | Built |
 | `worker/migrations/0001_start.sql` | Database tables | Final. Once online, never edit it; add a new file |
-| `worker/migrations/0002_wrong_videos.sql`, `0003_language_charts.sql`, `0004_watchman.sql` | The tables of 8.5, of the charts by language (8.3), and of 8.6 | The same. The owner's guide holds all of them as text to paste, so a new table belongs there too |
+| `worker/migrations/0002_wrong_videos.sql`, `0003_language_charts.sql`, `0004_watchman.sql`, `0007_learning.sql` | The tables of 8.5, of the charts by language (8.3), of 8.6, and of learning (0005 and 0006: `worker/src/ask/` and `worker/src/mcp/` below) | The same. The owner's guide holds all of them as text to paste, so a new table belongs there too |
 | `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
 | `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Tried once, on 29 December 2026 (`docs/AI.md`, section 8). A second try with the repairs is open |
@@ -300,7 +301,7 @@ five(lib.shop, visit, skipped, shown, Math.random()); // the five cards
 
 **International songs again.** `python -m nextsong world` makes them from the public listening files in `raw/` and Apple's search (about 50 minutes, up to 5.6 GB of memory; a stopped run goes on where it was), puts them behind the songs that are there and stops if any list of an Indian song would change. It takes a version without them. `world_titles.tsv` mends titles and leaves songs out, `world_names.tsv` holds new names of artists, `world_numbers.tsv` and `world_years.tsv` Apple's numbers and the years chosen by hand, `world_asked.tsv` the songs that somebody asked for. Apple's number, year and album only go on the page, never into the learning.
 
-**Wrong songs.** Matching by title and singer alone once took a lofi version called "Maahi" for "Mahiya". `Matcher.find` in `engine/nextsong/apple.py` is stricter now, and what was wrong stands in `engine/nextsong/corrections.tsv`, one line per song with the reason.
+**Wrong songs.** Matching by title and singer alone once took a lofi version called "Maahi" for "Mahiya". `Matcher.find` in `engine/nextsong/apple.py` is stricter now, and what was wrong stands in `engine/nextsong/corrections.tsv`, one line per song with the reason. `-` as the film means none, and `-` as the year means unknown: the song page then shows no year, and the decades leave the song out.
 - To mend another song: find the right number at Apple by hand (same recording: title, singers, film, length), add a line, run `python -m nextsong correct` in `engine/`, then `npm run data` in `app/`, and name the new version in `tools/engines.ts`. No song changes its row, and its list of next songs stays, because it comes from people who played the real song. A line that is online stays in the file forever, for old links.
 - `python -m nextsong check-apple --changed` asks Apple about the corrected songs only, `check-apple` about all, in about 6 minutes. It prints what does not fit. Most of it is harmless, such as Apple's year of a sampler, so judge by hand. It misses a wrong recording with the same title and singer: about 9 of the 109 that we checked it with. Answers that you keep stay outside the repo, and nothing may be trained with them.
 
@@ -577,6 +578,8 @@ Then `INSERT OR IGNORE` and answer 204, also when the same vote was already ther
 
 One vote writes three rows. Cloudflare's free plan allows 100,000 a day, so about 33,000 votes. We read that number and have not tried it. Whoever writes a script can forge votes within these limits.
 
+**With `LEARN` on** (it is off: `docs/ML-PLAN.md`, section 9) a vote on a card of the comparison also has `arm` (`draw`, `today` or `new`), `chance` (1 to 1000) and `step`. All three or none, and never on card 1; anything else is `bad_event`. Such a like or skip is kept a second time in `tries`, and in `events` its version ends in `+draw`, `+today` or `+new`, so that the report leaves it out. Off, the server ignores the three. The daily cleaning empties `tries` after 180 days in either case.
+
 ### 8.2 `GET /api/new`
 
 Answers `{"songs": [ChartSong, …]}`: every song in `new_songs` last seen in the past 60 days, newest `last_seen` first, then by `place`, 200 at most. Header `cache-control: public, max-age=3600`. The server keeps an answer that has songs in its own memory for an hour, because Cloudflare's cache does nothing on `workers.dev`. So a new chart can show up to two hours late. If the database fails: 503. The browser drops the songs it already has (`addChart` does that).
@@ -676,7 +679,8 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | **New lists by the middle of March 2027 at the latest.** After three months a quarter of the right picks is gone (`docs/RESULTS.md`, "How fast the lists get old") | `data/`, and somebody's time |
 | "Ask for a song": a second try on the copy at Cloudflare, with `--count 36`, because slow plans now count twice | The owner (`docs/OWNER.md`, section 4) |
 | The small model: training with DPO, then the check half once for all versions | January 2027, and the credit |
-| 19 plainly wrong years on the live site (`docs/NOTES.md`, "years") | The owner's answer, then a new version of the data |
+| Wrong years of old recordings: 75 years corrected in data version `8e4c2f0e4a`, waits for the owner's yes (`docs/OWNER.md`, section 10, question 16) | The owner. 15 more songs are unsure |
+| Picks that learn from likes and skips: built, off (`docs/OWNER.md`, section 11) | The owner's yes, then 20,000 ratings |
 | Known small faults, at the top of `docs/NOTES.md` | Nobody |
 
 One step at a time. After each: run `npm run check`, commit locally, and write the owner three lines: what works now, what you did not check, what comes next. If nobody reads along, collect them in `docs/NOTES.md`.
@@ -797,6 +801,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 96 | Switched off, the doors for other programs leave no trace |
 | 110 to 112 | Back, Forward and a reload find the same five (110), a tap on a reason explains it (111), what a skip did (112) |
 | 113 to 116 | Tab leads out of the question about keeping (113), the help for the keys (114), long names (115), "Light" always in sight (116) |
+| 130 to 130c | Picks that learn, `e2e/more/wlearn.cjs`: off, a vote carries nothing new and no file knows of it (130); on, a drawn card, the second note and Privacy (130b); a learned order against today's (130c). The last two start a server with `--var LEARN:on` |
 | 129 to 129d | Songs from a screenshot: read on the device, no request carries anything, and the worker cannot send (129), Hindi, several and pasted pictures (129b), faults and Stop (129c), 320 pixels with large letters and the keyboard, with full songs (129d) |
 | 120 to 128 | What two agents stumbled over who tried the site like first-time visitors: ten for today with few likes (120) or chosen singers (121), several songs in one line (122), a search for a kind of song (123), one history (124), songs into a list from the results (125), the small question (126), a newcomer with a shared list (127), a mix over two languages (128) |
 

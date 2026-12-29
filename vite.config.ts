@@ -2,12 +2,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import preact from "@preact/preset-vite";
 import { defineConfig, loadEnv } from "vite";
+import { LEARN } from "./site/src/learn/settings.ts";
 import { fresh } from "./site/src/videos.ts";
 import { ASK, ASK_MIC, ASK_MODEL, MODEL_NAMES, SPEECH_NAME } from "./site/src/ask/settings.ts";
 import { askFiles } from "./tools/ask-files.ts";
 import { mcpFiles } from "./tools/ask/mcp-files.ts";
 import { A2A, MCP } from "./worker/src/mcp/settings.ts";
 import { appChoices, appFiles } from "./tools/app-files.ts";
+import { learnedFile } from "./tools/learned.ts";
 import { fill } from "./tools/pages.ts";
 import { setting } from "./tools/ready.ts";
 import { songPages } from "./tools/song-pages.ts";
@@ -43,14 +45,17 @@ export default defineConfig(({ mode }) => {
   const mic = ask && (asked("VITE_ASK_MIC") ?? ASK_MIC) === "on";
   // The files for other programs: /mcp and /a2a. The server has its own look at the same two lines
   const programs = !copy && [asked("VITE_MCP") ?? MCP, asked("VITE_A2A") ?? A2A].includes("on");
+  // Learning from likes and skips needs our server. Off, no file and no page is another one
+  const learn = !copy && (asked("VITE_LEARN") ?? LEARN) === "on";
+  const learned = learnedFile(learn, site, asked("VITE_LEARNED_FILE"));
   // ADDRESS is that of the real site, and the test copy must not speak for it.
-  const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy, ask: ask ? (MODEL_NAMES[ASK_MODEL] ?? "") : "", mic: mic ? SPEECH_NAME : "" };
+  const choices = { contact: setting(settings, "CONTACT"), address: copy ? "" : setting(settings, "ADDRESS"), clips, full, copy, ask: ask ? (MODEL_NAMES[ASK_MODEL] ?? "") : "", mic: mic ? SPEECH_NAME : "", learn };
   // The lines about the phone app. While somebody tries things out, a variable takes the place of a line: VITE_APP_CLIPS that of APP_CLIPS.
   const app = appChoices((name) => asked(`VITE_${name}`) ?? setting(settings, name));
   return {
     root: "site",
     base: `${folder}/`,
-    define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off"), "import.meta.env.VITE_ASK": JSON.stringify(ask ? "on" : "off"), "import.meta.env.VITE_ASK_MIC": JSON.stringify(mic ? "on" : "off"), __ASK__: JSON.stringify(ask) },
+    define: { "import.meta.env.VITE_FULL": JSON.stringify(full ? "on" : "off"), "import.meta.env.VITE_ASK": JSON.stringify(ask ? "on" : "off"), "import.meta.env.VITE_ASK_MIC": JSON.stringify(mic ? "on" : "off"), "import.meta.env.VITE_LEARN": JSON.stringify(learn ? "on" : "off"), "import.meta.env.VITE_LEARNED": JSON.stringify(learned.address), __ASK__: JSON.stringify(ask) },
     build: {
       outDir: path.join(import.meta.dirname, mode === "pages" ? "dist-pages" : "dist"),
       emptyOutDir: true,
@@ -58,6 +63,6 @@ export default defineConfig(({ mode }) => {
       modulePreload: { polyfill: false },
       rolldownOptions: { input: ["index", "about", "privacy", "app-privacy", "terms", "404"].map((page) => path.join(site, `${page}.html`)) },
     },
-    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => (trying ? marked(fill(html, choices), choices.address) : fill(html, choices)) }, ...(trying ? [tryCopy()] : []), ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), songPages(site, choices), askFiles(ask, import.meta.dirname, mic), mcpFiles(programs, import.meta.dirname)],
+    plugins: [preact(), { name: "owner's choices", transformIndexHtml: (html: string) => (trying ? marked(fill(html, choices), choices.address) : fill(html, choices)) }, ...(trying ? [tryCopy()] : []), ...(copy ? [testCopy(copy.folder)] : [appFiles(app, clips)]), videoList(full && listed()), learned.plugin, songPages(site, choices), askFiles(ask, import.meta.dirname, mic), mcpFiles(programs, import.meta.dirname)],
   };
 });
