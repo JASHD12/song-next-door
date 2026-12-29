@@ -5,7 +5,7 @@ import path from "node:path";
 import type { Theme } from "../contracts.ts";
 import { COLOURS } from "../shared.ts";
 import { contrast } from "../test/contrast.ts";
-import { DARK, LIGHT, mix } from "./theme.ts";
+import { DARK, LIGHT, mix, skyOf } from "./theme.ts";
 
 const WALLS = Array.from({ length: COLOURS }, (_, n) => n);
 const css = readFileSync(path.join(__dirname, "../../../site/src/style.css"), "utf8");
@@ -45,6 +45,16 @@ describe.each<[string, Theme, string, string]>([["by day", LIGHT, ".light", ".li
       }
     }
   });
+});
+
+it("the sky over Home: its light stands where a phone can draw it, and it has become the page before it ends", () => {
+  for (const theme of [LIGHT, DARK]) {
+    const { backgroundImage } = skyOf(theme);
+    expect(backgroundImage).not.toMatch(/-\d/); // Android takes a place outside of the picture for the middle
+    const [, high, top, end] = /^radial-gradient\(\d+% (\d+)% at \d+% (\d+)%, .*, #\w+ (\d+)%\)$/.exec(backgroundImage) ?? [];
+    expect(backgroundImage).toContain(`${theme.page} ${end}%)`);
+    expect(Number(top) + Number(high) * Number(end) / 100).toBeLessThanOrEqual(100);
+  }
 });
 
 it("contrast is counted as everybody counts it", () => {

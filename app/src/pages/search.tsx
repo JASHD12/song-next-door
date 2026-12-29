@@ -230,8 +230,8 @@ function LanguageStreet() {
         const own = OWN_NAMES[code];
         return (
           <Pressable key={code} accessibilityRole="button" accessibilityLabel={name} onPress={() => openList({ language: name })} style={({ pressed }) => [styles.pill, { backgroundColor: theme.card, borderColor: theme.edge, opacity: pressed ? PRESSED : 1 }]}>
-            <Text maxFontSizeMultiplier={GROW} style={[styles.ownName, { color: theme.text }]}>{own ?? name}</Text>
-            {own && <Quiet>{name}</Quiet>}
+            {/* One text. Two beside each other were measured too narrow on Android, and the second one fell into a line of its own */}
+            <Text maxFontSizeMultiplier={GROW} style={[styles.ownName, { color: theme.text }]}>{own ?? name}{own && <Text style={[styles.english, { color: theme.quiet }]}>{`  ${name}`}</Text>}</Text>
           </Pressable>
         );
       })}
@@ -251,7 +251,8 @@ const styles = StyleSheet.create({
   name: { flex: 1 },
   match: { fontWeight: "800", textDecorationLine: "underline" },
   street: { flexDirection: "row", flexWrap: "wrap", gap: GAP, paddingHorizontal: PAD },
-  pill: { minHeight: TARGET, maxWidth: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7, paddingHorizontal: 14, borderWidth: 1, borderRadius: TARGET / 2 },
+  pill: { minHeight: TARGET, maxWidth: "100%", justifyContent: "center", paddingHorizontal: 14, borderWidth: 1, borderRadius: TARGET / 2 },
   /** With the phone's largest letters, Hindi, Tamil and Punjabi stand out of their line. Android would cut them off there */
   ownName: { fontSize: 16, lineHeight: 25, fontWeight: "700", overflow: "visible" },
+  english: { fontSize: 14, fontWeight: "400" },
 });

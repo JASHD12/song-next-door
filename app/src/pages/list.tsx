@@ -91,7 +91,7 @@ export function ListPage() {
   return (
     <Screen title="" back head="wall" wall={wall} scroll={false}>
       <FlatList
-        ref={songList} testID="songs" data={rows} renderItem={draw} keyExtractor={String} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11} contentContainerStyle={styles.list}
+        ref={songList} testID="songs" keyboardShouldPersistTaps="handled" data={rows} renderItem={draw} keyExtractor={String} initialNumToRender={12} maxToRenderPerBatch={12} windowSize={11} contentContainerStyle={styles.list}
         ListHeaderComponent={head}
         ListFooterComponent={singer || film ? <Related singer={singer} film={film} of={of} near={near || rows.length < SHORT} /> : undefined}
         onEndReached={() => setNear(true)} onEndReachedThreshold={1}

@@ -120,6 +120,7 @@ it("the page has thirty songs, says which likes they come from, and why each one
   const [mix, ...others] = today(lib, store);
   expect(screen.getByRole("header", { name: mix!.title })).toBeTruthy();
   expect(screen.getByText(mix!.about)).toBeTruthy();
+  expect(screen.getByTestId("songs").props["keyboardShouldPersistTaps"]).toBe("handled"); // for the field on the panel of a song
   expect(screen.getByText(MIXES.count(MIX_SONGS))).toBeTruthy();
   const all = rows();
   expect(all).toHaveLength(MIX_SONGS);

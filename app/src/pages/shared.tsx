@@ -97,7 +97,7 @@ function TheList({ name, ids, charts }: { name: string; ids: number[]; charts: s
   return (
     <Screen title="" back head="wall" wall={wall} scroll={false}>
       <FlatList
-        data={list ?? []} keyExtractor={({ song }) => song.key} renderItem={draw} ListHeaderComponent={head} ListEmptyComponent={list && <WayOn text={SHARE.none} />}
+        keyboardShouldPersistTaps="handled" data={list ?? []} keyExtractor={({ song }) => song.key} renderItem={draw} ListHeaderComponent={head} ListEmptyComponent={list && <WayOn text={SHARE.none} />}
         initialNumToRender={12} maxToRenderPerBatch={12} windowSize={9} contentContainerStyle={{ paddingBottom: edges.bottom + PAD }}
       />
     </Screen>

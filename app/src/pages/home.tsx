@@ -47,7 +47,8 @@ export function HomePage() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.page }}>
       {inSight && <StatusBar style={theme.dark ? "light" : "dark"} />}
-      <View style={[styles.sky, skyOf(theme)]} />
+      {/* Drawn once and kept, not again for every picture while the shelves move over it */}
+      <View renderToHardwareTextureAndroid style={[styles.sky, skyOf(theme)]} />
       <Bar />
       {/* Of all shelves, only those near the screen are drawn */}
       <FlatList testID="home" ref={list} data={parts} keyExtractor={(part) => part} renderItem={draw} ListHeaderComponent={News} initialNumToRender={3} maxToRenderPerBatch={2} windowSize={5} contentContainerStyle={styles.end} />

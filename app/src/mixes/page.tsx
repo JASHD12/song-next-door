@@ -87,7 +87,7 @@ function Opened({ mix: { number, title, about }, day, lines, others }: { mix: Mi
   return (
     <Screen title="" back head="wall" wall={wall} scroll={false}>
       <FlatList
-        testID="songs" data={lines ?? []} keyExtractor={({ song }) => song.key} renderItem={draw} ListHeaderComponent={head}
+        testID="songs" keyboardShouldPersistTaps="handled" data={lines ?? []} keyExtractor={({ song }) => song.key} renderItem={draw} ListHeaderComponent={head}
         ListFooterComponent={lines ? <View style={styles.foot}><Quiet style={styles.words}>{MIXES.tomorrow}</Quiet>{others && <Mixes title={MIXES.others} mixes={others} />}</View> : undefined}
         initialNumToRender={10} maxToRenderPerBatch={10} windowSize={9} contentContainerStyle={{ paddingBottom: edges.bottom + PAD }}
       />

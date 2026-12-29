@@ -9,8 +9,9 @@ import type { Kept } from "../contracts.ts";
 import { openSong } from "../go.ts";
 import { TWICE } from "../parts/taps.ts";
 import { addChart, openLibrary } from "../shared.ts";
+import { tapsAround } from "../test/keyboard.ts";
 import { CHART_SONG, FILE, type PretendApp, pretendApp, PretendSongs, ROW, show } from "../test/pretend.tsx";
-import { CLIPS, SONG, WORDS } from "../texts.ts";
+import { CLIPS, PANELS, SONG, WORDS } from "../texts.ts";
 import { SongPage } from "./song.tsx";
 
 let mockApp: PretendApp; // Jest wants this name
@@ -270,4 +271,10 @@ it("12: in the real app, Back after a link leads Home, and after a card to the s
   expect([title(), mockApp.visit.ways]).toEqual(["First Song", [[ROW.first, "link"], [ROW.duet, "card"]]]);
   await testRouter.back();
   expect(page.getPathname()).toBe("/");
+});
+
+it("while the name of a new playlist is typed, the first tap on Save counts", async () => {
+  await open("/song/1001?from=search");
+  await press("button", /^Add to playlist/);
+  expect(tapsAround(PANELS.nameOfNew)).toEqual(["handled", "handled"]); // the panel, and the page below it
 });
