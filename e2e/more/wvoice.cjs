@@ -1,5 +1,5 @@
 // Browser tests 97 to 97g: a spoken wish in "Ask for a song". It has a switch of its own, so 97 looks at a site with the assistant and without the
-// microphone. Chromium brings a pretend microphone that beeps (run.cjs starts it so). Behind the page stands our server's own code with a stand-in for
+// microphone. Chromium brings a pretend microphone that beeps (run.cjs starts it so); the small one without a window has none, and gets one here. Behind the page stands our server's own code with a stand-in for
 // Cloudflare's model, which hears "Arijit Singh ke romantic gaane" in every sound: tools/ask/stand-in-server.ts. No test asks a real model.
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
@@ -36,11 +36,18 @@ module.exports = async (kit) => {
   const pretend = () => {
     window.asked = 0;
     window.tracks = [];
-    const quiet = () => {
-      const sound = new AudioContext(), out = sound.createMediaStreamDestination(), none = new GainNode(sound, { gain: 0 }), hum = new OscillatorNode(sound);
-      hum.connect(none).connect(out);
+    /** Sound without a device: silence, or the same beeps as Chromium's pretend microphone */
+    const made = (beeps) => {
+      const sound = new AudioContext(), out = sound.createMediaStreamDestination(), loud = new GainNode(sound, { gain: 0 }), hum = new OscillatorNode(sound);
+      hum.connect(loud).connect(out);
       hum.start();
+      if (beeps) for (let t = 0.5; t < 15; t += 0.5) { loud.gain.setValueAtTime(0.3, sound.currentTime + t); loud.gain.setValueAtTime(0, sound.currentTime + t + 0.12); }
       return out.stream;
+    };
+    /** The small Chromium that Playwright starts without a window has no microphones at all. There the answer to the browser's question counts, and we beep ourselves */
+    const small = async () => {
+      if ((await navigator.permissions.query({ name: "microphone" })).state !== "granted") throw new DOMException("no", "NotAllowedError");
+      return made(true);
     };
     const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (what) => {
@@ -48,7 +55,7 @@ module.exports = async (kit) => {
       const { kind } = window;
       if (kind === "missing") throw new DOMException("none", "NotFoundError");
       if (kind === "broken") throw new DOMException("in use", "NotReadableError");
-      const stream = kind === "silent" ? quiet() : await real(what);
+      const stream = kind === "silent" ? made(false) : await real(what).catch((error) => { if (error.name !== "NotSupportedError") throw error; return small(); });
       window.tracks.push(...stream.getTracks());
       return stream;
     };
