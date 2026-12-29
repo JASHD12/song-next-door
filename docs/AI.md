@@ -9,7 +9,7 @@ Real models have answered in a contest (section 9), but not at Cloudflare itself
 - **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" takes only songs on which we know the voice of everybody whom the card names, and says how many it left out. The reason on the card says just that: "Every singer named is a woman".
 - **Like and Skip** on the five songs count for the rest of the talk: a liked song is a start for the search, songs of a skipped film or singer stay out.
 - **The words** are only in memory and in the requests: not in the address, the history or the record. So Back finds the answer, and a reload does not.
-- **Browser tests** 95 to 95l. Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
+- **Browser tests** 95 to 95m, and 97 to 97g for spoken wishes (section 11). Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
 
 The contract:
 
@@ -265,3 +265,73 @@ Then set `MCP` and `A2A` to `"on"`, run the checks and push.
 In Cloudflare's runtime on this machine, with all of its own work inside: an empty request 3.9, the list of tools 6.4, the three tools 6.4 to 8.3, with the count of the day. **The first calls of a new server can be over 10: searches, and ways too.** One way took 21.0 as the third call of a new start, another 18.2 as the second. Cloudflare [forgives that now and then](https://developers.cloudflare.com/workers/platform/limits/), but only its own numbers will tell: look at "CPU time" after switching it on.
 
 Try it: `VITE_MCP=on npm run build`, `npx wrangler d1 migrations apply DB --local`, then `npx wrangler dev --local --var MCP:on --var A2A:on`. The official clients for MCP (2.6.0 and 1.32.3) and A2A (1.3.0) worked with it on 25 December 2026. They are not in this repo. Not checked: any finished AI program, and anything at Cloudflare itself.
+
+## 11. Spoken wishes
+
+Built on 29 December 2026 and **switched off**: `ASK_MIC` in `site/src/ask/settings.ts`, which counts only while `ASK` is on. No real model has heard anything yet.
+
+**What happens.** A tap on "Speak" beside the box, then the browser asks for the microphone. It listens until "Stop", or for 10 seconds. The page takes the silence at both ends away and sends the sound. The words come into the box, behind what stands there. The visitor reads them, changes them if needed and taps "Ask". From there on it is a typed wish, with all of its checks.
+
+| Part | Where |
+|---|---|
+| Button and its words | `ask/mic.tsx`, `mic.css`, a file of its own of 2.7 KB packed, loaded only in a build with the switch |
+| Listening, and turning it into our form | `ask/listen.ts`, `ask/sound.ts` |
+| Server | `worker/src/ask/speech.ts`, the price in `budget.ts`, the call in `models.ts` |
+
+**One form of sound.** Chromium records webm with Opus, Safari mp4. Each browser can read its own recording, so the page itself makes WAV of it: one channel, 16,000 numbers of 16 bits a second. The server takes nothing else. Then the size says exactly how long it is and what it costs. A packed file of 300 KB could hold many minutes, and its own word about its length could be a lie. The price: 5 seconds are 160 KB to send, not about 30.
+
+**The contract.** `POST /api/ask/speech`, the WAV as the body (0.3 to 10 seconds, at most 320,044 bytes), `content-type: audio/wav`, `x-notice: 2`, `x-visit: <number of the page load>`. The answer is `{"text":"…"}`, at most 300 letters, cleaned like a typed wish; `""` means that no words were heard. Errors, all before a model is asked: 403 `origin` (it must be named, and be ours) or `notice`, 400 `bad_sound`, 411 and 413 `size`, 429 `busy` or `limit` with `again`, 404 (off). After the call: 503 `down` or `slow` (12 seconds), 429 `limit`.
+
+**The notice** with the microphone is number 2 (`MIC_NOTICE`). Whoever has accepted number 1 is asked again.
+
+**Header.** With the switch the build writes `Permissions-Policy: microphone=(self)` for all pages. Without it `_headers` stays as it is. Without any such header a browser lets our own pages ask for the microphone too, so the switch opens nothing that was closed: it shuts out the frames of others for good.
+
+**The models, read in Cloudflare's documents on 29 December 2026**
+
+| Model | Units a minute | 5 seconds | Languages |
+|---|---|---|---|
+| [Whisper large v3 turbo](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/), **chosen** | 46.63 | 3.9 | the page has no list; it can find the language itself |
+| [Whisper](https://developers.cloudflare.com/workers-ai/models/whisper/) | 41.14 | 3.4 | older |
+| [Nova-3](https://developers.cloudflare.com/workers-ai/models/nova-3/) | 472.73 | 39.4 | ten, with Hindi |
+| [Flux](https://developers.cloudflare.com/workers-ai/models/flux/) | 700 | 58.3 | made for voice agents |
+
+- Prices: [Pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/), 10,000 units a day for nothing. Limit: [720 requests a minute](https://developers.cloudflare.com/workers-ai/platform/limits/).
+- Its [schema](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/schema-input.json) takes the sound as base64. **It names neither the forms of sound nor a largest size.** WAV is the plainest guess, and not tried there.
+- Kept: the page of the model says "Zero data retention: Yes", and [Data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) names audio among the inputs that are not kept and not used for training, with the same exceptions as for texts (section 4).
+
+**Cost.** 0.78 units a second: 3.9 for 5 seconds, 7.8 for 10, the most. A wish takes 17 on top. If everybody spoke for 5 seconds, a day had room for about 420 wishes, not 520, so the notice says "fewer when many of them are spoken". It is set aside and counted in `budget.ts` with the same shares of an hour and of an address: at 0:00 UTC one address can send 16 sounds of 10 seconds, then it hears when to come back. We count by the length. If Cloudflare counts at least 30 seconds a call, it would be 23 units: look at **AI**, **Workers AI** after the first tries.
+
+**Names.** Our search already forgives spellings: "Arijeet Singh", "Shreya Ghushal", "Diljit Dushanj" and जिन्दिगी ना मिलेगी दोबारा lead to the right name (`tools/ask/spoken.spec.ts`). A list that also changes the words in the box was not built: there is no measurement that it helps, and it could turn a right name into a wrong one.
+
+**Heard so far: 11 clips, which prove nothing.** An open Whisper "small", smaller than the one at Cloudflare and with rougher numbers, heard English wishes in two made-up Hindi voices. In 8 of the 11 our search still finds the singer, film or song that was said. "Rockstar" came once as "Robster", and three English sentences came in Hindi letters. It was stopped at 11 of 60, because the disk of the machine was full.
+
+### The study, prepared and not run
+
+**Question:** is the right song found, as after typing? Not: how many letters are right.
+
+**Speech that is openly licensed**, licences as the pages gave them on 29 December 2026:
+
+| Set | Licence | Use here |
+|---|---|---|
+| [FLEURS](https://huggingface.co/datasets/google/fleurs), Hindi and English | CC BY 4.0, open to all | read news sentences: a check that Hindi works at all |
+| [MUCS 2021, OpenSLR 104](https://www.openslr.org/104/), Hindi mixed with English | CC BY-SA 4.0, test part 423 MB | the only open mixed speech that we found. Lessons about computers, no songs |
+| [IndicVoices](https://huggingface.co/datasets/ai4bharat/IndicVoices), [Kathbath](https://huggingface.co/datasets/ai4bharat/Kathbath), [Vaani](https://huggingface.co/datasets/ARTPARK-IISc/Vaani) | CC BY 4.0, after a login and a yes | free talk from many places. If names of films or singers are in it is not known |
+| [Lahaja](https://huggingface.co/datasets/ai4bharat/Lahaja) | MIT, after a login | Hindi in many accents |
+| [Svarah](https://huggingface.co/datasets/ai4bharat/Svarah) | not shown before a login | English in Indian accents |
+| [HiACC](https://pmc.ncbi.nlm.nih.gov/articles/PMC12329218/), Hinglish of adults and children | CC BY-NC 4.0 | not for commercial use: ask first |
+| [MASSIVE](https://huggingface.co/datasets/AmazonScience/massive) | CC BY 4.0 | only text: wishes to an assistant, Hindi too, some for music |
+
+**We found no open speech with wishes for Indian songs, films and singers.** So the main part has to be spoken for this: 12 people with different accents, 20 wishes each, 240 clips. A third each in English, Hinglish and Hindi, on their own phones, half in a quiet room and half beside a street or a fan. The wishes come from the tuning half of the exam (`engine/evals/wishes.jsonl`), never the check half. Each speaker agrees in writing, no name is kept, and the clips are deleted after the study. They never go into git.
+
+**Measured, for each language and place apart, with ranges drawn over speakers:**
+1. **Right songs after speaking against right songs after typing**, the same wish through the same assistant, marked by `python -m evals score`. This decides.
+2. Is the singer, film or song that was said still found by our search?
+3. How many wishes would a visitor have to correct before "Ask"?
+4. Urdu letters for Hindi, English turned into Hindi letters, words out of silence, a fan or music (20 clips without speech).
+5. Seconds until the words are there, and units as Cloudflare counts them.
+6. Only beside these: wrong words in a hundred.
+
+**Compared:** no language named (as built), Hindi named, and our best known singers as a hint (`initial_prompt`). Choose on 80 clips, then look at the other 160 once. **Gate, fixed now:** without corrections at most 10 points fewer right songs than typed, in each of the three languages, and words out of silence in at most 1 of 20 clips. Otherwise it stays off, or only for the languages that pass.
+**Cost:** 240 clips of 5 seconds are 930 units for each way of asking, and the wishes behind them about 4,100. Spread over two or three days it fits into the free units.
+
+**Not checked:** Cloudflare's model itself, with WAV and with its way of counting. Safari and Firefox, iPhones and any real phone: only Chromium with a pretend microphone was tried, so Safari's mp4 was never recorded or read here. Real voices, noise, slow networks. Screen readers by ear. The notice by a lawyer. A full song in YouTube's player goes on while somebody speaks: only our clip stops.

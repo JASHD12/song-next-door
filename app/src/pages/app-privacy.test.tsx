@@ -90,6 +90,7 @@ it("our server keeps no log of calls, and no internet address", () => {
   expect(naming(/^.*(cf-connecting-ip|x-forwarded-for|x-real-ip|request\.cf\b).*$/gim).toSorted()).toEqual([
     // "Ask for a song" and the door for other programs. Where the address goes from there stands below, line by line
     'ask/index.ts: const who = homeOf(request.headers.get("cf-connecting-ip") ?? "none"), began = Date.now();',
+    'ask/speech.ts: const who = homeOf(request.headers.get("cf-connecting-ip") ?? "none");',
     'mcp/door.ts: const home = homeOf(request.headers.get("cf-connecting-ip") ?? "none");',
     'tap.ts: const address = request.headers.get("cf-connecting-ip") ?? "none";',
   ]);
@@ -103,6 +104,12 @@ it("our server keeps no log of calls, and no internet address", () => {
     'if (!(await env.PER_ADDRESS.limit({ key: who })).success) return json({ error: "busy" }, 429);',
     "const no = await reserve(env, most, now, who);",
     'await settle(env, now, most, turn, trouble !== null, trouble?.why === "limit", who);',
+  ]);
+  expect(uses("ask/speech.ts", "who")).toEqual([
+    'const who = homeOf(request.headers.get("cf-connecting-ip") ?? "none");',
+    'if (!(await env.PER_ADDRESS.limit({ key: who })).success) return json({ error: "busy" }, 429);',
+    "const no = await reserve(env, most, now, who);",
+    "await settle(env, now, most, turn, trouble, full, who);",
   ]);
   // The share of an hour: the address is the key of a list in the working memory. No line that names it touches the database or the log
   expect(uses("ask/budget.ts", "who")).toEqual([

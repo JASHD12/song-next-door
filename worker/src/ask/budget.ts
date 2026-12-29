@@ -15,6 +15,10 @@ export const midnight = (now: number): number => (Math.floor(now / DAY) + 1) * D
 export const AN_HOUR = MOST_UNITS / 24;
 /** What one address may use in an hour, about 7 wishes. While much is left over it is a quarter of that instead: many phones in India share an address */
 export const A_THIRD = AN_HOUR / 3;
+/** Units for a minute of speech: @cf/openai/whisper-large-v3-turbo, read on 29 December 2026 at developers.cloudflare.com/workers-ai/platform/pricing */
+const SPEECH_MINUTE = 46.63;
+/** A spoken wish of 5 seconds: 3.9 units, of 10 seconds, the most that we take: 7.8. It is paid from the same shares of an hour and an address as wishes */
+export const speechCost = (seconds: number): number => seconds / 60 * SPEECH_MINUTE;
 const HOUR = DAY / 24;
 const RUNS = 30_000; // ms. Longer than any answer takes (MOST_MS), so what is still set aside after that belongs to a server that died
 

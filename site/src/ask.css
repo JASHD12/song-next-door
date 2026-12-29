@@ -31,6 +31,7 @@
 .sources a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .25rem; }
 .wishes form { max-width: 46rem; padding-top: 1.25rem; }
 .wishes label { font: 800 1.4rem/1.1 var(--poster); font-stretch: 88%; }
+.wishes textarea { padding: .75rem 1rem; } /* the box of a form has none otherwise, and words touch its edge */
 .wishes form > :is(p, ul) { flex-basis: 100%; }
 .try { padding-top: .75rem; }
 .tries { display: grid; gap: .5rem; }

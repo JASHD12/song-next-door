@@ -116,3 +116,20 @@ export async function embed(ai: Ai, wish: string, signal: AbortSignal): Promise<
   const top = Math.max(...v.map(Math.abs), 1e-12);
   return btoa(String.fromCharCode(...v.map((x) => Math.round((x / top) * 127) & 255)));
 }
+
+/** Speech to text. Read on 29 December 2026: developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo and its schema. The sound goes along as base64 */
+const HEARS = "@cf/openai/whisper-large-v3-turbo";
+function base64(body: ArrayBuffer): string {
+  const bytes = new Uint8Array(body), PART = 0x6000; // three bytes make four letters, so a part has to be a multiple of three
+  let out = "";
+  for (let at = 0; at < bytes.length; at += PART) out += btoa(String.fromCharCode(...bytes.subarray(at, at + PART)));
+  return out;
+}
+/**
+ * What somebody said, or "". It is a visitor's text like any other: whoever asked cleans it, and it never stands in a prompt as an order.
+ * No language is named: the model finds it out. vad_filter: what is no speech is left out, because the model hears words in noise.
+ */
+export async function transcribe(ai: Ai, sound: ArrayBuffer, signal: AbortSignal): Promise<string> {
+  const reply = (await ai.run(HEARS as string, { audio: base64(sound), task: "transcribe", vad_filter: true, condition_on_previous_text: false }, { signal })) as { text?: unknown };
+  return typeof reply?.text === "string" ? reply.text : "";
+}

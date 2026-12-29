@@ -1,12 +1,14 @@
 // Stands in for Cloudflare's models: no test asks a real one. It knows by its prompt which agent it is, answers in the form of the real
 // ones, and can fail in every way that they can. Its plans are written by hand, so they say nothing about how well a real model reads.
 
-export type Agent = "plan" | "choose" | "host" | "embed";
+export type Agent = "plan" | "choose" | "host" | "embed" | "hear";
 export interface Asked { agent: Agent; model: string; system: string; /** the second message, read */ data: Record<string, unknown>; /** and as it was sent */ raw: string; input: Record<string, unknown> }
 type Say = (asked: Asked) => unknown;
 export interface Behaviour {
   /** What the orchestrator understands */
   plan?: Say; choose?: Say; host?: Say;
+  /** What was said, for any sound */
+  hear?: Say;
   /** Milliseconds before an answer, for one agent or all */
   wait?: (agent: Agent) => number;
   /** An error with one of Cloudflare's numbers */
@@ -22,14 +24,14 @@ const agentOf = (system: string): Agent => (system.startsWith("You read") ? "pla
 
 export function standIn(b: Behaviour = {}): Ai & { asked: Asked[] } {
   const asked: Asked[] = [];
-  const answer: Record<Exclude<Agent, "embed">, Say> = {
+  const answer: Record<Exclude<Agent, "embed" | "hear">, Say> = {
     plan: b.plan ?? (() => ({ kind: "songs", speech: "en", languages: ["ta"] })),
     choose: b.choose ?? (({ data, system }) => ({ songs: (data["songs"] as [number, string][]).slice(0, 8).map(([n]) => n), ...(system.includes('"say"') ? { say: HOST[data["speech"] as string] } : {}) })),
     host: b.host ?? (({ data }) => ({ say: HOST[data["speech"] as string] })),
   };
   const run = async (model: string, input: Record<string, unknown>, options?: { signal?: AbortSignal }) => {
-    const text = "text" in input, [system, user] = text ? [] : (input["messages"] as { content: string }[]);
-    const raw = user?.content ?? "", agent = text ? "embed" : agentOf(system?.content ?? "");
+    const hears = "audio" in input, text = "text" in input || hears, [system, user] = text ? [] : (input["messages"] as { content: string }[]);
+    const raw = user?.content ?? "", agent = hears ? "hear" : text ? "embed" : agentOf(system?.content ?? "");
     const one: Asked = { agent, model, input, system: system?.content ?? "", raw, data: text ? {} : JSON.parse(raw.replace(/ \/no_think$/, "")) as Record<string, unknown> };
     asked.push(one);
     const wait = b.wait?.(agent) ?? 0;
@@ -41,6 +43,7 @@ export function standIn(b: Behaviour = {}): Ai & { asked: Asked[] } {
     }
     const error = b.fails?.(agent, asked.filter((a) => a.agent === agent).length);
     if (error) throw new Error(error);
+    if (agent === "hear") return b.hear ? b.hear(one) : { text: " Arijit Singh ke romantic gaane.", transcription_info: { language: "hi", duration: 3 }, word_count: 5, segments: [], vtt: "" };
     if (agent === "embed") return { shape: [1, 768], data: [Array.from({ length: 768 }, (_, i) => Math.sin(i + String(input["text"]).length))] };
     const said = answer[agent](one), content = typeof said === "string" ? said : JSON.stringify(said);
     const usage = b.usage === false ? {} : { usage: b.usage ?? { prompt_tokens: Math.ceil((one.system.length + raw.length) / 4), completion_tokens: Math.ceil(content.length / 4) } };

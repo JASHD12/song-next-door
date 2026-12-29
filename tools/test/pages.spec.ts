@@ -117,3 +117,11 @@ it("the numbers on the About page are the measured ones", () => {
   expect(about).toContain(`by ${data.listeners.toLocaleString("en")} members`);
   expect(about).toContain(`${(data.plays / 1e6).toFixed(1)} million plays of Indian songs and ${(international.plays / 1e6).toFixed(1)} million of international ones`);
 });
+
+it("Privacy speaks of the microphone only where a wish may be spoken, and then says where the sound goes and that nobody keeps it", () => {
+  const page = read("site/privacy.html"), typed = fill(page, { ...all, ask: "Gemma" }), spoken = fill(page, { ...all, ask: "Gemma", mic: "Whisper" });
+  for (const text of [fill(page, all), fill(page, { ...all, mic: "Whisper" }), typed]) expect(text).not.toMatch(/microphone|Whisper|sound to our|%SPEECH%|<!--\/?mic/i);
+  expect(typed).toContain("Nothing that you write there is sent until");
+  for (const words of ["Nothing that you write or say there is sent until", "10 seconds at most", "a model that runs at Cloudflare, Whisper,", "We never store it", "Please write and say nothing private there."]) expect(spoken).toContain(words);
+  expect(spoken).not.toMatch(/%SPEECH%|<!--\/?mic/);
+});

@@ -10,6 +10,7 @@ export interface Env {
   ASK_STEPS?: string;
   ASK_AGENTS?: string;
   ASK_MODEL?: string;
+  ASK_MIC?: string;
   /** Only for tries as well: mcp/settings.ts */
   MCP?: string;
   A2A?: string;
