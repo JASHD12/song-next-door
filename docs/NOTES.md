@@ -2,6 +2,7 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-29, photo, decided by the owner: Tesseract (tesseract-wasm with its letter files) may run in the visitor's browser on the live site.
 - 2026-12-29, photo, result: passed. tesseract-wasm 0.11.0 with tessdata_fast 4.1.0. The check half, read once with the code of commit `183ae5b`: 105 of 108 songs in Latin letters found (97.2 percent), 0 of 119 found ones wrong, Hindi 9 of 19 found and 4 more asked as a question; 1.8 to 4.2 seconds a picture on a processor slowed 4 times, on the page's own thread because the brake does not reach workers. The tuning half: 115 of 117, 0 of 124 wrong. Download: 2.7 MB, 3.6 with Hindi.
 - 2026-12-29, photo, changed after the check half was read: a lone "|" is an "I", "Play" is no singer, and lines of Hindi are judged whole. With that the same half gives 107 of 108, which proves nothing new. 30 fresh pictures (seed 777) with busy covers that hold writing, the last code: 197 of 210 found (93.8 percent), 0 of 225 wrong, Hindi 20 of 38. Hindi is mostly read right; `bring.ts` is then not sure, because Hindi letters leave out vowels that our Latin titles write.
 - 2026-12-29, photo, other readers: PP-OCRv6 tiny through onnxruntime-web is 8.1 MB with the best packing (runtime 2.4, finding 1.5, reading 4.1) and has no Hindi. Tesseract.js 7 uses the same kind of engine with a larger core. scribe.js is AGPL. None of them was run.
