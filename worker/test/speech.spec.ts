@@ -39,7 +39,7 @@ const quiet = async <T>(run: () => Promise<T>) => {
 describe("the switch", () => {
   it("is off as shipped, and off the address is unknown like any other, also while the assistant is on", async () => {
     expect(ASK_MIC).toBe("off");
-    for (const more of [{ ASK_MIC: undefined }, { ASK_MIC: "off" }, { ASK: "off" }, { ASK: undefined }] as Partial<Env>[]) {
+    for (const more of [{ ASK_MIC: undefined }, { ASK_MIC: "off" }, { ASK: "off" }] as Partial<Env>[]) {
       const { ai, env: e } = on({}, more), a = await post(hum(1), e), b = await call("/api/nothing", { method: "POST" }, e);
       expect([a.status, await a.text(), [...a.headers]]).toEqual([b.status, await b.text(), [...b.headers]]);
       expect([ai.asked, await day()]).toEqual([[], undefined]);

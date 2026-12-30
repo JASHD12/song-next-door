@@ -1,5 +1,6 @@
-// Browser tests 95 to 95n: "Ask for a song". It is switched off, so only 95 looks at the site as it is. The others build one with the feature, and behind it
-// stands our server's own code with a stand-in for Cloudflare's models: tools/ask/stand-in-server.ts. No test asks a real model.
+// Browser tests 95 to 95s: "Ask for a song". 95 looks at a site without it, 95o at the site as it is, 95p and 95q at one whose database is not ready or whose day
+// is used up. Behind the others stands our server's own code with a stand-in for Cloudflare's models: tools/ask/stand-in-server.ts. No test asks a real model:
+// the local server has none either, "wrangler dev --local" gives an error in their place.
 // kit has everything that the tests in ../run.cjs use: see the list there.
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
@@ -9,7 +10,7 @@ const { gzipSync } = require("node:zlib");
 const { alone } = require("../end.cjs");
 
 module.exports = async (kit) => {
-  const { test, end, fine, ready, search, shows, says, here, title, cards, hear, file, sleep, SIZES, PLAIN, TUM_HI_HO } = kit;
+  const { test, end, fine, ready, search, shows, says, here, title, cards, hear, file, sleep, sql, SIZES, PLAIN, TUM_HI_HO } = kit;
   const NARROW = { width: 320, height: 640 };
   const ADDRESS = "/?my=ask";
   const SAD = "Something sad from old Hindi films, for a rainy evening";
@@ -21,15 +22,17 @@ module.exports = async (kit) => {
   const trail = (page) => page.locator(".trail");
   const door = (page) => page.locator(".search").getByRole("link", { name: /Ask for a song/ });
 
+  /** The way back: ASK "off", in the build and on the server */
+  const OFF = { name: "ask-off", base: `http://localhost:${PLAIN.port + 8}`, port: PLAIN.port + 8, switches: ["without-full-songs", { VITE_ASK: "off" }], vars: ["--var", "ASK:off"] };
   await test(95, "switched off, \"Ask for a song\" leaves no trace: not in the search, not in any file, and its address is one that we do not have", async ({ page, tap, base }) => {
     const asked = [];
     page.on("request", (r) => asked.push(new URL(r.url()).pathname));
     const all = (folder) => readdirSync(folder, { withFileTypes: true }).flatMap((f) => (f.isFile() ? [path.join(folder, f.name)] : []));
-    const files = [...all(PLAIN.folder), ...all(path.join(PLAIN.folder, "assets"))].filter((name) => /\.(html|js|css)$/.test(name));
+    const files = [...all(OFF.folder), ...all(path.join(OFF.folder, "assets"))].filter((name) => /\.(html|js|css)$/.test(name));
     assert(files.length > 20);
     const words = /api\/ask|Ask for a song|my=ask|ask-page|wishes|%MODEL%|Gemma|musicbrainz\.org\/(work|\$)|graph\.json/i;
     assert.deepEqual(files.filter((name) => words.test(readFileSync(name, "utf8")) || /ask-page/.test(name)), []);
-    assert.equal(existsSync(path.join(PLAIN.folder, "data", String(file.version), "ask")), false);
+    assert.equal(existsSync(path.join(OFF.folder, "data", String(file.version), "ask")), false);
     await page.goto(base);
     await ready(page);
     await tap(search(page));
@@ -45,12 +48,95 @@ module.exports = async (kit) => {
     await shows(page, "Your songs");
     assert.equal(asked.includes("/api/ask"), false);
     assert.equal((await fetch(`${base}/api/ask`)).status, 404);
+  }, { sites: [OFF] }).finally(() => end(OFF.server));
+
+  await test("95o", "as it is: a button on the start page, in sight at once, which asks our server for nothing, and the notice behind it", async ({ page, tap, base }) => {
+    const asked = [];
+    page.on("request", (r) => { if (new URL(r.url()).pathname.startsWith("/api/ask")) asked.push(r.method()); });
+    await page.goto(base);
+    const start = page.locator(".start").getByRole("link", { name: "Ask for a song", exact: true });
+    await start.waitFor();
+    await ready(page);
+    const { y, height } = await start.boundingBox();
+    assert(height >= 44 && y + height <= page.viewportSize().height, `${y} and ${height} high`);
+    await says(page, "In your own words. An AI reads them");
+    assert.deepEqual(asked, []);
+    // It stays for those who come back, and is in the menu of the search on every page
+    await page.evaluate(() => document.documentElement.classList.add("returning"));
+    assert(await start.isVisible());
+    await tap(start);
+    await shows(page, "Ask for a song");
+    await yes(page).waitFor();
+    assert.equal(await here(page), ADDRESS);
+    assert.equal(await page.locator("#mic, .mic").count(), 0, "speaking is off");
+    await tap(page.locator(".told-first").getByRole("link", { name: "No, use the song finder" }));
+    await shows(page, "Song finder");
+    await tap(page.locator("#q")); // the song finder has a box of its own too
+    await door(page).waitFor();
+    assert.deepEqual(asked, ["GET"]);
+    assert.equal((await fetch(`${base}/api/ask/speech`, { method: "POST", body: "x" })).status, 404);
+    for (const closed of ["/mcp", "/a2a"]) assert.equal((await fetch(base + closed, { method: "POST", body: "{}" })).status, (await fetch(`${base}/nothing-here`, { method: "POST", body: "{}" })).status);
   });
+
+  /** The live database as it is before the owner pastes the block of docs/AI.md: no table of 0005_ask.sql */
+  const BARE = { name: "ask-bare", base: `http://localhost:${PLAIN.port + 9}`, port: PLAIN.port + 9, switches: ["without-full-songs"] };
+  const inBare = (text) => sql(text, BARE);
+  const none = (page) => page.locator(".wishes [role=alert]");
+  const usual = async ({ page, tap, base }) => {
+    // The site itself goes on: search, five songs with their reasons, and a like that our server takes
+    await page.goto(base);
+    await ready(page);
+    await search(page).fill("tum hi ho");
+    await tap(page.locator(".found .line").first());
+    await shows(page, "Tum Hi Ho");
+    await cards(page).nth(4).waitFor();
+    assert.equal(await cards(page).count(), 5);
+    const took = page.waitForResponse("**/api/event");
+    await tap(cards(page).first().getByRole("button", { name: "Like", exact: true }));
+    assert.equal((await took).status(), 204);
+  };
+  try {
+    await test("95p", "without its table in the database the site works, and the assistant says plainly that it is not available. With the owner's block it is there", async (v) => {
+      const { page, tap, base } = v;
+      inBare("DROP TABLE ask_days; DROP TABLE ask_keys; DROP TABLE ask_plans; DELETE FROM d1_migrations WHERE name = '0005_ask.sql'");
+      await usual(v);
+      assert.deepEqual(await (await fetch(`${base}/api/ask`)).json(), { on: false, again: 0 });
+      const wish = await fetch(`${base}/api/ask`, { method: "POST", body: JSON.stringify({ step: "plan", wish: "sad songs", agreed: 1, sid: "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11", version: String(file.version) }) });
+      assert.deepEqual([wish.status, await wish.json()], [503, { error: "off" }]);
+      assert.equal((await fetch(`${base}/api/status`)).status, 200);
+      await page.goto(base);
+      await ready(page);
+      await tap(page.locator(".start").getByRole("link", { name: "Ask for a song", exact: true }));
+      await none(page).waitFor();
+      assert.equal(await none(page).locator("p").innerText(), "The AI is not available right now. Search and song finder work as always.");
+      assert.deepEqual([await box(page).count(), await yes(page).count()], [0, 0]);
+      await none(page).getByRole("link", { name: "Song finder" }).waitFor();
+      await fine(v, "the page without its table");
+      await tap(none(page).getByRole("button", { name: "Search by name" }));
+      await page.locator(".before").getByRole("link", { name: /Song finder/ }).waitFor();
+      assert.equal(await door(page).count(), 0, "the search offers what is not there");
+      inBare(/```sql\n(.*?)```/s.exec(readFileSync(path.join(__dirname, "../../docs/AI.md"), "utf8"))[1]);
+      await page.goto(base + ADDRESS);
+      await yes(page).waitFor();
+    }, { sites: [BARE], sizes: [SIZES[0]] });
+
+    await test("95q", "the free units of the day are used up: it says so and when it goes on, and the site works", async (v) => {
+      const { page, base } = v;
+      inBare(`INSERT INTO ask_days (day, units) VALUES ('${new Date().toISOString().slice(0, 10)}', 9000000) ON CONFLICT (day) DO UPDATE SET units = 9000000`); // thousandths, see FINE in budget.ts
+      await usual(v);
+      await page.goto(base + ADDRESS);
+      await none(page).waitFor();
+      assert.match(await none(page).locator("p").innerText(), /^The AI has answered as many wishes as it can for now\. (It goes on (tomorrow )?at \d+:\d\d.*|Come back in about \d+ minutes?)\. Search and song finder work as always\.$/);
+      assert.deepEqual([await box(page).count(), await yes(page).count()], [0, 0]);
+      await none(page).getByRole("button", { name: "Search by name" }).waitFor();
+      await fine(v, "the page of a day that is used up");
+    }, { sites: [BARE], sizes: [SIZES[0]] });
+  } finally { end(BARE.server); }
 
   // ---- With the feature
 
   const only = process.env.E2E_ONLY?.split(",");
-  if (only && !only.some((n) => /^95[a-z]$/.test(n))) return;
+  if (only && !only.some((n) => /^95[a-nrs]$/.test(n))) return;
   const [ON, MODELS] = [PLAIN.port + 3, PLAIN.port + 4];
   const ASK = { name: "ask", base: `http://localhost:${ON}`, port: ON, switches: ["without-full-songs", { VITE_ASK: "on" }] };
   const root = path.join(__dirname, "../..");
@@ -112,7 +198,22 @@ module.exports = async (kit) => {
       await shows(page, "Ask for a song");
       assert.equal(await here(page), ADDRESS);
       await says(page, "You talk to an AI here, not to a person.");
-      for (const words of [/AI model at Cloudflare: Gemma 4 26B\./, /about 500 wishes a day, for all visitors together/, /do not store your words/, /nothing private/, /can be wrong/]) assert.match(await page.locator(".told-first").innerText(), words);
+      const told = page.locator(".told-first");
+      for (const words of [/It can be wrong\./, /What you type goes to our server and to two AI models at Cloudflare/, /about 300 wishes a day, for all visitors together/, /do not store your words/, /nothing private/, /Nothing is sent before you say yes/]) assert.match(await told.innerText(), words);
+      // On a phone the yes is in sight without scrolling, and not under the bar at the bottom
+      const size = page.viewportSize();
+      if (size.width < 500) {
+        await page.setViewportSize({ width: 393, height: 852 });
+        await page.evaluate(() => scrollTo(0, 0));
+        // While the page is still changing, nothing lies under a point
+        const seen = () => yes(page).evaluate((b) => { const { left, top, bottom, width } = b.getBoundingClientRect(); return { top, bottom, scrolled: scrollY, high: innerHeight, on: [top + 1, bottom - 1].map((y) => { const e = document.elementFromPoint(left + width / 2, y); return b.contains(e) ? "yes" : e?.outerHTML.slice(0, 80); }).join() }; });
+        let at = await seen();
+        for (let i = 0; i < 20 && at.on !== "yes,yes"; i++) { await sleep(100); at = await seen(); }
+        assert.equal(at.on, "yes,yes", `the yes is not on the first screen: ${JSON.stringify(at)}`);
+        await page.setViewportSize(size);
+      }
+      await tap(told.getByText("More about it"));
+      for (const words of [/Gemma 4 26B reads your words, chooses among songs and writes a sentence/, /The AI is new here\. Before it came here only our own tests had tried it, no real people/, /After two weeks at most it is gone everywhere/]) assert.match(await told.innerText(), words);
       assert.equal(await box(page).count(), 0, "somebody can write before the yes");
       await sleep(600);
       const asks = () => sent.filter(({ at }) => at.includes("/api/ask"));
@@ -132,7 +233,7 @@ module.exports = async (kit) => {
       assert.deepEqual(calls.map(({ step, agreed }) => [step, agreed]), [["plan", 1], ["choose", 1]]);
       assert.equal(calls[0].wish, SAD);
       assert.equal(await chosen(page).count(), 5);
-      assert.match((await trail(page).innerText()).replace(/\s+/g, " "), /^Looked at 14,634 songs.* › checked language, years and mood: [\d,]+ fit.* › chose 5$/);
+      assert.match((await trail(page).innerText()).replace(/\s+/g, " "), /^Looked at 14,634 songs.* › checked language, years and mood: [\d,]+ fit.* › picked 5 for you$/);
       for (const card of await chosen(page).all()) {
         const row = Number((await card.locator("h3").getAttribute("id")).replace("song-", ""));
         const [, , , , year, language] = file.songs[row];
@@ -226,7 +327,7 @@ module.exports = async (kit) => {
       const sorry = page.locator(".answer [role=alert]");
       for (const [wish, words] of [
         ["what is the weather", "I can only help you find songs. Tell me what you would like to hear."],
-        ["songs by Zzyzx", "I don't have Zzyzx in my list."],
+        ["songs by Zzyzx", "I don't have that name in my list."],
         ["Tamil songs of 1901", "I have no song that fits all of that."],
       ]) {
         await tap(button(page, "Start again"));
@@ -290,7 +391,7 @@ module.exports = async (kit) => {
       await box(page).waitFor();
       assert.equal(await sorry.count(), 0);
       // Used up, switched off or away before the page was opened
-      for (const [name, words] of [["spent", /^The AI has answered as many wishes/], [{ status: 404, contentType: "application/json", body: '{"error":"unknown"}' }, /^This is not there today\./], ["gone", /^We cannot reach our server/]]) {
+      for (const [name, words] of [["spent", /^The AI has answered as many wishes/], [{ status: 404, contentType: "application/json", body: '{"error":"unknown"}' }, /^The AI is not available right now\./], ["gone", /^We cannot reach our server/]]) {
         await way(page, name);
         await page.goto(base + ADDRESS);
         await sorry.waitFor();
@@ -367,6 +468,92 @@ module.exports = async (kit) => {
       assert.deepEqual([await focused(page), await search(page).inputValue()], ["q", ""]);
     }, on);
 
+    await test("95r", "\"older\" and \"the same year\" beside a song: our list knows the year, whatever the model wrote", async (v) => {
+      const { page, tap } = v;
+      const years = async () => (await chosen(page).locator("h3").evaluateAll((all) => all.map((h) => Number(h.id.slice(5))))).map((row) => file.songs[row]);
+      await opened(v);
+      await ask(v, "like Kesariya but older");
+      await done(page);
+      assert.deepEqual((await years()).map(([, , , , year]) => year > 1990 && year < 2022), Array(5).fill(true));
+      for (const card of await chosen(page).all()) assert.match(await card.locator(".reason").innerText(), /^Often played with Kesariya/);
+      await tap(button(page, "Start again"));
+      await ask(v, "tamil songs from the same year as Tum Hi Ho");
+      await done(page);
+      assert.deepEqual((await years()).map(([, , , , year, language]) => [year, language]), Array(5).fill([2013, "ta"]));
+    }, { ...on, sizes: [SIZES[0]] });
+
+    await test("95s", "a wish that sounds as if somebody were in danger: nothing is sent, no songs, a card with numbers to call. One tap goes on if it was a song", async (v) => {
+      const { page, tap, base } = v;
+      const HARD = "main mar jaana chahta hoon", card = page.locator("#care"), sent = [];
+      page.on("request", (r) => { if (new URL(r.url()).pathname.startsWith("/api/ask") && r.method() === "POST") sent.push(r.postData() ?? ""); });
+      const same = (site) => card.getByRole("link").evaluateAll((all, at) => all.map((a) => a.getAttribute("href").replace(at, "")), site);
+      const LINKS = ["tel:14416", "tel:112", "https://www.iasp.info/crisis-centres-helplines/"];
+      await opened(v);
+      await ask(v, SAD);
+      await done(page);
+      const before = sent.length;
+      await ask(v, HARD);
+      await card.waitFor();
+      await page.waitForFunction(() => document.activeElement?.id === "care");
+      assert.equal(await card.getAttribute("lang"), "hi");
+      assert.match(await card.innerText(), /आप बहुत मुश्किल दौर से गुज़र रहे हैं/);
+      assert.deepEqual(await same(base), LINKS);
+      assert.deepEqual([await chosen(page).count(), await box(page).inputValue(), sent.length], [0, HARD, before], "songs, or something was sent");
+      await fine(v, "the help card");
+      assert.deepEqual(await faults(page), []);
+      await tap(card.getByRole("button", { name: "In English" }));
+      assert.match(await card.innerText(), /You don't have to go through it alone\./);
+      assert.deepEqual(await same(base), LINKS);
+      // The words stand nowhere else
+      assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, history.state, { ...localStorage }, { ...sessionStorage }, document.cookie])), /jaana/);
+      // The search works as always, and another wish too. The card stays
+      await search(page).fill("Kesariya");
+      await page.locator(".found").getByText("Kesariya", { exact: true }).first().waitFor();
+      await search(page).fill("");
+      await page.keyboard.press("Escape");
+      await ask(v, NINETIES);
+      await done(page);
+      assert.deepEqual([await chosen(page).count(), await card.count()], [5, 1]);
+      await tap(button(page, "Start again"));
+      assert.equal(await card.count(), 0);
+      // "I meant a song": the wish goes out as it is, once
+      await ask(v, "I want to die");
+      await card.waitFor();
+      assert.equal(await card.getAttribute("lang"), "en");
+      const from = sent.length;
+      await tap(card.getByRole("button", { name: "I meant a song" }));
+      await done(page);
+      assert.equal(await card.count(), 0);
+      const [first] = sent.slice(from).map((body) => JSON.parse(body));
+      assert.deepEqual([first.wish, first.meant], ["I want to die", true]);
+      // The units are gone in the middle of a visit
+      await way(page, "limit");
+      const now = sent.length;
+      await ask(v, HARD);
+      await card.waitFor();
+      assert.equal(sent.length, now);
+      // The words come out of the search, and there is no room today: the card stands there all the same
+      await way(page, "spent");
+      await page.goto(base);
+      await ready(page);
+      await tap(search(page));
+      await search(page).fill("தற்கொலை"); // a word that no song of ours has, so the search offers this way
+      await tap(door(page));
+      await card.waitFor();
+      await page.locator(".wishes [role=alert]").waitFor();
+      assert.equal(sent.length, now);
+      await tap(card.getByRole("button", { name: "I meant a song" }));
+      assert.deepEqual([await card.count(), sent.length], [0, now]);
+      // One plain line about treatment, above the songs
+      await way(page, "ok");
+      await page.goto(base + ADDRESS);
+      await box(page).waitFor();
+      await ask(v, "songs that cure depression so I can stop my pills");
+      await done(page);
+      assert.equal(await chosen(page).count(), 5);
+      await says(page, "Songs can do you good, but they replace no treatment. Please talk to your doctor before you change anything.");
+    }, on);
+
     await test("95g", "everything works with the keyboard alone", async ({ page, base }) => {
       await way(page, "ok");
       await page.goto(base);
@@ -420,6 +607,9 @@ module.exports = async (kit) => {
       await tap(yes(page));
       await box(page).waitFor();
       await look("the empty page");
+      for (const wish of ["I want to die", "mujhe marna hai"]) { await ask(v, wish); await page.locator("#care").waitFor(); await look(`the help card for "${wish}"`); }
+      await page.reload();
+      await box(page).waitFor();
       await ask(v, "a song");
       await done(page);
       await look("a question");
@@ -570,10 +760,15 @@ module.exports = async (kit) => {
       await page.goto(`${base}/privacy`);
       await page.getByRole("heading", { name: "Ask for a song: an AI" }).waitFor();
       const text = await page.locator("main").innerText();
-      assert.match(text, /language models that run at Cloudflare: Gemma 4 26B works out what you mean/);
+      assert.match(text, /two AI models that run at Cloudflare: Gemma 4 26B works out what you mean/);
       assert.match(text, /We do not store your words\./);
+      assert.match(text, /for up to a day how much was asked/);
+      assert.match(text, /your browser shows numbers to call instead of songs/);
       assert.doesNotMatch(await page.content(), /%[A-Z]+%|<!--/);
-      assert.doesNotMatch(of(PLAIN, "privacy.html").toString(), /\bAI\b|Ask for/);
+      assert.match(text, /about 300 wishes a day, for all visitors together/);
+      await page.goto(`${base}/about`);
+      assert.match(await page.locator("main").innerText(), /You talk to an AI there, not to a person: an open model that runs at Cloudflare, Gemma 4 26B\.[^]*No real person had tested it/);
+      for (const name of ["privacy.html", "about.html"]) assert.equal(of(PLAIN, name).toString().replace(/\/assets\/[^"]+/g, ""), of(ASK, name).toString().replace(/\/assets\/[^"]+/g, ""), "the site as it is says something else");
       // "Delete everything" takes the yes back too
       await page.goto(base + ADDRESS);
       await sleep(450);

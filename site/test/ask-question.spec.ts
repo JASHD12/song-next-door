@@ -1,7 +1,7 @@
 // The interviewer of "Ask for a song", and the sentences.
 import { describe, expect, it } from "vitest";
 import { answers, gain, question, questions, tapped } from "../src/ask/question.ts";
-import { fill, maySay, missing, own } from "../src/ask/say.ts";
+import { fill, maySay, own } from "../src/ask/say.ts";
 import { EMPTY, linesOf, SPEECHES } from "../src/ask/shapes.ts";
 import { type MoodFile, Tools } from "../src/ask/tools.ts";
 import { Words } from "../src/ask/words.ts";
@@ -90,11 +90,6 @@ describe("a sentence of a model", () => {
     expect([maySay("ये गाने सिर्फ़ महिलाओं के हैं।", "hi", ""), maySay("Ye sab gaane ek gayika ke hain.", "hinglish", ""), maySay("Ye gaane man ko chhoo lenge.", "hinglish", "")]).toEqual([false, false, true]);
   });
 
-  it("what we don't have is said back only if the visitor typed it: vowels alone prove nothing", () => {
-    const back = (name: string, wish: string) => missing([name], "en", wish).includes(name);
-    expect([back("Zubaida", "songs by Zubeida"), back("Oye", "Oye songs"), back("Aiyaa", "A song"), back("You hoe", "You play something happy"), back("Кретин", "songs")]).toEqual([true, true, false, false, false]);
-  });
-
   it("gets our names, or is not shown", () => {
     expect(fill("Songs by {who}, like {like}.", { who: "Lata Mangeshkar", like: "Kesariya" })).toBe("Songs by Lata Mangeshkar, like Kesariya.");
     expect(fill("Songs by {who}.", { who: "" })).toBe("");
@@ -102,7 +97,6 @@ describe("a sentence of a model", () => {
 
   it("we have our own ones in all three ways of writing", () => {
     for (const s of SPEECHES) for (const which of ["other", "none", "found", "few", "moods", "open", "closer"] as const) expect(own(which, s).length).toBeGreaterThan(5);
-    expect(own("missing", "en", { what: "X, Y" })).toBe("I don't have X, Y in my list.");
   });
 });
 

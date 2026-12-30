@@ -316,7 +316,7 @@ export function Search({ page }: { page: Page }) {
 
 const LATELY = "From your history";
 
-const ASK_NAME = "Ask for a song";
+export const ASK_NAME = "Ask for a song";
 let known: MayAsk | null = null;
 /** The way to "Ask for a song", as soon as our server says that it is on. It stands last where it comes, so nothing moves when the answer is late */
 function AskDoor({ children }: { children: ComponentChildren }) {

@@ -14,7 +14,7 @@ export const CLIPS = import.meta.env.VITE_CLIPS !== "off";
 export const FULL = import.meta.env.VITE_FULL !== "off";
 /** Off: this copy has no server of ours, as on GitHub Pages. Then nothing is counted, and no new songs come from Apple's charts. See site/.env.pages */
 export const SERVER = import.meta.env.VITE_SERVER !== "off";
-/** "Ask for a song", with a language model. Off until the owner says so: ask/settings.ts. Try it with VITE_ASK=on npm run build */
+/** "Ask for a song", with a language model: ask/settings.ts. Without it: VITE_ASK=off npm run build */
 export const ASK_ON = SERVER && (import.meta.env.VITE_ASK ?? ASK) === "on";
 /** A wish may be spoken. Try it with VITE_ASK=on VITE_ASK_MIC=on npm run build */
 export const MIC_ON = ASK_ON && (import.meta.env.VITE_ASK_MIC ?? ASK_MIC) === "on";

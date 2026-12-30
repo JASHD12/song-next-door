@@ -124,7 +124,7 @@ Song Next Door is an independent project. It is not connected with any music ser
 
 ### Pictures
 
-Icon, wide picture and screenshots: `pictures.md`.
+Icon, wide picture and screenshots are ready: `app/store/icon-512.png`, `app/store/wide.png` and `app/store/shots/android/`. Their alt texts stand in `pictures.md`, parts 2 and 3.
 
 ### Category, tags, contact
 

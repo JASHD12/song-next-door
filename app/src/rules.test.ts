@@ -44,6 +44,7 @@ function made(test: boolean) {
   return {
     permissions: (manifest["uses-permission"] as Item[]).filter(({ $ }) => $["tools:node"] !== "remove").map(({ $ }) => $["android:name"]).sort(),
     http: (manifest.application as Item[])[0]?.$["android:usesCleartextTraffic"],
+    lowest: (android.gradleProperties as { key?: string; value?: string }[]).find(({ key }) => key === "android.minSdkVersion")?.value,
     // What an iPhone asks the listener for has to be explained in a text of its own: camera, microphone, photos, following people for adverts
     asks: Object.keys(ios.infoPlist).filter((name) => name.endsWith("UsageDescription")),
     background: ios.infoPlist.UIBackgroundModes ?? [],
@@ -54,8 +55,8 @@ it("no package and no permission comes in unseen", () => {
   const { dependencies, devDependencies } = JSON.parse(text("package.json"));
   expect(Object.keys(dependencies).sort()).toEqual(PACKAGES);
   expect(Object.keys(devDependencies).sort()).toEqual(TOOLS);
-  expect(made(false)).toEqual({ permissions: PERMISSIONS, http: "false", asks: [], background: [] });
-  expect(made(true)).toEqual({ permissions: [...PERMISSIONS, ...PLAYER].sort(), http: "true", asks: [], background: ["audio"] });
+  expect(made(false)).toEqual({ permissions: PERMISSIONS, http: "false", lowest: "25", asks: [], background: [] });
+  expect(made(true)).toEqual({ permissions: [...PERMISSIONS, ...PLAYER].sort(), http: "true", lowest: "25", asks: [], background: ["audio"] });
 }, 60_000);
 
 it("Apple's badge is unchanged, and only shared.ts, data.ts and tests read files outside app/", () => {

@@ -101,7 +101,7 @@ app/
   eas.json  expo.env   Expo's build service; no usage statistics for Expo
   plugins/             one line for the iPhone app: the phone keeps no answers of servers
   assets/              icons, sign.png, apple-music-badge.svg (an exact copy), fonts/ (cut by tools/fonts.py), test-sounds/
-  store/               for the owner: release.md first, then android.md, ios.md, pictures.md, review-notes.md
+  store/               for the owner: release.md first, then android.md, ios.md, pictures.md, review-notes.md. pictures.cjs draws the store's pictures, sheet.cjs puts all on one sheet
   tools/data.mjs       writes src/data.ts and src/selfcheck/examples.json
   tools/look.mjs       after an export: is the test code left out of a normal build?
   tools/patterns.mjs   draws the patterns of the tiles from the website's art.svg (section 7.7)
@@ -145,7 +145,7 @@ A trial outside this repo came first. Its files are now in `app/`, and the tests
 
 The files themselves say why each line is there: `app/app.config.ts`, `app/metro.config.js`, `app/jest.config.js`, `app/tsconfig.json`. What you should know before you change them:
 
-- **Versions that work together:** expo 58.1.5, react-native 0.88.2, react 19.3.0, typescript 6.0.3 (Expo's choice; the website's own version stays), jest 30.5.2, @testing-library/react-native 14.1.1. Node 22.19 or newer. The app runs on Android 7 and iOS 16.4 or newer, and building for iPhone takes Xcode 26.4 or newer.
+- **Versions that work together:** expo 58.1.5, react-native 0.88.2, react 19.3.0, typescript 6.0.3 (Expo's choice; the website's own version stays), jest 30.5.2, @testing-library/react-native 14.1.1. Node 22.19 or newer. The app runs on Android 7.1 and iOS 16.4 or newer, and building for iPhone takes Xcode 26.4 or newer.
 - **A new package:** `npm run expo -- install <name>`, so that Expo picks the version. It also goes into the list of `src/rules.test.ts`. `react-dom` is only there because `expo-router` asks for it.
 - **Left out of the Android and iPhone build:** `react-native-gesture-handler`, `react-native-reanimated` and `react-native-worklets`, by `expo.autolinking.exclude` in `package.json`. `expo-router` names them as optional and npm installs them, but our code uses none. The newest worklets broke the build. Whoever wants one of them takes it off that list and installs it with `expo install`.
 - **Usage statistics:** always start Expo's tools with `npm run expo -- …`. It reads `expo.env`, which switches them off.
@@ -610,7 +610,7 @@ A way that may be free of this, also for the lawyer to confirm: new recordings o
 
 ## 11. The stores
 
-The papers for both stores are written: `app/store/release.md` (the way, step by step), `android.md`, `ios.md` (every field), `pictures.md` and `review-notes.md`. `src/papers.test.ts` checks lengths, words and numbers in them. Whoever changes what the app sends or shows also changes them.
+The pictures for Google are drawn in the new look (`app/store/pictures.md`). The papers for both stores are written: `app/store/release.md` (the way, step by step), `android.md`, `ios.md` (every field), `pictures.md` and `review-notes.md`. `src/papers.test.ts` checks lengths, words and numbers in them. Whoever changes what the app sends or shows also changes them.
 
 | | Google Play (step 7) | App Store (step 8) |
 |---|---|---|
@@ -844,7 +844,13 @@ All sources are in `docs/SOURCES.md`.
 - **`expo-audio` with a list of songs over hours,** and swapping a web address for a file while the song before it plays. We only read its code. If it fails, replace it behind `Sound`.
 - **R2 on Jio and Airtel:** how fast a song starts.
 - **The new look:** seen in two emulators on 29 December, every page, by day, by night (Android 16) and with large letters. Not on a real phone. There look first at how fast Home scrolls: the emulators, which draw without a graphics chip, need 81 and 105 ms for a picture of it (`69ee66b`), and 53 for the old look.
-- **Next songs on Android 7.0:** the emulator showed only picks by film, singer and language, never "Often played with", with file 2 and with file 3. The connection was on. So the lists of next songs most likely never came from the site, and new songs would not come either. Our guess, not proven: Android 7.0 does not know the root certificate of Let's Encrypt (ISRG Root X1), which stands behind the site's certificate; Android knows it from 7.1.1. Look first at the message of the failed request. If the guess is right, the app can bring the root along (`networkSecurityConfig`), or start at Android 8. Android 16 gets the lists.
+- **Next songs on Android 7.0: the cause is found, and the app now starts at Android 7.1.** Android 7.0 (API 24) can load nothing from our site, so no list of next songs, no newer song list, no chart and no `/app.json`. Its picks are stand-ins (6.4). Seen on 30 December 2026 in an emulator with a small trial app. There are two causes, one behind the other:
+  1. The certificate of our site has a P-384 key. Android 7.0 accepts only P-256 in a handshake: its Conscrypt sets that itself (`SSL_CTX_set_tmp_ecdh` in `NativeCrypto_SSL_CTX_new`), and 7.1.1 has the line no more. The handshake ends with `BAD_ECC_CERT` (`s3_clnt.c:957`). Two servers of our own that differed only in this key showed the same: P-256 loads, P-384 does not.
+  2. The chain ends at ISRG Root X1. Android 7.0 does not have it, 7.1.1 has it.
+
+  **Bringing the root along (`networkSecurityConfig`) does not repair it.** With both roots of Let's Encrypt trusted, `letsencrypt.org` (a P-256 key) loads on 7.0, and our site still does not. No setting of an app changes the first cause, and Cloudflare chooses this certificate on its free plan, until the next renewal (this one ends on 24 March 2027). Apple's search answers on 7.0. File 3 on 7.1.1 gets the lists and says "Often played with Mahiya".
+
+  **So `minSdkVersion` is 25** (`app.config.ts`, a test holds it). The owner's plan of 30 December allows that. Only phones on 7.0 lose out, about 0.2% of Android devices worldwide in October 2026 ([a chart made from Google's numbers](https://composables.com/android-distribution-chart); no number for India). File 3 (29 December) is older and still installs on 7.0. No file has been built with 25 yet: the next one shows if it holds. 7.1.0 has the same number 25 and may fail like 7.0 (its source sets P-256 too); only 7.1.1 was tried. Another way would be a TLS library in the app (Conscrypt, 3.7 MB for four kinds of phone), not tried.
 - **Painted titles:** the cut fonts look right in two emulators, but nobody has seen them on a real phone. If a phone breaks a line differently, `Sign` can take a slightly smaller size.
 - **App links** on a `workers.dev` address, and if Cloudflare serves the folder `/.well-known/`.
 - **A computer that stands in for the site** (section 4.7).

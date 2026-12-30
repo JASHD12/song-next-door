@@ -7,19 +7,22 @@ import { rowsOf } from "../mine.ts";
 import type { Dealt, Page } from "../page.ts";
 import { GUESS } from "../rank.ts";
 import { MIC_ON } from "../settings.ts";
-import { type Change, changes } from "./changes.ts";
-import { openTools } from "./open.ts";
+import type { Change } from "./changes.ts";
+import { inDanger, type Tongue } from "./danger.ts";
 import type { Choice, Question } from "./question.ts";
 import { ASK_SEARCH } from "./settings.ts";
 import { MIC_NOTICE, MOST_WISH, NOTICE } from "./shapes.ts";
 import { aboutOf, choiceText, DOING, looked, type Why, whyOf } from "./tell.ts";
+import { begin } from "./talk.ts";
 import type { Search, Tools } from "./tools.ts";
-import { type Asked, begin, type Happening, readsList, type Talk, turn } from "./turn.ts";
+import type { Asked, Happening, Talk } from "./turn.ts";
 
 /** So long the visitor waits before the page says how long it can take */
 const SLOW = 3000;
 /** So many songs show what somebody likes. The newest say most */
 const LIKES = 3;
+
+type Engine = typeof import("./engine.ts") & { tools: Tools };
 
 export class Session {
   /** What was asked and tapped so far: the visitor's words and ours */
@@ -35,6 +38,8 @@ export class Session {
   question: { text: string; choices: Question["choices"]; beside: boolean } | null = null;
   sorry: { why: Why; text: string; again: number } | null = null;
   changes: Change[] = [];
+  /** The help card stands, in this language. It stays while the talk goes on, also above songs, until the visitor says "I meant a song" or starts again */
+  care: Tongue | null = null;
   /** "Search deeper" would read more songs than the answer that is there */
   shallow = false;
   /** What stands in the box, not sent yet */
@@ -46,8 +51,10 @@ export class Session {
   readonly forgotten: number;
 
   private talk: Talk | null = null;
+  /** The words of which the visitor said "I meant a song" */
+  private meant = "";
   private stopping = new AbortController();
-  private coming: Promise<Tools> | null = null;
+  private coming: Promise<Engine> | null = null;
   private last: Parameters<Session["run"]> | null = null;
 
   constructor(private readonly page: Page, private readonly lib: Library) {
@@ -62,12 +69,12 @@ export class Session {
     this.prepare();
   }
   /** The songs' moods and meanings, and the word index */
-  prepare(): void { void this.tools().catch(() => { /* the next wish tries again, and says so */ }); }
-  private tools(): Promise<Tools> {
+  prepare(): void { void this.engine().catch(() => { /* the next wish tries again, and says so */ }); }
+  private engine(): Promise<Engine> {
     const { page, lib } = this;
-    this.coming ??= openTools(lib, placed(`/data/${lib.file.version}/ask`), async (rows) => { await page.fetched(rows); }, {
+    this.coming ??= import("./engine.ts").then(async (engine) => ({ ...engine, tools: await engine.openTools(lib, placed(`/data/${lib.file.version}/ask`), async (rows) => { await page.fetched(rows); }, {
       searches: new Set(ASK_SEARCH.split(",") as Search[]), rest: () => new Promise((done) => setTimeout(done)),
-    });
+    }) }));
     this.coming.catch(() => { this.coming = null; });
     return this.coming;
   }
@@ -76,10 +83,29 @@ export class Session {
   wish(words: string): void {
     const wish = Array.from(words.trim()).slice(0, MOST_WISH).join("");
     if (!wish || this.busy) return;
+    const meant = wish === this.meant, danger = meant ? null : inDanger(wish);
+    if (danger) {
+      // Nothing is loaded or sent, no songs, and the wish stays in the box
+      this.clear();
+      this.text = wish;
+      this.care = danger;
+      return this.tell();
+    }
     this.text = "";
     const talk = this.steered();
     if (!talk) this.words = wish;
-    void this.run(wish, talk ? { wish, talk } : { wish });
+    void this.run(wish, { wish, ...(talk ? { talk } : {}), ...(meant ? { meant } : {}) });
+  }
+  /** What was typed into the search comes along. If it needs the card, the card stands there at once, also when the assistant is off or its day is used up */
+  carry(words: string): void {
+    this.text = words;
+    this.care = inDanger(words) ?? this.care;
+  }
+  /** "I meant a song". room: the visitor could ask right now */
+  song(room: boolean): void {
+    this.care = null;
+    this.meant = Array.from(this.text.trim()).slice(0, MOST_WISH).join("");
+    if (this.meant && room) this.wish(this.meant); else this.tell();
   }
   choose(choice: Choice): void { this.go(choiceText(this.lib, choice), (talk) => ({ choice, talk })); }
   change({ says, plan }: Change): void {
@@ -88,10 +114,10 @@ export class Session {
   more(): void { this.go("Other songs", (talk) => ({ more: true, talk })); }
   deeper(): void { this.go("Search deeper", (talk) => ({ more: true, talk }), true); }
   /** We begin with a question */
-  help(): void { this.afresh(); void this.run("Ask me questions", { choice: { is: "any" }, talk: begin() }); }
+  help(): void { this.empty(); void this.run("Ask me questions", { choice: { is: "any" }, talk: begin() }); }
   /** Our server gets the numbers of songs close to them, and not the likes */
   fromLikes(): void {
-    this.afresh();
+    this.empty();
     const talk: Talk = { ...begin(), vague: false, near: this.likes, wish: "Songs like the ones I like" };
     void this.run(talk.wish, { more: true, talk: { ...talk, plan: { ...talk.plan, kind: "songs" } } });
   }
@@ -101,6 +127,11 @@ export class Session {
   stop(): void { this.stopping.abort(); }
   /** Forgets the talk. The box is empty again */
   afresh(): void {
+    this.care = null;
+    this.meant = "";
+    this.empty();
+  }
+  private empty(): void {
     this.stop();
     this.stopping = new AbortController(); // what still comes of the last wish counts no more
     this.busy = false;
@@ -149,11 +180,11 @@ export class Session {
     const stopped = new Promise<never>((_, no) => signal.addEventListener("abort", () => no(new Error("stopped")), { once: true }));
     stopped.catch(() => {});
     try {
-      const tools = await Promise.race([this.tools(), stopped]);
+      const engine = await Promise.race([this.engine(), stopped]), { tools, turn } = engine;
       const send = (call: object, signal: AbortSignal) => fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(call), signal });
       for await (const h of turn(asked, { tools, send, sid, deep, signal })) {
         if (stopping !== this.stopping) return; // the visitor has begun anew
-        this.take(h, { tools, before, deep, more: "more" in asked, stopped: signal.aborted });
+        this.take(h, { asked, engine, before, deep, more: "more" in asked, stopped: signal.aborted });
         this.tell();
       }
     } catch {
@@ -168,17 +199,22 @@ export class Session {
   }
   private draw(of: AbortController): void { if (of === this.stopping) this.tell(); }
 
-  private take(h: Happening, { tools, before, deep, more, stopped }: { tools: Tools; before: Talk | null; deep: boolean; more: boolean; stopped: boolean }): void {
+  private take(h: Happening, { asked, engine, before, deep, more, stopped }: { asked: Asked; engine: Engine; before: Talk | null; deep: boolean; more: boolean; stopped: boolean }): void {
     switch (h.is) {
       case "working": this.now = DOING[h.at]; break;
       case "looked": this.done = looked(h); break;
       case "songs": {
         const painted = this.page.painted(h.songs.map(({ row }) => row));
         this.songs = h.songs.flatMap(({ row, reasons, unsure }, i) => (painted[i] ? [{ song: painted[i], reason: whyOf(this.lib, row, reasons, unsure), about: aboutOf(this.lib, reasons, unsure), card: { row, reason: GUESS, because: -1, src: "engine" as const }, mark: "" as const }] : []));
-        this.done = [...this.done, `chose ${h.songs.length}`];
+        this.done = [...this.done, `picked ${h.songs.length} for you`];
         break;
       }
       case "sentence": this.sentence = h; break;
+      case "care": // our server knows a sentence that this page does not know yet
+        this.care = h.in;
+        if ("wish" in asked) this.text = asked.wish;
+        this.asks = this.asks.slice(0, -1);
+        break;
       case "question": this.question = { text: h.text, choices: h.question.choices, beside: h.beside }; break;
       case "sorry":
         this.sorry = stopped ? { why: "stopped", text: "", again: 0 } : { why: h.why, text: more && h.why === "none" ? "That was all we have for this wish." : h.text, again: h.again };
@@ -187,8 +223,8 @@ export class Session {
         // A wish that led nowhere is no good beginning for the next one. One that no song fits can still be changed
         this.talk = this.sorry && this.sorry.why !== "none" ? before : h.talk;
         if (this.talk && this.songs) {
-          this.changes = changes(tools, this.talk, this.songs.map(({ song }) => song.row));
-          this.shallow = !deep && readsList(this.talk.plan, this.talk.near);
+          this.changes = engine.changes(engine.tools, this.talk, this.songs.map(({ song }) => song.row));
+          this.shallow = !deep && engine.readsList(this.talk.plan, this.talk.near);
         }
     }
   }

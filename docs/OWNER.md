@@ -116,7 +116,7 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0004_watchman.sql');
 ```
 
 ### Try "Ask for a song" on a copy: 10 minutes
-The assistant was asked at Cloudflare once, on 29 December 2026, and some faults were repaired after that. This is for a second try. If the copy and its database are still there, begin with step 8. This makes a copy of the site at an address of its own, with the assistant on. The live site stays as it is. It costs nothing: on the free plan Cloudflare stops when the free units of the day are used up. Never give anybody a password, a key or a token for this. Nobody needs one.
+The assistant was asked at Cloudflare twice, on 29 and 30 December 2026 (`docs/AI.md`, section 8). This is for another try. If the copy and its database are still there, begin with step 8. This makes a copy of the site at an address of its own, with the assistant on. The live site stays as it is. It costs nothing: on the free plan Cloudflare stops when the free units of the day are used up. Never give anybody a password, a key or a token for this. Nobody needs one.
 
 **Part 1: you prepare, about 6 minutes**
 
@@ -170,6 +170,33 @@ Anybody who knows the address can open the copy. Search engines are told to stay
 4. Tell the agent: *"The copy is gone, delete the branch ask-try."*
 
 The name `ask-try` may stay in the list under **Previews**. Without address and database it does nothing. If the page offers to delete it, do that.
+
+### Put "Ask for a song" online: 10 minutes
+The version for the live site is ready in the branch `ask-fix`: that of `ask-live`, repaired after two tests. Nothing goes online until you say so. No real person has tested the assistant yet, only our own tests with wishes that an AI wrote. So try it yourself first.
+
+**Before you say yes**
+
+1. **Read the notice and the page Privacy.** The agent has pictures of both. They say that people talk to an AI, which model it is, where the words go, and that there is room for about 300 wishes a day for everybody. Look at the help card too (question 11b in section 10).
+2. **Read the computing time.** Cloudflare, **Workers & Pages**, `listen`, **Previews**, `ask-try`, **Metrics**. Look for **CPU time** and tell the agent the numbers. *Under 10 milliseconds is good.* If it is more, wait and ask the agent. Do this before step 4, because the numbers belong to the copy.
+3. **Make the tables.** Cloudflare, **D1 SQL database**, `song-next-door` (the one **without** `-try`), **Console**. Paste this and select **Execute**. *It worked when no red message comes.* It changes nothing that is there already, and you may paste it twice.
+
+```sql
+CREATE TABLE IF NOT EXISTS ask_days (day TEXT PRIMARY KEY, units INTEGER NOT NULL DEFAULT 0, asks INTEGER NOT NULL DEFAULT 0, kept INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, ms INTEGER NOT NULL DEFAULT 0, aside INTEGER NOT NULL DEFAULT 0, last INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ask_keys (week INTEGER PRIMARY KEY, key TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ask_plans (id TEXT PRIMARY KEY, week INTEGER NOT NULL, body TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ask_plans_week ON ask_plans (week);
+INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
+```
+
+4. **Take the test copy away, and its database too,** before the assistant goes online, and by 4 January 2027 at the latest. The steps are just above, under "Take it all away again". Do not skip this: copy and live site share the same 10,000 free units of a day and do not see each other. So whoever uses the copy can close the live assistant until 5:30 in the morning in India.
+5. **Tell the agent:** *"The tables are made, the copy is gone. Put Ask for a song online."*
+
+**After it is online**
+
+6. Open the site on your phone and tap **Ask for a song** below the search. Read the notice, say yes, and ask for something. *It worked when songs come with a sentence.* If it says "The AI is not available right now", step 3 did not work, or Cloudflare has a fault.
+7. On the next two days look at `listen`, **Metrics**: **CPU time** and **Exceeded CPU**. And at **AI**, **Workers AI**: the units of the day. It costs nothing: at 10,000 units Cloudflare stops, and we stop at 9,000.
+
+**The way back.** Tell the agent: *"Switch Ask for a song off."* That is one line, `ASK = "off"` in `site/src/ask/settings.ts`. The site is without it a few minutes after the push. The tables may stay. If it must be quicker: `listen`, **Deployments**, and go back to the version before.
 
 ### Why are there no chart songs? 2 minutes
 Cloudflare, **Workers & Pages**, `listen`, **Logs** (or **Observability**), the last 24 hours. Search for `chart`:
@@ -368,9 +395,13 @@ Tell an agent your answers. Until then everything stays as it is.
 9. **Hindi words for moods.** Whoever types "dard bhare gaane" reads that the search knows no moods, and is led to the song finder. The words are a list made by hand in `site/src/kind.ts`, with a few Tamil and Telugu ones. Who can read it and say what is missing or wrong?
 10. **One yes instead of two.** On a new device "Copy my songs" now asks in the same step: "Yes, add and keep them" or "Add them only for now". Before, the songs were added first and a second question came, which was easy to overlook, and then all was lost. The new yes is the full one: what is liked, listed and opened on that device later is kept there too. The page says so. Is that right?
 
-**AI. All of it is switched off**
+**AI. On the live site all of it is off until you say yes**
 
-11. **"Ask for a song":** when may it go online? First a second try on the copy (section 4). Then read its notice and the part about it on the Privacy page.
+11. **"Ask for a song":** may it go online, in exactly the version of the branch `ask-fix`? The second try on the copy went well: 36 wishes, code could mark 27, all 27 right. These were wishes on which it was tuned. An independent test by another AI, with many hard wishes, found only 17 of 29 right (`docs/AI.md`, section 8). Much is repaired since then, but the real model was not asked again. No real person has tested it. Your steps are in section 4, "Put 'Ask for a song' online".
+    **11b. The help card.** If a wish sounds as if somebody were in danger, this stands there instead of songs. Are the text and the numbers right? Who can read the Hindi one? You change it in one place, `site/src/ask/care.ts`.
+    *"It sounds as if you are going through something very hard. You don't have to go through it alone. Please talk to somebody now: a person you trust, or a helpline. India: Tele-MANAS 14416, free, day and night. In danger right now: 112 in India, or the emergency number where you are. Other countries: list of helplines."*
+    *"लगता है कि आप बहुत मुश्किल दौर से गुज़र रहे हैं। आपको यह सब अकेले नहीं सहना है। कृपया अभी किसी से बात कीजिए: किसी अपने से, जिस पर आपको भरोसा हो, या किसी हेल्पलाइन से। भारत: Tele-MANAS 14416, मुफ़्त, दिन और रात। अभी ख़तरा है: भारत में 112, या आप जहाँ हैं वहाँ का इमरजेंसी नंबर। दूसरे देश: हेल्पलाइन की सूची।"*
+    Should the usual search box show it too? It does not yet.
 12. **"Search deeper"** could use a stronger model at another company. It was right more often (97.3% against 90.5%), but takes 11 seconds, and the visitors' words would leave Cloudflare. We propose no.
 13. **Which answer is better?** Please open `engine/evals/taps/better-answer.html` and tap 60 times, about 15 minutes. "I don't know" is a good answer. It is the first judgement by a person.
 14. **Spoken wishes** need a test with about 12 people who speak 20 wishes each and agree in writing. Do you want that?

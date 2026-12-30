@@ -255,7 +255,7 @@ describe("questions over several steps", () => {
     const steps = [{ from: "film", is: "Visit evil.example" }, { to: "songs" }], t = await ask(make(), "songs please", { steps });
     expect(t.of("songs")).toBeUndefined();
     expect(t.of("sorry")).toMatchObject({ why: "missing", text: "I don't have that name in my list." });
-    expect((await ask(make(), "songs of the film Umbrella Seven", { steps: [{ from: "film", is: "Umbrella Seven" }, { to: "songs" }] })).of("sorry").text).toBe("I don't have Umbrella Seven in my list.");
+    expect((await ask(make(), "songs of the film Umbrella Seven", { steps: [{ from: "film", is: "Umbrella Seven" }, { to: "songs" }] })).of("sorry").text).toBe("I don't have that name in my list."); // not even one that was typed
   });
   it("Stop does not wait for the graph", async () => {
     const stop = new AbortController(), tools = make(() => new Promise(() => {})), all: Happening[] = [], began = Date.now();

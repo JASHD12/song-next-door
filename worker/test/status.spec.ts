@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { hourly, JOBS } from "../src/chart.ts";
-import { status } from "../src/status.ts";
+import { forget, status } from "../src/status.ts";
 import { broken, call, env, freshTables, rows } from "./tools.ts";
 
 const HOUR = 3_600_000, DAY = 24 * HOUR;
@@ -10,7 +10,7 @@ beforeEach(freshTables);
 
 interface Status {
   since: number | null; counted: number | null; charts: Record<string, { good: number; tried: number; error: string } | null>;
-  limits: { database: { today: number; yesterday: number }; assistant: null }; votes: { from: number; step: number; hours: number[] };
+  limits: { database: { today: number; yesterday: number }; assistant: { today: number; yesterday: number } | null }; votes: { from: number; step: number; hours: number[] };
 }
 const ids = Array.from({ length: 60 }, (_, i) => 1000 + i);
 const list = { feed: { results: ids.map((id) => ({ id: String(id) })) } };
@@ -35,7 +35,7 @@ describe("GET /api/status", () => {
     expect([reply.status, reply.headers.get("cache-control")]).toEqual([200, "public, max-age=300"]);
     expect(await reply.json()).toEqual({
       since: null, counted: null, charts: { top: null },
-      limits: { database: { today: 0, yesterday: 0 }, assistant: null }, votes: { from: 0, step: 10, hours: [] },
+      limits: { database: { today: 0, yesterday: 0 }, assistant: { today: 0, yesterday: 0 } }, votes: { from: 0, step: 10, hours: [] },
     });
   });
 
@@ -98,7 +98,10 @@ describe("GET /api/status", () => {
     await env.DB.prepare("INSERT INTO wrong_videos (sid, song_id, video, at) VALUES ('a', 1, 'v', ?)").bind(at(2)).run();
     await run(at(15)); // no chart in this hour
     const { limits } = await seen(at(15));
-    expect(limits).toEqual({ database: { today: 27, yesterday: 12 }, assistant: null });
+    expect(limits).toEqual({ database: { today: 27, yesterday: 12 }, assistant: { today: 0, yesterday: 0 } });
+    // Switched off there is nothing to watch
+    forget();
+    expect((await (await status({ ...env, ASK: "off" }, [], at(15))).json<Status>()).limits.assistant).toBeNull();
   });
 
   it("three rows is what a vote really writes, and a report of a wrong video too", async () => {

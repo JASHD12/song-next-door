@@ -75,9 +75,14 @@ const FIRST_YEAR = 1900, LAST_YEAR = 2100;
 const NAMES = 4; // of one kind in a wish
 const LONG = 80; // letters of a name
 
+/** Letters that nobody sees can carry orders for a model, or stand between two others. Only the two joiners that Hindi and pictures are written with stay, one at a time and between letters */
+const unseen = (text: string): string => text.replace(/\p{Default_Ignorable_Code_Point}+/gu, (all, at: number) => {
+  const joiner = /[\u200c\u200d]/.exec(all)?.[0], sign = /\ufe0f/.exec(all)?.[0] ?? "";
+  return sign + (joiner && at > 0 && /^[^\s]/u.test(text.slice(at + all.length)) && !/\s/.test(text.charAt(at - 1)) ? joiner : "");
+});
 /** One line of plain text without control letters, or "". Direction marks go too: they can turn a line around. */
 export const line = (x: unknown, most = LONG): string =>
-  typeof x === "string" ? Array.from(x.replace(/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069<>{}]+/gu, " ").replace(/\s+/g, " ").trim()).slice(0, most).join("").trim() : "";
+  typeof x === "string" ? Array.from(unseen(x.replace(/[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069<>{}]+/gu, " ")).replace(/\s+/g, " ").trim()).slice(0, most).join("").trim() : "";
 const many = (x: unknown): unknown[] => (Array.isArray(x) ? x : typeof x === "string" && x ? [x] : []);
 const names = (x: unknown): string[] => [...new Set(many(x).map((n) => line(n)).filter(Boolean))].slice(0, NAMES);
 const some = <T extends string>(x: unknown, of: readonly T[]): T[] => of.filter((w) => many(x).includes(w));
@@ -134,6 +139,8 @@ interface Common {
   sid: string;
   /** Version of songs.json */
   version: string;
+  /** The rule of danger.ts was wrong about this wish: the visitor tapped "I meant a song" */
+  meant?: true;
 }
 /** 1. What does the wish ask for? before: the plan so far, if this is a further wish such as "but older" */
 export interface PlanCall extends Common { step: "plan"; wish: string; before?: Plan }
@@ -164,7 +171,7 @@ export function readCall(x: unknown): Call | null {
   const { sid, version, agreed, wish } = x;
   if (typeof sid !== "string" || !SID.test(sid) || typeof version !== "string" || !VERSION.test(version) || typeof wish !== "string") return null;
   if (Array.from(wish).length > MOST_WISH) return null;
-  const common = { agreed: agreed === NOTICE ? NOTICE : 0, sid, version, wish: line(wish, MOST_WISH) };
+  const common = { agreed: agreed === NOTICE ? NOTICE : 0, sid, version, wish: line(wish, MOST_WISH), ...(x["meant"] === true ? { meant: true as const } : {}) };
   if (x["step"] === "plan") {
     const before = x["before"] === undefined ? undefined : cleanPlan(x["before"]);
     if (!common.wish || before === null) return null;
@@ -189,6 +196,8 @@ export type Line =
   | { is: "order"; songs: number[]; /** the model could not be asked, this is the order that came */ own: boolean }
   /** One or two sentences, checked, with {who}, {film} and {like} to be filled in by the page. "": the page writes its own */
   | { is: "say"; text: string }
+  /** Alone, before "end": the wish sounds as if somebody were in danger. No model has seen it. The page shows the card of care.ts */
+  | { is: "care" }
   | { is: "trouble"; why: Trouble; /** milliseconds since 1970 when it may be tried again, 0: now */ again: number }
   /** Always last. Whether the plan was a kept one stays on the server: it would tell that somebody has typed just this wish */
   | { is: "end"; calls: number; ms: number; units: number };

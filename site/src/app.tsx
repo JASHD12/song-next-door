@@ -2,6 +2,7 @@
 // see tools/song-pages.ts. What it draws first must therefore depend on nothing but page.view and page.cards.
 import { type ComponentChildren, Fragment } from "preact";
 import { useLayoutEffect, useReducer, useRef } from "preact/hooks";
+import { myPage } from "./address.ts";
 import { Cards } from "./cards.tsx";
 import { placed } from "./folder.ts";
 import { Keep } from "./keep.tsx";
@@ -12,7 +13,7 @@ import { SongList } from "./list.tsx";
 import { Light, Nav } from "./nav.tsx";
 import type { Own } from "./mine.ts";
 import type { Page } from "./page.ts";
-import { Search } from "./search-box.tsx";
+import { ASK_NAME, Search } from "./search-box.tsx";
 import { ASK_ON, FULL, LINE, NAME, PITCH, SERVER } from "./settings.ts";
 import { SongOnScreen } from "./song.tsx";
 import { Doors, Start } from "./start.tsx";
@@ -51,6 +52,8 @@ export function App({ page }: { page: Page }) {
         {start && <p class="pitch">{PITCH}</p>}
         {start && <Doors />}
         <Search key={page.forgotten} page={page} />
+        {/* Always there, so that nothing moves and the server is not asked for it. If there is no answer today, the page behind it says so */}
+        {start && ASK_ON && <p class="asks"><a class="button" {...page.link(myPage("ask"))}>{ASK_NAME}</a> <span>In your own words. An AI reads them</span></p>}
         {start && <p class="free">Free. No login.</p>}
       </header>
       <Nav link={(address) => page.link(address)} here={start ? "home" : view.at !== "my" || (ASK_ON && view.what === "ask") ? "" : /^(mix|finder|today|blend|way)/.test(view.what) ? "mixes" : "yours"}>{light}</Nav>

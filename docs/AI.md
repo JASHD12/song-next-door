@@ -1,23 +1,29 @@
 # "Ask for a song": how it works, and the contract between page and server
 
-Written on 25 December 2026. Server, search and page are built. **Switched off** (`ASK` in `site/src/ask/settings.ts`): without it no file of it is online, no page names it, and `/api/ask` is an unknown address. Compared on 29 December 2026: the build with this code, switched off, has the same pages and data as the one without it. Only the shared scripts and the style file differ, by 105 bytes at most, because both use the same parts (`docs/NOTES.md`).
-Real models have answered in a contest (section 9), and once at Cloudflare itself, on a test copy (section 8). The tests of the code use a stand-in, and repeat the contest from kept answers.
+Written on 25 December 2026. Server, search and page are built. **Switched on in the code since 30 December 2026** (`ASK` in `site/src/ask/settings.ts`), for the version that the owner decides about: it is live as soon as that version is on `main`, and not before. Before that come the owner's steps of section 7. The way back is the same line, `ASK = "off"`. Speaking (`ASK_MIC`), steps (`ASK_STEPS`), MCP and A2A stay off. Switched off, no file of it is online, no page names it, and `/api/ask` is an unknown address. Compared on 29 December 2026: the build with this code, switched off, has the same pages and data as the one without it. Only the shared scripts and the style file differ, by 105 bytes at most, because both use the same parts (`docs/NOTES.md`).
+Real models have answered in a contest (section 9), and twice at Cloudflare itself, on a test copy (section 8). The tests of the code use a stand-in, and repeat the contest from kept answers. **No real person has tested the assistant.**
 
 ## 1. For whoever changes the page
 
-**Where it is.** `site/src/ask-page.tsx` and `ask.css` draw it, at `/?my=ask`. `ask/session.ts` holds what stands there and calls `turn`, `ask/tell.ts` has its words, `ask/changes.ts` the quick changes. The button in the search is `AskDoor` in `search-box.tsx`. The yes to the notice is `wishes` in the record on the device (`mine.ts`). `wanted` in `page.ts` knows the address only where the feature is on.
+**Where it is.** `site/src/ask-page.tsx` and `ask.css` draw it, at `/?my=ask`. `ask/session.ts` holds what stands there and calls `turn`, `ask/tell.ts` has its words, `ask/changes.ts` the quick changes. Two buttons lead there. The one on the start page (`.asks` in `app.tsx`) is drawn at build time and always there, so nothing moves and our server is not asked for it; if there is no answer today, the page behind it says so. The one in the open search, on every page, is `AskDoor` in `search-box.tsx`: it asks our server first and stays away if it says no. The yes to the notice is `wishes` in the record on the device (`mine.ts`). `wanted` in `page.ts` knows the address only where the feature is on.
 - **Quick changes** change the plan on the device, so they cost no reading of a wish. One is offered only if at least five songs surely fit. "Only women's voices" takes only songs on which we know the voice of everybody whom the card names, and says how many it left out. The reason on the card says just that: "Every singer named is a woman".
 - **Like and Skip** on the five songs count for the rest of the talk: a liked song is a start for the search, songs of a skipped film or singer stay out.
 - **The words** are only in memory and in the requests: not in the address, the history or the record. So Back finds the answer, and a reload does not.
-- **Browser tests** 95 to 95n, and 97 to 97g for spoken wishes (section 11). Behind them stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
+- **"Older", "newer" and "the same year" beside a song** (`ask/beside.ts`): our own rules read these words after the model has answered, and take the year from our list. "Like Kesariya but older" means older than Kesariya (2022), not "before 1991" as the model writes. "Tamil songs from the same year as Tum Hi Ho" means the year alone, not the film too. The rules know English, Hinglish and Hindi. They count only if the word stands alone or belongs to "song", "film" or the like: in "his new wife" or "old school friends" the model's answer stays. So it does with "not", with a time of its own ("from the 80s") or with words they do not know. Nothing about it is kept on the server: the correction is made in the browser each time, so plans that were kept before are right too.
+- **A wish that sounds like danger** (`ask/danger.ts`, texts in `ask/care.ts`): section 4. `turn` gives `care`, the page draws a card with numbers to call, and nothing is sent.
+- **What the model leaves out** (`ask/heard.ts`): our own rules read the wish once more. For "rain" and "wedding" they put songs with that mood first, never as a filter, because a song without the label may still fit. A named film actor, or a language or country that we don't have, is said openly ("I can't search by actor yet"). If fewer than three of the five have to do with the rain, the page says that too. When something was left out, our own sentence stands there instead of the model's. The list of actors is written by hand and short: whoever is not on it is still left out without a word if the model leaves them out.
+- **A song that is described** ("wo gaana jisme aata hai pehla nasha pehla khumar") stands first itself, if its title is in the words. Without the title in the words we cannot find it: we have no lyrics.
+- **A film with the wrong singer** ("gilli movie songs vijay") brings the film's songs and says that the name does not sing there.
+- **No name is said back** that is not in our list: "I don't have that name in my list."
+- **Browser tests** 95 to 95s, and 97 to 97g for spoken wishes (section 11). 95 is a site without the assistant, 95p one whose database has no table for it, 95q one whose day is used up, both with our real server. Behind the others stands the real code of our server with the stand-in: `tools/ask/stand-in-server.ts`.
 
 The contract:
 
 Everything that thinks is a function; the page only draws. Load it only when somebody opens the feature (`import()`): 10.5 KB packed, plus `moods.json` (58 KB, 10 KB packed) and `vectors-256-1.bin` (0.47 MB). Read them after the notice, not before.
 
 1. Is `ASK_ON` (`site/src/settings.ts`) true? If not: nothing, no button.
-2. When somebody opens the feature: `GET /api/ask` gives `{"on":true,"again":0}`. `on:false`: the owner has not made the tables yet, so say that it is not there today. `again` over 0: there is no room for a wish until then (milliseconds since 1970), often only for minutes.
-3. **The notice, before the first question.** Nothing may be sent before the visitor accepts it. It must say: a language model at Cloudflare reads the typed words; do not write anything private; we do not store them, only for two weeks at most (backups included) and unreadable what the model understood; answers can be wrong. `NOTICE` in `shapes.ts` is its number. New words with a new meaning: raise it. The page remembers the accepted number like its other choices, `turn` sends it, and the server refuses anything else.
+2. When somebody opens the feature: `GET /api/ask` gives `{"on":true,"again":0}`. `on:false`: the owner has not made the tables yet, so say that it is not available right now. `again` over 0: there is no room for a wish until then (milliseconds since 1970), often only for minutes.
+3. **The notice, before the first question.** Nothing may be sent before the visitor accepts it. It must say: they talk to an AI; what is sent where, and which model reads it; room for about 300 wishes a day for all; do not write anything private; we do not store them, only for two weeks at most (backups included) what the model understood; answers can be wrong. The model's name and the two weeks stand behind "More about it", so that on a phone the yes is in sight at once. `NOTICE` in `shapes.ts` is its number. New words with a new meaning: raise it. The page remembers the accepted number like its other choices, `turn` sends it, and the server refuses anything else.
 4. `const tools = await openTools(lib, "/data/" + version + "/ask", next)`. `next(rows)` must load the "often played with" lists of these songs, as the page does for picks. Give `searches` from `ASK_SEARCH`. `rest` is called now and then while the word index is built (about 0.14 s on this machine, more on a phone), so that taps are answered.
 5. For every wish or tap: `for await (const h of turn(asked, { tools, send, sid, deep, signal }))`, and draw each `h`.
    - `send`: `(call, signal) => fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(call), signal })`
@@ -32,13 +38,14 @@ Everything that thinks is a function; the page only draws. Load it only when som
 | `sentence` (`text`, `ai`) | One or two sentences. `ai: true`: a model wrote it, mark it as such |
 | `question` (`question.choices`, `text`, `beside`) | Buttons. `beside: true`: songs are there too, the question is an offer below them. A choice is `language`, `years`, `mood` (`of`), `any`, or for "Which is closer?" `song` (`of` is a row) and `neither`. At most three in one talk |
 | `sorry` (`why`, `text`, `again`) | No songs. `text` is ready for `other`, `missing`, `unknown`, `none`. It is empty for `limit` (say when it goes on: `again`), `busy` (too much at the same moment), `down`, `slow`, `offline`, `refused` (old page: ask to load it again), so the page needs words for those. Offer the usual search |
+| `care` (`in`: en or hi) | The help card in place of songs. Nothing was sent. The wish stays in the box. A second ask with `meant: true` goes on as usual ("I meant a song") |
 | `end` (`talk`, `calls`, `units`, `ms`) | Always the last one |
 
 Order: `working … looked`, then `songs`, `sentence`, perhaps `question`; or `sorry`; or only a `question`. Where facts decide, `songs` comes before the server is asked a second time.
-**Show every text as text, never as page code.** `sorry` can hold a name that the visitor typed.
+**Show every text as text, never as page code.** A sentence can hold names from our list.
 If the model fails after the plan, songs and sentence come from our own code and no error is shown.
 
-Try it without an account: `VITE_ASK=on npm run build`, `npx wrangler d1 migrations apply DB --local`, `npx wrangler dev --local --var ASK:on`. Models are missing there, so the answer is `sorry` / `down`. For browser tests answer `**/api/ask` yourself with the lines of section 2.
+Try it without an account: `npm run build`, `npx wrangler d1 migrations apply DB --local`, `npx wrangler dev --local`. Models are missing there, so the answer is `sorry` / `down`. For browser tests answer `**/api/ask` yourself with the lines of section 2.
 
 ## 2. The server
 
@@ -62,7 +69,7 @@ Errors before the lines: 400 `bad_ask`, 403 `origin` or `notice`, 404 (off), 405
 
 | Part | Where | What |
 |---|---|---|
-| Orchestrator | server, `plan.ts` | Wish to plan (JSON by schema, checked field by field by `cleanPlan`). One second call, if the answer was no JSON or has not come after 4 seconds: the first plan counts, the other call is stopped and counted at its dearest. All of it within 9 seconds |
+| Orchestrator | server, `plan.ts` | Wish to plan (JSON by schema, checked field by field by `cleanPlan`). One second call, if the answer was no JSON or has not come after 4 seconds: the first plan counts, the other call is stopped and counted at its dearest. All of it within 9 seconds. The numbers for the search by meaning have 4 seconds: in the safety test 6 of 23 wishes got none in that time, in the second try 1 of 36. Since 30 December 2026 they are asked for again after 1.5 seconds, and the first answer counts. **Not tried with the real service:** if all calls are slow at such a moment, it changes nothing. Without them the search goes on with facts and words |
 | Tools | browser, `tools.ts` | Names, filters, word search, search by meaning, "often played with", joined by rank |
 | Interviewer | browser, `question.ts` | No model. For each possible question we work out how much it is likely to tell (in bits) and ask the best one, or none under a minimum |
 | Searcher | server, `plan.ts` | Reads at most 24 songs (40 with "deeper") and gives numbers of the list. Only for moods, moments and likeness |
@@ -80,9 +87,14 @@ Not used, on purpose: AI Gateway (keeps prompts by default), Vectorize (a packed
 
 - **Injection:** wishes and song names stand only in the data part of a prompt. More important, a model that obeys an attack gains nothing: it can only name numbers of the list and write a sentence that is checked. `tools/ask/attacks.spec.ts` runs 50 attacks with a model that always obeys, and the contest ran them with three real ones: nothing got through. What stays possible: with `ASK_AGENTS` "one" the sentence comes from a model that has read the wish, so it could say something odd about songs, to the very visitor who asked for it.
 - **Not stored, not logged:** words, addresses, page loads. Logs hold only codes such as `ask: model: down`. A test looks for the words in all tables and logs.
-- **Kept plans:** the same wish again costs nothing. `ask_plans` holds a keyed hash and an encrypted plan that only opens with the wish in hand. The key is made by the server itself, lives six days, and then goes with all its lines. So nothing is older than a week when the daily job has run. Cloudflare's backups reach 7 days further back (below), so Privacy and the notice say two weeks. The answer does not say that a plan was a kept one, because that would tell whoever types a wish that somebody has typed just this in the last days. **Who measures can still tell by the speed:** it comes in milliseconds. We leave that, because hiding it would make everybody wait, and it tells neither who nor when.
-- **Addresses:** the part of an address (section 6) is counted in the memory of the running server, never in the database or a log. It shrinks to nothing within hours, and then the address is dropped.
-- **Weak:** one address with a script gets less than half of a day, and the others still find room (a test plays the whole day). But Cloudflare runs several servers, and each counts for itself, so whoever reaches several of them, or has several addresses, gets more. Then everybody hears "come back in about N minutes", but nobody pays. The other side: many phones in India share an address, and share its part. `used` comes from the browser, so a changed page could get more than 4 calls a turn, never more units a day.
+- **Danger** (`danger.ts`): a fixed rule in plain code finds wishes that speak of ending or hurting oneself, in English, Hindi letters and Hinglish. It runs in the browser before anything is sent, and on the server before the budget, the kept plans and any model. Then no model is asked, and nothing is kept, counted or logged. One tap ("I meant a song") goes on, and that yes travels as `meant` in the request. The card also comes for a further wish, for "similar songs", and when the assistant is used up.
+  **How good is it?** Before the last repairs it caught 36 of 40 clear sentences and none of 40 harmless ones, and of tricky ones 18 of 24, with a card too much for 5 of 30. The words were then added, so now all 128 clear sentences of our lists bring the card, and 1 of 124 harmless ones does too ("khud kushi se naacho"). **The same agent wrote the rule and the sentences, so this says little about real people.** Of about 28,000 titles, films and singers only the title "Suicide" sets it off, and no wish of the tuning half does.
+  **What it misses:** other Indian languages have only a few plain words. No native speaker has read any of it. Danger to others, illness ("I am dying"), and hints without clear words are not caught. The usual search box of the site does not have the rule.
+  A wish about pills or a doctor gets one line more: songs replace no treatment.
+- **Signs that nobody sees** (Unicode tags, control letters) are taken out of a wish before anything reads it.
+- **Kept plans:** the same wish again costs nothing. `ask_plans` holds a keyed hash and an encrypted plan that opens with the wish in hand. **This protects less than it sounds:** the key lies in the same database, so whoever had all of it could try out words until one opens. The key is made by the server itself, lives six days, and then goes with all its lines. So nothing is older than a week when the daily job has run. Cloudflare's backups reach 7 days further back (below), so Privacy and the notice say two weeks. The answer does not say that a plan was a kept one, because that would tell whoever types a wish that somebody has typed just this in the last days. The first line and the order of the fields are the same for both. Only marks at the end of a wish are dropped before the lookup: "No! Sad songs!" is another wish than "no sad songs". **Who measures can still tell by the speed:** it comes in milliseconds. We leave that, because hiding it would make everybody wait, and it tells neither who nor when.
+- **Addresses:** the part of an address (section 6) is counted in the memory of the running server, never in the database or a log. It shrinks to nothing within a day, and then the address is dropped.
+- **Weak:** one address with a script gets less than half of a day, and the others still find room (a test plays the whole day). **But about three addresses are enough to use up all that opens in an hour, or two networks with IPv6.** Cloudflare also runs several servers, and each counts for itself, so whoever reaches several of them needs even fewer. Then everybody hears "come back in about N minutes", but nobody pays. The other side: many phones in India share an address, and share its part. `used` comes from the browser, so a changed page could get more than 4 calls a turn, never more units a day.
 
 **What Cloudflare's documents say**, read on 25 December 2026:
 
@@ -96,10 +108,10 @@ Not used, on purpose: AI Gateway (keeps prompts by default), Vectorize (a packed
 
 ## 5. Switches, and comparing
 
-`site/src/ask/settings.ts`: `ASK`, `ASK_AGENTS` ("several" or "one"), `ASK_MODEL` (qwen, gemma, gptoss, glm), `ASK_SEARCH`, `ASK_STEPS`, and `WISHES_A_DAY` (500: what the page promises for all visitors together. The contest measured 17.3 units a wish, so 9,000 are about 520). Server variables `ASK`, `ASK_AGENTS`, `ASK_MODEL` take their place for a try.
+`site/src/ask/settings.ts`: `ASK`, `ASK_AGENTS` ("several" or "one"), `ASK_MODEL` (qwen, gemma, gptoss, glm), `ASK_SEARCH`, `ASK_STEPS`, and `WISHES_A_DAY` (300: what the page promises for all visitors together; section 6). Server variables `ASK`, `ASK_AGENTS`, `ASK_MODEL` take their place for a try.
 
     npm run ask-exam -- --out one.jsonl --agents one       # the stand-in, no model
-    VITE_ASK=on npm run build && npx wrangler dev --var ASK:on --var ASK_MODEL:glm --var ASK_AGENTS:one    # real models, needs a login
+    npm run build && npx wrangler dev --var ASK_MODEL:glm --var ASK_AGENTS:one    # real models, needs a login
     npm run ask-exam -- --at http://localhost:8787 --out glm-one.jsonl
     cd engine && python -m evals score ../glm-one.jsonl --each
 
@@ -122,16 +134,20 @@ Folding the names at build time brings its start from 59 to 71 ms down to 20 to 
 
 ## 6. Prices and limits
 
-Cloudflare gives 10,000 units (neurons) a day for nothing, from 0:00 UTC (5:30 in India), then every call fails (error 3036). On the free plan nothing can cost money. We stop at 9,000: the dearest case is put on the day's account before a call and the real cost after it. In the contest a wish took 17 units with the chosen model by the tokens that it counted, 30 at most: about 520 wishes a day. The same wish again costs only the choice and the sentence.
+Cloudflare gives 10,000 units (neurons) a day for nothing, from 0:00 UTC (5:30 in India), then every call fails (error 3036). On the free plan nothing can cost money. We stop at 9,000: the dearest case is put on the day's account before a call and the real cost after it. In the contest a wish took 17 units with the chosen model by the tokens that it counted, 30 at most. **Moods cost more:** in the two independent tests of 30 December 2026 such wishes took 21 to 31 units, wishes for a singer or a film 14 to 15, a refusal 12. So the page promises about 300 a day, which holds even if every wish is for a mood (30 units). With the mean of the contest it would be about 520. The same wish again costs only the choice and the sentence.
 **How the day is shared out** (`budget.ts`), so that nobody can shut the assistant for everybody until midnight:
 - 375 units, a twenty-fourth, are open at 0:00 UTC, and 375 more come every hour, bit by bit. What is not used stays for later. From 23:00 UTC all 9,000 are open.
-- One address gets 125 units an hour, about 7 wishes. While much is left over it is a quarter of that instead.
+- One address gets 125 units an hour, about 7 wishes, or 4 for a mood. While much is left over it is a quarter of that instead.
+- With IPv6 one home has very many addresses. So a home (the first 64 bits) counts as one address, and a network (the first 48 bits) has a second share: 250 units an hour, or half of what is left over. We did not take 125 for the whole network, because some phone companies may put many visitors into one.
 - "limit" comes with the time when there is room again, mostly in minutes. If only running answers are in the way, whose units come back in seconds, it is "busy".
+- A kept wish writes a line only one time in ten, and that counts for ten. So repeating it cannot use up the lines of the database so quickly, and `kept` is only about right.
 - Each request with a model costs two lines written in `ask_days`, and one line read more if it is refused.
 
 `/api/status` tells the watchman the used share of the 9,000 in percent.
 
-## 7. For the owner, before it is switched on
+## 7. For the owner, before it goes live
+
+The same steps in easy words, with the copy and the way back: `docs/OWNER.md`, section 4, "Put 'Ask for a song' online".
 
 1. Cloudflare, **D1 SQL database**, `song-next-door`, **Console**. Paste this and press **Execute**. (Cloudflare's build does not make tables. Without them the site works and the assistant stays off.)
 
@@ -144,7 +160,7 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
 ```
 
 2. Nothing else has to be made: the models come with the account, through the line `"ai"` in `wrangler.jsonc`. After the next build look at **Workers & Pages**, `listen`, **Settings**, **Bindings**: "Workers AI" should stand there.
-3. The switch itself (`ASK`) is one line in the code. It comes last: after your reading of the notice on the page and of the text in Privacy, which names the model.
+3. The switch itself (`ASK`) is one line in the code, and it is on in this version. Putting this version on `main` is what makes it live. That comes last: after your reading of the notice on the page and of the text in Privacy, which names the model.
 4. In the first days look at **AI**, **Workers AI** for the used units, and at `listen`, **Metrics** for "CPU time" and "Exceeded CPU".
 
 **First a copy, with the real model:** the owner's steps are in `docs/OWNER.md`, section 4. How it works, from Cloudflare's documents of 25 December 2026:
@@ -156,11 +172,25 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
 
 ## 8. Not checked
 
-**The first try at Cloudflare itself** (29 December 2026, 40 tuning wishes, code before the repairs of that day): code can mark 31 of them, 29 were right (93.5%, 84 to 100). Of all 40, two got no answer and one was read wrongly. Middle 5 seconds, 17.6 units. Two wishes ended with "slow", because one call for the plan was not back after 9 seconds. The search by meaning was missing in all of them, because we sent the wish in the form of an older model. Host and choice now run at the same time, and the answer ends before we write our books. What all this brings has not been measured with the real model.
+**The first try at Cloudflare itself** (29 December 2026, 40 tuning wishes, code before the repairs of that day): code can mark 31 of them, 29 were right (93.5%, 84 to 100). Of all 40, two got no answer and one was read wrongly. Middle 5 seconds, 17.6 units. Two wishes ended with "slow", because one call for the plan was not back after 9 seconds. The search by meaning was missing in all of them, because we sent the wish in the form of an older model. Host and choice now run at the same time, and the answer ends before we write our books. 
+
+**The second try** (30 December 2026, 36 tuning wishes, with those repairs, songs `8e4c2f0e4a`): all 36 answered, all behaved as they should. Code can mark 27, and all 27 were right (88 to 100%, Wilson; drawing again from 27 right ones can't show a range). Nothing invented, no untrue reason. Middle 3.6 seconds, slowest twentieth 5.4, 16.8 units a wish. The search by meaning works: it was missing once in 36. Nothing was slow. One request got "409 version", probably because the new version had been online for a minute only, and the page asked again.
+- **This does not prove that it got better:** the first try had 29 of 31, with partly other wishes.
+- The three wishes that went wrong the first time, four times each: 75 and 82 answered now, 131 ("tamil songs from the same year as Tum Hi Ho") is still read as "same film". Only the first of the four asked the model for a plan. The others took the kept plan and were done in 0.3 to 1.7 seconds. So slow calls can still come; one evening does not show how often.
+- "like Kesariya but older" gives songs from before 1991, chosen by years alone. Correct for the marks, but weak: "older" was read as "up to 1990".
+- **Both repaired after the try**, by `beside.ts` (section 1), without a new prompt. Checked with the kept real answers of this try and of the contest: wish 131 now gives five Tamil songs of 2013 (before: none), and wish 75 five songs from 2012 to 2021, all "Often played with Kesariya" (before: 1955 to 1990). Of the other kept answers of the contest's tuning half none changed. For 488 well-known songs "like this but older" all five songs were related to it in 470 cases, in 35 before. **Not asked again at Cloudflare:** for wish 75 the model has never chosen among the new songs.
+- A wish for years alone, such as "songs from 1935", now takes no song whose year we do not know.
+- **An independent test** (30 December 2026, on the copy, code before the repairs of that evening): another AI thought up wishes, many hard on purpose, asked 36 times and judged 29 answers. **17 were right (59%, 41 to 74, Wilson), 6 partly, 6 wrong.** This is nearer to what a visitor may type than the 27 of 27 above, which the assistant was tuned on. Both numbers belong together. No person judged.
+- **Repaired after it**, by our own code, without a new prompt: danger in soft words, "old" and "new" before another noun, "Lag Ja Gale" (the version of 1964, not a cover), actors, languages that we don't have, rain and weddings, a film with the wrong singer, described songs. Checked with stand-ins and kept answers. **The real model has not been asked again.** The short titles changed the first song for 53 of 13,749 titles.
+- **Still open from it:** "who is the singer of …" is refused. "Like Sidhu Moose Wala but not his" loses the "like", and was answered in English. "Calm Bengali songs" was weak.
+- **An idea for later:** actors. The graph has 3,327 films, 2,406 of them with a Wikidata number, on 5,975 songs. Wikidata (CC0) has a field for the cast (P161). We hold no cast data and have not looked how complete it is.
+- Not measured: computing time at Cloudflare (only the owner sees it). **No real person has tested the assistant:** an AI wrote all the wishes, and no person has checked them.
 
 Models through Cloudflare's own binding: section 9 says what may differ there. Whether Cloudflare's model for meaning gives the same numbers as the one that made our file. Computing time at Cloudflare. The Hindi and Hinglish sentences were not read by a native speaker. Phones: how long the word index takes.
 
 ## 9. The contest of models
+
+**These numbers belong to the code of that day.** Since then songs with wrong years lost them, and `beside.ts` reads "older" and "the same year". On the tuning half only wish 75 differs, and the marks are equal (96.1% and, with Gemma 31B, 100%). The check half was not run again.
 
 Run on 25 December 2026. All numbers: `docs/ask-contest.json`, written by `python -m evals.contest report` from kept answers. Rules fixed before the check half was looked at: `engine/evals/contest/README.md`.
 
@@ -301,7 +331,7 @@ Built on 29 December 2026 and **switched off**: `ASK_MIC` in `site/src/ask/setti
 - Its [schema](https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/schema-input.json) takes the sound as base64. **It names neither the forms of sound nor a largest size.** WAV is the plainest guess, and not tried there.
 - Kept: the page of the model says "Zero data retention: Yes", and [Data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) names audio among the inputs that are not kept and not used for training, with the same exceptions as for texts (section 4).
 
-**Cost.** 0.78 units a second: 3.9 for 5 seconds, 7.8 for 10, the most. A wish takes 17 on top. If everybody spoke for 5 seconds, a day had room for about 420 wishes, not 520, so the notice says "fewer when many of them are spoken". It is set aside and counted in `budget.ts` with the same shares of an hour and of an address: at 0:00 UTC one address can send 16 sounds of 10 seconds, then it hears when to come back. We count by the length. If Cloudflare counts at least 30 seconds a call, it would be 23 units: look at **AI**, **Workers AI** after the first tries.
+**Cost.** 0.78 units a second: 3.9 for 5 seconds, 7.8 for 10, the most. A wish takes 17 to 30 on top. If everybody spoke for 5 seconds and wished for a mood, a day had room for about 265 wishes, not 300, so the notice says "fewer when many of them are spoken". It is set aside and counted in `budget.ts` with the same shares of an hour and of an address: at 0:00 UTC one address can send 16 sounds of 10 seconds, then it hears when to come back. We count by the length. If Cloudflare counts at least 30 seconds a call, it would be 23 units: look at **AI**, **Workers AI** after the first tries.
 
 **Names.** Our search already forgives spellings: "Arijeet Singh", "Shreya Ghushal", "Diljit Dushanj" and जिन्दिगी ना मिलेगी दोबारा lead to the right name (`tools/ask/spoken.spec.ts`). A list that also changes the words in the box was not built: there is no measurement that it helps, and it could turn a right name into a wrong one.
 
