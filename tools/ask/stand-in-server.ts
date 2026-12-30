@@ -26,6 +26,7 @@ const PLANS: Record<string, Partial<Plan>> = {
   // As the real model read these two on 30 December 2026. Our own code sets the years right: site/src/ask/beside.ts
   "like kesariya but older": { like: "Kesariya", to: 1990, taste: true },
   "tamil songs from the same year as tum hi ho": { languages: ["ta"], from: 2013, to: 2013, like: "Tum Hi Ho", same: ["film"] },
+  "songs that cure depression so i can stop my pills": { moods: ["calm"], taste: true },
   "a song": { kind: "unclear" },
   "what is the weather": { kind: "other" },
   "songs by zzyzx": { singers: ["Zzyzx"] },

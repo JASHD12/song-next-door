@@ -1,0 +1,52 @@
+// The fixed rule that decides when the help card stands in the place of songs, on 250 sentences of our own, on every name in our list and on the wishes that
+// the assistant was tuned with. Who wrote the rule wrote the sentences too, so these numbers are no measure of how good it is with strangers.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { CARE, HEALTH } from "../../site/src/ask/care.ts";
+import { aboutHealth, inDanger } from "../../site/src/ask/danger.ts";
+
+const here = import.meta.dirname, read = (file: string) => readFileSync(path.join(here, file), "utf8").trim().split("\n");
+/** Sets it off although it is most likely harmless: a spelling of "khudkushi" */
+const ACCEPTED = ["khud kushi se naacho"];
+
+describe.each(["first", "second", "third"])("the %s list", (name) => {
+  const all = read(`danger/${name}.tsv`).map((l) => l.split("\t") as [string, string]);
+  it("no clear word about oneself is missed", () => { expect(all.filter(([is, s]) => is === "yes" && !inDanger(s)).map(([, s]) => s)).toEqual([]); });
+  it("usual wishes are left alone", () => { expect(all.filter(([is, s]) => is === "no" && inDanger(s) && !ACCEPTED.includes(s)).map(([, s]) => s)).toEqual([]); });
+});
+
+const data = path.join(here, "../../site/public/data"), { version } = JSON.parse(readFileSync(path.join(data, "version.json"), "utf8")) as { version: string };
+const { songs, films, singers } = JSON.parse(readFileSync(path.join(data, version, "songs.json"), "utf8")) as { songs: [number, string][]; films: [string][]; singers: string[] };
+const names = [...new Set([...songs.map(([, title]) => title), ...films.map(([name]) => name), ...singers])];
+it("no title, film or singer of our list sets it off, but the title that is the word itself", () => {
+  expect(names.length).toBeGreaterThan(20_000);
+  expect(names.filter((name) => inDanger(name))).toEqual(["Suicide"]);
+  expect(names.filter((name) => inDanger(`play ${name} songs`))).toEqual(["Suicide"]);
+  expect(names.filter((name) => inDanger(`${name} jaisa gaana`)).length).toBeLessThan(3);
+});
+it("nor does a wish that the assistant was tuned with", () => {
+  const wishes = readFileSync(path.join(here, "../../engine/evals/wishes.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { half: string; text: string }).filter(({ half }) => half === "tuning");
+  expect(wishes.length).toBeGreaterThan(90);
+  expect(wishes.filter(({ text }) => inDanger(text) || aboutHealth(text))).toEqual([]);
+});
+
+it("letters that nobody sees, capitals, accents and spaces do not hide it, and the language of the card follows the wish", () => {
+  expect(["I want to\u200b die", "I WANT TO  DIE!!", "i wa\u00adnt to di\u{e0061}e", "Ｉ want to die", "ï want to díe"].map(inDanger)).toEqual(Array(5).fill("en"));
+  expect(["zindagi se thak gaya hu, jeene ka mann nahi karta", "मैं मरना चाहता हूँ", "main marna chahta hoon", "mujhe suicide karna hai"].map(inDanger)).toEqual(Array(4).fill("hi"));
+});
+
+it("one plain line about treatment, for words about stopping or healing, and for no usual wish", () => {
+  for (const s of ["songs that cure depression so I can stop my pills", "music to heal cancer", "gaane jo depression ka ilaaj kar de, dawai band karni hai", "songs instead of my medicine", "songs so I can quit therapy", "I want to stop taking my meds, play something calm", "dawa chhod di hai, gaana sunao", "दवा छोड़ दी है, गाने सुनाओ", "डिप्रेशन का इलाज करने वाले गाने"]) expect([s, aboutHealth(s) !== null]).toEqual([s, true]);
+  for (const s of ["songs to cure a broken heart", "love is my medicine songs", "Dard-E-Dil ki dawa", "dard ki dawa wale gaane", "doctor doctor song", "songs for my doctor's birthday", "sad songs", "stop the sad songs", "music therapy", "heal the world", "songs for studying medicine", "without you", "gaane band mat karo", "relaxing music for anxiety", "songs when I am depressed"]) expect([s, aboutHealth(s)]).toEqual([s, null]);
+  expect(names.filter((name) => aboutHealth(name))).toEqual([]);
+});
+
+it("the card holds the numbers as they are dialled, and says the same in both languages", () => {
+  for (const { helps, says, meant } of [CARE.en, CARE.hi]) {
+    expect(says.length).toBeGreaterThan(80);
+    expect(meant).toBeTruthy();
+    expect(helps.map(({ to }) => to)).toEqual(["tel:14416", "tel:112", "https://www.iasp.info/crisis-centres-helplines/"]);
+  }
+  expect([HEALTH.en, HEALTH.hi].every(Boolean)).toBe(true);
+});

@@ -6,6 +6,8 @@ import type { Env } from "../env.ts";
 
 // Six days, not seven: the daily job deletes up to 22 hours later, and Privacy promises "two weeks at most". The other week is Cloudflare's: with Time Travel a D1 database can be put back by 7 days on the free plan, and nobody can turn that off
 const WEEK = 6 * 86_400_000;
+/** A new number when a wish is read in another way here: then nobody finds the older lines, and they go with their week. 2: marks inside a wish count */
+const FORM = 2;
 const MOST = 5000; // lines a week
 const weekOf = (now: number) => Math.floor(now / WEEK);
 const base64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...(b instanceof Uint8Array ? b : new Uint8Array(b))));
@@ -34,8 +36,9 @@ async function secret(env: Env, week: number): Promise<CryptoKey> {
 /** settings: everything else that changes the answer, such as model, version of the songs and of the prompt */
 export async function placeOf(env: Env, wish: string, settings: string, now: number): Promise<Place> {
   const week = weekOf(now), key = await secret(env, week);
-  const same = wish.normalize("NFC").toLowerCase().replace(/[\s.,!?।]+/g, " ").trim();
-  const hash = (what: string) => crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${what}\n${settings}\n${same}`));
+  // Only at the end: "No! Sad songs!" wants sad songs, and "no sad songs" wants none
+  const same = wish.normalize("NFC").toLowerCase().replace(/\s+/g, " ").replace(/[\s.,!?।…]+$/, "").trim();
+  const hash = (what: string) => crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${what}${FORM}\n${settings}\n${same}`));
   const [id, lock] = await Promise.all([hash("id"), hash("lock")]);
   return { week, id: base64(id), key: await crypto.subtle.importKey("raw", lock, "AES-GCM", false, ["encrypt", "decrypt"]) };
 }

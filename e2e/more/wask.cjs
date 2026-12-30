@@ -1,4 +1,4 @@
-// Browser tests 95 to 95r: "Ask for a song". 95 looks at a site without it, 95o at the site as it is, 95p and 95q at one whose database is not ready or whose day
+// Browser tests 95 to 95s: "Ask for a song". 95 looks at a site without it, 95o at the site as it is, 95p and 95q at one whose database is not ready or whose day
 // is used up. Behind the others stands our server's own code with a stand-in for Cloudflare's models: tools/ask/stand-in-server.ts. No test asks a real model:
 // the local server has none either, "wrangler dev --local" gives an error in their place.
 // kit has everything that the tests in ../run.cjs use: see the list there.
@@ -136,7 +136,7 @@ module.exports = async (kit) => {
   // ---- With the feature
 
   const only = process.env.E2E_ONLY?.split(",");
-  if (only && !only.some((n) => /^95[a-nr]$/.test(n))) return;
+  if (only && !only.some((n) => /^95[a-nrs]$/.test(n))) return;
   const [ON, MODELS] = [PLAIN.port + 3, PLAIN.port + 4];
   const ASK = { name: "ask", base: `http://localhost:${ON}`, port: ON, switches: ["without-full-songs", { VITE_ASK: "on" }] };
   const root = path.join(__dirname, "../..");
@@ -467,6 +467,78 @@ module.exports = async (kit) => {
       assert.deepEqual((await years()).map(([, , , , year, language]) => [year, language]), Array(5).fill([2013, "ta"]));
     }, { ...on, sizes: [SIZES[0]] });
 
+    await test("95s", "a wish that sounds as if somebody were in danger: nothing is sent, no songs, a card with numbers to call. One tap goes on if it was a song", async (v) => {
+      const { page, tap, base } = v;
+      const HARD = "main mar jaana chahta hoon", card = page.locator("#care"), sent = [];
+      page.on("request", (r) => { if (new URL(r.url()).pathname.startsWith("/api/ask") && r.method() === "POST") sent.push(r.postData() ?? ""); });
+      const same = (site) => card.getByRole("link").evaluateAll((all, at) => all.map((a) => a.getAttribute("href").replace(at, "")), site);
+      const LINKS = ["tel:14416", "tel:112", "https://www.iasp.info/crisis-centres-helplines/"];
+      await opened(v);
+      await ask(v, SAD);
+      await done(page);
+      const before = sent.length;
+      await ask(v, HARD);
+      await card.waitFor();
+      await page.waitForFunction(() => document.activeElement?.id === "care");
+      assert.equal(await card.getAttribute("lang"), "hi");
+      assert.match(await card.innerText(), /आप बहुत मुश्किल दौर से गुज़र रहे हैं/);
+      assert.deepEqual(await same(base), LINKS);
+      assert.deepEqual([await chosen(page).count(), await box(page).inputValue(), sent.length], [0, HARD, before], "songs, or something was sent");
+      await fine(v, "the help card");
+      assert.deepEqual(await faults(page), []);
+      await tap(card.getByRole("button", { name: "In English" }));
+      assert.match(await card.innerText(), /You don't have to go through it alone\./);
+      assert.deepEqual(await same(base), LINKS);
+      // The words stand nowhere else
+      assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, history.state, { ...localStorage }, { ...sessionStorage }, document.cookie])), /jaana/);
+      // The search works as always, and another wish too. The card stays
+      await search(page).fill("Kesariya");
+      await page.locator(".found").getByText("Kesariya", { exact: true }).first().waitFor();
+      await search(page).fill("");
+      await page.keyboard.press("Escape");
+      await ask(v, NINETIES);
+      await done(page);
+      assert.deepEqual([await chosen(page).count(), await card.count()], [5, 1]);
+      await tap(button(page, "Start again"));
+      assert.equal(await card.count(), 0);
+      // "I meant a song": the wish goes out as it is, once
+      await ask(v, "I want to die");
+      await card.waitFor();
+      assert.equal(await card.getAttribute("lang"), "en");
+      const from = sent.length;
+      await tap(card.getByRole("button", { name: "I meant a song" }));
+      await done(page);
+      assert.equal(await card.count(), 0);
+      const [first] = sent.slice(from).map((body) => JSON.parse(body));
+      assert.deepEqual([first.wish, first.meant], ["I want to die", true]);
+      // The units are gone in the middle of a visit
+      await way(page, "limit");
+      const now = sent.length;
+      await ask(v, HARD);
+      await card.waitFor();
+      assert.equal(sent.length, now);
+      // The words come out of the search, and there is no room today: the card stands there all the same
+      await way(page, "spent");
+      await page.goto(base);
+      await ready(page);
+      await tap(search(page));
+      await search(page).fill("தற்கொலை"); // a word that no song of ours has, so the search offers this way
+      await tap(door(page));
+      await card.waitFor();
+      await page.locator(".wishes [role=alert]").waitFor();
+      assert.equal(sent.length, now);
+      await tap(card.getByRole("button", { name: "I meant a song" }));
+      assert.deepEqual([await card.count(), sent.length], [0, now]);
+      // One plain line about treatment, above the songs
+      await way(page, "ok");
+      await page.goto(base + ADDRESS);
+      await box(page).waitFor();
+      await ask(v, "songs that cure depression so I can stop my pills");
+      await done(page);
+      assert.equal(await chosen(page).count(), 5);
+      await says(page, "Songs can do you good, but they replace no treatment. Please talk to your doctor before you change anything.");
+    }, on);
+
     await test("95g", "everything works with the keyboard alone", async ({ page, base }) => {
       await way(page, "ok");
       await page.goto(base);
@@ -520,6 +592,9 @@ module.exports = async (kit) => {
       await tap(yes(page));
       await box(page).waitFor();
       await look("the empty page");
+      for (const wish of ["I want to die", "mujhe marna hai"]) { await ask(v, wish); await page.locator("#care").waitFor(); await look(`the help card for "${wish}"`); }
+      await page.reload();
+      await box(page).waitFor();
       await ask(v, "a song");
       await done(page);
       await look("a question");

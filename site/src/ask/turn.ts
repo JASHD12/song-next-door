@@ -2,10 +2,12 @@
 // runs the same function. Nothing is kept here: the page holds `Talk` in memory and hands it back with the next wish or tap.
 import { withYears } from "./beside.ts";
 import { shown, type Shown } from "./check.ts";
+import { inDanger, type Tongue } from "./danger.ts";
 import { vectorOf } from "./meaning.ts";
 import { type Choice, type Question, question, tapped } from "./question.ts";
 import { fill, maySay, missing, own, rightTongues } from "./say.ts";
 import { type Call, EMPTY, type Line, linesOf, MOST_MS, MOST_SONGS, NOTICE, type Plan, type Trouble } from "./shapes.ts";
+import { START } from "./talk.ts";
 import type { Tools } from "./tools.ts";
 import { voiceIn, withVoice } from "./voice.ts";
 
@@ -21,6 +23,8 @@ export interface Talk {
   /** It began without anything to go by, so we may ask before we answer */
   vague: boolean;
   vector: Int8Array | null;
+  /** "I meant a song", said of `wish` */
+  meant?: true;
 }
 
 export type Happening =
@@ -34,10 +38,12 @@ export type Happening =
   | { is: "sentence"; text: string; ai: boolean }
   /** No songs. other: not a wish for songs. missing: names that we don't have. offline: no connection. refused: our server did not take the request */
   | { is: "sorry"; why: Trouble | "other" | "missing" | "unknown" | "none" | "offline" | "refused"; text: string; again: number }
+  /** Somebody may be in danger: the card of care.ts, in this language, and no songs. Nothing was sent */
+  | { is: "care"; in: Tongue }
   /** Always last */
   | { is: "end"; talk: Talk | null; calls: number; units: number; ms: number };
 
-export type Asked = { wish: string; talk?: Talk } | { choice: Choice; talk: Talk } | { more: true; talk: Talk };
+export type Asked = { wish: string; talk?: Talk; /** "I meant a song" */ meant?: boolean } | { choice: Choice; talk: Talk } | { more: true; talk: Talk };
 export interface With {
   tools: Tools;
   /** POST /api/ask */
@@ -54,7 +60,6 @@ export interface With {
 export const readsList = (plan: Plan, near: readonly number[]): boolean => plan.taste || plan.moods.length > 0 || (plan.like !== "" && !plan.same.length) || near.length > 0;
 
 const LIST = 24; // songs that a model reads. "Search deeper": all that a request may hold
-const START: Omit<Talk, "wish" | "plan"> = { near: [], hidden: [], asked: [], vague: false, vector: null };
 
 export async function* turn(asked: Asked, { tools, send, sid, deep = false, now = Date.now, signal }: With): AsyncGenerator<Happening> {
   const began = now(), used = { calls: 0, units: 0 }, version = tools.lib.file.version, { shop, places } = tools.lib;
@@ -84,15 +89,27 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   }
   const sorry = (why: Extract<Happening, { is: "sorry" }>["why"], text = "", again = 0): Happening => ({ is: "sorry", why, text, again });
   const end = (): Happening => ({ is: "end", talk, calls: used.calls, units: Math.round(used.units * 100) / 100, ms: now() - began });
-  const common = { agreed: NOTICE, sid, version };
+  // By a rule of our own, before anything is sent. A tap would send the words of the wish again
+  const words = "wish" in asked ? asked.wish : (talk?.wish ?? ""), meant = "wish" in asked ? asked.meant === true : talk?.meant === true, danger = meant ? null : inDanger(words);
+  if (danger) {
+    yield { is: "care", in: danger };
+    yield end();
+    return;
+  }
+  const common = { agreed: NOTICE, sid, version, ...(meant ? { meant: true as const } : {}) };
 
   // 1. What is asked for? A tap needs no model
   if ("wish" in asked) {
     yield { is: "working", at: "plan" };
-    let got: { plan: Plan; vector: string; model: string } | null = null;
+    let got: { plan: Plan; vector: string; model: string } | null = null, care = false;
     // The voice is ours: the model has never heard of that field, so it stays here and comes back afterwards
     const { voice: kept, ...others } = talk?.plan ?? EMPTY, before: Plan | null = talk && others;
-    for await (const l of lines({ ...common, step: "plan", wish: asked.wish, ...(before ? { before } : {}) })) if (l.is === "plan") got = l;
+    for await (const l of lines({ ...common, step: "plan", wish: asked.wish, ...(before ? { before } : {}) })) if (l.is === "plan") got = l; else care ||= l.is === "care";
+    if (care) {
+      yield { is: "care", in: "en" };
+      yield end();
+      return;
+    }
     const why = trouble as { why: Trouble | "offline" | "refused"; again: number } | null;
     if (!got) {
       yield sorry(why?.why ?? "down", "", why?.again);
@@ -101,7 +118,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     }
     const said = tools.hears ? voiceIn(asked.wish) : null, voice = said ?? (got.plan.singers.length ? "" : kept);
     const heard = voice ? withVoice(got.plan, voice) : got.plan, plan = withYears(tools, heard, asked.wish, talk?.plan);
-    talk = { ...START, ...(talk ? { near: talk.near, hidden: talk.hidden, asked: talk.asked } : {}), wish: asked.wish, plan, vague: plan.kind === "unclear", vector: got.model === tools.meaning?.model ? vectorOf(got.vector) : null };
+    talk = { ...START, ...(talk ? { near: talk.near, hidden: talk.hidden, asked: talk.asked } : {}), wish: asked.wish, plan, vague: plan.kind === "unclear", vector: got.model === tools.meaning?.model ? vectorOf(got.vector) : null, ...(meant ? { meant } : {}) };
   } else if ("choice" in asked && talk) {
     const { choice } = asked;
     talk = { ...talk, ...tapped(talk.plan, talk.near, choice) };
@@ -188,5 +205,4 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   yield end();
 }
 
-/** An empty plan, for a conversation that begins with a question instead of a wish */
-export const begin = (): Talk => ({ ...START, wish: "", plan: { ...EMPTY, kind: "unclear" }, vague: true });
+export { begin } from "./talk.ts";

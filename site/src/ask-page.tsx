@@ -5,6 +5,8 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useReducer, useState } from "preact/hooks";
 import { LONGEST, myPage } from "./address.ts";
 import { langOf, SongArt } from "./art.tsx";
+import { CARE, HEALTH } from "./ask/care.ts";
+import { aboutHealth, type Tongue } from "./ask/danger.ts";
 import type { About } from "./ask/graph-file.ts";
 import { ASK_MODEL, ASK_SEARCH, MODEL_NAMES, SPEECH_NAME, WISHES_A_DAY } from "./ask/settings.ts";
 import { MOST_MS, MOST_WISH } from "./ask/shapes.ts";
@@ -51,7 +53,9 @@ export function Ask({ page, lib }: { page: Page; lib: Library }) {
   // What was typed into the search, also when this page was open already
   useEffect(() => {
     if (!carried.wish) return;
-    [s.text, carried.wish] = [carried.wish, ""];
+    s.carry(carried.wish);
+    carried.wish = "";
+    if (s.care) place.current = { at: "care" };
     draw(undefined);
   }, [page.look.count]);
 
@@ -62,11 +66,14 @@ export function Ask({ page, lib }: { page: Page; lib: Library }) {
   const spent = may && may.again > Date.now() && !s.asks.length ? may.again : 0;
   // Then the page opens by itself
   useEffect(() => { if (!spent) return; const t = setTimeout(() => draw(undefined), spent - Date.now() + 100); return () => clearTimeout(t); }, [spent]);
+  /** The box is there */
+  const ready = s.agreed && (s.asks.length > 0 || (may?.on === true && !spent));
   /** The button that was tapped goes: the reading position moves to what was asked */
-  const then = (does: () => void) => () => { place.current = { at: "asked" }; does(); };
+  const then = (does: () => void) => () => { does(); place.current = { at: s.care && !s.busy ? "care" : "asked" }; };
   return (
     <section class="list wishes" aria-labelledby="title">
       <Head title="Ask for a song" colour={5}><p>Say it in your own words. An AI reads them, and our own song list decides what is true.</p></Head>
+      {s.care && <Care key={s.care} first={s.care} song={() => { s.song(ready); place.current = { at: s.busy ? "asked" : ready ? "wish-says" : "title" }; draw(undefined); }} />}
       {may === undefined && !s.asks.length ? <p class="notice wait" role="status">One moment…</p>
         : may === null && !s.asks.length ? <Sorry says={sorryText("offline")}><button type="button" class="button strong" onClick={() => { place.current = { at: "title" }; look(); }}>Try again</button><Ways page={page} /></Sorry>
         : may && !may.on ? <Sorry says="The AI is not available right now. Search and song finder work as always."><Ways page={page} /></Sorry>
@@ -74,11 +81,26 @@ export function Ask({ page, lib }: { page: Page; lib: Library }) {
         : !s.agreed ? <Notice page={page} yes={() => { place.current = { at: "wish-says" }; s.agree(); draw(undefined); }} />
         : (
           <>
-            {s.asks.length > 0 && <Answer page={page} lib={lib} s={s} then={then} />}
+            {s.asks.length > 0 && (s.busy || s.songs || s.sorry || s.question || !s.care) && <Answer page={page} lib={lib} s={s} then={then} />}
             <Box s={s} then={then} draw={() => draw(undefined)} quiet={() => page.player?.stop()} />
           </>
         )}
     </section>
+  );
+}
+
+/** In the place of songs, when a wish sounds as if somebody were in danger: ask/danger.ts. All of its words are in ask/care.ts. The box below stays as it is */
+function Care({ first, song }: { first: Tongue; song: () => void }) {
+  const [tongue, say] = useState(first), other = tongue === "hi" ? "en" : "hi", { says, helps, meant, other: change } = CARE[tongue];
+  return (
+    <div id="care" class="told-first care" tabIndex={-1} role="region" aria-labelledby="care-says" lang={tongue}>
+      <p id="care-says">{says}</p>
+      <ul>{helps.map(({ before, link, to, after }) => <li key={to}>{before}<a href={to} {...(to.startsWith("tel:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{link}</a>{after}</li>)}</ul>
+      <div class="steps">
+        <button type="button" class="button" onClick={song}>{meant}</button>
+        <button type="button" class="button" lang={other} onClick={() => say(other)}>{change}</button>
+      </div>
+    </div>
   );
 }
 
@@ -130,7 +152,7 @@ type Then = (does: () => void) => () => void;
 
 function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; then: Then }) {
   const { songs, sentence, question, sorry } = s;
-  const steps = s.busy ? [...s.done, s.now] : s.done;
+  const steps = s.busy ? [...s.done, s.now] : s.done, health = s.asks.reduce<Tongue | null>((had, ask) => had ?? aboutHealth(ask), null);
   return (
     <div class={s.busy && !songs ? "answer wait" : "answer"} aria-busy={s.busy}>
       <p id="asked" tabIndex={-1}><span class="unseen">You asked: </span>{s.asks.map((ask, i) => <span key={i} lang={langOf(ask)}>{i > 0 && <i aria-hidden="true"> › </i>}{ask}</span>)}</p>
@@ -141,6 +163,7 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
           <p class="quiet" role="status">{s.slow ? `The AI gets ${MOST_MS / 1000} seconds at most. You can wait, or stop and use the search.` : ""}</p>
         </div>
       )}
+      {health && songs && <p class="says" lang={health}>{HEALTH[health]}</p>}
       {songs && (
         <div class="street">
           <h2 class="unseen">Songs for your wish</h2>
