@@ -30,7 +30,7 @@ cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=armeabi-
 node ../tools/release-check.mjs app/build/outputs/apk/release/app-release.apk
 ```
 
-It has 24 MB and runs on Android 7 or newer. The second setting packs the libraries; without it the file has 47 MB. Only for `arm64-v8a` it would be about 17 MB, but cheap phones often have 32 bits. The file is signed with Expo's public test key: good for trying, not for a store. A version from the store cannot be installed over it.
+It has 24 MB and runs on Android 7.1 or newer (file 3 of 29 December also installs on 7.0, but gets no lists of next songs there). The second setting packs the libraries; without it the file has 47 MB. Only for `arm64-v8a` it would be about 17 MB, but cheap phones often have 32 bits. The file is signed with Expo's public test key: good for trying, not for a store. A version from the store cannot be installed over it.
 
 | Read | For |
 |---|---|
