@@ -406,7 +406,7 @@ async function pageTests() {
     for (const address of ["/", songPages.get(TUM_HI_HO), ...PAGES.map(([address]) => address)]) {
       await page.goto(base + address);
       const parts = await page.locator(".top > :not(h1, .lane)").evaluateAll((all) => all.map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom, name: e.className }; }));
-      assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand"] : address === "/" ? ["brand", "free", "pitch", "search"] : ["brand", "search"], address);
+      assert.deepEqual(parts.map(({ name }) => name).sort(), PAGES.some(([page]) => page === address) ? ["brand"] : address === "/" ? ["asks", "brand", "free", "pitch", "search"] : ["brand", "search"], address);
       for (const a of parts) {
         assert(a.left >= 0 && a.right <= size.width, `${address}: "${a.name}" goes from ${a.left} to ${a.right}`);
         for (const b of parts) assert(a === b || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${address}: "${a.name}" and "${b.name}" lie on each other`);

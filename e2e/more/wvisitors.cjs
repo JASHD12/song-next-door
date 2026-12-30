@@ -101,9 +101,11 @@ module.exports = async (kit) => {
       await page.goto(base);
       await ready(page);
       await search(page).fill(text);
-      const way = page.locator(".found .other a");
+      const way = page.locator(".found .other a").first();
       await way.waitFor();
       assert.equal(await way.innerText(), name);
+      await page.locator(".found .other").getByRole("link", { name: "Ask for a song", exact: true }).waitFor();
+      assert.equal(await page.locator(".found .other a").count(), 2);
       assert.equal(await page.getByText("We don't have this song yet").count(), 0);
       if (text.startsWith("sad")) {
         await says(page, "This box finds songs, films and singers, but no moods. The song finder has more like this.");
