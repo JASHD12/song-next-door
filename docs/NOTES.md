@@ -2,7 +2,10 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
-- 2026-12-30, "Ask for a song", not checked: the help card. No native speaker has read its Hindi or the words of the rule, nobody from a helpline has read it, and the agent who wrote the rule also wrote the sentences that test it. The numbers (14416, 112) are the owner's to confirm.
+- 2026-12-30, "Ask for a song", not checked: the help card. The owner chose its Hindi text, in both scripts, on 30 December 2026. No native speaker has read the Hindi words of the rule, no expert and nobody from a helpline has read the card, and the agent who wrote the rule also wrote the sentences that test it. The numbers (14416, 112) are the owner's to confirm.
+- 2026-12-30, the help card, gaps left open on purpose: danger to others ("I want to kill him"), and illness ("I'm dying", said of a disease), bring no card.
+- 2026-12-30, the help card in the usual search, assumed: 1.2 seconds without a letter means that somebody has stopped typing. Names win there, so "suicide" and "I don't wanna live" alone stay silent. Tested with Chromium only, and with no real screen reader.
+- 2026-12-30, "Ask for a song", assumed: without a language in the wish, rain and wedding songs come first only in the languages of the five best songs without that word. So "mazhai songs", if the model names no language for it, may put Hindi rain songs first.
 - 2026-12-30, "Ask for a song", assumed: in doubt the card comes, and one tap goes on. "I meant a song" holds for that wish only.
 - 2026-12-30, "Ask for a song", not checked: the repairs after the independent test were never tried with the real model, nor the second call for the numbers after 1.5 seconds.
 - 2026-12-30, "Ask for a song", changed: the kept answers of the contest for the tuning wishes 97, 101, 107 and 109 (rain, weddings) now lead to other songs, because our code adds the mood. They are left out of the exact comparison and have a test of their own. "I don't have X in my list" is compared as "that name". The kept files are as they were.

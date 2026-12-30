@@ -1,6 +1,6 @@
 // What stands in the place of songs when a wish sounds as if somebody were in danger: danger.ts decides when, ask-page.tsx draws it.
 // All of its words and numbers are here and nowhere else, for the owner to change. Look at the numbers again at least once a year.
-import type { Tongue } from "./danger.ts";
+import type { Spoken, Tongue } from "./danger.ts";
 
 /** Reads: before, the link, after */
 export interface Help { before: string; link: string; to: string; after: string }
@@ -17,19 +17,28 @@ export const CARE: Record<Tongue, Care> = {
     ],
     meant: "I meant a song", other: "हिन्दी में",
   },
-  // Nobody whose first language is Hindi has read this yet
+  // The owner chose this Hindi text on 30 December 2026, in both scripts, word for word
   hi: {
-    says: "लगता है कि आप बहुत मुश्किल दौर से गुज़र रहे हैं। आपको यह सब अकेले नहीं सहना है। कृपया अभी किसी से बात कीजिए: किसी अपने से, जिस पर आपको भरोसा हो, या किसी हेल्पलाइन से।",
+    says: "लगता है यह वक़्त आपके लिए बहुत मुश्किल है। आप अकेले नहीं हैं। अभी किसी से बात कीजिए: किसी अपने से या हेल्पलाइन पर।",
     helps: [
-      { before: "भारत: Tele-MANAS ", link: "14416", to: "tel:14416", after: ", मुफ़्त, दिन और रात" },
-      { before: "अभी ख़तरा है: भारत में ", link: "112", to: "tel:112", after: ", या आप जहाँ हैं वहाँ का इमरजेंसी नंबर" },
+      { before: "भारत: Tele-MANAS ", link: "14416", to: "tel:14416", after: ", मुफ़्त, दिन-रात" },
+      { before: "तुरंत ख़तरा हो तो: भारत में ", link: "112", to: "tel:112", after: ", या जहाँ आप हैं वहाँ का इमरजेंसी नंबर" },
       { before: "दूसरे देश: ", link: "हेल्पलाइन की सूची", to: LIST, after: "" },
     ],
-    meant: "मुझे गाना ही चाहिए था", other: "In English",
+    meant: "मुझे गाना ही चाहिए", other: "In English",
+  },
+  "hi-Latn": {
+    says: "Lagta hai yeh waqt aapke liye bahut mushkil hai. Aap akele nahi hain. Abhi kisi se baat kijiye: kisi apne se ya helpline par.",
+    helps: [
+      { before: "India: Tele-MANAS ", link: "14416", to: "tel:14416", after: ", free, din-raat" },
+      { before: "Turant khatra ho to: India mein ", link: "112", to: "tel:112", after: ", ya jahan aap hain wahan ka emergency number" },
+      { before: "Doosre desh: ", link: "helpline ki list", to: LIST, after: "" },
+    ],
+    meant: "Mujhe gaana hi chahiye", other: "In English",
   },
 };
 /** Above the songs, when a wish speaks of stopping a treatment or of songs that heal an illness */
-export const HEALTH: Record<Tongue, string> = {
+export const HEALTH: Record<Spoken, string> = {
   en: "Songs can do you good, but they replace no treatment. Please talk to your doctor before you change anything.",
   hi: "गाने अच्छे लग सकते हैं, पर वे इलाज की जगह नहीं लेते। कुछ भी बदलने से पहले अपने डॉक्टर से बात कीजिए।",
 };

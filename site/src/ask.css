@@ -40,9 +40,5 @@
 @media (prefers-reduced-motion: no-preference) {
   .trail .now::after { content: ""; display: inline-block; width: .7em; height: .7em; margin-inline-start: .5em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: turn 1s linear infinite; }
 }
-/* The help card: calm, and its numbers are easy to hit */
-.care { font-size: 1.1rem; }
-.care ul { gap: 1.1rem; margin-block: 1.4rem 1.6rem; padding: 0; list-style: none; }
-.care li a { display: inline-flex; align-items: center; min-height: 2.75rem; margin: -.75rem -.6rem; padding-inline: .6rem; font-weight: 700; }
 /* No tap counts in the first moment: it could be the second one of a double tap that led here */
 .told-first .button { animation: unread .8s; }

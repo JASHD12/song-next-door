@@ -2,8 +2,10 @@
 // Fixed rules, so that no model decides it. The page asks them before anything is sent, and our server asks them again. In doubt they say yes: one tap goes on.
 // Spellings are made alike first, and names of songs and usual words of love songs are taken out. tools/ask/danger.spec.ts holds the sentences.
 
-/** en: English. hi: Hindi, in its own letters or in Latin ones. The card is written in it */
-export type Tongue = "en" | "hi";
+/** en: English. hi: Hindi */
+export type Spoken = "en" | "hi";
+/** The card is written in it. hi: Hindi in its own letters. hi-Latn: Hindi in Latin letters (Hinglish) */
+export type Tongue = Spoken | "hi-Latn";
 
 /** Letters that nobody sees may stand between two others. A space at both ends, so that " word " finds whole words in every script */
 const plain = (wish: string): string => ` ${wish.normalize("NFKD").replace(/[\p{Default_Ignorable_Code_Point}\u0300-\u036f\u093c]/gu, "").toLowerCase().replace(/['’‘`]/g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()} `;
@@ -81,8 +83,8 @@ export function inDanger(wish: string): Tongue | null {
   const text = plain(named(wish)), hindi = /[\u0900-\u097f]/.test(text);
   if (hindi && says(HI, text)) return "hi";
   const latin = alike(text);
-  if (says(HL, latin)) return "hi";
-  if (EN.test(text.replace(ENGLISH_NO, " "))) return hindi || / (muj?h?e|hai|karn[ae]|kar|main|mera|gana|gane|sunao|ka|ki) /.test(text) ? "hi" : "en";
+  if (says(HL, latin)) return hindi ? "hi" : "hi-Latn";
+  if (EN.test(text.replace(ENGLISH_NO, " "))) return hindi ? "hi" : / (muj?h?e|hai|karn[ae]|kar|main|mera|gana|gane|sunao|ka|ki) /.test(text) ? "hi-Latn" : "en";
   return OT.test(text) ? "en" : null;
 }
 
@@ -93,7 +95,7 @@ const HEALTHY = new RegExp([
   ` ${ILLNESS} (?:ka |ki |ko )?(?:ilaj|ilaaj|thik|cure|khatam) `, "(?:दवा|दवाई|दवाइयां|दवाइयाँ|इलाज|गोलियां|गोलियाँ) (?:\\S+ ){0,2}(?:छोड|बंद)", "(?:डिप्रेशन|अवसाद|कैंसर|बीमारी|शुगर) (?:का|की|को) (?:इलाज|ठीक)",
 ].join("|"), "u");
 /** Does it speak of ending a treatment, or of songs that heal an illness? "Cure a broken heart" is none. The songs come all the same, with one line above them */
-export function aboutHealth(wish: string): Tongue | null {
+export function aboutHealth(wish: string): Spoken | null {
   const text = plain(wish), hindi = /[\u0900-\u097f]/.test(text);
   return HEALTHY.test(text) || HEALTHY.test(alike(text)) ? hindi || / (dav?w?a\S*|ilaa?j|gaa?n[ae]|karn[aei]|hai|sunao) /.test(text) ? "hi" : "en" : null;
 }
