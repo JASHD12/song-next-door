@@ -73,7 +73,7 @@ You say what you want in English, Hindi or a mix of both. A language model only 
 - **Attacks:** 50 wishes tried to trick it. None got through.
 - **Spoken wishes,** and doors for other AI programs (MCP and A2A), are built and switched off too.
 
-It ran once with the real model on a test copy at Cloudflare, with 40 of the tuning wishes. Code could mark 31 of them, and 29 were right (84 to 100%). An answer took about 5 seconds, and two wishes got none in time. The search by meaning did not work there. That is repaired, but not tried again yet.
+It ran twice with the real model on a test copy at Cloudflare. The first time, with 40 of the tuning wishes, code could mark 31 of them, and 29 were right. Two wishes got no answer in time, and the search by meaning did not work. After the repairs it got 36 of the tuning wishes: code could mark 27, and all were right (88 to 100%), in about 3.6 seconds each. These are small numbers, and the assistant was tuned on wishes of this half.
 
 How it works, with all limits: [docs/AI.md](docs/AI.md). The exam is in [engine/evals/](engine/evals/): 200 wishes, half for tuning and half for the check. An AI model wrote them, and no person has checked them.
 

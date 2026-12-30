@@ -202,7 +202,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `worker/migrations/0002_wrong_videos.sql`, `0003_language_charts.sql`, `0004_watchman.sql`, `0007_learning.sql` | The tables of 8.5, of the charts by language (8.3), of 8.6, and of learning (0005 and 0006: `worker/src/ask/` and `worker/src/mcp/` below) | The same. The owner's guide holds all of them as text to paste, so a new table belongs there too |
 | `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
-| `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Tried once, on 29 December 2026 (`docs/AI.md`, section 8). A second try with the repairs is open |
+| `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Tried on 29 and 30 December 2026 (`docs/AI.md`, section 8) |
 | `site/src/ask/`, `ask-page.tsx`, `ask.css` | "Ask for a song" in the browser: search, questions, checks, sentences, the page. `graph.ts` and `engine/assistant/graph/steps.py` are the same thing twice: change both, then `python -m assistant.graph shared` | Built, switched off. A new meaning in the notice: raise `NOTICE` in `shapes.ts` |
 | `site/src/ask/mic.tsx`, `mic.css`, `listen.ts`, `sound.ts`, `worker/src/ask/speech.ts` | Spoken wishes | Built, switched off by `ASK_MIC` |
 | `worker/src/ask/`, `worker/migrations/0005_ask.sql` | The server's side: models, daily limit, kept plans, prompts. The live database does not have the table yet, and nothing needs it while `ASK` is off | Built, switched off |
@@ -676,7 +676,7 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | The list of videos after 30 days without a deploy (7.11): a deploy every month, or our server hands the list out and stops by itself | The owner's choice |
 | The open steps of `docs/ML-PLAN.md`. Step 4 there can begin: likes are there now | Its own gates |
 | **New lists by the middle of March 2027 at the latest.** After three months a quarter of the right picks is gone (`docs/RESULTS.md`, "How fast the lists get old") | `data/`, and somebody's time |
-| "Ask for a song": a second try on the copy at Cloudflare, with `--count 36`, because slow plans now count twice | The owner (`docs/OWNER.md`, section 4) |
+| "Ask for a song": tried twice on the copy at Cloudflare. Open: wish 131 is read as "same film", and "older" as "up to 1990" (`docs/AI.md`, section 8); online or not | The owner (`docs/OWNER.md`, section 10, question 11) |
 | The small model: training with DPO, then the check half once for all versions | January 2027, and the credit |
 | Wrong years of old recordings: 75 years corrected in data version `8e4c2f0e4a`, live since 29 December 2026 (`docs/OWNER.md`, section 10, question 16) | 15 more songs are unsure, among them two of the film Jatra, whose year is surely wrong |
 | A small Transformer, DPO and BPR for the picks, and vectors for new songs: tried and left out (`docs/RESULTS.md`) | Nobody. Next try only with new months or many more listeners |

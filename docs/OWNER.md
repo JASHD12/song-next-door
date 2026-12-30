@@ -116,7 +116,7 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0004_watchman.sql');
 ```
 
 ### Try "Ask for a song" on a copy: 10 minutes
-The assistant was asked at Cloudflare once, on 29 December 2026, and some faults were repaired after that. This is for a second try. If the copy and its database are still there, begin with step 8. This makes a copy of the site at an address of its own, with the assistant on. The live site stays as it is. It costs nothing: on the free plan Cloudflare stops when the free units of the day are used up. Never give anybody a password, a key or a token for this. Nobody needs one.
+The assistant was asked at Cloudflare twice, on 29 and 30 December 2026 (`docs/AI.md`, section 8). This is for another try. If the copy and its database are still there, begin with step 8. This makes a copy of the site at an address of its own, with the assistant on. The live site stays as it is. It costs nothing: on the free plan Cloudflare stops when the free units of the day are used up. Never give anybody a password, a key or a token for this. Nobody needs one.
 
 **Part 1: you prepare, about 6 minutes**
 
@@ -370,7 +370,7 @@ Tell an agent your answers. Until then everything stays as it is.
 
 **AI. All of it is switched off**
 
-11. **"Ask for a song":** when may it go online? First a second try on the copy (section 4). Then read its notice and the part about it on the Privacy page.
+11. **"Ask for a song":** when may it go online? The second try on the copy went well (`docs/AI.md`, section 8). First read its notice and the part about it on the Privacy page.
 12. **"Search deeper"** could use a stronger model at another company. It was right more often (97.3% against 90.5%), but takes 11 seconds, and the visitors' words would leave Cloudflare. We propose no.
 13. **Which answer is better?** Please open `engine/evals/taps/better-answer.html` and tap 60 times, about 15 minutes. "I don't know" is a good answer. It is the first judgement by a person.
 14. **Spoken wishes** need a test with about 12 people who speak 20 wishes each and agree in writing. Do you want that?
