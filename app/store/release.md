@@ -70,7 +70,7 @@ Give it this message:
 5. **The website** shows `/app-privacy` with the same words as the app, and has the project's mailbox on a page.
 6. **Checks:** `npm run check` in the main folder and in `app/`. Tests 6, 18, 33 and 34 of `HANDOVER-APP.md` are done on real phones.
 7. **The texts.** Go through every line of the description with the finished app in hand. Whatever is not in it goes out of the text.
-8. **Pictures 1 to 5:** `pictures.md`, part 4.
+8. **Pictures 1 to 5** for Google are ready: `app/store/shots/android/`. Look at each one at its full size. New ones: `pictures.md`, part 4.
 
 ---
 

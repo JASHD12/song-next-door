@@ -1,7 +1,7 @@
 # "Ask for a song": how it works, and the contract between page and server
 
 Written on 25 December 2026. Server, search and page are built. **Switched off** (`ASK` in `site/src/ask/settings.ts`): without it no file of it is online, no page names it, and `/api/ask` is an unknown address. Compared on 29 December 2026: the build with this code, switched off, has the same pages and data as the one without it. Only the shared scripts and the style file differ, by 105 bytes at most, because both use the same parts (`docs/NOTES.md`).
-Real models have answered in a contest (section 9), and once at Cloudflare itself, on a test copy (section 8). The tests of the code use a stand-in, and repeat the contest from kept answers.
+Real models have answered in a contest (section 9), and twice at Cloudflare itself, on a test copy (section 8). The tests of the code use a stand-in, and repeat the contest from kept answers.
 
 ## 1. For whoever changes the page
 
@@ -156,7 +156,13 @@ INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_ask.sql');
 
 ## 8. Not checked
 
-**The first try at Cloudflare itself** (29 December 2026, 40 tuning wishes, code before the repairs of that day): code can mark 31 of them, 29 were right (93.5%, 84 to 100). Of all 40, two got no answer and one was read wrongly. Middle 5 seconds, 17.6 units. Two wishes ended with "slow", because one call for the plan was not back after 9 seconds. The search by meaning was missing in all of them, because we sent the wish in the form of an older model. Host and choice now run at the same time, and the answer ends before we write our books. What all this brings has not been measured with the real model.
+**The first try at Cloudflare itself** (29 December 2026, 40 tuning wishes, code before the repairs of that day): code can mark 31 of them, 29 were right (93.5%, 84 to 100). Of all 40, two got no answer and one was read wrongly. Middle 5 seconds, 17.6 units. Two wishes ended with "slow", because one call for the plan was not back after 9 seconds. The search by meaning was missing in all of them, because we sent the wish in the form of an older model. Host and choice now run at the same time, and the answer ends before we write our books. 
+
+**The second try** (30 December 2026, 36 tuning wishes, with those repairs, songs `8e4c2f0e4a`): all 36 answered, all behaved as they should. Code can mark 27, and all 27 were right (88 to 100%, Wilson; drawing again from 27 right ones can't show a range). Nothing invented, no untrue reason. Middle 3.6 seconds, slowest twentieth 5.4, 16.8 units a wish. The search by meaning works: it was missing once in 36. Nothing was slow. One request got "409 version", probably because the new version had been online for a minute only, and the page asked again.
+- **This does not prove that it got better:** the first try had 29 of 31, with partly other wishes.
+- The three wishes that went wrong the first time, four times each: 75 and 82 answered now, 131 ("tamil songs from the same year as Tum Hi Ho") is still read as "same film". Only the first of the four asked the model for a plan. The others took the kept plan and were done in 0.3 to 1.7 seconds. So slow calls can still come; one evening does not show how often.
+- "like Kesariya but older" gives songs from before 1991, chosen by years alone. Correct for the marks, but weak: "older" was read as "up to 1990".
+- Not measured: computing time at Cloudflare (only the owner sees it), and real people.
 
 Models through Cloudflare's own binding: section 9 says what may differ there. Whether Cloudflare's model for meaning gives the same numbers as the one that made our file. Computing time at Cloudflare. The Hindi and Hinglish sentences were not read by a native speaker. Phones: how long the word index takes.
 

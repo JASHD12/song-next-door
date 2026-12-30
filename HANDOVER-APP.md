@@ -101,7 +101,7 @@ app/
   eas.json  expo.env   Expo's build service; no usage statistics for Expo
   plugins/             one line for the iPhone app: the phone keeps no answers of servers
   assets/              icons, sign.png, apple-music-badge.svg (an exact copy), fonts/ (cut by tools/fonts.py), test-sounds/
-  store/               for the owner: release.md first, then android.md, ios.md, pictures.md, review-notes.md
+  store/               for the owner: release.md first, then android.md, ios.md, pictures.md, review-notes.md. pictures.cjs draws the store's pictures, sheet.cjs puts all on one sheet
   tools/data.mjs       writes src/data.ts and src/selfcheck/examples.json
   tools/look.mjs       after an export: is the test code left out of a normal build?
   tools/patterns.mjs   draws the patterns of the tiles from the website's art.svg (section 7.7)
@@ -610,7 +610,7 @@ A way that may be free of this, also for the lawyer to confirm: new recordings o
 
 ## 11. The stores
 
-The papers for both stores are written: `app/store/release.md` (the way, step by step), `android.md`, `ios.md` (every field), `pictures.md` and `review-notes.md`. `src/papers.test.ts` checks lengths, words and numbers in them. Whoever changes what the app sends or shows also changes them.
+The pictures for Google are drawn in the new look (`app/store/pictures.md`). The papers for both stores are written: `app/store/release.md` (the way, step by step), `android.md`, `ios.md` (every field), `pictures.md` and `review-notes.md`. `src/papers.test.ts` checks lengths, words and numbers in them. Whoever changes what the app sends or shows also changes them.
 
 | | Google Play (step 7) | App Store (step 8) |
 |---|---|---|
