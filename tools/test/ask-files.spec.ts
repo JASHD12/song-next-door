@@ -6,7 +6,7 @@ import { gzipSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { ABOUT_FILES } from "../../site/src/ask/source.ts";
-import { ASK } from "../../site/src/ask/settings.ts";
+import { ASK, ASK_MIC, ASK_STEPS } from "../../site/src/ask/settings.ts";
 import { MEANING, Texts } from "../../worker/src/ask/packed.ts";
 import { askFiles, openMic, putAskFiles } from "../ask-files.ts";
 
@@ -19,8 +19,14 @@ const build = (on: boolean, dist: string) => {
   plugin.closeBundle();
 };
 
-it("off as shipped, and then the build puts nothing online", () => {
-  expect(ASK).toBe("off");
+it("the owner pastes the same block of SQL, whichever file they open", () => {
+  const blockOf = (file: string, from = "") => { const text = readFileSync(path.join(root, file), "utf8"); return /```sql\n(CREATE TABLE IF NOT EXISTS ask_days.*?)```/s.exec(text.slice(text.indexOf(from)))?.[1]; };
+  expect(blockOf("docs/OWNER.md", '### Put "Ask for a song" online')).toBe(blockOf("docs/AI.md"));
+  expect(blockOf("docs/AI.md")).toContain("0005_ask.sql");
+});
+
+it("on as shipped, in the version that the owner decides about. Off is the way back, and then the build puts nothing online", () => {
+  expect([ASK, ASK_MIC, ASK_STEPS]).toEqual(["on", "off", "off"]);
   inFolder((to) => { build(false, to); expect(readdirSync(to)).toEqual([]); });
 });
 

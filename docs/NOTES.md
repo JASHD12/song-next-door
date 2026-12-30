@@ -2,6 +2,13 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-30, "Ask for a song" for the live site, not checked: a real person, a real phone, the computing time at Cloudflare, the page with the real model after the repairs. For "like Kesariya but older" the model has never chosen among the songs that our code now finds; the choice in the test comes from a stand-in or from our own order.
+- 2026-12-30, "Ask for a song", assumed: "older" beside a song means older than that song, "newer" and "new" newer than it, also "par purana" and "par naya" in Hindi and Hinglish. A bare "old" without a song stays with the model (up to 1990). The rules (`site/src/ask/beside.ts`) were written by the agent; no native speaker has read them. Unusual wordings stay with the model and can still be read wrongly.
+- 2026-12-30, "Ask for a song", assumed: the button on the start page is always there and does not ask our server first. So on a day without the assistant it leads to a page that says so. The other way would ask our server on every visit, and the page would jump.
+- 2026-12-30, "Ask for a song", assumed: the number of the notice (`NOTICE`) stays 1, though its words changed, because nobody outside our tests has ever agreed to the first one.
+- 2026-12-30, "Ask for a song", a limit: `wrangler dev --local` has no models, so the browser tests on the site as it is see the notice, the missing table and the used-up day with our real server, but answers only with the stand-in.
+- 2026-12-30, "Ask for a song", found: since seven songs lost their wrong years, a wish for years alone ("songs from 1935") brought songs of unknown year. Repaired in `tools.ts`.
+
 - 2026-12-30, store pictures, assumed: the yellow sign stays the icon, because the website's own icons show it, though yellow surfaces have left the pages. So the icon files are unchanged; drawn again, they are the same byte for byte. The dark blue of the sign (`#14204a`) is older than today's `#1a1230`; a change has to start in `site/public/icon.svg`.
 - 2026-12-30, store pictures, assumed: the five pictures are the emulator's own of 29 December (Android 16, normal build `69ee66b`, 720 by 1520, JPEG), made larger by 1.11, with the phone's two bars cut off. Names of songs, films and singers can be read in them.
 - 2026-12-30, store pictures, still in the old look: `site/public/sharing.png` (yellow ground, light houses), and the yellow page while the app starts (`expo-splash-screen` in `app.config.ts`). Neither was part of the task.

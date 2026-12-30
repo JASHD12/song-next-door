@@ -8,7 +8,7 @@ Prepared 23 December 2026, brought up to date on 25 December 2026, with the new 
 
 **Better picks with the help of ML,** still free: the plan with its open steps is `docs/ML-PLAN.md`. Built so far: learned clues for chart songs, 634 more songs for thin languages, and new songs from Apple's charts of 14 languages. The gain is small, and most other ideas did not help (`docs/RESULTS.md`). The site does not wait for the rest.
 
-**The assistant "Ask for a song", a small model of our own and a lab** are built since 25 to 29 December 2026 and stand on `main` by the owner's decision, **all switched off**. Nothing on the site names them. `docs/AI.md` explains the assistant, `engine/pupil/README.md` the small model, `engine/lab/README.md` the lab. The switches are `ASK` and `ASK_MIC` in `site/src/ask/settings.ts`, `MCP` and `A2A` in `worker/src/mcp/settings.ts`: turn none on without the owner's yes.
+**The assistant "Ask for a song", a small model of our own and a lab** are built since 25 to 29 December 2026 and stand on `main` by the owner's decision, there **all switched off**. In the branch `ask-live` (30 December 2026) the assistant alone is **switched on**, for the owner to decide about: whoever puts that version on `main` puts the assistant online. First the owner's steps in `docs/OWNER.md`, section 4, "Put 'Ask for a song' online". The way back is `ASK = "off"`. Speaking, MCP, A2A and learning stay off. `docs/AI.md` explains the assistant, `engine/pupil/README.md` the small model, `engine/lab/README.md` the lab. The switches are `ASK` and `ASK_MIC` in `site/src/ask/settings.ts`, `MCP` and `A2A` in `worker/src/mcp/settings.ts`: turn none on without the owner's yes.
 
 **The phone app** for Android and iPhone is in `app/`, and everything about it is in `HANDOVER-APP.md`. This file is about the website. Its sections 2, 5 and 6 hold for the app too, and the app uses many files of `site/src/`. So a change there needs the app's tests as well.
 
@@ -87,7 +87,7 @@ Build a free website for people who like Indian songs, and the international one
 | Apple for clips and covers, YouTube's player for full songs | Order of work inside a step | Any new outside service or library that runs in the visitor's browser |
 | No login, no cookies of ours. Likes and lists stay on the visitor's device | | Changing anything in section 2 |
 
-**Do not build:** accounts, payments, downloads, song words (lyrics), playing on with the screen off (only the phone app may do that, with songs whose owners agreed in writing), any unofficial source of music, an admin page, comments, chat, or anything with AI-written text, except the one or two checked sentences of "Ask for a song" (decided on 25 December, switched off). There is no paid plan now. What a subscription could hold later is at the end of `docs/WHOLE-SONGS.md`.
+**Do not build:** accounts, payments, downloads, song words (lyrics), playing on with the screen off (only the phone app may do that, with songs whose owners agreed in writing), any unofficial source of music, an admin page, comments, chat, or anything with AI-written text, except the one or two checked sentences of "Ask for a song" (decided on 25 December; online only with the owner's yes). There is no paid plan now. What a subscription could hold later is at the end of `docs/WHOLE-SONGS.md`.
 
 **Decided by the owner on 24 December 2026**
 1. The site stays a free song finder. Listeners pay ₹0.
@@ -203,9 +203,9 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `e2e/run.cjs`, `end.cjs`, `more/*.cjs`, `fake-apple.cjs`, `fake-youtube.cjs` | Browser tests, one file for each part, with a pretend Apple and a pretend YouTube | Built. Add a test for every new behaviour |
 | `.github/workflows/checks.yml`, `browser-tests.mjs` | The checks at GitHub (section 9) | Built |
 | `tools/try-copy.ts`, `tools/ask/try.ts`, the block `previews` in `wrangler.jsonc` | The copy at Cloudflare on which "Ask for a song" is tried with the real model, and the try itself: `docs/AI.md`, section 7 | Built. Tried on 29 and 30 December 2026 (`docs/AI.md`, section 8) |
-| `site/src/ask/`, `ask-page.tsx`, `ask.css` | "Ask for a song" in the browser: search, questions, checks, sentences, the page. `graph.ts` and `engine/assistant/graph/steps.py` are the same thing twice: change both, then `python -m assistant.graph shared` | Built, switched off. A new meaning in the notice: raise `NOTICE` in `shapes.ts` |
+| `site/src/ask/`, `ask-page.tsx`, `ask.css` | "Ask for a song" in the browser: search, questions, checks, sentences, the page. `graph.ts` and `engine/assistant/graph/steps.py` are the same thing twice: change both, then `python -m assistant.graph shared` | Built, on in the code since 30 December 2026. `beside.ts` reads "older" and "the same year" after the model. A new meaning in the notice: raise `NOTICE` in `shapes.ts` |
 | `site/src/ask/mic.tsx`, `mic.css`, `listen.ts`, `sound.ts`, `worker/src/ask/speech.ts` | Spoken wishes | Built, switched off by `ASK_MIC` |
-| `worker/src/ask/`, `worker/migrations/0005_ask.sql` | The server's side: models, daily limit, kept plans, prompts. The live database does not have the table yet, and nothing needs it while `ASK` is off | Built, switched off |
+| `worker/src/ask/`, `worker/migrations/0005_ask.sql` | The server's side: models, daily limit, kept plans, prompts. The live database does not have the tables yet. Without them the site works and the assistant says that it is not available (browser test 95p) | Built, on in the code since 30 December 2026 |
 | `tools/ask/`, `tools/ask-files.ts` | Exam, contest, attacks and stand-in for the models; what the build adds when `ASK` is on. A changed prompt makes `contest.spec.ts` fail on purpose: the kept answers no longer fit | Built |
 | `ask/<version>/`, `check/graph.json`, `check/ask-words.json` | The assistant's data and its fixed examples. The folder belongs to the same version as `site/public/data/<version>` | Made by commands, never by hand |
 | `engine/assistant/`, `engine/assistant/graph/` | Moods, texts, numbers for meaning, music graph. `HOW-IT-FITS.md` in both says in which order to make them again. `years.py`: songs whose year is that of a newer film. Take years from `tools.year(row)`, `graphOf` or `textsOf`, never from the files | Built |
@@ -640,13 +640,13 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 ```json
 {"since": 1798172580000, "counted": 1798172580000,
  "charts": {"top": {"good": 0, "tried": 1798172580000, "error": "chart_403"}},
- "limits": {"database": {"today": 3, "yesterday": 2}, "assistant": null},
+ "limits": {"database": {"today": 3, "yesterday": 2}, "assistant": {"today": 4, "yesterday": 0}},
  "votes": {"from": 1798167600000, "step": 10, "hours": [0, 40]}}
 ```
 
 - `since`: the first job ever. `counted`: the last count of the votes. `top` is the Top 100, the only chart that our server reads: `null` until its first try, and `good` is 0 if it never came.
 - `error`: `chart_…` is Apple's list, `details_…` the details of the songs, then the HTTP status, `timeout`, `failed`, `form` or `short`. `save`: our database. Empty: all went well. Apple's own words are never shown.
-- `limits`: percent of the 100,000 rows that the free plan lets the database write in a day: three for each vote or report, and what the jobs wrote. `assistant` is an empty place.
+- `limits`: percent of the 100,000 rows that the free plan lets the database write in a day: three for each vote or report, and what the jobs wrote. `assistant` is the same for the 9,000 units of "Ask for a song", or `null` while it is off or its tables are missing.
 - `votes`: for each hour of the past 14 days, rounded down to tens, so that no single visitor can be seen.
 - The numbers come from the small tables `jobs` and `hours` (`0004_watchman.sql`), so a call reads about 350 rows however many votes there are. Without these tables: 503 `{"error":"tables"}`, and everything else works. The automatic build at Cloudflare does not make them: the owner pastes the lines of `docs/OWNER.md`, section 4.
 
@@ -676,7 +676,7 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | The list of videos after 30 days without a deploy (7.11): a deploy every month, or our server hands the list out and stops by itself | The owner's choice |
 | The open steps of `docs/ML-PLAN.md`. Step 4 there can begin: likes are there now | Its own gates |
 | **New lists by the middle of March 2027 at the latest.** After three months a quarter of the right picks is gone (`docs/RESULTS.md`, "How fast the lists get old") | `data/`, and somebody's time |
-| "Ask for a song": tried twice on the copy at Cloudflare. Open: wish 131 is read as "same film", and "older" as "up to 1990" (`docs/AI.md`, section 8); online or not | The owner (`docs/OWNER.md`, section 10, question 11) |
+| "Ask for a song": tried twice on the copy at Cloudflare, repaired and switched on in the code. Open: the tables, the computing time, taking the copy away, and the yes for the live site. No real person has tested it | The owner (`docs/OWNER.md`, section 10, question 11) |
 | The small model: training with DPO, then the check half once for all versions | January 2027, and the credit |
 | Wrong years of old recordings: 75 years corrected in data version `8e4c2f0e4a`, live since 29 December 2026 (`docs/OWNER.md`, section 10, question 16) | 15 more songs are unsure, among them two of the film Jatra, whose year is surely wrong |
 | A small Transformer, DPO and BPR for the picks, and vectors for new songs: tried and left out (`docs/RESULTS.md`) | Nobody. Next try only with new months or many more listeners |
@@ -797,7 +797,7 @@ They are in `e2e/run.cjs` and, from 35 on, one file for each part in `e2e/more/`
 | 80 to 84 | "Mix songs" and "From song to song" |
 | 85 to 89 | The song finder and "Ten for today" |
 | 90 to 94 | "Copy my songs to another device" |
-| 95 to 95n, 97 to 97g | "Ask for a song" and spoken wishes, on builds of their own with the switches on and a stand-in for the models |
+| 95 to 95r, 97 to 97g | "Ask for a song" and spoken wishes, with a stand-in for the models. 95: switched off it leaves no trace. 95o: the site as it is. 95p: without its tables. 95q: the day is used up. 95r: "older" and "the same year" |
 | 96 | Switched off, the doors for other programs leave no trace |
 | 110 to 112 | Back, Forward and a reload find the same five (110), a tap on a reason explains it (111), what a skip did (112) |
 | 113 to 116 | Tab leads out of the question about keeping (113), the help for the keys (114), long names (115), "Light" always in sight (116) |

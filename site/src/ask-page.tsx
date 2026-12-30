@@ -69,7 +69,7 @@ export function Ask({ page, lib }: { page: Page; lib: Library }) {
       <Head title="Ask for a song" colour={5}><p>Say it in your own words. An AI reads them, and our own song list decides what is true.</p></Head>
       {may === undefined && !s.asks.length ? <p class="notice wait" role="status">One moment…</p>
         : may === null && !s.asks.length ? <Sorry says={sorryText("offline")}><button type="button" class="button strong" onClick={() => { place.current = { at: "title" }; look(); }}>Try again</button><Ways page={page} /></Sorry>
-        : may && !may.on ? <Sorry says="This is not there today. Search and song finder work as always."><Ways page={page} /></Sorry>
+        : may && !may.on ? <Sorry says="The AI is not available right now. Search and song finder work as always."><Ways page={page} /></Sorry>
         : spent ? <Sorry says={sorryText("limit", spent)}><Ways page={page} /></Sorry>
         : !s.agreed ? <Notice page={page} yes={() => { place.current = { at: "wish-says" }; s.agree(); draw(undefined); }} />
         : (
@@ -88,11 +88,11 @@ const Notice = ({ page, yes }: { page: Page; yes: () => void }) => (
     <h2 id="first">Before you ask</h2>
     <p><b>You talk to an AI here, not to a person.</b></p>
     <ul>
-      <li>What you type goes to our server, and from there to an AI model at Cloudflare: {MODEL_NAMES[ASK_MODEL]}.</li>
+      <li>What you type goes to our server, and from there to two AI models that run at Cloudflare. {MODEL_NAMES[ASK_MODEL]} reads your words, chooses among songs and writes a sentence. A small one turns your words into numbers for our search.</li>
       {MIC_ON && <li>You can also speak. After a tap on “Speak” the microphone listens for 10 seconds at most. The sound goes to our server, and from there to a second AI model at Cloudflare, {SPEECH_NAME}, which turns it into words. We do not store the sound. You see the words before you ask.</li>}
       <li>We do not store your words. For two weeks at most, backups included, we keep what the AI understood, locked so that only the same words open it.</li>
       <li>Please write {MIC_ON && "and say "}nothing private.</li>
-      <li>The AI can be wrong. Songs and reasons come from our own list.</li>
+      <li>The AI is new here and can be wrong. Before it came here only our own tests had tried it, no real people. Songs and reasons come from our own list.</li>
       <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together, spread over the day{MIC_ON && ", and fewer when many of them are spoken"}. If there is none left, we say when to come back.</li>
     </ul>
     <p>Nothing is sent before you say yes. More about it: <a href={placed("/privacy")} target="_blank">Privacy</a></p>
