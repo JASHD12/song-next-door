@@ -40,6 +40,13 @@ class Book {
     });
   }
 
+  surely(asked: string): boolean {
+    const words = terms(asked);
+    // "Honey singh" for Yo Yo Honey Singh. One word alone has to be the first of the name: "singh" and "kumar" are hundreds of people
+    if (words.length > 1) return (this.folded.get(fold(asked))?.songs ?? 0) >= 3 || this.all.some((one) => one.known.songs >= 40 && (words.every((w) => one.words.has(w)) || bones(fold(asked)) === bones(fold(one.name))));
+    return words.length === 1 && this.all.some((one) => one.known.songs >= 40 && one.words.values().next().value === words[0]);
+  }
+
   /** The surest way first. Several names that fit equally well: the one with most songs */
   find(asked: string): number[] {
     const key = fold(asked), words = terms(asked), frame = bones(key);
@@ -56,6 +63,8 @@ class Book {
 }
 
 export class Names {
+  /** Somebody well known, by the whole name or by the one word that everybody says: "arijit". Nothing is guessed here */
+  sings = (name: string): boolean => this.singers.surely(name);
   /** Places of people who mainly compose */
   readonly music: ReadonlySet<number>;
   private readonly singers: Book;

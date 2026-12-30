@@ -119,7 +119,7 @@ describe("a song that somebody describes comes first", () => {
   });
   it.each<[string, boolean]>([
     ["the song that goes pehla nasha pehla khumar", true], ["वो गाना जिसमें आता है पहला नशा", true], ["song with the words pehla nasha", true], ["goes something like pehla nasha", true],
-    ["songs like Pehla Nasha", false], ["Pehla Nasha jaisa gaana jisme guitar ho", false], ["Pehla Nasha", false], ["aur gaane jaise Pehla Nasha", false],
+    ["songs like Pehla Nasha", false], ["Pehla Nasha jaisa gaana jisme guitar ho", false], ["Pehla Nasha", true], ["pehla nasha wala gaana", true], ["aur gaane jaise Pehla Nasha", false],
   ])("%s", (wish, is) => { expect(withTitle({ ...EMPTY, like: "Pehla Nasha" }, wish).title !== "").toBe(is); });
 });
 

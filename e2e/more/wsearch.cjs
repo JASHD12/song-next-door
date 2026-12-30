@@ -333,9 +333,16 @@ module.exports = async (kit) => {
     await start(v);
     // Names, and their beginnings, for longer than the card would need. Its file comes for them too, so a request for it says nothing about the words
     await tap(search(page));
-    for (const name of ["Mar Jaa", "Marjaavaan", "suicide", "suicide squ", "sad songs"]) { await search(page).fill(name); await sleep(CALM + 400); assert.equal(await card(page).count(), 0, name); }
+    for (const name of ["Mar Jaa", "Marjaavaan", "suicide squ", "i don't wanna live f", "sad songs"]) { await search(page).fill(name); await sleep(CALM + 400); assert.equal(await card(page).count(), 0, name); }
     const files = () => sent.filter(({ at }) => at.includes("care-card")).length, before = files();
     assert(before > 0, "the file waits for such words");
+    // Titles begin with these two as well. Alone they bring the card, and it goes when the title goes on
+    for (const [alone, title] of [["suicide", "suicide squad"], ["i don't wanna live", "i don't wanna live forever"]]) {
+      await search(page).fill(alone);
+      await card(page).waitFor();
+      await search(page).fill(title);
+      await card(page).waitFor({ state: "detached" });
+    }
     await search(page).fill("");
 
     // Not while somebody is typing, and after a moment of rest. The box keeps the focus, and the results are those of before

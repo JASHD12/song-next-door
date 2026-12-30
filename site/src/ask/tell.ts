@@ -4,7 +4,8 @@ import type { Library } from "../library.ts";
 import { WORLD } from "../rank.ts";
 import { factsOf, languageName } from "../words.ts";
 import type { Choice } from "./question.ts";
-import { FIVE, type Plan } from "./shapes.ts";
+import type { Nots } from "./not.ts";
+import { FIVE, type Plan, type Speech } from "./shapes.ts";
 import type { Open, Reason } from "./tools.ts";
 import type { Happening } from "./turn.ts";
 
@@ -18,21 +19,22 @@ export const DOING: Record<Of<"working">["at"], string> = {
 };
 
 /** The facts that a wish named, in plain words */
-export function checked(p: Plan): string {
+export function checked(p: Plan, nots?: Nots): string {
   const facts: [boolean, string][] = [
-    [p.languages.length + p.notLanguages.length > 0, "language"], [p.from + p.to > 0, "years"], [p.singers.length + p.notSingers.length > 0, "singers"], [p.composers.length > 0, "composer"],
-    [p.films.length + p.notFilms.length > 0, "film"], [p.moods.length > 0, "mood"], [p.voice !== undefined, "voices"], [p.known !== "", "how well known"], [p.clean, "explicit words"],
+    [p.languages.length + p.notLanguages.length > 0, "language"], [p.from + p.to > 0 || !!nots?.years.length, "years"], [p.singers.length + p.notSingers.length > 0, "singers"], [p.composers.length > 0, "composer"],
+    [p.films.length + p.notFilms.length > 0, "film"], [p.moods.length > 0 || !!nots?.moods.length, "mood"], [p.voice !== undefined, "voices"], [p.known !== "", "how well known"], [p.clean, "explicit words"],
   ];
   return list(facts.flatMap(([on, name]) => (on ? [name] : [])));
 }
 /** What our search has done */
-export function looked({ songs, sure, open, plan, left = 0 }: Of<"looked">): string[] {
-  const facts = checked(plan), may = open ? `${count(open)} may fit` : "";
+export function looked({ songs, sure, open, plan, nots, left = 0 }: Of<"looked">): string[] {
+  const facts = checked(plan, nots), may = open ? `${count(open)} may fit` : "";
   // With fewer than five that surely fit, the others that are shown come from those that may
   const fit = !sure ? may || "none fits" : sure < FIVE && may ? `${sure} surely ${sure === 1 ? "fits" : "fit"}, ${may}` : `${count(sure)} fit${sure === 1 ? "s" : ""}`;
   return [`Looked at ${count(songs)} songs`, ...(facts ? [`checked ${facts}: ${fit}`] : []), ...(left ? [`left out ${count(left)} whose voices we do not know`] : [])];
 }
 
+const DAY: Record<string, string> = { birthday: "birthdays", ganesh: "Ganesh Chaturthi", newyear: "New Year" };
 const NOT_KNOWN: Record<Open, string> = { language: "Language not known", years: "Year not known", composer: "Composer not known", known: "Not sure how well known", mood: "Mood not known" };
 /** The card names the year of the film or album, and we know that an old voice is on it: `year` in tools.ts */
 const OLDER = "The recording may be older";
@@ -46,6 +48,7 @@ function reasonOf(lib: Library, row: number, r: Exclude<Reason, { is: "mood" }>)
   switch (r.is) {
     case "title": return "The song we think you named"; // a title is found by its sound too, and a model has read the wish
     case "language": return r.of === WORLD ? "An international song" : `In ${languageName(lib, r.of)}`;
+    case "occasion": return `A song for ${DAY[r.of] ?? capital(r.of)}`;
     case "film": return `From the ${facts.filmKind.toLowerCase()} ${r.of}`;
     case "singers": return `With ${r.of}`;
     case "composer": return `Music by ${r.of}`;
@@ -70,6 +73,7 @@ export function aboutOf(lib: Library, reasons: Reason[], unsure: Open[]): string
   const says = reasons.map((r): string => {
     switch (r.is) {
       case "mood": return "Two AI models labelled our songs, and a mood counts only where both agree. It can still be wrong.";
+      case "occasion": return "We chose the songs for this day by hand, so many may be missing.";
       case "voice": return "Wikidata says so of everybody who is named on it. Somebody who is not named may sing along.";
       case "composer": return "Our song list, MusicBrainz or Wikidata names them.";
       case "often played with": return `At least three listeners who share their music history in public played this song and ${title(r.of)} close together.`;
@@ -81,16 +85,30 @@ export function aboutOf(lib: Library, reasons: Reason[], unsure: Open[]): string
   return [...new Set(says)].slice(0, 2).concat(unsure.length ? ["What we do not know is said too. It may still fit."] : []).join(" ");
 }
 
+/** The answers in the visitor's own way of writing. In Latin letters most of them are the English words */
+const NEITHER: Record<Speech, string> = { en: "Neither", hi: "दोनों नहीं", hinglish: "Dono nahi" }, ANY: Record<Speech, string> = { en: "No preference", hi: "कुछ भी चलेगा", hinglish: "Kuch bhi chalega" };
+const HINDI: Record<string, string> = {
+  hi: "हिंदी", ta: "तमिल", pa: "पंजाबी", te: "तेलुगु", ml: "मलयालम", ur: "उर्दू", bn: "बांग्ला", kn: "कन्नड़", hr: "हरियाणवी", mr: "मराठी", en: "अंग्रेज़ी", bh: "भोजपुरी", gu: "गुजराती", as: "असमिया", ra: "राजस्थानी", or: "ओड़िया", wo: "विदेशी",
+  romantic: "रोमांटिक", sad: "उदास", heartbreak: "दिल टूटने वाले", happy: "ख़ुशी वाले", calm: "सुकून वाले", inspiring: "हौसला देने वाले", funny: "मज़ेदार", party: "पार्टी", wedding: "शादी", rain: "बारिश", devotional: "भक्ति", patriotic: "देशभक्ति", family: "परिवार", travel: "सफ़र", sufi: "सूफ़ी", ghazal: "ग़ज़ल", classical: "शास्त्रीय", rap: "रैप",
+};
+/** The line under a question */
+export const NO_NEED: Record<Speech, string> = {
+  en: "You don’t have to answer. A tap brings five other songs.", hi: "जवाब देना ज़रूरी नहीं है। एक टैप पर पाँच और गाने आ जाएँगे।", hinglish: "Jawab dena zaroori nahi hai. Ek tap par paanch aur gaane aa jayenge.",
+};
+const span = ([from, to]: [number, number], speech: Speech): string => ({
+  en: !from ? `${to} and before` : !to ? `${from} and later` : `${from} to ${to}`, hi: !from ? `${to} और पहले` : !to ? `${from} और बाद` : `${from} से ${to}`, hinglish: !from ? `${to} aur pehle` : !to ? `${from} aur baad` : `${from} se ${to}`,
+})[speech];
+
 const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 /** An answer on its button. A song: its title, the page draws more of it */
-export function choiceText(lib: Library, c: Choice): string {
+export function choiceText(lib: Library, c: Choice, speech: Speech = "en"): string {
   switch (c.is) {
-    case "language": return languageName(lib, c.of);
-    case "years": return !c.of[0] ? `${c.of[1]} and before` : !c.of[1] ? `${c.of[0]} and later` : `${c.of[0]} to ${c.of[1]}`;
-    case "mood": return capital(c.of);
+    case "language": return (speech === "hi" && HINDI[c.of]) || languageName(lib, c.of);
+    case "years": return span(c.of, speech);
+    case "mood": return (speech === "hi" && HINDI[c.of]) || capital(c.of);
     case "song": return factsOf(lib, c.of).title;
-    case "neither": return "Neither";
-    case "any": return "No preference";
+    case "neither": return NEITHER[speech];
+    case "any": return ANY[speech];
   }
 }
 

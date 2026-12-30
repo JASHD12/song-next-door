@@ -746,6 +746,38 @@ module.exports = async (kit) => {
       assert.equal(await here(page), ADDRESS, base);
     }, on);
 
+    await test("95t", "a model that turns \"not\" around: the page puts it right, and a question and its answers stand in the language of the wish", async (v) => {
+      const { page, tap } = v, sent = [];
+      const plan = { kind: "songs", speech: "hi", languages: ["hi"], notLanguages: [], from: 0, to: 0, moods: ["sad", "calm"], singers: [], notSingers: [], composers: [], films: [], notFilms: [], like: "", by: "", same: [], title: "", known: "", clean: false, original: false, words: "", taste: true, steps: [] };
+      const lines = (...all) => ({ status: 200, contentType: "application/x-ndjson", body: [...all, { is: "end", calls: 2, ms: 1, units: 1 }].map((l) => JSON.stringify(l)).join("\n") });
+      await opened(v);
+      await page.unroute("**/api/ask");
+      await page.route("**/api/ask", (route) => {
+        const call = route.request().postDataJSON();
+        sent.push(call);
+        return route.fulfill(call.step === "plan" ? lines({ is: "plan", vector: "", model: "", plan }) : lines({ is: "order", songs: [...call.songs].reverse(), own: false }, { is: "say", text: "यहाँ कुछ उदास हिंदी गाने हैं।" }));
+      });
+      await ask(v, "कुछ सुकून वाला, हिंदी नहीं, उदास नहीं");
+      await done(page);
+      assert.equal(await chosen(page).count(), 5);
+      const words = await page.locator(".wishes").innerText();
+      assert.doesNotMatch(await chosen(page).allInnerTexts().then((all) => all.join()), /Hindi|\bsad\b/);
+      assert.doesNotMatch(await page.locator(".says").first().innerText(), /उदास|हिंदी/);
+      const { plan: second } = sent.at(-1);
+      assert.deepEqual([sent.length, second.languages, second.notLanguages, second.moods, Object.keys(second).sort()], [2, [], ["hi"], ["calm"], Object.keys(plan).sort()]); // the form that our server knows
+      const question = page.locator(".question");
+      assert.match(words, /जवाब देना ज़रूरी नहीं है/);
+      assert.doesNotMatch(await question.innerText(), /[A-Za-z]/);
+      assert.equal(await question.locator('button [lang="hi"]').count(), await question.locator("button").count());
+      assert.deepEqual(await faults(page), []);
+      await fine(v, "a question in Hindi");
+      if (process.env.E2E_PICTURES) await question.screenshot({ path: `${process.env.E2E_PICTURES}/question-${page.viewportSize().width}.png` });
+      await tap(question.getByRole("button", { name: "तमिल" }));
+      await done(page);
+      assert.equal(await chosen(page).count(), 5);
+      assert.equal(await chosen(page).allInnerTexts().then((all) => all.every((words) => words.includes("Tamil"))), true);
+    }, on);
+
     await test("95j", "it stays small, and Privacy speaks about it only where it is on", async ({ page, tap, base }) => {
       const of = (site, name) => readFileSync(path.join(site.folder, name));
       const packed = (names) => names.reduce((sum, name) => sum + gzipSync(of(ASK, name)).length, 0);

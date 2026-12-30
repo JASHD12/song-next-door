@@ -111,7 +111,7 @@ describe("a turn", () => {
   it.each<[string, Partial<Plan>, string]>([
     ["another topic", { kind: "other" }, "other"], ["a singer that we don't have", { singers: ["Ranveer Dusky"] }, "missing"], ["nothing fits", { singers: ["Arijit Singh"], to: 1975 }, "none"],
   ])("%s: one polite sentence, no songs, and no second request", async (_, plan, why) => {
-    const t = await run({ wish: "x" }, () => reply([planLine(plan)]));
+    const t = await run({ wish: "arijit singh songs until 1975" }, () => reply([planLine(plan)]));
     expect([t.of("sorry").why, t.of("sorry").text.length > 5, t.is.includes("songs"), t.calls.length]).toEqual([why, true, false, 1]);
   });
 });
