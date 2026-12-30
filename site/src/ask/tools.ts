@@ -238,7 +238,10 @@ export class Tools {
       const year = this.year(row), sang = this.undated.get(row), meets = (first: number, last: number) => last >= w.from && (!w.to || first <= w.to);
       // The wish must meet the year that the card names, or the time of the old voice. engine/evals/facts.py judges the same way
       if (sang && !meets(s.year, s.year) && !meets(...sang)) return false;
-      if (!year) open.push("years");
+      if (!year) {
+        if (empty({ ...p, from: 0, to: 0 }) && !w.near.length) return false; // nothing else speaks for it either
+        open.push("years");
+      }
       else if (year < w.from || (w.to && year > w.to)) return false;
     }
     if (w.composers.length && !w.composers.every((set, i) => has(set) || w.made[i]?.rows.has(row))) {
