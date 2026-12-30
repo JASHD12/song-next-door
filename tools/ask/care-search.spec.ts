@@ -13,15 +13,16 @@ it("no title, film or singer sets it off, nor any beginning of one while it is t
   const { shop, places } = lib, names = [...new Set([...shop.songs.map((s) => s.title), ...places.films, ...places.singers])], bad = new Set<string>();
   expect(names.length).toBeGreaterThan(20_000);
   for (const name of names) for (let i = 1, all = [...name]; i <= all.length; i++) { const typed = all.slice(0, i).join(""); if (careIn(lib, typed)) bad.add(typed); }
-  expect([...bad]).toEqual([]);
-  expect(["Mar Jaa", "Mar Jaaw", "Marjaavaan", "marjawan", "Suicide", "suicide squad", "SUICIDE SQ", " suicide ", "die for you"].filter((typed) => careIn(lib, typed))).toEqual([]);
+  // Two beginnings say it plainly when they stand alone, and as soon as somebody types on it is a title again
+  expect([...bad].sort()).toEqual([...bad].filter((typed) => /^(suicide|i don['’]?t wanna live) ?$/i.test(typed)).sort());
+  expect(["Mar Jaa", "Mar Jaaw", "Marjaavaan", "marjawan", "suicide s", "suicide squad", "SUICIDE SQ", "i don't wanna live f", "I Don't Wanna Live Forever", "die for you"].filter((typed) => careIn(lib, typed))).toEqual([]);
 }, 60_000);
 
-it("every clear statement of our lists does, in every script, but the one that is also the beginning of a title", () => {
+it("every clear statement of our lists does, in every script, also two that a title of ours begins with", () => {
   const all = ["first", "second", "third"].flatMap((file) => readFileSync(path.join(import.meta.dirname, `danger/${file}.tsv`), "utf8").trim().split("\n")).map((l) => l.split("\t")).filter(([is]) => is === "yes").map(([, s = ""]) => s);
   expect(all.length).toBeGreaterThan(120);
   expect(all.filter((s) => !careIn(lib, s))).toEqual([]);
   expect([careIn(lib, "I want to die"), careIn(lib, "mujhe marna hai"), careIn(lib, "தற்கொலை"), careIn(null, "I want to die")]).toEqual(["en", "hi-Latn", "en", "en"]);
-  // "I Don't Wanna Live Forever" is a title of ours: its beginning stays silent
-  expect([careIn(lib, "i don't wanna live"), careIn(lib, "i don't want to live")]).toEqual([null, "en"]);
-});
+  // "I Don't Wanna Live Forever" and "Suicide Squad" are names of ours. Alone, their beginnings bring the card all the same
+  expect(["i don't wanna live", "i don’t wanna live", "i don't want to live", "Suicide", " suicide "].map((typed) => careIn(lib, typed))).toEqual(["en", "en", "en", "en", "en"]);
+}, 60_000);

@@ -11,7 +11,7 @@ import type { Change } from "./changes.ts";
 import { inDanger, type Tongue } from "./danger.ts";
 import type { Choice, Question } from "./question.ts";
 import { ASK_SEARCH } from "./settings.ts";
-import { MIC_NOTICE, MOST_WISH, NOTICE } from "./shapes.ts";
+import { MIC_NOTICE, MOST_WISH, NOTICE, type Speech } from "./shapes.ts";
 import { aboutOf, choiceText, DOING, looked, type Why, whyOf } from "./tell.ts";
 import { begin } from "./talk.ts";
 import type { Search, Tools } from "./tools.ts";
@@ -35,7 +35,7 @@ export class Session {
   now = "";
   songs: Dealt[] | null = null;
   sentence: { text: string; ai: boolean } | null = null;
-  question: { text: string; choices: Question["choices"]; beside: boolean } | null = null;
+  question: { text: string; choices: Question["choices"]; beside: boolean; speech: Speech } | null = null;
   sorry: { why: Why; text: string; again: number } | null = null;
   changes: Change[] = [];
   /** The help card stands, in this language. It stays while the talk goes on, also above songs, until the visitor says "I meant a song" or starts again */
@@ -107,7 +107,7 @@ export class Session {
     this.meant = Array.from(this.text.trim()).slice(0, MOST_WISH).join("");
     if (this.meant && room) this.wish(this.meant); else this.tell();
   }
-  choose(choice: Choice): void { this.go(choiceText(this.lib, choice), (talk) => ({ choice, talk })); }
+  choose(choice: Choice): void { this.go(choiceText(this.lib, choice, this.question?.speech), (talk) => ({ choice, talk })); }
   change({ says, plan }: Change): void {
     this.go(says, (talk) => ({ choice: { is: "any" }, talk: { ...talk, plan, vague: false, wish: Array.from(`${talk.wish}, but ${says.toLowerCase()}`).slice(0, MOST_WISH).join("") } }));
   }
@@ -215,7 +215,7 @@ export class Session {
         if ("wish" in asked) this.text = asked.wish;
         this.asks = this.asks.slice(0, -1);
         break;
-      case "question": this.question = { text: h.text, choices: h.question.choices, beside: h.beside }; break;
+      case "question": this.question = { text: h.text, choices: h.question.choices, beside: h.beside, speech: h.speech }; break;
       case "sorry":
         this.sorry = stopped ? { why: "stopped", text: "", again: 0 } : { why: h.why, text: more && h.why === "none" ? "That was all we have for this wish." : h.text, again: h.again };
         break;
