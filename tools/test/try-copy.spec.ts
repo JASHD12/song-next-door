@@ -9,9 +9,9 @@ import { MARK, marked } from "../try-copy.ts";
 
 const root = path.join(import.meta.dirname, "../.."), read = (file: string) => readFileSync(path.join(root, file), "utf8");
 
-it("the copy has the assistant on and everything of its own, and the live site has neither", () => {
+it("the copy has everything of its own, and shares nothing with the live site but the switch in the code", () => {
   const config = unstable_readConfig({ config: path.join(root, "wrangler.jsonc") }), copy = config.previews;
-  expect([config.vars, ASK]).toEqual([{}, "off"]);
+  expect([config.vars, ASK]).toEqual([{}, "on"]); // "on" in the code since the owner decides about the version for the live site. No variable there switches anything
   expect(copy?.vars).toEqual({ ASK: "on" });
   // The same names, or the server would miss something there
   expect(Object.keys(copy ?? {}).sort()).toEqual(["ai", "d1_databases", "ratelimits", "vars"]);

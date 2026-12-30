@@ -52,6 +52,16 @@ it("a song whose year we do not know at all still says that", () => {
   if (none >= 0) expect(whyOf(lib, none, [], ["years"])).toBe("Year not known");
 });
 
+it("who asks for years alone gets no song of which we do not even know that", async () => {
+  expect(lib.file.songs.some(([, , , , year]) => !year)).toBe(true);
+  for (const [from, to] of [[2031, 2031], [1905, 1905]] as const) {
+    const { want, found } = await ask({ from, to });
+    expect([from, shown(tools, want, found, [])]).toEqual([from, []]);
+  }
+  // Beside another fact that fits it may come, and the card says what we do not know
+  expect((await ask({ singers: ["Nusrat Fateh Ali Khan"], from: 1905, to: 1995 })).found.doubt.size).toBeGreaterThan(0);
+});
+
 it("such a year is no start for 'same year', no answer to a question, and no middle for older and newer", () => {
   const bekasi = row("Bekasi", "Kishore Kumar"), want = tools.understand({ ...EMPTY, like: "Bekasi", same: ["year"] }, []);
   expect([want.like, want.from, want.to, want.unknown]).toEqual([bekasi, 0, 0, ["year"]]);

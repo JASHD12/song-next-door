@@ -1,5 +1,6 @@
 // One turn of "Ask for a song", from the wish to the songs. The page only draws what comes out of `turn`; the exam (tools/ask/exam.ts)
 // runs the same function. Nothing is kept here: the page holds `Talk` in memory and hands it back with the next wish or tap.
+import { withYears } from "./beside.ts";
 import { shown, type Shown } from "./check.ts";
 import { vectorOf } from "./meaning.ts";
 import { type Choice, type Question, question, tapped } from "./question.ts";
@@ -99,7 +100,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
       return;
     }
     const said = tools.hears ? voiceIn(asked.wish) : null, voice = said ?? (got.plan.singers.length ? "" : kept);
-    const plan = voice ? withVoice(got.plan, voice) : got.plan;
+    const heard = voice ? withVoice(got.plan, voice) : got.plan, plan = withYears(tools, heard, asked.wish, talk?.plan);
     talk = { ...START, ...(talk ? { near: talk.near, hidden: talk.hidden, asked: talk.asked } : {}), wish: asked.wish, plan, vague: plan.kind === "unclear", vector: got.model === tools.meaning?.model ? vectorOf(got.vector) : null };
   } else if ("choice" in asked && talk) {
     const { choice } = asked;

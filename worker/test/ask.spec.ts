@@ -99,7 +99,11 @@ describe("steps for the music graph", () => {
 });
 
 describe("the switch", () => {
-  it("is off as shipped", () => { expect(ASK).toBe("off"); });
+  it("is on as shipped, and without Cloudflare's models the address is still unknown", async () => {
+    expect(ASK).toBe("on");
+    const { env: e } = on({}, { ASK: undefined, AI: undefined } as unknown as Partial<Env>);
+    expect((await call("/api/ask", {}, e)).status).toBe(404);
+  });
 
   it("off, the address is unknown like any other, and nothing is asked or written", async () => {
     const { ai, env: e } = on({}, { ASK: "off" });

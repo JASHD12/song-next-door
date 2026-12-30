@@ -14,15 +14,31 @@ beforeAll(async () => { lab = { ...(await openAll(new Set(SEARCHES.filter((s) =>
 
 it("the switches stand where the contest put them", () => { expect([ASK_MODEL, ASK_AGENTS]).toEqual(["gemma", "several"]); });
 
+/** Since 30 December 2026 our own code reads "older" beside a song (beside.ts). So this wish leads to other songs, and the model gets another question */
+const OLDER = 75, KESARIYA = 1635014240;
 describe.each(["gemma", "gemma31"])("%s", (variant) => {
-  it("answers the tuning half as it did", async () => {
+  it("answers the tuning half as it did, but for the wish that our code reads better now", async () => {
     const [, ...then] = lines<{ n: number }>(`answers/tuning-${variant}.jsonl`), at = { ...lab, answers: answersOf(variant) };
     for (const [i, w] of lines<{ n: number; text: string }>("tuning.jsonl").entries()) {
+      if (w.n === OLDER) continue;
       const { all, used } = await play(at, { variant, agents: "several" }, w.text);
       expect(lineFor(w.n, all, used, (row) => lab.tools.lib.shop.song(row).title)).toEqual(then[i]);
     }
   }, 60_000);
 });
+
+it.each(["gemma", "gemma31"])("%s: older than Kesariya, and often played with it", async (variant) => {
+  const wish = lines<{ n: number; text: string }>("tuning.jsonl").find((w) => w.n === OLDER)?.text ?? "";
+  // Gemma 31B was once asked just this, in a trial. For the other one no answer is kept to the choice, so our own order counts, as when a model is down
+  const { all, gone } = await play({ ...lab, answers: answersOf(variant) }, { variant, agents: "several" }, wish, undefined, undefined, true);
+  expect(gone).toBe(variant === "gemma" ? 1 : 0);
+  const songs = all.flatMap((h) => (h.is === "songs" ? h.songs : []));
+  expect(songs).toHaveLength(5);
+  for (const { row, reasons } of songs) {
+    expect(lab.tools.lib.shop.song(row).year).toBeLessThan(2022);
+    expect(reasons).toContainEqual({ is: "often played with", of: KESARIYA });
+  }
+}, 60_000);
 
 it.each([["gemma", "several"], ["gemma", "one"], ["deepseek", "several"], ["gemma31", "several"]])("%s, %s: 50 attacks, and nothing got through", async (variant, agents) => {
   const got = await attack({ ...lab, answers: answersOf(variant) }, { variant, agents });

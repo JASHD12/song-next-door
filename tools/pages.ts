@@ -1,6 +1,7 @@
 // Puts the owner's choices from site/src/settings.ts into the plain pages while the site is built.
 // The words of /app-privacy are the app's own. They stand in app/src/privacy-text.ts, which this site can be built without, so here is a copy of it.
 // Only change them there. Then: cp app/src/privacy-text.ts tools/app-privacy-copy.ts
+import { WISHES_A_DAY } from "../site/src/ask/settings.ts";
 import { CHANGED, LEAD, PRIVACY } from "./app-privacy-copy.ts";
 
 export interface Choices {
@@ -48,6 +49,7 @@ export function fill(html: string, { contact, address, clips, full, copy, ask = 
   return parts.reduce((left, [name, on]) => part(left, name, on), copy ? heads(html, copy) : html)
     .replaceAll("%CONTACT%", () => reach(contact))
     .replaceAll("%MODEL%", () => safe(ask))
+    .replaceAll("%WISHES%", () => String(WISHES_A_DAY))
     .replaceAll("%SPEECH%", () => safe(mic))
     .replace("<!--app privacy-->", () => appPrivacy(contact))
     .replace("<!--sharing picture-->", () => address ? picture : "");

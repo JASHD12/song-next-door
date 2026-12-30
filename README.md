@@ -8,24 +8,25 @@
 
 **Where it stands:** online since 25 December 2026, for the whole world, with 12,634 Indian songs in many languages and 2,000 international ones. It has not been through a planned test on real phones yet.
 
-**New since the start:** songs from Apple's charts by language, read by your own browser, and a playlist from another app as a screenshot. **Built, but not on the website yet:** an assistant that you can ask for a song in your own words, and a small language model trained for it.
+**New since the start:** songs from Apple's charts by language, read by your own browser, a playlist from another app as a screenshot, and **"Ask for a song"**: an AI assistant that you ask in your own words. No real person had tested it before it went online. **Built, but not on the website:** a small language model that we trained for it.
 
 **What is AI here, in short**
 
 | Part | What was measured | Code |
 |---|---|---|
 | **The picks,** on the site | The song really played next is among five picks in 12.8% of cases, against 5.0% for popular songs by the same singer ([more](#does-it-work)) | [engine/nextsong/](engine/nextsong/) |
-| **Assistant with several agents and search,** not on the site yet | Right in 90.5% of 74 test wishes, simple rules in 33.8% ([more](#ask-for-a-song)) | [worker/src/ask/](worker/src/ask/), [site/src/ask/](site/src/ask/) |
+| **Assistant with several agents and search,** on the site, new | Right in 90.5% of 74 test wishes, simple rules in 33.8%. An AI wrote the wishes ([more](#ask-for-a-song)) | [worker/src/ask/](worker/src/ask/), [site/src/ask/](site/src/ask/) |
 | **A small model that we trained,** not on the site yet | From 45.5% to 85.7% right, on the tuning wishes only ([more](#a-small-model-of-our-own)) | [engine/pupil/](engine/pupil/) |
 | **The lab for experiments** | What helped, and what did not ([more](#the-lab)) | [engine/lab/](engine/lab/) |
 
-## Five ways to find a song
+## Six ways to find a song
 
 | Way | What you get |
 |---|---|
 | **Pick one song** | The next five songs, each with its reason. Like or skip one, and the five after that change |
 | **Ten for today** | Ten songs a day that go with your likes or with singers you choose |
 | **Song finder** | Choose language, years, singer and how well known the songs should be |
+| **Ask for a song** | Say it in your own words, in English, Hindi or Hinglish. An AI reads them, and our own code finds the songs |
 | **Mix songs** | Choose 2 to 5 songs, get 30 that go with them |
 | **From song to song** | Choose two songs, and see how one leads to the other, step by step |
 
@@ -57,11 +58,11 @@ The picks on the site are counting and weighting, not a neural network. They are
 
 ## The AI part
 
-**This is not on the website yet.** The code is here, tested and switched off. No visitor has used it.
+"Ask for a song" is on the website, and new there. The small model and the lab are only here in the code.
 
-![Not online yet: the page "Ask for a song" on a laptop, with the wish "Something sad from old Hindi films, for a rainy evening" and five songs from 1957 to 1977](docs/shots/ask-laptop.webp)
+![The page "Ask for a song" on a laptop, with the wish "Something sad from old Hindi films, for a rainy evening" and five songs from 1957 to 1977](docs/shots/ask-laptop.webp)
 
-*Not online yet. In this picture a stand-in with fixed rules answers, not a real language model. The songs come from the real search.*
+*In this picture a stand-in with fixed rules answers, not a real language model. The songs come from the real search.*
 
 ### Ask for a song
 
@@ -71,9 +72,12 @@ You say what you want in English, Hindi or a mix of both. A language model only 
 - **Search** by facts, words and meaning, and through a graph of songs, films and people that shows its sources ([engine/assistant/](engine/assistant/)). Two models named the moods of the songs; 18 of 24 moods passed our test and stay.
 - **Which model:** eight open models answered the same 100 wishes, which had been held back for this check. We took Gemma 4 26B, the best of those that are free at Cloudflare. It was right in **90.5%** (84 to 96) of the 74 wishes that code can mark, and simple rules in 33.8% (23 to 45). Several agents were not better than one.
 - **Attacks:** 50 wishes tried to trick it. None got through.
+- **What visitors are told first:** that they talk to an AI, which model it is, and that their words go to our server and to Cloudflare. We do not store the words. There is room for about 500 wishes a day, for all visitors together; after that the page says so, and the rest of the site goes on.
 - **Spoken wishes,** and doors for other AI programs (MCP and A2A), are built and switched off too.
 
-It ran twice with the real model on a test copy at Cloudflare. The first time, with 40 of the tuning wishes, code could mark 31 of them, and 29 were right. Two wishes got no answer in time, and the search by meaning did not work. After the repairs it got 36 of the tuning wishes: code could mark 27, and all were right (88 to 100%), in about 3.6 seconds each. These are small numbers, and the assistant was tuned on wishes of this half.
+It ran twice with the real model on a test copy at Cloudflare. The first time, with 40 of the tuning wishes, code could mark 31 of them, and 29 were right. Two wishes got no answer in time, and the search by meaning did not work. After the repairs it got 36 of the tuning wishes: code could mark 27, and all were right (88 to 100%), in about 3.6 seconds each. These are small numbers, and the assistant was tuned on wishes of this half. One of them, "like Kesariya but older", counted as right and was still weak: it brought songs from before 1991, chosen by their years alone. Our own code now sets the years for "older", "newer" and "the same year" beside a song. The new code was checked with kept answers, not with the model again.
+
+**No real person has tested it.** All wishes in the tests came from an AI model. How well it does with real wishes, on real phones and in real Hindi, nobody knows yet.
 
 How it works, with all limits: [docs/AI.md](docs/AI.md). The exam is in [engine/evals/](engine/evals/): 200 wishes, half for tuning and half for the check. An AI model wrote them, and no person has checked them.
 
@@ -156,7 +160,7 @@ On every visit, in the visitor's own browser:
 - **Engine** (`engine/`), Python: cleans the listening data, learns which songs belong together, and runs the tests above.
 - **Page** (`site/`), Preact and TypeScript: the build draws a page for each of the 14,634 songs, so something is there before the script runs. Search and ranking run in the browser.
 - **Server** (`worker/`): one small Cloudflare Worker with a database, on the free plan. If it is down, search and picks still work. The charts by language are read by the visitor's browser, because Apple does not give them to our server. The server also reads Apple's Top 100 for India once a day.
-- **Assistant** (`worker/src/ask/`, `site/src/ask/`), switched off: the server asks the models and keeps to a daily limit, the browser searches and checks. Its data is made in `engine/assistant/`.
+- **Assistant** (`worker/src/ask/`, `site/src/ask/`): the server asks the models and keeps to a daily limit, the browser searches and checks. Its data is made in `engine/assistant/`.
 - **Exam, small model and lab** (`engine/evals/`, `engine/pupil/`, `engine/lab/`), Python: the 200 wishes and their marking, the training of the small model, and the experiments with their gates.
 - **Phone app** (`app/`): built, and tried in two Android emulators, but in no store yet. It is planned for Android, in India only. Everybody else has the website.
 
