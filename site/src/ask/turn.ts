@@ -209,7 +209,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     if (l.is === "working") yield l;
     if (l.is === "order" && pick && !there) {
       const chosen = l.songs.filter((row) => list.includes(row)), first = prefer.length > 0 && want.like < 0 && want.title < 0 && !want.near.length;
-      songs = shown(tools, want, found, first ? [...chosen, ...left].sort((a, b) => tools.first(b, want) - tools.first(a, want)) : chosen, hidden);
+      songs = shown(tools, want, found, first ? [...chosen, ...left].sort((a, b) => tools.first(b, want, found.home) - tools.first(a, want, found.home)) : chosen, hidden);
       there = true;
       yield { is: "songs", songs };
     }

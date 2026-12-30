@@ -1,0 +1,10 @@
+/* The help card: calm, and its numbers are easy to hit. [lang] is always there: it lets these lines win over those of ask.css, whichever comes first */
+.care[lang] { font-size: 1.1rem; }
+.care[lang] ul { display: grid; gap: 1.1rem; margin-block: 1.4rem 1.6rem; padding: 0; list-style: none; }
+.care[lang] li a { display: inline-flex; align-items: center; min-height: 2.75rem; margin: -.75rem -.6rem; padding-inline: .6rem; font-weight: 700; }
+/* Above the results of the search: the first of them stay in sight */
+.care[lang].small { padding: .75rem var(--pad) var(--pad); border-bottom: 1px solid var(--line); font-size: 1rem; line-height: 1.4; }
+.care[lang].small ul { gap: .7rem; margin-block: .9rem; }
+.care.small .button { flex: 1 1 8rem; min-height: 2.75rem; padding-inline: .5rem; text-align: center; }
+/* It comes while somebody may be about to tap a result. No tap counts in the first moment */
+.care.small :is(a, .button) { animation: unread .8s; }

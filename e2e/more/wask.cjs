@@ -44,6 +44,9 @@ module.exports = async (kit) => {
     await search(page).fill("sad 90s song");
     await page.locator(".other").getByRole("link", { name: /^Song finder/ }).waitFor();
     assert.equal(await page.locator(".other a").count(), 1);
+    // The help card in the search has nothing to do with the switch
+    await search(page).fill("I want to die");
+    await page.locator("#care-found").getByRole("link", { name: "14416" }).waitFor();
     await page.goto(base + ADDRESS);
     await shows(page, "Your songs");
     assert.equal(asked.includes("/api/ask"), false);
@@ -495,8 +498,8 @@ module.exports = async (kit) => {
       await ask(v, HARD);
       await card.waitFor();
       await page.waitForFunction(() => document.activeElement?.id === "care");
-      assert.equal(await card.getAttribute("lang"), "hi");
-      assert.match(await card.innerText(), /आप बहुत मुश्किल दौर से गुज़र रहे हैं/);
+      assert.equal(await card.getAttribute("lang"), "hi-Latn");
+      assert.match(await card.innerText(), /^Lagta hai yeh waqt aapke liye bahut mushkil hai\./);
       assert.deepEqual(await same(base), LINKS);
       assert.deepEqual([await chosen(page).count(), await box(page).inputValue(), sent.length], [0, HARD, before], "songs, or something was sent");
       await fine(v, "the help card");
@@ -607,7 +610,7 @@ module.exports = async (kit) => {
       await tap(yes(page));
       await box(page).waitFor();
       await look("the empty page");
-      for (const wish of ["I want to die", "mujhe marna hai"]) { await ask(v, wish); await page.locator("#care").waitFor(); await look(`the help card for "${wish}"`); }
+      for (const wish of ["I want to die", "mujhe marna hai", "मुझे मरना है"]) { await ask(v, wish); await page.locator("#care").waitFor(); await look(`the help card for "${wish}"`); }
       await page.reload();
       await box(page).waitFor();
       await ask(v, "a song");
