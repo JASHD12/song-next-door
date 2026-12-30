@@ -667,8 +667,7 @@ Everybody may read it, so it has only counts and times. Browsers and the server 
 | Work | Waits for |
 |---|---|
 | The first real run of `npm run videos` (step 11): compare 200 drawn matches by title and credits, at least 196 right, otherwise stricter rules and a new draw. Then write the share of songs with a video, language by language, into `docs/WHOLE-SONGS.md` | The owner's Google key |
-| The watchman's tables: the lines are in `docs/OWNER.md`, section 4. Until then `/api/status` answers `tables` | The owner, 2 minutes |
-| See chart songs of a language online, in a real visitor's browser (8.3), and read in `/api/status` if the Top 100 came. If its details are refused (the log says "saved without the details"), take that call out: the chart's own words are enough | A deploy, and the first 21:23 UTC after it |
+| See chart songs of a language online, in a real visitor's browser (8.3). The Top 100 came on 29 December, 21:23 UTC, but without albums. If its details are refused (the log says "saved without the details"), take that call out: the chart's own words are enough | Cloudflare's log, which only the owner can read |
 | How a link looks in WhatsApp | The owner |
 | The choice of songs, singers and films on the start page, mixes and ways, the words for moods in `kind.ts` | People who know the music, and Hindi (`docs/OWNER.md`, section 10) |
 | A tap on a reason outside the cards explains nothing: in mixes, "Ten for today", own and shared lists and "Up next" it opens or plays the song, because the whole line is one link (7.4). It needs a button beside the link, as on a card, and words for the reasons that only lists have ("You liked this", "In both") | Nobody |
@@ -816,7 +815,7 @@ Every test also fails on any call to an unknown address, any error in the consol
 
 - Real phones, Safari, Firefox and real screen readers. How clips and the player's first tap work on an iPhone, and how each music app opens from a link.
 - If people like the picks. The test used past listening. The owner's taste test (`docs/OWNER.md`) and the live comparison (8.4) will tell.
-- Chart songs of a language in a visitor's browser on the live site (8.3), the Top 100 from Cloudflare, and the watchman's workflow on GitHub.
+- Chart songs of a language in a visitor's browser on the live site (8.3), beyond single looks.
 - Apple's own view of this use, and YouTube's. We read the rules; nobody here is a lawyer.
 - Full songs on real phones and from India, and YouTube's adverts in the player. The real YouTube was only tried in a computer's browser, with the old look, and before queue, radio, sleep timer and the trick with the address (7.9).
 - How a link looks in WhatsApp. The pages say what WhatsApp's documents ask for, but nobody has sent one yet.
