@@ -1,8 +1,8 @@
-// "Open the full song": the way into the music app that the listener uses already. Section 7.6 of HANDOVER-APP.md.
+// "Open in app": the way into the music app that the listener uses already. Section 7.6 of HANDOVER-APP.md.
 // On the page itself no service is ever named, because Apple's clip and cover stand beside this button. The names are only on
 // the panel, which covers everything and shows nothing of Apple's.
 import { type ReactNode, useState } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, type StyleProp, StyleSheet, useWindowDimensions, View, type ViewStyle } from "react-native";
 import { useApp, useWatch } from "../app-context.tsx";
 import type { Kept } from "../contracts.ts";
 import { Button } from "../parts/button.tsx";
@@ -16,7 +16,7 @@ import { appLinks, APPS, usualLink } from "./apps.ts";
 import { leave } from "./leave.ts";
 
 /** The button, with its panel. Needs nothing but the song as it was stored, so it works for one that has left our list too. onOpen: another app opens */
-export function OpenFull({ song, wall, onOpen }: { song: Kept; wall: number; onOpen?: (() => void) | undefined }) {
+export function OpenFull({ song, wall, quiet = false, style, onOpen }: { song: Kept; wall: number; /** Only words, on a card, where Like and Skip come first */ quiet?: boolean | undefined; style?: StyleProp<ViewStyle>; onOpen?: (() => void) | undefined }) {
   const { clips, store } = useApp();
   const [asking, setAsking] = useState(false);
   const open = (address: string) => {
@@ -32,7 +32,7 @@ export function OpenFull({ song, wall, onOpen }: { song: Kept; wall: number; onO
   };
   return (
     <>
-      <Button kind="wall" wall={wall} label={WORDS.openFull} says={CLIPS.openFullOf(song.title)} style={styles.foot} onPress={tap} />
+      <Button kind={quiet ? "quiet" : "wall"} wall={wall} label={WORDS.openFull} says={CLIPS.openFullOf(song.title)} style={style} onPress={tap} />
       {asking && <OtherApps song={song} wall={wall} onChoose={open} onClose={() => setAsking(false)} />}
     </>
   );
@@ -88,8 +88,6 @@ export function UsualApp({ value, onChange }: { value: string | undefined; onCha
 }
 
 const styles = StyleSheet.create({
-  /** As high as its neighbours at the foot of the wall */
-  foot: { flexGrow: 1 },
   panel: { padding: PAD, gap: 12 },
   apps: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   app: { flexGrow: 1 },

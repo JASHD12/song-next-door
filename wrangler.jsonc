@@ -21,9 +21,9 @@
   // docs/OWNER.md, section 4. "wrangler deploy" never reads this. Nothing is taken over from above but the files, the date and the log, so every
   // line that the server needs stands here again. The models are the account's own, and so are their free units of the day.
   "previews": {
-    "vars": { "ASK": "on", "ASK_MIC": "on" },
-    // The database song-next-door-try, never that of the live site: the launch check refuses the live one
-    "d1_databases": [{ "binding": "DB", "database_name": "song-next-door-try", "database_id": "8d3eaf64-caf5-4ca2-8375-8f2d77613dfa" }],
+    "vars": { "ASK": "on" },
+    // PUT THE ID OF THE DATABASE song-next-door-try HERE, never that of song-next-door. Until then "wrangler preview" and the launch check refuse
+    "d1_databases": [{ "binding": "DB", "database_name": "song-next-door-try", "database_id": "<REPLACE_ME>" }],
     // Numbers of their own, because equal ones count together with the live site
     "ratelimits": [
       { "name": "PER_TAB", "namespace_id": "2001", "simple": { "limit": 60, "period": 60 } },

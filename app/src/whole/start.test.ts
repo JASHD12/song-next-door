@@ -23,7 +23,7 @@ it("a first evening, and the next one", async () => {
   expect(phone.screen()).toEqual(expect.arrayContaining(["Film: Aashiqui 2", "Arijit Singh", "2013", "Hindi", SONG.next, SONG.change]));
   const [first = "", second = "", third = ""] = phone.cards();
 
-  await phone.tap(`Open the full song: Tum Hi Ho`);
+  await phone.tap(`Open in app: Tum Hi Ho`);
   expect(phone.opened).toHaveLength(1);
   expect(phone.opened[0]).toMatch(/^https:\/\/open\.spotify\.com\/search\/.*Tum.*Hi.*Ho/);
 
@@ -77,7 +77,7 @@ it("a first evening, and the next one", async () => {
     await phone.tap(SONG.fiveMore);
     await phone.until(() => phone.cards().length === 5 && phone.cards().join() !== before.join(), "no other cards");
   }
-  await phone.tap("Open the full song: Tum Hi Ho");
+  await phone.tap("Open in app: Tum Hi Ho");
   expect(phone.opened[1]).toBe(phone.opened[0]);
 
   await phone.tap(WORDS.library);

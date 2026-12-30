@@ -1,0 +1,1269 @@
+{
+ "experiment": "sequence",
+ "family": "after an Indian song",
+ "months": "tune",
+ "question": "Does a small Transformer that reads visits guess the next song better than today's engine, alone or mixed with it?",
+ "data": {
+  "name": "world",
+  "version": "71a5cfa0c2"
+ },
+ "engine": "e2f6688f84",
+ "settings": {
+  "page": {
+   "songs": 12000,
+   "foreign": 2000,
+   "least": 10
+  },
+  "site": "17e7869f99",
+  "shape": {
+   "size": 128,
+   "blocks": 2,
+   "heads": 2,
+   "dropout": 0.2,
+   "wide": 2.0,
+   "longest": 32
+  },
+  "training": {
+   "epochs": 6,
+   "rate": 0.003,
+   "batch": 8192,
+   "wrong": 1024,
+   "even": 0.5,
+   "each": 2000,
+   "warm": 1.0
+  },
+  "seeds": [
+   1
+  ],
+  "shares": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ]
+ },
+ "tools": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pyarrow": "27.0.0"
+ },
+ "gate": [
+  "model lists and engine over engine"
+ ],
+ "leads": {
+  "item-kNN over engine": {
+   "listeners": 1015,
+   "lead": -2.332,
+   "ranges": {
+    "1": [
+     -2.7,
+     -1.963
+    ],
+    "2": [
+     -2.752,
+     -1.911
+    ],
+    "5": [
+     -2.814,
+     -1.849
+    ],
+    "10": [
+     -2.856,
+     -1.81
+    ],
+    "20": [
+     -2.897,
+     -1.767
+    ],
+    "50": [
+     -2.941,
+     -1.713
+    ],
+    "100": [
+     -2.981,
+     -1.676
+    ]
+   }
+  },
+  "item-kNN over engine: after an Indian song": {
+   "listeners": 840,
+   "lead": -2.527,
+   "ranges": {
+    "1": [
+     -2.964,
+     -2.092
+    ],
+    "2": [
+     -3.031,
+     -2.029
+    ],
+    "5": [
+     -3.102,
+     -1.96
+    ],
+    "10": [
+     -3.151,
+     -1.909
+    ],
+    "20": [
+     -3.198,
+     -1.864
+    ],
+    "50": [
+     -3.268,
+     -1.813
+    ],
+    "100": [
+     -3.306,
+     -1.764
+    ]
+   }
+  },
+  "item-kNN over engine: after an international song": {
+   "listeners": 821,
+   "lead": -1.944,
+   "ranges": {
+    "1": [
+     -2.411,
+     -1.478
+    ],
+    "2": [
+     -2.476,
+     -1.411
+    ],
+    "5": [
+     -2.557,
+     -1.333
+    ],
+    "10": [
+     -2.614,
+     -1.284
+    ],
+    "20": [
+     -2.662,
+     -1.234
+    ],
+    "50": [
+     -2.716,
+     -1.164
+    ],
+    "100": [
+     -2.751,
+     -1.114
+    ]
+   }
+  },
+  "same artist over engine": {
+   "listeners": 1015,
+   "lead": -5.479,
+   "ranges": {
+    "1": [
+     -6.306,
+     -4.679
+    ],
+    "2": [
+     -6.424,
+     -4.567
+    ],
+    "5": [
+     -6.569,
+     -4.431
+    ],
+    "10": [
+     -6.673,
+     -4.343
+    ],
+    "20": [
+     -6.773,
+     -4.262
+    ],
+    "50": [
+     -6.888,
+     -4.164
+    ],
+    "100": [
+     -6.961,
+     -4.092
+    ]
+   }
+  },
+  "same artist over engine: after an Indian song": {
+   "listeners": 840,
+   "lead": -7.473,
+   "ranges": {
+    "1": [
+     -8.584,
+     -6.398
+    ],
+    "2": [
+     -8.752,
+     -6.247
+    ],
+    "5": [
+     -8.949,
+     -6.081
+    ],
+    "10": [
+     -9.079,
+     -5.966
+    ],
+    "20": [
+     -9.211,
+     -5.864
+    ],
+    "50": [
+     -9.354,
+     -5.747
+    ],
+    "100": [
+     -9.418,
+     -5.656
+    ]
+   }
+  },
+  "same artist over engine: after an international song": {
+   "listeners": 821,
+   "lead": -2.999,
+   "ranges": {
+    "1": [
+     -3.87,
+     -2.153
+    ],
+    "2": [
+     -3.997,
+     -2.034
+    ],
+    "5": [
+     -4.141,
+     -1.9
+    ],
+    "10": [
+     -4.245,
+     -1.798
+    ],
+    "20": [
+     -4.35,
+     -1.709
+    ],
+    "50": [
+     -4.46,
+     -1.616
+    ],
+    "100": [
+     -4.526,
+     -1.539
+    ]
+   }
+  },
+  "nearest visits over engine": {
+   "listeners": 1015,
+   "lead": -2.389,
+   "ranges": {
+    "1": [
+     -2.721,
+     -2.057
+    ],
+    "2": [
+     -2.77,
+     -2.008
+    ],
+    "5": [
+     -2.832,
+     -1.953
+    ],
+    "10": [
+     -2.873,
+     -1.921
+    ],
+    "20": [
+     -2.909,
+     -1.887
+    ],
+    "50": [
+     -2.958,
+     -1.845
+    ],
+    "100": [
+     -2.992,
+     -1.808
+    ]
+   }
+  },
+  "nearest visits over engine: after an Indian song": {
+   "listeners": 840,
+   "lead": -2.399,
+   "ranges": {
+    "1": [
+     -2.89,
+     -1.922
+    ],
+    "2": [
+     -2.96,
+     -1.856
+    ],
+    "5": [
+     -3.047,
+     -1.775
+    ],
+    "10": [
+     -3.109,
+     -1.723
+    ],
+    "20": [
+     -3.165,
+     -1.676
+    ],
+    "50": [
+     -3.239,
+     -1.624
+    ],
+    "100": [
+     -3.276,
+     -1.573
+    ]
+   }
+  },
+  "nearest visits over engine: after an international song": {
+   "listeners": 821,
+   "lead": -2.085,
+   "ranges": {
+    "1": [
+     -2.498,
+     -1.665
+    ],
+    "2": [
+     -2.558,
+     -1.6
+    ],
+    "5": [
+     -2.627,
+     -1.527
+    ],
+    "10": [
+     -2.672,
+     -1.475
+    ],
+    "20": [
+     -2.716,
+     -1.434
+    ],
+    "50": [
+     -2.768,
+     -1.38
+    ],
+    "100": [
+     -2.796,
+     -1.325
+    ]
+   }
+  },
+  "item-kNN lists and engine over engine": {
+   "listeners": 1015,
+   "lead": 0.069,
+   "ranges": {
+    "1": [
+     -0.074,
+     0.214
+    ],
+    "2": [
+     -0.096,
+     0.235
+    ],
+    "5": [
+     -0.121,
+     0.261
+    ],
+    "10": [
+     -0.137,
+     0.279
+    ],
+    "20": [
+     -0.15,
+     0.297
+    ],
+    "50": [
+     -0.171,
+     0.317
+    ],
+    "100": [
+     -0.19,
+     0.332
+    ]
+   }
+  },
+  "item-kNN lists and engine over engine: after an Indian song": {
+   "listeners": 840,
+   "lead": -0.005,
+   "ranges": {
+    "1": [
+     -0.175,
+     0.162
+    ],
+    "2": [
+     -0.2,
+     0.185
+    ],
+    "5": [
+     -0.23,
+     0.212
+    ],
+    "10": [
+     -0.249,
+     0.232
+    ],
+    "20": [
+     -0.267,
+     0.249
+    ],
+    "50": [
+     -0.293,
+     0.269
+    ],
+    "100": [
+     -0.304,
+     0.286
+    ]
+   }
+  },
+  "item-kNN lists and engine over engine: after an international song": {
+   "listeners": 821,
+   "lead": 0.104,
+   "ranges": {
+    "1": [
+     -0.06,
+     0.269
+    ],
+    "2": [
+     -0.083,
+     0.295
+    ],
+    "5": [
+     -0.111,
+     0.322
+    ],
+    "10": [
+     -0.129,
+     0.344
+    ],
+    "20": [
+     -0.145,
+     0.366
+    ],
+    "50": [
+     -0.169,
+     0.388
+    ],
+    "100": [
+     -0.185,
+     0.41
+    ]
+   }
+  },
+  "model over engine": {
+   "listeners": 1015,
+   "lead": -1.042,
+   "ranges": {
+    "1": [
+     -1.433,
+     -0.645
+    ],
+    "2": [
+     -1.49,
+     -0.588
+    ],
+    "5": [
+     -1.553,
+     -0.516
+    ],
+    "10": [
+     -1.6,
+     -0.473
+    ],
+    "20": [
+     -1.644,
+     -0.436
+    ],
+    "50": [
+     -1.7,
+     -0.383
+    ],
+    "100": [
+     -1.735,
+     -0.34
+    ]
+   }
+  },
+  "model over engine: after an Indian song": {
+   "listeners": 840,
+   "lead": -1.354,
+   "ranges": {
+    "1": [
+     -1.901,
+     -0.809
+    ],
+    "2": [
+     -1.978,
+     -0.729
+    ],
+    "5": [
+     -2.075,
+     -0.627
+    ],
+    "10": [
+     -2.143,
+     -0.565
+    ],
+    "20": [
+     -2.201,
+     -0.506
+    ],
+    "50": [
+     -2.272,
+     -0.445
+    ],
+    "100": [
+     -2.322,
+     -0.4
+    ]
+   }
+  },
+  "model over engine: after an international song": {
+   "listeners": 821,
+   "lead": -0.724,
+   "ranges": {
+    "1": [
+     -1.187,
+     -0.26
+    ],
+    "2": [
+     -1.254,
+     -0.193
+    ],
+    "5": [
+     -1.331,
+     -0.114
+    ],
+    "10": [
+     -1.39,
+     -0.062
+    ],
+    "20": [
+     -1.451,
+     -0.003
+    ],
+    "50": [
+     -1.513,
+     0.074
+    ],
+    "100": [
+     -1.547,
+     0.105
+    ]
+   }
+  },
+  "model and engine over engine": {
+   "listeners": 1015,
+   "lead": 0.376,
+   "ranges": {
+    "1": [
+     0.164,
+     0.591
+    ],
+    "2": [
+     0.134,
+     0.624
+    ],
+    "5": [
+     0.101,
+     0.663
+    ],
+    "10": [
+     0.075,
+     0.688
+    ],
+    "20": [
+     0.054,
+     0.711
+    ],
+    "50": [
+     0.025,
+     0.743
+    ],
+    "100": [
+     -0.006,
+     0.764
+    ]
+   }
+  },
+  "model and engine over engine: after an Indian song": {
+   "listeners": 840,
+   "lead": 0.372,
+   "ranges": {
+    "1": [
+     0.119,
+     0.631
+    ],
+    "2": [
+     0.083,
+     0.67
+    ],
+    "5": [
+     0.043,
+     0.714
+    ],
+    "10": [
+     0.014,
+     0.747
+    ],
+    "20": [
+     -0.014,
+     0.778
+    ],
+    "50": [
+     -0.052,
+     0.819
+    ],
+    "100": [
+     -0.07,
+     0.846
+    ]
+   }
+  },
+  "model and engine over engine: after an international song": {
+   "listeners": 821,
+   "lead": 0.526,
+   "ranges": {
+    "1": [
+     0.235,
+     0.826
+    ],
+    "2": [
+     0.196,
+     0.873
+    ],
+    "5": [
+     0.152,
+     0.927
+    ],
+    "10": [
+     0.119,
+     0.964
+    ],
+    "20": [
+     0.088,
+     1.004
+    ],
+    "50": [
+     0.055,
+     1.05
+    ],
+    "100": [
+     0.022,
+     1.08
+    ]
+   }
+  },
+  "model lists over engine": {
+   "listeners": 1015,
+   "lead": -1.426,
+   "ranges": {
+    "1": [
+     -1.786,
+     -1.059
+    ],
+    "2": [
+     -1.838,
+     -1.002
+    ],
+    "5": [
+     -1.9,
+     -0.941
+    ],
+    "10": [
+     -1.941,
+     -0.898
+    ],
+    "20": [
+     -1.981,
+     -0.859
+    ],
+    "50": [
+     -2.034,
+     -0.817
+    ],
+    "100": [
+     -2.073,
+     -0.763
+    ]
+   }
+  },
+  "model lists over engine: after an Indian song": {
+   "listeners": 840,
+   "lead": -1.838,
+   "ranges": {
+    "1": [
+     -2.371,
+     -1.307
+    ],
+    "2": [
+     -2.446,
+     -1.229
+    ],
+    "5": [
+     -2.537,
+     -1.138
+    ],
+    "10": [
+     -2.594,
+     -1.077
+    ],
+    "20": [
+     -2.651,
+     -1.015
+    ],
+    "50": [
+     -2.729,
+     -0.946
+    ],
+    "100": [
+     -2.799,
+     -0.889
+    ]
+   }
+  },
+  "model lists over engine: after an international song": {
+   "listeners": 821,
+   "lead": -0.878,
+   "ranges": {
+    "1": [
+     -1.294,
+     -0.47
+    ],
+    "2": [
+     -1.355,
+     -0.411
+    ],
+    "5": [
+     -1.431,
+     -0.343
+    ],
+    "10": [
+     -1.487,
+     -0.297
+    ],
+    "20": [
+     -1.534,
+     -0.253
+    ],
+    "50": [
+     -1.589,
+     -0.195
+    ],
+    "100": [
+     -1.625,
+     -0.147
+    ]
+   }
+  },
+  "model lists and engine over engine": {
+   "listeners": 1015,
+   "lead": 0.119,
+   "ranges": {
+    "1": [
+     -0.059,
+     0.305
+    ],
+    "2": [
+     -0.084,
+     0.334
+    ],
+    "5": [
+     -0.111,
+     0.369
+    ],
+    "10": [
+     -0.13,
+     0.392
+    ],
+    "20": [
+     -0.151,
+     0.415
+    ],
+    "50": [
+     -0.174,
+     0.44
+    ],
+    "100": [
+     -0.187,
+     0.466
+    ]
+   }
+  },
+  "model lists and engine over item-kNN lists and engine": {
+   "listeners": 1015,
+   "lead": 0.05,
+   "ranges": {
+    "1": [
+     -0.104,
+     0.208
+    ],
+    "2": [
+     -0.126,
+     0.231
+    ],
+    "5": [
+     -0.151,
+     0.258
+    ],
+    "10": [
+     -0.168,
+     0.278
+    ],
+    "20": [
+     -0.184,
+     0.298
+    ],
+    "50": [
+     -0.204,
+     0.319
+    ],
+    "100": [
+     -0.216,
+     0.34
+    ]
+   }
+  },
+  "model lists and engine over engine: after an Indian song": {
+   "listeners": 840,
+   "lead": 0.074,
+   "ranges": {
+    "1": [
+     -0.128,
+     0.285
+    ],
+    "2": [
+     -0.157,
+     0.318
+    ],
+    "5": [
+     -0.19,
+     0.355
+    ],
+    "10": [
+     -0.212,
+     0.381
+    ],
+    "20": [
+     -0.233,
+     0.407
+    ],
+    "50": [
+     -0.258,
+     0.435
+    ],
+    "100": [
+     -0.273,
+     0.453
+    ]
+   }
+  },
+  "model lists and engine over engine: after an international song": {
+   "listeners": 821,
+   "lead": 0.266,
+   "ranges": {
+    "1": [
+     0.031,
+     0.52
+    ],
+    "2": [
+     0.0,
+     0.559
+    ],
+    "5": [
+     -0.036,
+     0.603
+    ],
+    "10": [
+     -0.059,
+     0.635
+    ],
+    "20": [
+     -0.082,
+     0.663
+    ],
+    "50": [
+     -0.109,
+     0.699
+    ],
+    "100": [
+     -0.135,
+     0.724
+    ]
+   }
+  }
+ },
+ "numbers": {
+  "engine": {
+   "all": {
+    "right": 15.3,
+    "low": 14.21,
+    "high": 16.45
+   },
+   "after an Indian song": {
+    "right": 14.83,
+    "low": 13.6,
+    "high": 16.19
+   },
+   "after an international song": {
+    "right": 14.94,
+    "low": 13.55,
+    "high": 16.3
+   },
+   "album changes": {
+    "right": 8.91,
+    "low": 8.22,
+    "high": 9.67
+   }
+  },
+  "item-kNN": {
+   "all": {
+    "right": 12.97,
+    "low": 11.97,
+    "high": 13.98,
+    "lead": -2.33,
+    "lead low": -2.7,
+    "lead high": -1.97
+   },
+   "after an Indian song": {
+    "right": 12.3,
+    "low": 11.22,
+    "high": 13.44,
+    "lead": -2.53,
+    "lead low": -2.97,
+    "lead high": -2.09
+   },
+   "after an international song": {
+    "right": 12.99,
+    "low": 11.75,
+    "high": 14.24,
+    "lead": -1.94,
+    "lead low": -2.42,
+    "lead high": -1.47
+   },
+   "album changes": {
+    "right": 7.33,
+    "low": 6.63,
+    "high": 7.99,
+    "lead": -1.58,
+    "lead low": -1.94,
+    "lead high": -1.25
+   }
+  },
+  "same artist": {
+   "all": {
+    "right": 9.82,
+    "low": 8.97,
+    "high": 10.73,
+    "lead": -5.48,
+    "lead low": -6.26,
+    "lead high": -4.71
+   },
+   "after an Indian song": {
+    "right": 7.36,
+    "low": 6.48,
+    "high": 8.34,
+    "lead": -7.47,
+    "lead low": -8.6,
+    "lead high": -6.4
+   },
+   "after an international song": {
+    "right": 11.94,
+    "low": 10.79,
+    "high": 13.09,
+    "lead": -3.0,
+    "lead low": -3.87,
+    "lead high": -2.14
+   },
+   "album changes": {
+    "right": 6.92,
+    "low": 6.22,
+    "high": 7.63,
+    "lead": -1.99,
+    "lead low": -2.61,
+    "lead high": -1.42
+   }
+  },
+  "nearest visits": {
+   "all": {
+    "right": 12.91,
+    "low": 11.87,
+    "high": 14.02,
+    "lead": -2.39,
+    "lead low": -2.71,
+    "lead high": -2.05
+   },
+   "after an Indian song": {
+    "right": 12.43,
+    "low": 11.3,
+    "high": 13.64,
+    "lead": -2.4,
+    "lead low": -2.9,
+    "lead high": -1.93
+   },
+   "after an international song": {
+    "right": 12.85,
+    "low": 11.51,
+    "high": 14.15,
+    "lead": -2.08,
+    "lead low": -2.51,
+    "lead high": -1.66
+   },
+   "album changes": {
+    "right": 6.69,
+    "low": 6.07,
+    "high": 7.39,
+    "lead": -2.22,
+    "lead low": -2.61,
+    "lead high": -1.85
+   }
+  },
+  "item-kNN lists": {
+   "all": {
+    "right": 12.97,
+    "low": 11.97,
+    "high": 13.98,
+    "lead": -2.33,
+    "lead low": -2.7,
+    "lead high": -1.97
+   },
+   "after an Indian song": {
+    "right": 12.3,
+    "low": 11.22,
+    "high": 13.44,
+    "lead": -2.53,
+    "lead low": -2.97,
+    "lead high": -2.09
+   },
+   "after an international song": {
+    "right": 12.99,
+    "low": 11.75,
+    "high": 14.24,
+    "lead": -1.94,
+    "lead low": -2.42,
+    "lead high": -1.47
+   },
+   "album changes": {
+    "right": 7.33,
+    "low": 6.63,
+    "high": 7.99,
+    "lead": -1.58,
+    "lead low": -1.94,
+    "lead high": -1.25
+   }
+  },
+  "item-kNN lists and engine": {
+   "all": {
+    "right": 15.37,
+    "low": 14.27,
+    "high": 16.53,
+    "lead": 0.07,
+    "lead low": -0.07,
+    "lead high": 0.22
+   },
+   "after an Indian song": {
+    "right": 14.82,
+    "low": 13.6,
+    "high": 16.17,
+    "lead": -0.01,
+    "lead low": -0.17,
+    "lead high": 0.17
+   },
+   "after an international song": {
+    "right": 15.04,
+    "low": 13.66,
+    "high": 16.4,
+    "lead": 0.1,
+    "lead low": -0.07,
+    "lead high": 0.27
+   },
+   "album changes": {
+    "right": 8.9,
+    "low": 8.2,
+    "high": 9.68,
+    "lead": -0.01,
+    "lead low": -0.15,
+    "lead high": 0.13
+   }
+  },
+  "model": {
+   "all": {
+    "right": 14.26,
+    "low": 13.2,
+    "high": 15.32,
+    "lead": -1.04,
+    "lead low": -1.42,
+    "lead high": -0.66
+   },
+   "after an Indian song": {
+    "right": 13.48,
+    "low": 12.38,
+    "high": 14.7,
+    "lead": -1.35,
+    "lead low": -1.91,
+    "lead high": -0.83
+   },
+   "after an international song": {
+    "right": 14.21,
+    "low": 12.86,
+    "high": 15.5,
+    "lead": -0.72,
+    "lead low": -1.21,
+    "lead high": -0.27
+   },
+   "album changes": {
+    "right": 8.58,
+    "low": 7.91,
+    "high": 9.27,
+    "lead": -0.33,
+    "lead low": -0.77,
+    "lead high": 0.09
+   }
+  },
+  "model and engine": {
+   "all": {
+    "right": 15.68,
+    "low": 14.58,
+    "high": 16.83,
+    "lead": 0.38,
+    "lead low": 0.16,
+    "lead high": 0.59
+   },
+   "after an Indian song": {
+    "right": 15.2,
+    "low": 13.95,
+    "high": 16.53,
+    "lead": 0.37,
+    "lead low": 0.12,
+    "lead high": 0.62
+   },
+   "after an international song": {
+    "right": 15.46,
+    "low": 14.05,
+    "high": 16.85,
+    "lead": 0.53,
+    "lead low": 0.24,
+    "lead high": 0.82
+   },
+   "album changes": {
+    "right": 9.37,
+    "low": 8.64,
+    "high": 10.16,
+    "lead": 0.46,
+    "lead low": 0.25,
+    "lead high": 0.68
+   }
+  },
+  "model lists": {
+   "all": {
+    "right": 13.88,
+    "low": 12.82,
+    "high": 14.97,
+    "lead": -1.43,
+    "lead low": -1.76,
+    "lead high": -1.07
+   },
+   "after an Indian song": {
+    "right": 12.99,
+    "low": 11.88,
+    "high": 14.19,
+    "lead": -1.84,
+    "lead low": -2.38,
+    "lead high": -1.37
+   },
+   "after an international song": {
+    "right": 14.06,
+    "low": 12.7,
+    "high": 15.41,
+    "lead": -0.88,
+    "lead low": -1.3,
+    "lead high": -0.46
+   },
+   "album changes": {
+    "right": 8.01,
+    "low": 7.33,
+    "high": 8.74,
+    "lead": -0.9,
+    "lead low": -1.33,
+    "lead high": -0.5
+   }
+  },
+  "model lists and engine": {
+   "all": {
+    "right": 15.42,
+    "low": 14.35,
+    "high": 16.56,
+    "lead": 0.12,
+    "lead low": -0.05,
+    "lead high": 0.31
+   },
+   "after an Indian song": {
+    "right": 14.9,
+    "low": 13.69,
+    "high": 16.25,
+    "lead": 0.07,
+    "lead low": -0.13,
+    "lead high": 0.28
+   },
+   "after an international song": {
+    "right": 15.2,
+    "low": 13.8,
+    "high": 16.57,
+    "lead": 0.27,
+    "lead low": 0.03,
+    "lead high": 0.5
+   },
+   "album changes": {
+    "right": 9.05,
+    "low": 8.33,
+    "high": 9.84,
+    "lead": 0.14,
+    "lead low": -0.04,
+    "lead high": 0.32
+   }
+  },
+  "share of the model": {
+   "item-kNN lists": [
+    0.3,
+    0.3,
+    0.1,
+    0.2,
+    0.3
+   ],
+   "model": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "model lists": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.2
+   ]
+  },
+  "moments": 65413,
+  "listeners": 1015
+ },
+ "known": []
+}

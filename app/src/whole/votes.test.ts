@@ -29,7 +29,7 @@ it("with a yes, votes on cards reach the server, and nothing else does", async (
   await phone.tap(`Like ${one}`);
   await phone.tap(`Skip ${two}`);
   await phone.tap(`Hear a clip of ${three}`);
-  await phone.tap(`Open the full song: ${four}`);
+  await phone.tap(`Open in app: ${four}`);
   await phone.see(four!);
   await phone.back(); // the panel with the music apps
   await phone.pass(500);
@@ -84,7 +84,7 @@ it("with a no, or without an answer, nothing leaves the phone", async () => {
     await phone.find("tumhi ho", "Tum Hi Ho");
     await phone.tap(/^Like (?!Tum Hi Ho$)/, 0);
     await phone.tap(/^Skip /, 1);
-    await phone.tap(/^Open the full song: /, 1);
+    await phone.tap(/^Open in app: /, 1);
     await phone.tap("Spotify");
     await phone.pass(1000);
   }

@@ -44,7 +44,7 @@ it("each tab has its own pile of pages, and Back goes through the pile of the ta
   await go(() => openSong("a:1003", "card"));
   await go(() => openList({ film: "Small Album", of: 1003 }));
   expect(at()).toBe("(search) /list?film=Small+Album&of=1003");
-  await tab("Library");
+  await tab("Your songs");
   expect(at()).toBe("(library) /library");
   await go(() => openSong("a:1004", "list"));
   expect(at()).toBe("(library) /song/1004?from=list");
@@ -65,7 +65,7 @@ it("a link opens its page in the first tab, with the tabs below, and Back leads 
   for (const [link, page] of [["/song/1001", "/song/1001"], ["/list?singer=Asha", "/list?singer=Asha"]] as const) {
     const at = await start(link);
     expect(at()).toBe(`(home) ${page}`);
-    expect(screen.getByLabelText("Library")).toBeTruthy();
+    expect(screen.getByLabelText("Your songs")).toBeTruthy();
     expect(testRouter.canGoBack()).toBe(true);
     await testRouter.back();
     expect([at().split("?")[0], testRouter.canGoBack()]).toEqual(["(home) /", false]); // the router leaves what the link asked for on the page below
@@ -75,7 +75,7 @@ it("a link opens its page in the first tab, with the tabs below, and Back leads 
 
 it("a link that comes while the app is open lies over the page in sight. The player and Welcome make way for it", async () => {
   const at = await start();
-  await tab("Library");
+  await tab("Your songs");
   await link("https://site.example/song/first-song-1001");
   expect(at()).toBe("(library) /song/1001");
   await testRouter.back();
@@ -114,7 +114,7 @@ it("Welcome comes on the first start, over Home, and never when a link opened th
 
 it("Home is there before the songs are, and then everything that a start needs is asked for", async () => {
   const asked: string[] = [];
-  const seen = () => screen.queryByLabelText("Library") !== null;
+  const seen = () => screen.queryByLabelText("Your songs") !== null;
   mockApp.songs.open = async () => { asked.push(`songs ${seen()}`); };
   mockApp.artists.open = async () => { asked.push(`artists ${seen()}`); };
   const at = await start();

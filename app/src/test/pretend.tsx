@@ -2,6 +2,7 @@
 //   const { app, at } = await show(<SearchPage />, "/search");       draws the page at its address. at() tells which page is open after a tap
 //   app.switches.clips = true; app.switches.tell();                  every part can be changed by hand. tell() inside act() draws again
 //   const app = await pretendApp({ store }); await show(page, "/", app);   with a part of your own, or with changes before the page is drawn
+import { screen } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { Stack } from "expo-router";
 import type { ReactElement } from "react";
@@ -314,3 +315,10 @@ export async function show(page: ReactElement, address = "/", app?: PretendApp) 
   const screen = await renderRouter({ _layout: Layout, ...Object.fromEntries(PAGES.map((name) => [name, name === mine ? () => page : Empty])) }, { initialUrl: address });
   return { app: there, /** The address of the page that is open, such as /song/1002?from=card */ at: () => screen.getPathnameWithParams() };
 }
+
+/** Where every picture on the screen comes from: "patterns" for the app's own on the tiles, otherwise its whole source. Nothing from outside hides behind a name */
+export const pictures = (): string[] =>
+  screen.container.queryAll(({ type }) => /image/i.test(type)).map(({ props }) => {
+    const source = JSON.stringify(props["source"]);
+    return /^\{"testUri":"[./]*assets\/patterns\/[\w-]+\.webp"\}$/.test(source) ? "patterns" : source;
+  });

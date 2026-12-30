@@ -109,6 +109,15 @@ describe("with the real songs, as the app opens them", () => {
   }, 60_000);
 });
 
+it("the two names of a language are one text, so Android cannot break its button into two lines, and the own one comes first, also in Urdu", async () => {
+  await open();
+  for (const [code, name] of LANGUAGES) {
+    const pill = screen.getByRole("button", { name });
+    expect(within(pill).getByText(OWN_NAMES[code] ? `\u200e${OWN_NAMES[code]}  ${name}` : name)).toBeTruthy();
+    expect(pill).not.toHaveStyle({ flexWrap: "wrap" });
+  }
+});
+
 describe("while typing", () => {
   it("songs come first, then films, then singers, 80 milliseconds after the last letter and not before", async () => {
     const { app } = await open();
@@ -346,7 +355,7 @@ describe("before the first letter", () => {
     app.songs.lib = null;
     await act(() => app.songs.tell());
     expect(languages()).toBe(LANGUAGES.length);
-    expect(within(screen.getByRole("button", { name: "Tamil" })).getByText(OWN_NAMES["ta"]!)).toBeTruthy();
+    expect(within(screen.getByRole("button", { name: "Tamil" })).getByText(`\u200e${OWN_NAMES["ta"]}  Tamil`)).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Tamil" }));
     expect(at()).toBe("/list?language=Tamil");
   });
