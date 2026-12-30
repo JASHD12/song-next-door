@@ -111,16 +111,20 @@ it("our server keeps no log of calls, and no internet address", () => {
     "const no = await reserve(env, most, now, who);",
     "await settle(env, now, most, turn, trouble, full, who);",
   ]);
-  // The share of an hour: the address is the key of a list in the working memory. No line that names it touches the database or the log
+  // The share of an hour: the address is the key of a list in the working memory. No line that names it touches the database or the log.
+  // With IPv6 its first 48 bits, the network, are the key of a second share there
   expect(uses("ask/budget.ts", "who")).toEqual([
-    "function partOf(who: string, now: number) {",
-    "const mine = parts.get(who) ?? { units: 0, aside: 0, at: now };",
+    'const networkOf = (who: string): string => (who.includes(":") ? `${who.split(":").slice(0, 3).join(":")}::` : "");',
+    "function partOf(who: string, now: number, share = A_THIRD): Part {",
+    "const mine = parts.get(who) ?? { units: 0, aside: 0, at: now, share };",
     "parts.set(who, mine);",
     "export async function reserve(env: Env, units: number, now: number, who: string): Promise<No | null> {",
-    "const n = Math.ceil(units * FINE), mine = partOf(who, now), before = mine.units, running = mine.aside;",
+    "const n = Math.ceil(units * FINE), name = networkOf(who), mine = partOf(who, now), net = name ? partOf(name, now, NETWORK) : null;",
     "export async function settle(env: Env, now: number, reserved: number, turn: Turn, failed: boolean, full: boolean, who: string): Promise<void> {",
-    "const n = Math.ceil(reserved * FINE), mine = parts.get(who);",
+    "const n = Math.ceil(reserved * FINE), all = [parts.get(who), parts.get(networkOf(who))];",
   ]);
+  expect(uses("ask/budget.ts", "name")).toHaveLength(1);
+  expect(uses("ask/budget.ts", "networkOf")).toHaveLength(3);
   // Nor does the list itself leave the working memory
   expect(uses("ask/budget.ts", "parts").filter((line) => /prepare|bind|console|json|return/i.test(line))).toEqual([]);
   const [, saving = ""] = code("tap.ts").split("export async function saveTap");
