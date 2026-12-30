@@ -11,5 +11,8 @@ it("the page names every model by the name that people know, and promises no mor
   expect(MODEL_NAMES[ASK_MODEL]).toBe("Gemma 4 26B");
   const { check } = JSON.parse(readFileSync(path.join(import.meta.dirname, "../../docs/ask-contest.json"), "utf8")) as { check: Record<string, { units: { mean: number } }> }, units = check[ASK_MODEL]?.units.mean ?? 0;
   expect(units).toBeGreaterThan(10);
-  expect(WISHES_A_DAY).toBeLessThanOrEqual(MOST_UNITS / units);
+  // The mean of the contest is about 17, but a day may bring mostly wishes for a mood. Those took 24 to 30.6 units on the test copy on 30 December 2026
+  const MOOD = 30;
+  expect(MOOD).toBeGreaterThan(units);
+  expect(WISHES_A_DAY).toBeLessThanOrEqual(MOST_UNITS / MOOD);
 });

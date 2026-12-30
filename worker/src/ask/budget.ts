@@ -13,7 +13,7 @@ export const midnight = (now: number): number => (Math.floor(now / DAY) + 1) * D
 
 /** Is open at once when a day begins, and is added every hour, bit by bit. What is not used stays for later, so the evening in India finds more */
 export const AN_HOUR = MOST_UNITS / 24;
-/** What one address may use in an hour, about 7 wishes. While much is left over it is a quarter of that instead: many phones in India share an address */
+/** What one address may use in an hour, about 7 wishes, or 4 for a mood. While much is left over it is a quarter of that instead: many phones in India share an address */
 export const A_THIRD = AN_HOUR / 3;
 /** Units for a minute of speech: @cf/openai/whisper-large-v3-turbo, read on 29 December 2026 at developers.cloudflare.com/workers-ai/platform/pricing */
 const SPEECH_MINUTE = 46.63;
@@ -26,17 +26,24 @@ const RUNS = 30_000; // ms. Longer than any answer takes (MOST_MS), so what is s
 export const openAt = (now: number): number => Math.min(MOST_UNITS, AN_HOUR + (now % DAY) / HOUR * AN_HOUR);
 
 /**
- * What each address has used, in the memory of this server only: never in the database, never in a log. It shrinks by A_THIRD an hour, and at nothing
+ * What each address has used, in the memory of this server only: never in the database, never in a log. It shrinks by its share an hour, and at nothing
  * the address is forgotten. Cloudflare runs several servers, and each counts for itself, so this slows a script down and does not stop a crowd.
  */
-const parts = new Map<string, { units: number; aside: number; at: number }>();
-function partOf(who: string, now: number) {
+interface Part { units: number; aside: number; at: number; /** units that it forgets in an hour */ share: number }
+const parts = new Map<string, Part>();
+/**
+ * `homeOf` gives the first four parts of an IPv6 address: a home, or one phone in an Indian mobile network. A rented server can own a whole network, 65,536 of
+ * them, so the first three parts are counted too. That may be many phones, so they get twice as much, and half of what is left over instead of a quarter.
+ */
+const networkOf = (who: string): string => (who.includes(":") ? `${who.split(":").slice(0, 3).join(":")}::` : "");
+const NETWORK = 2 * A_THIRD;
+function partOf(who: string, now: number, share = A_THIRD): Part {
   for (const [key, p] of parts) {
-    p.units = Math.max(p.aside, p.units - Math.max(0, now - p.at) / HOUR * A_THIRD);
+    p.units = Math.max(p.aside, p.units - Math.max(0, now - p.at) / HOUR * p.share);
     p.at = now;
     if (p.units <= 0) parts.delete(key);
   }
-  const mine = parts.get(who) ?? { units: 0, aside: 0, at: now };
+  const mine = parts.get(who) ?? { units: 0, aside: 0, at: now, share };
   parts.set(who, mine);
   return mine;
 }
@@ -45,13 +52,14 @@ function partOf(who: string, now: number) {
 export interface No { error: "limit" | "busy"; again: number }
 const BUSY: No = { error: "busy", again: 0 };
 
-/** Is there room for so many units, once the running answers have given back what they do not need? used: by one address. One line is read */
-async function room(env: Env, units: number, now: number, used = 0): Promise<No | null> {
+/** Is there room for so many units, once the running answers have given back what they do not need? used: by one address, network: by its IPv6 network. One line is read */
+async function room(env: Env, units: number, now: number, used = 0, network = 0): Promise<No | null> {
   const day = await env.DB.prepare("SELECT units, aside, last FROM ask_days WHERE day = ?").bind(dayOf(now)).first<{ units: number; aside: number; last: number }>();
   const gone = day ? (day.units - (day.last > now - RUNS ? day.aside : 0)) / FINE : 0, need = gone + units, open = openAt(now);
   if (need > MOST_UNITS) return { error: "limit", again: midnight(now) };
   if (need > open) return { error: "limit", again: midnight(now) - DAY + Math.ceil((need - AN_HOUR) / AN_HOUR * HOUR) };
   if (used + units > Math.max(A_THIRD, (open - gone) / 4)) return { error: "limit", again: now + Math.ceil((used + units - A_THIRD) / A_THIRD * HOUR) };
+  if (network + units > Math.max(NETWORK, (open - gone) / 2)) return { error: "limit", again: now + Math.ceil((network + units - NETWORK) / NETWORK * HOUR) };
   return null;
 }
 /** The same for somebody who has not asked yet */
@@ -62,22 +70,22 @@ export const roomFor = async (env: Env, units: number, now: number): Promise<num
  * who: the address, only for `parts`. null: go on
  */
 export async function reserve(env: Env, units: number, now: number, who: string): Promise<No | null> {
-  const n = Math.ceil(units * FINE), mine = partOf(who, now), before = mine.units, running = mine.aside;
+  const n = Math.ceil(units * FINE), name = networkOf(who), mine = partOf(who, now), net = name ? partOf(name, now, NETWORK) : null;
+  const before = mine.units, running = mine.aside, wide = net?.units ?? 0, wideRunning = net?.aside ?? 0;
   // Before anything is waited for, so that two requests of one address see each other
-  mine.units += units;
-  mine.aside += units;
+  for (const p of [mine, net]) if (p) { p.units += units; p.aside += units; }
   let row: unknown = null;
   try {
     // The database hears numbers, not whose they are
     row = await env.DB.prepare(`
       INSERT INTO ask_days (day, units, asks, aside, last) VALUES (?1, ?2, 1, ?2, ?4)
       ON CONFLICT (day) DO UPDATE SET units = units + ?2, asks = asks + 1, aside = CASE WHEN last > ?4 - ${RUNS} THEN aside ELSE 0 END + ?2, last = MAX(last, ?4)
-      WHERE units + ?2 <= ?3 AND ?5 + ?2 <= MAX(?6, (?3 - units) / 4) RETURNING units
-    `).bind(dayOf(now), n, Math.floor(openAt(now) * FINE), now, Math.floor(before * FINE), A_THIRD * FINE).first();
+      WHERE units + ?2 <= ?3 AND ?5 + ?2 <= MAX(?6, (?3 - units) / 4) AND ?7 + ?2 <= MAX(?8, (?3 - units) / 2) RETURNING units
+    `).bind(dayOf(now), n, Math.floor(openAt(now) * FINE), now, Math.floor(before * FINE), A_THIRD * FINE, Math.floor(wide * FINE), NETWORK * FINE).first();
   } finally {
-    if (row === null) giveBack(mine, units, 0);
+    if (row === null) for (const p of [mine, net]) if (p) giveBack(p, units, 0);
   }
-  return row === null ? (await room(env, units, now, before - running)) ?? BUSY : null;
+  return row === null ? (await room(env, units, now, before - running, wide - wideRunning)) ?? BUSY : null;
 }
 const giveBack = (p: { units: number; aside: number }, reserved: number, cost: number) => {
   p.units = Math.max(0, p.units - reserved + cost);
@@ -86,8 +94,8 @@ const giveBack = (p: { units: number; aside: number }, reserved: number, cost: n
 
 /** Puts the real cost in the place of the reserved one. full: Cloudflare itself says that the day is used up. It stays so when others that are running give theirs back */
 export async function settle(env: Env, now: number, reserved: number, turn: Turn, failed: boolean, full: boolean, who: string): Promise<void> {
-  const n = Math.ceil(reserved * FINE), mine = parts.get(who);
-  if (mine) giveBack(mine, reserved, turn.units);
+  const n = Math.ceil(reserved * FINE), all = [parts.get(who), parts.get(networkOf(who))];
+  for (const p of all) if (p) giveBack(p, reserved, turn.units);
   await env.DB.prepare(`
     UPDATE ask_days SET units = MAX(units - ?2 + ?3, CASE WHEN ?4 THEN ?5 + MAX(0, aside - ?2) ELSE 0 END), aside = MAX(0, aside - ?2),
       calls = calls + ?6, failed = failed + ?7, ms = ms + ?8 WHERE day = ?1
@@ -109,8 +117,12 @@ export async function used(env: Env, now: number): Promise<{ today: number; yest
   }
 }
 
-export const countKept = (env: Env, now: number) =>
-  env.DB.prepare("INSERT INTO ask_days (day, kept) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET kept = kept + 1").bind(dayOf(now)).run();
+/** One in so many answers from a kept plan is written down, and counts for all of them. Else a script with one wish could use up the lines that the whole site may write in a day */
+const TENTH = 10;
+export async function countKept(env: Env, now: number): Promise<void> {
+  if (Math.random() * TENTH >= 1) return;
+  await env.DB.prepare("INSERT INTO ask_days (day, kept) VALUES (?1, ?2) ON CONFLICT (day) DO UPDATE SET kept = kept + ?2").bind(dayOf(now), TENTH).run();
+}
 
 /** Counts the calls and the time of one turn, both requests together, and stops it. */
 export class Turn {

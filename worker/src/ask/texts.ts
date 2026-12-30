@@ -13,5 +13,13 @@ export async function textsOf(env: Env, origin: string, version: string): Promis
   kept = { version, texts };
   return texts;
 }
+let there = "";
+/** Does the site have this version? Asked once for each server and version, and without loading the file */
+export async function hasVersion(env: Env, origin: string, version: string): Promise<boolean> {
+  if (kept?.version === version || there === version) return true;
+  const { ok } = await env.ASSETS.fetch(`${origin}/data/${version}/ask/texts.bin`, { method: "HEAD" });
+  if (ok) there = version;
+  return ok;
+}
 /** For tests */
-export const forget = (): void => { kept = null; };
+export const forget = (): void => { kept = null; there = ""; };

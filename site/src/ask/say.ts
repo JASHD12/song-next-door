@@ -12,13 +12,20 @@ const texts = {
     hi: "मैं सिर्फ़ गाने ढूँढने में मदद कर सकता हूँ। बताइए, क्या सुनना चाहेंगे?",
     hinglish: "Main sirf gaane dhoondhne mein madad kar sakta hoon. Bataiye, kya sunna chahenge?",
   },
-  missing: { en: "I don't have {what} in my list.", hi: "मेरी सूची में {what} नहीं है।", hinglish: "Meri list mein {what} nahi hai." },
+  // The name itself is never said back: a model that was led astray could write anything into its place, and a visitor too
   name: { en: "I don't have that name in my list.", hi: "यह नाम मेरी सूची में नहीं है।", hinglish: "Yeh naam meri list mein nahi hai." },
   unknown: { en: "I don't know enough about {like} to answer that.", hi: "{like} के बारे में मुझे इतना पता नहीं है।", hinglish: "{like} ke baare mein mujhe itna pata nahi hai." },
   none: { en: "I have no song that fits all of that.", hi: "इन सब बातों पर खरा उतरने वाला कोई गाना मेरे पास नहीं है।", hinglish: "In sab baaton par fit hone wala koi gaana mere paas nahi hai." },
   found: { en: "These fit best.", hi: "ये सबसे अच्छे बैठते हैं।", hinglish: "Ye sabse achhe fit hote hain." },
   few: { en: "I found only these.", hi: "मुझे बस यही मिले।", hinglish: "Mujhe bas yahi mile." },
   moods: { en: "For some of them I don't know the mood.", hi: "इनमें से कुछ का मूड मुझे पता नहीं है।", hinglish: "Inmein se kuch ka mood mujhe pata nahi hai." },
+  // What the wish says and we cannot search for: heard.ts. No name is said back
+  actor: { en: "I can't search by actor yet.", hi: "मैं अभी अभिनेता के नाम से नहीं ढूँढ सकता।", hinglish: "Actor ke naam se main abhi nahi dhoondh sakta." },
+  tongue: { en: "I can't search for that language or country yet.", hi: "उस भाषा या देश के गाने मैं अभी नहीं ढूँढ सकता।", hinglish: "Us bhasha ya desh ke gaane main abhi nahi dhoondh sakta." },
+  rest: { en: "These fit the rest of your wish.", hi: "ये आपकी बाकी बातों पर खरे उतरते हैं।", hinglish: "Ye aapki baaki baaton par fit hote hain." },
+  foreign: { en: "I don't find that singer in this film. These songs are from the film.", hi: "इस फ़िल्म में वह गायक मुझे नहीं मिला। ये उसी फ़िल्म के गाने हैं।", hinglish: "Is film mein woh singer mujhe nahi mila. Ye usi film ke gaane hain." },
+  hardly: { en: "Only {n} of them, as far as I know, {is} about {what}.", hi: "जहाँ तक मुझे पता है, इनमें {what} वाले गाने सिर्फ़ {n} हैं।", hinglish: "Jahan tak mujhe pata hai, inmein {what} wale gaane sirf {n} hain." },
+  nothing: { en: "None of them, as far as I know, is about {what}.", hi: "जहाँ तक मुझे पता है, इनमें {what} वाला गाना नहीं है।", hinglish: "Jahan tak mujhe pata hai, inmein {what} wala gaana nahi hai." },
   voices: { en: "I left out {n} more, because I don't know every voice on them.", hi: "{n} और गाने मैंने छोड़ दिए, क्योंकि उनकी हर आवाज़ के बारे में मुझे पता नहीं है।", hinglish: "{n} aur gaane maine chhod diye, kyunki unki har awaaz ke baare mein mujhe pata nahi hai." },
   loose: { en: "I could not check every part of your wish.", hi: "आपकी हर बात मैं जाँच नहीं सका।", hinglish: "Aapki har baat main check nahi kar saka." },
   open: { en: "For some of them I am not sure of every fact.", hi: "इनमें से कुछ की हर जानकारी पक्की नहीं है।", hinglish: "Inmein se kuch ki har jaankari pakki nahi hai." },
@@ -41,14 +48,9 @@ export function fill(text: string, names: Record<string, string>): string {
   return gap ? "" : out;
 }
 
-/** What we don't have. A name is said back only if the visitor typed it: a model that was led astray could write anything into that field */
-export function missing(names: string[], speech: Speech, wish: string): string {
-  const typed = bones(wish), whole = fold(wish);
-  // Hardly any consonants fit into every wish, so a short word has to stand there as it is
-  const theirs = (n: string) => typed.includes(bones(n)) && terms(n).every((w) => bones(w).length >= 3 || whole.includes(w));
-  const safe = names.every((n) => n.length <= 40 && /^[\p{L}\p{M}\s.'&-]+$/u.test(n) && !/\p{L}\.\p{L}{2}/u.test(n) && n.trim().split(/\s+/).length <= 5 && theirs(n));
-  return safe ? own("missing", speech, { what: names.join(", ") }) : own("name", speech);
-}
+const ABOUT_WHAT: Record<string, Said> = { rain: { en: "rain", hi: "बारिश", hinglish: "baarish" }, wedding: { en: "weddings", hi: "शादी", hinglish: "shaadi" } };
+/** Only so many of the songs have the mood that the wish named */
+export const hardly = (n: number, hint: string, speech: Speech): string => own(n ? "hardly" : "nothing", speech, { n: String(n), is: n === 1 ? "is" : "are", what: ABOUT_WHAT[hint]?.[speech] ?? "" });
 
 const LONG = 220;
 const ABOUT = /\b(songs?|tunes?|music|melod(y|ies)|gaan[ae]|gan[ae]|geet|nagm[ae]y?|dhun|dhunein)\b|गान|गीत|संगीत|नग़?म|धुन/i;

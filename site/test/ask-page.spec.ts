@@ -105,7 +105,7 @@ describe("the session", () => {
     s.wish("  Kumar Sanu in the nineties ");
     await rest(s);
     expect([s.asks, s.songs?.length, s.sorry]).toEqual([["Kumar Sanu in the nineties"], 5, null]);
-    expect(s.done.at(-1)).toBe("chose 5");
+    expect(s.done.at(-1)).toBe("picked 5 for you");
     const first = s.songs?.map(({ song }) => song.row) ?? [], older = s.changes.find(({ says }) => says === "Older");
     if (!older) throw new Error("no change");
     calls.length = 0;
@@ -194,11 +194,12 @@ describe("the session", () => {
     expect(JSON.stringify(calls)).not.toContain("1073359419");
     expect(calls.some((c) => c.step === "choose" && c.songs.includes(lib.shop.rowOf.get(1073359419) ?? -1))).toBe(false);
   });
-  it("loads nothing before the yes, and remembers it", () => {
+  it("loads nothing before the yes, and remembers it", async () => {
     const { s, mine } = open();
     mine.wishes = undefined;
     expect([s.agreed, files]).toEqual([false, []]);
     s.agree();
-    expect([s.agreed, mine.wishes, files.length]).toEqual([true, NOTICE, 2]);
+    expect([s.agreed, mine.wishes]).toEqual([true, NOTICE]);
+    await vi.waitFor(() => expect(files).toHaveLength(2)); // after the script that reads them
   });
 });

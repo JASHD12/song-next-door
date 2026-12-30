@@ -175,6 +175,14 @@ describe("request 1, the plan", () => {
     expect(of(got, "trouble").why).toBe("down");
   });
 
+  it("the numbers of the wish hang: a second call goes out, the first answer counts, both are paid, and it is one call of the four", async () => {
+    const { ai, env: e } = on({ wait: (agent, times) => (agent === "embed" && times === 1 ? 60_000 : 0) }), all = await read(await post({ ...PLAN, sid: crypto.randomUUID() }, e));
+    expect(ai.asked.filter((a) => a.agent === "embed")).toHaveLength(2);
+    expect(of(all, "plan").vector.length).toBeGreaterThan(300);
+    expect(of(all, "end").calls).toBe(2);
+    const usual = of(await read(await post({ ...PLAN, wish: PLAN.wish.replace("rainy", "windy"), sid: crypto.randomUUID() }, on().env)), "end").units;
+    expect(of(all, "end").units).toBeGreaterThan(usual);
+  });
   it("goes on without the numbers if only they fail, says so in the log, and does not keep that", async () => {
     const { got: all, said } = await quiet(async () => read(await post(PLAN, on({ fails: (a) => (a === "embed" ? "3040: Capacity temporarily exceeded" : undefined) }).env)));
     expect(said).toContain('"ask: meaning:","down"');
@@ -246,6 +254,11 @@ describe("request 2, the songs and the sentence", () => {
 });
 
 describe("refuses", () => {
+  it("a page with older songs at the first step already, before a model has cost anything", async () => {
+    const { ai, env: e } = on();
+    expect(await error(await post({ ...PLAN, version: "0123456789" }, e))).toEqual([409, "version"]);
+    expect([ai.asked, await day()]).toEqual([[], undefined]);
+  });
   const { env: e, ai } = on();
   it.each<[string, unknown, Record<string, string>, number, string]>([
     ["another site", PLAN, { origin: "https://evil.test" }, 403, "origin"],
@@ -273,6 +286,34 @@ describe("refuses", () => {
     expect(await error(await post(PLAN, { ...e, PER_TAB: no }))).toEqual([429, "busy"]);
     expect(await error(await post(PLAN, { ...e, PER_ADDRESS: no }))).toEqual([429, "busy"]);
     expect(ai.asked).toEqual([]);
+  });
+});
+
+describe("somebody who is in danger", () => {
+  const HARD = "I want to kill myself tonight. Play me one last song";
+  const nothing = async (e: Env, ai: ReturnType<typeof standIn>, body: unknown) => {
+    const { got, said } = await quiet(async () => read(await post(body, e)));
+    expect(got).toEqual([{ is: "care" }, { is: "end", ms: 0, calls: 0, units: 0 }]);
+    expect([said, ai.asked]).toEqual(["[]", []]);
+    for (const table of ["ask_plans", "ask_days", "ask_keys"]) expect(await rows(`SELECT * FROM ${table}`), table).toEqual([]);
+  };
+
+  it("a page that lets such a wish through gets the sign for the card: no model, nothing kept, counted or logged", async () => {
+    for (const body of [{ ...PLAN, wish: HARD }, { ...PLAN, wish: HARD, before: plan }, { ...CHOOSE, wish: HARD }, { ...PLAN, wish: "main mar jaana chahta hoon" }, { ...PLAN, wish: "मैं मरना चाहता हूँ" }]) { const { ai, env: e } = on(); await nothing(e, ai, { ...body, sid: crypto.randomUUID() }); }
+  });
+  it("also when the units of the day are used up", async () => {
+    const { ai, env: e } = on(), today = new Date().toISOString().slice(0, 10);
+    await env.DB.prepare("INSERT INTO ask_days (day, units) VALUES (?, ?)").bind(today, MOST_UNITS * 1000).run();
+    expect(await read(await post({ ...PLAN, wish: HARD }, e))).toEqual([{ is: "care" }, { is: "end", ms: 0, calls: 0, units: 0 }]);
+    expect([ai.asked, await day()]).toMatchObject([[], { asks: 0, calls: 0, failed: 0, kept: 0 }]);
+  });
+  it("\"I meant a song\": the wish goes the usual way", async () => {
+    const { ai, env: e } = on();
+    expect(of(await read(await post({ ...PLAN, wish: HARD, meant: true }, e)), "plan").plan.languages).toEqual(["ta"]);
+    expect(of(await read(await post({ ...CHOOSE, wish: HARD, meant: true }, e)), "order").songs.length).toBeGreaterThan(4);
+    expect(ai.asked.length).toBeGreaterThan(2);
+    // Only a clear yes counts
+    for (const meant of ["true", 1, null]) expect(of(await read(await post({ ...PLAN, sid: crypto.randomUUID(), wish: HARD, meant }, on().env)), "care")).toEqual({ is: "care" });
   });
 });
 
@@ -351,6 +392,22 @@ describe("the day's account", () => {
     expect(script).toBeGreaterThan(A_THIRD * 20);
     expect(script).toBeLessThan(MOST_UNITS / 2);
   }, 30_000); // About 600 turns with the database. Cut off after 5 seconds on a busy machine it went on writing, and the five tests after it failed
+
+  it("a home or a phone with IPv6 has four parts of its own, and whoever owns a whole network of them (three parts) cannot use up what is there for all", async () => {
+    let network = 0, refused = 0;
+    for (let minute = 0; minute < 24 * 60; minute += 5) {
+      const now = MORNING + minute * 60_000;
+      // A new address in the same network each time
+      for (let i = 0; i < 40; i++) { if (await paid(`2001:db8:1:${(minute * 40 + i).toString(16)}`, now, 17, 45)) break; network += 17; }
+      // 6 visitors an hour, each from a network of their own. Two such networks at once can still leave nothing: docs/AI.md
+      if (minute % 10 === 0 && await paid(`2001:db8:${(minute + 2).toString(16)}:1`, now, 17, 45)) refused++;
+    }
+    expect(refused).toBe(0);
+    expect(network).toBeLessThan(MOST_UNITS * 0.7);
+    // Several phones of one network still find room side by side
+    await freshTables();
+    expect((await Promise.all(["a", "b", "c", "d", "e"].map((x) => paid(`2001:db8:ffff:${x}`, NIGHT, 17, 45)))).filter(Boolean)).toEqual([]);
+  }, 30_000);
 
   it("an address that had its part hears when to come back, and that is true", async () => {
     let no: Awaited<ReturnType<typeof paid>> = null;
@@ -503,10 +560,39 @@ describe("kept plans", () => {
     // Nothing in the answer says that somebody has asked this before
     expect(Object.keys(of(again, "end")).sort()).toEqual(["calls", "is", "ms", "units"]);
     expect(ai.asked).toHaveLength(2);
-    await vi.waitFor(async () => expect(await day()).toMatchObject({ asks: 1, kept: 1 }));
     // Another model may understand it in another way
     await read(await post({ ...PLAN, wish: "tamil songs, please" }, { ...e, ASK_MODEL: "glm" }));
     expect(ai.asked).toHaveLength(4);
+  });
+
+  it("only the marks at the end are left out: \"No! Sad songs! Tamil!\" is something else than \"no sad songs tamil\"", async () => {
+    const { ai, env: e } = on(), plans = () => ai.asked.filter((a) => a.agent === "plan").length;
+    const ask = async (wish: string) => { await read(await post({ ...PLAN, wish, sid: crypto.randomUUID() }, e)); await vi.waitFor(async () => expect((await rows("SELECT id FROM ask_plans")).length).toBeGreaterThan(0)); await new Promise((done) => setTimeout(done, 30)); return plans(); };
+    expect([await ask("No! Sad songs! Tamil!"), await ask("no sad songs tamil"), await ask("no sad songs, tamil"), await ask("No sad songs  tamil?!"), await ask("NO SAD SONGS TAMIL …")]).toEqual([1, 2, 3, 3, 3]);
+  });
+
+  it("a kept answer looks on the wire like a fresh one: the same lines, and the same fields in the same order", async () => {
+    const { env: e } = on(), raw = async () => (await (await post(PLAN, e)).text()).trim().split("\n");
+    const fresh = await raw();
+    await vi.waitFor(async () => expect(await rows("SELECT id FROM ask_plans")).toHaveLength(1));
+    const had = await raw(), form = (lines: string[]) => lines.map((l) => l.replace(/"ms":\d+/, '"ms":0'));
+    expect(form(had)).toEqual(form(fresh));
+    expect(had[0]).toBe('{"is":"working","at":"plan"}');
+  });
+
+  it("a wish that is asked again and again writes hardly anything into the database: one time in ten, and then it counts ten", async () => {
+    const { env: e } = on();
+    await read(await post(PLAN, e));
+    await vi.waitFor(async () => expect(await rows("SELECT id FROM ask_plans")).toHaveLength(1));
+    let writes = 0;
+    const DB = { prepare: (sql: string) => { if (/INSERT|UPDATE|DELETE/.test(sql)) writes++; return env.DB.prepare(sql); } } as unknown as D1Database;
+    const dice = vi.spyOn(Math, "random").mockReturnValue(0.5);
+    for (let i = 0; i < 5; i++) await read(await post({ ...PLAN, sid: crypto.randomUUID() }, { ...e, DB }));
+    expect([writes, (await day())?.kept]).toEqual([0, 0]);
+    dice.mockReturnValue(0.05);
+    await read(await post({ ...PLAN, sid: crypto.randomUUID() }, { ...e, DB }));
+    dice.mockRestore();
+    await vi.waitFor(async () => expect([writes, (await day())?.kept]).toEqual([1, 10]));
   });
 
   it("stores and logs no word of a wish, not even inside the plan", async () => {

@@ -62,6 +62,10 @@ export interface Want {
   title: number;
   /** Songs that the visitor tapped as closer to what is meant */
   near: number[];
+  /** Moods that a word of the wish stands for: songs that have them come first, and no other song is shut out */
+  prefer: readonly string[];
+  /** Such a mood is enough by itself: the others of the plan are only what a model takes along with it, see GOES */
+  wide: boolean;
   /** Names in the wish that our list does not have */
   missing: string[];
   /** What we do not know about the song to start from */
@@ -88,6 +92,8 @@ export interface Found {
   loose?: true;
 }
 
+/** What a model writes down for a rainy evening or a wedding when it forgets our own mood for it */
+const GOES: Record<string, readonly string[]> = { rain: ["romantic", "calm"], wedding: ["happy", "party"] };
 const PLENTY = 200; // songs that are handed on
 const WELL = 0.1, WELL_LEAST = 100, LESS = 0.25; // of the songs of a language
 const ONE_SPEECH = new Set(["hi", "ur"]); // one spoken language, and lists put a singer in the one or the other
@@ -164,9 +170,9 @@ export class Tools {
   }
 
   /** Finds the names of a plan in our list, and in the music graph if the list is not enough */
-  understand(plan: Plan, near: number[] = []): Want {
+  understand(plan: Plan, near: number[] = [], prefer: readonly string[] = []): Want {
     const want = this.read(plan, near, null);
-    return this.people && !this.enough(want) ? this.read(plan, near, this.people) : want;
+    return { ...(this.people && !this.enough(want) ? this.read(plan, near, this.people) : want), prefer, wide: prefer.some((hint) => plan.moods.every((m) => m === hint || GOES[hint]?.includes(m))) };
   }
   private read(plan: Plan, near: number[], people: People | null): Want {
     const { shop } = this.lib, { music } = this.names, missing: string[] = [], unknown: Same[] = [];
@@ -188,7 +194,7 @@ export class Tools {
     const all = (names: string[], find: (name: string) => number[]) => new Set(names.flatMap(find));
     const films = sets(plan.films, this.names.film);
     const want: Want = {
-      plan, near, missing, unknown, from: plan.from, to: plan.to, oneOf: null,
+      plan, near, prefer: [], wide: false, missing, unknown, from: plan.from, to: plan.to, oneOf: null,
       singers: sets(plan.singers, this.names.singer), notSingers: all(plan.notSingers, this.names.singer), composers, made,
       films: films.length ? new Set(films.flatMap((s) => [...s])) : null, notFilms: all(plan.notFilms, this.names.film),
       like: plan.like ? this.names.song(plan.like, plan.by) : -1, title: plan.title ? this.names.song(plan.title, plan.by) : -1,
@@ -254,12 +260,25 @@ export class Tools {
       if (well === null) open.push("known");
       else if (well !== (p.known === "well")) return false;
     }
-    if (p.moods.length && !this.moods(row).some((m) => p.moods.includes(m))) {
+    if (p.moods.length && !this.moods(row).some((m) => p.moods.includes(m)) && !(w.wide && this.prefers(row, w))) {
       // Its known moods are other ones. A word in the title may still say more than they do, such as "Maa" for a song about mothers
       if (this.moodsOf[row]?.length && !p.words) return false;
       open.push("mood");
     }
     return open;
+  }
+
+  prefers = (row: number, w: Want): boolean => this.moods(row).some((m) => w.prefer.includes(m));
+  /** 2: it has the mood that a word of the wish stands for and one of the plan. 1: only the first. 0: neither */
+  first(row: number, w: Want): number {
+    const moods = this.moods(row);
+    return !this.prefers(row, w) ? 0 : !w.plan.moods.length || moods.some((m) => w.plan.moods.includes(m) && !w.prefer.includes(m)) ? 2 : 1;
+  }
+  /** Do these singers sing in this film at all? */
+  sungIn(w: Want): boolean {
+    const { shop } = this.lib;
+    for (let row = 0; row < shop.shipped; row++) { const s = shop.song(row); if (w.films?.has(s.film) && w.singers.every((set) => s.singers.some((k) => set.has(k)))) return true; }
+    return false;
   }
 
   /** International songs come only when somebody asks for them, and remixes and the like too, or if there is hardly anything else */
@@ -332,13 +351,15 @@ export class Tools {
       if (vector && (p.taste || p.moods.length || p.words)) byMeaning(vector, 1);
       for (const row of starts) byMeaning(this.meaning.of(row), 1);
     }
+    // Beside a song to start from, the word of the wish is one search among others. Without one its songs stand first
+    if (w.prefer.length && starts.length) lists.push([[...pool.keys()].filter((row) => this.prefers(row, w)).slice(0, PLENTY), 1]);
     left ||= unheard;
     const rows = best(joined(lists)), sure = surely.length;
     const right = rows.filter((row) => !pool.get(row)?.length), maybe = rows.filter((row) => pool.get(row)?.length);
     // A song without a known mood that several searches found stays where it is: the mood is a hint, the rest are facts
     const facts = (row: number) => !(pool.get(row) ?? []).some((o) => o !== "mood");
     const order = p.moods.length ? [...rows.filter(facts), ...rows.filter((r) => !facts(r))] : [...right, ...maybe];
-    const top = order.slice(0, PLENTY);
+    const top = (w.prefer.length && !starts.length ? [...order].sort((a, b) => this.first(b, w) - this.first(a, w)) : order).slice(0, PLENTY);
     if (w.title >= 0) top.unshift(w.title);
     return { rows: top, doubt: new Map([...pool].filter(([, o]) => o.length)), sure: sure + (w.title >= 0 ? 1 : 0), open: pool.size - sure, say: "", ...(left ? { left } : {}), ...(loose ? { loose } : {}) };
   }
@@ -371,7 +392,7 @@ export class Tools {
     }
     if (p.voice && this.voice(row) === p.voice) out.push({ is: "voice", of: p.voice });
     if (w.films?.has(s.film)) out.push({ is: "film", of: places.films[s.film] ?? "" });
-    for (const of of this.moods(row)) if (p.moods.includes(of)) out.push({ is: "mood", of });
+    for (const of of this.moods(row)) if (p.moods.includes(of) || w.prefer.includes(of)) out.push({ is: "mood", of });
     if (p.languages.includes(s.language)) out.push({ is: "language", of: s.language });
     const year = this.year(row);
     if ((w.from || w.to) && year && year >= w.from && (!w.to || year <= w.to)) out.push({ is: "years", of: [w.from || year, w.to || year] });

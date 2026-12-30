@@ -1,4 +1,5 @@
 // POST /api/ask: "Ask for a song". docs/AI.md has the contract with the page. No state is kept here, and no word of a visitor is stored or logged.
+import { inDanger } from "../../../site/src/ask/danger.ts";
 import { ASK, ASK_AGENTS, ASK_MODEL, ASK_SEARCH, ASK_STEPS } from "../../../site/src/ask/settings.ts";
 import { type Line, readCall } from "../../../site/src/ask/shapes.ts";
 import { readBody } from "../body.ts";
@@ -11,7 +12,7 @@ import { Failed, failure, MODELS } from "./models.ts";
 import { choose, chooseCost, planCost, type Setup, understand } from "./plan.ts";
 import { VERSION } from "./prompts.ts";
 import { MEANING } from "./packed.ts";
-import { textsOf } from "./texts.ts";
+import { hasVersion, textsOf } from "./texts.ts";
 
 const MOST_BYTES = 8192;
 
@@ -74,21 +75,26 @@ export async function answerWish(request: Request, env: Env, ctx?: Pick<Executio
   try { raw = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body)); } catch { /* no JSON, so no call */ }
   const call = readCall(raw);
   if (!call) return json({ error: "bad_ask" }, 400);
+  // Before everything else: no model, no line in the database and none in the log says that this has happened. The page checks it too, so it hardly ever comes here
+  if (!call.meant && inDanger(call.wish)) return lines(async (tell) => { tell({ is: "care" }); tell({ is: "end", ms: 0, calls: 0, units: 0 }); }, ctx);
   if (!call.agreed) return json({ error: "notice" }, 403);
   if (!(await env.PER_TAB.limit({ key: call.sid })).success) return json({ error: "busy" }, 429);
   const s = setup(env);
   if (!s) return json({ error: "later" }, 503);
 
   try {
+    // An old page hears it now, not after a model has read the wish
+    if (call.step === "plan" && !(await hasVersion(env, origin, call.version))) return json({ error: "version" }, 409);
     let place: Place | null = null;
     if (call.step === "plan" && !call.before) {
       place = await placeOf(env, call.wish, [VERSION, s.model, s.meaning ? MEANING.model : "", s.graph].join(), now);
       const had = await recall(env, place).catch(() => null);
       if (had) {
         return lines(async (tell) => {
+          tell({ is: "working", at: "plan" }); // the same lines as for a fresh one, and in the same order
           tell({ is: "plan", plan: had.plan, vector: had.vector, model: had.vector ? MEANING.model : "" });
           // What it cost when it was made. With zeros the page would tell that somebody has asked just this before
-          tell({ is: "end", calls: had.calls, ms: Date.now() - began, units: had.units });
+          tell({ is: "end", ms: Date.now() - began, calls: had.calls, units: had.units });
           await countKept(env, now);
         }, ctx);
       }
