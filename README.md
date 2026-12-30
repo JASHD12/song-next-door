@@ -135,6 +135,9 @@ A new idea had to beat the engine first on months set aside for trying things ou
 - **Learned weights for film, singer and language:** no gain for songs with plays. They helped with songs that nobody had played before, and are used only for those.
 - **A small taste model that learns on your own device:** 0.32 points more right picks (0.14 to 0.52), but only among songs that the person knew already. For new songs it was 0.17 points worse (0.39 worse to 0.04 better).
 - **Learning together,** where devices share only blurred numbers: no gain that we could measure.
+- **A small Transformer,** a neural network that reads the whole visit: alone 1.04 points worse than the engine (0.66 to 1.42). Its lists mixed into the engine: 0.12 better, which could be chance (0.05 worse to 0.31 better).
+- **Teaching that model with the engine's mistakes (DPO and BPR):** mixed into the engine, both did worse than the same extra training without it, by 0.22 points (0.10 to 0.36) and 0.17 (0.03 to 0.33).
+- **Vectors for new songs,** made by a small neural network from facts and text: 1.00 point better (0.73 to 1.28) for known songs that we treated as new. For really new songs nothing is decided: the two ways differed for only 12 people.
 - **A learned order for playlists, and a sign for how sure a pick is:** neither passed its test.
 
 The figures and their ranges are in [docs/RESULTS.md](docs/RESULTS.md), "Better picks" and the parts about the lab.
@@ -152,7 +155,7 @@ On every visit, in the visitor's own browser:
 
 - **Engine** (`engine/`), Python: cleans the listening data, learns which songs belong together, and runs the tests above.
 - **Page** (`site/`), Preact and TypeScript: the build draws a page for each of the 14,634 songs, so something is there before the script runs. Search and ranking run in the browser.
-- **Server** (`worker/`): one small Cloudflare Worker with a database, on the free plan. If it is down, search and picks still work. The charts by language are read by the visitor's browser, because Apple does not give them to our server. The server also asks for Apple's Top 100 for India once a day; we have not seen that work online yet.
+- **Server** (`worker/`): one small Cloudflare Worker with a database, on the free plan. If it is down, search and picks still work. The charts by language are read by the visitor's browser, because Apple does not give them to our server. The server also reads Apple's Top 100 for India once a day.
 - **Assistant** (`worker/src/ask/`, `site/src/ask/`), switched off: the server asks the models and keeps to a daily limit, the browser searches and checks. Its data is made in `engine/assistant/`.
 - **Exam, small model and lab** (`engine/evals/`, `engine/pupil/`, `engine/lab/`), Python: the 200 wishes and their marking, the training of the small model, and the experiments with their gates.
 - **Phone app** (`app/`): built, and tried in two Android emulators, but in no store yet. It is planned for Android, in India only. Everybody else has the website.

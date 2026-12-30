@@ -95,7 +95,7 @@ it("a vote cannot be taken back, and a double tap counts once", async () => {
   expect(screen.getByRole("button", { name: `Skip ${title}`, disabled: true })).toBeTruthy();
 });
 
-it("clip, badge and \"Open the full song\" are sent, and change nothing in the library", async () => {
+it("clip, badge and \"Open in app\" are sent, and change nothing in the library", async () => {
   const app = await pretendApp();
   app.switches.clips = true;
   const { title } = await dealt(app, { place: 1 });

@@ -1,0 +1,1745 @@
+{
+ "experiment": "preference",
+ "family": "hard songs of the engine as the worse choice",
+ "months": "tune",
+ "question": "Does a second training against songs that today's engine ranks high (Softmax-DPO, BPR) help the sequence model more than the normal loss?",
+ "data": {
+  "name": "world",
+  "version": "71a5cfa0c2"
+ },
+ "engine": "e2f6688f84",
+ "settings": {
+  "page": {
+   "songs": 12000,
+   "foreign": 2000,
+   "least": 10
+  },
+  "site": "17e7869f99",
+  "shape": {
+   "size": 128,
+   "blocks": 2,
+   "heads": 2,
+   "dropout": 0.2,
+   "wide": 2.0,
+   "longest": 32
+  },
+  "training": {
+   "epochs": 6,
+   "rate": 0.003,
+   "batch": 8192,
+   "wrong": 1024,
+   "even": 0.5,
+   "each": 2000,
+   "warm": 1.0
+  },
+  "seed": 1,
+  "then": {
+   "normal": {
+    "loss": "normal",
+    "beta": 1.0,
+    "against": 8,
+    "among": 30,
+    "rounds": 2,
+    "rate": 0.0003
+   },
+   "s-dpo": {
+    "loss": "s-dpo",
+    "beta": 3.0,
+    "against": 8,
+    "among": 30,
+    "rounds": 2,
+    "rate": 0.0003
+   },
+   "s-dpo by chance": {
+    "loss": "s-dpo",
+    "beta": 1.0,
+    "against": 8,
+    "among": 0,
+    "rounds": 2,
+    "rate": 0.0003
+   },
+   "bpr": {
+    "loss": "bpr",
+    "beta": 1.0,
+    "against": 8,
+    "among": 30,
+    "rounds": 2,
+    "rate": 0.0003
+   }
+  },
+  "shares": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ]
+ },
+ "tools": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pyarrow": "27.0.0"
+ },
+ "gate": [
+  "s-dpo lists and engine over normal lists and engine",
+  "s-dpo lists and engine over engine"
+ ],
+ "leads": {
+  "normal over engine": {
+   "listeners": 1015,
+   "lead": -0.981,
+   "ranges": {
+    "1": [
+     -1.352,
+     -0.604
+    ],
+    "2": [
+     -1.407,
+     -0.551
+    ],
+    "5": [
+     -1.471,
+     -0.488
+    ],
+    "10": [
+     -1.512,
+     -0.442
+    ],
+    "20": [
+     -1.559,
+     -0.398
+    ],
+    "50": [
+     -1.602,
+     -0.353
+    ],
+    "100": [
+     -1.64,
+     -0.313
+    ]
+   }
+  },
+  "normal and engine over engine": {
+   "listeners": 1015,
+   "lead": 0.379,
+   "ranges": {
+    "1": [
+     0.156,
+     0.608
+    ],
+    "2": [
+     0.123,
+     0.642
+    ],
+    "5": [
+     0.086,
+     0.682
+    ],
+    "10": [
+     0.058,
+     0.709
+    ],
+    "20": [
+     0.034,
+     0.738
+    ],
+    "50": [
+     0.006,
+     0.773
+    ],
+    "100": [
+     -0.016,
+     0.795
+    ]
+   }
+  },
+  "normal lists over engine": {
+   "listeners": 1015,
+   "lead": -1.38,
+   "ranges": {
+    "1": [
+     -1.741,
+     -1.012
+    ],
+    "2": [
+     -1.794,
+     -0.959
+    ],
+    "5": [
+     -1.855,
+     -0.896
+    ],
+    "10": [
+     -1.899,
+     -0.851
+    ],
+    "20": [
+     -1.941,
+     -0.81
+    ],
+    "50": [
+     -1.995,
+     -0.756
+    ],
+    "100": [
+     -2.034,
+     -0.725
+    ]
+   }
+  },
+  "normal lists and engine over engine": {
+   "listeners": 1015,
+   "lead": 0.156,
+   "ranges": {
+    "1": [
+     -0.013,
+     0.336
+    ],
+    "2": [
+     -0.036,
+     0.363
+    ],
+    "5": [
+     -0.064,
+     0.395
+    ],
+    "10": [
+     -0.082,
+     0.419
+    ],
+    "20": [
+     -0.1,
+     0.441
+    ],
+    "50": [
+     -0.119,
+     0.466
+    ],
+    "100": [
+     -0.137,
+     0.481
+    ]
+   }
+  },
+  "s-dpo over engine": {
+   "listeners": 1015,
+   "lead": -2.704,
+   "ranges": {
+    "1": [
+     -3.13,
+     -2.271
+    ],
+    "2": [
+     -3.19,
+     -2.21
+    ],
+    "5": [
+     -3.256,
+     -2.134
+    ],
+    "10": [
+     -3.311,
+     -2.082
+    ],
+    "20": [
+     -3.359,
+     -2.038
+    ],
+    "50": [
+     -3.425,
+     -1.97
+    ],
+    "100": [
+     -3.465,
+     -1.941
+    ]
+   }
+  },
+  "s-dpo over normal": {
+   "listeners": 1015,
+   "lead": -1.723,
+   "ranges": {
+    "1": [
+     -1.977,
+     -1.467
+    ],
+    "2": [
+     -2.013,
+     -1.43
+    ],
+    "5": [
+     -2.057,
+     -1.386
+    ],
+    "10": [
+     -2.088,
+     -1.357
+    ],
+    "20": [
+     -2.113,
+     -1.332
+    ],
+    "50": [
+     -2.146,
+     -1.29
+    ],
+    "100": [
+     -2.172,
+     -1.266
+    ]
+   }
+  },
+  "s-dpo and engine over engine": {
+   "listeners": 1015,
+   "lead": -0.09,
+   "ranges": {
+    "1": [
+     -0.246,
+     0.062
+    ],
+    "2": [
+     -0.27,
+     0.083
+    ],
+    "5": [
+     -0.295,
+     0.109
+    ],
+    "10": [
+     -0.312,
+     0.127
+    ],
+    "20": [
+     -0.328,
+     0.142
+    ],
+    "50": [
+     -0.348,
+     0.161
+    ],
+    "100": [
+     -0.361,
+     0.177
+    ]
+   }
+  },
+  "s-dpo and engine over normal and engine": {
+   "listeners": 1015,
+   "lead": -0.469,
+   "ranges": {
+    "1": [
+     -0.669,
+     -0.279
+    ],
+    "2": [
+     -0.698,
+     -0.253
+    ],
+    "5": [
+     -0.733,
+     -0.223
+    ],
+    "10": [
+     -0.76,
+     -0.2
+    ],
+    "20": [
+     -0.781,
+     -0.182
+    ],
+    "50": [
+     -0.806,
+     -0.154
+    ],
+    "100": [
+     -0.826,
+     -0.132
+    ]
+   }
+  },
+  "s-dpo lists over engine": {
+   "listeners": 1015,
+   "lead": -2.29,
+   "ranges": {
+    "1": [
+     -2.686,
+     -1.887
+    ],
+    "2": [
+     -2.741,
+     -1.829
+    ],
+    "5": [
+     -2.811,
+     -1.758
+    ],
+    "10": [
+     -2.863,
+     -1.715
+    ],
+    "20": [
+     -2.917,
+     -1.678
+    ],
+    "50": [
+     -2.972,
+     -1.633
+    ],
+    "100": [
+     -3.01,
+     -1.603
+    ]
+   }
+  },
+  "s-dpo lists over normal lists": {
+   "listeners": 1015,
+   "lead": -0.91,
+   "ranges": {
+    "1": [
+     -1.151,
+     -0.669
+    ],
+    "2": [
+     -1.186,
+     -0.636
+    ],
+    "5": [
+     -1.225,
+     -0.594
+    ],
+    "10": [
+     -1.256,
+     -0.567
+    ],
+    "20": [
+     -1.285,
+     -0.539
+    ],
+    "50": [
+     -1.316,
+     -0.51
+    ],
+    "100": [
+     -1.336,
+     -0.484
+    ]
+   }
+  },
+  "s-dpo lists and engine over engine": {
+   "listeners": 1015,
+   "lead": -0.065,
+   "ranges": {
+    "1": [
+     -0.202,
+     0.069
+    ],
+    "2": [
+     -0.223,
+     0.087
+    ],
+    "5": [
+     -0.249,
+     0.109
+    ],
+    "10": [
+     -0.266,
+     0.125
+    ],
+    "20": [
+     -0.28,
+     0.139
+    ],
+    "50": [
+     -0.299,
+     0.157
+    ],
+    "100": [
+     -0.306,
+     0.17
+    ]
+   }
+  },
+  "s-dpo lists and engine over normal lists and engine": {
+   "listeners": 1015,
+   "lead": -0.222,
+   "ranges": {
+    "1": [
+     -0.362,
+     -0.099
+    ],
+    "2": [
+     -0.385,
+     -0.084
+    ],
+    "5": [
+     -0.413,
+     -0.066
+    ],
+    "10": [
+     -0.431,
+     -0.054
+    ],
+    "20": [
+     -0.447,
+     -0.044
+    ],
+    "50": [
+     -0.475,
+     -0.032
+    ],
+    "100": [
+     -0.494,
+     -0.024
+    ]
+   }
+  },
+  "s-dpo by chance over engine": {
+   "listeners": 1015,
+   "lead": -1.585,
+   "ranges": {
+    "1": [
+     -1.998,
+     -1.172
+    ],
+    "2": [
+     -2.058,
+     -1.113
+    ],
+    "5": [
+     -2.126,
+     -1.045
+    ],
+    "10": [
+     -2.179,
+     -0.997
+    ],
+    "20": [
+     -2.223,
+     -0.951
+    ],
+    "50": [
+     -2.272,
+     -0.898
+    ],
+    "100": [
+     -2.304,
+     -0.844
+    ]
+   }
+  },
+  "s-dpo by chance over normal": {
+   "listeners": 1015,
+   "lead": -0.604,
+   "ranges": {
+    "1": [
+     -0.875,
+     -0.338
+    ],
+    "2": [
+     -0.916,
+     -0.3
+    ],
+    "5": [
+     -0.962,
+     -0.256
+    ],
+    "10": [
+     -0.995,
+     -0.226
+    ],
+    "20": [
+     -1.027,
+     -0.199
+    ],
+    "50": [
+     -1.059,
+     -0.16
+    ],
+    "100": [
+     -1.085,
+     -0.138
+    ]
+   }
+  },
+  "s-dpo by chance and engine over engine": {
+   "listeners": 1015,
+   "lead": 0.202,
+   "ranges": {
+    "1": [
+     0.014,
+     0.397
+    ],
+    "2": [
+     -0.012,
+     0.425
+    ],
+    "5": [
+     -0.041,
+     0.46
+    ],
+    "10": [
+     -0.062,
+     0.485
+    ],
+    "20": [
+     -0.082,
+     0.509
+    ],
+    "50": [
+     -0.108,
+     0.539
+    ],
+    "100": [
+     -0.123,
+     0.564
+    ]
+   }
+  },
+  "s-dpo by chance and engine over normal and engine": {
+   "listeners": 1015,
+   "lead": -0.177,
+   "ranges": {
+    "1": [
+     -0.359,
+     0.005
+    ],
+    "2": [
+     -0.385,
+     0.031
+    ],
+    "5": [
+     -0.417,
+     0.062
+    ],
+    "10": [
+     -0.438,
+     0.086
+    ],
+    "20": [
+     -0.459,
+     0.106
+    ],
+    "50": [
+     -0.482,
+     0.13
+    ],
+    "100": [
+     -0.503,
+     0.149
+    ]
+   }
+  },
+  "s-dpo by chance lists over engine": {
+   "listeners": 1015,
+   "lead": -1.955,
+   "ranges": {
+    "1": [
+     -2.362,
+     -1.549
+    ],
+    "2": [
+     -2.418,
+     -1.492
+    ],
+    "5": [
+     -2.489,
+     -1.425
+    ],
+    "10": [
+     -2.539,
+     -1.378
+    ],
+    "20": [
+     -2.581,
+     -1.334
+    ],
+    "50": [
+     -2.646,
+     -1.281
+    ],
+    "100": [
+     -2.678,
+     -1.241
+    ]
+   }
+  },
+  "s-dpo by chance lists over normal lists": {
+   "listeners": 1015,
+   "lead": -0.575,
+   "ranges": {
+    "1": [
+     -0.852,
+     -0.306
+    ],
+    "2": [
+     -0.892,
+     -0.269
+    ],
+    "5": [
+     -0.941,
+     -0.225
+    ],
+    "10": [
+     -0.973,
+     -0.194
+    ],
+    "20": [
+     -1.007,
+     -0.164
+    ],
+    "50": [
+     -1.043,
+     -0.13
+    ],
+    "100": [
+     -1.074,
+     -0.103
+    ]
+   }
+  },
+  "s-dpo by chance lists and engine over engine": {
+   "listeners": 1015,
+   "lead": -0.012,
+   "ranges": {
+    "1": [
+     -0.171,
+     0.145
+    ],
+    "2": [
+     -0.194,
+     0.168
+    ],
+    "5": [
+     -0.22,
+     0.196
+    ],
+    "10": [
+     -0.24,
+     0.215
+    ],
+    "20": [
+     -0.256,
+     0.234
+    ],
+    "50": [
+     -0.277,
+     0.254
+    ],
+    "100": [
+     -0.293,
+     0.271
+    ]
+   }
+  },
+  "s-dpo by chance lists and engine over normal lists and engine": {
+   "listeners": 1015,
+   "lead": -0.169,
+   "ranges": {
+    "1": [
+     -0.329,
+     -0.021
+    ],
+    "2": [
+     -0.353,
+     -0.001
+    ],
+    "5": [
+     -0.385,
+     0.022
+    ],
+    "10": [
+     -0.406,
+     0.037
+    ],
+    "20": [
+     -0.426,
+     0.054
+    ],
+    "50": [
+     -0.448,
+     0.077
+    ],
+    "100": [
+     -0.47,
+     0.09
+    ]
+   }
+  },
+  "bpr over engine": {
+   "listeners": 1015,
+   "lead": -12.007,
+   "ranges": {
+    "1": [
+     -12.797,
+     -11.24
+    ],
+    "2": [
+     -12.911,
+     -11.127
+    ],
+    "5": [
+     -13.047,
+     -10.997
+    ],
+    "10": [
+     -13.143,
+     -10.913
+    ],
+    "20": [
+     -13.248,
+     -10.847
+    ],
+    "50": [
+     -13.374,
+     -10.764
+    ],
+    "100": [
+     -13.442,
+     -10.697
+    ]
+   }
+  },
+  "bpr over normal": {
+   "listeners": 1015,
+   "lead": -11.026,
+   "ranges": {
+    "1": [
+     -11.736,
+     -10.339
+    ],
+    "2": [
+     -11.841,
+     -10.245
+    ],
+    "5": [
+     -11.958,
+     -10.127
+    ],
+    "10": [
+     -12.049,
+     -10.052
+    ],
+    "20": [
+     -12.136,
+     -9.973
+    ],
+    "50": [
+     -12.244,
+     -9.89
+    ],
+    "100": [
+     -12.334,
+     -9.836
+    ]
+   }
+  },
+  "bpr and engine over engine": {
+   "listeners": 1015,
+   "lead": -0.041,
+   "ranges": {
+    "1": [
+     -0.096,
+     0.006
+    ],
+    "2": [
+     -0.105,
+     0.012
+    ],
+    "5": [
+     -0.116,
+     0.019
+    ],
+    "10": [
+     -0.125,
+     0.024
+    ],
+    "20": [
+     -0.133,
+     0.028
+    ],
+    "50": [
+     -0.142,
+     0.033
+    ],
+    "100": [
+     -0.149,
+     0.037
+    ]
+   }
+  },
+  "bpr and engine over normal and engine": {
+   "listeners": 1015,
+   "lead": -0.42,
+   "ranges": {
+    "1": [
+     -0.647,
+     -0.199
+    ],
+    "2": [
+     -0.681,
+     -0.168
+    ],
+    "5": [
+     -0.719,
+     -0.128
+    ],
+    "10": [
+     -0.746,
+     -0.103
+    ],
+    "20": [
+     -0.775,
+     -0.076
+    ],
+    "50": [
+     -0.806,
+     -0.049
+    ],
+    "100": [
+     -0.833,
+     -0.03
+    ]
+   }
+  },
+  "bpr lists over engine": {
+   "listeners": 1015,
+   "lead": -14.123,
+   "ranges": {
+    "1": [
+     -15.129,
+     -13.152
+    ],
+    "2": [
+     -15.28,
+     -13.005
+    ],
+    "5": [
+     -15.461,
+     -12.848
+    ],
+    "10": [
+     -15.589,
+     -12.733
+    ],
+    "20": [
+     -15.701,
+     -12.637
+    ],
+    "50": [
+     -15.868,
+     -12.527
+    ],
+    "100": [
+     -15.982,
+     -12.452
+    ]
+   }
+  },
+  "bpr lists over normal lists": {
+   "listeners": 1015,
+   "lead": -12.743,
+   "ranges": {
+    "1": [
+     -13.672,
+     -11.848
+    ],
+    "2": [
+     -13.806,
+     -11.725
+    ],
+    "5": [
+     -13.973,
+     -11.572
+    ],
+    "10": [
+     -14.094,
+     -11.468
+    ],
+    "20": [
+     -14.211,
+     -11.376
+    ],
+    "50": [
+     -14.363,
+     -11.245
+    ],
+    "100": [
+     -14.446,
+     -11.181
+    ]
+   }
+  },
+  "bpr lists and engine over engine": {
+   "listeners": 1015,
+   "lead": -0.017,
+   "ranges": {
+    "1": [
+     -0.116,
+     0.08
+    ],
+    "2": [
+     -0.131,
+     0.093
+    ],
+    "5": [
+     -0.149,
+     0.109
+    ],
+    "10": [
+     -0.161,
+     0.12
+    ],
+    "20": [
+     -0.172,
+     0.131
+    ],
+    "50": [
+     -0.187,
+     0.145
+    ],
+    "100": [
+     -0.199,
+     0.153
+    ]
+   }
+  },
+  "bpr lists and engine over normal lists and engine": {
+   "listeners": 1015,
+   "lead": -0.173,
+   "ranges": {
+    "1": [
+     -0.329,
+     -0.03
+    ],
+    "2": [
+     -0.354,
+     -0.012
+    ],
+    "5": [
+     -0.385,
+     0.012
+    ],
+    "10": [
+     -0.404,
+     0.028
+    ],
+    "20": [
+     -0.423,
+     0.043
+    ],
+    "50": [
+     -0.445,
+     0.06
+    ],
+    "100": [
+     -0.464,
+     0.069
+    ]
+   }
+  }
+ },
+ "numbers": {
+  "engine": {
+   "all": {
+    "right": 15.3,
+    "low": 14.21,
+    "high": 16.45
+   },
+   "after an Indian song": {
+    "right": 14.83,
+    "low": 13.6,
+    "high": 16.19
+   },
+   "after an international song": {
+    "right": 14.94,
+    "low": 13.55,
+    "high": 16.3
+   },
+   "album changes": {
+    "right": 8.91,
+    "low": 8.22,
+    "high": 9.67
+   }
+  },
+  "item-kNN": {
+   "all": {
+    "right": 12.97,
+    "low": 11.97,
+    "high": 13.98,
+    "lead": -2.33,
+    "lead low": -2.7,
+    "lead high": -1.97
+   },
+   "after an Indian song": {
+    "right": 12.3,
+    "low": 11.22,
+    "high": 13.44,
+    "lead": -2.53,
+    "lead low": -2.97,
+    "lead high": -2.09
+   },
+   "after an international song": {
+    "right": 12.99,
+    "low": 11.75,
+    "high": 14.24,
+    "lead": -1.94,
+    "lead low": -2.42,
+    "lead high": -1.47
+   },
+   "album changes": {
+    "right": 7.33,
+    "low": 6.63,
+    "high": 7.99,
+    "lead": -1.58,
+    "lead low": -1.94,
+    "lead high": -1.25
+   }
+  },
+  "same artist": {
+   "all": {
+    "right": 9.82,
+    "low": 8.97,
+    "high": 10.73,
+    "lead": -5.48,
+    "lead low": -6.26,
+    "lead high": -4.71
+   },
+   "after an Indian song": {
+    "right": 7.36,
+    "low": 6.48,
+    "high": 8.34,
+    "lead": -7.47,
+    "lead low": -8.6,
+    "lead high": -6.4
+   },
+   "after an international song": {
+    "right": 11.94,
+    "low": 10.79,
+    "high": 13.09,
+    "lead": -3.0,
+    "lead low": -3.87,
+    "lead high": -2.14
+   },
+   "album changes": {
+    "right": 6.92,
+    "low": 6.22,
+    "high": 7.63,
+    "lead": -1.99,
+    "lead low": -2.61,
+    "lead high": -1.42
+   }
+  },
+  "normal": {
+   "all": {
+    "right": 14.32,
+    "low": 13.25,
+    "high": 15.42,
+    "lead": -0.98,
+    "lead low": -1.35,
+    "lead high": -0.61
+   },
+   "after an Indian song": {
+    "right": 13.49,
+    "low": 12.3,
+    "high": 14.7,
+    "lead": -1.34,
+    "lead low": -1.91,
+    "lead high": -0.82
+   },
+   "after an international song": {
+    "right": 14.39,
+    "low": 13.02,
+    "high": 15.65,
+    "lead": -0.54,
+    "lead low": -1.01,
+    "lead high": -0.11
+   },
+   "album changes": {
+    "right": 8.63,
+    "low": 7.94,
+    "high": 9.32,
+    "lead": -0.28,
+    "lead low": -0.71,
+    "lead high": 0.12
+   }
+  },
+  "normal and engine": {
+   "all": {
+    "right": 15.68,
+    "low": 14.58,
+    "high": 16.83,
+    "lead": 0.38,
+    "lead low": 0.16,
+    "lead high": 0.61
+   },
+   "after an Indian song": {
+    "right": 15.13,
+    "low": 13.88,
+    "high": 16.43,
+    "lead": 0.3,
+    "lead low": -0.01,
+    "lead high": 0.58
+   },
+   "after an international song": {
+    "right": 15.51,
+    "low": 14.08,
+    "high": 16.9,
+    "lead": 0.57,
+    "lead low": 0.29,
+    "lead high": 0.86
+   },
+   "album changes": {
+    "right": 9.39,
+    "low": 8.68,
+    "high": 10.14,
+    "lead": 0.48,
+    "lead low": 0.22,
+    "lead high": 0.72
+   }
+  },
+  "normal lists": {
+   "all": {
+    "right": 13.92,
+    "low": 12.86,
+    "high": 15.02,
+    "lead": -1.38,
+    "lead low": -1.73,
+    "lead high": -1.02
+   },
+   "after an Indian song": {
+    "right": 13.11,
+    "low": 11.98,
+    "high": 14.37,
+    "lead": -1.72,
+    "lead low": -2.24,
+    "lead high": -1.23
+   },
+   "after an international song": {
+    "right": 14.1,
+    "low": 12.78,
+    "high": 15.42,
+    "lead": -0.84,
+    "lead low": -1.22,
+    "lead high": -0.47
+   },
+   "album changes": {
+    "right": 8.02,
+    "low": 7.35,
+    "high": 8.72,
+    "lead": -0.89,
+    "lead low": -1.29,
+    "lead high": -0.49
+   }
+  },
+  "normal lists and engine": {
+   "all": {
+    "right": 15.46,
+    "low": 14.38,
+    "high": 16.6,
+    "lead": 0.16,
+    "lead low": -0.01,
+    "lead high": 0.34
+   },
+   "after an Indian song": {
+    "right": 14.94,
+    "low": 13.72,
+    "high": 16.25,
+    "lead": 0.11,
+    "lead low": -0.09,
+    "lead high": 0.33
+   },
+   "after an international song": {
+    "right": 15.22,
+    "low": 13.79,
+    "high": 16.62,
+    "lead": 0.29,
+    "lead low": 0.06,
+    "lead high": 0.5
+   },
+   "album changes": {
+    "right": 9.05,
+    "low": 8.34,
+    "high": 9.85,
+    "lead": 0.14,
+    "lead low": -0.03,
+    "lead high": 0.32
+   }
+  },
+  "s-dpo": {
+   "all": {
+    "right": 12.6,
+    "low": 11.58,
+    "high": 13.69,
+    "lead": -2.7,
+    "lead low": -3.11,
+    "lead high": -2.28
+   },
+   "after an Indian song": {
+    "right": 11.78,
+    "low": 10.68,
+    "high": 12.97,
+    "lead": -3.05,
+    "lead low": -3.66,
+    "lead high": -2.47
+   },
+   "after an international song": {
+    "right": 12.41,
+    "low": 11.07,
+    "high": 13.63,
+    "lead": -2.53,
+    "lead low": -3.05,
+    "lead high": -2.0
+   },
+   "album changes": {
+    "right": 7.34,
+    "low": 6.72,
+    "high": 8.02,
+    "lead": -1.57,
+    "lead low": -2.02,
+    "lead high": -1.12
+   }
+  },
+  "s-dpo and engine": {
+   "all": {
+    "right": 15.21,
+    "low": 14.14,
+    "high": 16.34,
+    "lead": -0.09,
+    "lead low": -0.24,
+    "lead high": 0.07
+   },
+   "after an Indian song": {
+    "right": 14.86,
+    "low": 13.63,
+    "high": 16.2,
+    "lead": 0.03,
+    "lead low": -0.19,
+    "lead high": 0.26
+   },
+   "after an international song": {
+    "right": 14.83,
+    "low": 13.47,
+    "high": 16.15,
+    "lead": -0.11,
+    "lead low": -0.32,
+    "lead high": 0.07
+   },
+   "album changes": {
+    "right": 8.84,
+    "low": 8.17,
+    "high": 9.58,
+    "lead": -0.07,
+    "lead low": -0.25,
+    "lead high": 0.11
+   }
+  },
+  "s-dpo lists": {
+   "all": {
+    "right": 13.01,
+    "low": 11.94,
+    "high": 14.16,
+    "lead": -2.29,
+    "lead low": -2.68,
+    "lead high": -1.9
+   },
+   "after an Indian song": {
+    "right": 12.27,
+    "low": 11.14,
+    "high": 13.5,
+    "lead": -2.56,
+    "lead low": -3.08,
+    "lead high": -2.09
+   },
+   "after an international song": {
+    "right": 12.85,
+    "low": 11.49,
+    "high": 14.19,
+    "lead": -2.08,
+    "lead low": -2.54,
+    "lead high": -1.6
+   },
+   "album changes": {
+    "right": 7.14,
+    "low": 6.49,
+    "high": 7.83,
+    "lead": -1.77,
+    "lead low": -2.23,
+    "lead high": -1.33
+   }
+  },
+  "s-dpo lists and engine": {
+   "all": {
+    "right": 15.24,
+    "low": 14.16,
+    "high": 16.38,
+    "lead": -0.07,
+    "lead low": -0.2,
+    "lead high": 0.07
+   },
+   "after an Indian song": {
+    "right": 14.84,
+    "low": 13.62,
+    "high": 16.2,
+    "lead": 0.01,
+    "lead low": -0.18,
+    "lead high": 0.2
+   },
+   "after an international song": {
+    "right": 14.87,
+    "low": 13.49,
+    "high": 16.24,
+    "lead": -0.06,
+    "lead low": -0.25,
+    "lead high": 0.11
+   },
+   "album changes": {
+    "right": 8.83,
+    "low": 8.15,
+    "high": 9.58,
+    "lead": -0.08,
+    "lead low": -0.22,
+    "lead high": 0.06
+   }
+  },
+  "s-dpo by chance": {
+   "all": {
+    "right": 13.72,
+    "low": 12.74,
+    "high": 14.76,
+    "lead": -1.59,
+    "lead low": -1.97,
+    "lead high": -1.19
+   },
+   "after an Indian song": {
+    "right": 12.92,
+    "low": 11.84,
+    "high": 14.1,
+    "lead": -1.91,
+    "lead low": -2.48,
+    "lead high": -1.37
+   },
+   "after an international song": {
+    "right": 14.04,
+    "low": 12.72,
+    "high": 15.31,
+    "lead": -0.9,
+    "lead low": -1.4,
+    "lead high": -0.42
+   },
+   "album changes": {
+    "right": 8.29,
+    "low": 7.65,
+    "high": 8.96,
+    "lead": -0.62,
+    "lead low": -1.06,
+    "lead high": -0.2
+   }
+  },
+  "s-dpo by chance and engine": {
+   "all": {
+    "right": 15.5,
+    "low": 14.41,
+    "high": 16.64,
+    "lead": 0.2,
+    "lead low": 0.02,
+    "lead high": 0.4
+   },
+   "after an Indian song": {
+    "right": 15.05,
+    "low": 13.82,
+    "high": 16.38,
+    "lead": 0.22,
+    "lead low": 0.0,
+    "lead high": 0.45
+   },
+   "after an international song": {
+    "right": 15.31,
+    "low": 13.88,
+    "high": 16.68,
+    "lead": 0.37,
+    "lead low": 0.11,
+    "lead high": 0.63
+   },
+   "album changes": {
+    "right": 9.13,
+    "low": 8.44,
+    "high": 9.89,
+    "lead": 0.22,
+    "lead low": 0.01,
+    "lead high": 0.43
+   }
+  },
+  "s-dpo by chance lists": {
+   "all": {
+    "right": 13.35,
+    "low": 12.35,
+    "high": 14.39,
+    "lead": -1.96,
+    "lead low": -2.34,
+    "lead high": -1.58
+   },
+   "after an Indian song": {
+    "right": 12.45,
+    "low": 11.42,
+    "high": 13.62,
+    "lead": -2.38,
+    "lead low": -2.96,
+    "lead high": -1.82
+   },
+   "after an international song": {
+    "right": 13.55,
+    "low": 12.28,
+    "high": 14.84,
+    "lead": -1.39,
+    "lead low": -1.85,
+    "lead high": -0.94
+   },
+   "album changes": {
+    "right": 7.87,
+    "low": 7.25,
+    "high": 8.55,
+    "lead": -1.04,
+    "lead low": -1.5,
+    "lead high": -0.62
+   }
+  },
+  "s-dpo by chance lists and engine": {
+   "all": {
+    "right": 15.29,
+    "low": 14.2,
+    "high": 16.42,
+    "lead": -0.01,
+    "lead low": -0.17,
+    "lead high": 0.15
+   },
+   "after an Indian song": {
+    "right": 14.9,
+    "low": 13.68,
+    "high": 16.26,
+    "lead": 0.07,
+    "lead low": -0.14,
+    "lead high": 0.29
+   },
+   "after an international song": {
+    "right": 14.94,
+    "low": 13.57,
+    "high": 16.29,
+    "lead": 0.0,
+    "lead low": -0.18,
+    "lead high": 0.18
+   },
+   "album changes": {
+    "right": 8.88,
+    "low": 8.21,
+    "high": 9.61,
+    "lead": -0.03,
+    "lead low": -0.21,
+    "lead high": 0.14
+   }
+  },
+  "bpr": {
+   "all": {
+    "right": 3.3,
+    "low": 2.71,
+    "high": 3.93,
+    "lead": -12.01,
+    "lead low": -12.81,
+    "lead high": -11.23
+   },
+   "after an Indian song": {
+    "right": 3.83,
+    "low": 3.07,
+    "high": 4.81,
+    "lead": -11.0,
+    "lead low": -11.89,
+    "lead high": -10.1
+   },
+   "after an international song": {
+    "right": 2.36,
+    "low": 1.79,
+    "high": 2.92,
+    "lead": -12.58,
+    "lead low": -13.63,
+    "lead high": -11.53
+   },
+   "album changes": {
+    "right": 1.29,
+    "low": 0.94,
+    "high": 1.7,
+    "lead": -7.62,
+    "lead low": -8.21,
+    "lead high": -7.06
+   }
+  },
+  "bpr and engine": {
+   "all": {
+    "right": 15.26,
+    "low": 14.18,
+    "high": 16.39,
+    "lead": -0.04,
+    "lead low": -0.1,
+    "lead high": 0.01
+   },
+   "after an Indian song": {
+    "right": 14.79,
+    "low": 13.55,
+    "high": 16.14,
+    "lead": -0.04,
+    "lead low": -0.13,
+    "lead high": 0.05
+   },
+   "after an international song": {
+    "right": 14.95,
+    "low": 13.55,
+    "high": 16.31,
+    "lead": 0.01,
+    "lead low": -0.01,
+    "lead high": 0.03
+   },
+   "album changes": {
+    "right": 8.86,
+    "low": 8.17,
+    "high": 9.61,
+    "lead": -0.05,
+    "lead low": -0.11,
+    "lead high": 0.0
+   }
+  },
+  "bpr lists": {
+   "all": {
+    "right": 1.18,
+    "low": 0.85,
+    "high": 1.58,
+    "lead": -14.12,
+    "lead low": -15.16,
+    "lead high": -13.12
+   },
+   "after an Indian song": {
+    "right": 1.74,
+    "low": 1.16,
+    "high": 2.46,
+    "lead": -13.09,
+    "lead low": -14.19,
+    "lead high": -12.01
+   },
+   "after an international song": {
+    "right": 0.71,
+    "low": 0.5,
+    "high": 0.92,
+    "lead": -14.23,
+    "lead low": -15.47,
+    "lead high": -12.96
+   },
+   "album changes": {
+    "right": 0.23,
+    "low": 0.1,
+    "high": 0.42,
+    "lead": -8.68,
+    "lead low": -9.45,
+    "lead high": -7.98
+   }
+  },
+  "bpr lists and engine": {
+   "all": {
+    "right": 15.29,
+    "low": 14.2,
+    "high": 16.43,
+    "lead": -0.02,
+    "lead low": -0.11,
+    "lead high": 0.08
+   },
+   "after an Indian song": {
+    "right": 14.74,
+    "low": 13.51,
+    "high": 16.07,
+    "lead": -0.09,
+    "lead low": -0.22,
+    "lead high": 0.04
+   },
+   "after an international song": {
+    "right": 14.96,
+    "low": 13.57,
+    "high": 16.33,
+    "lead": 0.02,
+    "lead low": -0.08,
+    "lead high": 0.11
+   },
+   "album changes": {
+    "right": 8.9,
+    "low": 8.22,
+    "high": 9.66,
+    "lead": -0.01,
+    "lead low": -0.1,
+    "lead high": 0.08
+   }
+  },
+  "share of the model": {
+   "normal": [
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "normal lists": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   "s-dpo": [
+    0.2,
+    0.1,
+    0.0,
+    0.2,
+    0.1
+   ],
+   "s-dpo lists": [
+    0.1,
+    0.1,
+    0.0,
+    0.1,
+    0.1
+   ],
+   "s-dpo by chance": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   "s-dpo by chance lists": [
+    0.1,
+    0.1,
+    0.0,
+    0.1,
+    0.1
+   ],
+   "bpr": [
+    0.2,
+    0.1,
+    0.0,
+    0.1,
+    0.1
+   ],
+   "bpr lists": [
+    0.2,
+    0.2,
+    0.0,
+    0.2,
+    0.2
+   ]
+  },
+  "moments": 65413,
+  "listeners": 1015
+ },
+ "known": []
+}

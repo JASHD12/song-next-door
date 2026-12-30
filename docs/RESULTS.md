@@ -67,7 +67,7 @@ Measured earlier, on other people (those who later taught the engine) and other 
 | Songs played together, without clues | 14.2% | 5.0 (4.3 to 5.9) |
 | **Song Next Door** | **16.4%** | **7.3 (6.5 to 8.1)** |
 
-No neural network was tried. Two studies found that simple methods mostly match or beat them at this job (`SOURCES.md`).
+No neural network was in this comparison. Two were tried later in the lab and left out: "A small Transformer against today's engine" and "Vectors for songs that nobody has played", both below. Two studies found that simple methods mostly match or beat them at this job (`SOURCES.md`).
 
 **Settings.** `python -m nextsong tune` changes one setting at a time. The film clue matters most: without it, 0.8 points are lost. No other single change won or lost more than 0.4 points. "One listener counts once per pair" was 0.1 points better than the chosen "at most twice": too small to matter.
 
@@ -220,6 +220,7 @@ Tried for step C5 of the lab. **Left out, both.** Tuning months only (May to Jul
 - **For new songs there is no gain.** All of it comes from songs that the person knows already. For a site that wants to show new songs this is no win, even if the first column were larger.
 - A third of the people asked (36%) had no usable earlier plays, so nothing changed for them. For the others alone the lead is +0.49 (+0.20 to +0.80), and for new songs −0.27 (−0.61 to +0.06). This was looked up after the first result and decides nothing.
 - **Sound adds a little:** +0.09 (+0.01 to +0.17) for the own device, not clear after correction (−0.04 to +0.22). After an international song, where 85% of the songs have sound facts, the model with sound had −0.04 (−0.27 to +0.19) and the one without +0.12 (−0.01 to +0.26).
+- **A small leak, found in a review afterwards:** the three sound values were picked with the shipped lists and moods, which know all months. The learning together below uses them too. The gate was missed all the same.
 - It fits the try of 24 December: +0.34 alone, with other data and years from Apple.
 - The settings came from the months before May. There the same model had looked better, with moments of the engine's list only and as the best of about 50 variants.
 - **Size and time are no obstacle:** 203 numbers are 812 bytes, and learning took 4.5 thousandths of a second for the middle person, 21 at most (Python on our machine, 177 people). A phone's browser was not measured, because the gate was not passed.
@@ -254,6 +255,75 @@ Every range without brackets here includes 0; they stand in the result file. The
 - 2,382 people could not be reached: a fifth is kept for the final test, others have too few plays. In the simulation rounds and clip were chosen on public data; a real site would pay for such trials with privacy.
 
 <!-- ask: written by python -m assistant report -->
+## A small Transformer against today's engine (29 December 2026)
+
+A sequence model reads the whole visit in its order and guesses the next song (the SASRec kind: two layers, 1.7 million numbers, trained on the processor). Same strangers, same songs, same rules of the site as today's engine. 65,413 moments of 1,015 listeners, May to July 2026, five picks, plain 95% ranges. Experiment `sequence`.
+
+**The gate, written before the first look:** the model's *lists*, mixed with the engine, beat the engine. Only lists can go to the site without anything new there: other files `next/<n>.json`. For the lists the model is asked about each song alone.
+
+| Way | Right | Lead over the engine, in points |
+|---|---|---|
+| Today's engine | 15.30% | |
+| **Model lists and engine (the gate)** | 15.42% | **+0.12 (−0.05 to +0.31)**; corrected for 35 ideas −0.17 to +0.44 |
+| Control: item-kNN lists and engine | 15.37% | +0.07 (−0.07 to +0.22) |
+| Model reads the visit, mixed with the engine | 15.68% | +0.38 (+0.16 to +0.59); corrected +0.03 to +0.74 |
+| Model alone | 14.26% | −1.04 (−1.42 to −0.66) |
+| Model lists alone | 13.88% | −1.43 (−1.76 to −1.07) |
+| Item-kNN alone | 12.97% | −2.33 (−2.70 to −1.97) |
+| Nearest visits | 12.91% | −2.39 (−2.71 to −2.05) |
+| Same artist | 9.82% | −5.48 (−6.26 to −4.71) |
+
+- **The gate is not passed. The lists stay as they are,** and the check months were not looked at.
+- The lists are no better than the simple control with item-kNN: +0.05 between the two (−0.10 to +0.21).
+- **One hint:** the model that reads the whole visit, mixed with the engine, has a small lead that just holds after correction. It was not the gate, so it proves nothing. It would also need the model in the browser or on a server. Whoever wants it writes it down as a gate first and tests it on months that nobody has seen.
+- The practice had promised +0.40 for the lists. A third of that came true, because the practice chose settings and shares on its own 154 people.
+
+### Learning from the engine's mistakes: DPO and BPR
+
+After the first training a second one, two rounds long. It teaches: the song really played next is better than eight songs that today's engine ranks high and that this visit does not have ("hard" songs). Softmax-DPO is the loss from a [paper about language models](https://arxiv.org/abs/2406.09215), BPR the older idea. The rival has the same second training with the normal loss. Experiment `preference`, a family of its own with 12 ideas. **Gate:** DPO lists and engine beat both the normal loss and the engine.
+
+| Second training | Model alone, lead over the engine | Its lists and engine, over the engine | Its lists and engine, over the normal loss |
+|---|---|---|---|
+| Normal loss | −0.98 (−1.35 to −0.61) | +0.16 (−0.01 to +0.34) | |
+| **DPO, hard songs (the gate)** | −2.70 (−3.11 to −2.28) | −0.07 (−0.20 to +0.07) | **−0.22 (−0.36 to −0.10)**, corrected −0.45 to −0.04 |
+| DPO, songs drawn by chance, as in the paper | −1.59 (−1.97 to −1.19) | −0.01 (−0.17 to +0.15) | −0.17 (−0.33 to −0.02), corrected −0.43 to +0.05 |
+| BPR, hard songs | −12.01 (−12.81 to −11.23) | −0.02 (−0.11 to +0.08) | −0.17 (−0.33 to −0.03), corrected −0.42 to +0.04 |
+
+- **Not passed. DPO with hard songs is even worse than the normal loss,** also after correction.
+- A likely reason, not tested: a song that the engine ranks high and that was not played next is often a good pick all the same. Nobody saw it and refused it. The model learns to push such songs away. Real likes and dislikes would be another matter.
+
+**Weak:**
+- **Today's engine has a small advantage:** its settings were once chosen on May to July 2026, the months of this test, and those of the model were not.
+- One seed on the tuning months. In the practice a second seed gave +0.33 instead of +0.40.
+- Settings came from 20 practice trainings of one fifth of the people, February to April (`docs/lab-sequence-practice.json`). A larger model was trained, but its test needed too much memory. More data was not available.
+- **No learning curve:** it would have taken more than 40 minutes on the busy machine. So nobody knows if ten times more listeners would turn the result.
+- The model was made for the processor. A graphics card allows a larger one; that way is prepared and was never tried.
+
+## Vectors for songs that nobody has played (29 December 2026)
+
+For a song without plays the site has a small rule: same film or singer, language, years apart, how well known. Here a small neural net learns to put such a song near the songs that listeners would play around it. It reads the open facts and a text of them (as a vector of EmbeddingGemma 2, without the moods), and three sound values where they exist. The way is called contrastive learning. Five picks, strangers, May to July 2026, experiment `newborn`.
+
+**Two questions.** *Hidden* songs are known songs whose plays were taken away, whole films at a time: many, but only a stand-in. *Really new* songs had no play by any learner before May: the real case, but few. **The gate, written before the first look:** text and facts, mixed with the rule, beat the rule on hidden songs. The file also said: on really new songs the lead must not be below 0 if this is ever to be used.
+
+| Lead over today's rule, in points | Hidden songs: 38,022 moments | Really new: 471 moments |
+|---|---|---|
+| The rule, right | 5.92% | 5.93% |
+| Text and rule | +0.51 (+0.30 to +0.72) | −1.43 (−2.94 to −0.32) |
+| Facts and rule | +0.72 (+0.47 to +0.98) | −1.69 (−3.62 to −0.05) |
+| **Text, facts and rule** | **+1.00 (+0.73 to +1.28)** | **−1.96 (−3.81 to −0.40)** |
+| The same, corrected range (14 ideas) | +0.58 to +1.43 | −5.00 to 0.00 |
+| Text, facts, sound and rule | +1.06 (+0.79 to +1.33) | −1.16 (−3.28 to +0.82) |
+| Text and facts, without the rule | −0.14 (−0.52 to +0.24) | −4.92 (−8.23 to −1.96) |
+
+- **Not for the site. The gate is passed, the condition for use is not.** The check months were not looked at.
+- **For really new songs nothing is decided.** Only people with three such moments or more count, and that leaves 63 of 224. Among these 63 the two ways differ in 13 moments of 5 people: 11 for the rule, 2 for the vectors. Among all 224 they differ in 20 moments of 12 people: 12 for the rule, 8 for the vectors, and the lead would be +1.46 (−0.31 to +3.55). This was counted after the result and decides nothing (`python -m lab.new_people` counts it again). It shows how thin the ground is: the sign depends on who counts.
+- **Hidden songs are a doubtful stand-in.** A known song without its plays still has known neighbours from its time. Why the two columns differ was not examined.
+- The share of the vectors in the mixture is 80%, chosen on hidden songs of other people. The column "really new" uses the same share, because the site could not know a better one. Its rows were added after the first look: the first table let these songs choose their own share, which was 0, and showed a harmless 0.00.
+- Sound adds nothing clear, as in the practice.
+- The rule's four numbers were learned from August 2025 to July 2026, also from these people. That helps the rival. EmbeddingGemma may have read about later hits. That helps the vectors.
+- **Small leaks, found in a review afterwards:** the 14,634 songs were chosen with all months, so "really new" means new songs that became known enough for the site. The three sound values were picked with the shipped lists and moods, which know all months; the gate has no sound in it. For up to 654 songs only the plays could tell the language, and a hidden song kept that language. The rule and the vectors both used it.
+- **What would decide it:** more really new songs. August to December has some, but looking there costs one of the few looks that are left. Months after December 2026 need a newer data file.
+
 ## Moods named by two language models
 
 Written by `python -m assistant moods` from `ask-results.json`. gemma-4-31b-it and deepseek-v4.1-flash-1214 read the open facts of 14,634 songs. They answered for 14,634 and 14,634, and said "not sure" 1,728 and 5,748 times. Both knew 8,696 songs. A mood counts only if both named it. Cost of all calls, trial included: 0.71 dollars.

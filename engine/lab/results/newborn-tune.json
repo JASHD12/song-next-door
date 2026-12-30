@@ -1,0 +1,2222 @@
+{
+ "experiment": "newborn",
+ "family": "a song that nobody had played before",
+ "months": "tune",
+ "question": "Do vectors from text, facts and sound, trained by contrast, find better next songs for a song without plays than today's rule?",
+ "data": {
+  "name": "order",
+  "version": "a93778bbf3"
+ },
+ "engine": "e2f6688f84",
+ "settings": {
+  "ways": {
+   "text": [
+    "text"
+   ],
+   "facts": [
+    "facts"
+   ],
+   "text and facts": [
+    "text",
+    "facts"
+   ],
+   "text facts sound": [
+    "text",
+    "facts",
+    "sound"
+   ]
+  },
+  "net": {
+   "size": 128,
+   "inner": 512,
+   "dropout": 0.4,
+   "rate": 0.002,
+   "rounds": 12,
+   "batch": 512,
+   "decay": 0.01,
+   "enough": 20.0,
+   "popular": 1.0,
+   "seed": 1
+  },
+  "shares": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ]
+ },
+ "tools": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pyarrow": "27.0.0"
+ },
+ "gate": [
+  "hidden: text and facts and rule over rule of today"
+ ],
+ "leads": {
+  "hidden: text over rule of today": {
+   "listeners": 1054,
+   "lead": -1.46,
+   "ranges": {
+    "1": [
+     -1.867,
+     -1.07
+    ],
+    "2": [
+     -1.929,
+     -1.015
+    ],
+    "5": [
+     -2.003,
+     -0.949
+    ],
+    "10": [
+     -2.052,
+     -0.908
+    ],
+    "20": [
+     -2.103,
+     -0.862
+    ],
+    "50": [
+     -2.158,
+     -0.818
+    ],
+    "100": [
+     -2.195,
+     -0.778
+    ]
+   }
+  },
+  "hidden: text over rule of today: Indian songs": {
+   "listeners": 883,
+   "lead": -1.18,
+   "ranges": {
+    "1": [
+     -1.786,
+     -0.608
+    ],
+    "2": [
+     -1.881,
+     -0.527
+    ],
+    "5": [
+     -1.995,
+     -0.436
+    ],
+    "10": [
+     -2.088,
+     -0.38
+    ],
+    "20": [
+     -2.151,
+     -0.322
+    ],
+    "50": [
+     -2.242,
+     -0.265
+    ],
+    "100": [
+     -2.317,
+     -0.224
+    ]
+   }
+  },
+  "hidden: text over rule of today: international songs": {
+   "listeners": 838,
+   "lead": -2.202,
+   "ranges": {
+    "1": [
+     -2.853,
+     -1.581
+    ],
+    "2": [
+     -2.946,
+     -1.494
+    ],
+    "5": [
+     -3.063,
+     -1.401
+    ],
+    "10": [
+     -3.146,
+     -1.327
+    ],
+    "20": [
+     -3.218,
+     -1.268
+    ],
+    "50": [
+     -3.314,
+     -1.194
+    ],
+    "100": [
+     -3.401,
+     -1.142
+    ]
+   }
+  },
+  "hidden: text and rule over rule of today": {
+   "listeners": 1054,
+   "lead": 0.509,
+   "ranges": {
+    "1": [
+     0.302,
+     0.718
+    ],
+    "2": [
+     0.273,
+     0.749
+    ],
+    "5": [
+     0.236,
+     0.787
+    ],
+    "10": [
+     0.212,
+     0.812
+    ],
+    "20": [
+     0.189,
+     0.837
+    ],
+    "50": [
+     0.161,
+     0.862
+    ],
+    "100": [
+     0.143,
+     0.88
+    ]
+   }
+  },
+  "hidden: text and rule over rule of today: Indian songs": {
+   "listeners": 883,
+   "lead": 0.409,
+   "ranges": {
+    "1": [
+     0.147,
+     0.678
+    ],
+    "2": [
+     0.11,
+     0.716
+    ],
+    "5": [
+     0.066,
+     0.761
+    ],
+    "10": [
+     0.037,
+     0.794
+    ],
+    "20": [
+     0.011,
+     0.83
+    ],
+    "50": [
+     -0.035,
+     0.868
+    ],
+    "100": [
+     -0.062,
+     0.901
+    ]
+   }
+  },
+  "hidden: text and rule over rule of today: international songs": {
+   "listeners": 838,
+   "lead": 0.456,
+   "ranges": {
+    "1": [
+     0.164,
+     0.746
+    ],
+    "2": [
+     0.121,
+     0.785
+    ],
+    "5": [
+     0.069,
+     0.838
+    ],
+    "10": [
+     0.037,
+     0.87
+    ],
+    "20": [
+     0.002,
+     0.901
+    ],
+    "50": [
+     -0.042,
+     0.943
+    ],
+    "100": [
+     -0.063,
+     0.97
+    ]
+   }
+  },
+  "hidden: facts over rule of today": {
+   "listeners": 1054,
+   "lead": -0.311,
+   "ranges": {
+    "1": [
+     -0.675,
+     0.043
+    ],
+    "2": [
+     -0.727,
+     0.094
+    ],
+    "5": [
+     -0.789,
+     0.153
+    ],
+    "10": [
+     -0.833,
+     0.192
+    ],
+    "20": [
+     -0.878,
+     0.226
+    ],
+    "50": [
+     -0.934,
+     0.282
+    ],
+    "100": [
+     -0.976,
+     0.302
+    ]
+   }
+  },
+  "hidden: facts over rule of today: Indian songs": {
+   "listeners": 883,
+   "lead": 0.255,
+   "ranges": {
+    "1": [
+     -0.198,
+     0.71
+    ],
+    "2": [
+     -0.259,
+     0.777
+    ],
+    "5": [
+     -0.338,
+     0.854
+    ],
+    "10": [
+     -0.388,
+     0.905
+    ],
+    "20": [
+     -0.43,
+     0.951
+    ],
+    "50": [
+     -0.506,
+     1.023
+    ],
+    "100": [
+     -0.537,
+     1.078
+    ]
+   }
+  },
+  "hidden: facts over rule of today: international songs": {
+   "listeners": 838,
+   "lead": -1.17,
+   "ranges": {
+    "1": [
+     -1.759,
+     -0.596
+    ],
+    "2": [
+     -1.842,
+     -0.513
+    ],
+    "5": [
+     -1.944,
+     -0.42
+    ],
+    "10": [
+     -2.028,
+     -0.365
+    ],
+    "20": [
+     -2.106,
+     -0.311
+    ],
+    "50": [
+     -2.187,
+     -0.227
+    ],
+    "100": [
+     -2.248,
+     -0.185
+    ]
+   }
+  },
+  "hidden: facts and rule over rule of today": {
+   "listeners": 1054,
+   "lead": 0.725,
+   "ranges": {
+    "1": [
+     0.473,
+     0.982
+    ],
+    "2": [
+     0.437,
+     1.018
+    ],
+    "5": [
+     0.396,
+     1.061
+    ],
+    "10": [
+     0.365,
+     1.088
+    ],
+    "20": [
+     0.339,
+     1.118
+    ],
+    "50": [
+     0.306,
+     1.156
+    ],
+    "100": [
+     0.28,
+     1.187
+    ]
+   }
+  },
+  "hidden: facts and rule over rule of today: Indian songs": {
+   "listeners": 883,
+   "lead": 0.558,
+   "ranges": {
+    "1": [
+     0.174,
+     0.948
+    ],
+    "2": [
+     0.12,
+     1.003
+    ],
+    "5": [
+     0.054,
+     1.074
+    ],
+    "10": [
+     0.008,
+     1.119
+    ],
+    "20": [
+     -0.034,
+     1.168
+    ],
+    "50": [
+     -0.079,
+     1.227
+    ],
+    "100": [
+     -0.108,
+     1.262
+    ]
+   }
+  },
+  "hidden: facts and rule over rule of today: international songs": {
+   "listeners": 838,
+   "lead": 0.761,
+   "ranges": {
+    "1": [
+     0.428,
+     1.098
+    ],
+    "2": [
+     0.383,
+     1.147
+    ],
+    "5": [
+     0.322,
+     1.202
+    ],
+    "10": [
+     0.285,
+     1.238
+    ],
+    "20": [
+     0.245,
+     1.272
+    ],
+    "50": [
+     0.203,
+     1.314
+    ],
+    "100": [
+     0.161,
+     1.356
+    ]
+   }
+  },
+  "hidden: text and facts over rule of today": {
+   "listeners": 1054,
+   "lead": -0.135,
+   "ranges": {
+    "1": [
+     -0.52,
+     0.242
+    ],
+    "2": [
+     -0.576,
+     0.297
+    ],
+    "5": [
+     -0.643,
+     0.36
+    ],
+    "10": [
+     -0.693,
+     0.407
+    ],
+    "20": [
+     -0.738,
+     0.455
+    ],
+    "50": [
+     -0.791,
+     0.51
+    ],
+    "100": [
+     -0.838,
+     0.55
+    ]
+   }
+  },
+  "hidden: text and facts over rule of today: Indian songs": {
+   "listeners": 883,
+   "lead": 0.407,
+   "ranges": {
+    "1": [
+     -0.066,
+     0.884
+    ],
+    "2": [
+     -0.131,
+     0.952
+    ],
+    "5": [
+     -0.211,
+     1.035
+    ],
+    "10": [
+     -0.269,
+     1.095
+    ],
+    "20": [
+     -0.317,
+     1.148
+    ],
+    "50": [
+     -0.379,
+     1.218
+    ],
+    "100": [
+     -0.416,
+     1.272
+    ]
+   }
+  },
+  "hidden: text and facts over rule of today: international songs": {
+   "listeners": 838,
+   "lead": -1.082,
+   "ranges": {
+    "1": [
+     -1.717,
+     -0.464
+    ],
+    "2": [
+     -1.809,
+     -0.38
+    ],
+    "5": [
+     -1.922,
+     -0.282
+    ],
+    "10": [
+     -1.994,
+     -0.204
+    ],
+    "20": [
+     -2.076,
+     -0.141
+    ],
+    "50": [
+     -2.168,
+     -0.071
+    ],
+    "100": [
+     -2.222,
+     -0.015
+    ]
+   }
+  },
+  "hidden: text and facts and rule over rule of today": {
+   "listeners": 1054,
+   "lead": 1.0,
+   "ranges": {
+    "1": [
+     0.728,
+     1.277
+    ],
+    "2": [
+     0.69,
+     1.317
+    ],
+    "5": [
+     0.643,
+     1.366
+    ],
+    "10": [
+     0.607,
+     1.401
+    ],
+    "20": [
+     0.579,
+     1.431
+    ],
+    "50": [
+     0.542,
+     1.477
+    ],
+    "100": [
+     0.522,
+     1.496
+    ]
+   }
+  },
+  "hidden: text and facts and rule over rule of today: Indian songs": {
+   "listeners": 883,
+   "lead": 0.761,
+   "ranges": {
+    "1": [
+     0.363,
+     1.166
+    ],
+    "2": [
+     0.306,
+     1.225
+    ],
+    "5": [
+     0.237,
+     1.297
+    ],
+    "10": [
+     0.192,
+     1.349
+    ],
+    "20": [
+     0.149,
+     1.392
+    ],
+    "50": [
+     0.087,
+     1.454
+    ],
+    "100": [
+     0.037,
+     1.487
+    ]
+   }
+  },
+  "hidden: text and facts and rule over rule of today: international songs": {
+   "listeners": 838,
+   "lead": 0.94,
+   "ranges": {
+    "1": [
+     0.583,
+     1.297
+    ],
+    "2": [
+     0.533,
+     1.348
+    ],
+    "5": [
+     0.472,
+     1.412
+    ],
+    "10": [
+     0.429,
+     1.45
+    ],
+    "20": [
+     0.388,
+     1.489
+    ],
+    "50": [
+     0.349,
+     1.545
+    ],
+    "100": [
+     0.313,
+     1.58
+    ]
+   }
+  },
+  "hidden: text facts sound over rule of today": {
+   "listeners": 1054,
+   "lead": -0.095,
+   "ranges": {
+    "1": [
+     -0.489,
+     0.29
+    ],
+    "2": [
+     -0.546,
+     0.342
+    ],
+    "5": [
+     -0.615,
+     0.404
+    ],
+    "10": [
+     -0.664,
+     0.448
+    ],
+    "20": [
+     -0.717,
+     0.488
+    ],
+    "50": [
+     -0.769,
+     0.548
+    ],
+    "100": [
+     -0.811,
+     0.574
+    ]
+   }
+  },
+  "hidden: text facts sound over rule of today: Indian songs": {
+   "listeners": 883,
+   "lead": 0.375,
+   "ranges": {
+    "1": [
+     -0.101,
+     0.856
+    ],
+    "2": [
+     -0.166,
+     0.927
+    ],
+    "5": [
+     -0.248,
+     1.009
+    ],
+    "10": [
+     -0.302,
+     1.065
+    ],
+    "20": [
+     -0.349,
+     1.128
+    ],
+    "50": [
+     -0.408,
+     1.205
+    ],
+    "100": [
+     -0.452,
+     1.264
+    ]
+   }
+  },
+  "hidden: text facts sound over rule of today: international songs": {
+   "listeners": 838,
+   "lead": -0.8,
+   "ranges": {
+    "1": [
+     -1.433,
+     -0.179
+    ],
+    "2": [
+     -1.524,
+     -0.089
+    ],
+    "5": [
+     -1.635,
+     0.01
+    ],
+    "10": [
+     -1.708,
+     0.081
+    ],
+    "20": [
+     -1.792,
+     0.146
+    ],
+    "50": [
+     -1.88,
+     0.222
+    ],
+    "100": [
+     -1.942,
+     0.267
+    ]
+   }
+  },
+  "hidden: text facts sound and rule over rule of today": {
+   "listeners": 1054,
+   "lead": 1.059,
+   "ranges": {
+    "1": [
+     0.79,
+     1.334
+    ],
+    "2": [
+     0.751,
+     1.374
+    ],
+    "5": [
+     0.707,
+     1.422
+    ],
+    "10": [
+     0.677,
+     1.452
+    ],
+    "20": [
+     0.645,
+     1.481
+    ],
+    "50": [
+     0.607,
+     1.52
+    ],
+    "100": [
+     0.584,
+     1.548
+    ]
+   }
+  },
+  "hidden: text facts sound and rule over rule of today: Indian songs": {
+   "listeners": 883,
+   "lead": 0.787,
+   "ranges": {
+    "1": [
+     0.401,
+     1.175
+    ],
+    "2": [
+     0.345,
+     1.232
+    ],
+    "5": [
+     0.282,
+     1.301
+    ],
+    "10": [
+     0.238,
+     1.349
+    ],
+    "20": [
+     0.2,
+     1.397
+    ],
+    "50": [
+     0.145,
+     1.458
+    ],
+    "100": [
+     0.109,
+     1.491
+    ]
+   }
+  },
+  "hidden: text facts sound and rule over rule of today: international songs": {
+   "listeners": 838,
+   "lead": 1.117,
+   "ranges": {
+    "1": [
+     0.738,
+     1.496
+    ],
+    "2": [
+     0.686,
+     1.55
+    ],
+    "5": [
+     0.623,
+     1.617
+    ],
+    "10": [
+     0.575,
+     1.661
+    ],
+    "20": [
+     0.539,
+     1.702
+    ],
+    "50": [
+     0.486,
+     1.747
+    ],
+    "100": [
+     0.442,
+     1.783
+    ]
+   }
+  },
+  "real: text over rule of today": {
+   "listeners": 63,
+   "lead": -5.079,
+   "ranges": {
+    "1": [
+     -8.36,
+     -2.249
+    ],
+    "2": [
+     -8.862,
+     -1.905
+    ],
+    "5": [
+     -9.497,
+     -1.561
+    ],
+    "10": [
+     -9.921,
+     -1.323
+    ],
+    "20": [
+     -10.344,
+     -1.111
+    ],
+    "50": [
+     -10.899,
+     -0.847
+    ],
+    "100": [
+     -11.323,
+     -0.635
+    ]
+   }
+  },
+  "real: text over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": -4.836,
+   "ranges": {
+    "1": [
+     -8.142,
+     -2.022
+    ],
+    "2": [
+     -8.689,
+     -1.694
+    ],
+    "5": [
+     -9.317,
+     -1.311
+    ],
+    "10": [
+     -9.754,
+     -1.093
+    ],
+    "20": [
+     -10.137,
+     -0.874
+    ],
+    "50": [
+     -10.656,
+     -0.546
+    ],
+    "100": [
+     -11.066,
+     -0.41
+    ]
+   }
+  },
+  "real: text and rule over rule of today": {
+   "listeners": 63,
+   "lead": 0.0,
+   "ranges": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ],
+    "5": [
+     0.0,
+     0.0
+    ],
+    "10": [
+     0.0,
+     0.0
+    ],
+    "20": [
+     0.0,
+     0.0
+    ],
+    "50": [
+     0.0,
+     0.0
+    ],
+    "100": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "real: text and rule over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": 0.0,
+   "ranges": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ],
+    "5": [
+     0.0,
+     0.0
+    ],
+    "10": [
+     0.0,
+     0.0
+    ],
+    "20": [
+     0.0,
+     0.0
+    ],
+    "50": [
+     0.0,
+     0.0
+    ],
+    "100": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "real: facts over rule of today": {
+   "listeners": 63,
+   "lead": -4.127,
+   "ranges": {
+    "1": [
+     -7.354,
+     -1.19
+    ],
+    "2": [
+     -7.857,
+     -0.82
+    ],
+    "5": [
+     -8.492,
+     -0.37
+    ],
+    "10": [
+     -8.889,
+     -0.106
+    ],
+    "20": [
+     -9.339,
+     0.159
+    ],
+    "50": [
+     -9.894,
+     0.503
+    ],
+    "100": [
+     -10.159,
+     0.741
+    ]
+   }
+  },
+  "real: facts over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": -4.126,
+   "ranges": {
+    "1": [
+     -7.541,
+     -1.011
+    ],
+    "2": [
+     -8.033,
+     -0.601
+    ],
+    "5": [
+     -8.661,
+     -0.109
+    ],
+    "10": [
+     -9.126,
+     0.219
+    ],
+    "20": [
+     -9.536,
+     0.492
+    ],
+    "50": [
+     -10.055,
+     0.902
+    ],
+    "100": [
+     -10.437,
+     1.093
+    ]
+   }
+  },
+  "real: facts and rule over rule of today": {
+   "listeners": 63,
+   "lead": 0.0,
+   "ranges": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ],
+    "5": [
+     0.0,
+     0.0
+    ],
+    "10": [
+     0.0,
+     0.0
+    ],
+    "20": [
+     0.0,
+     0.0
+    ],
+    "50": [
+     0.0,
+     0.0
+    ],
+    "100": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "real: facts and rule over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": 0.0,
+   "ranges": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ],
+    "5": [
+     0.0,
+     0.0
+    ],
+    "10": [
+     0.0,
+     0.0
+    ],
+    "20": [
+     0.0,
+     0.0
+    ],
+    "50": [
+     0.0,
+     0.0
+    ],
+    "100": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "real: text and facts over rule of today": {
+   "listeners": 63,
+   "lead": -4.921,
+   "ranges": {
+    "1": [
+     -8.228,
+     -1.958
+    ],
+    "2": [
+     -8.757,
+     -1.587
+    ],
+    "5": [
+     -9.365,
+     -1.164
+    ],
+    "10": [
+     -9.815,
+     -0.82
+    ],
+    "20": [
+     -10.265,
+     -0.582
+    ],
+    "50": [
+     -10.767,
+     -0.185
+    ],
+    "100": [
+     -11.164,
+     -0.053
+    ]
+   }
+  },
+  "real: text and facts over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": -4.945,
+   "ranges": {
+    "1": [
+     -8.415,
+     -1.776
+    ],
+    "2": [
+     -8.962,
+     -1.393
+    ],
+    "5": [
+     -9.563,
+     -0.874
+    ],
+    "10": [
+     -10.055,
+     -0.546
+    ],
+    "20": [
+     -10.41,
+     -0.219
+    ],
+    "50": [
+     -10.956,
+     0.137
+    ],
+    "100": [
+     -11.311,
+     0.437
+    ]
+   }
+  },
+  "real: text and facts and rule over rule of today": {
+   "listeners": 63,
+   "lead": 0.0,
+   "ranges": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ],
+    "5": [
+     0.0,
+     0.0
+    ],
+    "10": [
+     0.0,
+     0.0
+    ],
+    "20": [
+     0.0,
+     0.0
+    ],
+    "50": [
+     0.0,
+     0.0
+    ],
+    "100": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "real: text and facts and rule over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": 0.0,
+   "ranges": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ],
+    "5": [
+     0.0,
+     0.0
+    ],
+    "10": [
+     0.0,
+     0.0
+    ],
+    "20": [
+     0.0,
+     0.0
+    ],
+    "50": [
+     0.0,
+     0.0
+    ],
+    "100": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "real: text facts sound over rule of today": {
+   "listeners": 63,
+   "lead": -4.921,
+   "ranges": {
+    "1": [
+     -8.228,
+     -1.958
+    ],
+    "2": [
+     -8.73,
+     -1.587
+    ],
+    "5": [
+     -9.365,
+     -1.111
+    ],
+    "10": [
+     -9.841,
+     -0.82
+    ],
+    "20": [
+     -10.238,
+     -0.582
+    ],
+    "50": [
+     -10.847,
+     -0.238
+    ],
+    "100": [
+     -11.349,
+     -0.0
+    ]
+   }
+  },
+  "real: text facts sound over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": -4.945,
+   "ranges": {
+    "1": [
+     -8.415,
+     -1.776
+    ],
+    "2": [
+     -8.962,
+     -1.393
+    ],
+    "5": [
+     -9.563,
+     -0.874
+    ],
+    "10": [
+     -10.055,
+     -0.546
+    ],
+    "20": [
+     -10.41,
+     -0.219
+    ],
+    "50": [
+     -10.956,
+     0.137
+    ],
+    "100": [
+     -11.311,
+     0.437
+    ]
+   }
+  },
+  "real: text facts sound and rule over rule of today": {
+   "listeners": 63,
+   "lead": -0.397,
+   "ranges": {
+    "1": [
+     -1.19,
+     0.0
+    ],
+    "2": [
+     -1.587,
+     0.0
+    ],
+    "5": [
+     -1.587,
+     0.0
+    ],
+    "10": [
+     -1.984,
+     0.0
+    ],
+    "20": [
+     -1.984,
+     0.0
+    ],
+    "50": [
+     -2.381,
+     0.0
+    ],
+    "100": [
+     -2.381,
+     0.0
+    ]
+   }
+  },
+  "real: text facts sound and rule over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": -0.41,
+   "ranges": {
+    "1": [
+     -1.23,
+     0.0
+    ],
+    "2": [
+     -1.639,
+     0.0
+    ],
+    "5": [
+     -1.639,
+     0.0
+    ],
+    "10": [
+     -2.049,
+     0.0
+    ],
+    "20": [
+     -2.049,
+     0.0
+    ],
+    "50": [
+     -2.459,
+     0.0
+    ],
+    "100": [
+     -2.459,
+     0.0
+    ]
+   }
+  },
+  "real: text and rule with the share of hidden songs over rule of today": {
+   "listeners": 63,
+   "lead": -1.429,
+   "ranges": {
+    "1": [
+     -2.937,
+     -0.317
+    ],
+    "2": [
+     -3.175,
+     0.0
+    ],
+    "5": [
+     -3.492,
+     0.0
+    ],
+    "10": [
+     -3.73,
+     0.0
+    ],
+    "20": [
+     -3.889,
+     0.0
+    ],
+    "50": [
+     -4.206,
+     0.0
+    ],
+    "100": [
+     -4.365,
+     0.0
+    ]
+   }
+  },
+  "real: text and rule with the share of hidden songs over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": -1.475,
+   "ranges": {
+    "1": [
+     -3.033,
+     -0.328
+    ],
+    "2": [
+     -3.279,
+     0.0
+    ],
+    "5": [
+     -3.607,
+     0.0
+    ],
+    "10": [
+     -3.77,
+     0.0
+    ],
+    "20": [
+     -4.016,
+     0.0
+    ],
+    "50": [
+     -4.262,
+     0.0
+    ],
+    "100": [
+     -4.426,
+     0.0
+    ]
+   }
+  },
+  "real: facts and rule with the share of hidden songs over rule of today": {
+   "listeners": 63,
+   "lead": -1.693,
+   "ranges": {
+    "1": [
+     -3.624,
+     -0.053
+    ],
+    "2": [
+     -3.915,
+     0.132
+    ],
+    "5": [
+     -4.286,
+     0.344
+    ],
+    "10": [
+     -4.577,
+     0.529
+    ],
+    "20": [
+     -4.815,
+     0.529
+    ],
+    "50": [
+     -5.132,
+     0.794
+    ],
+    "100": [
+     -5.317,
+     0.794
+    ]
+   }
+  },
+  "real: facts and rule with the share of hidden songs over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": -1.749,
+   "ranges": {
+    "1": [
+     -3.716,
+     -0.055
+    ],
+    "2": [
+     -4.044,
+     0.137
+    ],
+    "5": [
+     -4.454,
+     0.355
+    ],
+    "10": [
+     -4.699,
+     0.546
+    ],
+    "20": [
+     -4.945,
+     0.546
+    ],
+    "50": [
+     -5.301,
+     0.82
+    ],
+    "100": [
+     -5.492,
+     0.82
+    ]
+   }
+  },
+  "real: text and facts and rule with the share of hidden songs over rule of today": {
+   "listeners": 63,
+   "lead": -1.958,
+   "ranges": {
+    "1": [
+     -3.81,
+     -0.397
+    ],
+    "2": [
+     -4.127,
+     -0.317
+    ],
+    "5": [
+     -4.471,
+     0.0
+    ],
+    "10": [
+     -4.735,
+     0.0
+    ],
+    "20": [
+     -5.0,
+     0.0
+    ],
+    "50": [
+     -5.317,
+     0.0
+    ],
+    "100": [
+     -5.529,
+     0.0
+    ]
+   }
+  },
+  "real: text and facts and rule with the share of hidden songs over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": -2.022,
+   "ranges": {
+    "1": [
+     -3.934,
+     -0.41
+    ],
+    "2": [
+     -4.235,
+     -0.328
+    ],
+    "5": [
+     -4.617,
+     0.0
+    ],
+    "10": [
+     -4.891,
+     0.0
+    ],
+    "20": [
+     -5.137,
+     0.0
+    ],
+    "50": [
+     -5.41,
+     0.0
+    ],
+    "100": [
+     -5.656,
+     0.0
+    ]
+   }
+  },
+  "real: text facts sound and rule with the share of hidden songs over rule of today": {
+   "listeners": 63,
+   "lead": -1.164,
+   "ranges": {
+    "1": [
+     -3.28,
+     0.82
+    ],
+    "2": [
+     -3.624,
+     1.138
+    ],
+    "5": [
+     -4.021,
+     1.455
+    ],
+    "10": [
+     -4.286,
+     1.667
+    ],
+    "20": [
+     -4.55,
+     1.984
+    ],
+    "50": [
+     -4.868,
+     2.143
+    ],
+    "100": [
+     -5.159,
+     2.381
+    ]
+   }
+  },
+  "real: text facts sound and rule with the share of hidden songs over rule of today: Indian songs": {
+   "listeners": 61,
+   "lead": -1.475,
+   "ranges": {
+    "1": [
+     -3.607,
+     0.546
+    ],
+    "2": [
+     -3.962,
+     0.82
+    ],
+    "5": [
+     -4.317,
+     1.23
+    ],
+    "10": [
+     -4.617,
+     1.448
+    ],
+    "20": [
+     -4.918,
+     1.749
+    ],
+    "50": [
+     -5.273,
+     1.995
+    ],
+    "100": [
+     -5.546,
+     2.186
+    ]
+   }
+  }
+ },
+ "numbers": {
+  "hidden": {
+   "moments": 38022,
+   "listeners": 1066,
+   "share of the vectors": {
+    "text": [
+     0.7,
+     0.6,
+     0.6,
+     0.6,
+     0.6
+    ],
+    "facts": [
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8
+    ],
+    "text and facts": [
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8
+    ],
+    "text facts sound": [
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8
+    ]
+   },
+   "rule of today": {
+    "all": {
+     "right": 5.92,
+     "low": 5.47,
+     "high": 6.37
+    },
+    "Indian": {
+     "right": 4.76,
+     "low": 4.15,
+     "high": 5.45
+    },
+    "international": {
+     "right": 6.92,
+     "low": 6.28,
+     "high": 7.53
+    }
+   },
+   "text": {
+    "all": {
+     "right": 4.46,
+     "low": 4.1,
+     "high": 4.84,
+     "lead": -1.46,
+     "lead low": -1.85,
+     "lead high": -1.07
+    },
+    "Indian": {
+     "right": 3.59,
+     "low": 3.13,
+     "high": 4.08,
+     "lead": -1.18,
+     "lead low": -1.78,
+     "lead high": -0.6
+    },
+    "international": {
+     "right": 4.72,
+     "low": 4.27,
+     "high": 5.17,
+     "lead": -2.2,
+     "lead low": -2.82,
+     "lead high": -1.55
+    }
+   },
+   "text and rule": {
+    "all": {
+     "right": 6.43,
+     "low": 5.96,
+     "high": 6.9,
+     "lead": 0.51,
+     "lead low": 0.3,
+     "lead high": 0.72
+    },
+    "Indian": {
+     "right": 5.17,
+     "low": 4.53,
+     "high": 5.89,
+     "lead": 0.41,
+     "lead low": 0.15,
+     "lead high": 0.67
+    },
+    "international": {
+     "right": 7.37,
+     "low": 6.75,
+     "high": 8.02,
+     "lead": 0.46,
+     "lead low": 0.16,
+     "lead high": 0.75
+    }
+   },
+   "facts": {
+    "all": {
+     "right": 5.6,
+     "low": 5.17,
+     "high": 6.06,
+     "lead": -0.31,
+     "lead low": -0.67,
+     "lead high": 0.04
+    },
+    "Indian": {
+     "right": 5.02,
+     "low": 4.34,
+     "high": 5.83,
+     "lead": 0.26,
+     "lead low": -0.2,
+     "lead high": 0.73
+    },
+    "international": {
+     "right": 5.75,
+     "low": 5.22,
+     "high": 6.3,
+     "lead": -1.17,
+     "lead low": -1.74,
+     "lead high": -0.58
+    }
+   },
+   "facts and rule": {
+    "all": {
+     "right": 6.64,
+     "low": 6.13,
+     "high": 7.15,
+     "lead": 0.72,
+     "lead low": 0.47,
+     "lead high": 0.99
+    },
+    "Indian": {
+     "right": 5.32,
+     "low": 4.63,
+     "high": 6.13,
+     "lead": 0.56,
+     "lead low": 0.19,
+     "lead high": 0.97
+    },
+    "international": {
+     "right": 7.68,
+     "low": 7.02,
+     "high": 8.34,
+     "lead": 0.76,
+     "lead low": 0.42,
+     "lead high": 1.11
+    }
+   },
+   "text and facts": {
+    "all": {
+     "right": 5.78,
+     "low": 5.33,
+     "high": 6.25,
+     "lead": -0.14,
+     "lead low": -0.5,
+     "lead high": 0.24
+    },
+    "Indian": {
+     "right": 5.17,
+     "low": 4.44,
+     "high": 5.98,
+     "lead": 0.41,
+     "lead low": -0.06,
+     "lead high": 0.9
+    },
+    "international": {
+     "right": 5.84,
+     "low": 5.3,
+     "high": 6.36,
+     "lead": -1.08,
+     "lead low": -1.69,
+     "lead high": -0.44
+    }
+   },
+   "text and facts and rule": {
+    "all": {
+     "right": 6.92,
+     "low": 6.39,
+     "high": 7.44,
+     "lead": 1.0,
+     "lead low": 0.73,
+     "lead high": 1.28
+    },
+    "Indian": {
+     "right": 5.53,
+     "low": 4.79,
+     "high": 6.36,
+     "lead": 0.76,
+     "lead low": 0.37,
+     "lead high": 1.18
+    },
+    "international": {
+     "right": 7.86,
+     "low": 7.2,
+     "high": 8.53,
+     "lead": 0.94,
+     "lead low": 0.57,
+     "lead high": 1.29
+    }
+   },
+   "text facts sound": {
+    "all": {
+     "right": 5.82,
+     "low": 5.38,
+     "high": 6.3,
+     "lead": -0.09,
+     "lead low": -0.47,
+     "lead high": 0.3
+    },
+    "Indian": {
+     "right": 5.14,
+     "low": 4.42,
+     "high": 5.96,
+     "lead": 0.38,
+     "lead low": -0.09,
+     "lead high": 0.87
+    },
+    "international": {
+     "right": 6.12,
+     "low": 5.56,
+     "high": 6.67,
+     "lead": -0.8,
+     "lead low": -1.42,
+     "lead high": -0.2
+    }
+   },
+   "text facts sound and rule": {
+    "all": {
+     "right": 6.97,
+     "low": 6.46,
+     "high": 7.49,
+     "lead": 1.06,
+     "lead low": 0.8,
+     "lead high": 1.32
+    },
+    "Indian": {
+     "right": 5.55,
+     "low": 4.83,
+     "high": 6.37,
+     "lead": 0.79,
+     "lead low": 0.41,
+     "lead high": 1.19
+    },
+    "international": {
+     "right": 8.03,
+     "low": 7.37,
+     "high": 8.72,
+     "lead": 1.12,
+     "lead low": 0.72,
+     "lead high": 1.48
+    }
+   }
+  },
+  "real": {
+   "moments": 471,
+   "listeners": 224,
+   "share of the vectors": {
+    "text": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "facts": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "text and facts": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "text facts sound": [
+     0.4,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "rule of today": {
+    "all": {
+     "right": 5.93,
+     "low": 2.96,
+     "high": 9.18
+    },
+    "Indian": {
+     "right": 5.71,
+     "low": 2.7,
+     "high": 9.1
+    }
+   },
+   "text": {
+    "all": {
+     "right": 0.85,
+     "low": 0.0,
+     "high": 2.22,
+     "lead": -5.08,
+     "lead low": -8.2,
+     "lead high": -2.22
+    },
+    "Indian": {
+     "right": 0.87,
+     "low": 0.0,
+     "high": 2.3,
+     "lead": -4.84,
+     "lead low": -8.14,
+     "lead high": -2.05
+    }
+   },
+   "text and rule": {
+    "all": {
+     "right": 5.93,
+     "low": 2.96,
+     "high": 9.18,
+     "lead": 0.0,
+     "lead low": 0.0,
+     "lead high": 0.0
+    },
+    "Indian": {
+     "right": 5.71,
+     "low": 2.7,
+     "high": 9.1,
+     "lead": 0.0,
+     "lead low": 0.0,
+     "lead high": 0.0
+    }
+   },
+   "facts": {
+    "all": {
+     "right": 1.8,
+     "low": 0.21,
+     "high": 3.97,
+     "lead": -4.13,
+     "lead low": -7.22,
+     "lead high": -1.19
+    },
+    "Indian": {
+     "right": 1.58,
+     "low": 0.22,
+     "high": 3.28,
+     "lead": -4.13,
+     "lead low": -7.6,
+     "lead high": -0.98
+    }
+   },
+   "facts and rule": {
+    "all": {
+     "right": 5.93,
+     "low": 2.96,
+     "high": 9.18,
+     "lead": 0.0,
+     "lead low": 0.0,
+     "lead high": 0.0
+    },
+    "Indian": {
+     "right": 5.71,
+     "low": 2.7,
+     "high": 9.1,
+     "lead": 0.0,
+     "lead low": 0.0,
+     "lead high": 0.0
+    }
+   },
+   "text and facts": {
+    "all": {
+     "right": 1.01,
+     "low": 0.0,
+     "high": 2.8,
+     "lead": -4.92,
+     "lead low": -8.17,
+     "lead high": -2.01
+    },
+    "Indian": {
+     "right": 0.77,
+     "low": 0.0,
+     "high": 2.08,
+     "lead": -4.95,
+     "lead low": -8.22,
+     "lead high": -1.69
+    }
+   },
+   "text and facts and rule": {
+    "all": {
+     "right": 5.93,
+     "low": 2.96,
+     "high": 9.18,
+     "lead": 0.0,
+     "lead low": 0.0,
+     "lead high": 0.0
+    },
+    "Indian": {
+     "right": 5.71,
+     "low": 2.7,
+     "high": 9.1,
+     "lead": 0.0,
+     "lead low": 0.0,
+     "lead high": 0.0
+    }
+   },
+   "text facts sound": {
+    "all": {
+     "right": 1.01,
+     "low": 0.0,
+     "high": 2.38,
+     "lead": -4.92,
+     "lead low": -8.17,
+     "lead high": -1.96
+    },
+    "Indian": {
+     "right": 0.77,
+     "low": 0.0,
+     "high": 2.08,
+     "lead": -4.95,
+     "lead low": -8.22,
+     "lead high": -1.69
+    }
+   },
+   "text facts sound and rule": {
+    "all": {
+     "right": 5.53,
+     "low": 2.88,
+     "high": 8.49,
+     "lead": -0.4,
+     "lead low": -1.19,
+     "lead high": 0.0
+    },
+    "Indian": {
+     "right": 5.3,
+     "low": 2.59,
+     "high": 8.39,
+     "lead": -0.41,
+     "lead low": -1.23,
+     "lead high": 0.0
+    }
+   },
+   "text and rule with the share of hidden songs": {
+    "all": {
+     "right": 4.5,
+     "low": 1.9,
+     "high": 7.33,
+     "lead": -1.43,
+     "lead low": -3.02,
+     "lead high": -0.32
+    },
+    "Indian": {
+     "right": 4.23,
+     "low": 1.64,
+     "high": 7.27,
+     "lead": -1.48,
+     "lead low": -3.03,
+     "lead high": -0.33
+    }
+   },
+   "facts and rule with the share of hidden songs": {
+    "all": {
+     "right": 4.23,
+     "low": 1.85,
+     "high": 6.83,
+     "lead": -1.69,
+     "lead low": -3.54,
+     "lead high": 0.0
+    },
+    "Indian": {
+     "right": 3.96,
+     "low": 1.72,
+     "high": 6.69,
+     "lead": -1.75,
+     "lead low": -3.66,
+     "lead high": -0.05
+    }
+   },
+   "text and facts and rule with the share of hidden songs": {
+    "all": {
+     "right": 3.97,
+     "low": 1.67,
+     "high": 6.53,
+     "lead": -1.96,
+     "lead low": -3.76,
+     "lead high": -0.4
+    },
+    "Indian": {
+     "right": 3.69,
+     "low": 1.5,
+     "high": 6.42,
+     "lead": -2.02,
+     "lead low": -3.85,
+     "lead high": -0.41
+    }
+   },
+   "text facts sound and rule with the share of hidden songs": {
+    "all": {
+     "right": 4.76,
+     "low": 2.12,
+     "high": 7.67,
+     "lead": -1.16,
+     "lead low": -3.25,
+     "lead high": 0.87
+    },
+    "Indian": {
+     "right": 4.23,
+     "low": 1.86,
+     "high": 6.97,
+     "lead": -1.48,
+     "lead low": -3.52,
+     "lead high": 0.55
+    }
+   }
+  }
+ },
+ "known": []
+}

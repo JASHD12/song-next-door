@@ -29,7 +29,7 @@ const typing = async (name: string) => {
 describe("the library", () => {
   it("has friendly words and a way on while it is empty", async () => {
     const { at } = await page();
-    expect(screen.getByRole("header", { name: "Library" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Your songs" })).toBeTruthy();
     expect(screen.getByText("Nothing here yet. Tap the heart of a song and it stays here.")).toBeTruthy();
     expect(screen.getByText("Put songs together for a journey, a wedding or a rainy day.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Liked songs, No songs yet" })).toBeTruthy();

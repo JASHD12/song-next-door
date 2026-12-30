@@ -162,5 +162,100 @@
     "path": "leads/Indian: all people epsilon 10 over today/lead"
    }
   ]
+ },
+ {
+  "name": "Vectors for new songs",
+  "version": "1",
+  "state": "failed",
+  "since": "2026-12-29",
+  "what": "A small net that puts a song without plays near the songs that would be played around it. It reads open facts and a text of them (vectors of EmbeddingGemma 2, without moods). Mixed with today's rule for chart songs, 80% vectors. No net is kept; `engine/lab/new_songs.py` makes it again in about 25 minutes a turn.",
+  "data": "order a93778bbf3",
+  "experiment": "newborn",
+  "commit": "5d9e007",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz, Wikidata and AcousticBrainz. EmbeddingGemma 2 is Apache 2.0",
+  "back": "Nothing to take back: it was never on the site",
+  "sha256": "5e0dce8e13790ce93fc02ca3f858160a64f00664fa03a4f1ab80b680b49bcd31",
+  "path": "engine/lab/results/newborn-tune.json",
+  "numbers": [
+   {
+    "says": "hidden: text and facts and rule over rule of today, tuning months",
+    "from": "engine/lab/results/newborn-tune.json",
+    "path": "leads/hidden: text and facts and rule over rule of today/lead"
+   },
+   {
+    "says": "real: text and facts and rule with the share of hidden songs over rule of today, tuning months",
+    "from": "engine/lab/results/newborn-tune.json",
+    "path": "leads/real: text and facts and rule with the share of hidden songs over rule of today/lead"
+   }
+  ],
+  "limits": "It passed its gate on songs that were hidden as if new. The condition for use was a second one, no loss on really new songs, and it is not met there: 63 listeners who count, nothing decided. So it is listed as failed and never went to the check months."
+ },
+ {
+  "name": "Sequence model",
+  "version": "1",
+  "state": "failed",
+  "since": "2026-12-29",
+  "what": "A small Transformer (two layers, about 1.7 million numbers) that reads the songs of a visit in their order and guesses the next one. Its lists, mixed with today's, would only be other files for the site. The weights are not in git; `engine/lab/seq_run.py` makes them again in 7 to 23 minutes a turn on two threads.",
+  "data": "world 71a5cfa0c2",
+  "experiment": "sequence",
+  "commit": "0ea2938d4f",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata",
+  "back": "Nothing to take back: it was never on the site",
+  "sha256": "938ced4edb939126e68e9e997776b99235e68a227cd612fef24f2626a757136d",
+  "path": "engine/lab/results/sequence-tune.json",
+  "numbers": [
+   {
+    "says": "model lists and engine over engine, tuning months",
+    "from": "engine/lab/results/sequence-tune.json",
+    "path": "leads/model lists and engine over engine/lead"
+   },
+   {
+    "says": "item-kNN lists and engine over engine, tuning months",
+    "from": "engine/lab/results/sequence-tune.json",
+    "path": "leads/item-kNN lists and engine over engine/lead"
+   },
+   {
+    "says": "model and engine over engine, tuning months",
+    "from": "engine/lab/results/sequence-tune.json",
+    "path": "leads/model and engine over engine/lead"
+   },
+   {
+    "says": "model over engine, tuning months",
+    "from": "engine/lab/results/sequence-tune.json",
+    "path": "leads/model over engine/lead"
+   }
+  ],
+  "limits": "One seed, and no learning curve. The mixture that reads the whole visit was not the gate and would need the model in the browser or on a server."
+ },
+ {
+  "name": "Sequence model",
+  "version": "1-dpo",
+  "state": "failed",
+  "since": "2026-12-29",
+  "what": "The same model after a second training against songs that today's engine ranks high and that were not played next, with Softmax-DPO. BPR and the normal loss were its rivals.",
+  "data": "world 71a5cfa0c2",
+  "experiment": "preference",
+  "commit": "0ea2938d4f",
+  "licence": "MIT for the code. The plays are CC0 (ListenBrainz), like MusicBrainz and Wikidata",
+  "back": "Nothing to take back: it was never on the site",
+  "sha256": "7befc6bad51f3fcf84ef8f658f2ee3c3c831b1c890d12b2566f3b6fdd28b9980",
+  "path": "engine/lab/results/preference-tune.json",
+  "numbers": [
+   {
+    "says": "s-dpo lists and engine over normal lists and engine, tuning months",
+    "from": "engine/lab/results/preference-tune.json",
+    "path": "leads/s-dpo lists and engine over normal lists and engine/lead"
+   },
+   {
+    "says": "s-dpo lists and engine over engine, tuning months",
+    "from": "engine/lab/results/preference-tune.json",
+    "path": "leads/s-dpo lists and engine over engine/lead"
+   },
+   {
+    "says": "bpr lists and engine over normal lists and engine, tuning months",
+    "from": "engine/lab/results/preference-tune.json",
+    "path": "leads/bpr lists and engine over normal lists and engine/lead"
+   }
+  ]
  }
 ]

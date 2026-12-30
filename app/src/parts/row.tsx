@@ -7,8 +7,8 @@ import { PANELS, WORDS } from "../texts.ts";
 import { IconButton } from "./button.tsx";
 import { Icon } from "./icon.tsx";
 import { SongMenu } from "./menu.tsx";
-import { GROW, useTheme } from "./theme.ts";
-import { Tile } from "./tile.tsx";
+import { GROW, PAD, useTheme } from "./theme.ts";
+import { artOf, Tile } from "./tile.tsx";
 
 export interface SongRowProps {
   song: Kept;
@@ -17,6 +17,8 @@ export interface SongRowProps {
   /** Why it stands in this list, on a line of its own: "Often played with Tum Hi Ho" */
   why?: string | undefined;
   wall: number;
+  /** Its number in a list that has an order: "1" */
+  place?: number | undefined;
   onPress: () => void;
   /** More lines for its menu, such as "Remove from playlist" */
   extra?: { label: string; onPress: () => void }[] | undefined;
@@ -28,19 +30,19 @@ export interface SongRowProps {
 export const inRow = (facts: string[]): string => facts.join("\u00a0· ");
 
 /** Tile, title, facts, a heart when it is liked, and its menu */
-export function SongRow({ song, facts, why = "", wall, onPress, extra, right }: SongRowProps) {
+export function SongRow({ song, facts, why = "", wall, place, onPress, extra, right }: SongRowProps) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const { liked, explicit } = useSong(song.key);
   const all = explicit ? [...facts, WORDS.explicit] : facts;
   const menu = () => setOpen(true);
   return (
-    <View style={[styles.row, { borderColor: theme.line }]}>
+    <View style={styles.row}>
       <Pressable
         accessibilityRole="button" accessibilityLabel={[song.title, ...all, why, liked && WORDS.liked].filter(Boolean).join(", ")} onPress={onPress} onLongPress={menu}
         style={({ pressed }) => [styles.front, pressed && { backgroundColor: theme.soft }]}
       >
-        <Front title={song.title} facts={inRow(all)} why={why} wall={wall} liked={liked} />
+        <Front {...artOf(song)} place={place} facts={inRow(all)} why={why} wall={wall} liked={liked} />
       </Pressable>
       {right ?? <IconButton icon="menu" label={PANELS.moreFor(song.title)} size={20} onPress={menu} />}
       {open && <SongMenu song={song} wall={wall} extra={extra} onClose={() => setOpen(false)} />}
@@ -48,17 +50,18 @@ export function SongRow({ song, facts, why = "", wall, onPress, extra, right }: 
   );
 }
 
-const Front = memo(function Front({ title, facts, why, wall, liked }: { title: string; facts: string; why: string; wall: number; liked: boolean }) {
+const Front = memo(function Front({ title, year, id, place, facts, why, wall, liked }: { title: string; year: number; id: number; place: number | undefined; facts: string; why: string; wall: number; liked: boolean }) {
   const theme = useTheme();
   return (
     <>
-      <Tile title={title} wall={wall} />
+      {place !== undefined && <Text maxFontSizeMultiplier={1.3} style={[styles.place, { color: theme.quiet }]}>{place}</Text>}
+      <Tile title={title} year={year} id={id} wall={wall} />
       <View style={styles.words}>
         <Text maxFontSizeMultiplier={GROW} style={[styles.title, { color: theme.text }]}>{title}</Text>
         {facts !== "" && <Text maxFontSizeMultiplier={GROW} style={[styles.facts, { color: theme.quiet }]}>{facts}</Text>}
         {why !== "" && <Text maxFontSizeMultiplier={GROW} style={[styles.facts, styles.why, { color: theme.quiet }]}>{why}</Text>}
       </View>
-      {liked && <Icon name="heart-full" size={18} />}
+      {liked && <Icon name="heart-full" size={18} colour={theme.lamp} />}
     </>
   );
 });
@@ -84,10 +87,12 @@ export function isExplicit(key: Key, { artists, songs }: Pick<App, "artists" | "
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1, paddingRight: 4 },
-  front: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 7, paddingLeft: 12, paddingRight: 4 },
+  row: { flexDirection: "row", alignItems: "center", paddingRight: 4 },
+  front: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingVertical: 6, paddingLeft: PAD, paddingRight: 4 },
+  /** So wide that three digits fit. The four of a very long list may be wider */
+  place: { minWidth: 25, marginLeft: -8, marginRight: -2, fontSize: 14.5, lineHeight: 19, textAlign: "right", fontVariant: ["tabular-nums"] },
   words: { flex: 1 },
-  title: { fontSize: 16, lineHeight: 20, fontWeight: "700" },
+  title: { fontSize: 16, lineHeight: 21, fontWeight: "600" },
   facts: { fontSize: 14.5, lineHeight: 19 },
   why: { fontWeight: "600" },
 });
