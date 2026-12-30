@@ -19,11 +19,29 @@ export const TIMES = { plan: 9000, embed: 4000, choose: 8000, host: 4000 };
  */
 export const AGAIN = 4000;
 
+/**
+ * The numbers of a wish are asked for a second time after so long, and the first answer counts. In the safety test 6 of 23 wishes got none within 4 seconds,
+ * in the second try 1 of 36. Such a call costs next to nothing. With the real service this second call has not been tried yet
+ */
+const NUMBERS_AGAIN = 1500;
+async function numbersOf(s: Setup, wish: string, signal: AbortSignal): Promise<{ value: string; units: number }> {
+  const enough = new AbortController(), either = AbortSignal.any([signal, enough.signal]), one = () => embed(s.ai, wish, either);
+  let timer: ReturnType<typeof setTimeout> | null = null, sent = 1;
+  try {
+    const first = one(), early = await Promise.race([first, new Promise<null>((done) => { timer = setTimeout(() => done(null), NUMBERS_AGAIN); })]);
+    if (early === null) sent++;
+    return { value: early ?? await Promise.any([first, one()]).catch((all: AggregateError) => { throw all.errors[0]; }), units: sent * embedPrice(wish) };
+  } finally {
+    clearTimeout(timer);
+    enough.abort();
+  }
+}
+
 const ask = (s: Setup, turn: Turn, q: Question, most: number, drop?: AbortSignal): Promise<unknown> => turn.call(most, dearest(s.model, q), (signal) => complete(s.ai, s.model, q, signal), drop);
 
 /** The most that each request can cost, for the day's account */
 export function planCost(s: Setup, c: Pick<PlanCall, "wish" | "before">): number {
-  return 2 * dearest(s.model, planning(c.wish, c.before, s.graph)) + (s.meaning ? embedPrice(c.wish) : 0);
+  return 2 * dearest(s.model, planning(c.wish, c.before, s.graph)) + (s.meaning ? 2 * embedPrice(c.wish) : 0);
 }
 export function chooseCost(s: Setup, c: ChooseCall, texts: Texts): number {
   const list = numbered(c.songs, texts);
@@ -54,7 +72,7 @@ async function readWish(s: Setup, turn: Turn, q: Question): Promise<Plan | null>
 export async function understand(s: Setup, turn: Turn, c: PlanCall, tell: Tell): Promise<Pick<Understood, "plan" | "vector">> {
   tell({ is: "working", at: "plan" });
   const numbers = s.meaning
-    ? turn.call(TIMES.embed, embedPrice(c.wish), async (signal) => ({ value: await embed(s.ai, c.wish, signal), units: embedPrice(c.wish) })).catch((error) => { console.error("ask: meaning:", failure(error).why); return ""; })
+    ? turn.call(TIMES.embed, 2 * embedPrice(c.wish), (signal) => numbersOf(s, c.wish, signal)).catch((error) => { console.error("ask: meaning:", failure(error).why); return ""; })
     : Promise.resolve("");
   const plan = await readWish(s, turn, planning(c.wish, c.before, s.graph));
   if (!plan) throw new Error("no plan");

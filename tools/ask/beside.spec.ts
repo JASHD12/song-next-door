@@ -92,6 +92,30 @@ it.each<[ReturnType<typeof besideIn>, string[]]>([
     "like Kesariya but older, from the nineties", "केसरिया जैसा पर पुराना, नब्बे के दशक का", "do saal purana gaana Kesariya jaisa"]],
 ])("%s", (is, wishes) => { for (const wish of wishes) expect([wish, besideIn(signed(wish, { ...EMPTY, like: "Kesariya" }))]).toEqual([wish, is]); });
 
+/** Of the second tester, 30 December 2026: "old", "new" and "year" belong to another word here, and the rule shut out the right songs. Then the plan of the model stays */
+it.each<[ReturnType<typeof besideIn>, string, string[]]>([
+  [null, "Kesariya", [
+    "songs like Kesariya but for my older brother's wedding", "songs like Kesariya for older people", "like Kesariya for my older kids", "songs like Kesariya that older folks at the party know", "Kesariya jaisa, meri badi behen ke liye",
+    "like Kesariya but an older style singer", "Kesariya jaisa gaana par nayi awaaz mein", "Kesariya jaisa par naye singer ka", "Kesariya jaisa but nayi singer", "Kesariya jaisa par nayi dulhan ke liye", "Kesariya jaisa gaana par naye saal ki party ke liye",
+    "Kesariya jaisa par nayi gaadi mein bajane ke liye", "songs like Kesariya but the same mood as last year", "Kesariya jaisa, us saal ki yaad jab hum mile the", "like Kesariya but not older than it", "Kesariya jaisa but purana nahi", "no older songs please, like Kesariya",
+    "Kesariya jaisa par thoda naya try karna hai", "like Kesariya but something new to me", "mere older cousin ko Kesariya pasand hai, usko kuch aur do", "my older one loves Kesariya, more like it", "like Kesariya, older than my dad",
+    "Kesariya jaisa par nayi naukri ke liye", "like Kesariya, for my newer friends", "like Kesariya but with a newer sound", "Kesariya jaisa, purane ghar ki yaad mein", "Kesariya jaisa par purani diwali wali feeling",
+  ]],
+  [null, "Tum Hi Ho", [
+    "like Tum Hi Ho, I'm older now and want something calm", "songs like Tum Hi Ho by older singers", "like Tum Hi Ho but older singers", "Tum Hi Ho jaisa gaana par purane singer ka", "Tum Hi Ho jaisa but purani yaadein wala", "Tum Hi Ho jaisa par purane pyaar ke liye",
+    "like Tum Hi Ho, more modern beats", "like Tum Hi Ho but more modern sound", "songs for older couple like Tum Hi Ho", "Tum Hi Ho jaisa for older audience", "older hindi listeners who like Tum Hi Ho",
+  ]],
+  [null, "Channa Mereya", ["Channa Mereya jaisa gaana, par purani girlfriend ki yaad mein"]], [null, "Yaaron", ["same year batch reunion, songs like Yaaron", "Yaaron jaisa par purane doston ke liye"]],
+  [null, "केसरिया", ["केसरिया जैसा पर नई दुल्हन के लिए", "केसरिया जैसा पर पुराने दोस्तों के लिए", "केसरिया जैसा पर नए साल के लिए"]], [null, "Lag Ja Gale", ["Lag Ja Gale jaisa but nayi generation ke liye"]],
+  ["older", "Kesariya", [
+    "I don't want new songs, something like Kesariya but older", "not sad, like Kesariya but older", "like Kesariya but older, not sad", "like Kesariya but older not remix", "like Kesariya but older, 10 songs", "like Kesariya from the same singer and older", "same singer as Kesariya but older",
+    "last played songs like Kesariya but older", "older hindi songs like Kesariya", "like Kesariya but older ones please", "Kesariya jaisa par purana wala", "Kesariya jaisa par purane hindi gaane", "Kesariya jaisa lekin purana chahiye", "like Kesariya but older for my dad",
+  ]],
+  ["older", "Tum Hi Ho", ["Tum Hi Ho jaisa but aur purana", "older songs like the one from Aashiqui 2, Tum Hi Ho"]],
+  ["newer", "Lag Ja Gale", ["songs like Lag Ja Gale but newer", "newer songs like Lag Ja Gale", "like Lag Ja Gale but more recent songs"]], ["new", "Lag Ja Gale", ["Lag Ja Gale jaisa par naya version", "Lag Ja Gale jaisa lekin kuch naya sunao", "Lag Ja Gale jaisa par naye gaane"]],
+  ["same", "Kesariya", ["Kesariya ke saal ke gaane", "Kesariya wala saal", "songs of the same year, like Kesariya"]],
+])("%s: %s", (is, like, wishes) => { for (const wish of wishes) expect([wish, besideIn(signed(wish, { ...EMPTY, like }))]).toEqual([wish, is]); });
+
 it("a plan that our server has kept from before is as good: the page reads the years anew each time", async () => {
   const ai = standIn({ plan: () => OLDER }), send = server(ai, texts), years: number[][] = [];
   for (let i = 0; i < 2; i++) {

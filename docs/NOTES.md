@@ -2,6 +2,12 @@
 
 Newest first. One line each: the date, the part, what you assumed, measured or could not check, and why. A line goes when it is settled.
 
+- 2026-12-30, "Ask for a song", not checked: the help card. No native speaker has read its Hindi or the words of the rule, nobody from a helpline has read it, and the agent who wrote the rule also wrote the sentences that test it. The numbers (14416, 112) are the owner's to confirm.
+- 2026-12-30, "Ask for a song", assumed: in doubt the card comes, and one tap goes on. "I meant a song" holds for that wish only.
+- 2026-12-30, "Ask for a song", not checked: the repairs after the independent test were never tried with the real model, nor the second call for the numbers after 1.5 seconds.
+- 2026-12-30, "Ask for a song", changed: the kept answers of the contest for the tuning wishes 97, 101, 107 and 109 (rain, weddings) now lead to other songs, because our code adds the mood. They are left out of the exact comparison and have a test of their own. "I don't have X in my list" is compared as "that name". The kept files are as they were.
+- 2026-12-30, "Ask for a song", assumed: 300 wishes a day, from 30 units for a mood. Real visitors will mix, so there is probably room for more.
+- 2026-12-30, "Ask for a song", assumed: the list of film actors in `heard.ts` is by hand. We hold no open data on who plays in a film.
 - 2026-12-30, "Ask for a song" for the live site, not checked: a real person, a real phone, the computing time at Cloudflare, the page with the real model after the repairs. For "like Kesariya but older" the model has never chosen among the songs that our code now finds; the choice in the test comes from a stand-in or from our own order.
 - 2026-12-30, "Ask for a song", assumed: "older" beside a song means older than that song, "newer" and "new" newer than it, also "par purana" and "par naya" in Hindi and Hinglish. A bare "old" without a song stays with the model (up to 1990). The rules (`site/src/ask/beside.ts`) were written by the agent; no native speaker has read them. Unusual wordings stay with the model and can still be read wrongly.
 - 2026-12-30, "Ask for a song", assumed: the button on the start page is always there and does not ask our server first. So on a day without the assistant it leads to a page that says so. The other way would ask our server on every visit, and the page would jump.

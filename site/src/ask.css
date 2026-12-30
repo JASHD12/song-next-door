@@ -8,6 +8,7 @@
 .told-first ul { display: grid; gap: .5rem; padding-inline-start: 1.2rem; list-style: disc; }
 .told-first p a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-block: -.75rem; }
 .told-first .steps { margin-top: 1.25rem; }
+.told-first .sources { margin: .5rem 0 -.5rem; }
 .told-first .steps .button { flex: 1 1 12rem; text-align: center; }
 #asked { padding: 1rem var(--pad) 0; font: 800 1.4rem/1.2 var(--poster); font-stretch: 88%; }
 #asked i, .trail i { color: var(--quiet); font-style: normal; }

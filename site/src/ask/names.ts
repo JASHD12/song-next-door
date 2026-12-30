@@ -1,7 +1,7 @@
 // Names that a wish holds, found in our list. A name that is not in it is never guessed: then the assistant says that it does not have it.
 import { bones, fold } from "../fold.ts";
 import type { Library } from "../library.ts";
-import { baseTitle } from "../rank.ts";
+import { baseTitle, WORLD } from "../rank.ts";
 import { terms } from "./words.ts";
 
 /** A remix, a cover or the like, by its title */
@@ -17,6 +17,7 @@ function initials(asked: string, name: string): boolean {
   return short.length <= 3 && short === n.slice(0, -1).map((w) => w.charAt(0)).join("");
 }
 
+const FAR = 4; // times as well known, so that a title that goes on is meant
 const CLEAR = 10; // times as many songs, so that a longer name is meant
 
 interface Known { places: number[]; songs: number }
@@ -76,12 +77,22 @@ export class Names {
     this.singers = new Book(file.singers, by);
     this.composers = new Book(file.singers.map((name, k) => (this.music.has(k) ? name : "")), by);
     this.films = new Book(file.films.map(([name]) => name), of);
+    const seen = new Map<string, number[]>();
+    for (let row = 0; row < shop.shipped; row++) {
+      const { film, language, year } = shop.song(row), key = film < 0 || !year || language === WORLD ? "" : `${fold(file.films[film]?.[0] ?? "")} ${language} ${year}`;
+      const had = seen.get(key);
+      if (key && !had) seen.set(key, [film]); else if (had && !had.includes(film)) had.push(film);
+    }
+    for (const films of seen.values()) if (films.length > 1) for (const film of films) this.twins.set(film, [...(this.twins.get(film) ?? []), ...films]);
   }
 
   singer = (name: string): number[] => this.singers.find(name);
   /** Somebody who only sings in our list may have made the music too, but there we would not know it */
   composer = (name: string): number[] => this.composers.find(name);
-  film = (name: string): number[] => this.films.find(name);
+  /** Two spellings of one film are both meant: Gilli and Ghilli */
+  film = (name: string): number[] => { const found = this.films.find(name); return [...new Set(found.flatMap((film) => [film, ...(this.twins.get(film) ?? [])]))]; };
+  /** Films whose names sound the same, with songs in the same language and of the same year. "Lagaan" of 2001 and "Lagan" of 2023 are two */
+  private readonly twins = new Map<number, number[]>();
 
   /** The row of a song. by: a singer or its film, if known. -1: we do not have it. Best known first, and the original before a remix of it */
   song(title: string, by = ""): number {
@@ -89,6 +100,13 @@ export class Names {
     if (base.length < 2) return -1;
     // Old songs are often listed by their whole first line: a long title that goes on is the same song, and the best known one is meant
     let fits = base.length >= 10 ? [...this.bases].filter(([b]) => b.startsWith(base)).flatMap(([, rows]) => rows) : (this.bases.get(base) ?? []);
+    // "Lag Ja Gale" is "Lag Ja Gale Se Phir" of 1964, and hardly anybody means a later song with just these words. One word alone says too little for that
+    const known = fits.find((row) => !VERSION.test(shop.song(row).title)) ?? Infinity;
+    if (base.length < 10 && /\S\s+\S/.test(title.trim()) && known < Infinity) {
+      const begins = (row: number) => terms(shop.song(row).title).some((_, n, all) => fold(all.slice(0, n + 1).join(" ")) === base); // whole words
+      const longer = [...this.bases].filter(([b]) => b !== base && b.startsWith(base)).flatMap(([, rows]) => rows).filter((row) => row * FAR < known && begins(row));
+      if (longer.length) fits = longer;
+    }
     if (!fits.length && base.length >= 6) fits = [...this.bases].filter(([b]) => b.startsWith(base) || (b.length >= base.length * 0.6 && base.startsWith(b))).flatMap(([, rows]) => rows);
     if (!fits.length) {
       // Vowels are where spellings differ most. The page's search finds such titles; here the frame of consonants must be the same too

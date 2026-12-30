@@ -175,6 +175,14 @@ describe("request 1, the plan", () => {
     expect(of(got, "trouble").why).toBe("down");
   });
 
+  it("the numbers of the wish hang: a second call goes out, the first answer counts, both are paid, and it is one call of the four", async () => {
+    const { ai, env: e } = on({ wait: (agent, times) => (agent === "embed" && times === 1 ? 60_000 : 0) }), all = await read(await post({ ...PLAN, sid: crypto.randomUUID() }, e));
+    expect(ai.asked.filter((a) => a.agent === "embed")).toHaveLength(2);
+    expect(of(all, "plan").vector.length).toBeGreaterThan(300);
+    expect(of(all, "end").calls).toBe(2);
+    const usual = of(await read(await post({ ...PLAN, wish: PLAN.wish.replace("rainy", "windy"), sid: crypto.randomUUID() }, on().env)), "end").units;
+    expect(of(all, "end").units).toBeGreaterThan(usual);
+  });
   it("goes on without the numbers if only they fail, says so in the log, and does not keep that", async () => {
     const { got: all, said } = await quiet(async () => read(await post(PLAN, on({ fails: (a) => (a === "embed" ? "3040: Capacity temporarily exceeded" : undefined) }).env)));
     expect(said).toContain('"ask: meaning:","down"');

@@ -198,7 +198,22 @@ module.exports = async (kit) => {
       await shows(page, "Ask for a song");
       assert.equal(await here(page), ADDRESS);
       await says(page, "You talk to an AI here, not to a person.");
-      for (const words of [/to our server, and from there to two AI models that run at Cloudflare\. Gemma 4 26B reads your words/, /AI is new here and can be wrong\. Before it came here only our own tests had tried it, no real people/, /about 500 wishes a day, for all visitors together/, /do not store your words/, /nothing private/, /can be wrong/]) assert.match(await page.locator(".told-first").innerText(), words);
+      const told = page.locator(".told-first");
+      for (const words of [/It can be wrong\./, /What you type goes to our server and to two AI models at Cloudflare/, /about 300 wishes a day, for all visitors together/, /do not store your words/, /nothing private/, /Nothing is sent before you say yes/]) assert.match(await told.innerText(), words);
+      // On a phone the yes is in sight without scrolling, and not under the bar at the bottom
+      const size = page.viewportSize();
+      if (size.width < 500) {
+        await page.setViewportSize({ width: 393, height: 852 });
+        await page.evaluate(() => scrollTo(0, 0));
+        // While the page is still changing, nothing lies under a point
+        const seen = () => yes(page).evaluate((b) => { const { left, top, bottom, width } = b.getBoundingClientRect(); return { top, bottom, scrolled: scrollY, high: innerHeight, on: [top + 1, bottom - 1].map((y) => { const e = document.elementFromPoint(left + width / 2, y); return b.contains(e) ? "yes" : e?.outerHTML.slice(0, 80); }).join() }; });
+        let at = await seen();
+        for (let i = 0; i < 20 && at.on !== "yes,yes"; i++) { await sleep(100); at = await seen(); }
+        assert.equal(at.on, "yes,yes", `the yes is not on the first screen: ${JSON.stringify(at)}`);
+        await page.setViewportSize(size);
+      }
+      await tap(told.getByText("More about it"));
+      for (const words of [/Gemma 4 26B reads your words, chooses among songs and writes a sentence/, /The AI is new here\. Before it came here only our own tests had tried it, no real people/, /After two weeks at most it is gone everywhere/]) assert.match(await told.innerText(), words);
       assert.equal(await box(page).count(), 0, "somebody can write before the yes");
       await sleep(600);
       const asks = () => sent.filter(({ at }) => at.includes("/api/ask"));
@@ -218,7 +233,7 @@ module.exports = async (kit) => {
       assert.deepEqual(calls.map(({ step, agreed }) => [step, agreed]), [["plan", 1], ["choose", 1]]);
       assert.equal(calls[0].wish, SAD);
       assert.equal(await chosen(page).count(), 5);
-      assert.match((await trail(page).innerText()).replace(/\s+/g, " "), /^Looked at 14,634 songs.* › checked language, years and mood: [\d,]+ fit.* › chose 5$/);
+      assert.match((await trail(page).innerText()).replace(/\s+/g, " "), /^Looked at 14,634 songs.* › checked language, years and mood: [\d,]+ fit.* › picked 5 for you$/);
       for (const card of await chosen(page).all()) {
         const row = Number((await card.locator("h3").getAttribute("id")).replace("song-", ""));
         const [, , , , year, language] = file.songs[row];
@@ -312,7 +327,7 @@ module.exports = async (kit) => {
       const sorry = page.locator(".answer [role=alert]");
       for (const [wish, words] of [
         ["what is the weather", "I can only help you find songs. Tell me what you would like to hear."],
-        ["songs by Zzyzx", "I don't have Zzyzx in my list."],
+        ["songs by Zzyzx", "I don't have that name in my list."],
         ["Tamil songs of 1901", "I have no song that fits all of that."],
       ]) {
         await tap(button(page, "Start again"));
@@ -747,8 +762,10 @@ module.exports = async (kit) => {
       const text = await page.locator("main").innerText();
       assert.match(text, /two AI models that run at Cloudflare: Gemma 4 26B works out what you mean/);
       assert.match(text, /We do not store your words\./);
+      assert.match(text, /for up to a day how much was asked/);
+      assert.match(text, /your browser shows numbers to call instead of songs/);
       assert.doesNotMatch(await page.content(), /%[A-Z]+%|<!--/);
-      assert.match(text, /about 500 wishes a day, for all visitors together/);
+      assert.match(text, /about 300 wishes a day, for all visitors together/);
       await page.goto(`${base}/about`);
       assert.match(await page.locator("main").innerText(), /You talk to an AI there, not to a person: an open model that runs at Cloudflare, Gemma 4 26B\.[^]*No real person had tested it/);
       for (const name of ["privacy.html", "about.html"]) assert.equal(of(PLAIN, name).toString().replace(/\/assets\/[^"]+/g, ""), of(ASK, name).toString().replace(/\/assets\/[^"]+/g, ""), "the site as it is says something else");

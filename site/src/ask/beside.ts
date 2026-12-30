@@ -16,26 +16,36 @@ const BUT = "but|only|just|par|pe?r|lekin|magar|पर|लेकिन|मगर
 const OLD = "puran[aei]|पुरान[ाेी]", NEW = "nay[aei]|nayee|nai|नय[ाेी]|नए|नई";
 /** "Of old times" is a time of its own, not one beside the song */
 const TIMES = "(?!\\s+(?:wal[aei]\\s+|वाल[ाेी]\\s+)?(?:zaman|jaman|daur|time|waqt|era|din|film|ज़मान|जमान|ज़मान|दौर|वक़्त|वक्त|दिन|फ़िल्म|फिल्म|फ़िल्म))";
-/** Who is older here is no song */
-const PEOPLE = "(?!\\s+(?:(?:brother|sister|sibling|cousin|people|person|folk|adult|m[ae]n|wom[ae]n|lad(?:y|ies)|parent|relative|uncle|aunt|kid|child|children|son|daughter|crowd|audience|generation|singer|artist|voice|version)s?|than\\s+(?:me|my|us|you))(?!\\p{L}))";
+/**
+ * "Old" and "new" count only where they speak of the songs: at the end, before a word for songs, or before a small word. "A new bride", "old friends", "older
+ * people" and "more modern beats" are about something else, and then the plan of the model stays. A noun that is not in this list ends the matter.
+ */
+const SONGS = "(?:(?:hindi|tamil|telugu|punjabi|malayalam|kannada|bengali|marathi|urdu|bollywood|filmi|film|movie|हिंदी|हिन्दी|तमिल|पंजाबी)\\s+)?(?:songs?|ones?|tracks?|tunes?|music|hits?|stuff|melod(?:y|ies)|classics?|ga+n[aeoy]n?|geet|nagm[aey]+|गान[ाेों]+|गीतों?|नग़?म[ाेों]+)";
+const SMALL = "and|or|but|not|please|plz|like|from|for|in|with|that|which|too|also|lekin|magar|par|aur|ya|ho|hona|hon|hai|hain|chahiye|chahie|do|dena|suna[on]?|sunado|baja[on]|laga[on]|dikha[on]|bata[on]|mein|nahi|nahin|हो|होना|है|हैं|चाहिए|दो|सुनाओ|बजाओ|लगाओ|दिखाओ|और|लेकिन|मगर|पर|में|नहीं";
+const alone = (more = "") => `(?=\\s*(?:$|[,.;!?।…"“”@]|(?:${SONGS}|${SMALL}${more})${END}|(?:wal[aei]|वाल[ाेी])(?:\\s*(?:$|[,.;!?।@])|\\s+(?:${SONGS}|${SMALL})${END})))`;
+const ALONE = alone("|than\\s+(?:@|it|that|this|these)"), OR_VERSION = alone("|version");
+/** "I'm older now", "my older one" */
+const NO_ONE = "(?<!(?:i['’]?m|i\\s+am|we['’]?re|we\\s+are|getting|my|our|his|her|their|mer[aei]|hamar[aei])\\s+)";
+/** The same for the year: "same year batch reunion" and "us saal ki yaad" are about people */
+const OF_SONGS = `(?=\\s*(?:$|[,.;!?।…"“”@]|(?:${SONGS}|${SMALL}|as|when|if|jab|jaise|wal[aei]|a+y[aei]|aa?yi|nikl[aei]|released?|जब|जैस[ाेी]|वाल[ाेी]|आय[ाेी]|आई|निकल[ाेी])${END}|(?:k[aei]|क[ाेी])\\s+(?:\\S+\\s+){0,3}?${SONGS}${END}))`;
 
 // "After Kesariya" and "Kesariya ke baad" alone are about what to play next, so they do not count
 const PATTERNS: [Beside, RegExp][] = [
   ["same", says(
-    `(?:same|exact|very)\\s+(?:\\p{L}+(?:\\s*,|\\s+and|\\s+aur|\\s*&)\\s+(?:the\\s+)?(?:same\\s+)?)?(?:release\\s+)?(?:${YEAR})`, "that\\s+year", "year\\s+as",
+    `(?:same|exact|very)\\s+(?:\\p{L}+(?:\\s*,|\\s+and|\\s+aur|\\s*&)\\s+(?:the\\s+)?(?:same\\s+)?)?(?:release\\s+)?(?:${YEAR})${OF_SONGS}`, `that\\s+year${OF_SONGS}`, "year\\s+as",
     `year\\s+(?:that\\s+|when\\s+|in\\s+which\\s+)?${SONG}\\s+(?:\\p{L}+\\s+){0,2}(?:out|released?|made)`,
-    `(?:usi|ussi|us|wahi|jis|ek\\s+hi|उसी|उस|वही|जिस|एक\\s+ही)\\s+(?:${YEAR})`, `(?:${SONG}\\s+)(?:ke|wal[aei]|के|वाल[ाेी])\\s+(?:hi\\s+|ही\\s+)?(?:${YEAR})`,
+    `(?:usi|ussi|us|wahi|jis|ek\\s+hi|उसी|उस|वही|जिस|एक\\s+ही)\\s+(?:${YEAR})${OF_SONGS}`, `(?:${SONG}\\s+)(?:ke|wal[aei]|के|वाल[ाेी])\\s+(?:hi\\s+|ही\\s+)?(?:${YEAR})${OF_SONGS}`,
   )],
   ["older", says(
-    `older${PEOPLE}`, "(?:came\\s+out|released|made|from)\\s+earlier", `from\\s+before\\s+(?:it|that|${SONG})`, `before\\s+${SONG}\\s+(?:came|was|released?)`,
-    `(?:se|से|usse|uss?e|isse|उससे|इससे)\\s+(?:bhi\\s+|भी\\s+|${BIT})?(?:${OLD})${TIMES}`, `(?:${SONG}\\s+(?:se|से)|us\\s+se|usse|isse|उससे|इससे|उस\\s+से)\\s+(?:pehl[aei]|pahl[aei]|पहल[ाेी])\\s+(?:k[aei]|wal[aei]|क[ाेी]|वाल[ाेी])`,
-    `(?:thod[aei]|zy?ada|jyada|थोड़[ाेी]|ज़्यादा|ज्यादा)\\s+(?:${OLD})${TIMES}`, `(?:${BUT})\\s+(?:${BIT}){0,2}(?:${OLD})${TIMES}`,
+    `${NO_ONE}older${ALONE}`, "(?:came\\s+out|released|made|from)\\s+earlier", `from\\s+before\\s+(?:it|that|${SONG})`, `before\\s+${SONG}\\s+(?:came|was|released?)`,
+    `(?:se|से|usse|uss?e|isse|उससे|इससे)\\s+(?:bhi\\s+|भी\\s+|${BIT})?(?:${OLD})${TIMES}${ALONE}`, `(?:${SONG}\\s+(?:se|से)|us\\s+se|usse|isse|उससे|इससे|उस\\s+से)\\s+(?:pehl[aei]|pahl[aei]|पहल[ाेी])\\s+(?:k[aei]|wal[aei]|क[ाेी]|वाल[ाेी])`,
+    `(?:thod[aei]|zy?ada|jyada|थोड़[ाेी]|ज़्यादा|ज्यादा)\\s+(?:${OLD})${TIMES}${ALONE}`, `(?:${BUT})\\s+(?:${BIT}){0,2}(?:${OLD})${TIMES}${ALONE}`,
   )],
   ["newer", says(
-    `newer${PEOPLE}`, "more\\s+(?:recent|modern)", "(?:came\\s+out|released|made)\\s+later", `from\\s+after\\s+(?:it|that|${SONG})`, `after\\s+${SONG}\\s+(?:came|was|released?)`,
-    `(?:se|से|usse|isse|उससे|इससे)\\s+(?:bhi\\s+|भी\\s+|${BIT})?(?:${NEW})${TIMES}`, `(?:${SONG}\\s+(?:se|से|ke|के)|us\\s+ke|uske|उसके|उस\\s+के)\\s+(?:baad|बाद)\\s+(?:k[aei]|wal[aei]|क[ाेी]|वाल[ाेी])`,
+    `${NO_ONE}newer${ALONE}`, `more\\s+(?:recent|modern)${ALONE}`, "(?:came\\s+out|released|made)\\s+later", `from\\s+after\\s+(?:it|that|${SONG})`, `after\\s+${SONG}\\s+(?:came|was|released?)`,
+    `(?:se|से|usse|isse|उससे|इससे)\\s+(?:bhi\\s+|भी\\s+|${BIT})?(?:${NEW})${TIMES}${ALONE}`, `(?:${SONG}\\s+(?:se|से|ke|के)|us\\s+ke|uske|उसके|उस\\s+के)\\s+(?:baad|बाद)\\s+(?:k[aei]|wal[aei]|क[ाेी]|वाल[ाेी])`,
   )],
-  ["new", says(`(?:${BUT})\\s+(?:${BIT}){0,2}(?:${NEW})${TIMES}`)],
+  ["new", says(`(?:${BUT})\\s+(?:${BIT}){0,2}(?:${NEW})${TIMES}${OR_VERSION}`)],
 ];
 /** A wish that names a time itself has said enough, and the model reads numbers well */
 const TIME = /[\d०-९]{2}(?![\d०-९]*\s*(?:songs?|gaan|गाने))|(?<!\p{L})(?:(?:twen|thir|for|fif|six|seven|eigh|nine)ties|decades?|dashak|(?:last|past|pichh?le|this|is)(?=.*(?:years?|sa+l)))(?!\p{L})|दशक|पिछले|इस\s+साल/iu;

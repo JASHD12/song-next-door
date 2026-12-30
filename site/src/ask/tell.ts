@@ -1,9 +1,10 @@
 // What the page of "Ask for a song" says: what is being done, why a song is there, what a tap on an answer means, and what went wrong.
 // Names come from our song list and from the visitor. Whoever draws these words shows them as text.
 import type { Library } from "../library.ts";
+import { WORLD } from "../rank.ts";
 import { factsOf, languageName } from "../words.ts";
 import type { Choice } from "./question.ts";
-import type { Plan } from "./shapes.ts";
+import { FIVE, type Plan } from "./shapes.ts";
 import type { Open, Reason } from "./tools.ts";
 import type { Happening } from "./turn.ts";
 
@@ -26,7 +27,9 @@ export function checked(p: Plan): string {
 }
 /** What our search has done */
 export function looked({ songs, sure, open, plan, left = 0 }: Of<"looked">): string[] {
-  const facts = checked(plan), fit = sure ? `${count(sure)} fit${sure === 1 ? "s" : ""}` : open ? `${count(open)} may fit` : "none fits";
+  const facts = checked(plan), may = open ? `${count(open)} may fit` : "";
+  // With fewer than five that surely fit, the others that are shown come from those that may
+  const fit = !sure ? may || "none fits" : sure < FIVE && may ? `${sure} surely ${sure === 1 ? "fits" : "fit"}, ${may}` : `${count(sure)} fit${sure === 1 ? "s" : ""}`;
   return [`Looked at ${count(songs)} songs`, ...(facts ? [`checked ${facts}: ${fit}`] : []), ...(left ? [`left out ${count(left)} whose voices we do not know`] : [])];
 }
 
@@ -42,7 +45,7 @@ function reasonOf(lib: Library, row: number, r: Exclude<Reason, { is: "mood" }>)
   const facts = factsOf(lib, row);
   switch (r.is) {
     case "title": return "The song we think you named"; // a title is found by its sound too, and a model has read the wish
-    case "language": return `In ${languageName(lib, r.of)}`;
+    case "language": return r.of === WORLD ? "An international song" : `In ${languageName(lib, r.of)}`;
     case "film": return `From the ${facts.filmKind.toLowerCase()} ${r.of}`;
     case "singers": return `With ${r.of}`;
     case "composer": return `Music by ${r.of}`;
@@ -87,7 +90,7 @@ export function choiceText(lib: Library, c: Choice): string {
     case "mood": return capital(c.of);
     case "song": return factsOf(lib, c.of).title;
     case "neither": return "Neither";
-    case "any": return "All the same to me";
+    case "any": return "No preference";
   }
 }
 

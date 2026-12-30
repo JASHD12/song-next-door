@@ -108,20 +108,28 @@ function Care({ first, song }: { first: Tongue; song: () => void }) {
 const Notice = ({ page, yes }: { page: Page; yes: () => void }) => (
   <div class="told-first">
     <h2 id="first">Before you ask</h2>
-    <p><b>You talk to an AI here, not to a person.</b></p>
+    <p><b>You talk to an AI here, not to a person.</b> It can be wrong.</p>
     <ul>
-      <li>What you type goes to our server, and from there to two AI models that run at Cloudflare. {MODEL_NAMES[ASK_MODEL]} reads your words, chooses among songs and writes a sentence. A small one turns your words into numbers for our search.</li>
+      <li>What you type goes to our server and to two AI models at Cloudflare. We do not store your words.</li>
       {MIC_ON && <li>You can also speak. After a tap on “Speak” the microphone listens for 10 seconds at most. The sound goes to our server, and from there to a second AI model at Cloudflare, {SPEECH_NAME}, which turns it into words. We do not store the sound. You see the words before you ask.</li>}
-      <li>We do not store your words. For two weeks at most, backups included, we keep what the AI understood, locked so that only the same words open it.</li>
       <li>Please write {MIC_ON && "and say "}nothing private.</li>
-      <li>The AI is new here and can be wrong. Before it came here only our own tests had tried it, no real people. Songs and reasons come from our own list.</li>
-      <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together, spread over the day{MIC_ON && ", and fewer when many of them are spoken"}. If there is none left, we say when to come back.</li>
+      <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together{MIC_ON && ", and fewer when many of them are spoken"}.</li>
     </ul>
-    <p>Nothing is sent before you say yes. More about it: <a href={placed("/privacy")} target="_blank">Privacy</a></p>
+    <p>Nothing is sent before you say yes.</p>
     <div class="steps">
       <button type="button" class="button strong" aria-describedby="first" onClick={yes}>Yes, I agree</button>
       <a class="button" {...page.link(myPage("finder"))}>No, use the song finder</a>
     </div>
+    <details class="sources">
+      <summary>More about it</summary>
+      <ul>
+        <li>{MODEL_NAMES[ASK_MODEL]} reads your words, chooses among songs and writes a sentence. A small model turns your words into numbers for our search. Songs and reasons come from our own list.</li>
+        <li>We keep what the AI understood, such as “Hindi, sad”, so that the same wish needs no AI the next time. After two weeks at most it is gone everywhere.</li>
+        <li>The AI is new here. Before it came here only our own tests had tried it, no real people.</li>
+        <li>The room for wishes is spread over the day. If there is none left, we say when to come back.</li>
+      </ul>
+      <p><a href={placed("/privacy")} target="_blank">Privacy</a></p>
+    </details>
   </div>
 );
 
@@ -190,7 +198,7 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
       {!s.busy && question && (
         <div class="question" role="group" aria-labelledby="question">
           <h2 id="question" lang={langOf(question.text)}>{question.text}</h2>
-          {question.beside && <p class="quiet">If you like: your answer brings five other songs.</p>}
+          {question.beside && <p class="quiet">You don’t have to answer. A tap brings five other songs.</p>}
           <div class="steps">
             {question.choices.map((choice) => {
               const [song] = choice.is === "song" ? page.painted([choice.of]) : [];

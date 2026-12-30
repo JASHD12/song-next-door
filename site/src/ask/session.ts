@@ -206,7 +206,7 @@ export class Session {
       case "songs": {
         const painted = this.page.painted(h.songs.map(({ row }) => row));
         this.songs = h.songs.flatMap(({ row, reasons, unsure }, i) => (painted[i] ? [{ song: painted[i], reason: whyOf(this.lib, row, reasons, unsure), about: aboutOf(this.lib, reasons, unsure), card: { row, reason: GUESS, because: -1, src: "engine" as const }, mark: "" as const }] : []));
-        this.done = [...this.done, `chose ${h.songs.length}`];
+        this.done = [...this.done, `picked ${h.songs.length} for you`];
         break;
       }
       case "sentence": this.sentence = h; break;

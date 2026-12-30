@@ -13,7 +13,7 @@ export const midnight = (now: number): number => (Math.floor(now / DAY) + 1) * D
 
 /** Is open at once when a day begins, and is added every hour, bit by bit. What is not used stays for later, so the evening in India finds more */
 export const AN_HOUR = MOST_UNITS / 24;
-/** What one address may use in an hour, about 7 wishes. While much is left over it is a quarter of that instead: many phones in India share an address */
+/** What one address may use in an hour, about 7 wishes, or 4 for a mood. While much is left over it is a quarter of that instead: many phones in India share an address */
 export const A_THIRD = AN_HOUR / 3;
 /** Units for a minute of speech: @cf/openai/whisper-large-v3-turbo, read on 29 December 2026 at developers.cloudflare.com/workers-ai/platform/pricing */
 const SPEECH_MINUTE = 46.63;
