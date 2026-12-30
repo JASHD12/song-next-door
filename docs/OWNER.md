@@ -181,7 +181,7 @@ Cloudflare, **Workers & Pages**, `listen`, **Logs** (or **Observability**), the 
 Do not trust a green "Success" beside the job: it is green also when Apple refuses.
 
 ### Chart songs
-Apple refuses our server its charts by language, so the visitor's browser reads them now. Nothing to do for you. The Top 100 still comes over our server, at 21:23 UTC (2:53 at night in India): `/api/status` shows under `top` if that works.
+Apple refuses our server its charts by language, so the visitor's browser reads them now. Nothing to do for you. The Top 100 still comes over our server, at 21:23 UTC (2:53 at night in India): `/api/status` shows under `top` if that works. It did on 29 December 2026.
 
 ## 5. Try it on real phones: 15 minutes
 On a cheap Android phone and on an iPhone. Write down what looks wrong, with the name of the phone:

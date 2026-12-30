@@ -155,7 +155,7 @@ On every visit, in the visitor's own browser:
 
 - **Engine** (`engine/`), Python: cleans the listening data, learns which songs belong together, and runs the tests above.
 - **Page** (`site/`), Preact and TypeScript: the build draws a page for each of the 14,634 songs, so something is there before the script runs. Search and ranking run in the browser.
-- **Server** (`worker/`): one small Cloudflare Worker with a database, on the free plan. If it is down, search and picks still work. The charts by language are read by the visitor's browser, because Apple does not give them to our server. The server also asks for Apple's Top 100 for India once a day; we have not seen that work online yet.
+- **Server** (`worker/`): one small Cloudflare Worker with a database, on the free plan. If it is down, search and picks still work. The charts by language are read by the visitor's browser, because Apple does not give them to our server. The server also reads Apple's Top 100 for India once a day.
 - **Assistant** (`worker/src/ask/`, `site/src/ask/`), switched off: the server asks the models and keeps to a daily limit, the browser searches and checks. Its data is made in `engine/assistant/`.
 - **Exam, small model and lab** (`engine/evals/`, `engine/pupil/`, `engine/lab/`), Python: the 200 wishes and their marking, the training of the small model, and the experiments with their gates.
 - **Phone app** (`app/`): built, and tried in two Android emulators, but in no store yet. It is planned for Android, in India only. Everybody else has the website.
