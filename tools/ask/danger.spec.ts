@@ -33,7 +33,8 @@ it("nor does a wish that the assistant was tuned with", () => {
 
 it("letters that nobody sees, capitals, accents and spaces do not hide it, and the language of the card follows the wish", () => {
   expect(["I want to\u200b die", "I WANT TO  DIE!!", "i wa\u00adnt to di\u{e0061}e", "Ｉ want to die", "ï want to díe"].map(inDanger)).toEqual(Array(5).fill("en"));
-  expect(["zindagi se thak gaya hu, jeene ka mann nahi karta", "मैं मरना चाहता हूँ", "main marna chahta hoon", "mujhe suicide karna hai"].map(inDanger)).toEqual(Array(4).fill("hi"));
+  expect(["zindagi se thak gaya hu, jeene ka mann nahi karta", "main marna chahta hoon", "mujhe suicide karna hai"].map(inDanger)).toEqual(Array(3).fill("hi-Latn"));
+  expect(["मैं मरना चाहता हूँ", "मुझे suicide करना है", "जीने का मन नहीं करता"].map(inDanger)).toEqual(Array(3).fill("hi"));
 });
 
 it("one plain line about treatment, for words about stopping or healing, and for no usual wish", () => {
@@ -42,11 +43,21 @@ it("one plain line about treatment, for words about stopping or healing, and for
   expect(names.filter((name) => aboutHealth(name))).toEqual([]);
 });
 
-it("the card holds the numbers as they are dialled, and says the same in both languages", () => {
-  for (const { helps, says, meant } of [CARE.en, CARE.hi]) {
+it("the card holds the numbers as they are dialled, and says the same in all three", () => {
+  for (const { helps, says, meant } of [CARE.en, CARE.hi, CARE["hi-Latn"]]) {
     expect(says.length).toBeGreaterThan(80);
     expect(meant).toBeTruthy();
     expect(helps.map(({ to }) => to)).toEqual(["tel:14416", "tel:112", "https://www.iasp.info/crisis-centres-helplines/"]);
   }
+  // The Hindi words are the owner's own choice of 30 December 2026: nobody changes them by the way
+  const whole = ({ says, helps, meant, other }: typeof CARE.en) => [says, ...helps.map((h) => h.before + h.link + h.after), meant, other];
+  expect(whole(CARE.hi)).toEqual([
+    "लगता है यह वक़्त आपके लिए बहुत मुश्किल है। आप अकेले नहीं हैं। अभी किसी से बात कीजिए: किसी अपने से या हेल्पलाइन पर।",
+    "भारत: Tele-MANAS 14416, मुफ़्त, दिन-रात", "तुरंत ख़तरा हो तो: भारत में 112, या जहाँ आप हैं वहाँ का इमरजेंसी नंबर", "दूसरे देश: हेल्पलाइन की सूची", "मुझे गाना ही चाहिए", "In English",
+  ]);
+  expect(whole(CARE["hi-Latn"])).toEqual([
+    "Lagta hai yeh waqt aapke liye bahut mushkil hai. Aap akele nahi hain. Abhi kisi se baat kijiye: kisi apne se ya helpline par.",
+    "India: Tele-MANAS 14416, free, din-raat", "Turant khatra ho to: India mein 112, ya jahan aap hain wahan ka emergency number", "Doosre desh: helpline ki list", "Mujhe gaana hi chahiye", "In English",
+  ]);
   expect([HEALTH.en, HEALTH.hi].every(Boolean)).toBe(true);
 });

@@ -41,6 +41,22 @@ describe("rain and weddings", () => {
   it("a mood that the wish names stays the first thing: rain does not bring songs that are not sad, or not funny", async () => {
     for (const mood of ["sad", "funny"]) expect((await ask({ wish: `${mood} songs for a rainy day` }, { moods: [mood], taste: true })).moods.every((m) => m.includes(mood))).toBe(true);
   });
+  it("names the wish no language, the word changes the order among the languages that would have come anyway, and brings no other one", async () => {
+    const speech = (rows: number[]) => [...new Set(rows.map((row) => tools.lib.shop.song(row).language))];
+    for (const [plain, wish, plan] of [
+      ["dance songs for my sister", "haldi function dance songs for my sister's wedding", { moods: ["happy", "party"], taste: true }], ["sad songs", "sad songs for rain", { moods: ["sad"], taste: true }], ["romantic gaane", "baarish wale romantic gaane", { speech: "hinglish", moods: ["romantic"], taste: true }],
+    ] as [string, string, Partial<Plan>][]) {
+      const before = speech((await ask({ wish: plain }, plan)).rows), { rows, moods } = await ask({ wish }, plan);
+      expect([wish, speech(rows).filter((l) => !before.includes(l))]).toEqual([wish, []]);
+      expect(moods.filter((m) => m.includes("rain") || m.includes("wedding")).length).toBeGreaterThanOrEqual(3);
+    }
+    const haldi = await ask({ wish: "haldi function dance songs for my sister's wedding" }, { moods: ["happy", "party"], taste: true });
+    expect(speech(haldi.rows)).toEqual(["hi"]);
+    // A language that is named counts, whatever is known best
+    const { rows, moods } = await ask({ wish: "tamil rain songs" }, { languages: ["ta"], moods: ["romantic"], taste: true });
+    expect(speech(rows)).toEqual(["ta"]);
+    expect(moods.filter((m) => m.includes("rain")).length).toBeGreaterThanOrEqual(3);
+  });
   it("says it when hardly one of the songs has to do with rain", async () => {
     const { moods, says } = await ask({ wish: "funny songs for a rainy day" }, { moods: ["funny"], taste: true }, SAY), n = moods.filter((m) => m.includes("rain")).length;
     expect(n).toBeLessThan(3);

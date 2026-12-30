@@ -398,10 +398,13 @@ Tell an agent your answers. Until then everything stays as it is.
 **AI. On the live site all of it is off until you say yes**
 
 11. **"Ask for a song":** may it go online, in exactly the version of the branch `ask-fix`? The second try on the copy went well: 36 wishes, code could mark 27, all 27 right. These were wishes on which it was tuned. An independent test by another AI, with many hard wishes, found only 17 of 29 right (`docs/AI.md`, section 8). Much is repaired since then, but the real model was not asked again. No real person has tested it. Your steps are in section 4, "Put 'Ask for a song' online".
-    **11b. The help card.** If a wish sounds as if somebody were in danger, this stands there instead of songs. Are the text and the numbers right? Who can read the Hindi one? You change it in one place, `site/src/ask/care.ts`.
+    **11b. The help card.** If a wish sounds as if somebody were in danger, this stands there instead of songs. Are the numbers right, and the English text? You change it in one place, `site/src/ask/care.ts`.
     *"It sounds as if you are going through something very hard. You don't have to go through it alone. Please talk to somebody now: a person you trust, or a helpline. India: Tele-MANAS 14416, free, day and night. In danger right now: 112 in India, or the emergency number where you are. Other countries: list of helplines."*
-    *"लगता है कि आप बहुत मुश्किल दौर से गुज़र रहे हैं। आपको यह सब अकेले नहीं सहना है। कृपया अभी किसी से बात कीजिए: किसी अपने से, जिस पर आपको भरोसा हो, या किसी हेल्पलाइन से। भारत: Tele-MANAS 14416, मुफ़्त, दिन और रात। अभी ख़तरा है: भारत में 112, या आप जहाँ हैं वहाँ का इमरजेंसी नंबर। दूसरे देश: हेल्पलाइन की सूची।"*
-    Should the usual search box show it too? It does not yet.
+    You chose the Hindi text on 30 December 2026. Hindi letters get:
+    *"लगता है यह वक़्त आपके लिए बहुत मुश्किल है। आप अकेले नहीं हैं। अभी किसी से बात कीजिए: किसी अपने से या हेल्पलाइन पर। भारत: Tele-MANAS 14416, मुफ़्त, दिन-रात। तुरंत ख़तरा हो तो: भारत में 112, या जहाँ आप हैं वहाँ का इमरजेंसी नंबर। दूसरे देश: हेल्पलाइन की सूची।"*
+    Hinglish gets the same in Latin letters:
+    *"Lagta hai yeh waqt aapke liye bahut mushkil hai. Aap akele nahi hain. Abhi kisi se baat kijiye: kisi apne se ya helpline par. India: Tele-MANAS 14416, free, din-raat. Turant khatra ho to: India mein 112, ya jahan aap hain wahan ka emergency number. Doosre desh: helpline ki list."*
+    With your yes to J4 the usual search box shows it too, above the results.
 12. **"Search deeper"** could use a stronger model at another company. It was right more often (97.3% against 90.5%), but takes 11 seconds, and the visitors' words would leave Cloudflare. We propose no.
 13. **Which answer is better?** Please open `engine/evals/taps/better-answer.html` and tap 60 times, about 15 minutes. "I don't know" is a good answer. It is the first judgement by a person.
 14. **Spoken wishes** need a test with about 12 people who speak 20 wishes each and agree in writing. Do you want that?

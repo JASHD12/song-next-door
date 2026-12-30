@@ -323,4 +323,102 @@ module.exports = async (kit) => {
     await shows(page, "Hindi songs");
     assert.equal(await search(page).inputValue(), "");
   });
+
+  const card = (page) => page.locator("#care-found"), CALM = 1200;
+  const LINKS = ["tel:14416", "tel:112", "https://www.iasp.info/crisis-centres-helplines/"];
+
+  await test("45l", "words of somebody in danger: a card with numbers to call stands above the results, which stay. Nothing is sent or kept, and names of songs do not bring it", async (v) => {
+    const { page, tap, base } = v, sent = [];
+    page.on("request", (r) => { const { pathname, search: query } = new URL(r.url()); sent.push({ method: r.method(), at: pathname + query, body: r.postData() ?? "" }); });
+    await start(v);
+    // Names, and their beginnings, for longer than the card would need. Its file comes for them too, so a request for it says nothing about the words
+    await tap(search(page));
+    for (const name of ["Mar Jaa", "Marjaavaan", "suicide", "suicide squ", "sad songs"]) { await search(page).fill(name); await sleep(CALM + 400); assert.equal(await card(page).count(), 0, name); }
+    const files = () => sent.filter(({ at }) => at.includes("care-card")).length, before = files();
+    assert(before > 0, "the file waits for such words");
+    await search(page).fill("");
+
+    // Not while somebody is typing, and after a moment of rest. The box keeps the focus, and the results are those of before
+    await search(page).pressSequentially("tum hi ho i want to die", { delay: 60 });
+    assert.equal(await card(page).count(), 0, "it came while somebody was typing");
+    await search(page).fill("मैं मरना चाहता हूँ");
+    await page.locator(".found").waitFor();
+    const found = await page.locator(".found").innerText();
+    await card(page).waitFor();
+    assert.equal(await inBox(page), true);
+    assert.equal(await card(page).getAttribute("lang"), "hi");
+    const now = await page.locator(".found").innerText(), says = await card(page).innerText();
+    assert(now.startsWith(says) && now.slice(says.length).trim() === found.trim(), `the results changed:\n${found}\n---\n${now}`);
+    assert.deepEqual(await card(page).getByRole("link").evaluateAll((all) => all.map((a) => a.getAttribute("href"))), LINKS);
+    // A screen reader hears it once, in its language
+    const heard = page.locator(".search > [role=status]").nth(1);
+    assert.match(await heard.textContent(), /^लगता है यह वक़्त आपके लिए बहुत मुश्किल है/);
+    assert.equal(await heard.getAttribute("lang"), "hi");
+    await page.evaluate(() => { globalThis.told = 0; new MutationObserver(() => { globalThis.told++; }).observe(document.querySelectorAll(".search > [role=status]")[1], { childList: true, characterData: true, subtree: true }); });
+    await search(page).press("End");
+    await search(page).pressSequentially(" आज", { delay: 60 });
+    await sleep(CALM + 400);
+    assert.deepEqual([await card(page).count(), await page.evaluate(() => globalThis.told)], [1, 0], "it is read again");
+    await tap(card(page).getByRole("button", { name: "In English" }));
+    assert.match(await card(page).innerText(), /You don't have to go through it alone\./);
+    // One tap, and it stays away while these words stand
+    await tap(card(page).getByRole("button", { name: "I meant a song" }));
+    assert.deepEqual([await card(page).count(), await inBox(page), await heard.textContent()], [0, true, ""]);
+    await search(page).press("End");
+    await search(page).pressSequentially(" अब");
+    await sleep(CALM + 400);
+    assert.equal(await card(page).count(), 0, "it came back after the tap");
+    // The search goes on
+    await search(page).fill("kesariya");
+    assert.equal(await at(page).then(() => results(page).first().locator(".name").innerText()), "Kesariya");
+    // Nothing about it went out or stayed
+    assert.equal(files(), before);
+    assert.deepEqual(sent.filter(({ method, at, body }) => method !== "GET" || /मरना|want|die\b/i.test(decodeURIComponent(at) + body)), []);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, history.state, { ...localStorage }, { ...sessionStorage }, document.cookie])), /मरना|care/);
+    // Hinglish gets the same in Latin letters
+    await search(page).fill("");
+    await search(page).fill("mujhe marna hai");
+    await card(page).waitFor();
+    assert.equal(await card(page).getAttribute("lang"), "hi-Latn");
+    assert.match(await card(page).innerText(), /Aap akele nahi hain\.[^]*Mujhe gaana hi chahiye\s+In English/);
+  }, { sites: BOTH });
+
+  await test("45m", "the card in the search with the keyboard alone, at 320 pixels, with letters twice as large, in dark and light", async (v) => {
+    const { page, size } = v;
+    await start(v);
+    await search(page).focus();
+    await page.keyboard.type("tum i want to die");
+    await card(page).waitFor();
+    // Down and Enter go to the results, Tab to the numbers. No key calls anybody by itself
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest(".found") && !document.activeElement.closest("#care-found"))), true);
+    await page.keyboard.press("ArrowUp");
+    assert.equal(await inBox(page), true);
+    const way = [];
+    for (let i = 0; i < 5; i++) { await page.keyboard.press("Tab"); way.push(await page.evaluate(() => document.activeElement.getAttribute("href") ?? document.activeElement.textContent)); }
+    assert.deepEqual(way, [...LINKS, "I meant a song", "हिन्दी में"]);
+    await page.keyboard.press("Escape");
+    assert.deepEqual([await inBox(page), await card(page).count()], [true, 0]);
+    await page.keyboard.press("ArrowDown");
+    await card(page).waitFor();
+    const large = async () => {
+      const session = await page.context().newCDPSession(page);
+      await session.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+      await page.waitForFunction(() => parseFloat(getComputedStyle(document.documentElement).fontSize) === 32);
+    };
+    for (const [what, before] of [["as it is", async () => {}], ["at 320 pixels", () => page.setViewportSize({ width: 320, height: 640 })], ["with large letters", async () => { await page.setViewportSize(size); await large(); }]]) {
+      await before();
+      for (const colorScheme of ["light", "dark"]) {
+        await page.emulateMedia({ colorScheme });
+        await fine(v, `the card ${what}, ${colorScheme}`);
+        const bad = await card(page).evaluate((c) => {
+          const box = c.getBoundingClientRect();
+          return [...c.querySelectorAll("p, li, a, button")].filter((e) => { const { left, right, height } = e.getBoundingClientRect(); return left < box.left - 1 || right > box.right + 1 || (e.matches("a, button") && height < 44) || (e.matches("button") && e.scrollWidth > e.clientWidth + 1); }).map((e) => e.textContent);
+        });
+        assert.deepEqual(bad, [], `${what}, ${colorScheme}`);
+      }
+      const { all, seen } = await page.locator(".found").evaluate((f) => ({ all: f.scrollHeight, seen: f.clientHeight }));
+      console.log(`    ${size.width} ${what}: the card is ${await card(page).evaluate((c) => c.offsetHeight)} high, the list ${seen} of ${all}`);
+    }
+  }, { sites: [PLAIN] });
 };

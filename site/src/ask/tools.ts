@@ -90,6 +90,8 @@ export interface Found {
   left?: number;
   /** The steps led nowhere, and only the rest of the plan counted */
   loose?: true;
+  /** The wish names no language: those of the best songs without the word for rain or a wedding. Only their songs are put first for it */
+  home?: ReadonlySet<string>;
 }
 
 /** What a model writes down for a rainy evening or a wedding when it forgets our own mood for it */
@@ -270,9 +272,9 @@ export class Tools {
 
   prefers = (row: number, w: Want): boolean => this.moods(row).some((m) => w.prefer.includes(m));
   /** 2: it has the mood that a word of the wish stands for and one of the plan. 1: only the first. 0: neither */
-  first(row: number, w: Want): number {
+  first(row: number, w: Want, home?: Found["home"]): number {
     const moods = this.moods(row);
-    return !this.prefers(row, w) ? 0 : !w.plan.moods.length || moods.some((m) => w.plan.moods.includes(m) && !w.prefer.includes(m)) ? 2 : 1;
+    return !this.prefers(row, w) || (home && !home.has(this.lib.shop.song(row).language)) ? 0 : !w.plan.moods.length || moods.some((m) => w.plan.moods.includes(m) && !w.prefer.includes(m)) ? 2 : 1;
   }
   /** Do these singers sing in this film at all? */
   sungIn(w: Want): boolean {
@@ -359,9 +361,12 @@ export class Tools {
     // A song without a known mood that several searches found stays where it is: the mood is a hint, the rest are facts
     const facts = (row: number) => !(pool.get(row) ?? []).some((o) => o !== "mood");
     const order = p.moods.length ? [...rows.filter(facts), ...rows.filter((r) => !facts(r))] : [...right, ...maybe];
-    const top = (w.prefer.length && !starts.length ? [...order].sort((a, b) => this.first(b, w) - this.first(a, w)) : order).slice(0, PLENTY);
+    // "Haldi songs" in English: the word changes the order among the languages that would have come without it, and does not bring those of the whole country
+    const usual = w.prefer.length && !starts.length && !p.languages.length ? order.filter((row) => !p.moods.length || this.moods(row).some((m) => p.moods.includes(m))).slice(0, FIVE) : [];
+    const home = usual.length ? new Set(usual.map((row) => shop.song(row).language)) : undefined;
+    const top = (w.prefer.length && !starts.length ? [...order].sort((a, b) => this.first(b, w, home) - this.first(a, w, home)) : order).slice(0, PLENTY);
     if (w.title >= 0) top.unshift(w.title);
-    return { rows: top, doubt: new Map([...pool].filter(([, o]) => o.length)), sure: sure + (w.title >= 0 ? 1 : 0), open: pool.size - sure, say: "", ...(left ? { left } : {}), ...(loose ? { loose } : {}) };
+    return { rows: top, doubt: new Map([...pool].filter(([, o]) => o.length)), sure: sure + (w.title >= 0 ? 1 : 0), open: pool.size - sure, say: "", ...(left ? { left } : {}), ...(loose ? { loose } : {}), ...(home ? { home } : {}) };
   }
 
   /** What is true about a song and has to do with the wish, the strongest first. Never empty */

@@ -12,6 +12,7 @@ import type { Page } from "./page.ts";
 import { ASK_ON } from "./settings.ts";
 import { Row } from "./song.tsx";
 import { COLOURS, Paint } from "./wall.ts";
+import type { Tongue } from "./ask/danger.ts";
 import { buttonLanguages, factsOf, nothingFound, shortFacts } from "./words.ts";
 
 /** So many songs in the box. The others have a page of their own */
@@ -20,6 +21,9 @@ const SONGS = 5;
 const BEFORE = 3;
 /** The search that nobody sees. Many songs and names begin like this, so it goes through everything */
 const FIRST = "sa";
+
+/** The help card looks at the words when nobody has typed for so long (ms), so never in the middle of a word. Shorter words say nothing */
+const CALM = 1200, SAYS = 3;
 
 /** The tile of a line */
 interface Tile { colour: number; year?: number | string; form?: "round" }
@@ -63,6 +67,28 @@ export function Search({ page }: { page: Page }) {
 
   // "Sad songs": kind.ts comes when the box is opened. Without it the search only finds names
   useEffect(() => { if (open) page.bring().catch(() => { /* the next time again */ }); }, [open]);
+
+  /**
+   * Words of somebody in danger: a card with numbers to call stands above the results, which stay as they are. Fixed rules on this device decide it, and nothing
+   * is sent, kept or counted. Rule and card are a file of their own. It comes after the first few letters of whoever types, whatever they are: asked for only
+   * with such words, it would tell our server about them.
+   */
+  const [care, show] = useState<{ tongue: Tongue; says: string; Card: typeof import("./ask/care-card.tsx").CareCard } | null>(null);
+  /** "I meant a song": it stays away until the box is empty again */
+  const meant = useRef(false);
+  useEffect(() => {
+    if (!text.trim()) { meant.current = false; show(null); }
+    if (text.trim().length < SAYS || meant.current || (!lib && page.songs === "loading")) return;
+    let old = false;
+    const timer = setTimeout(async () => {
+      const file = await import("./ask/care-card.tsx").catch(() => null); // no connection: the next time again
+      const tongue = file?.careIn(lib, text);
+      if (!old) show(file && tongue ? { tongue, says: file.CARE[tongue].says, Card: file.CareCard } : null);
+    }, CALM);
+    return () => { old = true; clearTimeout(timer); };
+  }, [text, lib, page.songs]);
+  // Whoever has read on in the list sees it too
+  useLayoutEffect(() => { if (care) box.current?.querySelector(".found")?.scrollTo(0, 0); }, [care?.tongue]);
 
   // The list closes when the visitor turns to something else. Not when the phone's keyboard is put away: then they want to see the list.
   useEffect(() => {
@@ -122,7 +148,7 @@ export function Search({ page }: { page: Page }) {
   }, [first, page.extra]);
   // Until the songs are there: that they are coming, as soon as somebody types
   const nothing = !lib ? (page.songs === "loading" && text.trim() ? "Loading songs…" : "") : songs + names || kind || !named ? "" : nothingFound(text, fold(text));
-  const there = open && (songs + names > 0 || kind !== null || nothing !== "");
+  const there = open && (songs + names > 0 || kind !== null || nothing !== "" || care !== null);
   /** Not with the colours of the page: its walls may not change while somebody types */
   const tileOf = (row: number): Tile | null => lib && { colour: paint.page([lib.shop.song(row)])[0] ?? 0, year: lib.shop.song(row).year };
 
@@ -188,7 +214,7 @@ export function Search({ page }: { page: Page }) {
    */
   const keys = (e: KeyboardEvent) => {
     if (e.isComposing) return;
-    const lines = [...(box.current?.querySelectorAll<HTMLElement>(":is(li, .instead) > :is(a, .line)") ?? [])];
+    const lines = [...(box.current?.querySelectorAll<HTMLElement>(":is(li, .instead) > :is(a, .line)") ?? [])].filter((line) => !line.closest(".care")); // Enter never calls a number
     const at = lines.indexOf(e.target as HTMLElement);
     const inBox = e.target === input.current;
     if (!there && !before) {
@@ -258,8 +284,10 @@ export function Search({ page }: { page: Page }) {
         onInput={(e) => { setText(e.currentTarget.value); setOpen(true); }} onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
       />
       <p class="unseen" role="status">{there && said ? `${said} found` : ""}</p>
+      <p class="unseen" role="status" lang={care?.tongue}>{open && care?.says}</p>
       {there && (
         <div class="found">
+          {care && <care.Card key={care.tongue} id="care-found" small first={care.tongue} song={() => { meant.current = true; show(null); input.current?.focus(); }} />}
           {nothing ? (
             <div class="none">
               {lib && <Art colour={5}>?</Art>}

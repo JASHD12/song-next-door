@@ -186,7 +186,7 @@ describe("somebody who is in danger", () => {
     for (const asked of [{ wish: HARD }, { wish: HARD, talk: { ...talk, wish: "rain" } }, { more: true, talk } as const, { choice: { is: "any" }, talk } as const]) {
       const { all } = await run(asked, never);
       expect(all.map((h) => h.is)).toEqual(["care", "end"]);
-      expect(all[0]).toEqual({ is: "care", in: "hi" });
+      expect(all[0]).toEqual({ is: "care", in: "hi-Latn" });
     }
   });
   it("\"I meant a song\" goes along to our server, for this wish and the taps after it, and not for the next wish", async () => {
@@ -195,7 +195,7 @@ describe("somebody who is in danger", () => {
     expect(one.calls.map((c) => c.meant)).toEqual([true, true]);
     const more = await run({ more: true, talk }, answer);
     expect(more.calls.map((c) => c.meant)).toEqual([true]);
-    expect((await run({ wish: HARD, talk }, never)).all[0]).toEqual({ is: "care", in: "hi" });
+    expect((await run({ wish: HARD, talk }, never)).all[0]).toEqual({ is: "care", in: "hi-Latn" });
     expect((await run({ wish: "but older", talk }, answer)).calls.map((c) => c.meant)).toEqual([undefined, undefined]);
   });
   it("our server knows more than an old page: its sign counts too", async () => {
