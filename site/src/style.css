@@ -322,8 +322,9 @@ h2 .chevron { margin-inline-start: .25rem; vertical-align: -.12em; color: var(--
 .light .start h1 span + span { color: #a3246b; }
 /* What it is for. Who has been here before knows it: html.returning comes from theme.js */
 .pitch, .free, .asks { flex: 1 0 100%; font-size: 1.05rem; line-height: 1.45; }
-.asks { display: flex; align-items: center; gap: .75rem; font-size: .95rem; }
-.asks .button { flex: none; }
+.asks { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-size: .95rem; }
+.asks .button { max-width: 100%; }
+.asks span { flex: 1 1 8rem; }
 .pitch { max-width: 34rem; }
 .free { margin-top: -.25rem; color: var(--quiet); font-size: .95rem; }
 .short, .returning :is(.pitch, .free, .purpose) { display: none; }

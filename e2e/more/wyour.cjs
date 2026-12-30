@@ -335,10 +335,10 @@ module.exports = async (kit) => {
     await tap(page.getByRole("button", { name: "Delete everything", exact: true }));
     await waitFor(page, "Everything is deleted from this device.");
     await tap(box);
-    await sleep(100);
-    // Only the way to the song finder stands there, which is there for everybody.
+    await page.locator(".before").getByText("Ask for a song", { exact: true }).waitFor();
+    // Only the ways to the song finder and to the assistant stand there, which are there for everybody.
     assert.equal(await page.locator(".before #found-before").count(), 0);
-    assert.deepEqual(await page.locator(".before .name").allInnerTexts(), ["Song finder"]);
+    assert.deepEqual(await page.locator(".before .name").allInnerTexts(), ["Song finder", "Ask for a song"]);
     await box.fill("kesariya");
     await kit.results(page).first().waitFor(); // it still finds
   }, { sizes: [SIZES[0]] });
