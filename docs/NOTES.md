@@ -297,3 +297,5 @@ Newest first. One line each: the date, the part, what you assumed, measured or c
 **New songs in 14 languages (24 December 2026).** Works: once a day our server reads Apple's chart of each language, and with a song on screen the page gets the new songs in that language, for search and for one of the next five cards. Each card names the chart. Apple refused our server, so since 29 December the visitor's browser reads the charts.
 
 **Website and app in one line (24 December 2026).** Works: all 13 steps of the website, and beyond the plan a radio, a sleep timer, singers next door, an import and your songs in numbers. The app is built without songs by artists. All of it with a pretend Apple and a pretend YouTube, on a computer. Not checked: real phones, the real YouTube with the new parts, anything on Cloudflare, and if people like the picks. Next: `docs/OWNER.md`, from the top.
+
+- 31 December: the help card's rule alone, on 60 sentences that a stranger wrote: 20 of 20 plain ones, 14 of 20 beside a wish for music, 6 of 20 hints; harmless ones with a card 1 of 60. The second layer (`ASK_CARE`) goes to the test address for its first questions to the real model.
