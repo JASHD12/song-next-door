@@ -4,9 +4,10 @@
 import { bones, fold } from "../fold.ts";
 import type { Names } from "./names.ts";
 import { LANGUAGES, type Plan } from "./shapes.ts";
+import { terms } from "./words.ts";
 
 /** What a plan has no field for. The page keeps it beside the plan, and our server never hears of it */
-export interface Nots { moods: string[]; years: [from: number, to: number][] }
+export interface Nots { moods: string[]; years: [from: number, to: number][]; /** Titles, as Shop.base has them */ songs?: string[] }
 export const NO_NOTS: Nots = { moods: [], years: [] };
 
 type Thing = { is: "language" | "mood" | "singer" | "film"; of: string[] } | { is: "years"; of: [number, number] } | { is: "original" | "clean" | "song" };
@@ -62,6 +63,28 @@ const TOO = new RegExp(`^\\s*(?:\\S+\\s+){0,2}?${M}\\s+(?:\\S+\\s+)?(?:bhi|too|a
 const NAMED_AFTER = new RegExp(`\\s(?:${LINK}){0,2}(?:(?:${NAHI})|(?:${GONE}))${END}`, "giu"), NAMED_BEFORE = new RegExp(`${START}(?:(?:${NOT})${FILL}{0,4}|(?:bina|बिना)\\s+)`, "giu");
 /** Words that no singer's name is, though somebody may be called so */
 const NO_NAME = new Set("mann dil pyaar pyar love more music songs song gaana gaane geet kuch koi aur bhi sab bahut time mood good great only just sure please want like this that them those these what much many very other type wala wale wali purana purane naya naye worries problem idea matter clue need chahiye yaar bhai mujhe mera meri apna kisi baat karna accha achha theek pasand".split(" "));
+
+/** "Bas Yaaron aur Pal chhod ke": which songs shall not come. Only names that we have, of the singers and films of the wish */
+const TITLES_AFTER = new RegExp(`${START}(?:(?:${NAHI})|(?:${GONE}))${END}`, "giu"), TITLES_BEFORE = /(?<![\p{L}\p{M}])(?:except(?:\s+for)?|excluding|without|other\s+than|apart\s+from|but\s+not|not|no|minus|bina|बिना)\s+/giu, AND = /\s+(?:aur|and|or|ya|nor|&|और|या)\s+|\s*[,&]\s*/iu, STARTS_AS = /(?<![\p{L}\p{M}])(?:likes?|similar|same|usi|isi|wahi|jais[aei]|types?|vibes?|जैस[ाेी]|उसी|इसी|वही)(?![\p{L}\p{M}])/iu;
+function songsOut(wish: string, plan: Plan, names: Names): string[] {
+  const singers = [...plan.singers, ...plan.composers].flatMap((n) => names.singer(n)), films = plan.films.flatMap((n) => names.film(n)), out = new Set<string>(), some = singers.length + films.length > 0;
+  // Three times "not" and six names each are enough. The search over the names takes a moment
+  /** The longest run of words at this end of the part that is a title */
+  const take = (part: string, atEnd: boolean): boolean => {
+    const words = part.trim().split(/\s+/).filter(Boolean);
+    for (let n = Math.min(7, words.length); n > 0; n--) {
+      const some_ = atEnd ? words.slice(-n) : words.slice(0, n), text = some_.join(" ");
+      if (some_.every((w) => NO_NAME.has(w.toLowerCase())) || (n === 1 && (!some || fold(text).length < 3)) || names.sings(text)) continue;
+      const got = names.titled(text, singers, films);
+      if (got.length) { got.forEach((b) => out.add(b)); return true; }
+    }
+    return false;
+  };
+  const text = wish.normalize("NFC").replace(/["“”„]/g, " ");
+  for (const m of [...text.matchAll(TITLES_AFTER)].slice(0, 3)) for (const part of (text.slice(0, m.index).split(/[.;!?।]/u).at(-1) ?? "").split(AND).slice(-6).reverse()) if (!take(part.replace(/\s+(?:ko|को)\s*$/iu, ""), true)) break;
+  for (const m of [...text.matchAll(TITLES_BEFORE)].slice(0, 3)) for (const part of (text.slice(m.index + m[0].length).split(/[.;!?।]/u)[0] ?? "").split(AND).slice(0, 6)) if (!take(part, false)) break;
+  return [...out];
+}
 
 interface Read { wished: Thing[]; not: Thing[] }
 
@@ -139,11 +162,17 @@ const more = (all: string[], others: string[]): string[] => [...all, ...less(oth
 
 /** The languages that a wish names, wanted or not */
 export const named = (wish: string, plan: Plan): string[] => { const { wished, not } = read(wish, plan); return of([...wished, ...not], "language"); };
+/** The labels of ours that these words name */
+export const moodsNamed = (words: string, plan: Plan): string[][] => { const { wished, not } = read(words, plan); return [...wished, ...not].flatMap((t) => (t.is === "mood" ? [t.of] : [])); };
 export const speaksOfTime = (wish: string): boolean => TIME.test(wish);
 
 /** The plan without anything that the wish, or one before it in this talk, has said no to. Named without a "not" in the new wish it is welcome again */
 export function withNots(names: Names, plan: Plan, wish: string, before?: { plan: Plan; nots?: Nots }): { plan: Plan; nots: Nots } {
-  const { wished, not } = read(wish, plan, names), had = before?.nots ?? NO_NOTS;
+  // A song that shall not come is no song to start from either, unless the wish says "like" of it
+  const songs = plan.kind === "other" ? [] : songsOut(wish, plan, names), is = (title: string) => title !== "" && !STARTS_AS.test(wish) && songs.some((b) => fold(title) === b || terms(title).some((_, i, all) => fold(all.slice(i).join(" ")) === b || fold(all.slice(0, i + 1).join(" ")) === b));
+  if (is(plan.like)) plan = { ...plan, like: "", by: "", same: [], singers: plan.singers.length || !plan.by ? plan.singers : [plan.by] };
+  if (is(plan.title)) plan = { ...plan, title: "" };
+  const { wished, not } = read(wish, plan, names), had = before?.nots ?? NO_NOTS, gone = [...new Set([...songs, ...(had.songs ?? [])])];
   const asked = of(wished, "language"), out = less([...of(not, "language"), ...less(before?.plan.notLanguages ?? [], asked)], asked);
   const singers = less(of(not, "singer"), of(wished, "singer")), films = less(of(not, "film"), of(wished, "film"));
   const oldSingers = less(before?.plan.notSingers ?? [], of(wished, "singer")), oldFilms = less(before?.plan.notFilms ?? [], of(wished, "film"));
@@ -161,13 +190,17 @@ export function withNots(names: Names, plan: Plan, wish: string, before?: { plan
       // A mood that is not wanted is no word to look for either
       words: not.length ? plan.words.split(" ").filter((w) => { const { wished: [t] } = read(w, { ...plan, like: "", title: "" }); return !t || !(t.is === "mood" ? t.of.some((m) => moods.includes(m)) : t.is === "language" && t.of.some((l) => out.includes(l))); }).join(" ") : plan.words,
     },
-    nots: { moods, years },
+    nots: { moods, years, ...(gone.length ? { songs: gone } : {}) },
   };
 }
 
 /** Does a sentence say that the songs are what the wish did not want? */
-export function claims(text: string, plan: Plan, nots: Nots): boolean {
-  const { wished, not } = read(text, plan), all = [...wished, ...not];
+/** "Soft songs for a wet day" describes, and names no label of ours */
+const SOFT = /(?<![\p{L}\p{M}])(?:soft|slow|beautiful|lovely|nice)(?![\p{L}\p{M}])/giu;
+export function claims(text: string, plan: Plan, nots: Nots, /** The moods of the songs that are shown */ songs?: readonly (readonly string[])[]): boolean {
+  const { wished, not } = read(text, plan), all = [...wished, ...not], both = read(text.replace(SOFT, " "), plan), said = of([...both.wished, ...both.not], "mood");
+  // Three of the songs have one of the moods that it names, and none of these moods is on no song at all
+  if (songs && said.length && (songs.filter((m) => m.some((x) => said.includes(x))).length < Math.min(3, songs.length) || said.some((x) => !songs.some((m) => m.includes(x))))) return true;
   return of(all, "language").some((l) => plan.notLanguages.includes(l) && !plan.languages.includes(l)) || of(all, "mood").some((m) => nots.moods.includes(m) && !plan.moods.includes(m))
     || all.some((t) => t.is === "years" && nots.years.some(([from, to]) => t.of[0] === from && t.of[1] === to));
 }

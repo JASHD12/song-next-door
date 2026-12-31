@@ -8,5 +8,10 @@
   "janmashtami": [["Shri Krishna Govind Hare Murari", ""], ["Go Go Govinda", "Oh My God!"], ["Woh Kisna Hai", "Kisna"], ["Radhe Radhe", "Dream Girl"]],
   "rakhi": [["Phoolon Ka Taron Ka", "Haré Rama Haré Krishna"]],
   "christmas": [["Last Christmas", ""], ["All I Want for Christmas is You", "Merry Christmas"], ["Jingle Bell Rock", ""], ["Jingle Bell", "Jingle Bell"]],
-  "newyear": [["Happy New Year", "Kuruvi"]]
+  "newyear": [["Happy New Year", "Kuruvi"]],
+  "lullaby": [["Chandaniya (Lori Lori)", "Rowdy Rathore"], ["Soja Zara", "Bahubali- The Conclusion"], ["Chaoro (Lori)", "Mary Kom"], ["Nindiya Re", "Coke Studio Sessions"], ["Aariro", "Deiva Thirumugal"], ["Aararo", "Koode"], ["Mother's Lullaby", "KGF"], ["Lullaby Song - Rajkumari", "Vikrant Rona"]],
+  "mother": [["Maa", "Taare Zameen Par"], ["Luka Chuppi", "Rang De Basanti"], ["Meri Maa", "Yaariyan"], ["Aisa Kyun Maa", "Neerja"], ["Meri Maa Ke Barabar Koi Nahi", ""], ["Amma Amma", "Velai Illa Pattadhaari"], ["Amma Song", "Guntur Kaaram"]],
+  "home": [["Yeh Jo Des Hai Tera", "Swades"], ["Ghar", "Jab Harry Met Sejal"], ["Ghar Aaja Pardesi", "Dilwale Dulhania Le Jayenge"], ["Aisa Des Hai Mera", "Veer-Zaara"], ["Take Me Home, Country Roads", ""]],
+  "friends": [["Tera Yaar Hoon Main", "Sonu Ke Titu Ki Sweety"], ["Yaaron", "Rockford"], ["Dil Chahta Hai", "Dil Chahta Hai"], ["Atrangi Yaari", "Wazir"], ["Yeh Dosti Hum Nahin", ""], ["Tere jaisa yaar kahan", "Yaarana"], ["Zara Si Dosti", "Happy Bhag Jayegi"], ["Mustafa Mustafa", "Kadhal Desam"], ["Friendship Anthem", "Oh My Kadavule"], ["Dosti", "RRR"], ["O My Friend", "Happy Days"], ["Yaar Anmule", ""]],
+  "bidaai": [["Dilbaro", "Raazi"], ["Laadki", "Angrezi Medium"], ["Kabira", "Yeh Jawaani Hai Deewani"]]
 }

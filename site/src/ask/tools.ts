@@ -105,6 +105,7 @@ export interface Found {
 export const GOES: Record<string, readonly string[]> = {
   rain: ["romantic", "calm"], wedding: ["happy", "party"], holi: ["happy", "party"], diwali: ["happy", "family", "party"], eid: ["happy", "party"], birthday: ["happy", "party", "funny"], navratri: ["party", "happy", "devotional"],
   ganesh: ["devotional", "party"], janmashtami: ["devotional", "happy", "party"], rakhi: ["family", "happy"], christmas: ["happy", "party"], newyear: ["party", "happy"],
+  lullaby: ["calm"], mother: ["family"], home: ["family", "sad", "calm"], friends: ["happy", "travel"], bidaai: ["family", "sad", "calm"],
 };
 const PLENTY = 200; // songs that are handed on
 const WELL = 0.1, WELL_LEAST = 100, LESS = 0.25; // of the songs of a language
@@ -241,7 +242,7 @@ export class Tools {
   private fits(row: number, w: Want): Open[] | false {
     const s = this.lib.shop.song(row), { plan: p } = w, open: Open[] = [];
     const has = (set: Set<number>) => s.singers.some((k) => set.has(k));
-    if (p.clean && s.explicit) return false;
+    if ((p.clean && s.explicit) || w.nots.songs?.includes(this.lib.shop.base(row))) return false;
     const moods = w.nots.moods.length || w.avoid.length ? this.moods(row) : [];
     if (moods.some((m) => w.nots.moods.includes(m) || w.avoid.includes(m))) return false;
     if (w.films && !w.films.has(s.film)) return false;
@@ -393,6 +394,23 @@ export class Tools {
     if (w.title >= 0) top.unshift(w.title);
     return { rows: top, doubt: new Map([...pool].filter(([, o]) => o.length)), sure: sure + (w.title >= 0 ? 1 : 0), open: pool.size - sure, say: "", ...(left ? { left } : {}), ...(loose ? { loose } : {}), ...(home ? { home } : {}) };
   }
+
+  /** Who sings on most of these songs, or made their music. Our own list first, and the graph if the list says too little. "": not known */
+  async who(rows: readonly number[], what: "singer" | "composer"): Promise<string> {
+    const { shop, places } = this.lib, count = new Map<string, number>(), add = (name: string) => { if (name) count.set(name, (count.get(name) ?? 0) + 1); }, top = () => [...count].sort((a, b) => b[1] - a[1])[0];
+    for (const row of rows) for (const k of shop.song(row).singers) if (this.names.music.has(k) === (what === "composer")) add(places.singers[k] ?? "");
+    if (what === "composer" && (top()?.[1] ?? 0) * 2 < rows.length && this.load && this.searches.has("graph")) {
+      this.people ??= await this.load().catch(() => null);
+      const { people } = this;
+      if (people) { count.clear(); for (const row of rows) for (const person of people.composers(row)) add(people.name(person)); }
+    }
+    return top()?.[0] ?? "";
+  }
+  /** The last year of which we have songs, and never one that is still to come */
+  newest = (today: number): number => { let last = 0; for (let row = 0; row < this.lib.shop.shipped; row++) { const y = this.year(row); if (y > last && y <= today) last = y; } return last; };
+  isHindi = (row: number): boolean => ONE_SPEECH.has(this.lib.shop.song(row).language);
+  /** Songs of these languages: do we have any at all? */
+  speaks = (languages: readonly string[]): boolean => this.lib.file.songs.some(([, , , , , language], row) => row < this.lib.shop.shipped && languages.includes(language));
 
   /** What is true about a song and has to do with the wish, the strongest first. Never empty */
   reasons(row: number, w: Want): Reason[] {

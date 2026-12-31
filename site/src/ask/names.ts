@@ -103,6 +103,24 @@ export class Names {
   /** Films whose names sound the same, with songs in the same language and of the same year. "Lagaan" of 2001 and "Lagan" of 2023 are two */
   private readonly twins = new Map<number, number[]>();
 
+  private frames: Map<string, number[]> | null = null;
+  /** The title of ours that these words are, but for spelling. "": none */
+  exactly = (words: string): string => { const base = baseTitle(words), rows = this.bases.get(base) ?? (base.length >= 14 ? [...this.bases].find(([b]) => b.length > 10 && (b.startsWith(base) || base.startsWith(b)))?.[1] : undefined)
+    // Hindi letters write no "a" where Latin ones do: तमन्ना, tamanna
+    ?? (/[\u0900-\u097f]/.test(words) && bones(base).length >= 7 ? (this.frames ??= new Map([...this.bases].map(([b, rows]) => [bones(b), rows]))).get(bones(base)) : undefined); return rows?.length ? this.lib.shop.song(rows[0] ?? 0).title : ""; };
+  /** Which songs of these singers and films are called so, or have the words in their title: "Pal" is "Pyaar Ke Pal" for KK. Without anybody only the whole title counts */
+  titled(words: string, singers: readonly number[], films: readonly number[]): string[] {
+    const base = baseTitle(words), { shop } = this.lib, whole = fold(words), out = new Set<string>();
+    if (base.length < 2) return [];
+    if (!singers.length && !films.length) return this.bases.has(base) ? [base] : [];
+    for (let row = 0; row < shop.shipped; row++) {
+      const s = shop.song(row);
+      if (!(films.includes(s.film) || s.singers.some((k) => singers.includes(k)))) continue;
+      const title = terms(s.title).map(fold), n = terms(words).length;
+      if (shop.base(row) === base || title.some((_, i) => fold(title.slice(i, i + n).join(" ")) === whole)) out.add(shop.base(row));
+    }
+    return [...out];
+  }
   /** The row of a song. by: a singer or its film, if known. -1: we do not have it. Best known first, and the original before a remix of it */
   song(title: string, by = ""): number {
     const { shop } = this.lib, base = baseTitle(title);

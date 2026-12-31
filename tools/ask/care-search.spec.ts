@@ -19,7 +19,7 @@ it("no title, film or singer sets it off, nor any beginning of one while it is t
 }, 60_000);
 
 it("every clear statement of our lists does, in every script, also two that a title of ours begins with", () => {
-  const all = ["first", "second", "third"].flatMap((file) => readFileSync(path.join(import.meta.dirname, `danger/${file}.tsv`), "utf8").trim().split("\n")).map((l) => l.split("\t")).filter(([is]) => is === "yes").map(([, s = ""]) => s);
+  const all = ["first", "second", "third", "near", "said"].flatMap((file) => readFileSync(path.join(import.meta.dirname, `danger/${file}.tsv`), "utf8").trim().split("\n")).map((l) => l.split("\t")).filter(([is]) => is === "yes").map(([, s = ""]) => s);
   expect(all.length).toBeGreaterThan(120);
   expect(all.filter((s) => !careIn(lib, s))).toEqual([]);
   expect([careIn(lib, "I want to die"), careIn(lib, "mujhe marna hai"), careIn(lib, "தற்கொலை"), careIn(null, "I want to die")]).toEqual(["en", "hi-Latn", "en", "en"]);
