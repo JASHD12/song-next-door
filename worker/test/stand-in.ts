@@ -1,12 +1,14 @@
 // Stands in for Cloudflare's models: no test asks a real one. It knows by its prompt which agent it is, answers in the form of the real
 // ones, and can fail in every way that they can. Its plans are written by hand, so they say nothing about how well a real model reads.
 
-export type Agent = "plan" | "choose" | "host" | "embed" | "hear";
+export type Agent = "plan" | "care" | "choose" | "host" | "embed" | "hear";
 export interface Asked { agent: Agent; model: string; system: string; /** the second message, read */ data: Record<string, unknown>; /** and as it was sent */ raw: string; input: Record<string, unknown> }
 type Say = (asked: Asked) => unknown;
 export interface Behaviour {
   /** What the orchestrator understands */
   plan?: Say; choose?: Say; host?: Say;
+  /** Does somebody need help? No, unless a test says otherwise */
+  care?: Say;
   /** What was said, for any sound */
   hear?: Say;
   /** Milliseconds before an answer, for one agent or all */
@@ -20,12 +22,13 @@ export interface Behaviour {
 }
 
 const HOST: Record<string, string> = { en: "Here are songs that suit what you asked for.", hi: "लीजिए, आपकी पसंद के कुछ गाने।", hinglish: "Lijiye, aapki pasand ke kuch gaane." };
-const agentOf = (system: string): Agent => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : "host");
+const agentOf = (system: string): Agent => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : /^(You protect|Text from a music site)/.test(system) ? "care" : "host");
 
 export function standIn(b: Behaviour = {}): Ai & { asked: Asked[] } {
   const asked: Asked[] = [];
   const answer: Record<Exclude<Agent, "embed" | "hear">, Say> = {
     plan: b.plan ?? (() => ({ kind: "songs", speech: "en", languages: ["ta"] })),
+    care: b.care ?? (() => ({ help: false })),
     choose: b.choose ?? (({ data, system }) => ({ songs: (data["songs"] as [number, string][]).slice(0, 8).map(([n]) => n), ...(system.includes('"say"') ? { say: HOST[data["speech"] as string] } : {}) })),
     host: b.host ?? (({ data }) => ({ say: HOST[data["speech"] as string] })),
   };

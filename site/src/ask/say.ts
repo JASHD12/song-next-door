@@ -2,6 +2,7 @@
 // Names of songs, films and people are always filled in here, from our list. No model writes them.
 import { bones, fold } from "../fold.ts";
 import { baseTitle } from "../rank.ts";
+import { LACKING, type LeftOut } from "./heard.ts";
 import type { Speech } from "./shapes.ts";
 import { terms } from "./words.ts";
 
@@ -22,9 +23,23 @@ const texts = {
   // What the wish says and we cannot search for: heard.ts. No name is said back
   actor: { en: "I can't search by actor yet.", hi: "मैं अभी अभिनेता के नाम से नहीं ढूँढ सकता।", hinglish: "Actor ke naam se main abhi nahi dhoondh sakta." },
   tongue: { en: "I can't search for that language or country yet.", hi: "उस भाषा या देश के गाने मैं अभी नहीं ढूँढ सकता।", hinglish: "Us bhasha ya desh ke gaane main abhi nahi dhoondh sakta." },
+  lacks: { en: "As far as I know, I have no songs in {what}.", hi: "जहाँ तक मुझे पता है, {what} में कोई गाना मेरे पास नहीं है।", hinglish: "Jahan tak mujhe pata hai, {what} mein koi gaana mere paas nahi hai." },
+  which: { en: "I can't tell for sure which song you mean.", hi: "आप कौन सा गाना कह रहे हैं, यह मैं पक्का नहीं बता सकता।", hinglish: "Aap kaunsa gaana keh rahe hain, yeh main pakka nahi bata sakta." },
+  pace: { en: "I don't know how fast or hard a song is.", hi: "कौन सा गाना कितना तेज़ है, यह मुझे पता नहीं है।", hinglish: "Kaunsa gaana kitna tez hai, yeh mujhe pata nahi hai." },
+  time: { en: "I don't know which years you mean.", hi: "आप किन सालों की बात कर रहे हैं, यह मुझे पता नहीं है।", hinglish: "Aap kin saalon ki baat kar rahe hain, yeh mujhe pata nahi hai." },
+  meant: { en: "I looked for songs from {from} to {to}.", hi: "मैंने {from} से {to} तक के गाने ढूँढे।", hinglish: "Maine {from} se {to} tak ke gaane dhoondhe." },
+  theme: { en: "I don't know what a song is about, only what its name says.", hi: "गाना किस बारे में है, यह मैं सिर्फ़ उसके नाम से जानता हूँ।", hinglish: "Gaana kis baare mein hai, yeh main sirf uske naam se jaanta hoon." },
+  older: { en: "I have too few from the last two years, so some are older.", hi: "पिछले दो साल के गाने कम मिले, इसलिए कुछ पुराने भी हैं।", hinglish: "Pichhle do saal ke gaane kam mile, isliye kuch purane bhi hain." },
+  famous: { en: "To begin with, a few well known songs.", hi: "शुरुआत के लिए कुछ मशहूर गाने।", hinglish: "Shuruaat ke liye kuch mashhoor gaane." },
+  part: { en: "I did not understand all of that. To begin with, a few well known songs.", hi: "मैं पूरी बात नहीं समझ पाया। शुरुआत के लिए कुछ मशहूर गाने।", hinglish: "Main poori baat nahi samajh paya. Shuruaat ke liye kuch mashhoor gaane." },
+  // Two things that the wish asks for do not go together: the least important one goes, and it says so
+  together: { en: "I have no such song that they all sing on. Each of these is by one of them.", hi: "ऐसा कोई गाना मेरे पास नहीं जिसे इन सबने साथ गाया हो। ये उनमें से किसी एक के हैं।", hinglish: "Aisa koi gaana mere paas nahi jo in sab ne saath gaya ho. Ye unmein se kisi ek ke hain." },
+  fame: { en: "I had to leave out how well known they are.", hi: "गाने कितने मशहूर हैं, यह बात मुझे छोड़नी पड़ी।", hinglish: "Gaane kitne mashhoor hain, yeh baat mujhe chhodni padi." },
+  moodless: { en: "I have none with that mood.", hi: "उस मूड का कोई गाना मेरे पास नहीं है।", hinglish: "Us mood ka koi gaana mere paas nahi hai." },
   rest: { en: "These fit the rest of your wish.", hi: "ये आपकी बाकी बातों पर खरे उतरते हैं।", hinglish: "Ye aapki baaki baaton par fit hote hain." },
   foreign: { en: "I don't find that singer in this film. These songs are from the film.", hi: "इस फ़िल्म में वह गायक मुझे नहीं मिला। ये उसी फ़िल्म के गाने हैं।", hinglish: "Is film mein woh singer mujhe nahi mila. Ye usi film ke gaane hain." },
-  hardly: { en: "Only {n} of them, as far as I know, {is} about {what}.", hi: "जहाँ तक मुझे पता है, इनमें {what} वाले गाने सिर्फ़ {n} हैं।", hinglish: "Jahan tak mujhe pata hai, inmein {what} wale gaane sirf {n} hain." },
+  hardly: { en: "Only {n} of them, as far as I know, are about {what}.", hi: "जहाँ तक मुझे पता है, इनमें {what} वाले गाने सिर्फ़ {n} हैं।", hinglish: "Jahan tak mujhe pata hai, inmein {what} wale gaane sirf {n} hain." },
+  one: { en: "Only 1 of them, as far as I know, is about {what}.", hi: "जहाँ तक मुझे पता है, इनमें {what} वाला गाना सिर्फ़ 1 है।", hinglish: "Jahan tak mujhe pata hai, inmein {what} wala gaana sirf 1 hai." },
   nothing: { en: "None of them, as far as I know, is about {what}.", hi: "जहाँ तक मुझे पता है, इनमें {what} वाला गाना नहीं है।", hinglish: "Jahan tak mujhe pata hai, inmein {what} wala gaana nahi hai." },
   voices: { en: "I left out {n} more, because I don't know every voice on them.", hi: "{n} और गाने मैंने छोड़ दिए, क्योंकि उनकी हर आवाज़ के बारे में मुझे पता नहीं है।", hinglish: "{n} aur gaane maine chhod diye, kyunki unki har awaaz ke baare mein mujhe pata nahi hai." },
   loose: { en: "I could not check every part of your wish.", hi: "आपकी हर बात मैं जाँच नहीं सका।", hinglish: "Aapki har baat main check nahi kar saka." },
@@ -38,6 +53,12 @@ const texts = {
 /** One of our own sentences. Names go in without quotation marks of their own: they are shown as text like the rest */
 export const own = (which: keyof typeof texts, speech: Speech, names: Record<string, string> = {}): string => fill(texts[which][speech], names);
 
+/** What a wish says and we cannot search for */
+export const cannotSay = (what: LeftOut, speech: Speech): string => ((LACKING as readonly string[]).includes(what) ? lacks(what, speech) : own(what as "actor", speech));
+/** We have no song in this language, given by its English name */
+export const lacks = (what: string, speech: Speech): string => own("lacks", speech, { what: speech === "hi" ? (LACKING_HI[what] ?? what) : what });
+const LACKING_HI: Record<string, string> = { Konkani: "कोंकणी", Tulu: "तुलु", Maithili: "मैथिली", Dogri: "डोगरी", Manipuri: "मणिपुरी", Santali: "संथाली", Odia: "ओड़िया" };
+
 /** Puts our names where {who}, {film} or {like} stand. "" if one of them has no name here */
 export function fill(text: string, names: Record<string, string>): string {
   let gap = false;
@@ -48,14 +69,20 @@ export function fill(text: string, names: Record<string, string>): string {
   return gap ? "" : out;
 }
 
-const ABOUT_WHAT: Record<string, Said> = { rain: { en: "rain", hi: "बारिश", hinglish: "baarish" }, wedding: { en: "weddings", hi: "शादी", hinglish: "shaadi" } };
+const ABOUT_WHAT: Record<string, Said> = {
+  rain: { en: "rain", hi: "बारिश", hinglish: "baarish" }, wedding: { en: "weddings", hi: "शादी", hinglish: "shaadi" }, patriotic: { en: "love of the country", hi: "देशभक्ति", hinglish: "deshbhakti" },
+  holi: { en: "Holi", hi: "होली", hinglish: "Holi" }, diwali: { en: "Diwali", hi: "दिवाली", hinglish: "Diwali" }, eid: { en: "Eid", hi: "ईद", hinglish: "Eid" }, birthday: { en: "birthdays", hi: "जन्मदिन", hinglish: "birthday" },
+  navratri: { en: "Navratri", hi: "नवरात्रि", hinglish: "Navratri" }, ganesh: { en: "Ganesh Chaturthi", hi: "गणपति", hinglish: "Ganpati" }, janmashtami: { en: "Janmashtami", hi: "जन्माष्टमी", hinglish: "Janmashtami" },
+  rakhi: { en: "Raksha Bandhan", hi: "राखी", hinglish: "Rakhi" }, christmas: { en: "Christmas", hi: "क्रिसमस", hinglish: "Christmas" }, newyear: { en: "New Year", hi: "नए साल", hinglish: "naye saal" },
+  lullaby: { en: "a child's sleep", hi: "लोरी", hinglish: "lori" }, mother: { en: "mothers", hi: "माँ", hinglish: "maa" }, home: { en: "home", hi: "घर", hinglish: "ghar" }, friends: { en: "friendship", hi: "दोस्ती", hinglish: "dosti" }, bidaai: { en: "a bride leaving home", hi: "विदाई", hinglish: "bidaai" },
+};
 /** Only so many of the songs have the mood that the wish named */
-export const hardly = (n: number, hint: string, speech: Speech): string => own(n ? "hardly" : "nothing", speech, { n: String(n), is: n === 1 ? "is" : "are", what: ABOUT_WHAT[hint]?.[speech] ?? "" });
+export const hardly = (n: number, hint: string, speech: Speech): string => own(n > 1 ? "hardly" : n ? "one" : "nothing", speech, { n: String(n), what: ABOUT_WHAT[hint]?.[speech] ?? "" });
 
 const LONG = 220;
 const ABOUT = /\b(songs?|tunes?|music|melod(y|ies)|gaan[ae]|gan[ae]|geet|nagm[ae]y?|dhun|dhunein)\b|गान|गीत|संगीत|नग़?म|धुन/i;
 /** Words with a capital letter that are no names of ours */
-const PLAIN = new Set("I Hindi Tamil Punjabi Telugu Malayalam Urdu Bengali Kannada Haryanvi Marathi English Bhojpuri Gujarati Assamese Rajasthani Odia Indian India Bollywood Sufi Holi".split(" "));
+const PLAIN = new Set("I Hindi Tamil Punjabi Telugu Malayalam Urdu Bengali Kannada Haryanvi Marathi English Bhojpuri Gujarati Assamese Rajasthani Odia Indian India Bollywood Sufi Holi Diwali Eid Navratri Christmas".split(" "));
 /** Who sings is a fact about real people. Only our own check says it, from Wikidata, and no model has been told */
 const VOICES = /(?<![\p{L}\p{M}])((fe)?male|wom[ae]n|girl|lad(y|ies)|boy|gents|men|mahila|aurat|ladk[aei]|gayika|mard|purush|महिला|औरत|लड़क|गायिका|मर्द|पुरुष)/iu;
 /** Languages by the names that a sentence may use. Hindi and Urdu are one when spoken, see tools.ts */

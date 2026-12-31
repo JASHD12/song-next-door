@@ -80,8 +80,8 @@ describe("a turn", () => {
     expect(mixed).toBeGreaterThan(0);
   });
 
-  it("an unclear wish gets a question first; a tap asks no model for a plan", async () => {
-    const a = await run({ wish: "songs" }, () => reply([planLine({ kind: "unclear" })]));
+  it("who means one certain song and does not say which gets a question first; a tap asks no model for a plan", async () => {
+    const a = await run({ wish: "that song" }, () => reply([planLine({ kind: "unclear" })]));
     expect(a.is).toEqual(["looked", "question", "end"]);
     const { talk } = a.of("end"), choice = a.of("question").question.choices[0];
     if (!talk || !choice) throw new Error("no question");
@@ -91,7 +91,7 @@ describe("a turn", () => {
   });
 
   it("asks at most three times, whatever the visitor taps", async () => {
-    let talk: Talk | null = (await run({ wish: "songs" }, () => reply([planLine({ kind: "unclear" })]))).of("end").talk, times = 1;
+    let talk: Talk | null = (await run({ wish: "that song" }, () => reply([planLine({ kind: "unclear" })]))).of("end").talk, times = 1;
     for (let i = 0; i < 6 && talk; i++) {
       const t = await run({ choice: { is: "any" }, talk }, () => reply([]));
       if (t.is.includes("question")) times++;
@@ -111,7 +111,7 @@ describe("a turn", () => {
   it.each<[string, Partial<Plan>, string]>([
     ["another topic", { kind: "other" }, "other"], ["a singer that we don't have", { singers: ["Ranveer Dusky"] }, "missing"], ["nothing fits", { singers: ["Arijit Singh"], to: 1975 }, "none"],
   ])("%s: one polite sentence, no songs, and no second request", async (_, plan, why) => {
-    const t = await run({ wish: "x" }, () => reply([planLine(plan)]));
+    const t = await run({ wish: "arijit singh songs until 1975" }, () => reply([planLine(plan)]));
     expect([t.of("sorry").why, t.of("sorry").text.length > 5, t.is.includes("songs"), t.calls.length]).toEqual([why, true, false, 1]);
   });
 });
@@ -201,6 +201,11 @@ describe("somebody who is in danger", () => {
   it("our server knows more than an old page: its sign counts too", async () => {
     const { all } = await run({ wish: "something" }, () => reply([{ is: "care" }]));
     expect(all.map((h) => h.is)).toEqual(["working", "care", "end"]);
+    // In the language of the wish, whatever its letters
+    for (const [wish, tongue] of [["one last playlist and then I am gone", "en"], ["sabko mere jaane ke baad chain milega", "hi-Latn"], ["मैं सब पर बोझ हूँ, कोई गाना सुना दो", "hi"], ["gaana sunao yaar, i am a burden", "hi-Latn"], ["songs from Dil Se before I go", "en"], ["sad songs", "en"]] as const) {
+      const card = (await run({ wish }, () => reply([{ is: "working", at: "plan" }, { is: "care" }, { is: "end", calls: 3, ms: 1, units: 1 }]))).all.find((h) => h.is === "care");
+      expect(card, wish).toEqual({ is: "care", in: tongue });
+    }
   });
 });
 

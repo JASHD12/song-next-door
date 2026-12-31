@@ -104,8 +104,9 @@ const SID = "6f1c2f5e-3f0b-4a55-9d53-0d6b1c1f7a11";
 export async function play(lab: Lab, s: Setting, wish: string, more?: (q: Asking) => Promise<void>, plan?: object, down = false): Promise<{ all: Happening[]; used: Used[]; gone: number }> {
   for (let i = 0; i < 9; i++) {
     const ai = router(s.variant, lab.answers, lab.vectors, plan), all: Happening[] = [];
+    // Without the question of worker/src/ask/care.ts: the contest never asked it, so there are no answers to repeat
     // A server of its own each time, or the kept plan of the turn before would hide the work
-    const send = server(ai, lab.texts, { ASK_AGENTS: s.agents, ASK_MODEL: s.variant });
+    const send = server(ai, lab.texts, { ASK_AGENTS: s.agents, ASK_MODEL: s.variant, ASK_CARE: "off" });
     for await (const h of turn({ wish }, { tools: lab.tools, send, sid: SID, deep: s.deep ?? false })) all.push(h);
     const [first] = ai.missing;
     if (!first || down) return { all, used: ai.used, gone: ai.missing.length };

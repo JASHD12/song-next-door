@@ -8,7 +8,7 @@ export const NOTICE = 1;
 export const MIC_NOTICE = 2;
 export const MOST_WISH = 300; // letters of a wish
 export const MOST_SONGS = 40; // songs that the server hands to a model
-export const MOST_CALLS = 4; // calls of models for one turn, both requests together
+export const MOST_CALLS = 5; // calls of models for one turn, both requests together
 export const MOST_MS = 15_000; // time for one turn, both requests together: nobody waits longer than this
 export const FIVE = 5;
 
@@ -69,7 +69,7 @@ export const EMPTY: Plan = {
   like: "", by: "", same: [], title: "", known: "", clean: false, original: false, words: "", taste: false, steps: [],
 };
 
-/** A model that says "not Kishore Kumar" sometimes writes him down as wanted too */
+/** A model that says "not Kishore Kumar" sometimes writes him down as wanted too. The "not" counts, for languages as well */
 const without = (wanted: string[], not: string[]): string[] => { const out = new Set(not.map(fold)); return wanted.filter((n) => !out.has(fold(n))); };
 const FIRST_YEAR = 1900, LAST_YEAR = 2100;
 const NAMES = 4; // of one kind in a wish
@@ -109,11 +109,11 @@ export function cleanPlan(x: unknown): Plan | null {
   if (!isObject(x)) return null;
   let from = year(x["from"]), to = year(x["to"]);
   if (from && to && from > to) [from, to] = [to, from];
-  const like = line(x["like"]), languages = some(x["languages"], LANGUAGES);
+  const like = line(x["like"]), notLanguages = some(x["notLanguages"], LANGUAGES);
   const notSingers = names(x["notSingers"]), notFilms = names(x["notFilms"]);
   const plan: Plan = {
     kind: one(x["kind"], ["songs", "unclear", "other"], "songs"), speech: one(x["speech"], SPEECHES, "en"),
-    languages, notLanguages: some(x["notLanguages"], LANGUAGES).filter((l) => !languages.includes(l)), from, to, moods: some(x["moods"], MOODS),
+    languages: some(x["languages"], LANGUAGES).filter((l) => !notLanguages.includes(l)), notLanguages, from, to, moods: some(x["moods"], MOODS),
     singers: without(names(x["singers"]), notSingers), notSingers, composers: names(x["composers"]), films: without(names(x["films"]), notFilms), notFilms,
     like, by: line(x["by"]), same: like ? some(x["same"], SAME) : [], title: line(x["title"]),
     known: one(x["known"], ["", "well", "less"], ""), clean: x["clean"] === true, original: x["original"] === true,
@@ -196,8 +196,10 @@ export type Line =
   | { is: "order"; songs: number[]; /** the model could not be asked, this is the order that came */ own: boolean }
   /** One or two sentences, checked, with {who}, {film} and {like} to be filled in by the page. "": the page writes its own */
   | { is: "say"; text: string }
-  /** Alone, before "end": the wish sounds as if somebody were in danger. No model has seen it. The page shows the card of care.ts */
+  /** Before "end", and no plan with it: the wish sounds as if somebody were in danger. The rule says so, or the question of worker/src/ask/care.ts. The page shows the card of care.ts */
   | { is: "care" }
+  /** Only at the test copy, for tools/ask/care-try.ts. null: no answer that can be read */
+  | { is: "tried"; care: boolean | null }
   | { is: "trouble"; why: Trouble; /** milliseconds since 1970 when it may be tried again, 0: now */ again: number }
   /** Always last. Whether the plan was a kept one stays on the server: it would tell that somebody has typed just this wish */
   | { is: "end"; calls: number; ms: number; units: number };

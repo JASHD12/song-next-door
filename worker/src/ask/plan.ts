@@ -3,12 +3,13 @@
 import { type ChooseCall, cleanPlan, FIVE, type Line, type Plan, type PlanCall } from "../../../site/src/ask/shapes.ts";
 import { maySay } from "../../../site/src/ask/say.ts";
 import type { Turn } from "./budget.ts";
+import { type Look, careCost, needsHelp } from "./care.ts";
 import type { Understood } from "./kept.ts";
 import { complete, dearest, embed, embedPrice, type Failed, failure, type Question } from "./models.ts";
 import { choosing, hosting, planning, stepsOf } from "./prompts.ts";
 import { MEANING, type Texts } from "./packed.ts";
 
-export interface Setup { ai: Ai; model: string; /** one agent instead of several */ alone: boolean; meaning: boolean; /** steps for the music graph too: another prompt than the measured one */ graph: boolean }
+export interface Setup { ai: Ai; model: string; /** one agent instead of several */ alone: boolean; meaning: boolean; /** steps for the music graph too: another prompt than the measured one */ graph: boolean; /** the second look for people in danger. null: off */ care: Look | null }
 type Tell = (line: Line) => void;
 
 // Milliseconds for each agent, for the plan with its second try. MOST_MS in shapes.ts ends the whole turn, whatever is left of these
@@ -40,8 +41,8 @@ async function numbersOf(s: Setup, wish: string, signal: AbortSignal): Promise<{
 const ask = (s: Setup, turn: Turn, q: Question, most: number, drop?: AbortSignal): Promise<unknown> => turn.call(most, dearest(s.model, q), (signal) => complete(s.ai, s.model, q, signal), drop);
 
 /** The most that each request can cost, for the day's account */
-export function planCost(s: Setup, c: Pick<PlanCall, "wish" | "before">): number {
-  return 2 * dearest(s.model, planning(c.wish, c.before, s.graph)) + (s.meaning ? 2 * embedPrice(c.wish) : 0);
+export function planCost(s: Setup, c: Pick<PlanCall, "wish" | "before" | "meant">): number {
+  return (c.meant ? 0 : careCost(s.care, c.wish)) + 2 * dearest(s.model, planning(c.wish, c.before, s.graph)) + (s.meaning ? 2 * embedPrice(c.wish) : 0);
 }
 export function chooseCost(s: Setup, c: ChooseCall, texts: Texts): number {
   const list = numbered(c.songs, texts);
@@ -49,9 +50,9 @@ export function chooseCost(s: Setup, c: ChooseCall, texts: Texts): number {
 }
 
 /** The plan, with a second call if the first one brings no plan or takes long. Never a third: `planCost` sets aside two. null: no answer was a plan */
-async function readWish(s: Setup, turn: Turn, q: Question): Promise<Plan | null> {
-  const enough = new AbortController();
-  const once = async () => { const said = await ask(s, turn, q, TIMES.plan - turn.took(), enough.signal); return cleanPlan(s.graph ? stepsOf(said) : said); };
+async function readWish(s: Setup, turn: Turn, q: Question, drop: AbortSignal): Promise<Plan | null> {
+  const enough = new AbortController(), either = AbortSignal.any([enough.signal, drop]);
+  const once = async () => { const said = await ask(s, turn, q, TIMES.plan - turn.took(), either); return cleanPlan(s.graph ? stepsOf(said) : said); };
   const first = once(), late = AbortSignal.timeout(AGAIN);
   const early = await Promise.race([first, new Promise<"late">((done) => { late.addEventListener("abort", () => done("late"), { once: true }); })]);
   if (early !== "late") return early ?? once();
@@ -68,18 +69,36 @@ async function readWish(s: Setup, turn: Turn, q: Question): Promise<Plan | null>
   }
 }
 
-/** Two calls at once: the plan, and the wish as numbers. Without numbers the search goes on without them, and only the log knows */
-export async function understand(s: Setup, turn: Turn, c: PlanCall, tell: Tell): Promise<Pick<Understood, "plan" | "vector">> {
+/**
+ * Three calls at once: the plan, the wish as numbers, and the question if somebody may need help. The plan waits for the answer to that question, at most CARE_MOST.
+ * null: yes, the card, and no plan leaves the house, also if the plan has failed
+ */
+export async function understand(s: Setup, turn: Turn, c: PlanCall, tell: Tell): Promise<Pick<Understood, "plan" | "vector" | "care"> | null> {
   tell({ is: "working", at: "plan" });
+  const enough = new AbortController(), plans = readPlan(s, turn, c, enough.signal), look = c.meant ? null : s.care;
+  plans.catch(() => {}); // heard below, but perhaps only after the question
+  const help = look ? await needsHelp(s.ai, turn, look, c.wish) : null;
+  if (help) {
+    tell({ is: "care" });
+    enough.abort();
+    await plans.catch(() => {}); // stopped, and counted before anybody adds up
+    return null;
+  }
+  const got = await plans;
+  tell({ is: "plan", plan: got.plan, vector: got.vector, model: got.vector ? MEANING.model : "" });
+  return { ...got, ...(help === false ? { care: false as const } : {}) };
+}
+
+/** The plan, and the wish as numbers. Without numbers the search goes on without them, and only the log knows */
+async function readPlan(s: Setup, turn: Turn, c: PlanCall, drop: AbortSignal): Promise<Pick<Understood, "plan" | "vector">> {
   const numbers = s.meaning
-    ? turn.call(TIMES.embed, 2 * embedPrice(c.wish), (signal) => numbersOf(s, c.wish, signal)).catch((error) => { console.error("ask: meaning:", failure(error).why); return ""; })
+    ? turn.call(TIMES.embed, 2 * embedPrice(c.wish), (signal) => numbersOf(s, c.wish, signal), drop).catch((error) => { if (!drop.aborted) console.error("ask: meaning:", failure(error).why); return ""; })
     : Promise.resolve("");
-  const plan = await readWish(s, turn, planning(c.wish, c.before, s.graph));
+  const plan = await readWish(s, turn, planning(c.wish, c.before, s.graph), drop);
   if (!plan) throw new Error("no plan");
   if (!s.graph) plan.steps = [];
   delete plan.voice; // the form has no such field: the page reads it by a rule of its own
   const vector = plan.kind === "other" ? "" : await numbers;
-  tell({ is: "plan", plan, vector, model: vector ? MEANING.model : "" });
   return { plan, vector };
 }
 

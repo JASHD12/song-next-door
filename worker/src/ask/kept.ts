@@ -6,15 +6,16 @@ import type { Env } from "../env.ts";
 
 // Six days, not seven: the daily job deletes up to 22 hours later, and Privacy promises "two weeks at most". The other week is Cloudflare's: with Time Travel a D1 database can be put back by 7 days on the free plan, and nobody can turn that off
 const WEEK = 6 * 86_400_000;
-/** A new number when a wish is read in another way here: then nobody finds the older lines, and they go with their week. 2: marks inside a wish count */
-const FORM = 2;
+/** A new number when a wish is read in another way here: then nobody finds the older lines, and they go with their week. 2: marks inside a wish count. 3: the answer of care.ts lies beside the plan */
+const FORM = 3;
 const MOST = 5000; // lines a week
 const weekOf = (now: number) => Math.floor(now / WEEK);
 const base64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...(b instanceof Uint8Array ? b : new Uint8Array(b))));
 const bytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 
 /** calls and units: what it cost when a model worked it out */
-export interface Understood { plan: Plan; vector: string; calls: number; units: number }
+/** care: false if the question of care.ts was asked and answered no. A yes is never kept, nor a wish that got no answer */
+export interface Understood { plan: Plan; vector: string; calls: number; units: number; care?: false }
 /** Where a wish belongs, and the key to its line */
 export interface Place { week: number; id: string; key: CryptoKey }
 

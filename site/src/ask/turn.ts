@@ -1,15 +1,18 @@
 // One turn of "Ask for a song", from the wish to the songs. The page only draws what comes out of `turn`; the exam (tools/ask/exam.ts)
 // runs the same function. Nothing is kept here: the page holds `Talk` in memory and hands it back with the next wish or tap.
-import { withYears } from "./beside.ts";
+import { fresh, withYears } from "./beside.ts";
 import { shown, type Shown } from "./check.ts";
 import { inDanger, type Tongue } from "./danger.ts";
-import { type Hint, hintsIn, isActor, type LeftOut, leftOutOf, withTitle } from "./heard.ts";
+import { DRIVING, GENTLE, GYM, type Hint, hintsIn, isActor, justWords, type LeftOut, leftOutOf, meansOne, OTHER_FILM, sameAsShown, saysMore, THEMES, titleIn, wantsAny, withoutGuess, withTitle, yearsMeant } from "./heard.ts";
 import { vectorOf } from "./meaning.ts";
+import { claims, goneOn, named, NO_NOTS, type Nots, speaksOfTime, withNots } from "./not.ts";
 import { type Choice, type Question, question, tapped } from "./question.ts";
-import { fill, hardly, maySay, own, rightTongues } from "./say.ts";
-import { type Call, EMPTY, empty, type Line, linesOf, MOST_MS, MOST_SONGS, NOTICE, type Plan, type Trouble } from "./shapes.ts";
+import { terms } from "./words.ts";
+import { cannotSay, fill, hardly, lacks, maySay, own, rightTongues } from "./say.ts";
+import { type Call, EMPTY, empty, FIVE, type Line, linesOf, MOODS, MOST_MS, MOST_SONGS, NOTICE, type Plan, type Speech, type Trouble } from "./shapes.ts";
 import { START } from "./talk.ts";
-import type { Tools } from "./tools.ts";
+import { tongueOf } from "./tongue.ts";
+import { type Found, GOES, type Tools, type Want } from "./tools.ts";
 import { voiceIn, withVoice } from "./voice.ts";
 
 /** What a conversation has come to. It stays on the visitor's device */
@@ -27,6 +30,14 @@ export interface Talk {
   /** What our own rules heard in the wish: moods that come first, and what we cannot search for */
   prefer?: Hint[];
   left?: LeftOut[];
+  /** What the wishes so far do not want, where the plan has no field for it */
+  nots?: Nots;
+  /** Years that the wish means without saying them. The page tells which */
+  meantYears?: [from: number, to: number];
+  /** The wish wants what is new. meantYears holds the last two years of our list then, and older songs come if those are too few */
+  fresh?: true;
+  /** The songs that were shown last: "more by the same music director" means theirs */
+  last?: number[];
   /** "I meant a song", said of `wish` */
   meant?: true;
 }
@@ -34,15 +45,15 @@ export interface Talk {
 export type Happening =
   | { is: "working"; at: "plan" | "search" | "choose" | "host" }
   /** So many songs were looked at, so many surely fit, and so many may */
-  | { is: "looked"; songs: number; sure: number; open: number; /** Would fit, but we do not know every voice on them */ left?: number; /** what was asked for, so that the page can name the facts that were checked */ plan: Plan }
+  | { is: "looked"; songs: number; sure: number; open: number; /** Would fit, but we do not know every voice on them */ left?: number; /** what was asked for, so that the page can name the facts that were checked */ plan: Plan; nots?: Nots }
   /** beside: there are songs too, the question is only an offer */
-  | { is: "question"; question: Question; text: string; beside: boolean }
+  | { is: "question"; question: Question; text: string; beside: boolean; /** The way of writing of the wish, for all that stands around the question */ speech: Speech }
   | { is: "songs"; songs: Shown[] }
   /** ai: a model wrote it, and the page says so */
   | { is: "sentence"; text: string; ai: boolean }
   /** No songs. other: not a wish for songs. missing: names that we don't have. offline: no connection. refused: our server did not take the request */
   | { is: "sorry"; why: Trouble | "other" | "missing" | "unknown" | "none" | "offline" | "refused"; text: string; again: number }
-  /** Somebody may be in danger: the card of care.ts, in this language, and no songs. Nothing was sent */
+  /** Somebody may be in danger: the card of care.ts, in this language, and no songs. By our rule: then nothing was sent. Or our server has asked a model */
   | { is: "care"; in: Tongue }
   /** Always last */
   | { is: "end"; talk: Talk | null; calls: number; units: number; ms: number };
@@ -64,6 +75,23 @@ export interface With {
 export const readsList = (plan: Plan, near: readonly number[]): boolean => plan.taste || plan.moods.length > 0 || (plan.like !== "" && !plan.same.length) || near.length > 0;
 
 const ENOUGH = 3; // of five songs that have what a word of the wish stands for. With fewer the page says how many
+/** Whoever says this wants the voices on one song */
+const TOGETHER = /(?<![\p{L}\p{M}])(?:duets?|together|sa+th|jugalbandi|both|dono|युगल|साथ|दोनों|डुएट)(?![\p{L}\p{M}])/iu;
+type Given = "older" | "together" | "fame" | "moodless" | "loose" | "";
+/**
+ * Nothing fits all of it. What may go, the least important first, and what the page says then. Names, films, and the years and languages that the wish itself names
+ * never go: "Arijit Singh songs from the 1970s" has the answer that there are none.
+ */
+function looser(want: Want, wish: string): [Given, (w: Want) => Want][] {
+  const { plan } = want, without = (w: Want, less: Partial<Plan>): Want => ({ ...w, plan: { ...w.plan, ...less } }), ways: [Given, (w: Want) => Want][] = [];
+  if (want.avoid.length) ways.push(["", (w) => ({ ...w, avoid: [] })]);
+  if (plan.known) ways.push(["fame", (w) => without(w, { known: "" })]);
+  if (want.singers.length > 1 && !TOGETHER.test(wish)) ways.push(["together", (w) => ({ ...w, singers: [], oneOf: new Set(w.singers.flatMap((who) => [...who])) })]);
+  if (plan.moods.length) ways.push(["moodless", (w) => without(w, { moods: [] })]);
+  if ((plan.from || plan.to) && !speaksOfTime(wish)) ways.push(["loose", (w) => ({ ...without(w, { from: 0, to: 0 }), from: 0, to: 0 })]);
+  if (plan.languages.length && !named(wish, plan).length) ways.push(["loose", (w) => without(w, { languages: [] })]);
+  return ways;
+}
 const LIST = 24; // songs that a model reads. "Search deeper": all that a request may hold
 
 export async function* turn(asked: Asked, { tools, send, sid, deep = false, now = Date.now, signal }: With): AsyncGenerator<Happening> {
@@ -111,7 +139,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     const { voice: kept, ...others } = talk?.plan ?? EMPTY, before: Plan | null = talk && others;
     for await (const l of lines({ ...common, step: "plan", wish: asked.wish, ...(before ? { before } : {}) })) if (l.is === "plan") got = l; else care ||= l.is === "care";
     if (care) {
-      yield { is: "care", in: "en" };
+      yield { is: "care", in: tongueOf(asked.wish) };
       yield end();
       return;
     }
@@ -121,32 +149,60 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
       yield end();
       return;
     }
+    // A title of ours in the wish says more than a model that finds no wish for songs in it
+    const known = got.plan.kind === "other" ? titleIn(asked.wish, tools.names) : "";
+    if (known) got = { ...got, plan: { ...EMPTY, speech: got.plan.speech, title: known } };
+    const same = talk?.last && sameAsShown(asked.wish, got.plan), who = same && talk?.last ? await tools.who(talk.last, same) : "";
+    if (who && talk?.last) {
+      const films = OTHER_FILM.test(asked.wish) ? [...new Set(talk.last.map((row) => shop.song(row).film).filter((f) => f >= 0))].map((f) => places.films[f] ?? "") : [];
+      got = { ...got, plan: { ...got.plan, kind: "songs", films: [], singers: same === "singer" ? [who] : [], composers: same === "composer" ? [who] : [], notFilms: [...new Set([...got.plan.notFilms, ...films])] } };
+    }
     const said = tools.hears ? voiceIn(asked.wish) : null, voice = said ?? (got.plan.singers.length ? "" : kept);
-    const heard = voice ? withVoice(got.plan, voice) : got.plan, told = withTitle(withYears(tools, heard, asked.wish, talk?.plan), asked.wish);
-    const left = leftOutOf(asked.wish, told);
+    const heard = voice ? withVoice(got.plan, voice) : got.plan, on = talk && !who ? goneOn(heard, asked.wish, talk.plan) : heard;
+    // What the wish says no to goes last: nothing may bring it back
+    const { plan: clean, nots } = withNots(tools.names, withTitle(withYears(tools, on, asked.wish, talk?.plan), asked.wish), asked.wish, talk ?? undefined);
+    const today = new Date(now()).getFullYear(), isNew = clean.kind !== "other" && !clean.like && !clean.title && fresh(asked.wish) && !(empty(clean) && meansOne(asked.wish)), last = isNew ? tools.newest(today) : 0;
+    const left = leftOutOf(asked.wish, clean), years: [number, number] | null = isNew ? [last - 1, last] : yearsMeant(asked.wish, clean, today), sure = withoutGuess(clean, asked.wish, left), told: Plan = years ? { ...sure, from: years[0], to: years[1] } : sure;
+    if (years && left.includes("time")) left.splice(left.indexOf("time"), 1);
     // A model that writes an actor down as a singer: the rest of the wish still counts. Beside a film see below
     const actors = told.films.length ? [] : told.singers.filter((name) => isActor(name) && !tools.names.singer(name).length), plan: Plan = actors.length ? { ...told, singers: told.singers.filter((name) => !actors.includes(name)) } : told;
     if (actors.length && !left.includes("actor")) left.unshift("actor");
     // The moods of the wish before stay, if the plan has kept them
-    const old = talk?.plan.moods.every((m) => plan.moods.includes(m)) ? (talk.prefer ?? []) : [], hints = [...new Set([...old, ...hintsIn(asked.wish, plan)])], bare = plan.kind !== "other" && empty(plan);
-    if (bare) [plan.kind, plan.moods] = hints.length ? ["songs", hints] : ["unclear", []];
+    const old = talk?.plan.moods.every((m) => plan.moods.includes(m)) ? (talk.prefer ?? []) : [], hints = [...new Set([...old, ...hintsIn(asked.wish, plan)])].filter((h) => !nots.moods.includes(h)), bare = plan.kind !== "other" && empty(plan);
+    const goes = left.includes("pace") ? (GYM.test(asked.wish) ? DRIVING : ["happy", "party"]) : [...new Set(hints.flatMap((h) => (MOODS.some((m) => m === h) ? [h] : (GOES[h] ?? []))))];
+    if (bare) [plan.kind, plan.moods] = goes.length || nots.moods.length || nots.years.length ? ["songs", goes.filter((m) => !nots.moods.includes(m))] : ["unclear", []];
+    else if (plan.kind === "unclear") plan.kind = "songs";
+    // A bride who leaves her parents is no broken heart, whatever a model thinks
+    if (hints.includes("bidaai")) plan.moods = ["family"].filter((m) => !nots.moods.includes(m));
+    // What a model writes down for a gym is any mood. Our own labels for it are three
+    if (left.includes("pace") && GYM.test(asked.wish)) plan.moods = DRIVING.filter((m) => !nots.moods.includes(m));
     const prefer = hints.filter((h) => plan.moods.length !== 1 || plan.moods[0] !== h);
-    talk = { ...START, ...(talk ? { near: talk.near, hidden: talk.hidden, asked: talk.asked } : {}), wish: asked.wish, plan, ...(prefer.length ? { prefer } : {}), ...(left.length ? { left } : {}), vague: plan.kind === "unclear" && !left.length, vector: got.model === tools.meaning?.model ? vectorOf(got.vector) : null, ...(meant ? { meant } : {}) };
+    talk = { ...START, ...(talk ? { near: talk.near, hidden: talk.hidden, asked: talk.asked } : {}), wish: asked.wish, plan, ...(prefer.length ? { prefer } : {}), ...(left.length ? { left } : {}), ...(nots.moods.length || nots.years.length || nots.songs?.length ? { nots } : {}), ...(years ? { meantYears: years } : {}), ...(isNew ? { fresh: true as const } : {}), vague: plan.kind === "unclear" && !left.length && meansOne(asked.wish), vector: got.model === tools.meaning?.model ? vectorOf(got.vector) : null, ...(meant ? { meant } : {}) };
   } else if ("choice" in asked && talk) {
     const { choice } = asked;
     talk = { ...talk, ...tapped(talk.plan, talk.near, choice) };
+    if (choice.is === "language") talk.plan = { ...talk.plan, notLanguages: talk.plan.notLanguages.filter((l) => l !== choice.of) };
   }
   if (!talk) throw new Error("a tap without a talk");
   let { plan } = talk;
-  const { speech } = plan, cannot = (talk.left ?? []).map((what) => own(what, speech)), prefer = talk.prefer ?? [];
+  const { speech } = plan, cannot = (talk.left ?? []).map((what) => cannotSay(what, speech)), prefer = talk.prefer ?? [];
+  // A tap may ask for just what a wish did not want. Then the tap counts
+  const { moods, years, songs: out } = talk.nots ?? NO_NOTS, nots: Nots = { ...(out ? { songs: out } : {}), moods: moods.filter((m) => !plan.moods.includes(m)), years: years.filter(([from, to]) => !((plan.from || plan.to) && plan.from >= from && (plan.to || 9999) <= to)) };
+  const avoid = talk.left?.includes("pace") ? GENTLE.filter((m) => !plan.moods.includes(m)) : [], more = saysMore(plan, talk.wish) || prefer.length > 0 || talk.near.length > 0 || nots.moods.length > 0 || nots.years.length > 0;
   if (plan.kind === "other") {
     yield sorry("other", own("other", speech));
     yield end();
     return;
   }
 
-  if (plan.kind === "unclear" && cannot.length) {
+  if (cannot.length && !more) {
     yield sorry("missing", cannot.join(" "));
+    yield end();
+    return;
+  }
+
+  if (plan.languages.length && !tools.speaks(plan.languages)) {
+    yield sorry("missing", plan.languages.map((l) => lacks(tools.lib.file.languages[l] ?? "", speech)).join(" "));
     yield end();
     return;
   }
@@ -154,14 +210,25 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   // 2. Our own search, on this device
   yield { is: "working", at: "search" };
   await Promise.race([tools.ready(plan), new Promise<void>((done) => { if (stop.aborted) done(); else stop.addEventListener("abort", () => done(), { once: true }); })]);
-  let want = tools.understand(plan, talk.near, prefer), foreign = false;
+  const look = (p: Plan) => tools.understand(p, talk?.near, prefer, nots, avoid);
+  let want = look(plan), foreign = false, nameless = false;
   // The film is there and the singer is not on it, often because it is an actor: then the songs of the film, and it says so
   if (want.films && plan.singers.length && want.missing.every((name) => plan.singers.includes(name)) && (want.missing.length || !tools.sungIn(want))) {
     foreign = true;
     talk.plan = plan = { ...plan, singers: [] };
-    want = tools.understand(plan, talk.near, prefer);
+    want = look(plan);
   }
   const title = (row: number) => (row < 0 ? "" : shop.song(row).title);
+  if (want.missing.length) {
+    // A name that we don't have does not stop the rest of the wish, if there is something to go by
+    const gone = new Set(want.missing), here = (names: string[]) => names.filter((n) => !gone.has(n));
+    const rest: Plan = { ...plan, singers: here(plan.singers), composers: here(plan.composers), films: here(plan.films), ...(gone.has(plan.like) ? { like: "", by: "", same: [] } : {}), ...(gone.has(plan.title) ? { title: "" } : {}) };
+    if (saysMore({ ...EMPTY, languages: rest.languages, from: rest.from, to: rest.to, moods: rest.moods, singers: rest.singers, composers: rest.composers, films: rest.films, like: rest.like, title: rest.title }, talk.wish)) {
+      nameless = !justWords(talk.wish, plan, want.missing);
+      talk.plan = plan = rest;
+      want = look(plan);
+    }
+  }
   if (want.missing.length) {
     yield sorry("missing", own("name", speech));
     yield end();
@@ -172,9 +239,35 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     yield end();
     return;
   }
-  const found = await tools.find(want, talk.vector);
-  yield { is: "looked", songs: shop.shipped, sure: found.sure, open: found.open, plan, ...(found.left ? { left: found.left } : {}) };
-  const hidden = new Set(talk.hidden), left = found.rows.filter((row) => !hidden.has(row));
+  let found: Found = await tools.find(want, talk.vector);
+  const given = new Set<Given>(), seen = new Set(talk.hidden);
+  // "New": the last two years. Are they too few, the newest of the others follow, and it says so
+  if (talk.fresh && talk.meantYears && plan.from === talk.meantYears[0] && found.rows.filter((row) => !seen.has(row) && tools.year(row)).length < FIVE) {
+    const wider: Want = { ...want, plan: { ...plan, from: 0, to: 0 }, from: 0, to: 0 }, got = await tools.find(wider, talk.vector), more = got.rows.filter((row) => !tools.year(row) || !found.rows.includes(row)).sort((a, b) => tools.year(b) - tools.year(a));
+    if (more.length) {
+      [want, plan, found] = [wider, wider.plan, { ...got, rows: [...found.rows.filter(tools.year), ...more] }];
+      given.add("older");
+    }
+  }
+  // Nothing to go by: well known songs, those in the language of the wish first. The question under them asks for more
+  const open = plan.kind === "unclear" && !talk.vague;
+  if (open) {
+    want = look({ ...plan, known: "well" });
+    found = await tools.find(want, null);
+    if (speech !== "en") found = { ...found, rows: [...found.rows].sort((a, b) => Number(tools.isHindi(b)) - Number(tools.isHindi(a))) };
+  }
+  if (!found.rows.length && !found.missing && !found.say) {
+    const ways = looser(want, talk.wish);
+    for (const some of [...ways.map((way) => [way]), ...ways.slice(1).map((_, i) => ways.slice(0, i + 2))]) {
+      const wider = some.reduce((w, [, less]) => less(w), want), got = await tools.find(wider, talk.vector);
+      if (!got.rows.length) continue;
+      [want, found, plan] = [wider, got, wider.plan];
+      for (const [what] of some) if (what) given.add(what);
+      break;
+    }
+  }
+  yield { is: "looked", songs: shop.shipped, sure: found.sure, open: found.open, plan, ...(talk.nots ? { nots } : {}), ...(found.left ? { left: found.left } : {}) };
+  const hidden = seen, left = found.rows.filter((row) => !hidden.has(row));
   const next = question(tools, left, want, talk.asked);
   const ask = (q: Question, beside: boolean): Happening => {
     if (talk) {
@@ -182,7 +275,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
       // Whatever the answer is, these two were seen
       if (q.is === "closer") talk.hidden = [...talk.hidden, ...q.choices.flatMap((c) => (c.is === "song" ? [c.of] : []))];
     }
-    return { is: "question", question: q, text: own(q.is, speech), beside };
+    return { is: "question", question: q, text: own(q.is, speech), beside, speech };
   };
   if (talk.vague && next && !("more" in asked)) {
     yield ask(next, false);
@@ -198,6 +291,17 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     return;
   }
 
+  if (open) {
+    yield { is: "songs", songs: first };
+    talk.hidden = [...talk.hidden, ...first.map((s) => s.row)];
+    talk.last = first.map((s) => s.row);
+    yield { is: "sentence", text: own(wantsAny(talk.wish) ? "famous" : "part", speech), ai: false };
+    const beside = question(tools, left.filter((row) => !talk?.hidden.includes(row)), look(plan), talk.asked);
+    if (beside) yield ask(beside, true);
+    yield end();
+    return;
+  }
+
   // 3. Where our facts decide, the songs are there at once. For moods, moments and "like …" a model reads the best ones first
   const pick = readsList(plan, talk.near);
   if (!pick) yield { is: "songs", songs: first };
@@ -209,7 +313,9 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     if (l.is === "working") yield l;
     if (l.is === "order" && pick && !there) {
       const chosen = l.songs.filter((row) => list.includes(row)), first = prefer.length > 0 && want.like < 0 && want.title < 0 && !want.near.length;
-      songs = shown(tools, want, found, first ? [...chosen, ...left].sort((a, b) => tools.first(b, want, found.home) - tools.first(a, want, found.home)) : chosen, hidden);
+      // Songs of the last two years stand before the others, whatever the model likes best
+      const recent = given.has("older") ? (talk?.meantYears?.[0] ?? 0) : 0, ordered = first ? [...chosen, ...left].sort((a, b) => tools.first(b, want, found.home) - tools.first(a, want, found.home)) : chosen;
+      songs = shown(tools, want, found, recent ? [...ordered].sort((a, b) => Number(tools.year(b) >= recent) - Number(tools.year(a) >= recent)) : ordered, hidden);
       there = true;
       yield { is: "songs", songs };
     }
@@ -218,18 +324,24 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   // The model did not answer: our own order is good enough, and nobody has to be told
   if (!there) yield { is: "songs", songs };
   talk.hidden = [...talk.hidden, ...songs.map((s) => s.row)];
+  talk.last = songs.map((s) => s.row);
 
   const one = <T>(all: T[] | undefined): T | undefined => (all?.length === 1 ? all[0] : undefined);
   // {who} is somebody who sings on all of the songs. "The same singer" as on a duet can be the one or the other
   const singer = songs[0]?.reasons.find((r) => r.is === "singers" && songs.every((s) => s.reasons.some((o) => o.is === "singers" && o.of === r.of)))?.of, film = want.films && one([...want.films]);
-  const text = maySay(said, speech, talk.wish, songs.flatMap((s) => [title(s.row), ...shop.song(s.row).singers.map((k) => places.singers[k] ?? "")]), [songs.length, plan.from, plan.to].filter(Boolean)) && rightTongues(said, plan.languages, songs.map((s) => shop.song(s.row).language))
+  const text = maySay(said, speech, talk.wish, songs.flatMap((s) => [title(s.row), ...shop.song(s.row).singers.map((k) => places.singers[k] ?? "")]), [songs.length, plan.from, plan.to].filter(Boolean)) && rightTongues(said, plan.languages, songs.map((s) => shop.song(s.row).language)) && !claims(said, plan, nots, songs.map((s) => tools.moods(s.row)))
     ? fill(said, { who: typeof singer === "string" ? singer : "", film: typeof film === "number" ? (places.films[film] ?? "") : "", like: title(want.like) }) : "";
   const note = songs.some((s) => s.unsure.some((o) => o !== "mood")) ? ` ${own("open", speech)}` : songs.some((s) => s.unsure.includes("mood")) ? ` ${own("moods", speech)}` : "";
   const loose = found.loose ? ` ${own("loose", speech)}` : "";
   // What was left out is said in our own words, in the place of the model's sentence: nothing may sound as if the whole wish had been followed
-  const few = prefer.flatMap((hint) => { const n = songs.filter((s) => tools.moods(s.row).includes(hint)).length; return n < Math.min(ENOUGH, songs.length) ? [hardly(n, hint, speech)] : []; });
-  const plain = foreign ? [own("foreign", speech)] : [...cannot, ...few, ...(cannot.length ? [own("rest", speech)] : [])];
-  yield { is: "sentence", text: (plain.join(" ") || text || own(songs.length < 3 ? "few" : "found", speech)) + loose + unheard + note, ai: text !== "" && !plain.length };
+  const few = prefer.flatMap((hint) => { const n = songs.filter((s) => tools.stands(s.row, hint)).length; return n < (THEMES.includes(hint) ? songs.length : Math.min(ENOUGH, songs.length)) && !THEMES.some((other) => other !== hint && THEMES.includes(hint) && prefer.includes(other) && songs.every((s) => tools.stands(s.row, other) || tools.stands(s.row, hint))) ? [hardly(n, hint, speech)] : []; });
+  // Words that a name should hold, and hardly one of these does: then nothing of ours says that the songs are about it
+  const about = plan.words && !want.films && want.like < 0 && want.title < 0 && !cannot.length && !prefer.length ? terms(plan.words).filter((w) => w.length > 2) : [];
+  if (about.length && songs.filter((s) => terms(title(s.row)).some((w) => about.includes(w))).length < Math.min(ENOUGH, songs.length)) cannot.push(own("theme", speech));
+  const short = [...cannot, ...(nameless ? [own("name", speech)] : []), ...[...given].map((what) => own(what || "loose", speech))];
+  const plain = foreign ? [own("foreign", speech)] : [...short, ...few, ...(short.length && !given.has("together") && !given.has("loose") ? [own("rest", speech)] : [])];
+  const era = talk.meantYears && plan.from === talk.meantYears[0] && plan.to === talk.meantYears[1] ? ` ${own("meant", speech, { from: String(plan.from), to: String(plan.to) })}` : "";
+  yield { is: "sentence", text: (plain.join(" ") || text || own(songs.length < 3 ? "few" : "found", speech)) + era + loose + unheard + note, ai: text !== "" && !plain.length };
   const beside = question(tools, left.filter((row) => !songs.some((s) => s.row === row)), want, talk.asked);
   if (pick && beside) yield ask(beside, true);
   yield end();

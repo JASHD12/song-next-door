@@ -5,6 +5,8 @@ import type { Library } from "../library.ts";
 import { FANS, FILM, type Next, PLAYED, SINGER, WORLD } from "../rank.ts";
 import type { Meaning } from "./meaning.ts";
 import { Names, VERSION } from "./names.ts";
+import { NO_NOTS, type Nots } from "./not.ts";
+import OCCASIONS from "./occasions.json" with { type: "json" };
 import { empty, FIVE, MOODS, type Plan, type Same, type Step, type Voice } from "./shapes.ts";
 import { best, joined, Words } from "./words.ts";
 
@@ -21,6 +23,8 @@ export interface MoodFile {
 export type Reason =
   | { is: "language" | "film" | "singers" | "composer" | "title"; of: string }
   | { is: "mood"; of: string }
+  /** A day of the year: occasions.json, chosen by hand */
+  | { is: "occasion"; of: string }
   | { is: "known"; of: "well" | "less" }
   | { is: "voice"; of: Voice }
   | { is: "years"; of: [number, number] }
@@ -64,6 +68,9 @@ export interface Want {
   near: number[];
   /** Moods that a word of the wish stands for: songs that have them come first, and no other song is shut out */
   prefer: readonly string[];
+  /** What the wish does not want and the plan has no field for: such songs stay out. avoid: labels that do not go with "hard" or "faster" */
+  nots: Nots;
+  avoid: readonly string[];
   /** Such a mood is enough by itself: the others of the plan are only what a model takes along with it, see GOES */
   wide: boolean;
   /** Names in the wish that our list does not have */
@@ -95,7 +102,11 @@ export interface Found {
 }
 
 /** What a model writes down for a rainy evening or a wedding when it forgets our own mood for it */
-const GOES: Record<string, readonly string[]> = { rain: ["romantic", "calm"], wedding: ["happy", "party"] };
+export const GOES: Record<string, readonly string[]> = {
+  rain: ["romantic", "calm"], wedding: ["happy", "party"], holi: ["happy", "party"], diwali: ["happy", "family", "party"], eid: ["happy", "party"], birthday: ["happy", "party", "funny"], navratri: ["party", "happy", "devotional"],
+  ganesh: ["devotional", "party"], janmashtami: ["devotional", "happy", "party"], rakhi: ["family", "happy"], christmas: ["happy", "party"], newyear: ["party", "happy"],
+  lullaby: ["calm"], mother: ["family"], home: ["family", "sad", "calm"], friends: ["happy", "travel"], bidaai: ["family", "sad", "calm"],
+};
 const PLENTY = 200; // songs that are handed on
 const WELL = 0.1, WELL_LEAST = 100, LESS = 0.25; // of the songs of a language
 const ONE_SPEECH = new Set(["hi", "ur"]); // one spoken language, and lists put a singer in the one or the other
@@ -110,6 +121,7 @@ export class Tools {
   private readonly voices: string;
   private readonly undated: ReadonlyMap<number, [first: number, last: number]>;
   private people: People | null = null;
+  private days: Map<string, ReadonlySet<number>> | null = null;
 
   constructor(
     readonly lib: Library,
@@ -172,9 +184,9 @@ export class Tools {
   }
 
   /** Finds the names of a plan in our list, and in the music graph if the list is not enough */
-  understand(plan: Plan, near: number[] = [], prefer: readonly string[] = []): Want {
+  understand(plan: Plan, near: number[] = [], prefer: readonly string[] = [], nots: Nots = NO_NOTS, avoid: readonly string[] = []): Want {
     const want = this.read(plan, near, null);
-    return { ...(this.people && !this.enough(want) ? this.read(plan, near, this.people) : want), prefer, wide: prefer.some((hint) => plan.moods.every((m) => m === hint || GOES[hint]?.includes(m))) };
+    return { ...(this.people && !this.enough(want) ? this.read(plan, near, this.people) : want), prefer, nots, avoid, wide: prefer.some((hint) => plan.moods.every((m) => m === hint || GOES[hint]?.includes(m))) };
   }
   private read(plan: Plan, near: number[], people: People | null): Want {
     const { shop } = this.lib, { music } = this.names, missing: string[] = [], unknown: Same[] = [];
@@ -196,7 +208,7 @@ export class Tools {
     const all = (names: string[], find: (name: string) => number[]) => new Set(names.flatMap(find));
     const films = sets(plan.films, this.names.film);
     const want: Want = {
-      plan, near, prefer: [], wide: false, missing, unknown, from: plan.from, to: plan.to, oneOf: null,
+      plan, near, prefer: [], nots: NO_NOTS, avoid: [], wide: false, missing, unknown, from: plan.from, to: plan.to, oneOf: null,
       singers: sets(plan.singers, this.names.singer), notSingers: all(plan.notSingers, this.names.singer), composers, made,
       films: films.length ? new Set(films.flatMap((s) => [...s])) : null, notFilms: all(plan.notFilms, this.names.film),
       like: plan.like ? this.names.song(plan.like, plan.by) : -1, title: plan.title ? this.names.song(plan.title, plan.by) : -1,
@@ -230,7 +242,9 @@ export class Tools {
   private fits(row: number, w: Want): Open[] | false {
     const s = this.lib.shop.song(row), { plan: p } = w, open: Open[] = [];
     const has = (set: Set<number>) => s.singers.some((k) => set.has(k));
-    if (p.clean && s.explicit) return false;
+    if ((p.clean && s.explicit) || w.nots.songs?.includes(this.lib.shop.base(row))) return false;
+    const moods = w.nots.moods.length || w.avoid.length ? this.moods(row) : [];
+    if (moods.some((m) => w.nots.moods.includes(m) || w.avoid.includes(m))) return false;
     if (w.films && !w.films.has(s.film)) return false;
     if (w.notFilms.has(s.film) || has(w.notSingers)) return false;
     if (!w.singers.every(has) || (w.oneOf && !has(w.oneOf))) return false;
@@ -252,6 +266,11 @@ export class Tools {
       }
       else if (year < w.from || (w.to && year > w.to)) return false;
     }
+    for (const [from, to] of w.nots.years) {
+      const year = this.year(row);
+      if (year >= from && year <= to && year) return false;
+      if (!year && !open.includes("years")) open.push("years");
+    }
     if (w.composers.length && !w.composers.every((set, i) => has(set) || w.made[i]?.rows.has(row))) {
       // Somebody else is named as composer: no. Nobody is: we do not know
       if (s.singers.some((k) => this.names.music.has(k)) || (w.made.some(Boolean) && this.people?.composers(row).length)) return false;
@@ -266,15 +285,20 @@ export class Tools {
       // Its known moods are other ones. A word in the title may still say more than they do, such as "Maa" for a song about mothers
       if (this.moodsOf[row]?.length && !p.words) return false;
       open.push("mood");
-    }
+    } else if (w.nots.moods.length && !this.moodsOf[row]?.length) open.push("mood"); // it may be just what is not wanted
     return open;
   }
 
-  prefers = (row: number, w: Want): boolean => this.moods(row).some((m) => w.prefer.includes(m));
+  /** Does a song have this mood, or does it belong to this day? */
+  stands(row: number, hint: string): boolean {
+    this.days ??= new Map(Object.entries(OCCASIONS).map(([day, songs]) => [day, new Set(songs.map(([title = "", film = ""]) => this.names.song(title, film)))]));
+    return this.days.get(hint)?.has(row) ?? this.moods(row).includes(hint);
+  }
+  prefers = (row: number, w: Want): boolean => w.prefer.some((hint) => this.stands(row, hint));
   /** 2: it has the mood that a word of the wish stands for and one of the plan. 1: only the first. 0: neither */
   first(row: number, w: Want, home?: Found["home"]): number {
     const moods = this.moods(row);
-    return !this.prefers(row, w) || (home && !home.has(this.lib.shop.song(row).language)) ? 0 : !w.plan.moods.length || moods.some((m) => w.plan.moods.includes(m) && !w.prefer.includes(m)) ? 2 : 1;
+    return !this.prefers(row, w) || (home && !home.has(this.lib.shop.song(row).language) && !w.prefer.some((hint) => hint in OCCASIONS)) ? 0 : !w.plan.moods.length || moods.some((m) => w.plan.moods.includes(m) && !w.prefer.includes(m)) ? 2 : 1;
   }
   /** Do these singers sing in this film at all? */
   sungIn(w: Want): boolean {
@@ -286,7 +310,7 @@ export class Tools {
   /** International songs come only when somebody asks for them, and remixes and the like too, or if there is hardly anything else */
   private meant(row: number, w: Want, versions: boolean): boolean {
     const { shop } = this.lib, s = shop.song(row), { plan: p } = w;
-    if (s.language === WORLD && !p.languages.includes(WORLD) && !w.singers.length && !w.oneOf && !w.films && !w.composers.length && !(w.like >= 0 && shop.song(w.like).language === WORLD)) return false;
+    if (s.language === WORLD && !this.prefers(row, w) && !p.languages.includes(WORLD) && !w.singers.length && !w.oneOf && !w.films && !w.composers.length && !(w.like >= 0 && shop.song(w.like).language === WORLD)) return false;
     return versions || !VERSION.test(s.title);
   }
 
@@ -355,6 +379,8 @@ export class Tools {
     }
     // Beside a song to start from, the word of the wish is one search among others. Without one its songs stand first
     if (w.prefer.length && starts.length) lists.push([[...pool.keys()].filter((row) => this.prefers(row, w)).slice(0, PLENTY), 1]);
+    // The songs for a day of the year are few, and seldom among the best known
+    else if (w.prefer.some((hint) => hint in OCCASIONS)) lists.push([[...pool.keys()].filter((row) => this.prefers(row, w)), 1]);
     left ||= unheard;
     const rows = best(joined(lists)), sure = surely.length;
     const right = rows.filter((row) => !pool.get(row)?.length), maybe = rows.filter((row) => pool.get(row)?.length);
@@ -368,6 +394,23 @@ export class Tools {
     if (w.title >= 0) top.unshift(w.title);
     return { rows: top, doubt: new Map([...pool].filter(([, o]) => o.length)), sure: sure + (w.title >= 0 ? 1 : 0), open: pool.size - sure, say: "", ...(left ? { left } : {}), ...(loose ? { loose } : {}), ...(home ? { home } : {}) };
   }
+
+  /** Who sings on most of these songs, or made their music. Our own list first, and the graph if the list says too little. "": not known */
+  async who(rows: readonly number[], what: "singer" | "composer"): Promise<string> {
+    const { shop, places } = this.lib, count = new Map<string, number>(), add = (name: string) => { if (name) count.set(name, (count.get(name) ?? 0) + 1); }, top = () => [...count].sort((a, b) => b[1] - a[1])[0];
+    for (const row of rows) for (const k of shop.song(row).singers) if (this.names.music.has(k) === (what === "composer")) add(places.singers[k] ?? "");
+    if (what === "composer" && (top()?.[1] ?? 0) * 2 < rows.length && this.load && this.searches.has("graph")) {
+      this.people ??= await this.load().catch(() => null);
+      const { people } = this;
+      if (people) { count.clear(); for (const row of rows) for (const person of people.composers(row)) add(people.name(person)); }
+    }
+    return top()?.[0] ?? "";
+  }
+  /** The last year of which we have songs, and never one that is still to come */
+  newest = (today: number): number => { let last = 0; for (let row = 0; row < this.lib.shop.shipped; row++) { const y = this.year(row); if (y > last && y <= today) last = y; } return last; };
+  isHindi = (row: number): boolean => ONE_SPEECH.has(this.lib.shop.song(row).language);
+  /** Songs of these languages: do we have any at all? */
+  speaks = (languages: readonly string[]): boolean => this.lib.file.songs.some(([, , , , , language], row) => row < this.lib.shop.shipped && languages.includes(language));
 
   /** What is true about a song and has to do with the wish, the strongest first. Never empty */
   reasons(row: number, w: Want): Reason[] {
@@ -397,6 +440,7 @@ export class Tools {
     }
     if (p.voice && this.voice(row) === p.voice) out.push({ is: "voice", of: p.voice });
     if (w.films?.has(s.film)) out.push({ is: "film", of: places.films[s.film] ?? "" });
+    for (const of of w.prefer) if (of in OCCASIONS && this.stands(row, of)) out.push({ is: "occasion", of });
     for (const of of this.moods(row)) if (p.moods.includes(of) || w.prefer.includes(of)) out.push({ is: "mood", of });
     if (p.languages.includes(s.language)) out.push({ is: "language", of: s.language });
     const year = this.year(row);

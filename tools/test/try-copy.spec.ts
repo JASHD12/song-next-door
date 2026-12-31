@@ -12,7 +12,7 @@ const root = path.join(import.meta.dirname, "../.."), read = (file: string) => r
 it("the copy has everything of its own, and shares nothing with the live site but the switch in the code", () => {
   const config = unstable_readConfig({ config: path.join(root, "wrangler.jsonc") }), copy = config.previews;
   expect([config.vars, ASK]).toEqual([{}, "on"]); // "on" in the code since the owner decides about the version for the live site. No variable there switches anything
-  expect(copy?.vars).toEqual({ ASK: "on", ASK_MIC: "on" });
+  expect(copy?.vars).toEqual({ ASK: "on", ASK_MIC: "on", ASK_CARE_TRY: "on" });
   // The same names, or the server would miss something there
   expect(Object.keys(copy ?? {}).sort()).toEqual(["ai", "d1_databases", "ratelimits", "vars"]);
   expect(copy?.ai?.binding).toBe(config.ai?.binding);

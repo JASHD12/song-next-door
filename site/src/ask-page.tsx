@@ -13,7 +13,7 @@ import { ASK_MODEL, ASK_SEARCH, MODEL_NAMES, SPEECH_NAME, WISHES_A_DAY } from ".
 import { MOST_MS, MOST_WISH } from "./ask/shapes.ts";
 import { aboutSongs, sourceOf } from "./ask/source.ts";
 import { mayAsk, Session } from "./ask/session.ts";
-import { choiceText, sorryText } from "./ask/tell.ts";
+import { choiceText, NO_NEED, sorryText } from "./ask/tell.ts";
 import { SongCard } from "./cards.tsx";
 import { carried, type MayAsk } from "./events.ts";
 import { placed } from "./folder.ts";
@@ -43,7 +43,11 @@ export function Ask({ page, lib }: { page: Page; lib: Library }) {
   useEffect(look, []);
   useEffect(() => {
     if (s.agreed) s.prepare();
-    s.tell = () => draw(undefined);
+    s.tell = () => {
+      if (s.called) place.current = { at: "care" };
+      s.called = false;
+      draw(undefined);
+    };
     draw(undefined);
     return () => {
       s.tell = () => {};
@@ -97,6 +101,7 @@ const Notice = ({ page, yes }: { page: Page; yes: () => void }) => (
     <p><b>You talk to an AI here, not to a person.</b> It can be wrong.</p>
     <ul>
       <li>What you type goes to our server and to two AI models at Cloudflare. We do not store your words.</li>
+      <li>The AI also checks whether you may need help, and then shows numbers to call. We store nothing about that.</li>
       {MIC_ON && <li>You can also speak. After a tap on “Speak” the microphone listens for 10 seconds at most. The sound goes to our server, and from there to a second AI model at Cloudflare, {SPEECH_NAME}, which turns it into words. We do not store the sound. You see the words before you ask.</li>}
       <li>Please write {MIC_ON && "and say "}nothing private.</li>
       <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together{MIC_ON && ", and fewer when many of them are spoken"}.</li>
@@ -184,11 +189,11 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
       {!s.busy && question && (
         <div class="question" role="group" aria-labelledby="question">
           <h2 id="question" lang={langOf(question.text)}>{question.text}</h2>
-          {question.beside && <p class="quiet">You don’t have to answer. A tap brings five other songs.</p>}
+          {question.beside && <p class="quiet" lang={langOf(NO_NEED[question.speech])}>{NO_NEED[question.speech]}</p>}
           <div class="steps">
             {question.choices.map((choice) => {
               const [song] = choice.is === "song" ? page.painted([choice.of]) : [];
-              return <button key={JSON.stringify(choice)} type="button" class={song ? "button line" : "button"} onClick={then(() => s.choose(choice))}>{song ? <><SongArt song={song} /><SongLine facts={song.facts} /></> : choiceText(lib, choice)}</button>;
+              return <button key={JSON.stringify(choice)} type="button" class={song ? "button line" : "button"} onClick={then(() => s.choose(choice))}>{song ? <><SongArt song={song} /><SongLine facts={song.facts} /></> : <span lang={langOf(choiceText(lib, choice, question.speech))}>{choiceText(lib, choice, question.speech)}</span>}</button>;
             })}
           </div>
         </div>

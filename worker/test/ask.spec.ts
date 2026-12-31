@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ASK, ASK_STEPS } from "../../site/src/ask/settings.ts";
 import { EMPTY, type Line, linesOf, MOST_MS, type Plan } from "../../site/src/ask/shapes.ts";
 import { A_THIRD, AN_HOUR, MOST_UNITS, openAt, reserve, settle, Turn } from "../src/ask/budget.ts";
+import { careCost } from "../src/ask/care.ts";
 import { answerWish, mayAsk } from "../src/ask/index.ts";
 import { cleanUp, forgetKey, keep, placeOf } from "../src/ask/kept.ts";
 import { complete, dearest, failure, MODELS, objectIn, tokens } from "../src/ask/models.ts";
@@ -154,8 +155,8 @@ describe("request 1, the plan", () => {
     const got = of(all, "plan");
     expect(got.plan).toEqual({ ...EMPTY, languages: ["ta"], moods: ["rain"], taste: true });
     expect([got.model, atob(got.vector).length]).toEqual(["@cf/google/embeddinggemma-2", 256]);
-    expect(of(all, "end")).toMatchObject({ calls: 2 });
-    expect(ai.asked.map((a) => a.agent).sort()).toEqual(["embed", "plan"]);
+    expect(of(all, "end")).toMatchObject({ calls: 3 });
+    expect(ai.asked.map((a) => a.agent).sort()).toEqual(["care", "embed", "plan"]);
     expect(ai.asked.find((a) => a.agent === "embed")?.input).toEqual({ input: [`task: search result | query: ${PLAN.wish}`] });
   });
 
@@ -175,11 +176,11 @@ describe("request 1, the plan", () => {
     expect(of(got, "trouble").why).toBe("down");
   });
 
-  it("the numbers of the wish hang: a second call goes out, the first answer counts, both are paid, and it is one call of the four", async () => {
+  it("the numbers of the wish hang: a second call goes out, the first answer counts, both are paid, and it is one call of the five", async () => {
     const { ai, env: e } = on({ wait: (agent, times) => (agent === "embed" && times === 1 ? 60_000 : 0) }), all = await read(await post({ ...PLAN, sid: crypto.randomUUID() }, e));
     expect(ai.asked.filter((a) => a.agent === "embed")).toHaveLength(2);
     expect(of(all, "plan").vector.length).toBeGreaterThan(300);
-    expect(of(all, "end").calls).toBe(2);
+    expect(of(all, "end").calls).toBe(3);
     const usual = of(await read(await post({ ...PLAN, wish: PLAN.wish.replace("rainy", "windy"), sid: crypto.randomUUID() }, on().env)), "end").units;
     expect(of(all, "end").units).toBeGreaterThan(usual);
   });
@@ -237,8 +238,8 @@ describe("request 2, the songs and the sentence", () => {
     }
   });
 
-  it("never makes more than four calls in a turn, both requests together", async () => {
-    for (const [calls, agents] of [[4, []], [3, ["choose"]], [2, ["choose", "host"]], [0, ["choose", "host"]]] as const) {
+  it("never makes more than five calls in a turn, both requests together", async () => {
+    for (const [calls, agents] of [[5, []], [4, ["choose"]], [3, ["choose", "host"]], [0, ["choose", "host"]]] as const) {
       const { ai, env: e } = on();
       const all = await read(await post({ ...CHOOSE, used: { calls, ms: 0 } }, e));
       expect(ai.asked.map((a) => a.agent), String(calls)).toEqual(agents);
@@ -492,19 +493,20 @@ describe("a model that is down or slow", () => {
     await vi.waitFor(async () => { const d = await day(); expect([d?.failed, (d?.units ?? 0) > 1000]).toEqual([1, true]); });
   });
 
-  const setting = { model: "gemma", alone: false, meaning: true, graph: false };
+  const setting = { model: "gemma", alone: false, meaning: true, graph: false, care: { model: "gemma", words: "a" as const } };
   it("the plan does not come: the same question goes out once more, the first answer counts, and the call that was given up is paid", async () => {
     const { ai, env: e } = on({ wait: (a, times) => (a === "plan" && times === 1 ? 60_000 : 0), usage: { prompt_tokens: 1100, completion_tokens: 80 } });
-    const all = await read(await post(PLAN, e)), end = of(all, "end"), most = planCost({ ai, ...setting }, PLAN);
+    const all = await read(await post(PLAN, e)), end = of(all, "end"), most = planCost({ ai, ...setting }, PLAN), asked = careCost(setting.care, PLAN.wish);
     expect([of(all, "plan").plan.languages, of(all, "trouble")]).toEqual([["ta"], undefined]);
-    expect(ai.asked.map((a) => a.agent).sort()).toEqual(["embed", "plan", "plan"]);
-    expect(end.calls).toBe(3);
+    expect(ai.asked.map((a) => a.agent).sort()).toEqual(["care", "embed", "plan", "plan"]);
+    expect(end.calls).toBe(4);
     expect(end.ms).toBeGreaterThanOrEqual(AGAIN - 5);
     expect(end.ms).toBeLessThan(AGAIN + 1000);
     // What the second one took by its own words, and the dearest case for the first
-    expect(end.units).toBeCloseTo((1100 * 9091 + 80 * 27273) / 1e6 + most / 2, 1);
-    expect(end.units).toBeLessThan(most);
-    await vi.waitFor(async () => expect(await day()).toMatchObject({ calls: 3, failed: 0, units: expect.closeTo(end.units * 1000, -1) }));
+    expect(end.units).toBeCloseTo(2 * (1100 * 9091 + 80 * 27273) / 1e6 + (most - asked) / 2, 1);
+    // The stand-in says 1,100 tokens for the small question too, far more than a real one takes
+    expect(end.units - (1100 * 9091 + 80 * 27273) / 1e6 + asked).toBeLessThan(most);
+    await vi.waitFor(async () => expect(await day()).toMatchObject({ calls: 4, failed: 0, units: expect.closeTo(end.units * 1000, -1) }));
   }, 15_000);
 
   it("a late first answer still counts, and no plan at all ends within the time for it, with both calls paid", async () => {
@@ -513,7 +515,10 @@ describe("a model that is down or slow", () => {
     const { ai, env: e } = on({ wait: (a) => (a === "plan" ? 60_000 : 0) }), wish = "something else";
     const { got } = await quiet(async () => read(await post({ ...PLAN, wish }, e)));
     expect(of(got, "trouble")).toEqual({ is: "trouble", why: "slow", again: 0 });
-    expect(of(got, "end")).toMatchObject({ calls: 3, units: expect.closeTo(planCost({ ai, ...setting }, { wish }), 1) });
+    expect(of(got, "end").calls).toBe(4);
+    // The question of care.ts came back, and costs a little less than it might have
+    const most = planCost({ ai, ...setting }, { wish }), { units } = of(got, "end");
+    expect([units <= most, units > most - careCost(setting.care, wish)]).toEqual([true, true]);
     expect(of(got, "end").ms).toBeLessThan(TIMES.plan + 500);
   }, 25_000);
 
@@ -533,7 +538,7 @@ describe("a model that is down or slow", () => {
     expect(all.at(-1)?.is).toBe("end");
     expect(await rows("SELECT id FROM ask_plans")).toEqual([]);
     free();
-    await vi.waitFor(async () => expect([(await rows("SELECT id FROM ask_plans")).length, (await day())?.calls]).toEqual([1, 2]));
+    await vi.waitFor(async () => expect([(await rows("SELECT id FROM ask_plans")).length, (await day())?.calls]).toEqual([1, 3]));
   });
 
   it("the visitor leaves: the models are stopped and the account is put right", async () => {
@@ -545,7 +550,7 @@ describe("a model that is down or slow", () => {
     await reader?.cancel();
     await Promise.all(jobs);
     expect(Date.now() - began).toBeLessThan(1000);
-    expect([ai.asked.length, (await day())?.failed]).toEqual([2, 1]);
+    expect([ai.asked.length, (await day())?.failed]).toEqual([3, 1]);
   });
 });
 
@@ -559,10 +564,10 @@ describe("kept plans", () => {
     expect([of(again, "plan"), of(again, "end")]).toMatchObject([first, { calls: spent.calls, units: spent.units }]);
     // Nothing in the answer says that somebody has asked this before
     expect(Object.keys(of(again, "end")).sort()).toEqual(["calls", "is", "ms", "units"]);
-    expect(ai.asked).toHaveLength(2);
+    expect(ai.asked).toHaveLength(3);
     // Another model may understand it in another way
     await read(await post({ ...PLAN, wish: "tamil songs, please" }, { ...e, ASK_MODEL: "glm" }));
-    expect(ai.asked).toHaveLength(4);
+    expect(ai.asked).toHaveLength(6);
   });
 
   it("only the marks at the end are left out: \"No! Sad songs! Tamil!\" is something else than \"no sad songs tamil\"", async () => {

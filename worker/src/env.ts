@@ -11,6 +11,9 @@ export interface Env {
   ASK_AGENTS?: string;
   ASK_MODEL?: string;
   ASK_MIC?: string;
+  ASK_CARE?: string;
+  /** "on" only at the test copy: a request may then ask the question of care.ts alone, with a model and a wording of its choice. Never at the live site */
+  ASK_CARE_TRY?: string;
   /** Only for tries as well: mcp/settings.ts */
   MCP?: string;
   A2A?: string;

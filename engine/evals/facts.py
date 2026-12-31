@@ -69,6 +69,11 @@ class Song:
         return frozenset(fold(w) for w in re.split(r"[^\w]+", self.title) if w)
 
 
+def occasions() -> dict[str, list[list[str]]]:
+    """Day of the year -> the songs that we chose for it: title and film."""
+    return json.loads((REPO / "site/src/ask/occasions.json").read_text(encoding="utf-8"))
+
+
 def base(title: str) -> str:
     """'Lag Ja Gale (Remix)' and 'Lag Ja Gale - Lofi' are the song 'Lag Ja Gale'."""
     return fold(re.split(r"\s[-|–]\s|[(\[]", title, maxsplit=1)[0]) or fold(title)
@@ -227,6 +232,8 @@ class Facts:
                 return self.known(s, of) is True
             case "mood":
                 return of in self.moods.get(s.id, ())
+            case "occasion":  # chosen by hand: site/src/ask/occasions.json
+                return any(plain(title) in plain(s.title) for title, _ in occasions().get(of, []))
             case "voice":
                 return of in ("woman", "man") and self.voice.get(s.row) == (1 if of == "woman" else 2)
             case "same film" | "same singer" | "often played with" | "fans also play":
@@ -241,7 +248,7 @@ class Facts:
         raise ValueError(f"unknown reason: {kind}")
 
 
-REASONS = ("language", "years", "film", "singers", "composer", "title", "known", "mood", "voice", "same film", "same singer", "often played with", "fans also play")
+REASONS = ("language", "years", "film", "singers", "composer", "title", "known", "mood", "occasion", "voice", "same film", "same singer", "often played with", "fans also play")
 
 
 def make(body: dict, folder: Path | None = None, scores: dict | None = None, voices: dict | None = None) -> Facts:

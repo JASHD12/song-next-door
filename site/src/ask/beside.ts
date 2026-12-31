@@ -47,6 +47,19 @@ const PATTERNS: [Beside, RegExp][] = [
   )],
   ["new", says(`(?:${BUT})\\s+(?:${BIT}){0,2}(?:${NEW})${TIMES}${OR_VERSION}`)],
 ];
+/** "Naye gaane", "something new", "what came out lately": new songs, and no new bride */
+const KINDS = "|(?:(?:romantic|sad|happy|party|dance|love|rap|sufi|devotional|pop)\\s+)?(?:hindi|bollywood|tamil|punjabi|panjabi|telugu|telegu|malaya+lam|urdu|bengali|bangla|kannada|haryanvi|marathi|english|bhojpuri|gujarati|gujrati|assamese|rajasthani|romantic|sad|happy|party|dance|love|rap|sufi|devotional|pop|releases?|हिंदी|हिन्दी|तमिल|पंजाबी|तेलुगु|मलयालम|बंगाली|कन्नड़|मराठी|भोजपुरी|गुजराती|हरियाणवी|रोमांटिक)(?=\\s+(?:songs?|music|tracks?|hits?|wal[aei]|one|ones|ga+n\\S*|geet|गान\\S*|गीत)|\\s*(?:$|[,.;!?।]))";
+const FRESH = [says(`(?:brand\\s+)?(?:new|newest|latest|${NEW})${TIMES}${alone(KINDS)}`), says("lately|recent(?:ly)?|just\\s+(?:came\\s+out|released)|abhi\\s+(?:abhi|ke|wal[aei]|aa?y[aei])|aa?j\\s?kal\\s+(?:ke|wal[aei])|ha+l\\s+(?:hi\\s+)?(?:ke|mein)|अभी\\s+(?:अभी|के|वाल[ाेी]|आए)|आजकल\\s+(?:के|वाल[ाेी])|हाल\\s+(?:ही\\s+)?(?:के|में)")];
+/** Does the wish want what is new, and names no time itself? */
+export function fresh(wish: string): boolean {
+  if (TIME.test(wish) || /\d{4}/.test(wish)) return false;
+  return FRESH.some((pattern) => {
+    const found = pattern.exec(wish);
+    if (!found) return false;
+    const to = found.index + found[0].length;
+    return !NOT.test(wish.slice(0, to).split(CLAUSE).at(-1) ?? "") && !NOT_AFTER.test(wish.slice(to).split(CLAUSE)[0] ?? "");
+  });
+}
 /** A wish that names a time itself has said enough, and the model reads numbers well */
 const TIME = /[\d०-९]{2}(?![\d०-९]*\s*(?:songs?|gaan|गाने))|(?<!\p{L})(?:(?:twen|thir|for|fif|six|seven|eigh|nine)ties|decades?|dashak|(?:last|past|pichh?le|this|is)(?=.*(?:years?|sa+l)))(?!\p{L})|दशक|पिछले|इस\s+साल/iu;
 const NOT = /(?<![\p{L}\p{M}])(?:no|not|never|without|don['’]?t|nahi|nahin|mat|बिना|नहीं|मत|न)(?![\p{L}\p{M}])/iu, NOT_AFTER = /^\s*(?:\S+\s+){0,2}(?:nahi|nahin|mat|नहीं|मत)(?![\p{L}\p{M}])/iu;

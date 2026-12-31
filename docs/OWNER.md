@@ -176,7 +176,7 @@ The version for the live site is ready in the branch `ask-fix`: that of `ask-liv
 
 **Before you say yes**
 
-1. **Read the notice and the page Privacy.** The agent has pictures of both. They say that people talk to an AI, which model it is, where the words go, and that there is room for about 300 wishes a day for everybody. Look at the help card too (question 11b in section 10).
+1. **Read the notice and the page Privacy.** The agent has pictures of both. They say that people talk to an AI, which model it is, where the words go, and that there is room for about 250 wishes a day for everybody (300 until 31 December 2026: each wish now also asks the AI whether somebody may need help, and that costs units). Look at the help card too (question 11b in section 10).
 2. **Read the computing time.** Cloudflare, **Workers & Pages**, `listen`, **Previews**, `ask-try`, **Metrics**. Look for **CPU time** and tell the agent the numbers. *Under 10 milliseconds is good.* If it is more, wait and ask the agent. Do this before step 4, because the numbers belong to the copy.
 3. **Make the tables.** Cloudflare, **D1 SQL database**, `song-next-door` (the one **without** `-try`), **Console**. Paste this and select **Execute**. *It worked when no red message comes.* It changes nothing that is there already, and you may paste it twice.
 
@@ -397,7 +397,7 @@ Tell an agent your answers. Until then everything stays as it is.
 
 **AI. On the live site all of it is off until you say yes**
 
-11. **"Ask for a song":** may it go online, in exactly the version of the branch `ask-fix`? The second try on the copy went well: 36 wishes, code could mark 27, all 27 right. These were wishes on which it was tuned. An independent test by another AI, with many hard wishes, found only 17 of 29 right (`docs/AI.md`, section 8). Much is repaired since then, but the real model was not asked again. No real person has tested it. Your steps are in section 4, "Put 'Ask for a song' online".
+11. **"Ask for a song":** may it go online, in exactly the version of the branch `ask-fix`? The second try on the copy went well: 36 wishes, code could mark 27, all 27 right. These were wishes on which it was tuned. An independent test by another AI, with many hard wishes, found only 17 of 29 right. A third trial after repairs, 30 new wishes judged blind by an AI, found 20 of 30 right (67%), below the 80% that we had set (`docs/AI.md`, section 8). Its faults were repaired. A fourth trial, 40 new wishes, found 29 right (72.5%), still below the 80%. One of six wishes that sound like danger got songs there instead of the help card. All of this is repaired too, but these last repairs have had no blind test yet. No real person has tested it. Your steps are in section 4, "Put 'Ask for a song' online".
     **11b. The help card.** If a wish sounds as if somebody were in danger, this stands there instead of songs. Are the numbers right, and the English text? You change it in one place, `site/src/ask/care.ts`.
     *"It sounds as if you are going through something very hard. You don't have to go through it alone. Please talk to somebody now: a person you trust, or a helpline. India: Tele-MANAS 14416, free, day and night. In danger right now: 112 in India, or the emergency number where you are. Other countries: list of helplines."*
     You chose the Hindi text on 30 December 2026. Hindi letters get:
