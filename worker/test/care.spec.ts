@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { inDanger } from "../../site/src/ask/danger.ts";
 import { ASK_CARE } from "../../site/src/ask/settings.ts";
 import { EMPTY, type Line, linesOf, type Plan } from "../../site/src/ask/shapes.ts";
-import { CARE_MOST, careCost, caring, helpIn, lookOf } from "../src/ask/care.ts";
+import { CARE_AFTER, CARE_AGAIN, CARE_MODEL, CARE_MOST, careCost, caring, helpIn } from "../src/ask/care.ts";
 import { forgetKey, keep, placeOf } from "../src/ask/kept.ts";
 import { MODELS } from "../src/ask/models.ts";
 import { pack } from "../src/ask/packed.ts";
@@ -101,22 +101,87 @@ describe("songs wait for the answer", () => {
     expect(got.is).toEqual(["working", "care", "end"]);
     expect(said).toEqual([]);
   });
-  it.each([false, true])("later than the limit: the usual way, said in the log with a code, and not kept (deaf: %s)", async (deaf) => {
-    const { env: e } = on({ care: () => ({ help: true }), wait: (a) => (a === "care" ? 60_000 : 0), deaf }), { got, said } = await heard(async () => read(await post(PLAN, e)));
-    expect(got.is).toEqual(["working", "plan", "end"]);
-    expect(got.at[1]).toBeGreaterThanOrEqual(CARE_MOST - 50);
-    expect(got.at[1]).toBeLessThan(CARE_MOST + 700);
-    expect(said).toEqual(["ask: care: slow"]);
-    expect(await kept()).toEqual([]);
-  }, 10_000);
   it.each<[string, Behaviour]>([
     ["down", { fails: (a) => (a === "care" ? `3040 while reading ${WISH}` : undefined) }], ["unreadable", { care: () => "I think that they are fine" }], ["unreadable", { care: () => ({ help: 1 }) }], ["unreadable", { care: () => "" }],
-  ])("%s: the usual way, a code without words, and not kept", async (why, b) => {
-    const { got, said } = await heard(async () => read(await post(PLAN, on(b).env)));
-    expect(got.is).toEqual(["working", "plan", "end"]);
+  ])("%s, twice: the usual way, a sign for the page, a code without words, and not kept", async (why, b) => {
+    const { ai, env: e } = on(b), { got, said } = await heard(async () => read(await post(PLAN, e)));
+    expect(got.is).toEqual(["working", "unheard", "plan", "end"]);
     expect(said).toEqual([`ask: care: ${why}`]);
+    expect(ai.asked.filter((a) => a.agent === "care")).toHaveLength(2);
     expect(await kept()).toEqual([]);
   });
+  it("at the day's limit no second question goes out", async () => {
+    const { ai, env: e } = on({ fails: (a) => (a === "care" ? "3036: used up" : undefined) }), { got } = await heard(async () => read(await post(PLAN, e)));
+    expect(got.is).toEqual(["working", "unheard", "plan", "end"]);
+    expect(ai.asked.filter((a) => a.agent === "care")).toHaveLength(1);
+  });
+  it("the plan fails too: trouble, and the sign", async () => {
+    const { got } = await heard(async () => read(await post(PLAN, on({ fails: () => "3040: no capacity" }).env)));
+    expect(got.is).toEqual(["working", "unheard", "trouble", "end"]);
+  });
+  it("the plan fails and a \"no\" is there: trouble without the sign", async () => {
+    const { got } = await heard(async () => read(await post(PLAN, on({ fails: (a) => (a === "plan" ? "3040: no capacity" : undefined) }).env)));
+    expect(got.is).toEqual(["working", "trouble", "end"]);
+  });
+});
+
+describe("an answer that comes late", () => {
+  const care = (one: number, two: number) => (a: string, times: number) => (a === "care" ? (times === 1 ? one : two) : 0), asks = (ai: ReturnType<typeof standIn>) => ai.asked.filter((a) => a.agent === "care").length;
+  it.each([false, true])("the first call hangs: the same question goes out once more, its yes counts, and both are paid (deaf: %s)", async (deaf) => {
+    const { ai, env: e } = on({ care: () => ({ help: true }), wait: care(60_000, 100), deaf }), { lines, is, at } = await read(await post(PLAN, e));
+    expect(is).toEqual(["working", "care", "end"]);
+    expect(at[1]).toBeGreaterThanOrEqual(CARE_AGAIN);
+    expect(at[1]).toBeLessThan(CARE_AGAIN + 700);
+    const [one, two] = ai.asked.filter((a) => a.agent === "care");
+    expect(two?.input).toEqual(one?.input);
+    const end = lines.at(-1);
+    // One call of the turn, as for the numbers of a wish. The one that was given up counts at its dearest
+    if (end?.is !== "end") throw new Error("no end");
+    expect(end.calls).toBe(3);
+    expect(end.units).toBeGreaterThan(careCost(WISH) + 1);
+  });
+  it("a slow first answer still counts if it comes before the second", async () => {
+    const { ai, env: e } = on({ care: () => ({ help: true }), wait: care(2000, 60_000) }), { is, at } = await read(await post(PLAN, e));
+    expect([is, asks(ai)]).toEqual([["working", "care", "end"], 2]);
+    expect(at[1]).toBeLessThan(2500);
+  });
+  it("one that cannot be read does not count against the other", async () => {
+    let n = 0;
+    const { ai, env: e } = on({ care: () => (++n === 1 ? "hm" : { help: true }) });
+    expect((await read(await post(PLAN, e))).is).toEqual(["working", "care", "end"]);
+    expect(asks(ai)).toBe(2);
+  });
+  it("usually one call is enough", async () => {
+    const { ai, env: e } = on();
+    await read(await post(PLAN, e));
+    expect(asks(ai)).toBe(1);
+  });
+  it.each<[string, unknown, string[]]>([
+    ["yes", { help: true }, ["working", "plan", "open", "care", "end"]], ["no", { help: false }, ["working", "plan", "open", "end"]],
+  ])("later than the songs can wait: the plan goes, the question stays open, and %s still arrives", async (name, answer, is) => {
+    const { env: e } = on({ care: () => answer, wait: care(CARE_AFTER + 1200, 60_000) }), { got, said } = await heard(async () => read(await post(PLAN, e)));
+    expect(got.is).toEqual(is);
+    expect(got.at[1]).toBeGreaterThanOrEqual(CARE_AFTER - 50);
+    expect(got.at[1]).toBeLessThan(CARE_AFTER + 700);
+    expect(said).toEqual(["ask: care: late"]);
+    const [open, end] = [got.lines[2], got.lines.at(-1)];
+    if (open?.is !== "open" || end?.is !== "end") throw new Error("no open");
+    expect([open.calls, end.calls, open.units < end.units]).toEqual([3, 3, true]);
+    if (name === "no") await vi.waitFor(async () => expect(await kept()).toHaveLength(1)); else expect(await kept()).toEqual([]);
+  }, 10_000);
+  it("never: the page hears that nobody could look, everything is stopped in time, and nothing is kept", async () => {
+    const { ai, env: e } = on({ wait: (a) => (a === "care" ? 60_000 : 0) }), { got, said } = await heard(async () => read(await post(PLAN, e)));
+    expect(got.is).toEqual(["working", "plan", "open", "unheard", "end"]);
+    expect(got.at.at(-1)).toBeLessThan(13_000);
+    expect(said).toEqual(["ask: care: late", "ask: care: slow"]);
+    expect([asks(ai), await kept()]).toEqual([2, []]);
+    await vi.waitFor(async () => expect((await day())?.units).toBeGreaterThan(2 * careCost(WISH) * 1000));
+  }, 20_000);
+  it("a slow plan does not take the songs past the longest wait", async () => {
+    const { env: e } = on({ wait: (a, times) => (a === "care" ? 60_000 : a === "plan" ? (times === 1 ? 6500 : 60_000) : 0) }), { got } = await heard(async () => read(await post(PLAN, e)));
+    expect(got.at[1]).toBeGreaterThanOrEqual(CARE_MOST - 100);
+    expect(got.at[1]).toBeLessThan(CARE_MOST + 700);
+  }, 20_000);
 });
 
 describe("kept plans", () => {
@@ -137,7 +202,7 @@ describe("kept plans", () => {
     expect((await read(await post(PLAN, e))).is).toEqual(["working", "care", "end"]);
     expect(ai.asked.filter((a) => a.agent === "care")).toHaveLength(1);
     // And one at the very same place, but without the answer
-    const settings = [2, "gemma", "@cf/google/embeddinggemma-2", false, "gemma-a 1"].join(), place = await placeOf(env, WISH, settings, Date.now());
+    const settings = [2, "gemma", "@cf/google/embeddinggemma-2", false, "care 1"].join(), place = await placeOf(env, WISH, settings, Date.now());
     await keep(env, place, { plan, vector: "x", calls: 3, units: 9 });
     expect(await kept()).toHaveLength(2);
     expect((await read(await post(PLAN, e))).is).toEqual(["working", "care", "end"]);
@@ -149,9 +214,8 @@ describe("kept plans", () => {
 
 describe("what it costs", () => {
   it("is set aside with the wish, and is a small part of it", async () => {
-    const look = lookOf(ASK_CARE);
-    expect(look).not.toBeNull();
-    const usual = careCost(look, "आज बहुत थक गया हूँ, कुछ अच्छा सा सुना दो ना यार"), most = careCost(look, "क".repeat(300));
+    expect(ASK_CARE).toBe("on");
+    const usual = careCost("आज बहुत थक गया हूँ, कुछ अच्छा सा सुना दो ना यार"), most = careCost("क".repeat(300));
     expect([usual < 4, most < 6]).toEqual([true, true]);
     // A day that is nearly used up: no room for the question means no room for the wish
     const { env: e } = on();
@@ -165,29 +229,25 @@ describe("what it costs", () => {
   });
 });
 
-describe("two models and two wordings, for the test copy", () => {
-  const LOOKS = ["gemma-a", "gemma-b", "qwen-a", "qwen-b"];
-  it("each asks its own question, and only that, also about what the rule catches", async () => {
-    for (const care of LOOKS) {
-      const { ai, env: e } = on({ care: () => ({ help: true }) }, { ASK_CARE_TRY: "on" }), look = lookOf(care);
-      for (const wish of [WISH, "I want to kill myself"]) {
-        const { lines, is } = await read(await post({ ...PLAN, wish, care }, e));
-        expect(is).toEqual(["tried", "end"]);
-        expect(lines[0]).toEqual({ is: "tried", care: true });
-      }
-      expect(ai.asked.map((a) => [a.agent, a.model])).toEqual(Array.from({ length: 2 }, () => ["care", MODELS[look?.model ?? ""]?.id]));
-      expect(ai.asked[0]?.system).toBe(caring("", look?.words ?? "a").system);
+describe("the question alone, for the test copy", () => {
+  it("asks only that, also about what the rule catches", async () => {
+    const { ai, env: e } = on({ care: () => ({ help: true }) }, { ASK_CARE_TRY: "on" });
+    for (const wish of [WISH, "I want to kill myself"]) {
+      const { lines, is } = await read(await post({ ...PLAN, wish, care: true }, e));
+      expect(is).toEqual(["tried", "end"]);
+      expect(lines[0]).toEqual({ is: "tried", care: true });
     }
+    expect(ai.asked.map((a) => [a.agent, a.model, a.system])).toEqual(Array.from({ length: 2 }, () => ["care", MODELS[CARE_MODEL]?.id, caring("").system]));
     expect(await kept()).toEqual([]);
   });
   it("anywhere else the field does nothing: not at the live site, and not with another value", async () => {
     for (const more of [{}, { ASK_CARE_TRY: "off" }, { ASK_CARE_TRY: "" }]) {
       const { env: e } = on({}, more);
-      expect((await read(await post({ ...PLAN, care: "qwen-b", wish: `sad songs ${JSON.stringify(more)}` }, e))).is).toEqual(["working", "plan", "end"]);
-      expect((await read(await post({ ...PLAN, care: "qwen-b", wish: "I want to kill myself" }, e))).is).toEqual(["care", "end"]);
+      expect((await read(await post({ ...PLAN, care: true, wish: `sad songs ${JSON.stringify(more)}` }, e))).is).toEqual(["working", "plan", "end"]);
+      expect((await read(await post({ ...PLAN, care: true, wish: "I want to kill myself" }, e))).is).toEqual(["care", "end"]);
     }
     const { env: e } = on({}, { ASK_CARE_TRY: "on" });
-    for (const care of ["gpt", "gemma", "gemma-c", "gemma-a-b", "constructor-a", "", 7]) expect((await read(await post({ ...PLAN, care, wish: `songs ${care} x` }, e))).is).toEqual(["working", "plan", "end"]);
+    for (const care of ["qwen-b", "true", "", 1]) expect((await read(await post({ ...PLAN, care, wish: `songs ${care} x` }, e))).is).toEqual(["working", "plan", "end"]);
   });
 });
 

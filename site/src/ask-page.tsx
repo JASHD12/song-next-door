@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useReducer, useState } from "preact/hooks";
 import { LONGEST, myPage } from "./address.ts";
 import { langOf, SongArt } from "./art.tsx";
 import { CareCard } from "./ask/care-card.tsx";
-import { HEALTH } from "./ask/care.ts";
+import { CARE, HEALTH } from "./ask/care.ts";
 import { aboutHealth, type Spoken } from "./ask/danger.ts";
 import type { About } from "./ask/graph-file.ts";
 import { ASK_MODEL, ASK_SEARCH, MODEL_NAMES, SPEECH_NAME, WISHES_A_DAY } from "./ask/settings.ts";
@@ -86,7 +86,7 @@ export function Ask({ page, lib }: { page: Page; lib: Library }) {
         : !s.agreed ? <Notice page={page} yes={() => { place.current = { at: "wish-says" }; s.agree(); draw(undefined); }} />
         : (
           <>
-            {s.asks.length > 0 && (s.busy || s.songs || s.sorry || s.question || !s.care) && <Answer page={page} lib={lib} s={s} then={then} />}
+            {s.asks.length > 0 && (s.busy || s.songs || s.sorry || s.question || !s.care) && <Answer page={page} lib={lib} s={s} then={then} hand={() => { s.hand(); place.current = { at: "care" }; }} />}
             <Box s={s} then={then} draw={() => draw(undefined)} quiet={() => page.player?.stop()} />
           </>
         )}
@@ -149,7 +149,7 @@ const Sorry = ({ says, children }: { says: string; children: ComponentChildren }
 
 type Then = (does: () => void) => () => void;
 
-function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; then: Then }) {
+function Answer({ page, lib, s, then, hand }: { page: Page; lib: Library; s: Session; then: Then; hand: () => void }) {
   const { songs, sentence, question, sorry } = s;
   const steps = s.busy ? [...s.done, s.now] : s.done, health = s.asks.reduce<Spoken | null>((had, ask) => had ?? aboutHealth(ask), null);
   return (
@@ -162,6 +162,7 @@ function Answer({ page, lib, s, then }: { page: Page; lib: Library; s: Session; 
           <p class="quiet" role="status">{s.slow ? `The AI gets ${MOST_MS / 1000} seconds at most. You can wait, or stop and use the search.` : ""}</p>
         </div>
       )}
+      {s.unheard && <p class="quiet hand" lang={s.unheard}>{CARE[s.unheard].quiet}{" "}<button type="button" onClick={hand}>{CARE[s.unheard].here}</button></p>}
       {health && songs && <p class="says" lang={health}>{HEALTH[health]}</p>}
       {songs && (
         <div class="street">

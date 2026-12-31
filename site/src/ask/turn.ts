@@ -3,7 +3,7 @@
 import { fresh, withYears } from "./beside.ts";
 import { shown, type Shown } from "./check.ts";
 import { inDanger, type Tongue } from "./danger.ts";
-import { DRIVING, GENTLE, GYM, type Hint, hintsIn, isActor, justWords, type LeftOut, leftOutOf, meansOne, OTHER_FILM, sameAsShown, saysMore, THEMES, titleIn, wantsAny, withoutGuess, withTitle, yearsMeant } from "./heard.ts";
+import { DRIVING, GENTLE, GYM, type Hint, hintsIn, isActor, justTitle, justWords, type LeftOut, leftOutOf, meansOne, OTHER_FILM, sameAsShown, saysMore, THEMES, titleIn, wantsAny, withoutGuess, withTitle, yearsMeant } from "./heard.ts";
 import { vectorOf } from "./meaning.ts";
 import { claims, goneOn, named, NO_NOTS, type Nots, speaksOfTime, withNots } from "./not.ts";
 import { type Choice, type Question, question, tapped } from "./question.ts";
@@ -53,8 +53,10 @@ export type Happening =
   | { is: "sentence"; text: string; ai: boolean }
   /** No songs. other: not a wish for songs. missing: names that we don't have. offline: no connection. refused: our server did not take the request */
   | { is: "sorry"; why: Trouble | "other" | "missing" | "unknown" | "none" | "offline" | "refused"; text: string; again: number }
-  /** Somebody may be in danger: the card of care.ts, in this language, and no songs. By our rule: then nothing was sent. Or our server has asked a model */
-  | { is: "care"; in: Tongue }
+  /** Somebody may be in danger: the card of care.ts, in this language, and no songs. By our rule: then nothing was sent. Or our server has asked a model. beside: that answer came late, songs are there already, and the card goes above them */
+  | { is: "care"; in: Tongue; beside?: true }
+  /** Our server could not find out whether somebody may need help: one quiet line that leads to the card */
+  | { is: "unheard"; in: Tongue }
   /** Always last */
   | { is: "end"; talk: Talk | null; calls: number; units: number; ms: number };
 
@@ -94,16 +96,51 @@ function looser(want: Want, wish: string): [Given, (w: Want) => Want][] {
 }
 const LIST = 24; // songs that a model reads. "Search deeper": all that a request may hold
 
-export async function* turn(asked: Asked, { tools, send, sid, deep = false, now = Date.now, signal }: With): AsyncGenerator<Happening> {
+/** What our server says about somebody who may need help, after the songs have gone on without it */
+interface Late { answer: Promise<"care" | "unheard" | null> | null }
+
+export async function* turn(asked: Asked, given: With): AsyncGenerator<Happening> {
+  const late: Late = { answer: null }, enough = new AbortController(), signal = given.signal ? AbortSignal.any([given.signal, enough.signal]) : enough.signal;
+  const all = steps(asked, { ...given, signal }, late), tongue = "wish" in asked ? tongueOf(asked.wish) : "en";
+  let shows = false, dropped = false, next = all.next();
+  for (;;) {
+    let { answer } = late;
+    const wait = answer?.then((said) => ({ said })), got = wait ? await Promise.race([next, wait]) : await next;
+    if (!("said" in got)) {
+      if (got.done) return;
+      ({ answer } = late); // it may have come with this very step
+      if (got.value.is !== "end" || !answer) {
+        if (got.value.is === "end" && dropped) yield { ...got.value, talk: ("talk" in asked && asked.talk) || null };
+        else if (!dropped) yield got.value;
+        shows ||= ["songs", "question", "sorry"].includes(got.value.is);
+        next = all.next();
+        continue;
+      }
+    }
+    // The answer is there, or everything else is
+    const said = "said" in got ? got.said : await answer;
+    late.answer = null;
+    if (said === "unheard") yield { is: "unheard", in: tongue };
+    if (said === "care") {
+      yield { is: "care", in: tongue, ...(shows ? { beside: true as const } : {}) };
+      // Nothing is shown yet: then no songs come either
+      if (!shows) { dropped = true; enough.abort(); }
+    }
+  }
+}
+
+async function* steps(asked: Asked, { tools, send, sid, deep = false, now = Date.now, signal }: With, late: Late): AsyncGenerator<Happening> {
   const began = now(), used = { calls: 0, units: 0 }, version = tools.lib.file.version, { shop, places } = tools.lib;
   const over = AbortSignal.timeout(MOST_MS), stop = signal ? AbortSignal.any([signal, over]) : over;
   let talk: Talk | null = "talk" in asked && asked.talk ? { ...asked.talk } : null;
+  let silent = false;
   let trouble: { why: Trouble | "offline" | "refused"; again: number } | null = null;
 
   /** Sends a request and gives its lines. Whatever goes wrong ends in `trouble`, nothing is thrown */
   async function* lines(call: Call): AsyncGenerator<Line> {
     trouble = null;
-    let ended = false;
+    let ended = false, counted = { calls: 0, units: 0 };
+    const count = (l: { calls: number; units: number }) => { used.calls += l.calls - counted.calls; used.units += l.units - counted.units; counted = l; };
     try {
       const reply = await send(call, stop);
       if (!reply.ok || !reply.body) {
@@ -113,11 +150,14 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
       }
       for await (const l of linesOf(reply.body)) {
         if (l.is === "trouble") trouble = { why: l.why, again: l.again };
-        else if (l.is === "end") { ended = true; used.calls += l.calls; used.units += l.units; } else yield l;
+        else if (l.is === "end") { ended = true; count(l); } else { if (l.is === "open") count(l); yield l; }
       }
       if (!ended && !trouble) trouble = { why: "down", again: 0 };
     } catch {
       trouble = { why: over.aborted ? "slow" : "offline", again: 0 };
+    } finally {
+      // Cut off, refused or no connection: then nobody has looked for more than our own rule can see
+      if (call.step === "plan") silent = !ended;
     }
   }
   const sorry = (why: Extract<Happening, { is: "sorry" }>["why"], text = "", again = 0): Happening => ({ is: "sorry", why, text, again });
@@ -134,14 +174,30 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
   // 1. What is asked for? A tap needs no model
   if ("wish" in asked) {
     yield { is: "working", at: "plan" };
-    let got: { plan: Plan; vector: string; model: string } | null = null, care = false;
+    let got: { plan: Plan; vector: string; model: string } | null = null, care = false, unheard = false, worked = false;
     // The voice is ours: the model has never heard of that field, so it stays here and comes back afterwards
-    const { voice: kept, ...others } = talk?.plan ?? EMPTY, before: Plan | null = talk && others;
-    for await (const l of lines({ ...common, step: "plan", wish: asked.wish, ...(before ? { before } : {}) })) if (l.is === "plan") got = l; else care ||= l.is === "care";
-    if (care) {
+    const { voice: kept, ...others } = talk?.plan ?? EMPTY, before: Plan | null = talk && others, all = lines({ ...common, step: "plan", wish: asked.wish, ...(before ? { before } : {}) });
+    // Nothing but a title of ours: a name wins over what a model thinks of it, as in the search. Not over the rule
+    const title = justTitle(asked.wish, tools.names), rest = async () => {
+      for (let l = await all.next(); !l.done; l = await all.next()) {
+        if (l.value.is === "open") return true;
+        if (l.value.is === "plan") got = l.value;
+        worked ||= l.value.is === "working";
+        care ||= l.value.is === "care";
+        unheard ||= l.value.is === "unheard";
+      }
+      unheard ||= silent && !meant && !care;
+      if (care && worked && title) [care, unheard] = [false, true];
+      return false;
+    };
+    if (await rest()) late.answer = rest().then(() => (care ? "care" : unheard ? "unheard" : null));
+    else if (care) {
       yield { is: "care", in: tongueOf(asked.wish) };
       yield end();
       return;
+    } else if (unheard) {
+      yield { is: "unheard", in: tongueOf(asked.wish) };
+      if (!got && title && worked && !trouble) got = { plan: { ...EMPTY, title }, vector: "", model: "" };
     }
     const why = trouble as { why: Trouble | "offline" | "refused"; again: number } | null;
     if (!got) {

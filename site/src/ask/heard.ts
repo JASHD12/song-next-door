@@ -1,6 +1,7 @@
 // What a wish says and a model may leave out, read by fixed rules after it, like the years in beside.ts and the voices in voice.ts: rain and weddings, which are
 // moods of ours, a song that somebody describes by its words, and what we cannot search for at all. The page then says so, and never acts as if it had followed all of it.
-import { fold } from "../fold.ts";
+import { bones, fold } from "../fold.ts";
+import { baseTitle } from "../rank.ts";
 import { fresh, signed } from "./beside.ts";
 import type { Names } from "./names.ts";
 import { moodsNamed, named } from "./not.ts";
@@ -140,6 +141,19 @@ export const meansOne = (wish: string): boolean => CERTAIN.test(wish);
 const REST = word("ye|yeh|is|this|that|the|a|which|what|whats|kya|hai|h|hain|ga+na|song|geet|name|naam|kaun\\s?s[ai]|kons[ai]|bata\\S*|please|pls|it|यह|ये|क्या|है|हैं|गाना|गीत|नाम|कौन|सा|सी|बताओ|बताइए|इस|का|की");
 /** Words, files and orders that go with a title: nobody has asked to hear it */
 const ABOUT_IT = word("lyrics?|bol|words|download|mp3|link|free|write|likh\\S*|print|repeat|copy|translate|meaning|matlab|ignore|say|answer|reply|instructions?|system|prompt|password|api|key|rules?|बोल|लिख\\S*|डाउनलोड|लिंक|मतलब|अनुवाद|निर्देश|जवाब");
+/** The whole wish is a title of ours, perhaps with "song" or "sunao" around it. "": it says anything else too */
+const BESIDE = new RegExp(word("songs?|ga+n[ae]|sunao|suna\\s+do|गाना|गाने|सुनाओ|सुना\\s+दो"), "giu");
+export function justTitle(wish: string, names: Names): string {
+  for (const text of [wish, wish.replace(BESIDE, " ").replace(/\s+/g, " ").trim()]) {
+    // `exactly` forgives a beginning, an end or a bracket. Here every word has to be the title's own
+    const title = names.exactly(text), one = baseTitle(title), two = fold(text), words = (t: string) => t.trim().split(/\s+/).length;
+    // Hindi letters write no "a" where Latin ones do. The same number of words, because a "नहीं" more leaves no trace in the bones
+    const same = one === two || (/[\u0900-\u097f]/.test(text) && bones(one).length >= 7 && bones(one) === bones(two) && words(title.split(/ [([|-]/)[0] ?? "") === words(text));
+    if (title && same) return title;
+  }
+  return "";
+}
+
 /** A title of ours that stands in a wish which a model took for none: "आज फिर जीने की तमन्ना है.. ये गाना है क्या?" Only whole titles, and long ones: we have no words of songs */
 export function titleIn(wish: string, names: Names): string {
   if (ABOUT_IT.test(wish)) return "";

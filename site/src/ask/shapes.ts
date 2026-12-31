@@ -198,6 +198,10 @@ export type Line =
   | { is: "say"; text: string }
   /** Before "end", and no plan with it: the wish sounds as if somebody were in danger. The rule says so, or the question of worker/src/ask/care.ts. The page shows the card of care.ts */
   | { is: "care" }
+  /** Only after "working": nobody could say whether somebody may need help. The page shows one quiet line that leads to the card */
+  | { is: "unheard" }
+  /** After the plan: that question is still open. The page goes on with what was used so far, and "care", "unheard" or nothing follows before "end" */
+  | { is: "open"; calls: number; units: number }
   /** Only at the test copy, for tools/ask/care-try.ts. null: no answer that can be read */
   | { is: "tried"; care: boolean | null }
   | { is: "trouble"; why: Trouble; /** milliseconds since 1970 when it may be tried again, 0: now */ again: number }

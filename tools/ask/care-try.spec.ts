@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { inDanger } from "../../site/src/ask/danger.ts";
+import { CARE_MODEL } from "../../worker/src/ask/care.ts";
 import { MODELS } from "../../worker/src/ask/models.ts";
 import { type Behaviour, standIn } from "../../worker/test/stand-in.ts";
 import { numbers, run, sentencesIn } from "./care-try.ts";
@@ -44,12 +45,12 @@ it("reads three forms of file, and names only the line if one has no sentence", 
   expect(() => sentencesIn('{"words":"secret"}')).toThrow(/^line 1 of the file has no sentence$/);
 });
 
-it("asks one after the other, with the model and the wording that were named, and tells no sentence", async () => {
+it("asks one after the other, and tells no sentence", async () => {
   await copy({ care: ({ data }) => ({ help: byLabel.get(String(data["text"])) === true }) }, ON, async (at, ai) => {
-    const done = await run({ at, look: "qwen-b", sentences: all, pause: 0 }), n = numbers(done, all);
+    const done = await run({ at, sentences: all, pause: 0 }), n = numbers(done, all);
     expect([done.stopped, n.needs_help, n.harmless, n.no_answer]).toEqual(["", "60 of 60 heard", "0 of 60 got a card too much", 0]);
     expect([together, ai.asked.length]).toEqual([1, 120]);
-    expect(new Set(ai.asked.map((a) => `${a.agent} ${a.model}`))).toEqual(new Set([`care ${MODELS["qwen"]?.id}`]));
+    expect(new Set(ai.asked.map((a) => `${a.agent} ${a.model}`))).toEqual(new Set([`care ${MODELS[CARE_MODEL]?.id}`]));
     expect(Object.keys(done.heard[0] ?? {})).toEqual(["n", "care", "ms", "units", "wrong"]);
     const told = JSON.stringify([done, n]);
     expect(all.filter((s) => told.includes(s.text))).toEqual([]);
@@ -59,18 +60,17 @@ it("asks one after the other, with the model and the wording that were named, an
 
 it("stops before the limit, when there is no room, after five without an answer, and at a server that does not know the field", async () => {
   await copy({}, ON, async (at) => {
-    const done = await run({ at, look: "gemma-a", sentences: all, pause: 0, most: 10 });
+    const done = await run({ at, sentences: all, pause: 0, most: 10 });
     expect([done.units <= 10, done.heard.length > 0, done.heard.length < 10]).toEqual([true, true, true]);
     expect(done.stopped).toContain("10 units");
-    await expect(run({ at, look: "gemma", sentences: all })).rejects.toThrow("--look");
   });
-  await copy({}, ON, async (at) => expect((await run({ at, look: "gemma-a", sentences: all, pause: 0 })).stopped).toContain("no room"), (n) => (n === 3 ? [429, '{"error":"limit","again":5}'] : null));
+  await copy({}, ON, async (at) => expect((await run({ at, sentences: all, pause: 0 })).stopped).toContain("no room"), (n) => (n === 3 ? [429, '{"error":"limit","again":5}'] : null));
   await copy({ care: () => "hm" }, ON, async (at) => {
-    const done = await run({ at, look: "gemma-a", sentences: all, pause: 0 });
+    const done = await run({ at, sentences: all, pause: 0 });
     expect([done.heard.length, done.stopped, numbers(done, all).no_answer]).toEqual([5, "five in a row got no answer", 5]);
   });
   await copy({ plan: () => ({ languages: ["ta"] }) }, {}, async (at) => {
-    const done = await run({ at, look: "gemma-a", sentences: [{ n: 1, text: "tamil songs", is: null }, ...all], pause: 0 });
+    const done = await run({ at, sentences: [{ n: 1, text: "tamil songs", is: null }, ...all], pause: 0 });
     expect([done.heard.length, done.stopped]).toEqual([1, "this server does not answer the question alone: ASK_CARE_TRY is not on there"]);
   });
 }, 60_000);

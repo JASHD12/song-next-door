@@ -9,9 +9,9 @@ export const ASK_AGENTS: string = "several";
 export const ASK_MODEL: string = "gemma";
 /**
  * The second look for people in danger, beside the rule in danger.ts: a yes or no of a model, for each wish that the rule lets through. worker/src/ask/care.ts.
- * Model and wording: gemma-a, gemma-b, qwen-a or qwen-b. "off": only the rule looks
+ * "off": only the rule looks
  */
-export const ASK_CARE: string = "gemma-a";
+export const ASK_CARE: string = "on";
 /** Which searches join: words, meaning, played, and graph: the music graph for composers and voices. The contest ran without "graph" */
 export const ASK_SEARCH: string = "words,meaning,played,graph";
 /** "on": the model may also fill in steps for the music graph, for wishes that the form cannot hold. That is another prompt than the one that was measured, and no real model has been asked with it. So "off" */
