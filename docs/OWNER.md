@@ -418,6 +418,19 @@ Tell an agent your answers. Until then everything stays as it is.
 14. **Spoken wishes** need a test with about 12 people who speak 20 wishes each and agree in writing. Do you want that?
 15. **The demo of the small model** at Hugging Face: online or not? The six questions about it are in `engine/pupil/space/README.md`.
 16. **Wrong years.** 75 years corrected in data version `8e4c2f0e4a`, live since 29 December 2026 with the owner's yes. These old recordings show the year of a newer film or album on the live site. 68 get their own year from an open source, and 7 show none, because no source knows it. May this go online? And should a mix of an old song count as a song of the mix's year, as now, or of the old one?
+
+    **New, 31 December 2026: may the corrected facts of 160 songs go online?** They are ready as data version `9cd1361648` in the branch `fix-facts`; nothing of it is online. No song is lost, no pick changes, and all old links work. We propose yes.
+    - 100 songs no longer name singers of another recording. "Yeh Raaten Yeh Mausam" plays the old recording by Kishore Kumar and Asha Bhosle, so the band Sanam no longer stands beside them. "Rehnuma" no longer names A. R. Rahman.
+    - 39 songs get their own year: "Likhe Jo Khat Tujhe" 1968 instead of 1965, both songs of Jatra 2006, "Laage Ura Dhura" 2024.
+    - 18 songs play the recording that most people know, for example "Icon" by Diljit Dosanjh. A program compared length, title, singer and album. **Please listen to a few:** Icon, Aahista Aahista, Rabba Sacheya, Y.M.C.A., Chaudhvin Ka Chand Ho, Tere Bina Zindagi Se.
+    - 12 songs get the right language: Malayalam (7) and Bengali (5) instead of Hindi or Tamil.
+    - A price: whoever looks for "Auli'i Cravalho" or 12 other names that stood only on such cards finds nothing now, because we have no recording of theirs.
+
+    **Doubts, only for somebody who knows the songs.** Nothing was changed there:
+    - Years, 10 of the earlier 15: Soniye, Manase Manase, Aawara Hawa Ka Jhonka Hoon, Mayabini, Ek Taraf Uska Ghar, Ranjish Hi Sahi, Nilanjana, Haan Ho Gayi Galti, Badmashi, Tip Tip.
+    - Years, new: Aalo (2008 or 2005), Zamana Ho Gaya (2026 or 2023), Damlelya Babachi Kahani (1999 or 2010), Parda Hata Do - Trap Mix (2017 or 2022), Iktara - Lofi Flip (the year of the film, not of the mix), Lag Ja Gale (Remix) by Sanam (the same), Ho Pardesiya (a cover with the year 1979), Tum Naraz Ho (1995 or 2014).
+    - Singers: Thayya thayya (the Hindi or the Tamil recording?), Rukkumani Rukkumani (names the Tamil and the Hindi singers), Two Tone, Sabse Peeche Hum Khade. "Calm Down", "Cheap Thrills", "IDOL", "Maan Meri Jaan" and "Quarantine" name a guest who is only on another version of the same song.
+    - Recordings: for 31 songs a program found another number that fits better, but not surely, among them Stayin' Alive, Lag Ja Gale (The Legend), Put Your Head on My Shoulder, Enjoy the Silence and Dukkho Bilash. For 63 songs nobody can say yet whether the right recording plays. Both lists: `docs/NOTES.md`, 31 December.
 17. **The 200 test wishes** are open in the project, with the half that is kept for the last check. A model that reads the internet could learn them. We propose to leave them, and to write new ones if a later test needs them.
 18. **The monthly report on old lists** needs one click: GitHub, **Actions**, **Drift**, **Run workflow**, tick **base**, then send the agent the text. Best within two weeks after new lists are online.
 

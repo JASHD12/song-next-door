@@ -1,5 +1,5 @@
 {
- "data": "8e4c2f0e4a",
+ "data": "9cd1361648",
  "exam": {
   "wishes": 200,
   "by_kind": {
@@ -79,8 +79,8 @@
    "asks": [
     "years"
    ],
-   "fit": 672,
-   "cannot_tell": 1211
+   "fit": 673,
+   "cannot_tell": 1212
   },
   {
    "n": 17,
@@ -112,8 +112,8 @@
     "composer",
     "language"
    ],
-   "fit": 204,
-   "cannot_tell": 4527
+   "fit": 203,
+   "cannot_tell": 4521
   },
   {
    "n": 44,
@@ -139,8 +139,8 @@
     "composer",
     "language"
    ],
-   "fit": 233,
-   "cannot_tell": 354
+   "fit": 234,
+   "cannot_tell": 351
   },
   {
    "n": 56,
@@ -185,7 +185,7 @@
     "composer",
     "singers"
    ],
-   "fit": 31,
+   "fit": 30,
    "cannot_tell": 56
   },
   {
@@ -266,8 +266,8 @@
     "language",
     "years"
    ],
-   "fit": 171,
-   "cannot_tell": 3863
+   "fit": 170,
+   "cannot_tell": 3865
   },
   {
    "n": 136,
@@ -285,8 +285,8 @@
     "language",
     "years"
    ],
-   "fit": 44,
-   "cannot_tell": 181
+   "fit": 45,
+   "cannot_tell": 180
   },
   {
    "n": 139,
@@ -324,9 +324,9 @@
      },
      "fit": {
       "n": 59,
-      "mean": 30.8,
-      "low": 21.3,
-      "high": 40.7
+      "mean": 30.5,
+      "low": 20.7,
+      "high": 40.3
      },
      "doubt": {
       "n": 59,
@@ -336,15 +336,15 @@
      },
      "hit": {
       "n": 15,
-      "mean": 40.0,
+      "mean": 33.3,
       "low": 13.3,
-      "high": 66.7
+      "high": 60.0
      },
      "ndcg": {
       "n": 15,
-      "mean": 22.7,
-      "low": 6.8,
-      "high": 41.0
+      "mean": 20.4,
+      "low": 4.5,
+      "high": 39.4
      },
      "invented": 0,
      "untrue": 0,
@@ -493,9 +493,9 @@
      },
      "fit": {
       "n": 20,
-      "mean": 36.0,
-      "low": 18.0,
-      "high": 56.0
+      "mean": 35.0,
+      "low": 17.0,
+      "high": 55.0
      },
      "doubt": {
       "n": 20,
@@ -505,11 +505,11 @@
      },
      "hit": {
       "n": 6,
-      "mean": 50.0
+      "mean": 33.3
      },
      "ndcg": {
       "n": 6,
-      "mean": 24.8
+      "mean": 19.1
      },
      "invented": 0,
      "untrue": 0,
@@ -603,9 +603,9 @@
      },
      "fit": {
       "n": 20,
-      "mean": 28.0,
-      "low": 13.0,
-      "high": 44.0
+      "mean": 27.0,
+      "low": 12.0,
+      "high": 43.0
      },
      "doubt": {
       "n": 20,
@@ -615,11 +615,11 @@
      },
      "hit": {
       "n": 6,
-      "mean": 50.0
+      "mean": 33.3
      },
      "ndcg": {
       "n": 6,
-      "mean": 14.5
+      "mean": 8.8
      },
      "invented": 0,
      "untrue": 0,
@@ -1522,9 +1522,9 @@
      },
      "fit": {
       "n": 60,
-      "mean": 35.3,
-      "low": 25.3,
-      "high": 45.3
+      "mean": 35.0,
+      "low": 24.7,
+      "high": 45.0
      },
      "doubt": {
       "n": 60,
@@ -1534,15 +1534,15 @@
      },
      "hit": {
       "n": 15,
-      "mean": 46.7,
-      "low": 20.0,
-      "high": 73.3
+      "mean": 40.0,
+      "low": 13.3,
+      "high": 66.7
      },
      "ndcg": {
       "n": 15,
-      "mean": 29.3,
-      "low": 11.2,
-      "high": 50.0
+      "mean": 27.1,
+      "low": 8.6,
+      "high": 48.0
      },
      "invented": 0,
      "untrue": 0,
@@ -1691,9 +1691,9 @@
      },
      "fit": {
       "n": 20,
-      "mean": 41.0,
-      "low": 23.0,
-      "high": 61.0
+      "mean": 40.0,
+      "low": 22.0,
+      "high": 60.0
      },
      "doubt": {
       "n": 20,
@@ -1703,11 +1703,11 @@
      },
      "hit": {
       "n": 6,
-      "mean": 66.7
+      "mean": 50.0
      },
      "ndcg": {
       "n": 6,
-      "mean": 41.4
+      "mean": 35.8
      },
      "invented": 0,
      "untrue": 0,
@@ -1801,9 +1801,9 @@
      },
      "fit": {
       "n": 20,
-      "mean": 28.0,
-      "low": 13.0,
-      "high": 44.0
+      "mean": 27.0,
+      "low": 12.0,
+      "high": 43.0
      },
      "doubt": {
       "n": 20,
@@ -1813,11 +1813,11 @@
      },
      "hit": {
       "n": 6,
-      "mean": 50.0
+      "mean": 33.3
      },
      "ndcg": {
       "n": 6,
-      "mean": 14.5
+      "mean": 8.8
      },
      "invented": 0,
      "untrue": 0,
@@ -2507,9 +2507,9 @@
      },
      "fit": {
       "n": 60,
-      "lead": 11.0,
+      "lead": 10.7,
       "low": -1.0,
-      "high": 22.3,
+      "high": 22.0,
       "clear": false
      },
      "doubt": {
@@ -2521,16 +2521,16 @@
      },
      "hit": {
       "n": 15,
-      "lead": 40.0,
+      "lead": 33.3,
       "low": 13.3,
-      "high": 66.7,
+      "high": 60.0,
       "clear": true
      },
      "ndcg": {
       "n": 15,
-      "lead": 22.7,
-      "low": 6.8,
-      "high": 41.0,
+      "lead": 20.4,
+      "low": 4.5,
+      "high": 39.4,
       "clear": true
      },
      "units": {
@@ -2674,9 +2674,9 @@
      },
      "fit": {
       "n": 20,
-      "lead": 12.0,
-      "low": -13.0,
-      "high": 37.0,
+      "lead": 11.0,
+      "low": -15.0,
+      "high": 36.0,
       "clear": false
      },
      "doubt": {
@@ -2776,9 +2776,9 @@
      },
      "fit": {
       "n": 20,
-      "lead": 22.0,
-      "low": 6.0,
-      "high": 39.0,
+      "lead": 21.0,
+      "low": 4.0,
+      "high": 38.0,
       "clear": true
      },
      "doubt": {

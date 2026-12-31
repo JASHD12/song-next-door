@@ -478,6 +478,7 @@ The look of the website since 25 December 2026 (`HANDOVER.md`, section 7.7). The
 - **The reason** is a sign on the upper edge of its card, and a line joins it to the card before.
 - **A list** has no lines between its songs. Its head has a picture, the name and the buttons (`parts/board.tsx`). An empty page has five doors, one sentence and one yellow button.
 - **The bar at the bottom** has the signs of the website: door, lens, heart. The current place has a line over it too, so it does not depend on its colour.
+- **While the app starts** (`expo-splash-screen` in `app.config.ts`): the door on the colour of the page, light or dark. `tools/pictures.cjs` draws `start-light.png` and `start-dark.png`, and `config.test.ts` compares the colours with `theme.ts`.
 - **Light or dark** follows the phone. The website is dark unless the visitor chooses "Light".
 - Cards 2 to 5 look alike in every way, because the report compares how people like them. Nothing moves by itself.
 - Everything that can be tapped is at least 48 by 48 and has a label for the screen reader. Text grows with the phone's setting, up to twice the size (titles of pages up to 1.3 times), and nothing is cut off at a width of 360. Painted titles do not grow: they already fill their wall. A quick second tap on the same button does not count.

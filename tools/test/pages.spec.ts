@@ -105,6 +105,14 @@ it("the sharing picture is there once the address is known", () => {
   expect(fill("<!--sharing picture-->", { ...all, address: "" })).toBe("");
 });
 
+it("the sharing picture has the size that the pages say, and WhatsApp takes it (at most 600 KB)", () => {
+  const picture = readFileSync(path.join(import.meta.dirname, "../../site/public/sharing.png"));
+  const said = [...fill("<!--sharing picture-->", all).matchAll(/og:image:(?:width|height)" content="(\d+)"/g)].map(([, size]) => Number(size));
+  expect(said).toEqual([1200, 630]);
+  expect([picture.readUInt32BE(16), picture.readUInt32BE(20)]).toEqual(said);
+  expect(picture.length).toBeLessThan(600_000);
+});
+
 it("the numbers on the About page are the measured ones", () => {
   const { data, international, site } = JSON.parse(read("docs/results.json"));
   const about = read("site/about.html");

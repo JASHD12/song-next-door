@@ -1,9 +1,11 @@
 // What app.config.ts makes of a build: for the stores, for tests, and once the website has an address.
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, jest } from "@jest/globals";
 import type { ExpoConfig } from "expo/config";
 import { LINE, withLine } from "../plugins/no-url-cache.ts";
+import { DARK, LIGHT } from "./parts/theme.ts";
 import { ADDRESS } from "./settings.ts";
 import { listLink, songPage } from "./shared.ts";
 
@@ -81,4 +83,12 @@ it("only native parts that the app uses go into it. expo-router only offers thre
     expect(names).toEqual(expect.arrayContaining(["react-native-safe-area-context", "react-native-screens"]));
     expect(names.filter((name) => /gesture-handler|reanimated|worklets/.test(name))).toEqual([]);
   }
+});
+
+it("the app starts on the colour of its pages, light and dark, so nothing flashes when the first one stands", () => {
+  const [, start] = (build().plugins ?? []).find((plugin): plugin is [string, { image: string; backgroundColor: string; dark: { image: string; backgroundColor: string } }] => plugin[0] === "expo-splash-screen") ?? [];
+  expect([start?.backgroundColor, start?.dark.backgroundColor]).toEqual([LIGHT.page, DARK.page]);
+  const pictures = [start?.image ?? "", start?.dark.image ?? ""];
+  expect(new Set(pictures).size).toBe(2); // the frame of the door is dark on the light page and light on the dark one
+  for (const picture of pictures) expect([picture, existsSync(path.join(__dirname, "..", picture))]).toEqual([picture, true]);
 });
