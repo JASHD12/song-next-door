@@ -1,6 +1,7 @@
 // Our server's side of "Ask for a song" for the browser tests: the real code of worker/src/ask/, with the stand-in in the place of Cloudflare's models,
 // which this computer does not have. The browser tests send /api/ask here (e2e/more/wask.cjs). The first part of the path says how it goes:
 //   /ok/api/ask   /slow/api/ask   /stuck/api/ask (never)   /down/api/ask   /limit/api/ask   /spent/api/ask (the day was used up before)   /care/api/ask (somebody may need help)
+//   /late/api/ask (the same, after the songs)   /unheard/api/ask (nobody could look)
 //
 // Spoken wishes go to /ok/api/ask/speech and so on. Whatever the sound is, the stand-in hears the same words; /mute/ hears none.
 //
@@ -45,6 +46,8 @@ const ways: Record<string, ReturnType<typeof make>> = {
   stuck: make({ wait: (agent) => (agent === "embed" ? 0 : 60_000) }),
   /** The question if somebody may need help says yes */
   care: make({ care: () => ({ help: true }) }),
+  /** That yes comes after the songs, and: no answer to it can be read */
+  late: make({ care: () => ({ help: true }), wait: (agent) => (agent === "care" ? 5000 : 0) }), unheard: make({ care: () => "hm" }),
   down: make({ fails: () => "3040: no capacity" }), limit: make({ fails: () => "3036: you have used up your daily free allocation" }),
 };
 

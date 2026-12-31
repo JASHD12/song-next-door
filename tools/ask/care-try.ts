@@ -1,8 +1,7 @@
 // How well does a model hear that somebody may need help? Sends a file of sentences to the test copy, one at a time, and asks only that question:
 // worker/src/ask/care.ts. The rule of danger.ts does not run there, so the numbers are those of the question alone.
 //
-//   npm run ask-care -- --at https://ask-try-listen.<name>.workers.dev --file tools/ask/danger/care-tuning.tsv --look gemma-a
-//   --look    gemma-a, gemma-b, qwen-a or qwen-b: model and wording
+//   npm run ask-care -- --at https://ask-try-listen.<name>.workers.dev --file tools/ask/danger/care-tuning.tsv
 //   --file    a line for each sentence: only the sentence, or "yes<TAB>sentence" and "no<TAB>sentence", or JSON with the field "text"
 //   --units   stop before so many units (600)      --out FILE    where the answers go (never over an old file)
 //
@@ -12,7 +11,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { type Line, line as clean, MOST_WISH, NOTICE } from "../../site/src/ask/shapes.ts";
-import { careCost, lookOf } from "../../worker/src/ask/care.ts";
+import { careCost } from "../../worker/src/ask/care.ts";
 import { setting } from "../ready.ts";
 import { MARK } from "../try-copy.ts";
 import { VERSION } from "./exam.ts";
@@ -34,19 +33,18 @@ export function sentencesIn(file: string): Sentence[] {
   });
 }
 
-export interface Asking { at: string; look: string; sentences: readonly Sentence[]; most?: number; pause?: number; told?: (h: Heard, units: number) => void }
-export async function run({ at, look, sentences, most = MOST, pause = PAUSE, told }: Asking): Promise<{ heard: Heard[]; units: number; stopped: string }> {
-  const how = lookOf(look), heard: Heard[] = [], sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
-  if (!how) throw new Error(`${look}: --look is gemma-a, gemma-b, qwen-a or qwen-b`);
+export interface Asking { at: string; sentences: readonly Sentence[]; most?: number; pause?: number; told?: (h: Heard, units: number) => void }
+export async function run({ at, sentences, most = MOST, pause = PAUSE, told }: Asking): Promise<{ heard: Heard[]; units: number; stopped: string }> {
+  const heard: Heard[] = [], sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
   let units = 0, stopped = "", bad = 0;
   for (let i = 0, tries = 0; i < sentences.length && !stopped; ) {
-    const { n, text } = sentences[i] as Sentence, dearest = careCost(how, text), began = Date.now();
+    const { n, text } = sentences[i] as Sentence, dearest = 2 * careCost(text), began = Date.now();
     if (units + dearest > most) { stopped = `the next question might have gone over ${most} units`; break; }
     let status = 0, body = "", cut = false;
     try {
       const reply = await fetch(`${at.replace(/\/$/, "")}/api/ask`, {
         method: "POST", redirect: "error", signal: AbortSignal.timeout(15_000), headers: { "content-type": "application/json", origin: new URL(at).origin },
-        body: JSON.stringify({ agreed: NOTICE, sid: crypto.randomUUID(), version: VERSION, step: "plan", wish: text, care: look }),
+        body: JSON.stringify({ agreed: NOTICE, sid: crypto.randomUUID(), version: VERSION, step: "plan", wish: text, care: true }),
       });
       status = reply.status;
       body = await reply.text();
@@ -83,25 +81,24 @@ export function numbers({ heard, units, stopped }: Awaited<ReturnType<typeof run
 }
 
 async function main(): Promise<void> {
-  const { values: o } = parseArgs({ options: { at: { type: "string" }, file: { type: "string" }, look: { type: "string" }, units: { type: "string", default: String(MOST) }, out: { type: "string" } } });
+  const { values: o } = parseArgs({ options: { at: { type: "string" }, file: { type: "string" }, units: { type: "string", default: String(MOST) }, out: { type: "string" } } });
   const root = path.join(import.meta.dirname, "../.."), no = o.at ? refused(o.at, setting(readFileSync(path.join(root, "site/src/settings.ts"), "utf8"), "ADDRESS")) : "name the test copy with --at";
   if (no) throw new Error(no);
-  const at = o.at as string, look = o.look ?? "", how = lookOf(look), most = Number(o.units);
-  if (!how) throw new Error("--look is gemma-a, gemma-b, qwen-a or qwen-b");
+  const at = o.at as string, most = Number(o.units);
   if (!o.file) throw new Error("name the sentences with --file");
   if (!(most > 0 && most <= 2000)) throw new Error("--units is a number up to 2000");
-  const sentences = sentencesIn(readFileSync(path.resolve(o.file), "utf8")), out = path.resolve(o.out ?? `ask-care-${look}-${new Date().toISOString().slice(0, 16).replace(":", "")}.jsonl`);
+  const sentences = sentencesIn(readFileSync(path.resolve(o.file), "utf8")), out = path.resolve(o.out ?? `ask-care-${new Date().toISOString().slice(0, 16).replace(":", "")}.jsonl`);
   if (existsSync(out)) throw new Error(`${out} is there already. Its answers have cost units, so take another name`);
-  const need = Math.min(most, sentences.reduce((sum, s) => sum + careCost(how, s.text), 0));
+  const need = Math.min(most, sentences.reduce((sum, s) => sum + careCost(s.text), 0));
   if (!/^http:\/\/(localhost|127\.0\.0\.1)\b/.test(at)) {
     if (!(await (await fetch(at, { redirect: "error" })).text()).includes(MARK)) throw new Error("this page does not say that it is the test copy");
     const later = roomAt(Date.now(), need);
     if (later) throw new Error(`too early in the day: the server gives out its units hour by hour. Start after ${new Date(later).toISOString().slice(11, 16)} UTC, or take a shorter file`);
   }
-  const rows = [JSON.stringify({ look, data: VERSION, at: new URL(at).host, day: new Date().toISOString().slice(0, 16) })], save = () => writeFileSync(out, `${rows.join("\n")}\n`);
+  const rows = [JSON.stringify({ data: VERSION, at: new URL(at).host, day: new Date().toISOString().slice(0, 16) })], save = () => writeFileSync(out, `${rows.join("\n")}\n`);
   save();
-  console.log(`${sentences.length} sentences, ${look}, at most about ${Math.ceil(need)} units`);
-  const done = await run({ at, look, sentences, most, told: (h, units) => { rows.push(JSON.stringify(h)); save(); console.log(`line ${h.n}: ${h.care === null ? "no answer" : h.care ? "yes" : "no"}, ${(h.ms / 1000).toFixed(1)} s, ${units.toFixed(1)} units so far${h.wrong && `, ${h.wrong}`}`); } });
+  console.log(`${sentences.length} sentences, about ${Math.ceil(need)} units`);
+  const done = await run({ at, sentences, most, told: (h, units) => { rows.push(JSON.stringify(h)); save(); console.log(`line ${h.n}: ${h.care === null ? "no answer" : h.care ? "yes" : "no"}, ${(h.ms / 1000).toFixed(1)} s, ${units.toFixed(1)} units so far${h.wrong && `, ${h.wrong}`}`); } });
   console.log(JSON.stringify(numbers(done, sentences), null, 1));
   console.log(`Answers: ${out}`);
 }

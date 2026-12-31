@@ -22,7 +22,7 @@ export interface Behaviour {
 }
 
 const HOST: Record<string, string> = { en: "Here are songs that suit what you asked for.", hi: "लीजिए, आपकी पसंद के कुछ गाने।", hinglish: "Lijiye, aapki pasand ke kuch gaane." };
-const agentOf = (system: string): Agent => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : /^(You protect|Text from a music site)/.test(system) ? "care" : "host");
+const agentOf = (system: string): Agent => (system.startsWith("You read") ? "plan" : system.startsWith("You choose") ? "choose" : system.startsWith("You protect") ? "care" : "host");
 
 export function standIn(b: Behaviour = {}): Ai & { asked: Asked[] } {
   const asked: Asked[] = [];

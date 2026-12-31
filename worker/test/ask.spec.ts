@@ -473,7 +473,7 @@ describe("the day's account", () => {
 describe("a model that is down or slow", () => {
   it("down: the page is told, and what it cost is counted", async () => {
     const { got } = await quiet(async () => read(await post(PLAN, on({ fails: () => "3040: Capacity temporarily exceeded, please try again." }).env)));
-    expect(got.map((l) => l.is)).toEqual(["working", "trouble", "end"]);
+    expect(got.map((l) => l.is)).toEqual(["working", "unheard", "trouble", "end"]);
     expect(of(got, "trouble")).toEqual({ is: "trouble", why: "down", again: 0 });
     await vi.waitFor(async () => expect(await day()).toMatchObject({ units: 0, asks: 1, failed: 1 }));
   });
@@ -493,10 +493,10 @@ describe("a model that is down or slow", () => {
     await vi.waitFor(async () => { const d = await day(); expect([d?.failed, (d?.units ?? 0) > 1000]).toEqual([1, true]); });
   });
 
-  const setting = { model: "gemma", alone: false, meaning: true, graph: false, care: { model: "gemma", words: "a" as const } };
+  const setting = { model: "gemma", alone: false, meaning: true, graph: false, care: true };
   it("the plan does not come: the same question goes out once more, the first answer counts, and the call that was given up is paid", async () => {
     const { ai, env: e } = on({ wait: (a, times) => (a === "plan" && times === 1 ? 60_000 : 0), usage: { prompt_tokens: 1100, completion_tokens: 80 } });
-    const all = await read(await post(PLAN, e)), end = of(all, "end"), most = planCost({ ai, ...setting }, PLAN), asked = careCost(setting.care, PLAN.wish);
+    const all = await read(await post(PLAN, e)), end = of(all, "end"), most = planCost({ ai, ...setting }, PLAN), asked = 2 * careCost(PLAN.wish);
     expect([of(all, "plan").plan.languages, of(all, "trouble")]).toEqual([["ta"], undefined]);
     expect(ai.asked.map((a) => a.agent).sort()).toEqual(["care", "embed", "plan", "plan"]);
     expect(end.calls).toBe(4);
@@ -518,7 +518,7 @@ describe("a model that is down or slow", () => {
     expect(of(got, "end").calls).toBe(4);
     // The question of care.ts came back, and costs a little less than it might have
     const most = planCost({ ai, ...setting }, { wish }), { units } = of(got, "end");
-    expect([units <= most, units > most - careCost(setting.care, wish)]).toEqual([true, true]);
+    expect([units <= most, units > most - 2 * careCost(wish)]).toEqual([true, true]);
     expect(of(got, "end").ms).toBeLessThan(TIMES.plan + 500);
   }, 25_000);
 
