@@ -11,6 +11,7 @@ import { terms } from "./words.ts";
 import { cannotSay, fill, hardly, lacks, maySay, own, rightTongues } from "./say.ts";
 import { type Call, EMPTY, empty, FIVE, type Line, linesOf, MOODS, MOST_MS, MOST_SONGS, NOTICE, type Plan, type Speech, type Trouble } from "./shapes.ts";
 import { START } from "./talk.ts";
+import { tongueOf } from "./tongue.ts";
 import { type Found, GOES, type Tools, type Want } from "./tools.ts";
 import { voiceIn, withVoice } from "./voice.ts";
 
@@ -52,7 +53,7 @@ export type Happening =
   | { is: "sentence"; text: string; ai: boolean }
   /** No songs. other: not a wish for songs. missing: names that we don't have. offline: no connection. refused: our server did not take the request */
   | { is: "sorry"; why: Trouble | "other" | "missing" | "unknown" | "none" | "offline" | "refused"; text: string; again: number }
-  /** Somebody may be in danger: the card of care.ts, in this language, and no songs. Nothing was sent */
+  /** Somebody may be in danger: the card of care.ts, in this language, and no songs. By our rule: then nothing was sent. Or our server has asked a model */
   | { is: "care"; in: Tongue }
   /** Always last */
   | { is: "end"; talk: Talk | null; calls: number; units: number; ms: number };
@@ -138,7 +139,7 @@ export async function* turn(asked: Asked, { tools, send, sid, deep = false, now 
     const { voice: kept, ...others } = talk?.plan ?? EMPTY, before: Plan | null = talk && others;
     for await (const l of lines({ ...common, step: "plan", wish: asked.wish, ...(before ? { before } : {}) })) if (l.is === "plan") got = l; else care ||= l.is === "care";
     if (care) {
-      yield { is: "care", in: "en" };
+      yield { is: "care", in: tongueOf(asked.wish) };
       yield end();
       return;
     }

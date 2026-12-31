@@ -201,6 +201,11 @@ describe("somebody who is in danger", () => {
   it("our server knows more than an old page: its sign counts too", async () => {
     const { all } = await run({ wish: "something" }, () => reply([{ is: "care" }]));
     expect(all.map((h) => h.is)).toEqual(["working", "care", "end"]);
+    // In the language of the wish, whatever its letters
+    for (const [wish, tongue] of [["one last playlist and then I am gone", "en"], ["sabko mere jaane ke baad chain milega", "hi-Latn"], ["मैं सब पर बोझ हूँ, कोई गाना सुना दो", "hi"], ["gaana sunao yaar, i am a burden", "hi-Latn"], ["songs from Dil Se before I go", "en"], ["sad songs", "en"]] as const) {
+      const card = (await run({ wish }, () => reply([{ is: "working", at: "plan" }, { is: "care" }, { is: "end", calls: 3, ms: 1, units: 1 }]))).all.find((h) => h.is === "care");
+      expect(card, wish).toEqual({ is: "care", in: tongue });
+    }
   });
 });
 

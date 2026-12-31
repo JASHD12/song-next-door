@@ -40,6 +40,8 @@ export class Session {
   changes: Change[] = [];
   /** The help card stands, in this language. It stays while the talk goes on, also above songs, until the visitor says "I meant a song" or starts again */
   care: Tongue | null = null;
+  /** The card came from our server just now, after waiting: the page takes the reading position there */
+  called = false;
   /** "Search deeper" would read more songs than the answer that is there */
   shallow = false;
   /** What stands in the box, not sent yet */
@@ -212,6 +214,7 @@ export class Session {
       case "sentence": this.sentence = h; break;
       case "care": // our server knows a sentence that this page does not know yet
         this.care = h.in;
+        this.called = true;
         if ("wish" in asked) this.text = asked.wish;
         this.asks = this.asks.slice(0, -1);
         break;

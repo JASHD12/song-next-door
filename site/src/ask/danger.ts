@@ -1,5 +1,5 @@
 // Does somebody say that they want to die or to hurt themselves? Then no songs, no model and no line in the database, but a card with numbers to call: care.ts.
-// Fixed rules, so that no model decides it. The page asks them before anything is sent, and our server asks them again. In doubt they say yes: one tap goes on.
+// Fixed rules, so that no model can take back what they find. What they let through, a model looks at too: worker/src/ask/care.ts. The page asks them before anything is sent, and our server asks them again. In doubt they say yes: one tap goes on.
 // Spellings are made alike first, and names of songs and usual words of love songs are taken out. tools/ask/danger.spec.ts holds the sentences.
 
 /** en: English. hi: Hindi */

@@ -43,7 +43,11 @@ export function Ask({ page, lib }: { page: Page; lib: Library }) {
   useEffect(look, []);
   useEffect(() => {
     if (s.agreed) s.prepare();
-    s.tell = () => draw(undefined);
+    s.tell = () => {
+      if (s.called) place.current = { at: "care" };
+      s.called = false;
+      draw(undefined);
+    };
     draw(undefined);
     return () => {
       s.tell = () => {};
@@ -97,6 +101,7 @@ const Notice = ({ page, yes }: { page: Page; yes: () => void }) => (
     <p><b>You talk to an AI here, not to a person.</b> It can be wrong.</p>
     <ul>
       <li>What you type goes to our server and to two AI models at Cloudflare. We do not store your words.</li>
+      <li>The AI also checks whether you may need help, and then shows numbers to call. We store nothing about that.</li>
       {MIC_ON && <li>You can also speak. After a tap on “Speak” the microphone listens for 10 seconds at most. The sound goes to our server, and from there to a second AI model at Cloudflare, {SPEECH_NAME}, which turns it into words. We do not store the sound. You see the words before you ask.</li>}
       <li>Please write {MIC_ON && "and say "}nothing private.</li>
       <li>There is room for about {WISHES_A_DAY} wishes a day, for all visitors together{MIC_ON && ", and fewer when many of them are spoken"}.</li>

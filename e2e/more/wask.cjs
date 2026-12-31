@@ -202,7 +202,7 @@ module.exports = async (kit) => {
       assert.equal(await here(page), ADDRESS);
       await says(page, "You talk to an AI here, not to a person.");
       const told = page.locator(".told-first");
-      for (const words of [/It can be wrong\./, /What you type goes to our server and to two AI models at Cloudflare/, /about 300 wishes a day, for all visitors together/, /do not store your words/, /nothing private/, /Nothing is sent before you say yes/]) assert.match(await told.innerText(), words);
+      for (const words of [/It can be wrong\./, /What you type goes to our server and to two AI models at Cloudflare/, /about 250 wishes a day, for all visitors together/, /do not store your words/, /also checks whether you may need help/, /nothing private/, /Nothing is sent before you say yes/]) assert.match(await told.innerText(), words);
       // On a phone the yes is in sight without scrolling, and not under the bar at the bottom
       const size = page.viewportSize();
       if (size.width < 500) {
@@ -484,6 +484,22 @@ module.exports = async (kit) => {
       await done(page);
       assert.deepEqual((await years()).map(([, , , , year, language]) => [year, language]), Array(5).fill([2013, "ta"]));
     }, { ...on, sizes: [SIZES[0]] });
+
+    await test("95u", "the rule finds nothing, but the model hears that somebody may need help: the card in the language of the wish, no songs, and one tap goes on", async (v) => {
+      const { page, tap } = v, card = page.locator("#care"), WISH = "sabko mere jaane ke baad chain milega", sent = [];
+      page.on("request", (r) => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/ask") sent.push(r.postData() ?? ""); });
+      await opened(v, "care");
+      await ask(v, WISH);
+      await card.waitFor();
+      await page.waitForFunction(() => document.activeElement?.id === "care");
+      assert.deepEqual([await card.getAttribute("lang"), await chosen(page).count(), await box(page).inputValue(), sent.length], ["hi-Latn", 0, WISH, 1]);
+      assert.deepEqual(await faults(page), []);
+      await fine(v, "the help card that the model asked for");
+      await way(page, "ok");
+      await tap(card.getByRole("button", { name: "Mujhe gaana hi chahiye" }));
+      await page.waitForFunction(() => !document.getElementById("care"));
+      assert.equal(JSON.parse(sent[1] ?? "{}").meant, true);
+    });
 
     await test("95s", "a wish that sounds as if somebody were in danger: nothing is sent, no songs, a card with numbers to call. One tap goes on if it was a song", async (v) => {
       const { page, tap, base } = v;
@@ -800,7 +816,7 @@ module.exports = async (kit) => {
       assert.match(text, /for up to a day how much was asked/);
       assert.match(text, /your browser shows numbers to call instead of songs/);
       assert.doesNotMatch(await page.content(), /%[A-Z]+%|<!--/);
-      assert.match(text, /about 300 wishes a day, for all visitors together/);
+      assert.match(text, /about 250 wishes a day, for all visitors together/);
       await page.goto(`${base}/about`);
       assert.match(await page.locator("main").innerText(), /You talk to an AI there, not to a person: an open model that runs at Cloudflare, Gemma 4 26B\.[^]*No real person had tested it/);
       for (const name of ["privacy.html", "about.html"]) assert.equal(of(PLAIN, name).toString().replace(/\/assets\/[^"]+/g, ""), of(ASK, name).toString().replace(/\/assets\/[^"]+/g, ""), "the site as it is says something else");

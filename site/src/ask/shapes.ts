@@ -8,7 +8,7 @@ export const NOTICE = 1;
 export const MIC_NOTICE = 2;
 export const MOST_WISH = 300; // letters of a wish
 export const MOST_SONGS = 40; // songs that the server hands to a model
-export const MOST_CALLS = 4; // calls of models for one turn, both requests together
+export const MOST_CALLS = 5; // calls of models for one turn, both requests together
 export const MOST_MS = 15_000; // time for one turn, both requests together: nobody waits longer than this
 export const FIVE = 5;
 
@@ -196,8 +196,10 @@ export type Line =
   | { is: "order"; songs: number[]; /** the model could not be asked, this is the order that came */ own: boolean }
   /** One or two sentences, checked, with {who}, {film} and {like} to be filled in by the page. "": the page writes its own */
   | { is: "say"; text: string }
-  /** Alone, before "end": the wish sounds as if somebody were in danger. No model has seen it. The page shows the card of care.ts */
+  /** Before "end", and no plan with it: the wish sounds as if somebody were in danger. The rule says so, or the question of worker/src/ask/care.ts. The page shows the card of care.ts */
   | { is: "care" }
+  /** Only at the test copy, for tools/ask/care-try.ts. null: no answer that can be read */
+  | { is: "tried"; care: boolean | null }
   | { is: "trouble"; why: Trouble; /** milliseconds since 1970 when it may be tried again, 0: now */ again: number }
   /** Always last. Whether the plan was a kept one stays on the server: it would tell that somebody has typed just this wish */
   | { is: "end"; calls: number; ms: number; units: number };

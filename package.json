@@ -22,7 +22,8 @@
     "videos": "node tools/videos.ts",
     "ask-exam": "node --experimental-transform-types --no-warnings tools/ask/exam.ts",
     "ask-contest": "node --experimental-transform-types --no-warnings tools/ask/contest.ts",
-    "ask-try": "node --experimental-transform-types --no-warnings tools/ask/try.ts"
+    "ask-try": "node --experimental-transform-types --no-warnings tools/ask/try.ts",
+    "ask-care": "node --experimental-transform-types --no-warnings tools/ask/care-try.ts"
   },
   "dependencies": {
     "preact": "11.3.0"

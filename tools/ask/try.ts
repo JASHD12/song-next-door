@@ -10,12 +10,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { ASK_AGENTS, ASK_MODEL, ASK_SEARCH } from "../../site/src/ask/settings.ts";
+import { ASK_AGENTS, ASK_CARE, ASK_MODEL, ASK_SEARCH } from "../../site/src/ask/settings.ts";
 import type { Call, Line } from "../../site/src/ask/shapes.ts";
 import { type Search, SEARCHES, type Tools } from "../../site/src/ask/tools.ts";
 import { type Happening, turn } from "../../site/src/ask/turn.ts";
 import { openAt } from "../../worker/src/ask/budget.ts";
 import { pack, Texts } from "../../worker/src/ask/packed.ts";
+import { lookOf } from "../../worker/src/ask/care.ts";
 import { AGAIN, chooseCost, planCost, type Setup } from "../../worker/src/ask/plan.ts";
 import { setting } from "../ready.ts";
 import { MARK } from "../try-copy.ts";
@@ -24,7 +25,7 @@ import { lineOf, openAll, VERSION } from "./exam.ts";
 const root = path.join(import.meta.dirname, "../.."), read = (file: string) => readFileSync(path.join(root, file), "utf8");
 /** Units that one run may use, the dearest case of each request counted before it is sent */
 export const MOST = 800;
-/** A wish took 15 to 17 in the contest */
+/** A wish took 15 to 17 in the contest, and about 3 more for the question of care.ts */
 const A_WISH = 20;
 const PAUSE = 2000; // ms between two wishes: far below the 60 requests a minute of a page and the 600 of an address
 const HOUR = 3_600_000;
@@ -51,8 +52,9 @@ export function pick(all: readonly (Wish & { half: string; lang: string })[], co
 }
 
 /** One address may use a quarter of what is left of the open units (budget.ts), so a run needs an hour of the day at which enough are open. null: now */
-export function notBefore(now: number, count: number): number | null {
-  const need = Math.min(MOST, count * A_WISH) * 5;
+export const notBefore = (now: number, count: number): number | null => roomAt(now, Math.min(MOST, count * A_WISH));
+export function roomAt(now: number, units: number): number | null {
+  const need = units * 5;
   if (openAt(now) >= need) return null;
   for (let at = now; ; at += HOUR / 60) if (openAt(at) >= need) return at;
 }
@@ -80,8 +82,8 @@ export function invalid(requests: readonly Request[]): string[] {
   const out: string[] = [];
   for (const { step, lines, wrong } of requests) {
     const plan = lines.find((l) => l.is === "plan"), end = lines.find((l) => l.is === "end"), order = lines.find((l) => l.is === "order"), say = lines.find((l) => l.is === "say");
-    // The plan and the wish as numbers are two calls. A third means that the first plan was none, or did not come in time
-    if (step === "plan" && end?.is === "end" && end.calls > 2) out.push(end.ms < AGAIN ? "no plan at first" : "asked twice: the first plan was slow, or none");
+    // The plan, the wish as numbers and the question of care.ts are three calls. One more means that the first plan was none, or did not come in time
+    if (step === "plan" && end?.is === "end" && end.calls > (lookOf(ASK_CARE) ? 3 : 2)) out.push(end.ms < AGAIN ? "no plan at first" : "asked twice: the first plan was slow, or none");
     if (wrong) continue;
     if (plan?.is === "plan" && !plan.vector && plan.plan.kind !== "other") out.push("no numbers for the meaning");
     if (order?.is === "order" && order.own) out.push("no choice of songs: unusable, slow or down");
@@ -95,7 +97,7 @@ export interface Run { answers: Answer[]; units: number; /** why it ended before
 export interface Asking { at: string; wishes: readonly Wish[]; tools: Tools; texts: string[]; pause?: number; most?: number; told?: (a: Answer, units: number) => void }
 
 export async function run({ at, wishes, tools, texts, pause = PAUSE, most = MOST, told }: Asking): Promise<Run> {
-  const setup: Setup = { ai: null as unknown as Ai, model: ASK_MODEL, alone: ASK_AGENTS === "one", meaning: ASK_SEARCH.includes("meaning"), graph: false };
+  const setup: Setup = { ai: null as unknown as Ai, model: ASK_MODEL, alone: ASK_AGENTS === "one", meaning: ASK_SEARCH.includes("meaning"), graph: false, care: lookOf(ASK_CARE) };
   const packed = new Texts(pack(texts).buffer), base = at.replace(/\/$/, ""), answers: Answer[] = [];
   const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
   let units = 0, stopped = "", bad = 0;
