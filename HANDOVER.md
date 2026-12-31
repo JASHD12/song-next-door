@@ -190,7 +190,7 @@ The local Cloudflare tools send usage statistics to Cloudflare and fetch one sma
 | `tools/app-privacy-copy.ts` | The app's privacy text. A copy of `app/src/privacy-text.ts` | Never edit. After a change there: `cp app/src/privacy-text.ts tools/app-privacy-copy.ts` |
 | `tools/app-files.ts`, `video-list.ts` | What the site tells the app (section 5); keeps a list of videos off the site that may not be used | Built |
 | `site/public/asked.js` | Keeps the start page out of sight while its address asks for another page (7.3) | Built |
-| `site/public/icon.svg`, `icon-192.png`, `icon-512.png`, `touch-icon.png`, `sharing.png`, `manifest.webmanifest` | The sign of the site, the sharing picture, and what a phone needs for its home screen. `node tools/pictures.cjs` draws the PNG files again | Built |
+| `site/public/icon.svg`, `icon-192.png`, `icon-512.png`, `touch-icon.png`, `sharing.png`, `manifest.webmanifest` | The sign of the site, the sharing picture, and what a phone needs for its home screen. `node tools/pictures.cjs` draws the PNG files again. `tools/street.cjs` has the houses, the sign and the colours for it and for the pictures of the app | Built |
 | `site/public/_headers` | Security and caching | Final, unless a browser test shows a fault |
 | `site/public/apple-music-badge.svg` | Apple's own badge file | Never change or redraw it |
 | `site/public/fonts/` | Anek Latin at one weight, from narrow to wide letters, for titles. `sign.ts` knows the width of each letter, so a new font file needs new numbers there | Final |

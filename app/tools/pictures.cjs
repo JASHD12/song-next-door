@@ -3,6 +3,7 @@
 const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
+const { brand, colour } = require("../../tools/street.cjs");
 
 const sign = readFileSync(path.join(__dirname, "../../site/public/icon.svg"), "utf8");
 const [, ground] = /<rect [^>]*fill="(#\w+)"/.exec(sign);
@@ -21,6 +22,9 @@ const pictures = {
   "icon-front.png": front(),
   // For Android's themed icons, which paint it themselves: only the dark lines of the door, and nothing between them
   "icon-one-colour.png": `<mask id="lines">${front(door.replace(/#\w{6}/g, (colour) => (colour === INK ? "#fff" : "#000")))}</mask><rect width="${SIZE}" height="${SIZE}" mask="url(#lines)"/>`,
+  // While the app starts, on the colour of the page: the sign as at the head of the website. Android 12 and newer cut it into the same circle as icons
+  "start-light.png": front(brand(colour("ink", true))),
+  "start-dark.png": front(brand(colour("ink"))),
   // At the head of Home: the door alone, three times as large as in icon.svg
   "sign.png": `<g transform="scale(3) translate(-10 -8)">${door}</g>`,
 };

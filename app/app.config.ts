@@ -43,8 +43,8 @@ const config: ExpoConfig = {
     "./plugins/no-url-cache.ts",
     // 25 is Android 7.1. Android 7.0 refuses the certificate of our site, so it would never get a list of next songs (HANDOVER-APP.md, section 15)
     ["expo-build-properties", { android: { usesCleartextTraffic: test, minSdkVersion: 25 } }],
-    // The picture while the app starts: the door, until the first page stands. Without this package, phones up to Android 11 show a grid that Expo's template brings along
-    ["expo-splash-screen", { image: "./assets/icon-front.png", imageWidth: 288, backgroundColor: "#ffc31f", dark: { image: "./assets/icon-front.png", backgroundColor: "#100d1f" } }],
+    // The picture while the app starts: the door on the colour of the page (theme.ts), so nothing flashes when the first page stands. Without this package, phones up to Android 11 show a grid that Expo's template brings along
+    ["expo-splash-screen", { image: "./assets/start-light.png", imageWidth: 288, backgroundColor: "#fbf8f3", dark: { image: "./assets/start-dark.png", backgroundColor: "#100d1f" } }],
   ],
 };
 export default config;
