@@ -2,7 +2,7 @@
 # Fields with a tab between them, empty if what we had was right: title and one singer as they stand in our list | the number it had | the right number |
 # a better title | the film, - for none | the year, - for unknown | the language | 1 if explicit, 0 if not | singers who do not sing on it | why
 # A number from 900001 up is our own: Apple does not have this recording. A line that is online stays here, because old links need it.
-Tujh Mein Rab Dikhta Hai	Roop Kumar Rathod	673596491	673596462							a later or other version stood here
+Tujh Mein Rab Dikhta Hai	Roop Kumar Rathod	673596491	673596462						Shreya Ghoshal	a later or other version stood here; the recording that plays is of the others: https://musicbrainz.org/recording/632448ea-b84f-4e60-93b6-4c2ee18ad48c
 Saiyyan	Kailash Kher	1687470761	443134288			2007				a later or other version stood here
 Amplifier	Imran Khan	1729661872	900001			2009				Apple in India has only remixes and other speeds of it
 O Re Piya	Rahat Fateh Ali Khan	1449706764	900002							Apple in India has only flute versions of it
@@ -97,7 +97,7 @@ Faqeeran (live	Rashmeet Kaur	1846381511		Faqeeran (live)						the title had left
 Maa Tujhe Salaam	A. R. Rahman	904957534				1997				the year was not the one of this recording
 Teri Yaad	Faheem Abdullah	1841816776				2025				the year was not the one of this recording
 Jugni Ji	Shortie	1812906022	1810219554			2011				a later or other version stood here
-Tu Hi Tu	Mohammed Irfan	1116771048				2012				the year was not the one of this recording
+Tu Hi Tu	Mohammed Irfan	1116771048				2012			Salman Khan	the year was not the one of this recording; the recording that plays is of the others: https://musicbrainz.org/recording/d55db945-3697-4455-a696-16d1e38acdc3
 Temporary Pyar	Kaka	1729886984	1729887298			2020				a later or other version stood here
 Rubaroo")	Faheem Abdullah	1880348454		Rubaroo						the title had leftovers in it
 Nee Yadalo Naaku	Tanvi Shah	530944482				2010				the year was not the one of this recording
@@ -178,7 +178,7 @@ Ladio	Nikhita Gandhi	1113108731	917639898				ta			another song or recording stoo
 Adipoli	Vineeth Sreenivasan	1582030370				2021				the year was not the one of this recording
 Alif Allah chambey di booty	Arif Lohar	397911070				2010				the year was not the one of this recording
 Ye Jo Halka Halka Saroor	Nusrat Fateh Ali Khan	1783563970	1784265688							a later or other version stood here
-Yaaro (Love)	S. P. Balasubrahmanyam	1875178004	1874976363							a later or other version stood here
+Yaaro (Love)	S. P. Balasubrahmanyam	1875178004	1874976363						S.P.B. Charan, Venkat Prabhu	a later or other version stood here; the recording that plays is of the others: https://musicbrainz.org/recording/3b01336e-d371-43d4-a811-167c66b1838e
 Raaja Raajathi	Ilaiyaraaja	451813230				1988				the year was not the one of this recording
 Aao Huzoor Tum Ko	Asha Bhosle	1282109438				1968				the year was not the one of this recording
 Jeeta Tha Jiske Liye	Kumar Sanu	1123608027			Dilwale					it stood with another film
@@ -188,7 +188,7 @@ Jhanjar	Karan Aujla	1859131559				2020				the year was not the one of this recor
 Bandya (Khuda Kay Liye)	Khawar Jawad	309170523	900007		Khuda Kay Liye	2007				Apple in India has only another song of this name
 Judge	Amrinder Gill	1829311195				2025				the year was not the one of this recording
 Believe	When Chai Met Toast	6803475044				2018				the year was not the one of this recording
-Das Haasil Sau Baaki	Raghav Chaitanya	1826578261	1826578449							a later or other version stood here
+Das Haasil Sau Baaki	Raghav Chaitanya	1826578261	1826578449						Papon, Shashwat Singh	a later or other version stood here; the recording that plays is of the others: https://musicbrainz.org/recording/c3ba1ea6-0d05-4a3a-8567-06318f5a893a
 Vaa Kannamma	Uthara Unnikrishnan	1789753754				2025				the year was not the one of this recording
 Lag Ja Gale Se	Lata Mangeshkar	1703734950	1355010915			1964				a later or other version stood here
 Avijog	Tanveer Evan	1842400826	1467464330			2019				a later or other version stood here
@@ -382,7 +382,7 @@ Sab Kuchh Seekha Ham Ne	Mukesh	1344812368			Anari					it stood with another film
 Heeriye (lofi remix)	Jasleen Royal	1654991054	1704711662			2023				a later or other version stood here
 Jugni	Rabbi Shergill	1617046252				2004				the year was not the one of this recording
 Kaadbe Bishmoye	Aurthohin	1665062303				2008				the year was not the one of this recording
-Dhuan	Vikas Bhalla	1117242994				1990				the year was that of a later edition: https://musicbrainz.org/release-group/dc73fe2a-a1ae-479b-95fc-e3a64be5dd5d
+Dhuan	Vikas Bhalla	1117242994	1478695156			1990				the year was that of a later edition: https://musicbrainz.org/release-group/dc73fe2a-a1ae-479b-95fc-e3a64be5dd5d; a later or other version stood here: https://musicbrainz.org/recording/b8ae985d-a692-4add-9342-23f26a7d31e2
 Jugni	Diljit Dosanjh	1637470670				2022				the year was not the one of this recording
 Zindagi Ki Goud Mein	Dream Note	1759370418	1606449519			2021				a later or other version stood here
 Kaala (Tamil) Teaser Theme	Yogi B	1702949967				2018				the year was not the one of this recording
@@ -504,8 +504,8 @@ Brahma's Dance	Agam	1734415359				2012				the year was that of a later edition: 
 Mary Ann	Anjan Dutt	1347315280				1995				the year was that of a later edition: https://musicbrainz.org/release-group/103fd230-d126-4b95-ab9e-0c13d6421789
 Yara Seeli Seeli	Lata Mangeshkar	1337315944				1990				the year was that of a later edition: https://musicbrainz.org/release-group/e55ae194-43b3-39c5-91c1-6f588d390ced
 Dhun	Ravi Shankar	693524537				1965				the year was that of a later edition: https://musicbrainz.org/release-group/9ea63f38-e22a-3c31-8167-f65fd45bf4a7
-Rabba Sacheya	Atif Aslam	622942765				2007				the year was that of a later edition: https://musicbrainz.org/release-group/0206d77c-5630-3dba-b244-b50200b7c458
-Jakhan Samay Thamke Danray	Nachiketa Chakraborty	1331020237				1993				the year was that of a later edition: https://musicbrainz.org/release-group/94d2d5f7-d88c-42e1-9590-7c9baafce441
+Rabba Sacheya	Atif Aslam	622942765	1550888239			2007				the year was that of a later edition: https://musicbrainz.org/release-group/0206d77c-5630-3dba-b244-b50200b7c458; a later or other version stood here: https://musicbrainz.org/recording/11532e41-da32-45f0-b525-6100c6a672d4
+Jakhan Samay Thamke Danray	Nachiketa Chakraborty	1331020237				1993	bn			the year was that of a later edition: https://musicbrainz.org/release-group/94d2d5f7-d88c-42e1-9590-7c9baafce441; the language was wrong: https://en.wikipedia.org/wiki/Nachiketa_Chakraborty
 Taake Joto Tarai Dure	Moheener Ghoraguli	1019599675				1977				the year was that of a later edition: https://musicbrainz.org/release-group/27a90e20-f2b1-4e20-ae71-3f5972010907
 Pachani Chilukalu	K. J. Yesudas	1790600889				1996				the year was that of a later edition: https://musicbrainz.org/release-group/e415fa84-9859-4927-9eef-94d1f5fd9820
 Ke bashi bajai re	Fuad	1510643336				2008				the year was that of a later edition: https://musicbrainz.org/release-group/f9bfc526-87e6-497a-813a-752adf23ba62
@@ -523,3 +523,156 @@ Tum Ek Gorakh Dhanda Ho	Nusrat Fateh Ali Khan	1783558365				-				the year was th
 Pyar Manga Tha Gham De Gaye Hain	Nusrat Fateh Ali Khan	1784724156				-				the year was that of a later edition, and no open source knows the right one
 Na Rukte Hain Aansoo	Nusrat Fateh Ali Khan	1784725807				-				the year was that of a later edition, and no open source knows the right one
 Kali Kali Zulfon Ke Phande Na (Complete original version)	Nusrat Fateh Ali Khan	1784265696				-				the year was that of a later edition, and no open source knows the right one
+Raabta	Arijit Singh	1117420387							Nikhita Gandhi	the recording that plays is of the others: https://musicbrainz.org/recording/dca788e7-abd4-4434-8928-405084c13a2c
+Tere Naina	Shankar Mahadevan	1133350965							Shafqat Amanat Ali	the recording that plays is of the others: https://musicbrainz.org/recording/f8eaf0d3-b951-44ab-9051-ce04a1f27578
+Sunn Raha Hai	Ankit Tiwari	1073359420							Shreya Ghoshal	the recording that plays is of the others: https://musicbrainz.org/recording/8a843152-2794-448a-b306-82111ebf091e
+Ajab Si	KK	1071079478				2007				the year was wrong: https://musicbrainz.org/release-group/83c2f2cd-fc18-3bcc-b54f-693dd20af4e7
+Nadaaniyan	Jonita Gandhi	1797054339							Akshath	the recording that plays is of the others: https://musicbrainz.org/recording/204361bb-ebd0-4a65-aa75-cacaf31e2ca7
+Sahiba	Romy	1212020454							Jasleen Royal, Stebin Ben, Vijay Deverakonda	the recording that plays is of the others: https://musicbrainz.org/recording/a200e930-ca1a-4b16-8c36-a5a00f68981b
+Yeh Raaten Yeh Mausam	Kishore Kumar	1274602956							Sanam, Simran Sehgal	the recording that plays is of the others: https://musicbrainz.org/recording/b6471088-e2f3-4d70-8acf-2d609aea2c2e
+O Mere Dil Ke Chain	Kishore Kumar	1338704938							Sanam	the recording that plays is of the others: https://musicbrainz.org/recording/60d2f2bd-0cd8-4ce6-99f8-a2d22682f12c
+Tere Bin	Atif Aslam	1537451077							Sonu Nigam, Shreya Ghoshal	the recording that plays is of the others: https://musicbrainz.org/recording/ba434420-ffbb-47e2-bc0c-7542869b901c
+Kaun Tujhe	Palak Muchhal	1158884517							Armaan Malik	the recording that plays is of the others: https://musicbrainz.org/recording/697320f4-6c07-4c1b-8631-b1d90ddde478
+Ajj Din Chadheya	Rahat Fateh Ali Khan	1842069638							Harshdeep Kaur	the recording that plays is of the others: https://musicbrainz.org/recording/edf72c9d-eb66-473b-9633-3f3d0c91fef7
+Tera Chehra	Arijit Singh	1842111678							Adnan Sami	the recording that plays is of the others: https://musicbrainz.org/recording/0aafac7a-d1ba-4058-b350-11e90577eef4
+Zehnaseeb	Chinmayi	783487058							KASYAP, Karan Kanchan	the recording that plays is of the others: https://musicbrainz.org/recording/2bf29c4d-168c-4301-aee8-318955e2a974
+Unakkul Naane	Rohini	1842063094							Pritt, dilushselva	the recording that plays is of the others: https://musicbrainz.org/recording/9482be40-d04a-44ef-a747-5aded32cd658
+Likhe Jo Khat Tujhe	Mohammed Rafi	1338726657				1968			Sanam	the recording that plays is of the others: https://musicbrainz.org/recording/423c2629-583e-4644-911f-7fa3c101edcf; the year was wrong: https://en.wikipedia.org/wiki/Kanyadaan_(1968_film)
+Mere Rashke Qamar	Nusrat Fateh Ali Khan	1273592303							A1Melodymaster	the recording that plays is of the others: https://musicbrainz.org/recording/fa1b11e5-1fc6-4683-bc99-d3138feee814
+Halka Halka	Sunidhi Chauhan	1414151252							Rahat Fateh Ali Khan	the recording that plays is of the others: https://musicbrainz.org/recording/f22b60fc-274b-46ba-8a70-6ae89215fa23
+Hai Apna Dil To Aawara (happy version)	Hemant Kumar	1327787303							Sanam	the recording that plays is of the others: https://musicbrainz.org/recording/f1a75b37-2468-4f86-a5cf-80d82fc20ee2
+Meri Zindagi Hai Tu	Neeti Mohan	1592305301							Asim Azhar, Sabri Sisters	the recording that plays is of the others: https://musicbrainz.org/recording/e7f08cfc-12d2-4082-83b2-a76c1a85d8b7
+Chunnari Chunnari	Abhijeet	1537415197							Jonita Gandhi, .akshay, IP	the recording that plays is of the others: https://musicbrainz.org/recording/a93a8097-5b10-4dd7-a929-0c47142f3a03
+Tera Zikr	Shail Hada	1071229954							Darshan Raval	the recording that plays is of the others: https://musicbrainz.org/recording/875c543c-0a56-4937-ad92-0e1ea56b62bb
+Baarish	Mohammed Irfan	1168269724							Gajendra Verma	the recording that plays is of the others: https://musicbrainz.org/recording/324ccddb-00b9-4563-9046-1cd6d44251e4
+Kamli	Sunidhi Chauhan	775836495							Shilpa Rao, Javed Ali	the recording that plays is of the others: https://musicbrainz.org/recording/b2354854-15a6-482a-9e97-4333acf241be
+Aashiq Banaya Aapne	Shreya Ghoshal	1138158297							Neha Kakkar	the recording that plays is of the others: https://musicbrainz.org/recording/1f36085c-b4b6-4296-9a13-df2485462030
+Right Here Right Now	Abhishek Bachchan	1364835822				2005				the year was wrong: https://musicbrainz.org/release-group/6478f643-fd1e-34e8-b428-886e845b41ee
+Aahista Aahista	Lucky Ali	673521367	694204844							a later or other version stood here: https://musicbrainz.org/recording/b198d7e9-cb02-45ff-8a96-fd064e5a2d7e
+Ae Mere Humsafar	Alka Yagnik	1121076618							Vinod Rathod	the recording that plays is of the others: https://musicbrainz.org/recording/4986727b-1d56-44cb-bd73-84133c9554fe
+Kehdoon Tumhen	Kishore Kumar	1443635636							Vaishali Samant, Blaaze, Ramona	the recording that plays is of the others: https://musicbrainz.org/recording/ae51e807-3153-4962-b25d-e456e8b4637b
+Mere mehboob mere sanam	Udit Narayan	1337271604							Lijo George-DJ Chetas	the recording that plays is of the others: https://musicbrainz.org/recording/662a93eb-be44-4e85-b20b-736456b58bf8
+Rabba Main Toh Mar Gaya Oye (Shahid)	Shahid Mallya	1122253848							Rahat Fateh Ali Khan	the recording that plays is of the others: https://musicbrainz.org/recording/7d20eccc-39aa-436c-9f94-de82b4e35acd
+Deewangi Deewangi	Shaan	1071079640				2007				the year was wrong: https://musicbrainz.org/release-group/83c2f2cd-fc18-3bcc-b54f-693dd20af4e7
+Dil Jhoom	Arijit Singh	1701222517							Shreya Ghoshal	the recording that plays is of the others: https://musicbrainz.org/recording/7c54f1ab-f588-4245-9108-581e90b332b6
+Ek Pyar Ka Naghma Hai	Lata Mangeshkar	1274614035							Jagjit Singh, Sanam	the recording that plays is of the others: https://musicbrainz.org/recording/0853964a-edae-4888-8584-995d91ec40ef
+Jannatein Kahan	KK	514419892							Nikhil D'Souza	the recording that plays is of the others: https://musicbrainz.org/recording/f7a1b4b5-c984-4abd-a789-6e2f5d0ec3b5
+Aajkal Tere Mere Pyar Ke Charche	Suman Kalyanpur	1328745576							Sanam, Sanah Moidutty	the recording that plays is of the others: https://musicbrainz.org/recording/6d14cc9a-0264-44a6-b7f6-1465031c8a12
+Tum Itna Jo Muskura Rahe Ho	Jagjit Singh	1366550494							Anushka Manchanda	the recording that plays is of the others: https://musicbrainz.org/recording/5c3d67eb-46c4-4f83-8077-6765fd2fb21a
+Aap Jaisa Koi	Zahrah S Khan	1656956656							Nazia Hassan	the recording that plays is of the others: https://musicbrainz.org/recording/d7f0f82a-c240-4ea3-8be7-0e0c2631229b
+Chala Jata Hoon	Kishore Kumar	1338704397							Sanam	the recording that plays is of the others: https://musicbrainz.org/recording/5d71242d-dee8-4a97-a569-35beaa48364f
+Yeh Raat Bheegi Bheegi	Manna Dey	1366581555							Sanam	the recording that plays is of the others: https://musicbrainz.org/recording/60b54e74-95bd-4487-8f23-8ea5e1ba1455
+Woh Din	Arijit Singh	1478499924							Tushar Joshi	the recording that plays is of the others: https://musicbrainz.org/recording/e8e65c50-8354-4465-98b4-b17b0ea93293
+Roop Tera Mastana	Kishore Kumar	1338717833							Sanam	the recording that plays is of the others: https://musicbrainz.org/recording/917db1b9-1cc5-40dd-a8d6-fb7582c8de7e
+Right Here Right Now (hip-hop mix)	Abhishek Bachchan	1364835835				2005				the year was wrong: https://musicbrainz.org/release-group/6478f643-fd1e-34e8-b428-886e845b41ee
+Gazab Ka Hai Din	Jubin Nautiyal	1340653363							Alka Yagnik, Udit Narayan	the recording that plays is of the others: https://musicbrainz.org/recording/c2c428ff-7452-4815-b3df-21b24e6471d8
+Chalte Chalte	Shweta Pandit	673690043							Abhijeet, Alka Yagnik	the recording that plays is of the others: https://musicbrainz.org/recording/46098fae-2c2a-4554-b49c-87156ba4772f
+Daddy Mummy	Naveen Madhav	1705942052							M.M. Manasi	the recording that plays is of the others: https://musicbrainz.org/recording/1d26b657-e5ae-41da-9c38-c6c4573af239
+I Am In Love	Nilesh Misra	1123340748							KK, Dominique Cerejo	the recording that plays is of the others: https://musicbrainz.org/recording/12bbfc19-31a4-414e-83b8-c0b3e6a827bb
+Bhaag Milkha Bhaag - Rock Version	Siddharth Mahadevan	660158700							Arif Lohar	the recording that plays is of the others: https://musicbrainz.org/recording/8631e1e7-ed20-4766-bbec-26685c736ef5
+Tere Bina Zindagi Se	Lata Mangeshkar	1337283476	1337283285							a later or other version stood here: https://musicbrainz.org/recording/0a427d6f-2e18-4a58-8751-2aa3d9d70079
+Pahadon Mein	Salman Elahi	1496754751				2020				the year was wrong: https://musicbrainz.org/release-group/d9fecd41-540e-4741-9079-b9a449c84c1c
+O Jaana	KK	1628102612							Udit Narayan, Kamaal Khan, Alka Yagnik	the recording that plays is of the others: https://musicbrainz.org/recording/65f4487c-9269-41e9-86e2-71bd1f3b4647
+Mashallah	Wajid	673948355							Kunal Ganjawala	the recording that plays is of the others: https://musicbrainz.org/recording/e46b7c56-439a-4430-a6d9-8d66861527b1
+Tu Meri Zindagi Hai	Anuradha Paudwal	1073377453							Vishal Mishra, Super Cassettes Industries Private Limited	the recording that plays is of the others: https://musicbrainz.org/recording/5bb3319f-43d5-4d45-8b73-b37ece3643d0
+Kaho Na Kaho (remix)	Amir Jamal	1888503412	1888503249							a later or other version stood here: https://musicbrainz.org/recording/b7097f4e-656a-44ec-8362-47f882d5c143
+Kanninima Neele	Shreya Ghoshal	1753227898					ml			the language was wrong: https://en.wikipedia.org/wiki/Anwar_(2010_film)
+Nenje Nenje	Harish Raghavan	1619047216							K. J. Yesudas, Sadhana Sargam	the recording that plays is of the others: https://musicbrainz.org/recording/8e0e36eb-793a-4478-84cc-a83af25c539a
+Chaudhvin Ka Chand Ho	Mohammed Rafi	1377312967	1641852852							a later or other version stood here: https://musicbrainz.org/recording/8eb8ace2-b173-4a2e-bd1a-8b00faf9fd52
+Vennilave	Hariharan	1706220530							Bombay Jayashri	the recording that plays is of the others: https://musicbrainz.org/recording/07cf094d-8a4d-45d4-a9f9-db93f12b87cf
+Rehnuma	Shreya Ghoshal	1106994426							A. R. Rahman	the music is by Sunny and Inder Bawra: https://en.wikipedia.org/wiki/Rocky_Handsome
+Mayya Mayya	Chinmayi	912731731				2006			Sujatha, Karthik	the recording that plays is of the others: https://musicbrainz.org/recording/6f694a51-7f62-4757-b3f7-e500e37880cd; the year was wrong: https://musicbrainz.org/release-group/447eece1-6baa-3258-af1d-ef9a17ead584
+Maahi Ve	Sukhwinder Singh	1139112229							Neha Kakkar	the recording that plays is of the others: https://musicbrainz.org/recording/a40a6cc3-910a-4a9e-bda7-e6484bdc4b54
+Sapne Mein	Asha Bhosle	1127700606				1998				the year was wrong: https://musicbrainz.org/release-group/5fc95b58-4de1-3cab-aa3e-a5e2ffed29fe
+Jaane Kyon	Lata Mangeshkar	673583210							Udit Narayan, Alka Yagnik	the recording that plays is of the others: https://musicbrainz.org/recording/a40daba5-3bd6-466b-b1c4-02b57d368936
+Oru Kal	Yuvan Shankar Raja	1837106248	1837106246						Adnan Sami	a later or other version stood here: https://musicbrainz.org/recording/4d33ece8-9eb0-4b4f-9f9f-0bf329f8140e
+Shri Krishna Govind Hare Murari	Simpal Kharel	1794934598	1668534898			2023				a later or other version stood here: https://musicbrainz.org/recording/a29dfe8d-91fb-40a8-9779-b7b0c7c0bc7b
+Jab Tak Hai Jaan	Javed Ali	673999053							Shahrukh Khan	the recording that plays is of the others: https://musicbrainz.org/recording/26554b6e-0875-43df-81d2-3807065b5498
+Sahiba	Simiran Kaur Dhadli	1592234687				2019				the year was wrong: https://musicbrainz.org/release-group/12236ed8-739b-4fd3-9079-1795207125a8
+Kizhakkupookkum	Shreya Ghoshal	1753227895					ml			the language was wrong: https://en.wikipedia.org/wiki/Anwar_(2010_film)
+Icon	Diljit Dosanjh	6771408832	1714131812						JERRY, thiarajxtt	a later or other version stood here: https://musicbrainz.org/recording/711e443c-7504-4e2e-8f9b-672c7d22a396
+Udd Jaa Kaale Kaava	Udit Narayan	1694864311							Palak Muchhal	the recording that plays is of the others: https://musicbrainz.org/recording/bda06f08-a042-4b9a-a854-9adfb52de278
+Aaj Sajeya	Goldie Sohel	1763610853				2021				the year was wrong: https://musicbrainz.org/release-group/34c22837-5184-43cb-9151-e1ceba1aa2a5
+Deedar De	Asees Kaur	1539593306							Sunidhi Chauhan, Krishna	the recording that plays is of the others: https://musicbrainz.org/recording/30bd3648-11d1-4c5e-89a4-2d00ba685155
+Gore Gore	Karthik	925369104							Suchitra	the recording that plays is of the others: https://musicbrainz.org/recording/4a2b8f01-4da5-4aee-b988-7f3589a0bfa0
+Bas Ek Kinng	Mika Singh	836700064	1258601652							a later or other version stood here: https://musicbrainz.org/recording/ffcb9da7-8049-44cb-bcf3-3d5bbcf48e1d
+Vasantha Mullai	Rahul Nambiar	1874967487				2007				the year was wrong: https://musicbrainz.org/release-group/d5aceb43-829e-4e1d-a913-bf13ec722ac2
+Bolo Na	Shantanu Moitra	1711782065							Medha Shankr	the recording that plays is of the others: https://musicbrainz.org/recording/a0af39b3-f991-488e-808a-576aef2547f1
+Samjhawan (Lofi Flip)	KSW	1756668739				2022				the year was wrong: https://musicbrainz.org/release-group/55701b8a-4069-4d1f-a1d8-2bb73141e855
+Chandni	Sachet Tandon	1752261050			-	2023				the year was that of the film Chandni, but it is a song of its own: https://musicbrainz.org/release-group/720246e9-e81d-4423-a900-e46d53b147cb
+Ye Go Ye Ye Maina	Ajay Gogavale	874449065				2006				the year was wrong: https://www.wikidata.org/wiki/Q6164662
+Tere Hawale (Arijit - Shreya Duet)	Arijit Singh	1685140434							Shilpa Rao, Tushar Joshi	the recording that plays is of the others: https://musicbrainz.org/recording/322e432f-ebbd-47f0-9928-f3bcb83748c2
+Kanne Kanne	Anirudh Ravichander	1462042180							Anurag Kulkarni, Chinmayi	the recording that plays is of the others: https://musicbrainz.org/recording/f833bdbc-5ed0-4c3e-9f3d-683900354c04
+Kinna Sohna	Nusrat Fateh Ali Khan	539196887	1784725564						Gunjan	a later or other version stood here: https://musicbrainz.org/recording/f0875684-a5e8-41de-b00f-0b306e633857
+Lafangey Parindey	Bhadrankar	6847286246	1861936624							a later or other version stood here: https://musicbrainz.org/recording/bf08e6d0-ab62-4593-92d3-2bf27d0f010d
+Karige Loga	Kunal Ganjawala	337856304							Sagar	the recording that plays is of the others: https://musicbrainz.org/recording/da847532-4d01-46e3-8ac1-9a8f3c3b622e
+Thottu Thottu	Harish Raghavendra	1874972346							Haricharan, Harini Sudhakar	the recording that plays is of the others: https://musicbrainz.org/recording/b3a5b90e-db0d-4ad2-a3f1-72a5be190e55
+Pathar Ke Sanam	Mohammed Rafi	1338706688							Sanam	the recording that plays is of the others: https://musicbrainz.org/recording/418fb07f-7cff-40f8-a4f8-59627fc66565
+Tera Hua	Arijit Singh	1684712671							Riya Duggal	the recording that plays is of the others: https://musicbrainz.org/recording/a0e3b74c-4a9f-4918-b90d-718d5aef66b1
+Chak de Phattey	Kailash Kher	1815684822				2006				the year was wrong: https://en.wikipedia.org/wiki/Khosla_Ka_Ghosla
+Tumi Aasbe Bole	Nachiketa Chakraborty	1347314724					bn			the language was wrong: https://en.wikipedia.org/wiki/Nachiketa_Chakraborty
+Nilanjana	Nachiketa Chakraborty	1671858077					bn			the language was wrong: https://en.wikipedia.org/wiki/Nachiketa_Chakraborty
+Yen Chellaperu Apple	Suchitra	1874967488				2007				the year was wrong: https://musicbrainz.org/release-group/d5aceb43-829e-4e1d-a913-bf13ec722ac2
+Noor	Amitabh Bachchan	1131692109							Murtuza Khan, Qadir Khan	the recording that plays is of the others: https://musicbrainz.org/recording/a9b6a7a0-3bb3-4b79-b121-f5a3302fcca8
+Njaan	Mamta Mohandas	1753227897					ml			the language was wrong: https://en.wikipedia.org/wiki/Anwar_(2010_film)
+Evan Di Una Pethan	Silambarasan TR	1127715942				2010				the year was wrong: https://musicbrainz.org/release-group/753391ea-971c-4a72-9dc4-f87409ed46fa
+Na Na Na Re	Daler Mehndi	1358327163							Gurdeep Mehndi	the recording that plays is of the others: https://musicbrainz.org/recording/14155aba-fb60-4c95-92d6-66299de7eeb6
+Senthazham Poovil	K. J. Yesudas	1340802267				1978				the year was wrong: https://musicbrainz.org/release-group/58afa49a-67c9-4ddf-94bc-d01b2e7298f8
+Panchi	Jal	1761195629				2004			Quratulain Balouch	the recording that plays is of the others: https://musicbrainz.org/recording/21fbd163-88da-46c2-bab6-06bc90a32b83; the year was wrong: https://musicbrainz.org/recording/21fbd163-88da-46c2-bab6-06bc90a32b83
+Silu Silu	Vijay Yesudas	1227391277							Tippu	the recording that plays is of the others: https://musicbrainz.org/recording/a9b041d6-e054-4c44-a1d2-0b3df926edd1
+Unnale	Vandana Srinivasan	911459102							Shankar Mahadevan, Shreya Ghoshal	the recording that plays is of the others: https://musicbrainz.org/recording/575a832b-1728-48af-ba18-54b2a69f4d98
+Kombdi Palali	Anand Shinde	874449062				2006				the year was wrong: https://www.wikidata.org/wiki/Q6164662
+Aigiri Nandini - Mahishasura Mardini Stotram	Rajalakshmee Sanjay	1048936802	1346464091							a later or other version stood here: https://musicbrainz.org/recording/3a9f3699-837d-4f45-98e9-7b260f91f56a
+Oru Rajamalli	M. G. Sreekumar	1753254846					ml			the language was wrong: https://en.wikipedia.org/wiki/Aniyathipraavu
+Sukh Kalale	Shreya Ghoshal	1660261398							Ajay Gogavale	the recording that plays is of the others: https://musicbrainz.org/recording/bf37eb70-2c92-4364-a9af-f6fa585cdb99
+Aa Ante Amalapuram	Malathy	1116900246							Ranjith	the recording that plays is of the others: https://musicbrainz.org/recording/b85ff6ee-3ac8-42cb-b93c-21aa45b139a9
+Hariye Tomake	Warfaze	1743640415					bn			the language was wrong: https://en.wikipedia.org/wiki/Warfaze
+Aaromal	Sooraj Santhosh	1637601824							Nithya Mammen	the recording that plays is of the others: https://musicbrainz.org/recording/ef34d716-e6d8-4791-b0cb-0bb2535a574a
+Ari Ari (Part 2)	Bombay Rockers	1484920672							Khan Saab, Jasmine Sandlas, Reble, Token	the recording that plays is of the others: https://musicbrainz.org/recording/822dcbd0-8439-4811-9688-72889c5bb7a5
+Sharabi	Raja Hasan	1529526685							Nindy Kaur, Manj Musik	the recording that plays is of the others: https://musicbrainz.org/recording/49cd0ae6-5021-4a76-8cab-eb38a0ffd912
+Cheliya Cheliya	Shaan	928895722							Kalpana	the recording that plays is of the others: https://musicbrainz.org/recording/d9668df0-d49c-4329-b779-8f5402b33740
+Jane Kahan Gaye Woh Din	Mukesh	1344827622	1377310552							a later or other version stood here: https://musicbrainz.org/recording/9a7c6744-e69b-404a-bd5e-54bec7ff54b7
+Nenjam Enum	Srinivas	1063140006							Gopika Purnima	the recording that plays is of the others: https://musicbrainz.org/recording/4f715772-92c9-4200-b5cd-14493e10cd85
+Priyathama	S. P. Balasubrahmanyam	944040008							S. Janaki	the recording that plays is of the others: https://musicbrainz.org/recording/b54f695c-28dc-4a8f-8eb1-4ca069946bcf
+Keno Aaj Kal	Nachiketa Chakraborty	1631505435					bn			the language was wrong: https://en.wikipedia.org/wiki/Nachiketa_Chakraborty
+Puff Puff Pass	Sultaan	1776444041	1702317249			2022				a later or other version stood here: https://musicbrainz.org/recording/6164c8c1-e455-4108-b91a-fc0721a53068
+Sempoove Poove	S. P. Balasubrahmanyam	1774042594				1996				the year was wrong: https://en.wikipedia.org/wiki/Kaalapani_(1996_film)
+Yeh Aatha	Tippu	437081222				2007				the year was wrong: https://musicbrainz.org/release-group/e4c23a77-59f7-41bc-b43c-d367f18ba312
+Hey Bhagwan	Raghu Dixit	1437173482				2007				the year was wrong: https://musicbrainz.org/release-group/78a32045-af68-3f98-b7ea-50aff2596d8f
+Kilukil Pambaram	S. P. Venkatesh	1638752405					ml			the language was wrong: https://en.wikipedia.org/wiki/Kilukkam
+Aafreen	KK	1157937493							Sunidhi Chauhan	the recording that plays is of the others: https://musicbrainz.org/recording/0ebd85a8-135e-44c4-af1d-4a53e16f5006
+Chupke Chupke	Armaan Malik	1652640124							Ghulam Ali	the recording that plays is of the others: https://musicbrainz.org/recording/e46fc7a1-4b23-4c50-aa60-0b46795b484a
+Jaaneman Jaaneman Tere Do Nayan	K. J. Yesudas	1327921249				1976				the year was wrong: https://musicbrainz.org/release-group/cb45fad5-b080-43b5-8cba-bb4ead76343a
+Honthon Mein Aisi Baat	Lata Mangeshkar	1337284512							Sanah Moidutty	the recording that plays is of the others: https://musicbrainz.org/recording/ef049175-f06e-4da4-a965-6e77ff2ae5fa
+Phoolon Ka Taron Ka	Kishore Kumar	1504243086							Lata Mangeshkar	the recording that plays is of the others: https://musicbrainz.org/recording/563861b8-01aa-4c27-b4a8-b1eda40b8d3e
+Gulabachi Kali	Vaishali Samant	1021312781	1025867843							a later or other version stood here: https://musicbrainz.org/recording/5bc4fa07-d1fd-4974-ae6c-441e8c39b672
+Thumbi Vaa	S. Janaki	1328330554				1982	ml			the year was wrong: https://en.wikipedia.org/wiki/Olangal
+Mann Jaage	Shahid Mallya	1117442050							Gajendra Verma	the recording that plays is of the others: https://musicbrainz.org/recording/22657110-841e-413d-9f0a-918e75ca503f
+Pehli Baar Dil Yun	Kumar Sanu	1129815045				2001				the year was wrong: https://musicbrainz.org/release-group/f90903c1-d0bf-4b7b-b8d4-92d28393f8c5
+Ghallu Ghallu	S. P. Balasubrahmanyam	928890605							P. Susheela	the recording that plays is of the others: https://musicbrainz.org/recording/dc99cc83-3a1e-4176-91e1-bddd0d42c6fe
+Main Rahoon Ya Na Rahoon Unplugged	Armaan Malik	1352157165							Tulsi Kumar	the recording that plays is of the others: https://musicbrainz.org/recording/101e743f-91ee-4d28-a14a-4c8d90ee8d54
+Kadhala Kadhala	Hariharan	1063126805							Sujatha	the recording that plays is of the others: https://musicbrainz.org/recording/6dd1dcf3-ced6-4d55-b217-93d126cf6fa9
+Agar Tum Na Hote	Kishore Kumar	1141318734							Lata Mangeshkar	the recording that plays is of the others: https://musicbrainz.org/recording/8364be0d-6254-4602-906b-8e5aa15f1c35
+Sanu Ek Pal	Atif Aslam	1811107802							Madhur Sharma	the recording that plays is of the others: https://musicbrainz.org/recording/960b5142-2ff2-44f4-a2b7-f113cf906e4c
+Laage Ura Dhura	Pritom Hasan	1748639658				2024				the year was wrong: https://en.wikipedia.org/wiki/Laage_Ura_Dhura
+Koi Hota Jisko Apna	Kishore Kumar	1282436781			Mere Apne	1971				the year was wrong: https://en.wikipedia.org/wiki/Mere_Apne
+Hello Guru	S. P. Balasubrahmanyam	935925367							K. S. Chithra	the recording that plays is of the others: https://musicbrainz.org/recording/c47ffe64-a915-4a47-ba7b-f11f09374d2a
+Mukile Mukile	Joshua Sridhar	1634439604					ml			the language was wrong: https://en.wikipedia.org/wiki/Keerthi_Chakra_(film)
+Aaj Se Pehle Aaj Se Jyada	K. J. Yesudas	1368249827				1976				the year was wrong: https://musicbrainz.org/release-group/d6c45ae5-2fad-412e-9982-0c1970607f98
+Mehabooba	Mano	1034828153							Viswa, Bhargavi	the recording that plays is of the others: https://musicbrainz.org/recording/78d79f5f-95c2-4bd7-993c-745cf09e57ab
+Mast Qalandar (Bonus Track)	Sami Yusuf	1886401768							Rahat Fateh Ali Khan	the recording that plays is of the others: https://musicbrainz.org/recording/0d930c62-b725-4a9e-994e-d03eafb57ea6
+Ninade Nenapu Dinavu	P.B. Sreenivas	1368260357				1976				the year was wrong: https://en.wikipedia.org/wiki/Raja_Nanna_Raja
+Ondonde	Rajesh	1251088781				2008				the year was wrong: https://musicbrainz.org/release-group/ac97bd74-78c4-43ca-a89e-5408d6ecf43e
+Ellelli Nodali	Rajkumar	1329130121				1976				the year was wrong: https://en.wikipedia.org/wiki/Naa_Ninna_Mareyalare
+Phite Andharache Jale	Sudhir Phadke	1392920270	1743934621							a later or other version stood here: https://musicbrainz.org/recording/32001474-cdee-481f-9a14-04c7ce460c04
+Hoo Kanasa Jokali	Hemanth	1488335114				2008				the year was wrong: https://musicbrainz.org/release-group/ac97bd74-78c4-43ca-a89e-5408d6ecf43e
+Nooru Kannu Saladu	P.B. Sreenivas	1368260355				1976				the year was wrong: https://en.wikipedia.org/wiki/Raja_Nanna_Raja
+Mother Theme	V. Harikrishna	1485732750				2011				the year was wrong: https://musicbrainz.org/release-group/eeb74d29-f23c-4bcb-974e-14b0727b0441
+Lose Yourself	Eminem	1440903439							DJ Haze	the recording that plays is of the others: https://musicbrainz.org/recording/588a6833-7a02-4801-8de1-e3824fae5960
+Till I Collapse	Eminem	1440903814							DJ Haze	the recording that plays is of the others: https://musicbrainz.org/recording/58ba910b-4762-4c76-99bf-02031e11dd94
+Thankyou	Dido	298141400							Dimitri Vegas & Like Mike, Tiësto, W&W	the recording that plays is of the others: https://musicbrainz.org/recording/bc50dd79-d3c3-4c00-8421-2afaf1e24ceb
+Safari	Serena	1438011975				2017				the year was wrong: https://musicbrainz.org/release-group/0131bd06-5001-4a21-a5b9-45dc6a222115
+Black Out Days	Phantogram	1440859099							Ian Asher	the recording that plays is of the others: https://musicbrainz.org/recording/1d9b152b-7d36-4d26-bd24-9814cccb1036
+Y.M.C.A.	Village People	504994461	1872720856							a later or other version stood here: https://musicbrainz.org/recording/a0888458-8441-44ac-961a-fbbb44ec5cf8
+Johnny B. Goode	Chuck Berry	1486454283				1958				the year was wrong: https://musicbrainz.org/release-group/2bd14985-4be9-3e31-936f-70d71ea515fc
+How Far I’ll Go (Alessia Cara version)	Alessia Cara	1440635581							Auliʻi Cravalho	the recording that plays is of the others: https://musicbrainz.org/recording/b2a514ce-ba24-4d0a-a066-cf2bebaa15f9

@@ -122,7 +122,8 @@ describe("voices", () => {
   const credited = (row: number) => lib.shop.song(row).singers.map((k) => lib.file.singers[k] ?? "");
   it("says \"only\" of nobody's voice if the card names somebody else too: the graph had put singers who also compose among the composers alone", () => {
     const at = (title: string, ...who: string[]) => { const row = lib.file.songs.findIndex(([, t], r) => t === title && who.every((w) => credited(r).includes(w))); if (row < 0) throw new Error(title); return moods.voices?.[row]; };
-    expect(at("Sunn Raha Hai", "Ankit Tiwari", "Shreya Ghoshal")).toBe("0");
+    expect(at("Sunn Raha Hai (Female Version)", "Ankit Tiwari", "Shreya Ghoshal")).toBe("0");
+    expect(at("Sunn Raha Hai", "Ankit Tiwari")).toBe("2"); // the man's own recording: the card named her too until data version 9cd1361648
     expect(at("Bom Diggy Diggy", "Zack Knight", "Jasmin Walia")).toBe("0");
     expect(at("Tum Hi Ho Bandhu", "Neeraj Shridhar", "Kavita Seth")).toBe("0");
     expect(at("Lag Ja Gale Se Phir", "Lata Mangeshkar")).toBe("1");
@@ -214,10 +215,10 @@ describe("questions over several steps", () => {
     songs.forEach(({ row }) => right(row));
   });
   it("the voice counts for everybody whom the card names, not only for the singers that the graph knows", async () => {
-    // "Sunn Raha Hai" names Ankit Tiwari beside Shreya Ghoshal, and the graph knows only her
-    const row = lib.file.songs.findIndex(([, title], r) => /^Sunn Raha Hai/.test(title) && song(r).voices.length > 0 && song(r).voices.every((v) => v === 1) && moods.voices?.[r] !== "1");
+    // "Tum Hi Ho Bandhu" names Neeraj Shridhar beside Kavita Seth, and the graph knows only her
+    const row = lib.file.songs.findIndex(([, title], r) => /^Tum Hi Ho Bandhu/.test(title) && song(r).voices.length > 0 && song(r).voices.every((v) => v === 1) && moods.voices?.[r] !== "1");
     expect(row).toBeGreaterThan(-1);
-    const tools = make(), film: Step[] = [{ from: "film", is: "Aashiqui 2" }, { to: "songs" }];
+    const tools = make(), film: Step[] = [{ from: "film", is: "Cocktail" }, { to: "songs" }];
     const found = async (steps: Step[]) => (await tools.find(tools.understand(plan({ steps })), null)).rows;
     expect(await found(film)).toContain(row);
     const women = await found([...film, { keep: "voice", is: "woman", only: true }]);
