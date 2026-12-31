@@ -184,3 +184,21 @@ def test_every_corrected_year_and_film_is_on_the_site():
     assert not [f.title for f in fixes if f.year and songs[f.number][4] != max(f.year, 0)]
     films = {f.title: body["films"][songs[f.number][2]][0] for f in fixes if f.film and f.film != corrections.NONE}
     assert films == {f.title: f.film for f in fixes if f.title in films} and films["Nakhrewali"] == "New Delhi"
+
+
+def test_a_song_names_only_those_who_sing_on_the_recording_that_plays():
+    body = on_the_site()
+    names = {s[0]: [body["singers"][k] for k in s[3]] for s in body["songs"]}
+    fixes = [f for f in corrections.load() if f.without]
+    assert not [f.title for f in fixes if set(f.without.split(", ")) & set(names[f.number])]
+    assert not [f.title for f in fixes if not names[f.number]]  # and somebody is left
+    assert names[1274602956] == ["Kishore Kumar", "Asha Bhosle"]  # Yeh Raaten Yeh Mausam: not the band Sanam, who sang it in 2014
+    assert "A. R. Rahman" not in names[1106994426]  # Rehnuma from Rocky Handsome
+
+
+def test_the_songs_of_one_film_have_its_year_and_its_language():
+    body = on_the_site()
+    songs = {s[0]: s for s in body["songs"]}
+    assert (songs[1338726657][4], songs[1748639658][4]) == (1968, 2024)  # Likhe Jo Khat Tujhe, Laage Ura Dhura
+    assert {songs[n][4] for n in (874449065, 874449062)} == {2006}  # Jatra
+    assert {songs[n][5] for n in (1753227898, 1753227895, 1753227897)} == {"ml"}  # Anwar
