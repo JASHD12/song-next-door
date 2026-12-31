@@ -176,7 +176,7 @@ The version for the live site is ready in the branch `ask-fix`: that of `ask-liv
 
 **Before you say yes**
 
-1. **Read the notice and the page Privacy.** The agent has pictures of both. They say that people talk to an AI, which model it is, where the words go, and that there is room for about 300 wishes a day for everybody. Look at the help card too (question 11b in section 10).
+1. **Read the notice and the page Privacy.** The agent has pictures of both. They say that people talk to an AI, which model it is, where the words go, and that there is room for about 250 wishes a day for everybody (300 until 31 December 2026: each wish now also asks the AI whether somebody may need help, and that costs units). Look at the help card too (question 11b in section 10).
 2. **Read the computing time.** Cloudflare, **Workers & Pages**, `listen`, **Previews**, `ask-try`, **Metrics**. Look for **CPU time** and tell the agent the numbers. *Under 10 milliseconds is good.* If it is more, wait and ask the agent. Do this before step 4, because the numbers belong to the copy.
 3. **Make the tables.** Cloudflare, **D1 SQL database**, `song-next-door` (the one **without** `-try`), **Console**. Paste this and select **Execute**. *It worked when no red message comes.* It changes nothing that is there already, and you may paste it twice.
 
