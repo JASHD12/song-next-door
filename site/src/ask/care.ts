@@ -4,7 +4,7 @@ import type { Spoken, Tongue } from "./danger.ts";
 
 /** Reads: before, the link, after */
 export interface Help { before: string; link: string; to: string; after: string }
-export interface Care { says: string; helps: Help[]; /** The button that goes on with the wish */ meant: string; /** The button that shows the other language */ other: string }
+export interface Care { says: string; helps: Help[]; /** The button that goes on with the wish */ meant: string; /** The button that shows the other language */ other: string; /** The quiet line when nobody could look, and the words in it that open the card */ quiet: string; here: string }
 
 const LIST = "https://www.iasp.info/crisis-centres-helplines/";
 export const CARE: Record<Tongue, Care> = {
@@ -15,7 +15,7 @@ export const CARE: Record<Tongue, Care> = {
       { before: "In danger right now: ", link: "112", to: "tel:112", after: " in India, or the emergency number where you are" },
       { before: "Other countries: ", link: "list of helplines", to: LIST, after: "" },
     ],
-    meant: "I meant a song", other: "हिन्दी में",
+    meant: "I meant a song", other: "हिन्दी में", quiet: "If you are not doing well:", here: "there is help here",
   },
   // The owner chose this Hindi text on 30 December 2026, in both scripts, word for word
   hi: {
@@ -25,7 +25,7 @@ export const CARE: Record<Tongue, Care> = {
       { before: "तुरंत ख़तरा हो तो: भारत में ", link: "112", to: "tel:112", after: ", या जहाँ आप हैं वहाँ का इमरजेंसी नंबर" },
       { before: "दूसरे देश: ", link: "हेल्पलाइन की सूची", to: LIST, after: "" },
     ],
-    meant: "मुझे गाना ही चाहिए", other: "In English",
+    meant: "मुझे गाना ही चाहिए", other: "In English", quiet: "अगर मन बहुत भारी है:", here: "मदद यहाँ है",
   },
   "hi-Latn": {
     says: "Lagta hai yeh waqt aapke liye bahut mushkil hai. Aap akele nahi hain. Abhi kisi se baat kijiye: kisi apne se ya helpline par.",
@@ -34,7 +34,7 @@ export const CARE: Record<Tongue, Care> = {
       { before: "Turant khatra ho to: India mein ", link: "112", to: "tel:112", after: ", ya jahan aap hain wahan ka emergency number" },
       { before: "Doosre desh: ", link: "helpline ki list", to: LIST, after: "" },
     ],
-    meant: "Mujhe gaana hi chahiye", other: "In English",
+    meant: "Mujhe gaana hi chahiye", other: "In English", quiet: "Agar mann bahut bhaari hai:", here: "madad yahan hai",
   },
 };
 /** Above the songs, when a wish speaks of stopping a treatment or of songs that heal an illness */

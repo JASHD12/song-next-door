@@ -16,7 +16,6 @@ import { type Search, SEARCHES, type Tools } from "../../site/src/ask/tools.ts";
 import { type Happening, turn } from "../../site/src/ask/turn.ts";
 import { openAt } from "../../worker/src/ask/budget.ts";
 import { pack, Texts } from "../../worker/src/ask/packed.ts";
-import { lookOf } from "../../worker/src/ask/care.ts";
 import { AGAIN, chooseCost, planCost, type Setup } from "../../worker/src/ask/plan.ts";
 import { setting } from "../ready.ts";
 import { MARK } from "../try-copy.ts";
@@ -83,7 +82,7 @@ export function invalid(requests: readonly Request[]): string[] {
   for (const { step, lines, wrong } of requests) {
     const plan = lines.find((l) => l.is === "plan"), end = lines.find((l) => l.is === "end"), order = lines.find((l) => l.is === "order"), say = lines.find((l) => l.is === "say");
     // The plan, the wish as numbers and the question of care.ts are three calls. One more means that the first plan was none, or did not come in time
-    if (step === "plan" && end?.is === "end" && end.calls > (lookOf(ASK_CARE) ? 3 : 2)) out.push(end.ms < AGAIN ? "no plan at first" : "asked twice: the first plan was slow, or none");
+    if (step === "plan" && end?.is === "end" && end.calls > (ASK_CARE === "on" ? 3 : 2)) out.push(end.ms < AGAIN ? "no plan at first" : "asked twice: the first plan was slow, or none");
     if (wrong) continue;
     if (plan?.is === "plan" && !plan.vector && plan.plan.kind !== "other") out.push("no numbers for the meaning");
     if (order?.is === "order" && order.own) out.push("no choice of songs: unusable, slow or down");
@@ -97,7 +96,7 @@ export interface Run { answers: Answer[]; units: number; /** why it ended before
 export interface Asking { at: string; wishes: readonly Wish[]; tools: Tools; texts: string[]; pause?: number; most?: number; told?: (a: Answer, units: number) => void }
 
 export async function run({ at, wishes, tools, texts, pause = PAUSE, most = MOST, told }: Asking): Promise<Run> {
-  const setup: Setup = { ai: null as unknown as Ai, model: ASK_MODEL, alone: ASK_AGENTS === "one", meaning: ASK_SEARCH.includes("meaning"), graph: false, care: lookOf(ASK_CARE) };
+  const setup: Setup = { ai: null as unknown as Ai, model: ASK_MODEL, alone: ASK_AGENTS === "one", meaning: ASK_SEARCH.includes("meaning"), graph: false, care: ASK_CARE === "on" };
   const packed = new Texts(pack(texts).buffer), base = at.replace(/\/$/, ""), answers: Answer[] = [];
   const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
   let units = 0, stopped = "", bad = 0;

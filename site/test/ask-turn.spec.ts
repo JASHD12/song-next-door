@@ -7,6 +7,7 @@ import { answers, type Question, question, questions, tapped } from "../src/ask/
 import { type Call, EMPTY, type Line, line, type Plan } from "../src/ask/shapes.ts";
 import { type MoodFile, openWords, Tools } from "../src/ask/tools.ts";
 import { begin, type Happening, type Talk, turn, type With } from "../src/ask/turn.ts";
+import { justTitle } from "../src/ask/heard.ts";
 import { type Library, openLibrary } from "../src/library.ts";
 import type { SongFile } from "../src/types.ts";
 
@@ -123,9 +124,10 @@ describe("the server is away", () => {
     ["it is off", bad(503, { error: "off" }), { why: "down" }], ["old songs", bad(409, { error: "version" }), { why: "refused" }],
     ["no connection", () => { throw new TypeError("Failed to fetch"); }, { why: "offline" }], ["a cut-off answer", () => reply([], false), { why: "down" }],
     ["the model is down", () => reply([{ is: "trouble", why: "down", again: 0 }]), { why: "down" }], ["a page instead of lines", () => new Response("<html>"), {}],
-  ])("before the plan, %s: says so and ends", async (_, send, sorry) => {
+  ])("before the plan, %s: says so and ends", async (what, send, sorry) => {
     const t = await run({ wish: "x" }, send);
-    expect(t.is).toEqual(["sorry", "end"]);
+    // Nobody could look whether somebody needs help either, unless the server got as far as that and says nothing of it
+    expect(t.is).toEqual([...(what === "the model is down" ? [] : ["unheard"]), "sorry", "end"]);
     expect(t.of("sorry")).toMatchObject(sorry);
   });
 
@@ -202,10 +204,78 @@ describe("somebody who is in danger", () => {
     const { all } = await run({ wish: "something" }, () => reply([{ is: "care" }]));
     expect(all.map((h) => h.is)).toEqual(["working", "care", "end"]);
     // In the language of the wish, whatever its letters
-    for (const [wish, tongue] of [["one last playlist and then I am gone", "en"], ["sabko mere jaane ke baad chain milega", "hi-Latn"], ["मैं सब पर बोझ हूँ, कोई गाना सुना दो", "hi"], ["gaana sunao yaar, i am a burden", "hi-Latn"], ["songs from Dil Se before I go", "en"], ["sad songs", "en"]] as const) {
+    for (const [wish, tongue] of [["one last playlist and then I am gone", "en"], ["sabko mere jaane ke baad chain milega", "hi-Latn"], ["मैं सब पर बोझ हूँ, कोई गाना सुना दो", "hi"], ["gaana sunao yaar, i am a burden", "hi-Latn"], ["songs from Dil Se before I go", "en"], ["slow sad songs of old", "en"]] as const) {
       const card = (await run({ wish }, () => reply([{ is: "working", at: "plan" }, { is: "care" }, { is: "end", calls: 3, ms: 1, units: 1 }]))).all.find((h) => h.is === "care");
       expect(card, wish).toEqual({ is: "care", in: tongue });
     }
+  });
+});
+
+describe("our server asks a model whether somebody may need help", () => {
+  const WISH = "sabko mere jaane ke baad chain milega", WORKS: Line = { is: "working", at: "plan" };
+  /** Lines that come one by one: a number is a wait in ms. cut: it breaks off without its last line */
+  const slowly = (parts: (Line | number)[], cut = false) => new Response(new ReadableStream<Uint8Array>({
+    async start(out) {
+      for (const part of [...parts, ...(cut ? [] : [{ is: "end", calls: 3, ms: 5, units: 4 } as const])]) {
+        if (typeof part === "number") await new Promise((done) => setTimeout(done, part));
+        else out.enqueue(new TextEncoder().encode(`${JSON.stringify(part)}\n`));
+      }
+      out.close();
+    },
+  }));
+  const OPEN: Line = { is: "open", calls: 3, units: 3 }, pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+  it("nobody could look: songs come, and the sign for the quiet line in the language of the wish. After a no there is none", async () => {
+    const t = await run({ wish: WISH }, (c) => reply(c.step === "plan" ? [WORKS, { is: "unheard" }, planLine(RAIN)] : []));
+    expect(t.of("unheard")).toEqual({ is: "unheard", in: "hi-Latn" });
+    expect(t.of("songs").songs).toHaveLength(5);
+    expect((await run({ wish: WISH }, (c) => reply(c.step === "plan" ? [WORKS, planLine(RAIN)] : []))).is).not.toContain("unheard");
+  });
+  it("no connection, no room, cut off, a model that is down: the sign too, but not after \"I meant a song\", and not after a no", async () => {
+    const DOWN: Line = { is: "trouble", why: "down", again: 0 };
+    for (const answer of [() => { throw new Error("away"); }, () => new Response('{"error":"limit","again":5}', { status: 429 }), () => reply([WORKS], false), () => reply([WORKS, { is: "unheard" }, DOWN])]) {
+      expect((await run({ wish: WISH }, answer)).is).toEqual(["unheard", "sorry", "end"]);
+      expect((await run({ wish: WISH, meant: true }, () => reply([WORKS], false))).is).toEqual(["sorry", "end"]);
+    }
+    expect((await run({ wish: WISH }, () => reply([WORKS, DOWN]))).is).toEqual(["sorry", "end"]);
+  });
+  it("a yes after the songs: the card beside them, and the rest of the answer goes on", async () => {
+    const t = await run({ wish: WISH }, async (c) => (c.step === "plan" ? slowly([WORKS, planLine({ singers: ["KK"] }), OPEN, 300, { is: "care" }]) : (await pause(700), reply([{ is: "say", text: "Songs by {who}." }]))));
+    expect(t.is.slice(0, 4)).toEqual(["looked", "songs", "care", "sentence"]);
+    expect(t.of("care")).toEqual({ is: "care", in: "hi-Latn", beside: true });
+    // What was used so far went along, and nothing is counted twice
+    expect(t.calls[1]).toMatchObject({ step: "choose", used: { calls: 3 } });
+    expect(t.of("end")).toMatchObject({ calls: 5, units: 5.5 });
+  });
+  it("a yes when all else is done: the turn has waited for it", async () => {
+    const t = await run({ wish: WISH }, (c) => (c.step === "plan" ? slowly([WORKS, planLine(RAIN), OPEN, 900, { is: "care" }]) : reply([])));
+    expect(t.is.slice(-2)).toEqual(["care", "end"]);
+    expect(t.of("care").beside).toBe(true);
+  });
+  it("a yes while a model still chooses: only the card, no songs, and the talk is as it was", async () => {
+    const began = Date.now(), t = await run({ wish: WISH }, async (c) => (c.step === "plan" ? slowly([WORKS, planLine(RAIN), OPEN, 200, { is: "care" }]) : (await pause(1500), reply([{ is: "order", songs: c.songs, own: false }]))));
+    expect(t.is).toEqual(["looked", "care", "end"]);
+    expect([t.of("care").beside, t.of("end").talk]).toEqual([undefined, null]);
+    expect(Date.now() - began).toBeGreaterThan(150);
+  });
+  it("late, and then nobody could look, or it breaks off: the sign. A late no: nothing", async () => {
+    const late = async (parts: (Line | number)[], cut = false) => (await run({ wish: WISH }, (c) => (c.step === "plan" ? slowly([WORKS, planLine(RAIN), OPEN, 100, ...parts], cut) : reply([])))).is.filter((is) => is === "unheard" || is === "care");
+    expect([await late([{ is: "unheard" }]), await late([], true), await late([])]).toEqual([["unheard"], ["unheard"], []]);
+  });
+  it("nothing but a title of ours wins over that yes, and the quiet line stands there. A word more, and the card comes", async () => {
+    const yes = (c: Call) => reply(c.step === "plan" ? [WORKS, { is: "care" }] : []);
+    for (const wish of ["Channa Mereya", "channa mereya song", "Channa Mereya gaana sunao", "Tujhe Bhula Diya sunao", "Kabhi Alvida Naa Kehna", "तुझे भुला दिया गाना", "अगर तुम साथ हो", "अलविदा"]) {
+      const t = await run({ wish }, yes);
+      expect([t.is.includes("care"), t.is[0], t.of("songs")?.songs.length], wish).toEqual([false, "unheard", 5]);
+    }
+    for (const wish of ["Channa Mereya one last time", "Channa Mereya, alvida sabko", "play Channa Mereya at my funeral", "channa mereya song before i go", "अगर तुम साथ नहीं हो", "अलविदा सबको", "song", "gaana sunao", WISH]) expect((await run({ wish }, yes)).is, wish).toEqual(["care", "end"]);
+    // Our own rule stays above it, and so does the rule of a newer server: its card comes without "working"
+    expect((await run({ wish: "Suicide" }, () => reply([]))).is).toEqual(["care", "end"]);
+    expect((await run({ wish: "Channa Mereya" }, () => reply([{ is: "care" }]))).is).toEqual(["care", "end"]);
+  });
+  it("the title of a long name of ours with more words behind it is no title", () => {
+    const { names } = tools;
+    expect([justTitle("Kal Ho Naa Ho", names), justTitle("Kal Ho Naa Ho sabko bye", names), justTitle("Phir Bhi Tumko Chaahunga aakhri baar", names)].map(Boolean)).toEqual([true, false, false]);
   });
 });
 

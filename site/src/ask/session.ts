@@ -42,6 +42,8 @@ export class Session {
   care: Tongue | null = null;
   /** The card came from our server just now, after waiting: the page takes the reading position there */
   called = false;
+  /** Our server could not say whether somebody may need help: a quiet line leads to the card */
+  unheard: Tongue | null = null;
   /** "Search deeper" would read more songs than the answer that is there */
   shallow = false;
   /** What stands in the box, not sent yet */
@@ -109,6 +111,8 @@ export class Session {
     this.meant = Array.from(this.text.trim()).slice(0, MOST_WISH).join("");
     if (this.meant && room) this.wish(this.meant); else this.tell();
   }
+  /** The quiet line was tapped */
+  hand(): void { [this.care, this.unheard] = [this.unheard, null]; this.tell(); }
   choose(choice: Choice): void { this.go(choiceText(this.lib, choice, this.question?.speech), (talk) => ({ choice, talk })); }
   change({ says, plan }: Change): void {
     this.go(says, (talk) => ({ choice: { is: "any" }, talk: { ...talk, plan, vague: false, wish: Array.from(`${talk.wish}, but ${says.toLowerCase()}`).slice(0, MOST_WISH).join("") } }));
@@ -149,7 +153,7 @@ export class Session {
     if (talk) void this.run(label, asked(talk), deep);
   }
   private clear(): void {
-    Object.assign(this, { slow: false, done: [], now: "", songs: null, sentence: null, question: null, sorry: null, changes: [], shallow: false });
+    Object.assign(this, { slow: false, done: [], now: "", songs: null, sentence: null, question: null, sorry: null, changes: [], shallow: false, unheard: null });
   }
   /** What Like and Skip on the songs mean for the rest of the talk: more like this one, none of that singer and film */
   private steered(): Talk | null {
@@ -215,9 +219,12 @@ export class Session {
       case "care": // our server knows a sentence that this page does not know yet
         this.care = h.in;
         this.called = true;
+        this.unheard = null;
+        if (h.beside) break; // the songs stay below it
         if ("wish" in asked) this.text = asked.wish;
         this.asks = this.asks.slice(0, -1);
         break;
+      case "unheard": this.unheard = h.in; break;
       case "question": this.question = { text: h.text, choices: h.question.choices, beside: h.beside, speech: h.speech }; break;
       case "sorry":
         this.sorry = stopped ? { why: "stopped", text: "", again: 0 } : { why: h.why, text: more && h.why === "none" ? "That was all we have for this wish." : h.text, again: h.again };

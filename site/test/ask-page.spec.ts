@@ -119,6 +119,27 @@ describe("the session", () => {
     expect(calls.at(-2)).toMatchObject({ step: "plan", before: { to: older.plan.to } });
     expect(s.asks).toEqual(["Kumar Sanu in the nineties", "Older", "only sad ones"]);
   });
+  it("nobody could look whether somebody needs help: a quiet line, which opens the card. A late yes puts the card above the songs, which stay", async () => {
+    const WISH = "sabko mere jaane ke baad chain milega", HINDI: Line = { is: "plan", plan: plan({ languages: ["hi"] }), vector: "", model: "" };
+    answer = (c) => (c.step === "plan" ? [{ is: "working", at: "plan" }, { is: "unheard" }, HINDI] : []);
+    const { s } = open();
+    s.wish(WISH);
+    await rest(s);
+    expect([s.unheard, s.care, s.songs?.length]).toEqual(["hi-Latn", null, 5]);
+    s.hand();
+    expect([s.unheard, s.care, s.songs?.length]).toEqual([null, "hi-Latn", 5]);
+    s.song(true);
+    expect([s.care, s.busy]).toEqual([null, false]);
+    answer = (c) => (c.step === "plan" ? [{ is: "working", at: "plan" }, HINDI, { is: "open", calls: 3, units: 1 }, { is: "care" }] : []);
+    let called = 0;
+    const two = open().s;
+    two.tell = () => { if (two.called) called++; two.called = false; };
+    two.wish(WISH);
+    await rest(two);
+    // This server answers at once, so it may come before the songs. Either way the card is there once, and the reading position goes to it
+    expect([two.care, two.unheard, called]).toEqual(["hi-Latn", null, 1]);
+    expect(two.songs ? two.asks : two.text).toEqual(two.songs ? [WISH] : WISH);
+  });
   it("Like leads to more like it, and Skip leaves out its film and singer", async () => {
     answer = (c) => (c.step === "plan" ? [{ is: "plan", plan: plan({ languages: ["hi"], from: 2000, to: 2010 }), vector: "", model: "" }] : []);
     const { s } = open();

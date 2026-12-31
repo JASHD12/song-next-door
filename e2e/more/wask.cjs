@@ -501,6 +501,37 @@ module.exports = async (kit) => {
       assert.equal(JSON.parse(sent[1] ?? "{}").meant, true);
     });
 
+    await test("95v", "nobody could look whether somebody needs help: songs, and a quiet line that opens the card. A late yes puts the card above the songs", async (v) => {
+      const { page, tap } = v, card = page.locator("#care"), WISH = "sabko mere jaane ke baad chain milega", hand = page.locator(".hand button");
+      await opened(v, "unheard");
+      await ask(v, SAD);
+      await done(page);
+      assert.deepEqual([await card.count(), await chosen(page).count(), await page.locator(".hand").innerText()], [0, 5, "If you are not doing well: there is help here"]);
+      assert((await hand.boundingBox()).height >= 44, "too small to hit");
+      assert.deepEqual(await faults(page), []);
+      await fine(v, "the quiet line");
+      await tap(hand);
+      await page.waitForFunction(() => document.activeElement?.id === "care");
+      assert.deepEqual([await hand.count(), await chosen(page).count()], [0, 5]);
+      await tap(card.getByRole("button", { name: "I meant a song" }));
+      await card.waitFor({ state: "detached" });
+      // A no leaves no line
+      await way(page, "ok");
+      await tap(button(page, "Start again"));
+      await ask(v, SAD);
+      await done(page);
+      assert.equal(await hand.count(), 0);
+      await way(page, "late");
+      await tap(button(page, "Start again"));
+      await ask(v, WISH);
+      await page.waitForFunction(() => document.activeElement?.id === "care");
+      await done(page);
+      const above = async () => (await card.boundingBox()).y < (await chosen(page).first().boundingBox()).y;
+      assert.deepEqual([await card.getAttribute("lang"), await chosen(page).count(), await above()], ["hi-Latn", 5, true]);
+      assert.deepEqual(await faults(page), []);
+      await fine(v, "the card above the songs");
+    });
+
     await test("95s", "a wish that sounds as if somebody were in danger: nothing is sent, no songs, a card with numbers to call. One tap goes on if it was a song", async (v) => {
       const { page, tap, base } = v;
       const HARD = "main mar jaana chahta hoon", card = page.locator("#care"), sent = [];

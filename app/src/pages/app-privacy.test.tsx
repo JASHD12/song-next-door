@@ -101,12 +101,12 @@ it("our server keeps no log of calls, and no internet address", () => {
   ]);
   expect(uses("ask/index.ts", "who")).toEqual([
     // The question of the help card alone, at the test copy: the same two counters as every wish
-    'async function tryLook(s: Setup, look: Look, wish: string, env: Env, ctx: Pick<ExecutionContext, "waitUntil"> | undefined, now: number, who: string): Promise<Response> {',
-    "const most = careCost(look, wish), no = await reserve(env, most, now, who);",
+    'async function tryLook(s: Setup, wish: string, env: Env, ctx: Pick<ExecutionContext, "waitUntil"> | undefined, now: number, who: string): Promise<Response> {',
+    "const most = 2 * careCost(wish), no = await reserve(env, most, now, who);",
     "await settle(env, now, most, turn, care === null, false, who);",
     'const who = homeOf(request.headers.get("cf-connecting-ip") ?? "none"), began = Date.now();',
     'if (!(await env.PER_ADDRESS.limit({ key: who })).success) return json({ error: "busy" }, 429);',
-    "if (tried) return await tryLook(s, tried, call.wish, env, ctx, now, who);",
+    "if (tried) return await tryLook(s, call.wish, env, ctx, now, who);",
     "const no = await reserve(env, most, now, who);",
     'await settle(env, now, most, turn, trouble !== null, trouble?.why === "limit", who);',
   ]);

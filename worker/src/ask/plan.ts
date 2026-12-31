@@ -3,13 +3,13 @@
 import { type ChooseCall, cleanPlan, FIVE, type Line, type Plan, type PlanCall } from "../../../site/src/ask/shapes.ts";
 import { maySay } from "../../../site/src/ask/say.ts";
 import type { Turn } from "./budget.ts";
-import { type Look, careCost, needsHelp } from "./care.ts";
+import { CARE_AFTER, CARE_MOST, careCost, needsHelp } from "./care.ts";
 import type { Understood } from "./kept.ts";
 import { complete, dearest, embed, embedPrice, type Failed, failure, type Question } from "./models.ts";
 import { choosing, hosting, planning, stepsOf } from "./prompts.ts";
 import { MEANING, type Texts } from "./packed.ts";
 
-export interface Setup { ai: Ai; model: string; /** one agent instead of several */ alone: boolean; meaning: boolean; /** steps for the music graph too: another prompt than the measured one */ graph: boolean; /** the second look for people in danger. null: off */ care: Look | null }
+export interface Setup { ai: Ai; model: string; /** one agent instead of several */ alone: boolean; meaning: boolean; /** steps for the music graph too: another prompt than the measured one */ graph: boolean; /** the second look for people in danger. */ care: boolean }
 type Tell = (line: Line) => void;
 
 // Milliseconds for each agent, for the plan with its second try. MOST_MS in shapes.ts ends the whole turn, whatever is left of these
@@ -42,7 +42,7 @@ const ask = (s: Setup, turn: Turn, q: Question, most: number, drop?: AbortSignal
 
 /** The most that each request can cost, for the day's account */
 export function planCost(s: Setup, c: Pick<PlanCall, "wish" | "before" | "meant">): number {
-  return (c.meant ? 0 : careCost(s.care, c.wish)) + 2 * dearest(s.model, planning(c.wish, c.before, s.graph)) + (s.meaning ? 2 * embedPrice(c.wish) : 0);
+  return (s.care && !c.meant ? 2 * careCost(c.wish) : 0) + 2 * dearest(s.model, planning(c.wish, c.before, s.graph)) + (s.meaning ? 2 * embedPrice(c.wish) : 0);
 }
 export function chooseCost(s: Setup, c: ChooseCall, texts: Texts): number {
   const list = numbered(c.songs, texts);
@@ -70,23 +70,44 @@ async function readWish(s: Setup, turn: Turn, q: Question, drop: AbortSignal): P
 }
 
 /**
- * Three calls at once: the plan, the wish as numbers, and the question if somebody may need help. The plan waits for the answer to that question, at most CARE_MOST.
- * null: yes, the card, and no plan leaves the house, also if the plan has failed
+ * Three calls at once: the plan, the wish as numbers, and the question if somebody may need help. The plan waits for the answer to that question, but not for ever:
+ * CARE_AFTER in care.ts. After that it goes, and the question stays open until its answer comes. null: yes, the card, and nothing of this may be kept
  */
 export async function understand(s: Setup, turn: Turn, c: PlanCall, tell: Tell): Promise<Pick<Understood, "plan" | "vector" | "care"> | null> {
   tell({ is: "working", at: "plan" });
-  const enough = new AbortController(), plans = readPlan(s, turn, c, enough.signal), look = c.meant ? null : s.care;
-  plans.catch(() => {}); // heard below, but perhaps only after the question
-  const help = look ? await needsHelp(s.ai, turn, look, c.wish) : null;
-  if (help) {
+  const enough = new AbortController(), plans = readPlan(s, turn, c, enough.signal), done = plans.then(() => {}, () => {});
+  const send = (got: Pick<Understood, "plan" | "vector">) => { tell({ is: "plan", plan: got.plan, vector: got.vector, model: got.vector ? MEANING.model : "" }); return got; };
+  if (!s.care || c.meant) return send(await plans);
+
+  const asked = needsHelp(s.ai, turn, c.wish, enough.signal);
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const patience = done.then(() => new Promise<"late">((over) => { timer = setTimeout(() => over("late"), Math.max(0, Math.min(CARE_AFTER, CARE_MOST - turn.took()))); }));
+  const soon = await Promise.race([asked, patience]);
+  clearTimeout(timer);
+  if (soon === true) {
     tell({ is: "care" });
     enough.abort();
-    await plans.catch(() => {}); // stopped, and counted before anybody adds up
+    await done; // stopped, and counted before anybody adds up
     return null;
   }
-  const got = await plans;
-  tell({ is: "plan", plan: got.plan, vector: got.vector, model: got.vector ? MEANING.model : "" });
-  return { ...got, ...(help === false ? { care: false as const } : {}) };
+  if (soon === null) tell({ is: "unheard" });
+  if (soon !== "late") {
+    const got = send(await plans);
+    return soon === false ? { ...got, care: false } : got;
+  }
+  console.error("ask: care:", "late");
+  const got = await plans.catch(async (error: unknown) => {
+    // Nothing to show meanwhile, so nobody waits any longer
+    tell({ is: "unheard" });
+    enough.abort();
+    await asked;
+    throw error;
+  });
+  send(got);
+  tell({ is: "open", calls: turn.calls, units: turn.units });
+  const help = await asked;
+  if (help !== false) tell({ is: help ? "care" : "unheard" });
+  return help ? null : { ...got, ...(help === false ? { care: false as const } : {}) };
 }
 
 /** The plan, and the wish as numbers. Without numbers the search goes on without them, and only the log knows */
