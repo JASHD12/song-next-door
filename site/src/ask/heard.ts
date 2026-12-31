@@ -4,7 +4,7 @@ import { bones, fold } from "../fold.ts";
 import { baseTitle } from "../rank.ts";
 import { fresh, signed } from "./beside.ts";
 import type { Names } from "./names.ts";
-import { moodsNamed, named } from "./not.ts";
+import { afresh, moodsNamed, named, speaksOfTime } from "./not.ts";
 import { empty, type Plan } from "./shapes.ts";
 
 /** Moods that a plain word stands for, and days of the year and themes: occasions.json. The songs that have them come first, and no other song is shut out */
@@ -31,7 +31,7 @@ const HINTS: [Hint, RegExp][] = [
   ["friends", word("friendships?|dosti|(?:about|miss(?:ing)?)\\s+(?:my\\s+|old\\s+|best\\s+|college\\s+|school\\s+)*friends?|(?:dost(?:on|o)?|yaa?ron?|friends?)\\s+(?:ki\\s+(?:bahut\\s+)?ya+d|ke\\s+(?:upar|baare)|par\\s+ga+n\\S*)|दोस्ती|दोस्तों?\\s+(?:की\\s+(?:बहुत\\s+)?याद|के\\s+(?:ऊपर|बारे)|पर\\s+गान\\S*)")],
   ["patriotic", word("independence\\s+day|republic\\s+day|15(?:th)?\\s+(?:august|aug|agast)|26(?:th)?\\s+(?:january|jan|janvari)|swatantrata\\s+di[vw]as|gantantra\\s+di[vw]as|15\\s+अगस्त|26\\s+जनवरी|(?:स्वतंत्रता|गणतंत्र)\\s+दिवस")],
   ["holi", word("holi|holika|होली|हॊली")], ["diwali", word("di[wv]ali|deepa[wv]ali|दिवाली|दीवाली|दीपावली|தீபாவளி")], ["eid", word("eid|ईद|عید")], ["birthday", word("birth\\s?-?days?|b-?day|janm?\\s?din|जन्मदिन|जनमदिन|बर्थडे")],
-  ["navratri", word("na[wv]ratri|garba|dandiya|नवरात्रि|नवरात्री|गरबा|डांडिया|નવરાત્રી|ગરબા")], ["ganesh", word("ganesh\\s+(?:chaturthi|utsav|pooja|puja|visarjan)|ganpati|ganapati|गणेश\\s+(?:चतुर्थी|उत्सव|पूजा|विसर्जन)|गणेशोत्सव|गणपति|गणपती")],
+  ["navratri", word("na[wv]ratri|garba|dandiya|नवरात्रि|नवरात्री|गरबा|डांडिया|નવરાત્રી|ગરબા")], ["ganesh", word("ganesh\\s+(?:chaturthi|utsav|pooja|puja|visarjan)|ganpati|ganapati|bap+a(?!\\s+(?:lahiri|raw?al))|बप्पा|गणेश\\s+(?:चतुर्थी|उत्सव|पूजा|विसर्जन)|गणेशोत्सव|गणपति|गणपती")],
   ["janmashtami", word("janmash?tami|dahi\\s+handi|जन्माष्टमी|दही\\s+हांडी")], ["rakhi", word("rakhi|raksha\\s?bandhan|राखी|रक्षा\\s?बंधन|रक्षाबंधन")], ["christmas", word("christmas|x-?mas|क्रिसमस")], ["newyear", word("new\\s+year(?:['’]?s)?(?:\\s+eve)?|naya\\s+sa+l|naye\\s+sa+l|न(?:या|ए|ये)\\s+साल")],
 ];
 const NOT = /(?<![\p{L}\p{M}])(?:no|not|never|without|don['’]?t|bina|बिना)\s+(?:\S+\s+){0,2}$/iu, NOT_AFTER = /^\s*(?:[^\s,.;!?।]+\s+){0,2}(?:nahi|nahin|mat|नहीं|मत)(?![\p{L}\p{M}])/iu;
@@ -65,6 +65,10 @@ export const GENTLE = ["calm", "sad", "heartbreak", "ghazal", "romantic"] as con
 /** What goes with a gym, of the labels that we have */
 export const GYM = word("gym|work\\s?-?outs?|exercise|treadmill|जिम|वर्कआउट|कसरत");
 export const DRIVING = ["party", "inspiring", "rap"];
+const NOISE = word("loud(?:er)?|noisy|heavy|hard|zor\\s?dar|jordar|ज़ोरदार|ज़ोरदार|जोरदार|लाउड"), ANGRY = word("angry|anger|furious|rage|gusse?a?|krodh|गुस्स[ाेी]|क्रोध"), LAUGH = word("funny|comedy|jokes?|laugh\\S*|giggle|cheer\\S*|ha[ns]{1,2}(?:a|ao|ane|ne|i|te)|maza+k\\S*|mood\\s+(?:theek|thik|better|light|halka)|मज़ाक\\S*|मज़ाक\\S*|मजाक\\S*|हँस\\S*|हंस\\S*");
+/** We have no label for anger, and "funny" is none. The loud ones come then. Whoever wants to laugh about it, or a mood of another kind, gets that */
+export const furious = (wish: string, plan: Plan): boolean => plan.kind !== "other" && plan.moods.every((m) => m === "funny") && (ANGRY.test(wish) || (plan.moods.length > 0 && NOISE.test(wish))) && !LAUGH.test(wish);
+export const LOUD = ["party", "rap"];
 const THEIR_TIME = word("(?:unke|unk[ei]|inke|apne|their|his|her)\\s+(?:zaman[ae]|jaman[ae]|daur|time|times|era|days|generation|youth)|उनके\\s+(?:ज़माने|ज़माने|जमाने|दौर|समय)|इनके\\s+(?:ज़माने|ज़माने|जमाने|दौर|समय)");
 const PARENTS = word("(?:mumm?y|mom|mum|maa|papa|dad(?:dy)?|parents?|father|mother|mata\\s+pita|मम्मी|माँ|मां|पापा|माता\\s+पिता)(?:['’]?s)?"), GRAND = word("(?:grand\\s?(?:ma|pa|mother|father|parents?)|dadi|dada|nani|nana|दादी|दादा|नानी|नाना)(?:['’]?s)?");
 const TIME_OF = word("zaman[ae]|jaman[ae]|daur|era|times?|days|generation|youth|ज़माने|ज़माने|जमाने|दौर|समय"), MARRIED = word("(\\d{2})\\s?(?:st|nd|rd|th|vi|ve|vin|वीं|वी)?\\s+(?:wedding\\s+|marriage\\s+|shaa?di\\s+ki\\s+)?(?:anniversary|sa+lgira[h]?|सालगिरह|एनिवर्सरी)"), BORN = word("(\\d{2})\\s?(?:st|nd|rd|th|वां|वाँ)?\\s+(?:birth\\s?day|b-?day|janm?\\s?din|जन्मदिन)");
@@ -91,7 +95,7 @@ export function leftOutOf(wish: string, plan: Plan): LeftOut[] {
   return [
     ...(ACTORS.test(words) && !plan.films.length && !song ? ["actor" as const] : []), ...(TONGUES.test(words) ? ["tongue" as const] : []), ...LACKED.flatMap(([name, pattern]) => (pattern.test(words) ? [name] : [])),
     ...(!song && !plan.steps.length && WHICH.test(words) && SEEN.test(words) && DOES.test(words) ? ["which" as const] : []),
-    ...(pace && !NOT_PACE.test(words.slice(0, pace.index)) && !NOT_AFTER.test(words.slice(pace.index + pace[0].length)) ? ["pace" as const] : []),
+    ...((pace && !NOT_PACE.test(words.slice(0, pace.index)) && !NOT_AFTER.test(words.slice(pace.index + pace[0].length))) || (!song && furious(words, plan)) ? ["pace" as const] : []),
     ...(aboutWhat(wish, words, plan) ? ["theme" as const] : []),
     ...(THEIR_TIME.test(words) && !plan.from && !plan.to && !song ? ["time" as const] : []),
   ];
@@ -134,6 +138,26 @@ export function justWords(wish: string, plan: Plan, missing: readonly string[]):
 /** "Kuch accha sa suna do yaar": nothing in it but that. Whatever else stands in a wish without a plan was not understood, and the page says so */
 const ANY = new Set("kuch kuchh koi bhi kuchbhi acha accha achha achhe acche achi acchi achchha sa se si do de na nahi nahin nhi yaar yar bhai bro sis dost ji are arre haan han hmm ok okay aur dusra doosra dusre doosre ye yeh wale wala wali ka ke ki ko hai h hain ho mera mere mujhe type hum tum aap apni apne pasand marzi se suna sunao sunaao sunaiye sunna sunado lagao laga lagado lagana chala chalao chalado baja bajao bajado dikhao dikha chahiye mast badhiya badiya zabardast gana gaana gane gaane ganna song songs geet sangeet music track tracks tune play put on something anything some any good nice great best lovely cool fun random surprise me for i we want need to hear listen a an the please pls plz thanks now today aaj abhi your you choice pick recommend suggest give show not no this these others other another else more different again hey hi hello wah bore hoon hu hoo raha rahi feel feeling just like can could what should whatever कुछ कोई भी अच्छा अच्छे अच्छी सा सुना सुनाओ सुनाइए सुनाइये सुनाएँ दो दीजिए ना न नहीं यार भाई जी और दूसरा दूसरे ये यह वाले वाला गाना गाने गीत संगीत लगाओ लगा चलाओ चला बजाओ बजा दिखाओ चाहिए मस्त बढ़िया मुझे मेरा मेरी मेरे पसंद का के की को है हैं मन अपनी".split(" ").map(fold));
 export const wantsAny = (wish: string): boolean => (wish.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).every((w) => ANY.has(fold(w)));
+const TIMELY = new Set("maybe perhaps thoda thodi thode little bit era from in of than but aur even much far types typ those them थोड़ा थोड़ी थोड़े और भी".split(" ").map(fold));
+/** "Something older maybe, 90s types": nothing but the time changes */
+const onlyTime = (wish: string): boolean => speaksOfTime(wish) && !afresh(wish) && (wish.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).every((w) => ANY.has(fold(w)) || TIMELY.has(fold(w)) || speaksOfTime(w));
+const CLASSICAL = word("classical|classic|shastriya|carnatic|karnatik|hindustani|raa?ga?s?|raagam?|khaya+l|thumri|bandish|ala+p|sitar|sarod|tabla|veena|santoor|bansuri|flute|shehnai|instrumentals?|bharatanatyam|kathak|kuchipudi|odissi|शास्त्रीय|राग|ठुमरी|ख़याल|आलाप|सितार|तबला|वीणा|बाँसुरी|बांसुरी|कथक|भरतनाट्यम");
+/** The moods that a wish means. A time alone changes none, and a model that takes "old" for "classical" as well is put right: the wish has no word of it */
+export function moodsMeant(plan: Plan, wish: string, before?: Plan): Plan {
+  if (plan.kind !== "other" && before?.moods.length && onlyTime(wish)) return { ...plan, moods: before.moods };
+  return plan.moods.length > 1 && plan.moods.includes("classical") && !before?.moods.includes("classical") && !CLASSICAL.test(wish) ? { ...plan, moods: plan.moods.filter((m) => m !== "classical") } : plan;
+}
+const DANCING = word("danc\\S*|na+ch\\S*|dj|नाच\\S*|डांस|डीजे");
+/** Days that have songs of their own in our list. What a model writes down as their mood is a guess, unless the wish names one */
+const DAYS: readonly Hint[] = ["holi", "navratri", "ganesh", "janmashtami", "christmas"];
+export function moodsOfDay(plan: Plan, wish: string, goes: Readonly<Record<string, readonly string[]>>): string[] {
+  const here = hintsIn(wish, plan), day = here.find((h) => DAYS.includes(h)), moods = day ? (goes[day] ?? []) : [];
+  if (!day || !plan.moods.length || here.some((h) => THEMES.includes(h)) || moodsNamed(wish, plan).length) return plan.moods;
+  if (DANCING.test(wish) && moods.includes("party")) return ["party"];
+  const both = plan.moods.filter((m) => moods.includes(m));
+  return both.length ? both : [...moods];
+}
+
 /** Somebody means one certain song or person and does not say which: then a question comes first. "Kuch bhi suna do" means none, and gets songs at once */
 const CERTAIN = word("that|those|the\\s+one|wo+h?|vo+h?|us(?:ka|ke|ki)|un(?:ka|ke|ki)|his|her|their|वो|वह|उस(?:का|के|की)?|उन(?:का|के|की)");
 export const meansOne = (wish: string): boolean => CERTAIN.test(wish);

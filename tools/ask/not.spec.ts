@@ -108,9 +108,10 @@ describe("what a wish does not want", () => {
     expect(songs.filter(wrong)).toEqual([]);
   });
   it("no wish keeps the page busy, whatever is repeated in it", () => {
-    for (const part of ["no a ", "ke ", "hindi / ", "hindi or ", "don't want to play ", "bina ", "sad nahi "]) {
+    for (const part of ["no a ", "ke ", "hindi / ", "hindi or ", "don't want to play ", "bina ", "sad nahi ", "arijit ke gaane ", "arijit ke ", "play some ", "songs by ", "arijit 's 's "]) {
       const began = performance.now();
       withNots(tools.names, p({ singers: ["Arijit Singh"] }), part.repeat(300).slice(0, 300));
+      withNots(tools.names, p({ notSingers: ["Arijit Singh"] }), `kesariya nahi, ${part.repeat(300)}`.slice(0, 300));
       expect([part, performance.now() - began < 1500]).toEqual([part, true]);
     }
   });

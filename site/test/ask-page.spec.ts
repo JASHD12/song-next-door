@@ -140,6 +140,45 @@ describe("the session", () => {
     expect([two.care, two.unheard, called]).toEqual(["hi-Latn", null, 1]);
     expect(two.songs ? two.asks : two.text).toEqual(two.songs ? [WISH] : WISH);
   });
+  it("Stop while the answer about help is still open: the quiet line stands there, wherever it stopped. Not after a no, a tap or \"I meant a song\"", async () => {
+    const WISH = "sabko mere jaane ke baad chain milega", HINDI: Line = { is: "plan", plan: plan({ languages: ["hi"] }), vector: "", model: "" }, WORKS: Line = { is: "working", at: "plan" }, pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const stopAt = async (at: (s: Session) => boolean, go = (s: Session) => s.wish(WISH), { s } = open()) => { go(s); await vi.waitFor(() => { if (!at(s)) throw new Error("not yet"); }, 10_000); s.stop(); await rest(s); return s; };
+    // Our own lists are still loading, and nothing was sent
+    const early = await stopAt(() => true);
+    expect([early.unheard, early.care, early.sorry?.why, calls.length]).toEqual(["hi-Latn", null, "stopped", 0]);
+    early.hand();
+    expect([early.unheard, early.care]).toEqual([null, "hi-Latn"]);
+    // The request is on its way
+    answer = () => pause(3000).then(() => []);
+    const sent = await stopAt(() => calls.length > 0);
+    expect([sent.unheard, sent.sorry?.why]).toEqual(["hi-Latn", "stopped"]);
+    // The songs are there, and the answer about help is not
+    const slow = (lines: Line[]) => (_: string, init?: { body: string; signal: AbortSignal }) => {
+      if (!init) return Promise.resolve(new Response(bits));
+      const call = JSON.parse(init.body) as Call, text = (l: object) => new TextEncoder().encode(`${JSON.stringify(l)}\n`);
+      calls.push(call);
+      return Promise.resolve(new Response(new ReadableStream({ start(c) { for (const l of call.step === "plan" ? lines : []) c.enqueue(text(l)); init.signal.addEventListener("abort", () => c.error(new Error("aborted"))); } })));
+    };
+    const files = fetch as unknown as (address: string) => Promise<Response>;
+    vi.stubGlobal("fetch", (address: string, init?: { body: string; signal: AbortSignal }) => (init ? slow([WORKS, HINDI, { is: "open", calls: 3, units: 1 }])(address, init) : files(address)));
+    const late = await stopAt((s) => s.songs !== null);
+    expect([late.unheard, late.songs?.length, late.care]).toEqual(["hi-Latn", 5, null]);
+    // Words of our own and "I meant a song" say nothing about the visitor
+    const tap = await stopAt(() => true, (s) => s.help());
+    expect([tap.unheard, tap.sorry?.why]).toEqual([null, "stopped"]);
+    const { s: meant } = open();
+    meant.text = WISH;
+    expect((await stopAt(() => true, (s) => s.song(true), { s: meant, mine: {} as never })).unheard).toBeNull();
+  });
+  it("Stop after our server has said no: no quiet line", async () => {
+    answer = (c) => (c.step === "plan" ? [{ is: "working", at: "plan" }, { is: "plan", plan: plan({ languages: ["hi"] }), vector: "", model: "" }] : new Promise((done) => setTimeout(() => done([]), 3000)));
+    const { s } = open();
+    s.wish("hindi songs");
+    await vi.waitFor(() => { if (!s.songs) throw new Error("not yet"); }, 10_000);
+    s.stop();
+    await rest(s);
+    expect([s.unheard, s.songs?.length]).toEqual([null, 5]);
+  });
   it("Like leads to more like it, and Skip leaves out its film and singer", async () => {
     answer = (c) => (c.step === "plan" ? [{ is: "plan", plan: plan({ languages: ["hi"], from: 2000, to: 2010 }), vector: "", model: "" }] : []);
     const { s } = open();

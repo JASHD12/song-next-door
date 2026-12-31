@@ -14,6 +14,7 @@ import { ASK_SEARCH } from "./settings.ts";
 import { MIC_NOTICE, MOST_WISH, NOTICE, type Speech } from "./shapes.ts";
 import { aboutOf, choiceText, DOING, looked, type Why, whyOf } from "./tell.ts";
 import { begin } from "./talk.ts";
+import { tongueOf } from "./tongue.ts";
 import type { Search, Tools } from "./tools.ts";
 import type { Asked, Happening, Talk } from "./turn.ts";
 
@@ -195,6 +196,8 @@ export class Session {
       }
     } catch {
       if (stopping === this.stopping) this.sorry = { why: signal.aborted ? "stopped" : "files", text: "", again: 0 };
+      // Nothing was sent yet, so nobody has looked whether the visitor needs help
+      if (stopping === this.stopping && !this.care && "wish" in asked && !asked.meant) this.unheard = tongueOf(asked.wish);
     } finally {
       clearTimeout(timer);
       if (stopping === this.stopping) {

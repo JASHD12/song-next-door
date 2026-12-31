@@ -2,6 +2,7 @@
 // thirty such words around and wished for just that. So what stands behind or before a "not" here never stays on the positive side of a plan, whoever made it.
 // First everything that we can search for gets a sign of its own (languages, moods, times, names), then the small words around the signs decide.
 import { bones, fold } from "../fold.ts";
+import { baseTitle } from "../rank.ts";
 import type { Names } from "./names.ts";
 import { LANGUAGES, type Plan } from "./shapes.ts";
 import { terms } from "./words.ts";
@@ -10,7 +11,7 @@ import { terms } from "./words.ts";
 export interface Nots { moods: string[]; years: [from: number, to: number][]; /** Titles, as Shop.base has them */ songs?: string[] }
 export const NO_NOTS: Nots = { moods: [], years: [] };
 
-type Thing = { is: "language" | "mood" | "singer" | "film"; of: string[] } | { is: "years"; of: [number, number] } | { is: "original" | "clean" | "song" };
+type Thing = { is: "language" | "mood" | "singer" | "film"; of: string[] } | { is: "years"; of: [number, number] } | { is: "original" | "clean" | "song" | "aarti" };
 
 const START = "(?<![\\p{L}\\p{M}\\p{N}\\ue000-\\uf8ff])", END = "(?![\\p{L}\\p{M}\\p{N}\\ue000-\\uf8ff])";
 const word = (ways: string) => new RegExp(`${START}(?:${ways})${END}`.normalize("NFC"), "giu");
@@ -86,7 +87,15 @@ function songsOut(wish: string, plan: Plan, names: Names): string[] {
   return [...out];
 }
 
-interface Read { wished: Thing[]; not: Thing[] }
+/** "No aarti": the songs of our list that are one, by hand */
+const AARTIS = ["Ganpati Aarti", "Jai Ganesh Deva", "Shendur Laal Chadhayo", "Sukhkarta Dukhharta", "Om Jai Jagdish Hare", "Aarti"].map(baseTitle);
+
+/** ours: singers and films whose songs the wish asks for: "lucky ali ke gaane laga do" */
+interface Read { wished: Thing[]; not: Thing[]; ours: Thing[] }
+const SONG_WORD = "(?:songs?|music|tracks?|ga+n[aeo]n?|geet|nagm[aey]+|गान[ाेों]+|गीतों?)";
+const THEIRS = new RegExp(`(${M})\\s+(?:(?:ji|k|k[aei]|['’]?s|film|movie|जी|क[ाेी]|फ़िल्म|फिल्म)\\s+){0,3}(?:[\\p{L}\\p{M}\\ue000-\\uf8ff]+\\s+)?${SONG_WORD}${END}|${START}(?:${SONG_WORD}\\s+(?:sung\\s+)?(?:by|of|from)|play(?:\\s+some)?)\\s+(${M})`, "giu");
+/** "Lucky Ali ke gaane bahut sun liye": enough of them */
+const ENOUGH = /^\s*(?:\S+\s+)?(?:bahut|bohot|bohut|kaa?fi|enough|already|heard|sun\s+(?:li|chuk)\S*|बहुत|काफ़ी|काफी|सुन\s+(?:लि|चुक)\S*)(?![\p{L}\p{M}])/iu, HEARD = /(?<![\p{L}\p{M}])(?:heard|listened|enough|already|tired|bored|sick)\s+(?:[^\s,.;!?।]+\s+){0,4}$/iu;
 
 /** The things that a wish names, on either side of a "not" */
 export function read(wish: string, plan: Plan, names?: Names): Read {
@@ -96,8 +105,10 @@ export function read(wish: string, plan: Plan, names?: Names): Read {
     .replace(/\bw\/o\b/g, "without").replace(/([,.;!?।()"/&])/g, " $1 ").trim().split(/\s+/);
   const put = (name: string, thing: Thing, parts: boolean) => {
     const whole = fold(name), frame = bones(whole), long = name.split(/\s+/).length + 1, some = parts ? new Set(name.split(/\s+/).map(fold).filter((w) => w.length >= 4)) : new Set<string>();
-    if (whole.length < 2) return;
+    // Our letters make one k of "KK", and "k" is a small word in many a wish
+    if (whole.length < 2) { const short = name.trim().toLowerCase(); if (short.length > 1) words = words.map((w) => (w === short ? sign(thing).trim() : w)); return; }
     for (let at = 0; at < words.length; at++) {
+      if (!fold(words[at] ?? "")) continue; // a comma or a sign before a name stays
       const most = Math.min(long, words.length - at), upTo = Array.from({ length: most }, (_, i) => i + 1), part = (n: number) => words.slice(at, at + n);
       // The same letters, then words of the name ("honey singh"), then the same frame of consonants, the shortest first: it does not see that "nahin" stands behind
       const n = upTo.find((n) => fold(part(n).join(" ")) === whole) ?? (parts ? upTo.findLast((n) => part(n).every((w) => some.has(fold(w)))) : undefined) ?? upTo.find((n) => frame.length >= 3 && (n > 1 || !parts) && bones(fold(part(n).join(" "))) === frame);
@@ -119,6 +130,7 @@ export function read(wish: string, plan: Plan, names?: Names): Read {
   mark(word("old|oldies|puran[aei]|vintage|retro|पुरान[ाेी]"), () => ({ is: "years", of: OLD }));
   mark(word("new|latest|modern|nay[aei]|नय[ाेी]|नए"), () => ({ is: "years", of: NEW }));
   mark(word("remix(?:es|ed)?|lo\\s?-?fi|covers?|mash\\s?-?ups?|रीमिक्स|लोफाई|लोफ़ाई"), () => ({ is: "original" }));
+  mark(word("aa?ra?ti(?:yan|yaan|s)?|aarthi|आरती|आरतियाँ|आरतियां"), () => ({ is: "aarti" }));
   mark(word("explicit|vulgar|abusive|dirty|swear\\s+words?|swearing|ga+li(?:yan|yon|yaan)?|ashleel|गाली|गालियाँ|गालियां|अश्लील"), () => ({ is: "clean" }));
 
   text = text.replace(/\s+/g, " "); // one space each, so that no pattern can try many ways through the same spaces
@@ -152,8 +164,8 @@ export function read(wish: string, plan: Plan, names?: Names): Read {
     take(m[1] ?? "", true);
   }
   // Signs stand in the order of the lists above, so ask the text which of them are left in it
-  const left = signs(text);
-  return { wished: left.flatMap((i) => { const t = things[i]; return t && !negated.has(i) ? [t] : []; }), not: left.flatMap((i) => { const t = things[i]; return t && negated.has(i) ? [t] : []; }) };
+  const left = signs(text), theirs = [...text.matchAll(THEIRS)].filter((m) => !ENOUGH.test(text.slice(m.index + m[0].length)) && !HEARD.test(text.slice(0, m.index))).flatMap((m) => signs(m[1] ?? m[2] ?? ""));
+  return { ours: theirs.flatMap((i) => { const t = things[i]; return t && !negated.has(i) ? [t] : []; }), wished: left.flatMap((i) => { const t = things[i]; return t && !negated.has(i) ? [t] : []; }), not: left.flatMap((i) => { const t = things[i]; return t && negated.has(i) ? [t] : []; }) };
 }
 
 const of = (things: Thing[], is: "language" | "mood" | "singer" | "film"): string[] => things.flatMap((t) => (t.is === is ? t.of : []));
@@ -166,13 +178,23 @@ export const named = (wish: string, plan: Plan): string[] => { const { wished, n
 export const moodsNamed = (words: string, plan: Plan): string[][] => { const { wished, not } = read(words, plan); return [...wished, ...not].flatMap((t) => (t.is === "mood" ? [t.of] : [])); };
 export const speaksOfTime = (wish: string): boolean => TIME.test(wish);
 
+/** "Lucky Ali ke gaane laga do, bas Ek Pal Ka Jeena mat lagana": the "not" stands beside the title, and a model put it to the singer. The singer, or the film, is what the wish wants */
+function notTheTitle(names: Names, plan: Plan, wish: string): Plan {
+  if (plan.kind === "other" || !(plan.notSingers.length || plan.notFilms.length)) return plan;
+  if (!songsOut(wish, { ...plan, singers: [...plan.singers, ...plan.notSingers], films: [...plan.films, ...plan.notFilms] }, names).length) return plan;
+  const { ours } = read(wish.replace(/(\p{L})(['’]s)(?!\p{L})/giu, "$1 $2"), plan, names), here = (all: string[], is: "singer" | "film") => { const gone = less(all, of(ours, is)); return all.filter((x) => !gone.includes(x)); };
+  const singers = here(plan.notSingers, "singer"), films = here(plan.notFilms, "film");
+  return { ...plan, singers: more(plan.singers, singers), notSingers: less(plan.notSingers, singers), films: more(plan.films, films), notFilms: less(plan.notFilms, films) };
+}
+
 /** The plan without anything that the wish, or one before it in this talk, has said no to. Named without a "not" in the new wish it is welcome again */
 export function withNots(names: Names, plan: Plan, wish: string, before?: { plan: Plan; nots?: Nots }): { plan: Plan; nots: Nots } {
+  plan = notTheTitle(names, plan, wish);
   // A song that shall not come is no song to start from either, unless the wish says "like" of it
   const songs = plan.kind === "other" ? [] : songsOut(wish, plan, names), is = (title: string) => title !== "" && !STARTS_AS.test(wish) && songs.some((b) => fold(title) === b || terms(title).some((_, i, all) => fold(all.slice(i).join(" ")) === b || fold(all.slice(0, i + 1).join(" ")) === b));
   if (is(plan.like)) plan = { ...plan, like: "", by: "", same: [], singers: plan.singers.length || !plan.by ? plan.singers : [plan.by] };
   if (is(plan.title)) plan = { ...plan, title: "" };
-  const { wished, not } = read(wish, plan, names), had = before?.nots ?? NO_NOTS, gone = [...new Set([...songs, ...(had.songs ?? [])])];
+  const { wished, not } = read(wish, plan, names), had = before?.nots ?? NO_NOTS, gone = [...new Set([...songs, ...(not.some((t) => t.is === "aarti") ? AARTIS : []), ...(had.songs ?? [])])];
   const asked = of(wished, "language"), out = less([...of(not, "language"), ...less(before?.plan.notLanguages ?? [], asked)], asked);
   const singers = less(of(not, "singer"), of(wished, "singer")), films = less(of(not, "film"), of(wished, "film"));
   const oldSingers = less(before?.plan.notSingers ?? [], of(wished, "singer")), oldFilms = less(before?.plan.notFilms ?? [], of(wished, "film"));
@@ -213,6 +235,7 @@ const AFRESH = /(?<![\p{L}\p{M}])(?:songs?|music|ga+n[aeo]n?|geet|instead|forget
 const SOMEBODY_ELSE = /(?<![\p{L}\p{M}])(?:(?:not|no|without|except)\s+(?:him|her|them|this\s+(?:singer|guy|one|artist)|that\s+(?:singer|guy|artist))|(?:some|any)(?:one|body)\s+else|(?:different|another|other)\s+(?:singers?|artists?|voices?)|(?:kisi|koi)\s+(?:aur|or|dusr[aei]|doosr[aei])\s+(?:k[aei]|singer|gayak|gayika|ki)|(?:isk[aeo]|usk[aeo]|unk[aeo]|ink[aeo]|inhe|unhe)\s+(?:\S+\s+){0,2}(?:nahi+n?|nhi|mat)|किसी\s+(?:और|दूसर[ाेी])\s+(?:का|की|के|गायक|सिंगर)|(?:उनक[ाेी]|इनक[ाेी]|उसक[ाेी]|इसक[ाेी])\s+(?:\S+\s+){0,2}(?:नहीं|मत))(?![\p{L}\p{M}])/iu;
 const FEW_WORDS = 6;
 
+export const afresh = (wish: string): boolean => AFRESH.test(wish);
 /** "In tamil", "kuch aur, sad nahi": what the talk had before and this wish does not speak of stays, also where the model has forgotten it or thought of something else */
 export function goneOn(plan: Plan, wish: string, before: Plan): Plan {
   if (plan.kind === "other") return plan;

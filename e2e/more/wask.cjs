@@ -427,6 +427,7 @@ module.exports = async (kit) => {
       await tap(button(page, "Stop"));
       await done(page);
       await says(page, "Stopped. You can change your wish below.");
+      assert.equal(await page.locator(".hand").innerText(), "If you are not doing well: there is help here", "nobody has looked, so the way to help stands there");
       assert.equal(await focused(page), "asked");
       // Our facts decide: the songs are there while the sentence is still on its way
       await page.unroute("**/api/ask");

@@ -2,7 +2,7 @@
 // They run in the visitor's browser: opening the list alone takes more than the 10 ms that our server has for a whole answer (docs/AI.md).
 import { fold } from "../fold.ts";
 import type { Library } from "../library.ts";
-import { FANS, FILM, type Next, PLAYED, SINGER, WORLD } from "../rank.ts";
+import { FANS, type Next, PLAYED, SINGER, WORLD } from "../rank.ts";
 import type { Meaning } from "./meaning.ts";
 import { Names, VERSION } from "./names.ts";
 import { NO_NOTS, type Nots } from "./not.ts";
@@ -107,6 +107,7 @@ export const GOES: Record<string, readonly string[]> = {
   ganesh: ["devotional", "party"], janmashtami: ["devotional", "happy", "party"], rakhi: ["family", "happy"], christmas: ["happy", "party"], newyear: ["party", "happy"],
   lullaby: ["calm"], mother: ["family"], home: ["family", "sad", "calm"], friends: ["happy", "travel"], bidaai: ["family", "sad", "calm"],
 };
+const DECADE = 10; // years: two films of one name and one language
 const PLENTY = 200; // songs that are handed on
 const WELL = 0.1, WELL_LEAST = 100, LESS = 0.25; // of the songs of a language
 const ONE_SPEECH = new Set(["hi", "ur"]); // one spoken language, and lists put a singer in the one or the other
@@ -234,6 +235,12 @@ export class Tools {
     return want;
   }
 
+  /** The list tells films apart by their names alone, and Premam is one film in Malayalam and another in Telugu. So the year has to be the same too, or the language and nearly the time: an old soundtrack is often listed with the year when it came out again */
+  oneFilm(a: number, b: number): boolean {
+    const { shop } = this.lib, one = shop.song(a), two = shop.song(b), [from, to] = [this.year(a), this.year(b)];
+    return one.film >= 0 && one.film === two.film && ((from > 0 && from === to) || (one.language === two.language && !(from && to && Math.abs(from - to) >= DECADE)));
+  }
+
   /** false: it does not fit. Else what our facts leave open, mostly nothing */
   open(row: number, w: Want): Open[] | false {
     return w.plan.voice && this.voice(row) !== w.plan.voice ? false : this.fits(row, w);
@@ -245,7 +252,7 @@ export class Tools {
     if ((p.clean && s.explicit) || w.nots.songs?.includes(this.lib.shop.base(row))) return false;
     const moods = w.nots.moods.length || w.avoid.length ? this.moods(row) : [];
     if (moods.some((m) => w.nots.moods.includes(m) || w.avoid.includes(m))) return false;
-    if (w.films && !w.films.has(s.film)) return false;
+    if (w.films && (!w.films.has(s.film) || (w.like >= 0 && p.same.includes("film") && !this.oneFilm(row, w.like)))) return false;
     if (w.notFilms.has(s.film) || has(w.notSingers)) return false;
     if (!w.singers.every(has) || (w.oneOf && !has(w.oneOf))) return false;
     if (p.languages.length && !p.languages.includes(s.language)) {
@@ -427,7 +434,7 @@ export class Tools {
       const why = (shop.next.get(other) ?? []).find(([r]: Next) => r === row)?.[2], from = shop.song(other), of = from.id;
       if (why === PLAYED) out.push({ is: "often played with", of });
       else if (why === FANS) out.push({ is: "fans also play", of });
-      else if (why === FILM || (s.film >= 0 && s.film === from.film)) out.push({ is: "same film", of });
+      else if (this.oneFilm(row, other)) out.push({ is: "same film", of });
       else if (why === SINGER || s.singers.some((k) => from.singers.includes(k))) out.push({ is: "same singer", of });
     }
     who([...w.singers, w.oneOf], "singers");

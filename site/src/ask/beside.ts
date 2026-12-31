@@ -72,7 +72,9 @@ export function signed(wish: string, { like, by, title, films, singers, notFilms
     const whole = fold(name), frame = bones(whole), most = name.split(/\s+/).length + 2;
     if (whole.length < 2) continue;
     for (let at = 0; at < words.length; at++) {
-      const long = Array.from({ length: Math.min(most, words.length - at) }, (_, n) => n + 1).find((n) => { const part = fold(words.slice(at, at + n).join(" ")); return part === whole || (frame.length >= 3 && bones(part) === frame); });
+      if (!fold(words[at] ?? "")) continue; // a comma or a sign before a name stays
+      const parts = Array.from({ length: Math.min(most, words.length - at) }, (_, n) => fold(words.slice(at, at + n + 1).join(" "))); // the same letters first: "Tum Se" has the frame of "Tum Se Hi"
+      const long = 1 + (parts.includes(whole) ? parts.indexOf(whole) : frame.length >= 3 ? parts.findIndex((part) => bones(part) === frame) : -1);
       if (long) words = [...words.slice(0, at), i ? "…" : SONG, ...words.slice(at + long)];
     }
   }
@@ -97,6 +99,18 @@ const SPOKEN: Record<Exclude<Same, "year">, RegExp> = {
   singer: /sing|sung|artist|voice|vocal|gaya|gayak|gayik|awa+[zj]|गाय|आवाज/iu,
   composer: /compos|music|made|tune|sangeet|bana|dhun|संगीत|बना|धुन/iu,
 };
+
+const LIKENESS = /(?<!\p{L})(?:likes?|similar|vibes?|feel|style|types?|jais[aei]|tarah|जैस[ाेी]|तरह|टाइप)(?![\p{L}\p{M}])/iu;
+const A_FILM = "(?:film|movie|album|soundtrack|picture|फ़िल्म|फिल्म|फ़िल्म)", A_SONG = "(?:song|track|ga+n[ae]|geet|गान[ाे]|गीत)";
+/** "Tum Se Hi from Jab We Met", "Jab We Met ka Tum Se Hi": the film right beside the song */
+const WHICH = new RegExp(`${SONG}\\s+(?:${A_SONG}\\s+)?(?:(?:from|of|in)\\s+)?(?:the\\s+)?(?:${A_FILM}\\s+)?…|(?:${A_FILM}\\s+)?…\\s+(?:${A_FILM}\\s+)?(?:k|k[aei]|wal[aei]|क[ाेी]|वाल[ाेी])\\s+(?:${A_SONG}\\s+)?${SONG}`, "iu"), FILMS = new RegExp(`…|${A_FILM}`, "iu");
+/** "Songs like Tum Se Hi from Jab We Met": the film only says which song is meant. Whoever wants songs of the same film names it in another place, or says so */
+export function whichFilm(plan: Plan, wish: string): Plan {
+  if (!plan.like || !(plan.same.includes("film") || plan.films.length === 1)) return plan;
+  const words = signed(wish, plan);
+  if (!LIKENESS.test(words) || !WHICH.test(words) || FILMS.test(words.replace(WHICH, " "))) return plan;
+  return { ...plan, by: plan.by || (plan.films[0] ?? ""), films: [], same: plan.same.filter((what) => what !== "film") };
+}
 
 /** The plan with the years that the wish means. talked: the plan before this wish */
 export function withYears(tools: Tools, plan: Plan, wish: string, talked?: Plan): Plan {
