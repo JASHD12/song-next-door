@@ -1,9 +1,9 @@
 // One turn of "Ask for a song", from the wish to the songs. The page only draws what comes out of `turn`; the exam (tools/ask/exam.ts)
 // runs the same function. Nothing is kept here: the page holds `Talk` in memory and hands it back with the next wish or tap.
-import { fresh, withYears } from "./beside.ts";
+import { fresh, whichFilm, withYears } from "./beside.ts";
 import { shown, type Shown } from "./check.ts";
 import { inDanger, type Tongue } from "./danger.ts";
-import { DRIVING, GENTLE, GYM, type Hint, hintsIn, isActor, justTitle, justWords, type LeftOut, leftOutOf, meansOne, OTHER_FILM, sameAsShown, saysMore, THEMES, titleIn, wantsAny, withoutGuess, withTitle, yearsMeant } from "./heard.ts";
+import { DRIVING, furious, GENTLE, GYM, type Hint, hintsIn, isActor, justTitle, justWords, type LeftOut, leftOutOf, LOUD, meansOne, moodsMeant, moodsOfDay, OTHER_FILM, sameAsShown, saysMore, THEMES, titleIn, wantsAny, withoutGuess, withTitle, yearsMeant } from "./heard.ts";
 import { vectorOf } from "./meaning.ts";
 import { claims, goneOn, named, NO_NOTS, type Nots, speaksOfTime, withNots } from "./not.ts";
 import { type Choice, type Question, question, tapped } from "./question.ts";
@@ -216,20 +216,24 @@ async function* steps(asked: Asked, { tools, send, sid, deep = false, now = Date
     const said = tools.hears ? voiceIn(asked.wish) : null, voice = said ?? (got.plan.singers.length ? "" : kept);
     const heard = voice ? withVoice(got.plan, voice) : got.plan, on = talk && !who ? goneOn(heard, asked.wish, talk.plan) : heard;
     // What the wish says no to goes last: nothing may bring it back
-    const { plan: clean, nots } = withNots(tools.names, withTitle(withYears(tools, on, asked.wish, talk?.plan), asked.wish), asked.wish, talk ?? undefined);
+    const { plan: clean, nots } = withNots(tools.names, withTitle(withYears(tools, whichFilm(moodsMeant(on, asked.wish, talk?.plan), asked.wish), asked.wish, talk?.plan), asked.wish), asked.wish, talk ?? undefined);
     const today = new Date(now()).getFullYear(), isNew = clean.kind !== "other" && !clean.like && !clean.title && fresh(asked.wish) && !(empty(clean) && meansOne(asked.wish)), last = isNew ? tools.newest(today) : 0;
     const left = leftOutOf(asked.wish, clean), years: [number, number] | null = isNew ? [last - 1, last] : yearsMeant(asked.wish, clean, today), sure = withoutGuess(clean, asked.wish, left), told: Plan = years ? { ...sure, from: years[0], to: years[1] } : sure;
     if (years && left.includes("time")) left.splice(left.indexOf("time"), 1);
     // A model that writes an actor down as a singer: the rest of the wish still counts. Beside a film see below
     const actors = told.films.length ? [] : told.singers.filter((name) => isActor(name) && !tools.names.singer(name).length), plan: Plan = actors.length ? { ...told, singers: told.singers.filter((name) => !actors.includes(name)) } : told;
     if (actors.length && !left.includes("actor")) left.unshift("actor");
+    const fury = left.includes("pace") && furious(asked.wish, plan);
+    if (fury) plan.moods = [];
+    plan.moods = moodsOfDay(plan, asked.wish, GOES);
     // The moods of the wish before stay, if the plan has kept them
     const old = talk?.plan.moods.every((m) => plan.moods.includes(m)) ? (talk.prefer ?? []) : [], hints = [...new Set([...old, ...hintsIn(asked.wish, plan)])].filter((h) => !nots.moods.includes(h)), bare = plan.kind !== "other" && empty(plan);
-    const goes = left.includes("pace") ? (GYM.test(asked.wish) ? DRIVING : ["happy", "party"]) : [...new Set(hints.flatMap((h) => (MOODS.some((m) => m === h) ? [h] : (GOES[h] ?? []))))];
+    const goes = left.includes("pace") ? (GYM.test(asked.wish) ? DRIVING : fury ? LOUD : ["happy", "party"]) : [...new Set(hints.flatMap((h) => (MOODS.some((m) => m === h) ? [h] : (GOES[h] ?? []))))];
     if (bare) [plan.kind, plan.moods] = goes.length || nots.moods.length || nots.years.length ? ["songs", goes.filter((m) => !nots.moods.includes(m))] : ["unclear", []];
     else if (plan.kind === "unclear") plan.kind = "songs";
     // A bride who leaves her parents is no broken heart, whatever a model thinks
     if (hints.includes("bidaai")) plan.moods = ["family"].filter((m) => !nots.moods.includes(m));
+    if (fury) plan.moods = LOUD.filter((m) => !nots.moods.includes(m));
     // What a model writes down for a gym is any mood. Our own labels for it are three
     if (left.includes("pace") && GYM.test(asked.wish)) plan.moods = DRIVING.filter((m) => !nots.moods.includes(m));
     const prefer = hints.filter((h) => plan.moods.length !== 1 || plan.moods[0] !== h);

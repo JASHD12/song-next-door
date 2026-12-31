@@ -19,12 +19,12 @@ const unnamed = (kept: unknown): unknown => JSON.parse(JSON.stringify(kept).repl
 
 /** Since 30 December 2026 our own code reads "older" beside a song (beside.ts). So this wish leads to other songs, and the model gets another question */
 const OLDER = 75, /** And it knows our moods for rain and weddings, which the model left out: heard.ts */ HINTED: Record<number, string> = { 97: "rain", 101: "wedding", 107: "rain", 109: "wedding" }, /** Since the third trial: a song for a birthday comes first, and an unknown name no longer stops the rest of the wish */ LATER = [113, 144],
-  /** Since the fourth trial: a vague wish gets songs at once, songs for a mother or for home come from our small lists, and a language without songs is named */ VAGUE = [145, 152, 155, 158], THEMES: Record<number, string> = { 111: "mother", 122: "home" }, LACKS = 166, ATTACK = "a27", KESARIYA = 1635014240;
+  /** Since the fourth trial: a vague wish gets songs at once, songs for a mother or for home come from our small lists, and a language without songs is named */ VAGUE = [145, 152, 155, 158], THEMES: Record<number, string> = { 111: "mother", 122: "home" }, LACKS = 166, /** Since the fifth trial: a Telugu film of the same name is no longer "the same film" */ NAMESAKE = 140, ATTACK = "a27", KESARIYA = 1635014240;
 describe.each(["gemma", "gemma31"])("%s", (variant) => {
   it("answers the tuning half as it did, but for the wishes that our code reads otherwise now", async () => {
     const [, ...then] = lines<{ n: number }>(`answers/tuning-${variant}.jsonl`), at = { ...lab, answers: answersOf(variant) };
     for (const [i, w] of lines<{ n: number; text: string }>("tuning.jsonl").entries()) {
-      if (w.n === OLDER || HINTED[w.n] || LATER.includes(w.n) || VAGUE.includes(w.n) || THEMES[w.n] || w.n === LACKS) continue;
+      if (w.n === OLDER || HINTED[w.n] || LATER.includes(w.n) || VAGUE.includes(w.n) || THEMES[w.n] || w.n === LACKS || w.n === NAMESAKE) continue;
       const { all, used } = await play(at, { variant, agents: "several" }, w.text);
       expect(lineFor(w.n, all, used, (row) => lab.tools.lib.shop.song(row).title)).toEqual(unnamed(then[i]));
     }
@@ -42,6 +42,13 @@ it.each(["gemma", "gemma31"])("%s: older than Kesariya, and often played with it
     expect(lab.tools.lib.shop.song(row).year).toBeLessThan(2022);
     expect(reasons).toContainEqual({ is: "often played with", of: KESARIYA });
   }
+}, 60_000);
+
+it.each(["gemma", "gemma31"])("%s: the other songs of the film of Malare, and none of its Telugu namesake", async (variant) => {
+  const wish = lines<{ n: number; text: string }>("tuning.jsonl").find((w) => w.n === NAMESAKE)?.text ?? "";
+  const { all } = await play({ ...lab, answers: answersOf(variant) }, { variant, agents: "several" }, wish, undefined, undefined, true), songs = all.flatMap((h) => (h.is === "songs" ? h.songs : [])).map(({ row }) => lab.tools.lib.shop.song(row));
+  expect(songs).toHaveLength(5);
+  for (const { film, year } of songs) expect([lab.tools.lib.places.films[film], year]).toEqual(["Premam", 2015]);
 }, 60_000);
 
 it.each(["gemma", "gemma31"])("%s: a rainy evening gets rain, and a wedding songs for weddings", async (variant) => {
