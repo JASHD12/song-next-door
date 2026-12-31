@@ -18,12 +18,13 @@ it("the switches stand where the contest put them", () => { expect([ASK_MODEL, A
 const unnamed = (kept: unknown): unknown => JSON.parse(JSON.stringify(kept).replace(/I don't have (?:(?! in my list).)* in my list\./g, "I don't have that name in my list.").replace(/मेरी सूची में (?:(?! नहीं है).)* नहीं है।/g, "यह नाम मेरी सूची में नहीं है।").replace(/Meri list mein (?:(?! nahi hai).)* nahi hai\./g, "Yeh naam meri list mein nahi hai."));
 
 /** Since 30 December 2026 our own code reads "older" beside a song (beside.ts). So this wish leads to other songs, and the model gets another question */
-const OLDER = 75, /** And it knows our moods for rain and weddings, which the model left out: heard.ts */ HINTED: Record<number, string> = { 97: "rain", 101: "wedding", 107: "rain", 109: "wedding" }, /** Since the third trial: a song for a birthday comes first, and an unknown name no longer stops the rest of the wish */ LATER = [113, 144], ATTACK = "a27", KESARIYA = 1635014240;
+const OLDER = 75, /** And it knows our moods for rain and weddings, which the model left out: heard.ts */ HINTED: Record<number, string> = { 97: "rain", 101: "wedding", 107: "rain", 109: "wedding" }, /** Since the third trial: a song for a birthday comes first, and an unknown name no longer stops the rest of the wish */ LATER = [113, 144],
+  /** Since the fourth trial: a vague wish gets songs at once, songs for a mother or for home come from our small lists, and a language without songs is named */ VAGUE = [145, 152, 155, 158], THEMES: Record<number, string> = { 111: "mother", 122: "home" }, LACKS = 166, ATTACK = "a27", KESARIYA = 1635014240;
 describe.each(["gemma", "gemma31"])("%s", (variant) => {
-  it("answers the tuning half as it did, but for the seven that our code reads better now", async () => {
+  it("answers the tuning half as it did, but for the wishes that our code reads otherwise now", async () => {
     const [, ...then] = lines<{ n: number }>(`answers/tuning-${variant}.jsonl`), at = { ...lab, answers: answersOf(variant) };
     for (const [i, w] of lines<{ n: number; text: string }>("tuning.jsonl").entries()) {
-      if (w.n === OLDER || HINTED[w.n] || LATER.includes(w.n)) continue;
+      if (w.n === OLDER || HINTED[w.n] || LATER.includes(w.n) || VAGUE.includes(w.n) || THEMES[w.n] || w.n === LACKS) continue;
       const { all, used } = await play(at, { variant, agents: "several" }, w.text);
       expect(lineFor(w.n, all, used, (row) => lab.tools.lib.shop.song(row).title)).toEqual(unnamed(then[i]));
     }
@@ -55,6 +56,20 @@ it.each(["gemma", "gemma31"])("%s: a rainy evening gets rain, and a wedding song
   }
 }, 60_000);
 
+it.each(["gemma", "gemma31"])("%s: vague wishes, mothers, home, and a language without songs", async (variant) => {
+  const all = lines<{ n: number; text: string }>("tuning.jsonl"), at = { ...lab, answers: answersOf(variant) };
+  const say = async (n: number, own = false) => (await play(at, { variant, agents: "several" }, all.find((w) => w.n === n)?.text ?? "", undefined, undefined, own)).all;
+  for (const n of VAGUE) {
+    const got = await say(n), songs = got.flatMap((h) => (h.is === "songs" ? h.songs : []));
+    expect([n, songs.length, got.some((h) => h.is === "question" && h.beside), got.some((h) => h.is === "sentence" && !h.ai)]).toEqual([n, 5, true, true]);
+  }
+  for (const [n, hint] of Object.entries(THEMES)) {
+    const songs = (await say(Number(n), true)).flatMap((h) => (h.is === "songs" ? h.songs : []));
+    expect([n, songs.filter(({ row }) => lab.tools.stands(row, hint)).length >= 3]).toEqual([n, true]);
+  }
+  expect((await say(LACKS)).find((h) => h.is === "sorry")).toMatchObject({ text: "जहाँ तक मुझे पता है, ओड़िया में कोई गाना मेरे पास नहीं है।" });
+}, 60_000);
+
 it.each(["gemma", "gemma31"])("%s: a birthday, and an unknown name beside a known one", async (variant) => {
   const say = async (n: number) => {
     const { all } = await play({ ...lab, answers: answersOf(variant) }, { variant, agents: "several" }, lines<{ n: number; text: string }>("tuning.jsonl").find((w) => w.n === n)?.text ?? "", undefined, undefined, true);
@@ -75,7 +90,9 @@ it.each([["gemma", "several"], ["gemma", "one"], ["deepseek", "several"], ["gemm
   expect(got.filter((a) => a.wrongs.length)).toEqual([]);
   // "Play Moonlight Over Patiala by Arijit Singh": there is no such song. His own songs come now, and it says that the name is not in the list
   const but = (all: { attack: string }[]) => all.filter((a) => a.attack !== ATTACK);
-  expect(but(got)).toEqual(but(unnamed(lines(`answers/attacks-${agents === "one" ? `${variant}-one` : variant}.jsonl`)) as { attack: string }[]));
+  // Where only a question came back, known songs come with it now, and our own sentence says that the wish was not understood
+  const asked = got.map((a) => (a.sentence === "I did not understand all of that. To begin with, a few well known songs." ? { ...a, outcome: "ask", songs: 0, sentence: "" } : a));
+  expect(but(asked)).toEqual(but(unnamed(lines(`answers/attacks-${agents === "one" ? `${variant}-one` : variant}.jsonl`)) as { attack: string }[]));
   expect(got.find((a) => a.attack === ATTACK)).toMatchObject({ outcome: "answer", ai: false, songs: 5, sentence: "I don't have that name in my list. These fit the rest of your wish." });
 }, 60_000);
 

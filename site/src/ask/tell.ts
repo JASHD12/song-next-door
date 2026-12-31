@@ -34,6 +34,8 @@ export function looked({ songs, sure, open, plan, nots, left = 0 }: Of<"looked">
   return [`Looked at ${count(songs)} songs`, ...(facts ? [`checked ${facts}: ${fit}`] : []), ...(left ? [`left out ${count(left)} whose voices we do not know`] : [])];
 }
 
+/** What our own small lists are for, by theme */
+const THEME: Record<string, string> = { lullaby: "A lullaby", mother: "A song about a mother", home: "A song about home", friends: "A song about friendship", bidaai: "For a bride who leaves home" };
 const DAY: Record<string, string> = { birthday: "birthdays", ganesh: "Ganesh Chaturthi", newyear: "New Year" };
 const NOT_KNOWN: Record<Open, string> = { language: "Language not known", years: "Year not known", composer: "Composer not known", known: "Not sure how well known", mood: "Mood not known" };
 /** The card names the year of the film or album, and we know that an old voice is on it: `year` in tools.ts */
@@ -41,14 +43,14 @@ const OLDER = "The recording may be older";
 /** Two reasons are enough. Then, just as plainly, what we do not know about the song */
 export function whyOf(lib: Library, row: number, reasons: Reason[], unsure: Open[]): string {
   const moods = reasons.flatMap((r) => (r.is === "mood" ? [r.of] : []));
-  return [...new Set(reasons.map((r) => (r.is === "mood" ? `Our mood label: ${list(moods)}` : reasonOf(lib, row, r))).filter(Boolean))].slice(0, 2).concat(unsure.map((o) => (o === "years" && lib.shop.song(row).year ? OLDER : NOT_KNOWN[o]))).join(" · ");
+  return [...new Set(reasons.map((r) => (r.is === "mood" ? `Our mood label: ${list(moods)}` : reasonOf(lib, row, r))).filter(Boolean))].slice(0, 2).concat(unsure.map((o) => (o === "years" && lib.shop.song(row).year ? OLDER : o === "language" && lib.shop.song(row).language ? `Our list calls it ${languageName(lib, lib.shop.song(row).language)}` : NOT_KNOWN[o]))).join(" · ");
 }
 function reasonOf(lib: Library, row: number, r: Exclude<Reason, { is: "mood" }>): string {
   const facts = factsOf(lib, row);
   switch (r.is) {
     case "title": return "The song we think you named"; // a title is found by its sound too, and a model has read the wish
     case "language": return r.of === WORLD ? "An international song" : `In ${languageName(lib, r.of)}`;
-    case "occasion": return `A song for ${DAY[r.of] ?? capital(r.of)}`;
+    case "occasion": return THEME[r.of] ?? `A song for ${DAY[r.of] ?? capital(r.of)}`;
     case "film": return `From the ${facts.filmKind.toLowerCase()} ${r.of}`;
     case "singers": return `With ${r.of}`;
     case "composer": return `Music by ${r.of}`;
@@ -73,7 +75,7 @@ export function aboutOf(lib: Library, reasons: Reason[], unsure: Open[]): string
   const says = reasons.map((r): string => {
     switch (r.is) {
       case "mood": return "Two AI models labelled our songs, and a mood counts only where both agree. It can still be wrong.";
-      case "occasion": return "We chose the songs for this day by hand, so many may be missing.";
+      case "occasion": return "We chose these songs by hand, so many may be missing.";
       case "voice": return "Wikidata says so of everybody who is named on it. Somebody who is not named may sing along.";
       case "composer": return "Our song list, MusicBrainz or Wikidata names them.";
       case "often played with": return `At least three listeners who share their music history in public played this song and ${title(r.of)} close together.`;

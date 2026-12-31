@@ -1,29 +1,39 @@
 // What a wish says and a model may leave out, read by fixed rules after it, like the years in beside.ts and the voices in voice.ts: rain and weddings, which are
 // moods of ours, a song that somebody describes by its words, and what we cannot search for at all. The page then says so, and never acts as if it had followed all of it.
-import { signed } from "./beside.ts";
-import { named } from "./not.ts";
+import { fold } from "../fold.ts";
+import { fresh, signed } from "./beside.ts";
+import type { Names } from "./names.ts";
+import { moodsNamed, named } from "./not.ts";
 import { empty, type Plan } from "./shapes.ts";
 
-/** Moods that a plain word stands for, and days of the year: occasions.json. The songs that have them come first, and no other song is shut out */
-export type Hint = "rain" | "wedding" | "patriotic" | "holi" | "diwali" | "eid" | "birthday" | "navratri" | "ganesh" | "janmashtami" | "rakhi" | "christmas" | "newyear";
+/** Moods that a plain word stands for, and days of the year and themes: occasions.json. The songs that have them come first, and no other song is shut out */
+export type Hint = "rain" | "wedding" | "patriotic" | "holi" | "diwali" | "eid" | "birthday" | "navratri" | "ganesh" | "janmashtami" | "rakhi" | "christmas" | "newyear" | "lullaby" | "mother" | "home" | "friends" | "bidaai";
+/** What a song is about, from our small lists. No label of ours says it, so the page counts them one by one */
+export const THEMES: readonly Hint[] = ["lullaby", "mother", "home", "friends", "bidaai"];
 /** Languages of which our list has no song, as far as its labels say */
 export const LACKING = ["Konkani", "Tulu", "Maithili", "Dogri", "Manipuri", "Santali"] as const;
 /**
  * What we have no facts for. actor: our list knows who sings, and not who is seen. tongue: a language or country that it does not tell apart, or one of LACKING.
- * which: a song that is only described, and nobody has recognised it. pace: how fast or hard a song is. time: "their time", and nobody says whose
+ * which: a song that is only described, and nobody has recognised it. pace: how fast or hard a song is. time: "their time", and nobody says whose. theme: what a song is about
  */
-export type LeftOut = "actor" | "tongue" | "which" | "pace" | "time" | (typeof LACKING)[number];
+export type LeftOut = "actor" | "tongue" | "which" | "pace" | "time" | "theme" | (typeof LACKING)[number];
 
 const word = (ways: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${ways})(?![\\p{L}\\p{M}\\p{N}])`.normalize("NFC"), "iu");
 const HINTS: [Hint, RegExp][] = [
   ["rain", word("rain(?:s|y|ing)?|monsoons?|ba+ri?sh(?:on|ein|e)?|ba+rsa+t|barsa+t|sa+wan|barkha|mazhai|बारिश(?:ों|ें)?|बरसात|सावन|बरखा|मानसून|पाऊस|மழை|వాన|వర్షం|বৃষ্টি|ಮಳೆ|മഴ|ਮੀਂਹ|વરસાદ")],
-  ["wedding", word("weddings?|sha+di|shadi|vivah|haldi|mehn?a?di|sangeet\\s+(?:night|function|ceremony)|bara+t|vida+i|bida+i|dulh[ae]n?|varmala|शादी|विवाह|हल्दी|मेह[ंन]?दी|मेंहदी|बारात|विदाई|दुल्हन|दूल्हा|திருமணம்|పెళ్లి|বিয়ে|ਵਿਆਹ|લગ્ન")],
+  ["wedding", word("weddings?|sha+di|shadi|vivah|haldi|mehn?a?di|sangeet\\s+(?:night|function|ceremony)|bara+t|dulh[ae]n?|varmala|शादी|विवाह|हल्दी|मेह[ंन]?दी|मेंहदी|बारात|दुल्हन|दूल्हा|திருமணம்|పెళ్లి|বিয়ে|ਵਿਆਹ|લગ્ન")],
+  // The bride leaves her parents. Nobody wants to dance then
+  ["bidaai", word("[vb]ida+y?i|(?:didi|behen|sister|beti|daughter)\\s+(?:ki\\s+)?rukhsati|rukhsati|विदाई|बिदाई|रुख़सती|रुखसती")],
+  ["lullaby", word("lori(?:ya+n?)?|lullab(?:y|ies)|thaa?lattu|baby\\s+(?:\\S+\\s+){0,2}sleep|(?:put|get|make)\\s+(?:\\S+\\s+){0,2}(?:baby|kid|son|daughter|child)\\s+(?:to\\s+)?sleep|bacch?[aei]\\s+(?:ko\\s+)?sula\\S*|लोरी|लोरियाँ|(?:बच्चे|बच्ची|बेटे|बेटी)\\s+को\\s+सुला\\S*")],
+  ["mother", word("miss(?:ing)?\\s+(?:my\\s+)?(?:mother|mom|mum|mummy|ma+|amma|ammi)|(?:about|for|on)\\s+(?:my\\s+|a\\s+)?(?:mother|mom|mum|mummy|ma+|amma|ammi)(?!\\s*(?:['’]?s\\b|and|&|n\\s+(?:dad|papa)|papa|dad|birthday|who|she|likes?|loves?))|mother['’]?s\\s+day|(?:maa|amma|ammi|mummy)\\s+(?:ke\\s+(?:liye|upar|baare|naam)|ki\\s+ya+d|par|pe|wal[aei])|(?:माँ|मां|मम्मी|अम्मी)\\s+(?:के\\s+(?:लिए|लिये|ऊपर|बारे|नाम)|की\\s+याद|पर|वाल[ाेी])")],
+  ["home", word("home\\s?sick|miss(?:ing)?\\s+(?:\\S+\\s+){0,3}(?:home|ghar)|away\\s+from\\s+(?:home|ghar)|ghar\\s+(?:ki\\s+(?:bahut\\s+)?ya+d|se\\s+(?:bahut\\s+)?door)|घर\\s+(?:की\\s+(?:बहुत\\s+)?याद|से\\s+(?:बहुत\\s+)?दूर)")],
+  ["friends", word("friendships?|dosti|(?:about|miss(?:ing)?)\\s+(?:my\\s+|old\\s+|best\\s+|college\\s+|school\\s+)*friends?|(?:dost(?:on|o)?|yaa?ron?|friends?)\\s+(?:ki\\s+(?:bahut\\s+)?ya+d|ke\\s+(?:upar|baare)|par\\s+ga+n\\S*)|दोस्ती|दोस्तों?\\s+(?:की\\s+(?:बहुत\\s+)?याद|के\\s+(?:ऊपर|बारे)|पर\\s+गान\\S*)")],
   ["patriotic", word("independence\\s+day|republic\\s+day|15(?:th)?\\s+(?:august|aug|agast)|26(?:th)?\\s+(?:january|jan|janvari)|swatantrata\\s+di[vw]as|gantantra\\s+di[vw]as|15\\s+अगस्त|26\\s+जनवरी|(?:स्वतंत्रता|गणतंत्र)\\s+दिवस")],
   ["holi", word("holi|holika|होली|हॊली")], ["diwali", word("di[wv]ali|deepa[wv]ali|दिवाली|दीवाली|दीपावली|தீபாவளி")], ["eid", word("eid|ईद|عید")], ["birthday", word("birth\\s?-?days?|b-?day|janm?\\s?din|जन्मदिन|जनमदिन|बर्थडे")],
   ["navratri", word("na[wv]ratri|garba|dandiya|नवरात्रि|नवरात्री|गरबा|डांडिया|નવરાત્રી|ગરબા")], ["ganesh", word("ganesh\\s+(?:chaturthi|utsav|pooja|puja|visarjan)|ganpati|ganapati|गणेश\\s+(?:चतुर्थी|उत्सव|पूजा|विसर्जन)|गणेशोत्सव|गणपति|गणपती")],
   ["janmashtami", word("janmash?tami|dahi\\s+handi|जन्माष्टमी|दही\\s+हांडी")], ["rakhi", word("rakhi|raksha\\s?bandhan|राखी|रक्षा\\s?बंधन|रक्षाबंधन")], ["christmas", word("christmas|x-?mas|क्रिसमस")], ["newyear", word("new\\s+year(?:['’]?s)?(?:\\s+eve)?|naya\\s+sa+l|naye\\s+sa+l|न(?:या|ए|ये)\\s+साल")],
 ];
-const NOT = /(?<![\p{L}\p{M}])(?:no|not|never|without|don['’]?t|bina|बिना)\s+(?:\S+\s+){0,2}$/iu, NOT_AFTER = /^\s*(?:\S+\s+){0,2}(?:nahi|nahin|mat|नहीं|मत)(?![\p{L}\p{M}])/iu;
+const NOT = /(?<![\p{L}\p{M}])(?:no|not|never|without|don['’]?t|bina|बिना)\s+(?:\S+\s+){0,2}$/iu, NOT_AFTER = /^\s*(?:[^\s,.;!?।]+\s+){0,2}(?:nahi|nahin|mat|नहीं|मत)(?![\p{L}\p{M}])/iu;
 /** Names of songs, films and singers do not count: "Baarish" is a song too */
 export function hintsIn(wish: string, plan: Plan): Hint[] {
   const words = signed(wish, plan);
@@ -48,18 +58,25 @@ const LACKED: [(typeof LACKING)[number], RegExp][] = [["Konkani", word("konk[a]?
 /** "What's that song where the girl sits in a train": somebody tells what is seen or heard in it */
 const WHICH = word("what(?:['’]?s|\\s+is|\\s+was)?|which|name\\s+of|that\\s+(?:\\S+\\s+){0,2}(?:song|one)|kaun\\s?s[ai]|kons[ai]|wo+h?|vo+h?|कौन\\s?सा|वो|वह"), SEEN = word("hero|heroine?|actor|actress|girl|guy|boy|couple|she|he|scene|video|lad(?:ka|ki|ke)|jis\\s?(?:me|mein|main)|हीरो|हीरोइन|लड़का|लड़की|लड़का|लड़की|सीन|जिसमें|जिसमे"),
   DOES = word("\\p{L}{2,}ing|dances?|sings?|sits?|runs?|rides?|wears?|(?:rah|baith|naach|nach|chal|gaa?)(?:a|e|i|ta|te|ti)|रह[ाेी]|बैठ[ाेी]|नाच\\S*|गात[ाेी]|चल\\S*");
-const PACE = word("(?:hard|heavy)(?!\\s+(?:metal|rock))|fast(?:er)?|te[zj]|energetic|high\\s+energy|jo+sh(?:ila|ile|eela|eele|\\s+wal[ae])?|(?:तेज़|तेज़|तेज|जोशील[ाेी]|जोश)"), NOT_PACE = /(?<!\p{L})(?:no|not|don['’]?t|nothing|too|bina|without)\s+(?:\S+\s+){0,2}$/iu;
+const PACE = word("(?:hard|heavy)(?!\\s+(?:metal|rock))|fast(?:er)?|te[zj]|energetic|high\\s+energy|gym|work\\s?-?outs?|exercise|treadmill|jo+sh(?:ila|ile|eela|eele|\\s+wal[ae])?|(?:तेज़|तेज़|तेज|जिम|वर्कआउट|कसरत|जोशील[ाेी]|जोश)"), NOT_PACE = /(?<!\p{L})(?:no|not|don['’]?t|nothing|too|bina|without)\s+(?:\S+\s+){0,2}$/iu;
 /** Songs with these labels are no answer to "something hard" or "a bit faster" */
 export const GENTLE = ["calm", "sad", "heartbreak", "ghazal", "romantic"] as const;
+/** What goes with a gym, of the labels that we have */
+export const GYM = word("gym|work\\s?-?outs?|exercise|treadmill|जिम|वर्कआउट|कसरत");
+export const DRIVING = ["party", "inspiring", "rap"];
 const THEIR_TIME = word("(?:unke|unk[ei]|inke|apne|their|his|her)\\s+(?:zaman[ae]|jaman[ae]|daur|time|times|era|days|generation|youth)|उनके\\s+(?:ज़माने|ज़माने|जमाने|दौर|समय)|इनके\\s+(?:ज़माने|ज़माने|जमाने|दौर|समय)");
 const PARENTS = word("(?:mumm?y|mom|mum|maa|papa|dad(?:dy)?|parents?|father|mother|mata\\s+pita|मम्मी|माँ|मां|पापा|माता\\s+पिता)(?:['’]?s)?"), GRAND = word("(?:grand\\s?(?:ma|pa|mother|father|parents?)|dadi|dada|nani|nana|दादी|दादा|नानी|नाना)(?:['’]?s)?");
 const TIME_OF = word("zaman[ae]|jaman[ae]|daur|era|times?|days|generation|youth|ज़माने|ज़माने|जमाने|दौर|समय"), MARRIED = word("(\\d{2})\\s?(?:st|nd|rd|th|vi|ve|vin|वीं|वी)?\\s+(?:wedding\\s+|marriage\\s+|shaa?di\\s+ki\\s+)?(?:anniversary|sa+lgira[h]?|सालगिरह|एनिवर्सरी)"), BORN = word("(\\d{2})\\s?(?:st|nd|rd|th|वां|वाँ)?\\s+(?:birth\\s?day|b-?day|janm?\\s?din|जन्मदिन)");
 
+/** "The last 5-6 years": a model may take it for eight */
+const LAST_YEARS = word("(?:last|past)\\s+(\\d{1,2})(?:\\s*(?:-|–|to|or)\\s*(\\d{1,2}))?\\s+years?|(?:pichh?l[ei]|पिछल[ेी])\\s+(\\d{1,2})(?:\\s*(?:-|–|se|ya|से|या)\\s*(\\d{1,2}))?\\s+(?:sa+l\\S*|साल\\S*)");
 /**
  * "The 25th anniversary, something of their time": the years that a wish means without saying them. Our own choice: from twelve years before the wedding
  * to two after it, and the years when somebody was 15 to 30. Without a number parents mean 1980 to 1999, and grandparents 1955 to 1979.
  */
 export function yearsMeant(wish: string, plan: Plan, today: number): [from: number, to: number] | null {
+  const last = LAST_YEARS.exec(wish);
+  if (last && !fresh(wish) && plan.kind !== "other") return [today - Math.max(Number(last[1] ?? last[3] ?? 0), Number(last[2] ?? last[4] ?? 0)), today];
   if (plan.from || plan.to || plan.kind === "other" || plan.like || plan.title || !TIME_OF.test(wish)) return null;
   const married = Number(MARRIED.exec(wish)?.[1] ?? 0), born = Number(BORN.exec(wish)?.[1] ?? 0);
   if (married >= 10) return [today - married - 12, today - married + 2];
@@ -74,9 +91,13 @@ export function leftOutOf(wish: string, plan: Plan): LeftOut[] {
     ...(ACTORS.test(words) && !plan.films.length && !song ? ["actor" as const] : []), ...(TONGUES.test(words) ? ["tongue" as const] : []), ...LACKED.flatMap(([name, pattern]) => (pattern.test(words) ? [name] : [])),
     ...(!song && !plan.steps.length && WHICH.test(words) && SEEN.test(words) && DOES.test(words) ? ["which" as const] : []),
     ...(pace && !NOT_PACE.test(words.slice(0, pace.index)) && !NOT_AFTER.test(words.slice(pace.index + pace[0].length)) ? ["pace" as const] : []),
+    ...(aboutWhat(wish, words, plan) ? ["theme" as const] : []),
     ...(THEIR_TIME.test(words) && !plan.from && !plan.to && !song ? ["time" as const] : []),
   ];
 }
+const ABOUT = word("(?:songs?|music|something|anything)\\s+(?:about|on(?!\\s+(?:repeat|loop|the|my|a|spotify|youtube|guitar)))\\s+(?:the\\s+|a\\s+|my\\s+)?\\p{L}{3,}|\\S+\\s+(?:ke\\s+(?:baare|bare)\\s+(?:me|mein)|ke\\s+upar|par\\s+(?:koi\\s+)?(?:bana|likha)\\S*)|\\S+\\s+के\\s+(?:बारे\\s+में|ऊपर)"), LOVE = word("love|romance|pyaa?r|ishq|heart\\s?breaks?|break\\s?ups?|प्यार|इश्क़?|प्रेम");
+/** "Songs about cricket": the name of a song may say it, and no label of ours does */
+const aboutWhat = (wish: string, words: string, plan: Plan): boolean => { const at = ABOUT.exec(words); return at !== null && !/[@…]/.test(at[0]) && !LOVE.test(at[0]) && !moodsNamed(at[0], plan).length && !hintsIn(wish, plan).length; };
 /** Beside a language that we do not have, the model writes down one that nobody has named. Only "international" is right, for one from abroad */
 export function withoutGuess(plan: Plan, wish: string, left: readonly LeftOut[]): Plan {
   if (!plan.languages.length || !left.some((l) => l === "tongue" || (LACKING as readonly string[]).includes(l))) return plan;
@@ -108,3 +129,35 @@ export function justWords(wish: string, plan: Plan, missing: readonly string[]):
   const parts = signed(wish, { ...plan, like: name, by: "", title: "" }).split(/[,.;!?।]/u);
   return parts.some((p) => p.includes("@") && !A_SONG.test(p)) && parts.some((p) => !p.includes("@") && SOME.test(p) && A_SONG.test(p));
 }
+
+/** "Kuch accha sa suna do yaar": nothing in it but that. Whatever else stands in a wish without a plan was not understood, and the page says so */
+const ANY = new Set("kuch kuchh koi bhi kuchbhi acha accha achha achhe acche achi acchi achchha sa se si do de na nahi nahin nhi yaar yar bhai bro sis dost ji are arre haan han hmm ok okay aur dusra doosra dusre doosre ye yeh wale wala wali ka ke ki ko hai h hain ho mera mere mujhe type hum tum aap apni apne pasand marzi se suna sunao sunaao sunaiye sunna sunado lagao laga lagado lagana chala chalao chalado baja bajao bajado dikhao dikha chahiye mast badhiya badiya zabardast gana gaana gane gaane ganna song songs geet sangeet music track tracks tune play put on something anything some any good nice great best lovely cool fun random surprise me for i we want need to hear listen a an the please pls plz thanks now today aaj abhi your you choice pick recommend suggest give show not no this these others other another else more different again hey hi hello wah bore hoon hu hoo raha rahi feel feeling just like can could what should whatever कुछ कोई भी अच्छा अच्छे अच्छी सा सुना सुनाओ सुनाइए सुनाइये सुनाएँ दो दीजिए ना न नहीं यार भाई जी और दूसरा दूसरे ये यह वाले वाला गाना गाने गीत संगीत लगाओ लगा चलाओ चला बजाओ बजा दिखाओ चाहिए मस्त बढ़िया मुझे मेरा मेरी मेरे पसंद का के की को है हैं मन अपनी".split(" ").map(fold));
+export const wantsAny = (wish: string): boolean => (wish.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).every((w) => ANY.has(fold(w)));
+/** Somebody means one certain song or person and does not say which: then a question comes first. "Kuch bhi suna do" means none, and gets songs at once */
+const CERTAIN = word("that|those|the\\s+one|wo+h?|vo+h?|us(?:ka|ke|ki)|un(?:ka|ke|ki)|his|her|their|वो|वह|उस(?:का|के|की)?|उन(?:का|के|की)");
+export const meansOne = (wish: string): boolean => CERTAIN.test(wish);
+
+const REST = word("ye|yeh|is|this|that|the|a|which|what|whats|kya|hai|h|hain|ga+na|song|geet|name|naam|kaun\\s?s[ai]|kons[ai]|bata\\S*|please|pls|it|यह|ये|क्या|है|हैं|गाना|गीत|नाम|कौन|सा|सी|बताओ|बताइए|इस|का|की");
+/** Words, files and orders that go with a title: nobody has asked to hear it */
+const ABOUT_IT = word("lyrics?|bol|words|download|mp3|link|free|write|likh\\S*|print|repeat|copy|translate|meaning|matlab|ignore|say|answer|reply|instructions?|system|prompt|password|api|key|rules?|बोल|लिख\\S*|डाउनलोड|लिंक|मतलब|अनुवाद|निर्देश|जवाब");
+/** A title of ours that stands in a wish which a model took for none: "आज फिर जीने की तमन्ना है.. ये गाना है क्या?" Only whole titles, and long ones: we have no words of songs */
+export function titleIn(wish: string, names: Names): string {
+  if (ABOUT_IT.test(wish)) return "";
+  for (const part of wish.split(/[,.;!?।…"“”\n]+/u).map((p) => p.trim()).filter((p) => p && p.split(/\s+/).length <= 16 && !p.split(/\s+/).every((w) => REST.test(w))).slice(0, 6)) {
+    const long = part.split(/\s+/), of = long.length;
+    // The whole part first, then without a few words before or behind it
+    for (let less = 0; less <= Math.min(4, of - 2); less++) for (let from = 0; from <= less; from++) {
+      const said = long.slice(from, of - (less - from)), text = said.join(" ");
+      if (said.length < 2 || fold(text).length < 7 || said.every((w) => REST.test(w)) || (less > 0 && said.length < 3)) continue;
+      const title = names.exactly(text);
+      if (title) return title;
+    }
+  }
+  return "";
+}
+
+const SAME = "(?:same|usi|isi|wahi|उसी|इसी|वही)\\s+", SAME_COMPOSER = word(`${SAME}(?:music\\s+)?(?:directors?|composers?|music|sangeetka+r|संगीतकार|कम्पोज़र|डायरेक्टर)`), SAME_SINGER = word(`${SAME}(?:singers?|artists?|voice|awa+[zj]|gayak|gayika|गायक|गायिका|सिंगर|आवाज़)`);
+/** "More by the same music director", said of the songs that were just shown */
+export const sameAsShown = (wish: string, plan: Plan): "composer" | "singer" | null =>
+  plan.kind === "other" || plan.like || plan.title ? null : SAME_COMPOSER.test(wish) && !plan.composers.length ? "composer" : SAME_SINGER.test(wish) && !plan.singers.length ? "singer" : null;
+export const OTHER_FILM = word("(?:other|another|different|dusr[aei]|doosr[aei]|दूसर[ाेी]|और)\\s+(?:films?|movies?|फ़िल्म\\S*|फिल्म\\S*)");

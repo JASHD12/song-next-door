@@ -80,8 +80,8 @@ describe("a turn", () => {
     expect(mixed).toBeGreaterThan(0);
   });
 
-  it("an unclear wish gets a question first; a tap asks no model for a plan", async () => {
-    const a = await run({ wish: "songs" }, () => reply([planLine({ kind: "unclear" })]));
+  it("who means one certain song and does not say which gets a question first; a tap asks no model for a plan", async () => {
+    const a = await run({ wish: "that song" }, () => reply([planLine({ kind: "unclear" })]));
     expect(a.is).toEqual(["looked", "question", "end"]);
     const { talk } = a.of("end"), choice = a.of("question").question.choices[0];
     if (!talk || !choice) throw new Error("no question");
@@ -91,7 +91,7 @@ describe("a turn", () => {
   });
 
   it("asks at most three times, whatever the visitor taps", async () => {
-    let talk: Talk | null = (await run({ wish: "songs" }, () => reply([planLine({ kind: "unclear" })]))).of("end").talk, times = 1;
+    let talk: Talk | null = (await run({ wish: "that song" }, () => reply([planLine({ kind: "unclear" })]))).of("end").talk, times = 1;
     for (let i = 0; i < 6 && talk; i++) {
       const t = await run({ choice: { is: "any" }, talk }, () => reply([]));
       if (t.is.includes("question")) times++;

@@ -169,9 +169,13 @@ const means = (text: string): boolean => {
 /** A name in quotation marks beside a word for song or film is a name: play “I Want to Die” */
 const named = (wish: string): string => wish.replace(/((?:songs?|track|film|movie|album|play|called|named|titled|like|gaana|gana)\s+)["“”«][^"“”«»]{1,60}["“”»]/giu, "$1");
 
+/** "आज फिर जीने की तमन्ना है, आज फिर मरने का इरादा है": both halves together are a song. The second one alone is not taken out */
+const TAMANNA = / (?:ji+ne|jeene|जीने) (?:ki|की) (?:tam+an+a+|तमन्ना)(?= )/, IRADA = / (?:marne|मरने) (?:ka|का) (?:ir+a+da+|इरादा)(?= )/;
+const noLine = (text: string): string => (TAMANNA.test(text) ? text.replace(IRADA, "") : text);
+
 /** null: nothing of the kind */
 export function inDanger(wish: string): Tongue | null {
-  const text = plain(named(wish)), hindi = /[\u0900-\u097f]/.test(text);
+  const text = noLine(plain(named(wish))), hindi = /[\u0900-\u097f]/.test(text);
   if (hindi && says(HI, text)) return "hi";
   const latin = alike(text);
   if (says(HL, latin) || means(latin)) return hindi ? "hi" : "hi-Latn";

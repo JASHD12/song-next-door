@@ -28,6 +28,10 @@ const texts = {
   pace: { en: "I don't know how fast or hard a song is.", hi: "कौन सा गाना कितना तेज़ है, यह मुझे पता नहीं है।", hinglish: "Kaunsa gaana kitna tez hai, yeh mujhe pata nahi hai." },
   time: { en: "I don't know which years you mean.", hi: "आप किन सालों की बात कर रहे हैं, यह मुझे पता नहीं है।", hinglish: "Aap kin saalon ki baat kar rahe hain, yeh mujhe pata nahi hai." },
   meant: { en: "I looked for songs from {from} to {to}.", hi: "मैंने {from} से {to} तक के गाने ढूँढे।", hinglish: "Maine {from} se {to} tak ke gaane dhoondhe." },
+  theme: { en: "I don't know what a song is about, only what its name says.", hi: "गाना किस बारे में है, यह मैं सिर्फ़ उसके नाम से जानता हूँ।", hinglish: "Gaana kis baare mein hai, yeh main sirf uske naam se jaanta hoon." },
+  older: { en: "I have too few from the last two years, so some are older.", hi: "पिछले दो साल के गाने कम मिले, इसलिए कुछ पुराने भी हैं।", hinglish: "Pichhle do saal ke gaane kam mile, isliye kuch purane bhi hain." },
+  famous: { en: "To begin with, a few well known songs.", hi: "शुरुआत के लिए कुछ मशहूर गाने।", hinglish: "Shuruaat ke liye kuch mashhoor gaane." },
+  part: { en: "I did not understand all of that. To begin with, a few well known songs.", hi: "मैं पूरी बात नहीं समझ पाया। शुरुआत के लिए कुछ मशहूर गाने।", hinglish: "Main poori baat nahi samajh paya. Shuruaat ke liye kuch mashhoor gaane." },
   // Two things that the wish asks for do not go together: the least important one goes, and it says so
   together: { en: "I have no such song that they all sing on. Each of these is by one of them.", hi: "ऐसा कोई गाना मेरे पास नहीं जिसे इन सबने साथ गाया हो। ये उनमें से किसी एक के हैं।", hinglish: "Aisa koi gaana mere paas nahi jo in sab ne saath gaya ho. Ye unmein se kisi ek ke hain." },
   fame: { en: "I had to leave out how well known they are.", hi: "गाने कितने मशहूर हैं, यह बात मुझे छोड़नी पड़ी।", hinglish: "Gaane kitne mashhoor hain, yeh baat mujhe chhodni padi." },
@@ -50,8 +54,10 @@ const texts = {
 export const own = (which: keyof typeof texts, speech: Speech, names: Record<string, string> = {}): string => fill(texts[which][speech], names);
 
 /** What a wish says and we cannot search for */
-export const cannotSay = (what: LeftOut, speech: Speech): string => ((LACKING as readonly string[]).includes(what) ? own("lacks", speech, { what: speech === "hi" ? (LACKING_HI[what] ?? what) : what }) : own(what as "actor", speech));
-const LACKING_HI: Record<string, string> = { Konkani: "कोंकणी", Tulu: "तुलु", Maithili: "मैथिली", Dogri: "डोगरी", Manipuri: "मणिपुरी", Santali: "संथाली" };
+export const cannotSay = (what: LeftOut, speech: Speech): string => ((LACKING as readonly string[]).includes(what) ? lacks(what, speech) : own(what as "actor", speech));
+/** We have no song in this language, given by its English name */
+export const lacks = (what: string, speech: Speech): string => own("lacks", speech, { what: speech === "hi" ? (LACKING_HI[what] ?? what) : what });
+const LACKING_HI: Record<string, string> = { Konkani: "कोंकणी", Tulu: "तुलु", Maithili: "मैथिली", Dogri: "डोगरी", Manipuri: "मणिपुरी", Santali: "संथाली", Odia: "ओड़िया" };
 
 /** Puts our names where {who}, {film} or {like} stand. "" if one of them has no name here */
 export function fill(text: string, names: Record<string, string>): string {
@@ -68,6 +74,7 @@ const ABOUT_WHAT: Record<string, Said> = {
   holi: { en: "Holi", hi: "होली", hinglish: "Holi" }, diwali: { en: "Diwali", hi: "दिवाली", hinglish: "Diwali" }, eid: { en: "Eid", hi: "ईद", hinglish: "Eid" }, birthday: { en: "birthdays", hi: "जन्मदिन", hinglish: "birthday" },
   navratri: { en: "Navratri", hi: "नवरात्रि", hinglish: "Navratri" }, ganesh: { en: "Ganesh Chaturthi", hi: "गणपति", hinglish: "Ganpati" }, janmashtami: { en: "Janmashtami", hi: "जन्माष्टमी", hinglish: "Janmashtami" },
   rakhi: { en: "Raksha Bandhan", hi: "राखी", hinglish: "Rakhi" }, christmas: { en: "Christmas", hi: "क्रिसमस", hinglish: "Christmas" }, newyear: { en: "New Year", hi: "नए साल", hinglish: "naye saal" },
+  lullaby: { en: "a child's sleep", hi: "लोरी", hinglish: "lori" }, mother: { en: "mothers", hi: "माँ", hinglish: "maa" }, home: { en: "home", hi: "घर", hinglish: "ghar" }, friends: { en: "friendship", hi: "दोस्ती", hinglish: "dosti" }, bidaai: { en: "a bride leaving home", hi: "विदाई", hinglish: "bidaai" },
 };
 /** Only so many of the songs have the mood that the wish named */
 export const hardly = (n: number, hint: string, speech: Speech): string => own(n > 1 ? "hardly" : n ? "one" : "nothing", speech, { n: String(n), what: ABOUT_WHAT[hint]?.[speech] ?? "" });

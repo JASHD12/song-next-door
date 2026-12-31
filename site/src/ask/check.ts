@@ -28,7 +28,7 @@ export function shown(tools: Tools, w: Want, found: Found, chosen: number[], hid
     by.set(main, (by.get(main) ?? 0) + 1);
     of.set(s.film, (of.get(s.film) ?? 0) + 1);
     titles.add(shop.base(row));
-    out.push({ row, id: s.id, reasons: tools.reasons(row, w), unsure: open });
+    out.push({ row, id: s.id, reasons: tools.reasons(row, w), unsure: open.filter((o) => o !== "mood" || !tools.moods(row).length) });
   };
   const sure = (row: number) => !(found.doubt.get(row) ?? []).some((o) => o !== "mood");
   if (w.title >= 0) take(w.title, false);
